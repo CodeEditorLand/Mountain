@@ -20,5590 +20,5937 @@
 //   ordering is guaranteed.
 //
 
-pub const DIGEST: &str = "79f671adf34b0ec450ac7b7e2fb6a88a90dfbb44d2d96aabfc7f87d7016d43e0";
-pub const COUNT: usize = 2800usize;
-pub const ALL: &[(&str, &str)] = &[
-    ("Report Issue", "browser"),
-    ("Restart", "browser"),
-    ("Show Sync Logs", "browser"),
-    ("_agentFeedbackReview.accept", "browser"),
-    ("_agentFeedbackReview.delete", "browser"),
-    ("_agentFeedbackReview.getComments", "browser"),
-    ("_agentFeedbackReview.getPullRequestThreadLinks", "browser"),
-    ("_agentFeedbackReview.reveal", "browser"),
-    ("_agentFeedbackReview.revealAt", "browser"),
-    ("_agentFeedbackReview.revealPullRequestThread", "browser"),
-    ("_agentHost.localModel.loadAndSend", "browser"),
-    ("_agentHost.permission.allow", "browser"),
-    ("_agentHost.permission.allowAlways", "browser"),
-    ("_agentHost.permission.deny", "browser"),
-    ("_aiEdits.clearAiContributions", "browser"),
-    ("_aiEdits.clearAllAiContributions", "browser"),
-    ("_aiEdits.hasAiContributions", "browser"),
-    ("_chat.acceptCommandArgumentHint", "browser"),
-    ("_chat.agentHost.manageToolApprovals", "browser"),
-    ("_chat.editSessions.accept", "browser"),
-    ("_chat.flushUserInteractionTelemetry", "browser"),
-    ("_chat.notifyQuestionCarouselAnswer", "browser"),
-    ("_chat.pickRepository", "browser"),
-    ("_chat.planAwareness.askFromSearch", "browser"),
-    ("_chat.planAwareness.closeMoment", "browser"),
-    ("_chat.planAwareness.focusCard", "browser"),
-    ("_chat.planAwareness.useCopilotFromBanner", "browser"),
-    ("_chat.resizeImage", "browser"),
-    ("_chat.resolveReadPath", "browser"),
-    ("_chat.showCodexContinuation", "browser"),
-    ("_chat.showStatusDashboard", "browser"),
-    ("_chat.tryPromoModel", "browser"),
-    ("_chat.voice.acceptInput", "browser"),
-    ("_chat.voice.activateSession", "browser"),
-    ("_chat.voice.getCurrentSession", "browser"),
-    ("_chat.voice.getSessionInfo", "browser"),
-    ("_chat.voice.prepareNewSession", "browser"),
-    ("_chat.voice.resolveSession", "browser"),
-    ("_chat.voice.selectModel", "browser"),
-    ("_chat.voice.switchToSession", "browser"),
-    ("_chat.voicePlayback.notifyEnd", "both"),
-    ("_chat.voicePlayback.notifyStart", "both"),
-    ("_chat.voicePlayback.replay", "browser"),
-    ("_chat.voicePlayback.stop", "browser"),
-    ("_developer.getConfigurationInformation", "browser"),
-    ("_executeCodeActionProvider", "both"),
-    ("_executeCodeActionProvider", "browser"),
-    ("_executeCodeLensProvider", "both"),
-    ("_executeCodeLensProvider", "browser"),
-    ("_executeColorPresentationProvider", "both"),
-    ("_executeColorPresentationProvider", "browser"),
-    ("_executeCompletionItemProvider", "both"),
-    ("_executeCompletionItemProvider", "browser"),
-    ("_executeDataToNotebook", "both"),
-    ("_executeDataToNotebook", "browser"),
-    ("_executeDeclarationProvider", "both"),
-    ("_executeDeclarationProvider_recursive", "both"),
-    ("_executeDefinitionProvider", "both"),
-    ("_executeDefinitionProvider_recursive", "both"),
-    ("_executeDocumentColorProvider", "both"),
-    ("_executeDocumentColorProvider", "browser"),
-    ("_executeDocumentHighlights", "both"),
-    ("_executeDocumentRenameProvider", "both"),
-    ("_executeDocumentSymbolProvider", "both"),
-    ("_executeDocumentSymbolProvider", "browser"),
-    ("_executeFoldingRangeProvider", "both"),
-    ("_executeFoldingRangeProvider", "browser"),
-    ("_executeFormatDocumentProvider", "both"),
-    ("_executeFormatDocumentProvider", "browser"),
-    ("_executeFormatOnTypeProvider", "both"),
-    ("_executeFormatOnTypeProvider", "browser"),
-    ("_executeFormatRangeProvider", "both"),
-    ("_executeFormatRangeProvider", "browser"),
-    ("_executeHoverProvider", "both"),
-    ("_executeHoverProvider_recursive", "both"),
-    ("_executeImplementationProvider", "both"),
-    ("_executeImplementationProvider_recursive", "both"),
-    ("_executeInlayHintProvider", "both"),
-    ("_executeInlayHintProvider", "browser"),
-    ("_executeInlineValueProvider", "both"),
-    ("_executeInlineValueProvider", "browser"),
-    ("_executeLinkProvider", "both"),
-    ("_executeLinkProvider", "browser"),
-    ("_executeNotebookToData", "both"),
-    ("_executeNotebookToData", "browser"),
-    ("_executeNotebookVariableProvider", "both"),
-    ("_executeNotebookVariableProvider", "browser"),
-    ("_executePrepareCallHierarchy", "both"),
-    ("_executePrepareRename", "both"),
-    ("_executePrepareTypeHierarchy", "both"),
-    ("_executeProvideIncomingCalls", "both"),
-    ("_executeProvideOutgoingCalls", "both"),
-    ("_executeProvideSubtypes", "both"),
-    ("_executeProvideSupertypes", "both"),
-    ("_executeReferenceProvider", "both"),
-    ("_executeReferenceProvider_recursive", "both"),
-    ("_executeSelectionRangeProvider", "both"),
-    ("_executeSelectionRangeProvider", "browser"),
-    ("_executeSignatureHelpProvider", "both"),
-    ("_executeSignatureHelpProvider", "browser"),
-    ("_executeStructuralDiffProvider", "both"),
-    ("_executeTypeDefinitionProvider", "both"),
-    ("_executeTypeDefinitionProvider_recursive", "both"),
-    ("_executeWorkspaceSymbolProvider", "both"),
-    ("_executeWorkspaceSymbolProvider", "browser"),
-    ("_extensionTests.getLogLevel", "browser"),
-    ("_extensionTests.setLogLevel", "browser"),
-    ("_extensions.manage", "browser"),
-    ("_files.newWindow", "browser"),
-    ("_files.pickFolderAndOpen", "browser"),
-    ("_files.windowOpen", "browser"),
-    ("_generateCommandsDocumentation", "browser"),
-    ("_generateContextKeyInfo", "browser"),
-    ("_getAllCommands", "browser"),
-    ("_getAllSettings", "browser"),
-    ("_interactive.open", "both"),
-    ("_interactive.open", "browser"),
-    ("_issues.getSystemStatus", "browser"),
-    ("_issues.getSystemStatus", "unknown"),
-    ("_listExtensionPromptFiles", "both"),
-    ("_manageAccountPreferencesForExtension", "browser"),
-    ("_manageAccountPreferencesForMcpServer", "browser"),
-    ("_manageTrustedExtensionsForAccount", "browser"),
-    ("_manageTrustedMCPServersForAccount", "browser"),
-    ("_notebook.selectKernel", "both"),
-    ("_notebook.selectKernel", "browser"),
-    ("_open", "browser"),
-    ("_open.mergeEditor", "browser"),
-    ("_openChild", "browser"),
-    ("_provideDocumentRangeSemanticTokens", "both"),
-    ("_provideDocumentRangeSemanticTokensLegend", "both"),
-    ("_provideDocumentSemanticTokens", "both"),
-    ("_provideDocumentSemanticTokensLegend", "both"),
-    ("_remoteCLI.getSystemStatus", "browser"),
-    ("_remoteCLI.manageExtensions", "browser"),
-    ("_remoteCLI.openExternal", "browser"),
-    ("_remoteCLI.windowOpen", "browser"),
-    ("_resolveNotebookContentProvider", "both"),
-    ("_resolveNotebookContentProvider", "browser"),
-    ("_resolveNotebookKernels", "browser"),
-    ("_revealTestInExplorer", "both"),
-    ("_revealTestInExplorer", "browser"),
-    ("_sessionsList.markRead", "browser"),
-    ("_sessionsList.markUnread", "browser"),
-    ("_setContext", "both"),
-    ("_setContext", "browser"),
-    ("_signOutOfAccount", "browser"),
-    ("_snippet.markAsUsed", "browser"),
-    ("_telemetry.setCapiAssignmentContext", "browser"),
-    ("_testing.getExplorerSelection", "browser"),
-    ("_update.applyupdate", "browser"),
-    ("_update.showUpdateInfo", "browser"),
-    ("_update.state", "browser"),
-    ("_workbench.action.chat.localModel.noticeAction", "browser"),
-    ("_workbench.action.chat.localModel.readyOfferLoad", "browser"),
-    ("_workbench.action.chat.localModel.readyOfferNotNow", "browser"),
-    ("_workbench.action.openCopilotSurvey", "browser"),
-    ("_workbench.action.openFolderSettings", "browser"),
-    ("_workbench.addToRecentlyOpened", "browser"),
-    ("_workbench.captureSyntaxTokens", "browser"),
-    ("_workbench.captureTreeSitterSyntaxTokens", "browser"),
-    ("_workbench.changes", "both"),
-    ("_workbench.changes", "browser"),
-    ("_workbench.colorizeTextMateTokens", "browser"),
-    ("_workbench.diff", "both"),
-    ("_workbench.diff", "browser"),
-    ("_workbench.editSessions.actions.continueEditSession", "both"),
-    ("_workbench.editSessions.actions.continueEditSession", "browser"),
-    ("_workbench.editSessions.actions.continueEditSession.openLocalFolder", "browser"),
-    ("_workbench.editor.configureDefaultEditor", "browser"),
-    ("_workbench.extensions.action.cleanUpExtensionsFolder", "unknown"),
-    ("_workbench.fetchJSON", "browser"),
-    ("_workbench.getRecentlyOpened", "browser"),
-    ("_workbench.getUntitledDocumentId", "browser"),
-    ("_workbench.open", "both"),
-    ("_workbench.open", "browser"),
-    ("_workbench.openMultiDiffEditor", "browser"),
-    ("_workbench.openScmMultiDiffEditor", "browser"),
-    ("_workbench.openUserSettingsEditor", "browser"),
-    ("_workbench.openWith", "both"),
-    ("_workbench.openWith", "browser"),
-    ("_workbench.pickWorkspaceFolder", "browser"),
-    ("_workbench.removeFromRecentlyOpened", "browser"),
-    ("_workbench.revertAllDirty", "browser"),
-    ("_workbench.whenAccountPolicySettled", "browser"),
-    ("acceptSelectedSuggestionOnEnter", "browser"),
-    ("accessibility.announcement.help", "browser"),
-    ("actionList.remove", "browser"),
-    ("addBreakpoint", "browser"),
-    ("addConditionalBreakpoint", "browser"),
-    ("addLogPoint", "browser"),
-    ("addModelAction", "browser"),
-    ("addRootFolder", "browser"),
-    ("addTriggeredBreakpoint", "browser"),
-    ("additionalComposites.action", "browser"),
-    ("agentFeedback.commentTarget.agentFeedback", "browser"),
-    ("agentFeedback.commentThread.addPullRequestComment", "browser"),
-    ("agentFeedbackEditor.action.addAtCurrentLine", "browser"),
-    ("agentFeedbackEditor.action.clearAll", "browser"),
-    ("agentFeedbackEditor.action.submit", "browser"),
-    ("agentFeedbackEditor.action.submitActiveSession", "browser"),
-    ("agentHost.exportDebugLogs", "browser"),
-    ("agentHost.openSessionEventsFile", "browser"),
-    ("agentHost.showRemoteHostOptions", "browser"),
-    ("agentHost.upgradeFromIncompatible", "browser"),
-    ("agentHostFilter.connection", "browser"),
-    ("agentHostFilter.rediscover", "browser"),
-    ("agentHostModePicker.configurePermissions", "browser"),
-    ("agentHostModePicker.mode", "browser"),
-    ("agentHostModePicker.permissions", "browser"),
-    ("agentPlugin.editor.update", "browser"),
-    ("agentPlugin.install", "browser"),
-    ("agentPlugin.manage", "browser"),
-    ("agentPlugin.openFolder", "browser"),
-    ("agentPlugin.openReadme", "browser"),
-    ("agentPlugin.uninstall", "browser"),
-    ("agentPlugin.update", "browser"),
-    ("agentSession.archive", "browser"),
-    ("agentSession.delete", "browser"),
-    ("agentSession.dumpTerminalTracking", "browser"),
-    ("agentSession.enterAgentSessionProjection", "browser"),
-    ("agentSession.exitAgentSessionProjection", "browser"),
-    ("agentSession.markRead", "browser"),
-    ("agentSession.markUnread", "browser"),
-    ("agentSession.openCustomizations", "browser"),
-    ("agentSession.openCustomizations.sessionsList", "browser"),
-    ("agentSession.pin", "browser"),
-    ("agentSession.rename", "browser"),
-    ("agentSession.restore", "browser"),
-    ("agentSession.showAllTerminals", "browser"),
-    ("agentSession.unarchive", "browser"),
-    ("agentSession.unpin", "browser"),
-    ("agentSessionSection.archive", "browser"),
-    ("agentSessionSection.collapseAll", "browser"),
-    ("agentSessionSection.markRead", "browser"),
-    ("agentSessionSection.unarchive", "browser"),
-    ("agentSessions.hideAgentSessionsSidebar", "browser"),
-    ("agentSessions.showAgentSessionsSidebar", "browser"),
-    ("agentSessions.toggleAgentSessionsSidebar", "browser"),
-    ("agentSessionsViewer.find", "browser"),
-    ("agentSessionsViewer.refresh", "browser"),
-    ("agentStatus.sparkle.dropdown", "browser"),
-    ("agentic.workbench.view.sessionsContainer", "browser"),
-    ("agents.openSessionInVSCode", "unknown"),
-    ("agents.openVSCodeWindow", "unknown"),
-    ("agents.returnToVSCodeEditor", "unknown"),
-    ("agents.shouldShowReturnToVSCodeEditor", "unknown"),
-    ("agentsBanner.hideGraphic", "browser"),
-    ("agentsVoice.cancelActiveRequest", "browser"),
-    ("agentsVoice.connecting", "browser"),
-    ("agentsVoice.disconnect", "browser"),
-    ("agentsVoice.openSettings", "browser"),
-    ("agentsVoice.pttStopInChat", "browser"),
-    ("agentsVoice.pushToTalk", "browser"),
-    ("agentsVoice.resetOnboarding", "browser"),
-    ("agentsVoice.showOnboarding", "browser"),
-    ("agentsVoice.showTranscripts", "browser"),
-    ("agentsVoice.simulateConnection", "browser"),
-    ("agentsVoice.startVoiceInChat", "browser"),
-    ("agentsVoice.toggleMute", "browser"),
-    ("agentsWindowExtensions.runtimeAction", "browser"),
-    ("agentsWindowExtensions.uninstall", "browser"),
-    ("aiCustomization.copyPath", "browser"),
-    ("aiCustomization.deleteFile", "browser"),
-    ("aiCustomization.disableItem", "browser"),
-    ("aiCustomization.enableItem", "browser"),
-    ("aiCustomization.focusView", "browser"),
-    ("aiCustomization.openFile", "browser"),
-    ("aiCustomization.runPrompt", "browser"),
-    ("aiCustomizationManagement.copyPath", "browser"),
-    ("aiCustomizationManagement.delete", "browser"),
-    ("aiCustomizationManagement.disableItem", "browser"),
-    ("aiCustomizationManagement.enableItem", "browser"),
-    ("aiCustomizationManagement.installChatCustomizationExtension", "browser"),
-    ("aiCustomizationManagement.openFile", "browser"),
-    ("aiCustomizationManagement.revealInOS", "browser"),
-    ("aiCustomizationManagement.runPrompt", "browser"),
-    ("aiCustomizationManagement.uninstallPlugin", "browser"),
-    ("appearanceCustomization.appearance", "browser"),
-    ("applyChangesToParentRepo.openFolder", "browser"),
-    ("archive", "browser"),
-    ("artifactIntegration.open", "browser"),
-    ("breadcrumbs.copyPath", "browser"),
-    ("breadcrumbs.focus", "browser"),
-    ("breadcrumbs.focusAndSelect", "browser"),
-    ("breadcrumbs.focusNext", "browser"),
-    ("breadcrumbs.focusNextWithPicker", "browser"),
-    ("breadcrumbs.focusPrevious", "browser"),
-    ("breadcrumbs.focusPreviousWithPicker", "browser"),
-    ("breadcrumbs.revealFocused", "browser"),
-    ("breadcrumbs.revealFocusedFromTreeAside", "browser"),
-    ("breadcrumbs.selectEditor", "browser"),
-    ("breadcrumbs.selectFocused", "browser"),
-    ("breadcrumbs.toggle", "browser"),
-    ("breadcrumbs.toggleFromEditorTitle", "browser"),
-    ("breadcrumbs.toggleToOn", "browser"),
-    ("callStack.collapse", "browser"),
-    ("callStackWidget.goToFile", "browser"),
-    ("canvas.retryExtensionConsent", "both"),
-    ("changeset.review", "browser"),
-    ("chat.agentHost.sessionPills.copyCommitHash", "browser"),
-    ("chat.agentHost.sessionPills.copyCommitUrl", "browser"),
-    ("chat.agentHost.sessionPills.copyFileRelativePath", "browser"),
-    ("chat.agentHost.sessionPills.copyReferenceUrl", "browser"),
-    ("chat.agentHost.sessionPills.copyWebsiteUrl", "browser"),
-    ("chat.agentHost.sessionPills.removeArtifact", "browser"),
-    ("chat.configureToolSets", "browser"),
-    ("chat.dictation.disable", "browser"),
-    ("chat.dictation.openSettings", "browser"),
-    ("chat.modelPicker.details", "browser"),
-    ("chat.modelPicker.dismissConfigurationHint", "browser"),
-    ("chat.modelPicker.tabDetails", "browser"),
-    ("chat.models.action.clearSearchResults", "browser"),
-    ("chat.nextActionPrediction.openSettings", "browser"),
-    ("chat.nextActionPrediction.suggest", "browser"),
-    ("chat.pet.blobby", "browser"),
-    ("chat.pet.changeColor", "browser"),
-    ("chat.pet.developer.resetAchievements", "browser"),
-    ("chat.pet.developer.resetSize", "browser"),
-    ("chat.pet.developer.unlockAllAchievements", "browser"),
-    ("chat.pet.openAchievements", "browser"),
-    ("chat.sessionLinkAttachment.copyLink", "browser"),
-    ("chat.sessionLinkAttachment.open", "browser"),
-    ("chat.sessionWorkingSet.keepAll", "browser"),
-    ("chat.sessionWorkingSet.showPill", "browser"),
-    ("chat.sessionWorkingSet.showWorkingSet", "browser"),
-    ("chat.sessionWorkingSet.toggleKeepUndo", "browser"),
-    ("chat.sessionWorkingSet.undoAll", "browser"),
-    ("chat.sessionWorkingSet.viewAll", "browser"),
-    ("chat.titleBar.openInAgentsWindow.enabled", "unknown"),
-    ("chat.titleBar.signIn.enabled", "browser"),
-    ("chat.toolOutput.save", "browser"),
-    ("chat.unifiedAgentsBar.enabled", "browser"),
-    ("chat.voiceMode.disable", "browser"),
-    ("chat.voiceMode.toggleTranscript", "browser"),
-    ("chatArtifacts.clearSource", "browser"),
-    ("chatArtifacts.copy", "browser"),
-    ("chatArtifacts.save", "browser"),
-    ("chatDebug.cache.agentSelectAll", "browser"),
-    ("chatEditing.acceptAllFiles", "browser"),
-    ("chatEditing.acceptFile", "browser"),
-    ("chatEditing.applyChangesToParentRepo", "browser"),
-    ("chatEditing.discardAllFiles", "browser"),
-    ("chatEditing.discardFile", "browser"),
-    ("chatEditing.multidiff.explain", "browser"),
-    ("chatEditing.openFileInDiff", "browser"),
-    ("chatEditing.toggleExplanationWidget", "browser"),
-    ("chatEditing.versionsPicker", "browser"),
-    ("chatEditing.viewChanges", "browser"),
-    ("chatEditor.action.accept", "browser"),
-    ("chatEditor.action.acceptAllEdits", "browser"),
-    ("chatEditor.action.acceptHunk", "browser"),
-    ("chatEditor.action.reject", "browser"),
-    ("chatEditor.action.reviewChanges", "browser"),
-    ("chatEditor.action.showAccessibleDiffView", "browser"),
-    ("chatEditor.action.toggleDiff", "browser"),
-    ("chatEditor.action.undoHunk", "browser"),
-    ("chatResources.showAboveInput", "browser"),
-    ("cleanSearchEditorState", "browser"),
-    ("clearFilterCodeActionWidget", "browser"),
-    ("closeQuickDiff", "browser"),
-    ("closeReferenceSearch", "browser"),
-    ("closeReferenceSearchEditor", "browser"),
-    ("codelens.showLensesInCurrentLine", "browser"),
-    ("codex.openAgentCustomizations", "browser"),
-    ("codex.signOutOfChatGPT", "browser"),
-    ("collapseSectionCodeAction", "browser"),
-    ("comments.collapse", "browser"),
-    ("comments.expand", "browser"),
-    ("comments.reply", "browser"),
-    ("commentsClearFilterText", "browser"),
-    ("commentsFocusFilter", "browser"),
-    ("commentsFocusViewFromFilter", "browser"),
-    ("compareFiles", "browser"),
-    ("compareSelected", "browser"),
-    ("configureModel", "browser"),
-    ("configureTestProfiles", "browser"),
-    ("copy", "browser"),
-    ("copyActiveEditor", "browser"),
-    ("copyAll", "browser"),
-    ("copyFilePath", "browser"),
-    ("copyRelativeFilePath", "browser"),
-    ("copyToClipboard", "unknown"),
-    ("cursorRedo", "browser"),
-    ("cursorUndo", "browser"),
-    ("cursorWordAccessibilityLeft", "browser"),
-    ("cursorWordAccessibilityLeftSelect", "browser"),
-    ("cursorWordAccessibilityRight", "browser"),
-    ("cursorWordAccessibilityRightSelect", "browser"),
-    ("cursorWordPartStartLeft", "browser"),
-    ("cursorWordPartStartLeftSelect", "browser"),
-    ("debug", "browser"),
-    ("debug.action.goToDisassemblyAddress", "browser"),
-    ("debug.action.openDisassemblyView", "browser"),
-    ("debug.action.toggleDisassemblyViewSourceCode", "browser"),
-    ("debug.addConfiguration", "browser"),
-    ("debug.addToWatchExpressions", "browser"),
-    ("debug.attachToCurrentCodeRenderer", "browser"),
-    ("debug.breakWhenValueChanges", "browser"),
-    ("debug.breakWhenValueIsAccessed", "browser"),
-    ("debug.breakWhenValueIsRead", "browser"),
-    ("debug.clearBreakpointCondition", "browser"),
-    ("debug.collapseRepl", "browser"),
-    ("debug.copyEvaluatePath", "browser"),
-    ("debug.copyStackTrace", "browser"),
-    ("debug.copyWatchExpression", "browser"),
-    ("debug.editBreakpoint", "browser"),
-    ("debug.editBreakpointMode", "browser"),
-    ("debug.editFunctionBreakpoint", "browser"),
-    ("debug.editFunctionBreakpointHitCount", "browser"),
-    ("debug.enableOrDisableBreakpoint", "browser"),
-    ("debug.installAdditionalDebuggers", "browser"),
-    ("debug.jumpToCursor", "browser"),
-    ("debug.openBreakpointToSide", "browser"),
-    ("debug.openLaunchConfiguration", "browser"),
-    ("debug.openView", "browser"),
-    ("debug.removeBreakpoint", "browser"),
-    ("debug.removeRecentDynamicConfiguration", "browser"),
-    ("debug.removeWatchExpression", "browser"),
-    ("debug.renameWatchExpression", "browser"),
-    ("debug.replCopy", "browser"),
-    ("debug.replPaste", "browser"),
-    ("debug.setVariable", "browser"),
-    ("debug.setWatchExpression", "browser"),
-    ("debug.startFromConfig", "browser"),
-    ("debug.toggleBreakpoint", "browser"),
-    ("debug.toggleExceptionBreakpoints", "browser"),
-    ("debug.toggleHexValueFormat", "browser"),
-    ("debug.toggleReplIgnoreFocus", "browser"),
-    ("debugViz", "browser"),
-    ("decreaseSearchEditorContextLines", "browser"),
-    ("deleteAction", "browser"),
-    ("deleteAllLeft", "browser"),
-    ("deleteAllRight", "browser"),
-    ("deleteFile", "browser"),
-    ("deleteInsideWord", "browser"),
-    ("details.back", "browser"),
-    ("developer.onboarding.copyTryoutLink", "browser"),
-    ("developer.showCurrentFileAsReleaseNotes", "browser"),
-    ("diffEditor.revert", "browser"),
-    ("diffEditor.toggleCollapseUnchangedRegions", "browser"),
-    ("diffEditor.toggleShowMovedCodeBlocks", "browser"),
-    ("diffEditor.toggleUseInlineViewWhenSpaceIsLimited", "browser"),
-    ("diffEditor.viewMode.inlineTemporary", "browser"),
-    ("diffreview.close", "browser"),
-    ("discoveryTime", "browser"),
-    ("doNotShowAgain", "unknown"),
-    ("done", "browser"),
-    ("down", "browser"),
-    ("editBreakpoint", "browser"),
-    ("editor.action.accessibilityHelpConfigureAssignedKeybindings", "browser"),
-    ("editor.action.accessibilityHelpConfigureKeybindings", "browser"),
-    ("editor.action.accessibilityHelpOpenHelpLink", "browser"),
-    ("editor.action.accessibleViewAcceptInlineCompletion", "browser"),
-    ("editor.action.accessibleViewDisableHint", "browser"),
-    ("editor.action.accessibleViewGoToSymbol", "browser"),
-    ("editor.action.accessibleViewNext", "browser"),
-    ("editor.action.accessibleViewNextCodeBlock", "browser"),
-    ("editor.action.accessibleViewPrevious", "browser"),
-    ("editor.action.accessibleViewPreviousCodeBlock", "browser"),
-    ("editor.action.addCursorsToBottom", "browser"),
-    ("editor.action.addCursorsToTop", "browser"),
-    ("editor.action.addSelectionToNextFindMatch", "browser"),
-    ("editor.action.addSelectionToPreviousFindMatch", "browser"),
-    ("editor.action.announceCursorPosition", "browser"),
-    ("editor.action.autoFix", "browser"),
-    ("editor.action.blockComment", "browser"),
-    ("editor.action.cancelSelectionAnchor", "browser"),
-    ("editor.action.changeAll", "browser"),
-    ("editor.action.changeTabDisplaySize", "browser"),
-    ("editor.action.clipboardCopyAction", "browser"),
-    ("editor.action.clipboardCopyWithSyntaxHighlightingAction", "browser"),
-    ("editor.action.clipboardCutAction", "browser"),
-    ("editor.action.clipboardPasteAction", "browser"),
-    ("editor.action.debugEditorGpuRenderer", "browser"),
-    ("editor.action.decreaseHoverVerbosityLevel", "browser"),
-    ("editor.action.defineKeybinding", "browser"),
-    ("editor.action.deleteLines", "browser"),
-    ("editor.action.detectIndentation", "browser"),
-    ("editor.action.diffReview.next", "browser"),
-    ("editor.action.diffReview.prev", "browser"),
-    ("editor.action.dirtydiff.next", "browser"),
-    ("editor.action.dirtydiff.previous", "browser"),
-    ("editor.action.duplicateSelection", "browser"),
-    ("editor.action.extensioneditor.findNext", "browser"),
-    ("editor.action.extensioneditor.findPrevious", "browser"),
-    ("editor.action.extensioneditor.showfind", "browser"),
-    ("editor.action.findReferences", "browser"),
-    ("editor.action.fixAll", "browser"),
-    ("editor.action.focusNextCursor", "browser"),
-    ("editor.action.focusPreviousCursor", "browser"),
-    ("editor.action.fontZoomIn", "browser"),
-    ("editor.action.fontZoomOut", "browser"),
-    ("editor.action.fontZoomReset", "browser"),
-    ("editor.action.forceRetokenize", "browser"),
-    ("editor.action.format", "browser"),
-    ("editor.action.formatChanges", "browser"),
-    ("editor.action.formatDocument", "browser"),
-    ("editor.action.formatDocument.multiple", "browser"),
-    ("editor.action.formatDocument.none", "browser"),
-    ("editor.action.formatSelection", "browser"),
-    ("editor.action.formatSelection.multiple", "browser"),
-    ("editor.action.goToBottomHover", "browser"),
-    ("editor.action.goToDeclaration", "browser"),
-    ("editor.action.goToImplementation", "browser"),
-    ("editor.action.goToLocations", "browser"),
-    ("editor.action.goToSelectionAnchor", "browser"),
-    ("editor.action.goToTopHover", "browser"),
-    ("editor.action.goToTypeDefinition", "browser"),
-    ("editor.action.gotoLine", "browser"),
-    ("editor.action.gotoOffset", "browser"),
-    ("editor.action.hideColorPicker", "browser"),
-    ("editor.action.hideEmptyEditorHint", "browser"),
-    ("editor.action.hideHover", "browser"),
-    ("editor.action.hideLongLineWarningHover", "browser"),
-    ("editor.action.inPlaceReplace.down", "browser"),
-    ("editor.action.inPlaceReplace.up", "browser"),
-    ("editor.action.increaseHoverVerbosityLevel", "browser"),
-    ("editor.action.indentLines", "browser"),
-    ("editor.action.indentUsingSpaces", "browser"),
-    ("editor.action.indentUsingTabs", "browser"),
-    ("editor.action.indentationToSpaces", "browser"),
-    ("editor.action.indentationToTabs", "browser"),
-    ("editor.action.inlineSuggest.acceptNextLine", "browser"),
-    ("editor.action.inlineSuggest.acceptNextWord", "browser"),
-    ("editor.action.inlineSuggest.cancelSnooze", "browser"),
-    ("editor.action.inlineSuggest.commit", "browser"),
-    ("editor.action.inlineSuggest.commitAlternativeAction", "browser"),
-    ("editor.action.inlineSuggest.dev.extractRepro", "browser"),
-    ("editor.action.inlineSuggest.hide", "browser"),
-    ("editor.action.inlineSuggest.jump", "browser"),
-    ("editor.action.inlineSuggest.renameSymbol", "browser"),
-    ("editor.action.inlineSuggest.showNext", "browser"),
-    ("editor.action.inlineSuggest.showPrevious", "browser"),
-    ("editor.action.inlineSuggest.snooze", "browser"),
-    ("editor.action.inlineSuggest.toggleAlwaysShowToolbar", "browser"),
-    ("editor.action.inlineSuggest.toggleShowCollapsed", "browser"),
-    ("editor.action.inlineSuggest.trigger", "browser"),
-    ("editor.action.insertColorWithStandaloneColorPicker", "browser"),
-    ("editor.action.insertCursorAbove", "browser"),
-    ("editor.action.insertCursorAtEndOfEachLineSelected", "browser"),
-    ("editor.action.insertCursorBelow", "browser"),
-    ("editor.action.insertFinalNewLine", "browser"),
-    ("editor.action.insertLineAfter", "browser"),
-    ("editor.action.insertLineBefore", "browser"),
-    ("editor.action.insertSnippet", "browser"),
-    ("editor.action.inspectTMScopes", "browser"),
-    ("editor.action.inspectTokens", "browser"),
-    ("editor.action.joinLines", "browser"),
-    ("editor.action.jumpToBracket", "browser"),
-    ("editor.action.linkedEditing", "browser"),
-    ("editor.action.marker.next", "browser"),
-    ("editor.action.marker.nextInFiles", "browser"),
-    ("editor.action.marker.prev", "browser"),
-    ("editor.action.marker.prevInFiles", "browser"),
-    ("editor.action.measureExtHostLatency", "both"),
-    ("editor.action.moveSelectionToNextFindMatch", "browser"),
-    ("editor.action.moveSelectionToPreviousFindMatch", "browser"),
-    ("editor.action.nextCommentThreadAction", "browser"),
-    ("editor.action.nextCommentedRangeAction", "browser"),
-    ("editor.action.nextCommentingRange", "browser"),
-    ("editor.action.openDeclarationToTheSide", "browser"),
-    ("editor.action.openLink", "browser"),
-    ("editor.action.organizeImports", "browser"),
-    ("editor.action.outdentLines", "browser"),
-    ("editor.action.pageDownHover", "browser"),
-    ("editor.action.pageUpHover", "browser"),
-    ("editor.action.pasteAs", "browser"),
-    ("editor.action.pasteAsText", "browser"),
-    ("editor.action.peekImplementation", "browser"),
-    ("editor.action.peekLocations", "browser"),
-    ("editor.action.peekTypeDefinition", "browser"),
-    ("editor.action.previewDeclaration", "browser"),
-    ("editor.action.previousCommentThreadAction", "browser"),
-    ("editor.action.previousCommentedRangeAction", "browser"),
-    ("editor.action.previousCommentingRange", "browser"),
-    ("editor.action.quickCommand", "browser"),
-    ("editor.action.quickOutline", "browser"),
-    ("editor.action.refactor", "browser"),
-    ("editor.action.reindentlines", "browser"),
-    ("editor.action.reindentselectedlines", "browser"),
-    ("editor.action.removeBrackets", "browser"),
-    ("editor.action.removeDuplicateLines", "browser"),
-    ("editor.action.rename", "browser"),
-    ("editor.action.renderWhitespace.all", "browser"),
-    ("editor.action.renderWhitespace.boundary", "browser"),
-    ("editor.action.renderWhitespace.none", "browser"),
-    ("editor.action.renderWhitespace.selection", "browser"),
-    ("editor.action.renderWhitespace.trailing", "browser"),
-    ("editor.action.resetSuggestSize", "browser"),
-    ("editor.action.reverseLines", "browser"),
-    ("editor.action.scrollDownHover", "browser"),
-    ("editor.action.scrollLeftHover", "browser"),
-    ("editor.action.scrollRightHover", "browser"),
-    ("editor.action.scrollUpHover", "browser"),
-    ("editor.action.selectAll", "browser"),
-    ("editor.action.selectFromAnchorToCursor", "browser"),
-    ("editor.action.selectHighlights", "browser"),
-    ("editor.action.selectToBracket", "browser"),
-    ("editor.action.selectionClipboardPaste", "unknown"),
-    ("editor.action.setSelectionAnchor", "browser"),
-    ("editor.action.showContextMenu", "browser"),
-    ("editor.action.showDefinitionPreviewHover", "browser"),
-    ("editor.action.showHover", "browser"),
-    ("editor.action.showReferences", "browser"),
-    ("editor.action.showSnippets", "browser"),
-    ("editor.action.smartSelect.grow", "browser"),
-    ("editor.action.sourceAction", "browser"),
-    ("editor.action.startDebugTextMate", "unknown"),
-    ("editor.action.submitComment", "browser"),
-    ("editor.action.toggleColumnSelection", "browser"),
-    ("editor.action.toggleHighContrast", "browser"),
-    ("editor.action.toggleMinimap", "browser"),
-    ("editor.action.toggleOvertypeInsertMode", "browser"),
-    ("editor.action.toggleRenderControlCharacter", "browser"),
-    ("editor.action.toggleRenderWhitespace", "browser"),
-    ("editor.action.toggleScreenReaderAccessibilityMode", "browser"),
-    ("editor.action.toggleTabFocusMode", "browser"),
-    ("editor.action.toggleWordWrap", "browser"),
-    ("editor.action.transformToCamelcase", "browser"),
-    ("editor.action.transformToKebabcase", "browser"),
-    ("editor.action.transformToLowercase", "browser"),
-    ("editor.action.transformToPascalcase", "browser"),
-    ("editor.action.transformToSnakecase", "browser"),
-    ("editor.action.transformToTitlecase", "browser"),
-    ("editor.action.transformToUppercase", "browser"),
-    ("editor.action.transpose", "browser"),
-    ("editor.action.transposeLetters", "browser"),
-    ("editor.action.triggerParameterHints", "browser"),
-    ("editor.action.triggerSuggest", "both"),
-    ("editor.action.trimTrailingWhitespace", "browser"),
-    ("editor.action.unicodeHighlight.disableHighlightingInComments", "browser"),
-    ("editor.action.unicodeHighlight.disableHighlightingInStrings", "browser"),
-    (
-        "editor.action.unicodeHighlight.disableHighlightingOfAmbiguousCharacters",
-        "browser",
-    ),
-    (
-        "editor.action.unicodeHighlight.disableHighlightingOfInvisibleCharacters",
-        "browser",
-    ),
-    (
-        "editor.action.unicodeHighlight.disableHighlightingOfNonBasicAsciiCharacters",
-        "browser",
-    ),
-    ("editor.action.unicodeHighlight.showExcludeOptions", "browser"),
-    ("editor.action.webvieweditor.findNext", "browser"),
-    ("editor.action.webvieweditor.findPrevious", "browser"),
-    ("editor.action.webvieweditor.hideFind", "browser"),
-    ("editor.action.webvieweditor.showFind", "browser"),
-    ("editor.action.wordHighlight.trigger", "browser"),
-    ("editor.createFoldingRangeFromSelection", "browser"),
-    ("editor.debug.action.addLogPoint", "browser"),
-    ("editor.debug.action.closeExceptionWidget", "browser"),
-    ("editor.debug.action.conditionalBreakpoint", "browser"),
-    ("editor.debug.action.copyAddress", "browser"),
-    ("editor.debug.action.editBreakpoint", "browser"),
-    ("editor.debug.action.runToCursor", "browser"),
-    ("editor.debug.action.selectionToRepl", "browser"),
-    ("editor.debug.action.selectionToWatch", "browser"),
-    ("editor.debug.action.showDebugHover", "browser"),
-    ("editor.debug.action.stepIntoTargets", "browser"),
-    ("editor.debug.action.toggleBreakpoint", "browser"),
-    ("editor.debug.action.toggleInlineBreakpoint", "browser"),
-    ("editor.debug.action.triggerByBreakpoint", "browser"),
-    ("editor.detectLanguage", "browser"),
-    ("editor.emmet.action.expandAbbreviation", "browser"),
-    ("editor.fold", "browser"),
-    ("editor.foldAll", "browser"),
-    ("editor.foldAllBlockComments", "browser"),
-    ("editor.foldAllExcept", "browser"),
-    ("editor.foldAllMarkerRegions", "browser"),
-    ("editor.foldRecursively", "browser"),
-    ("editor.gotoNextFold", "browser"),
-    ("editor.gotoNextSymbolFromResult.cancel", "browser"),
-    ("editor.gotoParentFold", "browser"),
-    ("editor.gotoPreviousFold", "browser"),
-    ("editor.inlayHints.Reset", "browser"),
-    ("editor.removeManualFoldingRanges", "browser"),
-    ("editor.tabs.addTab", "browser"),
-    ("editor.toggleFold", "browser"),
-    ("editor.toggleFoldRecursively", "browser"),
-    ("editor.toggleImportFold", "browser"),
-    ("editor.unfold", "browser"),
-    ("editor.unfoldAll", "browser"),
-    ("editor.unfoldAllExcept", "browser"),
-    ("editor.unfoldAllMarkerRegions", "browser"),
-    ("editor.unfoldRecursively", "browser"),
-    ("editorType.openModified", "browser"),
-    ("editorType.openOriginal", "browser"),
-    ("enable", "browser"),
-    ("execCopy", "unknown"),
-    ("execCut", "unknown"),
-    ("execPaste", "unknown"),
-    ("expandLineSelection", "browser"),
-    ("expandSectionCodeAction", "browser"),
-    ("explorer.download", "browser"),
-    ("explorer.newFile", "browser"),
-    ("explorer.newFolder", "browser"),
-    ("explorer.openAndPassFocus", "browser"),
-    ("explorer.openToSide", "browser"),
-    ("explorer.openWith", "browser"),
-    ("explorer.upload", "browser"),
-    ("extension.bisect.next", "browser"),
-    ("extension.bisect.start", "browser"),
-    ("extension.bisect.stop", "browser"),
-    ("extension.installing", "browser"),
-    ("extension.open", "browser"),
-    ("extension.promptExtensionInstallFailure", "browser"),
-    ("extensionEditor.manageExtension", "browser"),
-    ("extensions.action.openExtension", "browser"),
-    ("extensions.action.statusLabel", "browser"),
-    ("extensions.config", "browser"),
-    ("extensions.disable", "browser"),
-    ("extensions.disableAIGlobally", "browser"),
-    ("extensions.disableAIInWorkspace", "browser"),
-    ("extensions.disableForWorkspace", "browser"),
-    ("extensions.disableGlobally", "browser"),
-    ("extensions.enable", "browser"),
-    ("extensions.enableAIGlobally", "browser"),
-    ("extensions.enableAIInWorkspace", "browser"),
-    ("extensions.enableForWorkspace", "browser"),
-    ("extensions.enableGlobally", "browser"),
-    ("extensions.ignore", "browser"),
-    ("extensions.install", "browser"),
-    ("extensions.installRemote", "browser"),
-    ("extensions.installWorkspace", "browser"),
-    ("extensions.jsonConfig", "browser"),
-    ("extensions.manage", "browser"),
-    ("extensions.output", "browser"),
-    ("extensions.restart", "browser"),
-    ("extensions.runtimeState", "browser"),
-    ("extensions.start", "browser"),
-    ("extensions.status", "browser"),
-    ("extensions.stop", "browser"),
-    ("extensions.sync", "browser"),
-    ("extensions.uninstall", "browser"),
-    ("extensionsAction.migrateDeprecatedExtension", "browser"),
-    ("fileWorkingCopy.overwrite", "both"),
-    ("fileWorkingCopy.retry", "both"),
-    ("fileWorkingCopy.revert", "both"),
-    ("fileWorkingCopy.saveAs", "both"),
-    ("fileWorkingCopy.saveElevated", "both"),
-    ("fileWorkingCopy.unlock", "both"),
-    ("files.participants.resetChoice", "browser"),
-    ("filesExplorer.cancelCut", "browser"),
-    ("filesExplorer.copy", "browser"),
-    ("filesExplorer.cut", "browser"),
-    ("filesExplorer.openFilePreserveFocus", "browser"),
-    ("filesExplorer.paste", "browser"),
-    ("firstCompressedFolder", "browser"),
-    ("focusNextRenameSuggestion", "browser"),
-    ("focusPreviousRenameSuggestion", "browser"),
-    ("forceKillProcess", "browser"),
-    ("getContextKeyInfo", "browser"),
-    ("goToNextReference", "browser"),
-    ("goToNextReferenceFromEmbeddedEditor", "browser"),
-    ("goToPreviousReference", "browser"),
-    ("goToPreviousReferenceFromEmbeddedEditor", "browser"),
-    ("goToSettingsAction", "browser"),
-    ("hideAccounts", "browser"),
-    ("hideCodeActionWidget", "browser"),
-    ("hideCompactMenu", "browser"),
-    ("history.showNext", "browser"),
-    ("history.showPrevious", "browser"),
-    ("iconSelectBox.reset", "browser"),
-    ("imageCarousel.cancelMarkUp", "browser"),
-    ("imageCarousel.download", "browser"),
-    ("imageCarousel.markUp", "browser"),
-    ("imagePreview.copyImage", "browser"),
-    ("imagePreview.reopenAsPreview", "browser"),
-    ("imagePreview.reopenAsText", "browser"),
-    ("imagePreview.selectZoomLevel", "browser"),
-    ("imagePreview.zoomIn", "browser"),
-    ("imagePreview.zoomOut", "browser"),
-    ("importProfile", "browser"),
-    ("increaseSearchEditorContextLines", "browser"),
-    ("inlineChat.fixDiagnostics", "browser"),
-    ("inlineChat.start", "both"),
-    ("inlineChat.start", "browser"),
-    ("inlineChat2.continueInChat", "browser"),
-    ("inlineChat2.rephrase", "browser"),
-    ("install", "browser"),
-    ("installAdditionalDebuggers", "browser"),
-    ("interactive.execute", "browser"),
-    ("interactive.history.focus", "browser"),
-    ("interactive.history.next", "browser"),
-    ("interactive.history.previous", "browser"),
-    ("interactive.input.clear", "browser"),
-    ("interactive.input.focus", "browser"),
-    ("interactive.open", "both"),
-    ("interactive.scrollToBottom", "browser"),
-    ("interactive.scrollToTop", "browser"),
-    ("interactiveEditor.start", "browser"),
-    ("jumpToPrevSnippetPlaceholder", "browser"),
-    ("keybindings.editor.acceptWhenExpression", "browser"),
-    ("keybindings.editor.addKeybinding", "browser"),
-    ("keybindings.editor.clearSearchHistory", "browser"),
-    ("keybindings.editor.clearSearchResults", "browser"),
-    ("keybindings.editor.copyCommandKeybindingEntry", "browser"),
-    ("keybindings.editor.copyCommandTitle", "browser"),
-    ("keybindings.editor.copyKeybindingEntry", "browser"),
-    ("keybindings.editor.defineKeybinding", "browser"),
-    ("keybindings.editor.defineWhenExpression", "browser"),
-    ("keybindings.editor.focusKeybindings", "browser"),
-    ("keybindings.editor.recordSearchKeys", "browser"),
-    ("keybindings.editor.rejectWhenExpression", "browser"),
-    ("keybindings.editor.removeKeybinding", "browser"),
-    ("keybindings.editor.resetKeybinding", "browser"),
-    ("keybindings.editor.searchKeybindings", "browser"),
-    ("keybindings.editor.showConflicts", "browser"),
-    ("keybindings.editor.showDefaultKeybindings", "browser"),
-    ("keybindings.editor.showExtensionKeybindings", "browser"),
-    ("keybindings.editor.showUserKeybindings", "browser"),
-    ("keybindings.editor.toggleSortByPrecedence", "browser"),
-    ("killProcess", "browser"),
-    ("label", "browser"),
-    ("lastCompressedFolder", "browser"),
-    ("layoutEditorGroups", "browser"),
-    ("list.clear", "browser"),
-    ("list.closeFind", "browser"),
-    ("list.collapse", "browser"),
-    ("list.collapseAll", "browser"),
-    ("list.collapseAllToFocus", "browser"),
-    ("list.expand", "browser"),
-    ("list.expandSelectionDown", "browser"),
-    ("list.expandSelectionUp", "browser"),
-    ("list.find", "browser"),
-    ("list.find.replInputFocus", "browser"),
-    ("list.focusAnyDown", "browser"),
-    ("list.focusAnyFirst", "browser"),
-    ("list.focusAnyLast", "browser"),
-    ("list.focusAnyUp", "browser"),
-    ("list.focusDown", "browser"),
-    ("list.focusFirst", "browser"),
-    ("list.focusLast", "browser"),
-    ("list.focusPageDown", "browser"),
-    ("list.focusPageUp", "browser"),
-    ("list.focusParent", "browser"),
-    ("list.focusUp", "browser"),
-    ("list.resizeColumn", "browser"),
-    ("list.scrollDown", "browser"),
-    ("list.scrollLeft", "browser"),
-    ("list.scrollRight", "browser"),
-    ("list.scrollUp", "browser"),
-    ("list.select", "browser"),
-    ("list.selectAll", "browser"),
-    ("list.selectAndPreserveFocus", "browser"),
-    ("list.showHover", "browser"),
-    ("list.stickyScroll.collapse", "browser"),
-    ("list.stickyScrollselect", "browser"),
-    ("list.stickyScrolltoggleExpand", "browser"),
-    ("list.toggleExpand", "browser"),
-    ("list.toggleFilterOnType", "browser"),
-    ("list.toggleFindMatchType", "browser"),
-    ("list.toggleFindMode", "browser"),
-    ("list.toggleKeyboardNavigation", "browser"),
-    ("list.toggleSelection", "browser"),
-    ("list.triggerTypeNavigation", "browser"),
-    ("lm.addLanguageModelsProviderGroup", "browser"),
-    ("lm.migrateLanguageModelsProviderGroup", "browser"),
-    ("loadedScripts.collapse", "browser"),
-    ("loading", "browser"),
-    ("manageDynamicAuthProviders", "browser"),
-    ("manageVendor", "browser"),
-    ("manageWorkspaceTrust", "browser"),
-    ("mcpServer.disable", "browser"),
-    ("mcpServer.disableForWorkspace", "browser"),
-    ("mcpServer.disableGlobally", "browser"),
-    ("mcpServer.enable", "browser"),
-    ("mcpServer.enableForWorkspace", "browser"),
-    ("mcpServer.enableGlobally", "browser"),
-    ("mcpServer.manage", "browser"),
-    ("menu.resetHiddenStates", "both"),
-    ("merge.acceptAllInput1", "browser"),
-    ("merge.acceptAllInput2", "browser"),
-    ("merge.columnLayout", "browser"),
-    ("merge.dev.copyContentsJson", "browser"),
-    ("merge.dev.loadContentsFromFolder", "browser"),
-    ("merge.dev.openContentsJson", "unknown"),
-    ("merge.dev.openSelectionInTemporaryMergeEditor", "unknown"),
-    ("merge.dev.saveContentsToFolder", "browser"),
-    ("merge.goToNextUnhandledConflict", "browser"),
-    ("merge.goToPreviousUnhandledConflict", "browser"),
-    ("merge.mixedLayout", "browser"),
-    ("merge.openBaseEditor", "browser"),
-    ("merge.openResult", "browser"),
-    ("merge.showBase", "browser"),
-    ("merge.showBaseCenter", "browser"),
-    ("merge.showBaseTop", "browser"),
-    ("merge.showNonConflictingChanges", "browser"),
-    ("merge.toggleActiveConflictInput1", "browser"),
-    ("merge.toggleActiveConflictInput2", "browser"),
-    ("mergeEditor.compareInput1WithBase", "browser"),
-    ("mergeEditor.compareInput2WithBase", "browser"),
-    ("mergeEditor.resetCloseWithConflictsChoice", "browser"),
-    ("mergeEditor.resetResultToBaseAndAutoMerge", "browser"),
-    ("modelRouterForm.keepChanges", "browser"),
-    ("moveActiveEditor", "browser"),
-    ("moveFileToTrash", "browser"),
-    ("multiDiffEditor.collapseAll", "browser"),
-    ("multiDiffEditor.expandAll", "browser"),
-    ("multiDiffEditor.focusFileList", "browser"),
-    ("multiDiffEditor.goToFile", "browser"),
-    ("multiDiffEditor.goToNextChange", "browser"),
-    ("multiDiffEditor.goToPreviousChange", "browser"),
-    ("multiDiffEditor.openLayoutDebug", "browser"),
-    ("multiDiffEditor.positionFileListLeft", "browser"),
-    ("multiDiffEditor.positionFileListRight", "browser"),
-    ("multiDiffEditor.toggleFileList", "browser"),
-    ("multiDiffEditor.toggleSyncSplitView", "browser"),
-    ("multiDiffEditor.viewFileListAsList", "browser"),
-    ("multiDiffEditor.viewFileListAsTree", "browser"),
-    ("multiple", "browser"),
-    ("name", "browser"),
-    ("newProfile", "browser"),
-    ("newSessionWorkspacePicker.quickChat", "browser"),
-    ("nextCompressedFolder", "browser"),
-    ("noop", "both"),
-    ("noop", "browser"),
-    ("noteMultiCursor.deleteLeft", "browser"),
-    ("noteMultiCursor.deleteRight", "browser"),
-    ("noteMultiCursor.exit", "browser"),
-    ("notebook.action.changeTabDisplaySize", "browser"),
-    ("notebook.action.convertIndentationToSpaces", "browser"),
-    ("notebook.action.convertIndentationToTabs", "browser"),
-    ("notebook.action.indentUsingSpaces", "browser"),
-    ("notebook.action.indentUsingTabs", "browser"),
-    ("notebook.action.toggleNotebookStickyScroll", "browser"),
-    ("notebook.addFindMatchToSelection", "browser"),
-    ("notebook.cell.cancelExecution", "browser"),
-    ("notebook.cell.changeLanguage", "browser"),
-    ("notebook.cell.changeToCode", "browser"),
-    ("notebook.cell.changeToMarkdown", "browser"),
-    ("notebook.cell.chat.explainError", "browser"),
-    ("notebook.cell.chat.fixError", "browser"),
-    ("notebook.cell.chat.start", "browser"),
-    ("notebook.cell.chat.startAtTop", "browser"),
-    ("notebook.cell.clearOutputs", "browser"),
-    ("notebook.cell.collapseAllCellInputs", "browser"),
-    ("notebook.cell.collapseAllCellOutputs", "browser"),
-    ("notebook.cell.collapseCellInput", "browser"),
-    ("notebook.cell.collapseCellOutput", "browser"),
-    ("notebook.cell.copy", "browser"),
-    ("notebook.cell.copyDown", "browser"),
-    ("notebook.cell.copyUp", "browser"),
-    ("notebook.cell.cursorPageDown", "browser"),
-    ("notebook.cell.cursorPageDownSelect", "browser"),
-    ("notebook.cell.cursorPageUp", "browser"),
-    ("notebook.cell.cursorPageUpSelect", "browser"),
-    ("notebook.cell.cut", "browser"),
-    ("notebook.cell.delete", "browser"),
-    ("notebook.cell.detectLanguage", "browser"),
-    ("notebook.cell.edit", "browser"),
-    ("notebook.cell.execute", "browser"),
-    ("notebook.cell.executeAndFocusContainer", "browser"),
-    ("notebook.cell.executeAndInsertBelow", "browser"),
-    ("notebook.cell.executeAndSelectBelow", "browser"),
-    ("notebook.cell.executeCellAndBelow", "browser"),
-    ("notebook.cell.executeCellsAbove", "browser"),
-    ("notebook.cell.expandAllCellInputs", "browser"),
-    ("notebook.cell.expandAllCellOutputs", "browser"),
-    ("notebook.cell.expandCellInput", "browser"),
-    ("notebook.cell.expandCellOutput", "browser"),
-    ("notebook.cell.focusInOutput", "browser"),
-    ("notebook.cell.focusOutOutput", "browser"),
-    ("notebook.cell.insertCodeCellAtTop", "browser"),
-    ("notebook.cell.insertMarkdownCellAtTop", "browser"),
-    ("notebook.cell.joinAbove", "browser"),
-    ("notebook.cell.joinBelow", "browser"),
-    ("notebook.cell.joinSelected", "browser"),
-    ("notebook.cell.moveDown", "browser"),
-    ("notebook.cell.moveUp", "browser"),
-    ("notebook.cell.nullAction", "browser"),
-    ("notebook.cell.openFailureActions", "browser"),
-    ("notebook.cell.output.selectAll", "browser"),
-    ("notebook.cell.paste", "browser"),
-    ("notebook.cell.pasteAbove", "browser"),
-    ("notebook.cell.quitEdit", "browser"),
-    ("notebook.cell.split", "browser"),
-    ("notebook.cell.toggleLineNumbers", "browser"),
-    ("notebook.cell.toggleOutputScrolling", "browser"),
-    ("notebook.cell.toggleOutputs", "browser"),
-    ("notebook.cellOuput.showEmptyOutputs", "browser"),
-    ("notebook.cellOutput.addToChat", "browser"),
-    ("notebook.cellOutput.copy", "browser"),
-    ("notebook.cellOutput.openInOutputPreview", "browser"),
-    ("notebook.cellOutput.openInTextEditor", "browser"),
-    ("notebook.cellOutput.saveImage", "browser"),
-    ("notebook.centerActiveCell", "browser"),
-    ("notebook.chat.selectAndInsertKernelVariable", "browser"),
-    ("notebook.clearAllCellsOutputs", "browser"),
-    ("notebook.clearAllInlineValues", "browser"),
-    ("notebook.clearNotebookEdtitorTypeCache", "browser"),
-    ("notebook.clearNotebookKernelsMRUCache", "browser"),
-    ("notebook.commentSelectedCells", "browser"),
-    ("notebook.developer.addViewZones", "browser"),
-    ("notebook.diff.action.next", "browser"),
-    ("notebook.diff.action.previous", "browser"),
-    ("notebook.diff.cell.revertInput", "browser"),
-    ("notebook.diff.cell.revertMetadata", "browser"),
-    ("notebook.diff.cell.revertOutputs", "browser"),
-    ("notebook.diff.cell.switchOutputRenderingStyleToText", "browser"),
-    ("notebook.diff.cell.toggleCollapseUnchangedRegions", "browser"),
-    ("notebook.diff.inline.toggle", "browser"),
-    ("notebook.diff.openFile", "browser"),
-    ("notebook.diff.revertMetadata", "browser"),
-    ("notebook.diff.showMetadata", "browser"),
-    ("notebook.diff.showOutputs", "browser"),
-    ("notebook.diff.switchToText", "browser"),
-    ("notebook.diffEditor.2.cell.revertInput", "browser"),
-    ("notebook.diffEditor.2.cell.revertMetadata", "browser"),
-    ("notebook.diffEditor.2.cell.revertOutputs", "browser"),
-    ("notebook.diffEditor.2.goToCell", "browser"),
-    ("notebook.diffEditor.hideUnchangedCells", "browser"),
-    ("notebook.diffEditor.showUnchangedCells", "browser"),
-    ("notebook.execute", "browser"),
-    ("notebook.find", "browser"),
-    ("notebook.findNext.fromWidget", "browser"),
-    ("notebook.findPrevious.fromWidget", "browser"),
-    ("notebook.focusBottom", "browser"),
-    ("notebook.focusNextEditor", "browser"),
-    ("notebook.focusPreviousEditor", "browser"),
-    ("notebook.focusTop", "browser"),
-    ("notebook.fold", "browser"),
-    ("notebook.format", "browser"),
-    ("notebook.formatCell", "browser"),
-    ("notebook.hideFind", "browser"),
-    ("notebook.inspectLayout", "browser"),
-    ("notebook.openVariablesView", "browser"),
-    ("notebook.outline.toggleCodeCellSymbols", "browser"),
-    ("notebook.outline.toggleCodeCells", "browser"),
-    ("notebook.outline.toggleShowMarkdownHeadersOnly", "browser"),
-    ("notebook.quitEditAllCells", "browser"),
-    ("notebook.renderAllMarkdownCells", "browser"),
-    ("notebook.revealLastFailedCell", "browser"),
-    ("notebook.revealRunningCell", "browser"),
-    ("notebook.saveMimeTypeOrder", "browser"),
-    ("notebook.section.expandSection", "browser"),
-    ("notebook.section.foldSection", "browser"),
-    ("notebook.section.runCells", "browser"),
-    ("notebook.section.runSingleCell", "browser"),
-    ("notebook.selectAllFindMatches", "browser"),
-    ("notebook.selectIndentation", "browser"),
-    ("notebook.selectKernel", "both"),
-    ("notebook.setProfile", "browser"),
-    ("notebook.toggle.diff.cell.ignoreTrimWhitespace", "browser"),
-    ("notebook.toggleCellToolbarPosition", "browser"),
-    ("notebook.toggleCellToolbarPositionFromEditorTitle", "browser"),
-    ("notebook.toggleLayoutTroubleshoot", "browser"),
-    ("notebook.toggleLineNumbers", "browser"),
-    ("notebook.toggleLineNumbersFromEditorTitle", "browser"),
-    ("notebook.unfold", "browser"),
-    ("notification.acceptPrimaryAction", "browser"),
-    ("notification.clear", "browser"),
-    ("notification.collapse", "browser"),
-    ("notification.expand", "browser"),
-    ("notification.toggle", "browser"),
-    ("notifications.clearAll", "browser"),
-    ("notifications.focusFirstToast", "browser"),
-    ("notifications.focusLastToast", "browser"),
-    ("notifications.focusNextToast", "browser"),
-    ("notifications.focusPreviousToast", "browser"),
-    ("notifications.focusToasts", "browser"),
-    ("notifications.hideList", "browser"),
-    ("notifications.hideToasts", "browser"),
-    ("notifications.showList", "browser"),
-    ("notifications.toggleDoNotDisturbMode", "browser"),
-    ("notifications.toggleDoNotDisturbModeBySource", "browser"),
-    ("notifications.toggleList", "browser"),
-    ("open sync file", "browser"),
-    ("openArgv", "unknown"),
-    ("openEditors.closeAll", "browser"),
-    ("openEditors.newUntitledFile", "browser"),
-    ("openInOriginalWindow", "browser"),
-    ("openReference", "browser"),
-    ("openReferenceToSide", "browser"),
-    ("outline.collapse", "browser"),
-    ("outline.expand", "browser"),
-    ("outline.filterOnType", "browser"),
-    ("outline.followCursor", "browser"),
-    ("outline.sortByKind", "browser"),
-    ("outline.sortByName", "browser"),
-    ("outline.sortByPosition", "browser"),
-    ("path", "browser"),
-    ("perf.event.profiling", "browser"),
-    ("perf.insta.printAsyncCycles", "browser"),
-    ("perf.insta.printTraces", "browser"),
-    ("perfview.show", "browser"),
-    ("planReviewFeedback.action.clearAll", "browser"),
-    ("planReviewFeedback.action.submit", "browser"),
-    ("previousCompressedFolder", "browser"),
-    ("primaryAction", "browser"),
-    ("progress.cancel", "browser"),
-    ("quickDiff.base.switch", "browser"),
-    ("quickInput.accept", "browser"),
-    ("redo", "browser"),
-    ("refactorPreview.apply", "browser"),
-    ("refactorPreview.discard", "browser"),
-    ("refactorPreview.groupByFile", "browser"),
-    ("refactorPreview.groupByType", "browser"),
-    ("refactorPreview.toggleCheckedState", "browser"),
-    ("refactorPreview.toggleGrouping", "browser"),
-    ("registerWindowTitleVariable", "browser"),
-    ("reload", "browser"),
-    ("remoteConnections.devTunnel", "unknown"),
-    ("remoteConnections.githubEnvironment", "unknown"),
-    ("remoteConnections.off", "unknown"),
-    ("remoteConnections.organizationSupport", "unknown"),
-    ("remoteConnections.rename", "unknown"),
-    ("remoteConnections.setUpCopilot", "unknown"),
-    ("remoteConnections.sharing", "unknown"),
-    ("remoteConnections.viewSetting", "unknown"),
-    ("remoteExplorer.toggleForwardedPortsView", "browser"),
-    ("remotes.header.addSSHHost", "browser"),
-    ("remotes.header.addWebSocketHost", "browser"),
-    ("remotes.header.createDevContainer", "browser"),
-    ("remotes.header.signInToTunnels", "browser"),
-    ("remotes.troubleshootFailure", "browser"),
-    ("removeInlineBreakpoint", "browser"),
-    ("removeRootFolder", "browser"),
-    ("renameFile", "browser"),
-    ("renameGroupAction", "browser"),
-    ("reopenActiveEditorWith", "browser"),
-    ("repl.action.acceptInput", "browser"),
-    ("repl.action.clearFilterText", "browser"),
-    ("repl.action.copyAll", "browser"),
-    ("repl.action.filter", "browser"),
-    ("repl.action.find", "browser"),
-    ("repl.execute", "browser"),
-    ("repl.focusLastItemExecuted", "browser"),
-    ("repl.input.focus", "browser"),
-    ("report.slow", "unknown"),
-    ("rerunSearchEditorSearch", "browser"),
-    ("reset", "browser"),
-    ("resetGettingStartedProgress", "browser"),
-    ("resetLocationAction", "browser"),
-    ("resetThisMenu", "browser"),
-    ("revealFileInOS", "unknown"),
-    ("revealInExplorer", "browser"),
-    ("revealReference", "browser"),
-    ("runCommands", "both"),
-    ("runToLine", "browser"),
-    ("saveAll", "browser"),
-    ("scheduledRequest.save", "browser"),
-    ("scm.acceptInput", "browser"),
-    ("scm.clearInput", "browser"),
-    ("scm.clearValidation", "browser"),
-    ("scm.editor.triggerSetup", "browser"),
-    ("scm.forceViewNextCommit", "browser"),
-    ("scm.forceViewPreviousCommit", "browser"),
-    ("scm.input.triggerSetup", "browser"),
-    ("scm.openInIntegratedTerminal", "browser"),
-    ("scm.openInTerminal", "browser"),
-    ("scm.setActiveProvider", "browser"),
-    ("scm.viewNextCommit", "browser"),
-    ("scm.viewPreviousCommit", "browser"),
-    ("search.action.focusFilesToExclude", "browser"),
-    ("search.action.focusFilesToInclude", "browser"),
-    ("search.action.focusQueryEditorWidget", "browser"),
-    ("search.action.openEditor", "browser"),
-    ("search.action.openInEditor", "browser"),
-    ("search.action.openNewEditorFromView", "browser"),
-    ("search.action.openNewEditorToSide", "browser"),
-    ("search.action.replaceAll", "browser"),
-    ("search.searchEditor.action.deleteFileResults", "browser"),
-    ("selectAllSearchEditorMatches", "browser"),
-    ("selectDefaultTestConfigurations", "browser"),
-    ("selectForCompare", "browser"),
-    ("selectNextCodeAction", "browser"),
-    ("selectPrevCodeAction", "browser"),
-    ("sessionChatPills.copyIssue", "browser"),
-    ("sessionChatPills.copyPullRequest", "browser"),
-    ("sessionChatPills.openPullRequestChanges", "browser"),
-    ("sessionChatPills.removeIssue", "browser"),
-    ("sessionChatPills.removePullRequest", "browser"),
-    ("sessions.action.fixCIChecks", "browser"),
-    ("sessions.action.revealCIChecks", "browser"),
-    ("sessions.action.showMultipleChatTabs", "browser"),
-    ("sessions.action.showSingleChat", "browser"),
-    ("sessions.action.titleBarAccountWidget", "browser"),
-    ("sessions.agentHost.agentMerge.openDefaults", "browser"),
-    ("sessions.agentHost.agentPicker", "browser"),
-    ("sessions.agentHost.mobileChatInputConfigPicker", "browser"),
-    ("sessions.agentHost.newSessionApprovePicker", "browser"),
-    ("sessions.agentHost.newSessionCodexApprovalsPicker", "browser"),
-    ("sessions.agentHost.newSessionModePicker", "browser"),
-    ("sessions.agentHost.newSessionPermissionModePicker", "browser"),
-    ("sessions.agentHost.openAgentPicker", "browser"),
-    ("sessions.agentHost.runningSessionCodexApprovalsPicker", "browser"),
-    ("sessions.agentHost.runningSessionConfigPicker", "browser"),
-    ("sessions.agentHost.runningSessionModePicker", "browser"),
-    ("sessions.agentHost.runningSessionPermissionModePicker", "browser"),
-    ("sessions.agentHost.showBranchChanges", "browser"),
-    ("sessions.agentHostFilter.pick", "browser"),
-    ("sessions.aquarium.simulateStreak", "browser"),
-    ("sessions.aquarium.toggleActionVisibility", "browser"),
-    ("sessions.arrangeSessions", "browser"),
-    ("sessions.artifacts.copyCommitHash", "browser"),
-    ("sessions.artifacts.copyFileRelativePath", "browser"),
-    ("sessions.artifacts.download", "browser"),
-    ("sessions.artifacts.downloadImage", "browser"),
-    ("sessions.artifacts.remove", "browser"),
-    ("sessions.artifacts.revealInOS", "browser"),
-    ("sessions.automations.acceptSkillCompletion", "browser"),
-    ("sessions.automations.import", "browser"),
-    ("sessions.automations.markAllRead", "browser"),
-    ("sessions.automations.toggleShowDisabled", "browser"),
-    ("sessions.blockedSessions.ignoreAllInputNeeded", "browser"),
-    ("sessions.changeGroupColor", "browser"),
-    ("sessions.changeGroupIcon", "browser"),
-    ("sessions.chat.addSessionReference", "browser"),
-    ("sessions.chat.disableSessionStorageCleanupSuggestions", "browser"),
-    ("sessions.chat.manageAgentSessionWorktrees", "browser"),
-    ("sessions.chat.replacePromptTemplatePlaceholder", "browser"),
-    ("sessions.chatCompositeBar.addChat", "browser"),
-    ("sessions.chatCompositeBar.close", "browser"),
-    ("sessions.chatCompositeBar.closeAllChats", "browser"),
-    ("sessions.chatCompositeBar.closeChat", "browser"),
-    ("sessions.chatCompositeBar.closeOtherChats", "browser"),
-    ("sessions.chatCompositeBar.deleteChat", "browser"),
-    ("sessions.chatCompositeBar.navigateNextChat", "browser"),
-    ("sessions.chatCompositeBar.navigatePreviousChat", "browser"),
-    ("sessions.chatCompositeBar.renameChat", "browser"),
-    ("sessions.chatCompositeBar.reopenLastClosedChat", "browser"),
-    ("sessions.chatCompositeBar.toggleMaximize", "browser"),
-    ("sessions.chatCompositeBar.togglePin", "browser"),
-    ("sessions.chatCompositeBar.togglePinChat", "browser"),
-    ("sessions.chatWindow.closeEditorArea", "browser"),
-    ("sessions.chatWindow.moveToMainWindow", "browser"),
-    ("sessions.chatWindow.newSession", "browser"),
-    ("sessions.chatWindow.openChat", "browser"),
-    ("sessions.chatsPicker.quickNavigateNext", "browser"),
-    ("sessions.chatsPicker.quickNavigatePrevious", "browser"),
-    ("sessions.closeAllSessions", "browser"),
-    ("sessions.closeEditorArea", "browser"),
-    ("sessions.closeMobileSidebarDrawer", "browser"),
-    ("sessions.codeReview.run", "browser"),
-    ("sessions.commandCenter.hideSessions", "browser"),
-    ("sessions.commandCenter.searchSessions", "browser"),
-    ("sessions.commandCenter.showAllSessions", "browser"),
-    ("sessions.compareModels", "browser"),
-    ("sessions.connectRemote", "unknown"),
-    ("sessions.copyAgentHostChatLink", "browser"),
-    ("sessions.copyAgentHostSessionLink", "browser"),
-    ("sessions.createGroup", "browser"),
-    ("sessions.createSubgroup", "browser"),
-    ("sessions.customView.hideTestView", "browser"),
-    ("sessions.customView.showTestView", "browser"),
-    ("sessions.customView.testView.ping", "browser"),
-    ("sessions.customization.overview", "browser"),
-    ("sessions.debug.chatPills.copyArtifactPath", "browser"),
-    ("sessions.debug.showFakeChatPills", "browser"),
-    ("sessions.deleteGroupAction", "browser"),
-    ("sessions.detachChat", "browser"),
-    ("sessions.devContainer.installAppleContainer", "unknown"),
-    ("sessions.devContainer.showEnvironmentLog", "browser"),
-    ("sessions.drafts.delete", "browser"),
-    ("sessions.drafts.open", "browser"),
-    ("sessions.drafts.resume", "browser"),
-    ("sessions.editGroupAction", "browser"),
-    ("sessions.evenSessionSizes", "browser"),
-    ("sessions.files.action.collapseExplorerFolders", "browser"),
-    ("sessions.files.action.downloadRemoteFile", "browser"),
-    ("sessions.files.action.findInFolder", "browser"),
-    ("sessions.focusActiveSession", "browser"),
-    ("sessions.focusNewSessionBranchPicker", "browser"),
-    ("sessions.focusNewSessionEnvironmentPicker", "browser"),
-    ("sessions.focusNewSessionHarnessPicker", "browser"),
-    ("sessions.focusNewSessionWorkspacePicker", "browser"),
-    ("sessions.focusNewSessionWorktreePicker", "browser"),
-    ("sessions.focusNextChatGroup", "browser"),
-    ("sessions.focusPreviousChatGroup", "browser"),
-    ("sessions.focusSessionSyncAction", "browser"),
-    ("sessions.getStarted.reset", "browser"),
-    ("sessions.getStarted.show", "browser"),
-    ("sessions.getStarted.showMe", "browser"),
-    ("sessions.goBack", "browser"),
-    ("sessions.goForward", "browser"),
-    ("sessions.groups.edit", "browser"),
-    ("sessions.groups.new", "browser"),
-    ("sessions.inbox.editPriorities", "browser"),
-    ("sessions.inbox.hidePrioritiesHint", "browser"),
-    ("sessions.list.deleteChat", "browser"),
-    ("sessions.list.moveChatToSession", "browser"),
-    ("sessions.list.moveSessionIntoSession", "browser"),
-    ("sessions.list.openChatToSide", "browser"),
-    ("sessions.list.openInEditorWindow", "browser"),
-    ("sessions.list.openParentSession", "browser"),
-    ("sessions.list.promoteChatToSession", "browser"),
-    ("sessions.mcpServersPanel.open", "browser"),
-    ("sessions.mobile.agentHostFilter.pick", "browser"),
-    ("sessions.mobile.openChangesView", "browser"),
-    ("sessions.mobile.openDiffView", "browser"),
-    ("sessions.modelPicker", "browser"),
-    ("sessions.moveChatToNextGroup", "browser"),
-    ("sessions.moveChatToPreviousGroup", "browser"),
-    ("sessions.newChatComposer.sessionControls", "browser"),
-    ("sessions.newSession.showOptionsToggle", "browser"),
-    ("sessions.newSession.togglePickerIconOnly", "browser"),
-    ("sessions.openActiveChatInChatWindow", "browser"),
-    ("sessions.openComparison", "browser"),
-    ("sessions.openCustomizationsAtLocation", "browser"),
-    ("sessions.openInChatWindow", "browser"),
-    ("sessions.openInVSCode", "browser"),
-    ("sessions.openOnMobile", "browser"),
-    ("sessions.openOnWeb", "browser"),
-    ("sessions.openRemotes", "unknown"),
-    ("sessions.pending.actions", "browser"),
-    ("sessions.pending.open", "browser"),
-    ("sessions.ports.copyAddress", "browser"),
-    ("sessions.ports.forward", "browser"),
-    ("sessions.ports.openInBrowser", "browser"),
-    ("sessions.ports.openSandboxDesktop", "browser"),
-    ("sessions.ports.refresh", "browser"),
-    ("sessions.ports.stopForwarding", "browser"),
-    ("sessions.ports.viewDesktop", "browser"),
-    ("sessions.quickSwitchNextChat", "browser"),
-    ("sessions.quickSwitchPreviousChat", "browser"),
-    ("sessions.remotes.closeDetails", "unknown"),
-    ("sessions.removeComparisonFromGroup", "browser"),
-    ("sessions.removeFromGroup", "browser"),
-    ("sessions.removeSectionFromGroup", "browser"),
-    ("sessions.renameFocusedGroup", "browser"),
-    ("sessions.renameGroupAction", "browser"),
-    ("sessions.reopenLastClosedItem", "browser"),
-    ("sessions.retryComparisonJudge", "browser"),
-    ("sessions.scheduled.cancel", "browser"),
-    ("sessions.scheduled.cancelEdit", "browser"),
-    ("sessions.scheduled.edit", "browser"),
-    ("sessions.scheduled.editTime", "browser"),
-    ("sessions.scheduled.preview", "browser"),
-    ("sessions.scheduled.reconcile", "browser"),
-    ("sessions.scheduled.reschedule", "browser"),
-    ("sessions.scheduled.save", "browser"),
-    ("sessions.scheduled.sendNow", "browser"),
-    ("sessions.searchEditor.runSearch", "browser"),
-    ("sessions.sendInBackground", "browser"),
-    ("sessions.sendLater", "browser"),
-    ("sessions.sessionHeader.rename", "browser"),
-    ("sessions.shareThisComputerAsGitHubEnvironment", "unknown"),
-    ("sessions.showChatsPicker", "browser"),
-    ("sessions.showConnectionDiagnostics", "browser"),
-    ("sessions.showSessionDetails", "browser"),
-    ("sessions.showSessionsPicker", "browser"),
-    ("sessions.showSessionsPicker.navigateNext", "browser"),
-    ("sessions.showSessionsPicker.navigatePrevious", "browser"),
-    ("sessions.splitChatGroupDown", "browser"),
-    ("sessions.splitChatGroupRight", "browser"),
-    ("sessions.tunnelHost.toggleSharing", "unknown"),
-    ("sessions.updateSessionFoldersWithChats", "browser"),
-    ("sessions.workspaceEditor.hideColors", "browser"),
-    ("sessions.workspaces.edit", "browser"),
-    ("sessions.workspaces.new", "browser"),
-    ("sessions.workspaces.openInEditor", "browser"),
-    ("sessions.workspaces.remove", "browser"),
-    ("sessions.worktreeSuggestion.preview", "browser"),
-    ("sessions.worktreeSuggestion.reset", "browser"),
-    ("sessionsList.showFocusedItemHover", "browser"),
-    ("sessionsView.deleteEmptyGroup", "browser"),
-    ("sessionsView.editWorkspace", "browser"),
-    ("sessionsView.manageAutomations", "browser"),
-    ("sessionsView.markAllAutomationRunsRead", "browser"),
-    ("sessionsView.markAllInGroupAsDone", "browser"),
-    ("sessionsView.newQuickChat", "browser"),
-    ("sessionsView.newSessionInFocusedGroup", "browser"),
-    ("sessionsView.newSessionInGroup", "browser"),
-    ("sessionsView.openWorkspaceInEditorWindow", "browser"),
-    ("sessionsView.removeWorkspace", "browser"),
-    ("sessionsView.sectionArchive", "browser"),
-    ("sessionsView.sectionNewSession", "browser"),
-    ("sessionsView.sectionNewSessionInEnvironment", "browser"),
-    ("sessionsViewPane.archiveChat", "browser"),
-    ("sessionsViewPane.archiveSession", "browser"),
-    ("sessionsViewPane.archiveSessionsWithUndo", "browser"),
-    ("sessionsViewPane.closeFind", "browser"),
-    ("sessionsViewPane.closeSession", "browser"),
-    ("sessionsViewPane.collapseAllGroups", "browser"),
-    ("sessionsViewPane.deleteSession", "browser"),
-    ("sessionsViewPane.deleteSessionGroupWithUndo", "browser"),
-    ("sessionsViewPane.filter.allWorktrees", "browser"),
-    ("sessionsViewPane.filterArchived", "browser"),
-    ("sessionsViewPane.filterScheduled", "browser"),
-    ("sessionsViewPane.find", "browser"),
-    ("sessionsViewPane.groupByEnvironment", "browser"),
-    ("sessionsViewPane.groupByRepository", "browser"),
-    ("sessionsViewPane.groupByTime", "browser"),
-    ("sessionsViewPane.groupByWorkspace", "browser"),
-    ("sessionsViewPane.hideAutomationSessionFromList", "browser"),
-    ("sessionsViewPane.hideCanvasSessionFromList", "browser"),
-    ("sessionsViewPane.importSession", "browser"),
-    ("sessionsViewPane.inboxAcknowledge", "browser"),
-    ("sessionsViewPane.inboxHold", "browser"),
-    ("sessionsViewPane.inboxMergePullRequest", "browser"),
-    ("sessionsViewPane.inboxMode", "browser"),
-    ("sessionsViewPane.inboxResume", "browser"),
-    ("sessionsViewPane.inboxSnooze", "browser"),
-    ("sessionsViewPane.markAllInSectionRead", "browser"),
-    ("sessionsViewPane.markAllNestedRead", "browser"),
-    ("sessionsViewPane.markRead", "browser"),
-    ("sessionsViewPane.markUnread", "browser"),
-    ("sessionsViewPane.navigateNextSession", "browser"),
-    ("sessionsViewPane.navigatePreviousSession", "browser"),
-    ("sessionsViewPane.openCustomizations", "browser"),
-    ("sessionsViewPane.openHostSettings", "browser"),
-    ("sessionsViewPane.openSectionFolderInNewWindow", "browser"),
-    ("sessionsViewPane.openSessionAtIndex", "browser"),
-    ("sessionsViewPane.openSessionSettings", "browser"),
-    ("sessionsViewPane.openToTheSide", "browser"),
-    ("sessionsViewPane.pinSession", "browser"),
-    ("sessionsViewPane.refresh", "browser"),
-    ("sessionsViewPane.removeHighPriority", "browser"),
-    ("sessionsViewPane.renameSession", "browser"),
-    ("sessionsViewPane.resetFilters", "browser"),
-    ("sessionsViewPane.showAllSessions", "browser"),
-    ("sessionsViewPane.showApplicationFilters", "browser"),
-    ("sessionsViewPane.showAutomationSessionInList", "browser"),
-    ("sessionsViewPane.showRecentSessions", "browser"),
-    ("sessionsViewPane.sortByCreated", "browser"),
-    ("sessionsViewPane.sortByUpdated", "browser"),
-    ("sessionsViewPane.toggleCompact", "browser"),
-    ("sessionsViewPane.toggleExternalSessionsSection", "browser"),
-    ("sessionsViewPane.toggleInboxHighPriority", "browser"),
-    ("sessionsViewPane.toggleSeparateGroupsAndWorkspaces", "browser"),
-    ("sessionsViewPane.unarchiveChat", "browser"),
-    ("sessionsViewPane.unarchiveSession", "browser"),
-    ("sessionsViewPane.unpinSession", "browser"),
-    ("setContext", "both"),
-    ("setRootFolder", "browser"),
-    ("settings.action.clearSearchResults", "browser"),
-    ("settings.action.focusLevelUp", "browser"),
-    ("settings.action.focusSearchFromSettings", "browser"),
-    ("settings.action.focusSettingControl", "browser"),
-    ("settings.action.focusSettingsFile", "browser"),
-    ("settings.action.focusSettingsFromSearch", "browser"),
-    ("settings.action.focusSettingsFromSearchOnEnter", "browser"),
-    ("settings.action.focusSettingsList", "browser"),
-    ("settings.action.focusTOC", "browser"),
-    ("settings.action.search", "browser"),
-    ("settings.action.showContextMenu", "browser"),
-    ("settings.action.showPreviousSearch", "browser"),
-    ("settings.action.toggleAiSearch", "browser"),
-    ("settings.applyToAllProfiles", "browser"),
-    ("settings.copySettingAsJSON", "browser"),
-    ("settings.copySettingAsURL", "browser"),
-    ("settings.copySettingId", "browser"),
-    ("settings.filterByOnline", "browser"),
-    ("settings.filterByTelemetry", "browser"),
-    ("settings.filterUntrusted", "browser"),
-    ("settings.stopSyncingSetting", "browser"),
-    ("settings.switchToJSON", "browser"),
-    ("show synced data", "browser"),
-    ("show.slow", "unknown"),
-    ("show.toggleCompositeBadge", "browser"),
-    ("show.toggleCompositePinned", "browser"),
-    ("showEditorScreenReaderNotification", "browser"),
-    ("showExtension", "unknown"),
-    ("showPortSourceSetting", "browser"),
-    ("signIn-github-copilot", "browser"),
-    ("signOut", "browser"),
-    ("signals.sounds.help", "browser"),
-    ("single", "browser"),
-    ("sshHostKey.forget", "unknown"),
-    ("status", "browser"),
-    ("statusBar.entry.showTooltip", "browser"),
-    ("statusBar.entry.toggleTooltip", "browser"),
-    ("statusbar.manage.extension", "browser"),
-    ("switchBack", "browser"),
-    ("testing.callStack.debug", "browser"),
-    ("testing.callStack.run", "browser"),
-    ("testing.cancelRun", "browser"),
-    ("testing.cancelTestRefresh", "browser"),
-    ("testing.clearTestResults", "browser"),
-    ("testing.collapseAll", "browser"),
-    ("testing.collapsePeekStack", "browser"),
-    ("testing.configureProfile", "browser"),
-    ("testing.continuousRunUsingForTest", "browser"),
-    ("testing.coverage.close", "browser"),
-    ("testing.coverage.goToNextMissedLine", "browser"),
-    ("testing.coverage.goToPreviousMissedLine", "browser"),
-    ("testing.coverage.uri", "browser"),
-    ("testing.coverageAll", "browser"),
-    ("testing.coverageFilterToTest", "browser"),
-    ("testing.coverageFilterToTestInEditor", "browser"),
-    ("testing.coverageSelected", "browser"),
-    ("testing.coverageToggleToolbar", "browser"),
-    ("testing.coverageViewChangeSorting", "browser"),
-    ("testing.coverageViewCollapseAll", "browser"),
-    ("testing.debug.uri", "browser"),
-    ("testing.debugAll", "browser"),
-    ("testing.debugSelected", "browser"),
-    ("testing.editFocusedTest", "browser"),
-    ("testing.getSelectedProfiles", "browser"),
-    ("testing.goToNextMessage", "browser"),
-    ("testing.goToPreviousMessage", "browser"),
-    ("testing.hideTest", "browser"),
-    ("testing.openCoverage", "browser"),
-    ("testing.openMessageInEditor", "browser"),
-    ("testing.openOutputPeek", "browser"),
-    ("testing.refreshTests", "browser"),
-    ("testing.run.uri", "browser"),
-    ("testing.runAll", "browser"),
-    ("testing.runSelected", "browser"),
-    ("testing.runUsing", "browser"),
-    ("testing.searchForTestExtension", "browser"),
-    ("testing.selectDefaultTestProfiles", "browser"),
-    ("testing.showMostRecentOutput", "browser"),
-    ("testing.sortByDuration", "browser"),
-    ("testing.sortByLocation", "browser"),
-    ("testing.sortByStatus", "browser"),
-    ("testing.startContinuousRun", "browser"),
-    ("testing.startContinuousRunFromExtension", "both"),
-    ("testing.startContinuousRunFromExtension", "browser"),
-    ("testing.stopContinuousRun", "browser"),
-    ("testing.stopContinuousRunFromExtension", "both"),
-    ("testing.stopContinuousRunFromExtension", "browser"),
-    ("testing.toggleContinuousRunForTest", "browser"),
-    ("testing.toggleCoverageInExplorer", "browser"),
-    ("testing.toggleInlineCoverage", "browser"),
-    ("testing.toggleInlineTestOutput", "browser"),
-    ("testing.toggleResultsViewLayout", "browser"),
-    ("testing.toggleTestingPeekHistory", "browser"),
-    ("testing.unhideAllTests", "browser"),
-    ("testing.unhideTest", "browser"),
-    ("testing.viewAsList", "browser"),
-    ("testing.viewAsTree", "browser"),
-    ("themeUpdated.noThanks", "browser"),
-    ("themeUpdated.tryItOut", "browser"),
-    ("timeline.compareSelected", "browser"),
-    ("timeline.refresh", "browser"),
-    ("timeline.showWorkspaceTimeline", "browser"),
-    ("timeline.toggleFollowActiveEditor", "browser"),
-    ("toggle.diff.ignoreTrimWhitespace", "browser"),
-    ("toggle.diff.renderSideBySide", "browser"),
-    ("toggle.hideAccounts", "browser"),
-    ("toggle.hideManage", "browser"),
-    ("toggleAccountsVisibility", "browser"),
-    ("toggleMenuVisibility", "browser"),
-    ("togglePeekWidgetFocus", "browser"),
-    ("toggleQuickDiffWidgetFocus", "browser"),
-    ("toggleSearchEditorCaseSensitive", "browser"),
-    ("toggleSearchEditorRegex", "browser"),
-    ("toggleSearchEditorWholeWord", "browser"),
-    ("toggleSectionCodeAction", "browser"),
-    ("toolbar.toggle.more", "browser"),
-    ("toolbar.toggle.pickReactions", "browser"),
-    ("toolbar.toggle.reaction", "browser"),
-    ("tree.toggleStickyScroll", "browser"),
-    ("turn on sync", "browser"),
-    ("undo", "browser"),
-    ("unstartedSessionPrompt.copy", "browser"),
-    ("unstartedSessionPrompt.restore", "browser"),
-    ("up", "browser"),
-    ("update.cancelling", "browser"),
-    ("update.check", "browser"),
-    ("update.checkForUpdate", "browser"),
-    ("update.checking", "browser"),
-    ("update.downloadNow", "browser"),
-    ("update.downloadUpdate", "browser"),
-    ("update.downloading", "browser"),
-    ("update.install", "browser"),
-    ("update.installUpdate", "browser"),
-    ("update.restart", "browser"),
-    ("update.restartToUpdate", "browser"),
-    ("update.showCurrentReleaseNotes", "browser"),
-    ("update.showUpdateInfo", "browser"),
-    ("update.showUpdateReleaseNotes", "browser"),
-    ("update.updating", "browser"),
-    ("updateApiKeyAction", "browser"),
-    ("variables.collapse", "browser"),
-    ("voiceTranscripts.archiveAll", "browser"),
-    ("voiceTranscripts.deleteAll", "browser"),
-    ("voiceTranscripts.refresh", "browser"),
-    ("vs.actions.empty", "both"),
-    ("vs.tree.collapse", "browser"),
-    ("vscode.changes", "both"),
-    ("vscode.changes", "browser"),
-    ("vscode.diff", "both"),
-    ("vscode.diff", "browser"),
-    ("vscode.editorChat.start", "both"),
-    ("vscode.executeCodeActionProvider", "both"),
-    ("vscode.executeCodeLensProvider", "both"),
-    ("vscode.executeColorPresentationProvider", "both"),
-    ("vscode.executeCompletionItemProvider", "both"),
-    ("vscode.executeDataToNotebook", "both"),
-    ("vscode.executeDeclarationProvider", "both"),
-    ("vscode.executeDefinitionProvider", "both"),
-    ("vscode.executeDocumentColorProvider", "both"),
-    ("vscode.executeDocumentHighlights", "both"),
-    ("vscode.executeDocumentRenameProvider", "both"),
-    ("vscode.executeDocumentSymbolProvider", "both"),
-    ("vscode.executeFoldingRangeProvider", "both"),
-    ("vscode.executeFormatDocumentProvider", "both"),
-    ("vscode.executeFormatOnTypeProvider", "both"),
-    ("vscode.executeFormatRangeProvider", "both"),
-    ("vscode.executeHoverProvider", "both"),
-    ("vscode.executeImplementationProvider", "both"),
-    ("vscode.executeInlayHintProvider", "both"),
-    ("vscode.executeInlineValueProvider", "both"),
-    ("vscode.executeLinkProvider", "both"),
-    ("vscode.executeNotebookToData", "both"),
-    ("vscode.executeNotebookVariableProvider", "both"),
-    ("vscode.executeReferenceProvider", "both"),
-    ("vscode.executeSelectionRangeProvider", "both"),
-    ("vscode.executeSignatureHelpProvider", "both"),
-    ("vscode.executeStructuralDiffProvider", "both"),
-    ("vscode.executeTypeDefinitionProvider", "both"),
-    ("vscode.executeWorkspaceSymbolProvider", "both"),
-    ("vscode.experimental.editSession.continue", "both"),
-    ("vscode.experimental.executeDeclarationProvider_recursive", "both"),
-    ("vscode.experimental.executeDefinitionProvider_recursive", "both"),
-    ("vscode.experimental.executeHoverProvider_recursive", "both"),
-    ("vscode.experimental.executeImplementationProvider_recursive", "both"),
-    ("vscode.experimental.executeReferenceProvider", "both"),
-    ("vscode.experimental.executeTypeDefinitionProvider_recursive", "both"),
-    ("vscode.extensionPromptFileProvider", "both"),
-    ("vscode.getEditorLayout", "browser"),
-    ("vscode.moveViews", "browser"),
-    ("vscode.newWindow", "browser"),
-    ("vscode.open", "both"),
-    ("vscode.open", "browser"),
-    ("vscode.openFolder", "browser"),
-    ("vscode.openIssueReporter", "both"),
-    ("vscode.openWith", "both"),
-    ("vscode.peekTestError", "browser"),
-    ("vscode.pickMultipleTestProfiles", "browser"),
-    ("vscode.pickTestProfile", "browser"),
-    ("vscode.prepareCallHierarchy", "both"),
-    ("vscode.prepareRename", "both"),
-    ("vscode.prepareTypeHierarchy", "both"),
-    ("vscode.provideDocumentRangeSemanticTokens", "both"),
-    ("vscode.provideDocumentRangeSemanticTokensLegend", "both"),
-    ("vscode.provideDocumentSemanticTokens", "both"),
-    ("vscode.provideDocumentSemanticTokensLegend", "both"),
-    ("vscode.provideIncomingCalls", "both"),
-    ("vscode.provideOutgoingCalls", "both"),
-    ("vscode.provideSubtypes", "both"),
-    ("vscode.provideSupertypes", "both"),
-    ("vscode.removeFromRecentlyOpened", "browser"),
-    ("vscode.resolveNotebookContentProviders", "both"),
-    ("vscode.revealTest", "browser"),
-    ("vscode.revealTestInExplorer", "both"),
-    ("vscode.runTestsById", "browser"),
-    ("vscode.setEditorLayout", "browser"),
-    ("vscode.startContinuousTestRun", "both"),
-    ("vscode.stopContinuousTestRun", "both"),
-    ("vscode.testing.getControllersWithTests", "browser"),
-    ("vscode.testing.getTestsInFile", "browser"),
-    ("walkthroughs.selectStep", "browser"),
-    ("watch.collapse", "browser"),
-    ("welcome.goBack", "browser"),
-    ("welcome.markStepComplete", "browser"),
-    ("welcome.markStepIncomplete", "browser"),
-    ("welcome.showAllWalkthroughs", "browser"),
-    ("welcome.showNewFileEntries", "both"),
-    ("widgetNavigation.focusNext", "browser"),
-    ("widgetNavigation.focusPrevious", "browser"),
-    ("window.commandCenter", "browser"),
-    ("workbench.action.acceptSelectedQuickOpenItem", "browser"),
-    ("workbench.action.activityBar.size.compact", "browser"),
-    ("workbench.action.activityBar.size.default", "browser"),
-    ("workbench.action.activityBarLocation.bottom", "browser"),
-    ("workbench.action.activityBarLocation.default", "browser"),
-    ("workbench.action.activityBarLocation.hide", "browser"),
-    ("workbench.action.activityBarLocation.top", "browser"),
-    ("workbench.action.addComment", "browser"),
-    ("workbench.action.addRootFolder", "browser"),
-    ("workbench.action.agentSessions.addCanvasToSidebar", "unknown"),
-    ("workbench.action.agentSessions.addFileAsContext", "browser"),
-    ("workbench.action.agentSessions.closePinnedCanvas", "unknown"),
-    ("workbench.action.agentSessions.closeSidebarPinnedCanvas", "unknown"),
-    ("workbench.action.agentSessions.collapseAllDiffs", "browser"),
-    ("workbench.action.agentSessions.configureDefaultRunAction", "browser"),
-    ("workbench.action.agentSessions.expandAllDiffs", "browser"),
-    ("workbench.action.agentSessions.generateRunAction", "browser"),
-    ("workbench.action.agentSessions.goToPinnedCanvasChat", "unknown"),
-    ("workbench.action.agentSessions.hideMainEditorPart", "browser"),
-    ("workbench.action.agentSessions.hidePinnedCanvasSessionFromList", "unknown"),
-    ("workbench.action.agentSessions.maximizeMainEditorPart", "browser"),
-    ("workbench.action.agentSessions.newBrowserTab", "browser"),
-    ("workbench.action.agentSessions.newCanvasSession", "unknown"),
-    ("workbench.action.agentSessions.newChangesTab", "browser"),
-    ("workbench.action.agentSessions.newFileTab", "browser"),
-    ("workbench.action.agentSessions.newSearchTab", "browser"),
-    ("workbench.action.agentSessions.newSideChat", "browser"),
-    ("workbench.action.agentSessions.openBrowser", "browser"),
-    ("workbench.action.agentSessions.openChanges", "browser"),
-    ("workbench.action.agentSessions.openChangesView", "browser"),
-    ("workbench.action.agentSessions.openDesktop", "browser"),
-    ("workbench.action.agentSessions.openFile", "browser"),
-    ("workbench.action.agentSessions.openFileInEmptyEditor", "browser"),
-    ("workbench.action.agentSessions.openModalEditorInEditor", "browser"),
-    ("workbench.action.agentSessions.openPullRequest", "browser"),
-    ("workbench.action.agentSessions.pickCanvasToAddToSidebar", "unknown"),
-    ("workbench.action.agentSessions.removeCanvasFromSidebar", "unknown"),
-    ("workbench.action.agentSessions.restoreMainEditorPart", "browser"),
-    ("workbench.action.agentSessions.revealCanvas", "unknown"),
-    ("workbench.action.agentSessions.runScript.notAvailable", "browser"),
-    ("workbench.action.agentSessions.runScriptPrimary", "browser"),
-    ("workbench.action.agentSessions.separateTestFiles", "browser"),
-    ("workbench.action.agentSessions.setChangesListViewMode", "browser"),
-    ("workbench.action.agentSessions.setChangesTreeViewMode", "browser"),
-    ("workbench.action.agentSessions.showMainEditorPart", "browser"),
-    ("workbench.action.agentSessions.showPinnedCanvasSessionInList", "unknown"),
-    ("workbench.action.agentSessions.swapChatAndSidePanelWidths", "browser"),
-    ("workbench.action.agentSessions.toggleCanvasPinnedToSidebar", "unknown"),
-    ("workbench.action.agentSessions.toggleDetails", "browser"),
-    ("workbench.action.agentSessions.toggleDiffEditorWordWrap", "browser"),
-    ("workbench.action.agentSessions.toggleEditorWordWrap", "browser"),
-    ("workbench.action.agentSessions.toggleFloatingDetails", "browser"),
-    ("workbench.action.agentSessions.toggleSessionActivityBar", "browser"),
-    ("workbench.action.agentSessions.toggleSessionActivityBarFixedColumn", "browser"),
-    ("workbench.action.agentSessions.toggleSessionActivityBarLayoutActions", "browser"),
-    ("workbench.action.agentToggleSidePanel", "browser"),
-    ("workbench.action.agentToggleSidebarVisibility", "browser"),
-    ("workbench.action.agenticSignIn", "browser"),
-    ("workbench.action.agenticSignOut", "browser"),
-    ("workbench.action.agentsLauncher", "unknown"),
-    ("workbench.action.agentsLauncher.sendInBackground", "unknown"),
-    ("workbench.action.agentsView.closeAllChats", "browser"),
-    ("workbench.action.agentsView.closeChat", "browser"),
-    ("workbench.action.agentsView.closeChatPart", "browser"),
-    ("workbench.action.agentsView.focusChatPart", "browser"),
-    ("workbench.action.agentsView.newSession", "browser"),
-    ("workbench.action.agentsView.newSessionInSameFolder", "browser"),
-    ("workbench.action.agentsView.toggleChatPart", "browser"),
-    ("workbench.action.agentsWindowExtensions.backToList", "browser"),
-    ("workbench.action.alignQuickInputCenter", "browser"),
-    ("workbench.action.alignQuickInputTop", "browser"),
-    ("workbench.action.alternativeAcceptSelectedQuickOpenItem", "browser"),
-    ("workbench.action.askVScode", "browser"),
-    ("workbench.action.auxiliarybar.toggleShowLabels", "browser"),
-    ("workbench.action.blur", "browser"),
-    ("workbench.action.browseColorThemesInMarketplace", "browser"),
-    ("workbench.action.browser.pickDevicePreset", "unknown"),
-    ("workbench.action.browser.resetEmulation", "unknown"),
-    ("workbench.action.browser.resetZoom", "unknown"),
-    ("workbench.action.browser.setColorScheme", "unknown"),
-    ("workbench.action.browser.setUserAgent", "unknown"),
-    ("workbench.action.browser.stopElementSelection", "unknown"),
-    ("workbench.action.browser.toggleDeviceEmulation", "unknown"),
-    ("workbench.action.browser.toggleMobileEmulation", "unknown"),
-    ("workbench.action.browser.zoomIn", "unknown"),
-    ("workbench.action.browser.zoomOut", "unknown"),
-    ("workbench.action.cancelSnoozeStatusBarLink", "browser"),
-    ("workbench.action.chat.acceptElicitation", "browser"),
-    ("workbench.action.chat.acceptTool", "browser"),
-    ("workbench.action.chat.addDynamicVariable", "browser"),
-    ("workbench.action.chat.addPluginMarketplace", "browser"),
-    ("workbench.action.chat.agentHost.otel.exportAgentTracesDB", "unknown"),
-    ("workbench.action.chat.agentHost.retryManagedPlugins", "browser"),
-    ("workbench.action.chat.agentHostNetworkDiagnostics", "unknown"),
-    ("workbench.action.chat.agentsParallelWork.feedback", "unknown"),
-    ("workbench.action.chat.agentsParallelWork.learnMore", "unknown"),
-    ("workbench.action.chat.agentsWindowBanner.mute", "unknown"),
-    ("workbench.action.chat.agentsWindowBanner.open", "unknown"),
-    ("workbench.action.chat.applyCompareEdits", "browser"),
-    ("workbench.action.chat.applyInEditor", "browser"),
-    ("workbench.action.chat.archiveAllAgentSessions", "browser"),
-    ("workbench.action.chat.askInSideChat", "browser"),
-    ("workbench.action.chat.askSelectionInSideChat", "browser"),
-    ("workbench.action.chat.assignSelectedAgent", "browser"),
-    ("workbench.action.chat.attachAppWindowScreenshot", "unknown"),
-    ("workbench.action.chat.attachContext", "browser"),
-    ("workbench.action.chat.attachFile", "browser"),
-    ("workbench.action.chat.attachFolder", "browser"),
-    ("workbench.action.chat.attachPinnedEditors", "browser"),
-    ("workbench.action.chat.attachSelection", "browser"),
-    ("workbench.action.chat.automationsDialog.insertNewline", "browser"),
-    ("workbench.action.chat.branchChatSession", "browser"),
-    ("workbench.action.chat.cancel", "browser"),
-    ("workbench.action.chat.cancelSpeechToText", "browser"),
-    ("workbench.action.chat.changeAgentSessionsBackground", "browser"),
-    ("workbench.action.chat.changeAgentSessionsBackgroundLayout", "browser"),
-    ("workbench.action.chat.changeModel", "browser"),
-    ("workbench.action.chat.chatSessionPrimaryPicker", "browser"),
-    ("workbench.action.chat.clearHistory", "browser"),
-    ("workbench.action.chat.clearInputHistory", "browser"),
-    ("workbench.action.chat.cloudSandbox.selectRepository", "browser"),
-    ("workbench.action.chat.cloudSandbox.showStartupErrorDetails", "browser"),
-    ("workbench.action.chat.compactAgentHostConversation", "browser"),
-    ("workbench.action.chat.configure.hooks", "browser"),
-    ("workbench.action.chat.configure.instructions", "browser"),
-    ("workbench.action.chat.configure.prompts", "browser"),
-    ("workbench.action.chat.configure.skills", "browser"),
-    ("workbench.action.chat.configureCodeCompletions", "browser"),
-    ("workbench.action.chat.configureDictationInstructions", "browser"),
-    ("workbench.action.chat.configureTools", "browser"),
-    ("workbench.action.chat.configureVoiceInstructions", "browser"),
-    ("workbench.action.chat.connectMissionControlEnvironment", "browser"),
-    ("workbench.action.chat.continueAgentHostChatInCopilot", "browser"),
-    ("workbench.action.chat.continueInCopilot", "browser"),
-    ("workbench.action.chat.copyAll", "browser"),
-    ("workbench.action.chat.copyCodeBlock", "browser"),
-    ("workbench.action.chat.copyFinalResponse", "browser"),
-    ("workbench.action.chat.copyImage", "browser"),
-    ("workbench.action.chat.copyImagePath", "browser"),
-    ("workbench.action.chat.copyItem", "browser"),
-    ("workbench.action.chat.copyKatexMathSource", "browser"),
-    ("workbench.action.chat.copySessionLink", "browser"),
-    ("workbench.action.chat.createPlugin", "browser"),
-    ("workbench.action.chat.debugAgentHostInDevTools", "unknown"),
-    ("workbench.action.chat.delegateToAgentHostSession", "browser"),
-    ("workbench.action.chat.disableHookWarnings", "browser"),
-    ("workbench.action.chat.disablePromptCacheExpirationNotification", "browser"),
-    ("workbench.action.chat.disableRemoteByokNotification", "browser"),
-    ("workbench.action.chat.disableTips", "browser"),
-    ("workbench.action.chat.discardCompareEdits", "browser"),
-    ("workbench.action.chat.discardSuggestedRequest", "browser"),
-    ("workbench.action.chat.discardSuggestedRequestWithReason", "browser"),
-    ("workbench.action.chat.dismissSuggestedRequest", "browser"),
-    ("workbench.action.chat.dismissTip", "browser"),
-    ("workbench.action.chat.dismissTipToolbar", "browser"),
-    ("workbench.action.chat.editDecisionModelRouter", "browser"),
-    ("workbench.action.chat.editPendingRequest", "browser"),
-    ("workbench.action.chat.editRequests", "browser"),
-    ("workbench.action.chat.editSuggestedRequest", "browser"),
-    ("workbench.action.chat.editToolApproval", "browser"),
-    ("workbench.action.chat.enableComputerUse", "browser"),
-    ("workbench.action.chat.executeHandoff", "browser"),
-    ("workbench.action.chat.export", "browser"),
-    ("workbench.action.chat.exportAgentDebugLog", "browser"),
-    ("workbench.action.chat.exportAgentHostDebugLogs", "browser"),
-    ("workbench.action.chat.exportAsZip", "unknown"),
-    ("workbench.action.chat.find", "browser"),
-    ("workbench.action.chat.findNext", "browser"),
-    ("workbench.action.chat.findPrevious", "browser"),
-    ("workbench.action.chat.focusConfirmation", "browser"),
-    ("workbench.action.chat.focusInput", "browser"),
-    ("workbench.action.chat.focusQuestionCarousel", "browser"),
-    ("workbench.action.chat.focusQuestionCarouselTerminal", "browser"),
-    ("workbench.action.chat.focusTip", "browser"),
-    ("workbench.action.chat.focusTodosView", "browser"),
-    ("workbench.action.chat.forgetSSHHostKey", "unknown"),
-    ("workbench.action.chat.forkConversation", "browser"),
-    ("workbench.action.chat.generateAgent", "browser"),
-    ("workbench.action.chat.generateAgentInstructions", "browser"),
-    ("workbench.action.chat.generateHook", "browser"),
-    ("workbench.action.chat.generateOnDemandInstructions", "browser"),
-    ("workbench.action.chat.generatePrompt", "browser"),
-    ("workbench.action.chat.generateSkill", "browser"),
-    ("workbench.action.chat.getHandoffs", "browser"),
-    ("workbench.action.chat.hideFind", "browser"),
-    ("workbench.action.chat.hideInputSuggestion", "browser"),
-    ("workbench.action.chat.hideSetup", "browser"),
-    ("workbench.action.chat.holdToSpeechToText", "browser"),
-    ("workbench.action.chat.holdToVoiceChatInChatView", "unknown"),
-    ("workbench.action.chat.import", "browser"),
-    ("workbench.action.chat.importAgentDebugLog", "browser"),
-    ("workbench.action.chat.inlineVoiceChat", "unknown"),
-    ("workbench.action.chat.insertCodeBlock", "browser"),
-    ("workbench.action.chat.insertForkConversationCommand", "browser"),
-    ("workbench.action.chat.insertIntoNewFile", "browser"),
-    ("workbench.action.chat.insertIntoNotebook", "browser"),
-    ("workbench.action.chat.insertSearchResults", "browser"),
-    ("workbench.action.chat.insertTroubleshootCommand", "browser"),
-    ("workbench.action.chat.inspectAgentHostSubscriptions", "browser"),
-    ("workbench.action.chat.inspectChatModel", "browser"),
-    ("workbench.action.chat.inspectChatModelReferences", "browser"),
-    ("workbench.action.chat.installDictationModel", "browser"),
-    ("workbench.action.chat.installDictationModel", "unknown"),
-    ("workbench.action.chat.installPluginFromSource", "browser"),
-    ("workbench.action.chat.installTrustedCA", "browser"),
-    ("workbench.action.chat.localModel.newAutoChat", "browser"),
-    ("workbench.action.chat.localModel.showDetails", "browser"),
-    ("workbench.action.chat.logChatIndex", "browser"),
-    ("workbench.action.chat.logInputHistory", "browser"),
-    ("workbench.action.chat.manage", "browser"),
-    ("workbench.action.chat.manageAdditionalSpend", "browser"),
-    ("workbench.action.chat.manageLanguageModelAuthentication", "browser"),
-    ("workbench.action.chat.manageModelGateways", "browser"),
-    ("workbench.action.chat.managePluginMarketplaces", "browser"),
-    ("workbench.action.chat.managePlugins", "browser"),
-    ("workbench.action.chat.manageSettings", "browser"),
-    ("workbench.action.chat.manageTrustedCA", "browser"),
-    ("workbench.action.chat.markAllAgentSessionsRead", "browser"),
-    ("workbench.action.chat.markHelpful", "browser"),
-    ("workbench.action.chat.markUnhelpful", "browser"),
-    ("workbench.action.chat.newChatInWorktree", "browser"),
-    ("workbench.action.chat.newLocalChat", "browser"),
-    ("workbench.action.chat.nextCodeBlock", "browser"),
-    ("workbench.action.chat.nextFileTree", "browser"),
-    ("workbench.action.chat.nextQuestion", "browser"),
-    ("workbench.action.chat.nextTip", "browser"),
-    ("workbench.action.chat.nextUserPrompt", "browser"),
-    ("workbench.action.chat.open", "browser"),
-    ("workbench.action.chat.openAgentDebugPanel", "browser"),
-    ("workbench.action.chat.openAgentDebugPanelForSession", "browser"),
-    ("workbench.action.chat.openAgentHostAutoApprovePicker", "browser"),
-    ("workbench.action.chat.openAgentHostChat", "browser"),
-    ("workbench.action.chat.openAgentHostCodexApprovalsPicker", "browser"),
-    ("workbench.action.chat.openAgentHostFolderPicker", "browser"),
-    ("workbench.action.chat.openAgentHostModePicker", "browser"),
-    ("workbench.action.chat.openAgentHostPermissionModePicker", "browser"),
-    ("workbench.action.chat.openAgentHostSettings", "browser"),
-    ("workbench.action.chat.openAgentSessionSettings", "browser"),
-    ("workbench.action.chat.openCompareBlockInDiffEditor", "browser"),
-    ("workbench.action.chat.openCopilotCliStateFile", "browser"),
-    ("workbench.action.chat.openDelegationPicker", "browser"),
-    ("workbench.action.chat.openFeatureSettings", "browser"),
-    ("workbench.action.chat.openImageInCarousel", "browser"),
-    ("workbench.action.chat.openInEditor", "browser"),
-    ("workbench.action.chat.openInNewWindow", "browser"),
-    ("workbench.action.chat.openInSidebar", "browser"),
-    ("workbench.action.chat.openInlineAttachment", "browser"),
-    ("workbench.action.chat.openLevelUp", "browser"),
-    ("workbench.action.chat.openLinkWith", "browser"),
-    ("workbench.action.chat.openModePicker", "browser"),
-    ("workbench.action.chat.openModelFeedbackSurvey", "browser"),
-    ("workbench.action.chat.openModelPicker", "browser"),
-    ("workbench.action.chat.openModelRoutersFolder", "unknown"),
-    ("workbench.action.chat.openPermissionPicker", "browser"),
-    ("workbench.action.chat.openQuotaExceededDialog", "browser"),
-    ("workbench.action.chat.openSessionInAgentsWindow", "unknown"),
-    ("workbench.action.chat.openSessionTargetPicker", "browser"),
-    ("workbench.action.chat.openSkillAtCursor", "browser"),
-    ("workbench.action.chat.openStorageFolder", "unknown"),
-    ("workbench.action.chat.openWorkspaceInAgentsWindow.chatTitle", "unknown"),
-    ("workbench.action.chat.openWorkspaceInAgentsWindow.titleBar", "unknown"),
-    ("workbench.action.chat.pickAppWindowScreenshot", "unknown"),
-    ("workbench.action.chat.planAwareness.focusMoment", "browser"),
-    ("workbench.action.chat.planAwareness.preview", "browser"),
-    ("workbench.action.chat.planAwareness.useCopilotFromCustomization", "browser"),
-    ("workbench.action.chat.previousCodeBlock", "browser"),
-    ("workbench.action.chat.previousFileTree", "browser"),
-    ("workbench.action.chat.previousQuestion", "browser"),
-    ("workbench.action.chat.previousTip", "browser"),
-    ("workbench.action.chat.previousUserPrompt", "browser"),
-    ("workbench.action.chat.profileAgentHost", "unknown"),
-    ("workbench.action.chat.queueMessage", "browser"),
-    ("workbench.action.chat.queueSuggestedRequest", "browser"),
-    ("workbench.action.chat.quickVoiceChat", "unknown"),
-    ("workbench.action.chat.readChatResponseAloud", "unknown"),
-    ("workbench.action.chat.redoEdit", "browser"),
-    ("workbench.action.chat.redoEdit2", "browser"),
-    ("workbench.action.chat.removeAllPendingRequests", "browser"),
-    ("workbench.action.chat.removePendingRequest", "browser"),
-    ("workbench.action.chat.removeTrustedCA", "browser"),
-    ("workbench.action.chat.renderAutomationsHarnessChip", "browser"),
-    ("workbench.action.chat.renderAutomationsIsolationGroup", "browser"),
-    ("workbench.action.chat.renderAutomationsWorkspacePicker", "browser"),
-    ("workbench.action.chat.reportIssueForBug", "browser"),
-    ("workbench.action.chat.resetConnectorSuggestions", "browser"),
-    ("workbench.action.chat.resetCopilotHarnessIntroduction", "unknown"),
-    ("workbench.action.chat.resetDismissedTips", "browser"),
-    ("workbench.action.chat.resetGrowthSession", "browser"),
-    ("workbench.action.chat.resetPermissionWarningDialogs", "browser"),
-    ("workbench.action.chat.resetSpeechToTextIntroduction", "browser"),
-    ("workbench.action.chat.resetTrustedTools", "browser"),
-    ("workbench.action.chat.restartLocalAgentHost", "unknown"),
-    ("workbench.action.chat.restoreCheckpoint", "browser"),
-    ("workbench.action.chat.restoreLastCheckpoint", "browser"),
-    ("workbench.action.chat.retry", "browser"),
-    ("workbench.action.chat.retryPreparation", "browser"),
-    ("workbench.action.chat.rotateTrustedCA", "browser"),
-    ("workbench.action.chat.run-in-new-chat.prompt.current", "browser"),
-    ("workbench.action.chat.run.prompt", "browser"),
-    ("workbench.action.chat.run.prompt.current", "browser"),
-    ("workbench.action.chat.runAutomation", "browser"),
-    ("workbench.action.chat.runInTerminal", "browser"),
-    ("workbench.action.chat.selectSpeechToTextMicrophone", "browser"),
-    ("workbench.action.chat.sendPendingImmediately", "browser"),
-    ("workbench.action.chat.sendToNewChat", "browser"),
-    ("workbench.action.chat.setAgentSessionsOrientationSideBySide", "browser"),
-    ("workbench.action.chat.setAgentSessionsOrientationStacked", "browser"),
-    ("workbench.action.chat.showAgentsWindowEntryPoint", "unknown"),
-    ("workbench.action.chat.showContextUsage", "browser"),
-    ("workbench.action.chat.showExtensionsUsingCopilot", "browser"),
-    ("workbench.action.chat.showSpeechToTextIntroduction", "browser"),
-    ("workbench.action.chat.signInIndicator", "browser"),
-    ("workbench.action.chat.simulateEntitlement", "browser"),
-    ("workbench.action.chat.skipTool", "browser"),
-    ("workbench.action.chat.speechToTextConnecting", "browser"),
-    ("workbench.action.chat.speechToTextPreparing", "browser"),
-    ("workbench.action.chat.startOver", "browser"),
-    ("workbench.action.chat.startParameterizedPrompt", "browser"),
-    ("workbench.action.chat.startVoiceChat", "unknown"),
-    ("workbench.action.chat.steerWithMessage", "browser"),
-    ("workbench.action.chat.steerWithSuggestedRequest", "browser"),
-    ("workbench.action.chat.stopAgentHostProfile", "unknown"),
-    ("workbench.action.chat.stopListening", "unknown"),
-    ("workbench.action.chat.stopListeningAndSubmit", "unknown"),
-    ("workbench.action.chat.stopReadChatItemAloud", "unknown"),
-    ("workbench.action.chat.submit", "browser"),
-    ("workbench.action.chat.submitWithCodebase", "browser"),
-    ("workbench.action.chat.submitWithoutDispatching", "browser"),
-    ("workbench.action.chat.switchToNextModel", "browser"),
-    ("workbench.action.chat.switchToNextPinnedModel", "browser"),
-    ("workbench.action.chat.takeSuggestedRequestIntoInput", "browser"),
-    ("workbench.action.chat.toggle", "browser"),
-    ("workbench.action.chat.toggleAgentHostNewWorktree", "browser"),
-    ("workbench.action.chat.toggleAgentMode", "browser"),
-    ("workbench.action.chat.toggleAgentSessionsBackgroundTint", "browser"),
-    ("workbench.action.chat.toggleCompareBlockDiffViewMode", "browser"),
-    ("workbench.action.chat.toggleDefaultVisibility", "browser"),
-    ("workbench.action.chat.toggleFindCaseSensitive", "browser"),
-    ("workbench.action.chat.toggleFindRegex", "browser"),
-    ("workbench.action.chat.toggleFindWholeWord", "browser"),
-    ("workbench.action.chat.toggleShowAgentSessions", "browser"),
-    ("workbench.action.chat.toggleShowContextUsage", "browser"),
-    ("workbench.action.chat.toggleSpeechToText", "browser"),
-    ("workbench.action.chat.toggleThinkingContentAccessibleView", "browser"),
-    ("workbench.action.chat.triggerSetup", "browser"),
-    ("workbench.action.chat.triggerSetup", "unknown"),
-    ("workbench.action.chat.triggerSetupAnonymousWithoutDialog", "browser"),
-    ("workbench.action.chat.triggerSetupForceSignIn", "browser"),
-    ("workbench.action.chat.triggerSetupFromAccounts", "browser"),
-    ("workbench.action.chat.triggerSetupSupportAnonymousAction", "browser"),
-    ("workbench.action.chat.tuneDecisionModelRouter", "browser"),
-    ("workbench.action.chat.turnOnComputerUse", "browser"),
-    ("workbench.action.chat.undoEdit", "browser"),
-    ("workbench.action.chat.undoEdits", "browser"),
-    ("workbench.action.chat.upgradePlan", "browser"),
-    ("workbench.action.chat.voiceChatInChatView", "unknown"),
-    ("workbench.action.chat.voiceInputMode", "browser"),
-    ("workbench.action.chat.voiceInputMode.holdToTalk", "browser"),
-    ("workbench.action.chat.voiceInputMode.simulate.clear", "browser"),
-    ("workbench.action.chat.voiceInputMode.simulate.step", "browser"),
-    ("workbench.action.chatEditor.newChat", "browser"),
-    ("workbench.action.chatWindow.addTerminal", "browser"),
-    ("workbench.action.chatWindow.close", "browser"),
-    ("workbench.action.chatWindow.resetLayout", "browser"),
-    ("workbench.action.chatWindow.toggleArrangement", "browser"),
-    ("workbench.action.chatWindow.toggleChat", "browser"),
-    ("workbench.action.chatWindow.toggleConversation", "browser"),
-    ("workbench.action.chatWindow.toggleEditor", "browser"),
-    ("workbench.action.chatWindow.toggleTerminal", "browser"),
-    ("workbench.action.clearCommandHistory", "browser"),
-    ("workbench.action.clearEditorHistory", "browser"),
-    ("workbench.action.clearEditorHistoryWithoutConfirm", "browser"),
-    ("workbench.action.clearLocalePreference", "both"),
-    ("workbench.action.clearRecentFiles", "browser"),
-    ("workbench.action.closeActiveEditor", "browser"),
-    ("workbench.action.closeActivePinnedEditor", "browser"),
-    ("workbench.action.closeAllEditors", "browser"),
-    ("workbench.action.closeAllGroups", "browser"),
-    ("workbench.action.closeAuxiliaryBar", "browser"),
-    ("workbench.action.closeEditorInAllGroups", "browser"),
-    ("workbench.action.closeEditorsAndGroup", "browser"),
-    ("workbench.action.closeEditorsInGroup", "browser"),
-    ("workbench.action.closeEditorsInOtherGroups", "browser"),
-    ("workbench.action.closeEditorsToTheLeft", "browser"),
-    ("workbench.action.closeEditorsToTheRight", "browser"),
-    ("workbench.action.closeFolder", "browser"),
-    ("workbench.action.closeGroup", "browser"),
-    ("workbench.action.closeModalEditor", "browser"),
-    ("workbench.action.closeOtherEditorTabInGroup", "browser"),
-    ("workbench.action.closeOtherEditors", "browser"),
-    ("workbench.action.closeOtherWindows", "unknown"),
-    ("workbench.action.closePanel", "browser"),
-    ("workbench.action.closeQuickOpen", "browser"),
-    ("workbench.action.closeSidebar", "browser"),
-    ("workbench.action.closeUnmodifiedEditors", "browser"),
-    ("workbench.action.closeWindow", "unknown"),
-    ("workbench.action.collapseAllComments", "browser"),
-    ("workbench.action.collapseVisibleComments", "browser"),
-    ("workbench.action.compareEditor.focusOtherSide", "browser"),
-    ("workbench.action.compareEditor.focusPrimarySide", "browser"),
-    ("workbench.action.compareEditor.focusSecondarySide", "browser"),
-    ("workbench.action.compareEditor.nextChange", "browser"),
-    ("workbench.action.compareEditor.openSide", "browser"),
-    ("workbench.action.compareEditor.previousChange", "browser"),
-    ("workbench.action.compareEditor.swapSides", "browser"),
-    ("workbench.action.configureDoNotDisturbMode", "browser"),
-    ("workbench.action.configureEditor", "browser"),
-    ("workbench.action.configureEditorLargeFileConfirmation", "both"),
-    ("workbench.action.configureEditorTabs", "browser"),
-    ("workbench.action.configureLanguageBasedSettings", "browser"),
-    ("workbench.action.configureLocale", "both"),
-    ("workbench.action.configureMeteredConnection", "browser"),
-    ("workbench.action.configureNotification", "browser"),
-    ("workbench.action.configureNotificationsPosition", "browser"),
-    ("workbench.action.configurePreferredDropAction", "browser"),
-    ("workbench.action.configurePreferredPasteAction", "browser"),
-    ("workbench.action.configureRuntimeArguments", "unknown"),
-    ("workbench.action.continueOn.extensions", "browser"),
-    ("workbench.action.copyEditorGroupToNewWindow", "browser"),
-    ("workbench.action.copyEditorToNewWindow", "browser"),
-    ("workbench.action.copyNotificationMessage", "browser"),
-    ("workbench.action.customizeLayout", "browser"),
-    ("workbench.action.debug.callStackBottom", "browser"),
-    ("workbench.action.debug.callStackDown", "browser"),
-    ("workbench.action.debug.callStackTop", "browser"),
-    ("workbench.action.debug.callStackUp", "browser"),
-    ("workbench.action.debug.configure", "browser"),
-    ("workbench.action.debug.continue", "browser"),
-    ("workbench.action.debug.disconnect", "browser"),
-    ("workbench.action.debug.disconnectAndSuspend", "browser"),
-    ("workbench.action.debug.disconnectSingleSession", "browser"),
-    ("workbench.action.debug.focusProcess", "browser"),
-    ("workbench.action.debug.nextConsole", "browser"),
-    ("workbench.action.debug.pause", "browser"),
-    ("workbench.action.debug.prevConsole", "browser"),
-    ("workbench.action.debug.restart", "browser"),
-    ("workbench.action.debug.restartFrame", "browser"),
-    ("workbench.action.debug.reverseContinue", "browser"),
-    ("workbench.action.debug.run", "browser"),
-    ("workbench.action.debug.selectDebugConsole", "browser"),
-    ("workbench.action.debug.selectDebugSession", "browser"),
-    ("workbench.action.debug.selectRepl", "browser"),
-    ("workbench.action.debug.selectandstart", "browser"),
-    ("workbench.action.debug.showLoadedScripts", "browser"),
-    ("workbench.action.debug.start", "browser"),
-    ("workbench.action.debug.stepBack", "browser"),
-    ("workbench.action.debug.stepInto", "browser"),
-    ("workbench.action.debug.stepIntoTarget", "browser"),
-    ("workbench.action.debug.stepOut", "browser"),
-    ("workbench.action.debug.stepOver", "browser"),
-    ("workbench.action.debug.stop", "browser"),
-    ("workbench.action.debug.terminateThread", "browser"),
-    ("workbench.action.debugExtensionHostAndRenderer", "unknown"),
-    ("workbench.action.debugRenderer", "unknown"),
-    ("workbench.action.decreaseViewHeight", "browser"),
-    ("workbench.action.decreaseViewSize", "browser"),
-    ("workbench.action.decreaseViewWidth", "browser"),
-    ("workbench.action.deleteLayout", "browser"),
-    ("workbench.action.disableCompactAuxiliaryWindow", "browser"),
-    ("workbench.action.disableWindowAlwaysOnTop", "unknown"),
-    ("workbench.action.download", "browser"),
-    ("workbench.action.duplicateActiveEditorGroupDown", "browser"),
-    ("workbench.action.duplicateActiveEditorGroupLeft", "browser"),
-    ("workbench.action.duplicateActiveEditorGroupRight", "browser"),
-    ("workbench.action.duplicateActiveEditorGroupUp", "browser"),
-    ("workbench.action.duplicateWorkspaceInNewWindow", "browser"),
-    ("workbench.action.editor.changeEOL", "browser"),
-    ("workbench.action.editor.changeEncoding", "browser"),
-    ("workbench.action.editor.changeLanguageMode", "browser"),
-    ("workbench.action.editor.nextChange", "browser"),
-    ("workbench.action.editor.previousChange", "browser"),
-    ("workbench.action.editorActionsDefault", "browser"),
-    ("workbench.action.editorActionsTitleBar", "browser"),
-    ("workbench.action.editorLayoutSingle", "browser"),
-    ("workbench.action.editorLayoutThreeColumns", "browser"),
-    ("workbench.action.editorLayoutThreeRows", "browser"),
-    ("workbench.action.editorLayoutTwoByTwoGrid", "browser"),
-    ("workbench.action.editorLayoutTwoColumns", "browser"),
-    ("workbench.action.editorLayoutTwoColumnsBottom", "browser"),
-    ("workbench.action.editorLayoutTwoRows", "browser"),
-    ("workbench.action.editorLayoutTwoRowsRight", "browser"),
-    ("workbench.action.edits.addFilesFromReferences", "browser"),
-    ("workbench.action.edits.submit", "browser"),
-    ("workbench.action.enableCompactAuxiliaryWindow", "browser"),
-    ("workbench.action.enableWindowAlwaysOnTop", "unknown"),
-    ("workbench.action.evenEditorWidths", "browser"),
-    ("workbench.action.exitZenMode", "browser"),
-    ("workbench.action.expandAllComments", "browser"),
-    ("workbench.action.expandUnresolvedComments", "browser"),
-    ("workbench.action.extensionHostProfiler.stop", "unknown"),
-    ("workbench.action.files.copyPathOfActiveFile", "browser"),
-    ("workbench.action.files.newFile", "browser"),
-    ("workbench.action.files.newMarkdownDocumentFromNewTabButton", "browser"),
-    ("workbench.action.files.newUntitledFile", "browser"),
-    ("workbench.action.files.newUntitledFileFromNewTabButton", "browser"),
-    ("workbench.action.files.openFile", "browser"),
-    ("workbench.action.files.openFileFolder", "browser"),
-    ("workbench.action.files.openFileFolderInNewWindow", "browser"),
-    ("workbench.action.files.openFileInNewWindow", "browser"),
-    ("workbench.action.files.openFolder", "browser"),
-    ("workbench.action.files.openFolderInNewWindow", "browser"),
-    ("workbench.action.files.openFolderViaWorkspace", "browser"),
-    ("workbench.action.files.revealActiveFileInWindows", "unknown"),
-    ("workbench.action.files.revert", "browser"),
-    ("workbench.action.files.revertEditors", "browser"),
-    ("workbench.action.files.save", "browser"),
-    ("workbench.action.files.saveAll", "browser"),
-    ("workbench.action.files.saveAs", "browser"),
-    ("workbench.action.files.saveEditors", "browser"),
-    ("workbench.action.files.saveFiles", "browser"),
-    ("workbench.action.files.saveWithoutFormatting", "browser"),
-    ("workbench.action.files.showOpenedFileInNewWindow", "browser"),
-    ("workbench.action.firstEditorInGroup", "browser"),
-    ("workbench.action.focusAboveGroup", "browser"),
-    ("workbench.action.focusActiveEditorGroup", "browser"),
-    ("workbench.action.focusActivityBar", "browser"),
-    ("workbench.action.focusAuxiliaryBar", "browser"),
-    ("workbench.action.focusBanner", "browser"),
-    ("workbench.action.focusBelowGroup", "browser"),
-    ("workbench.action.focusCommentOnCurrentLine", "browser"),
-    ("workbench.action.focusFirstEditorGroup", "browser"),
-    ("workbench.action.focusFirstSideEditor", "browser"),
-    ("workbench.action.focusLastEditorGroup", "browser"),
-    ("workbench.action.focusLeftGroup", "browser"),
-    ("workbench.action.focusNextGroup", "browser"),
-    ("workbench.action.focusNextPart", "browser"),
-    ("workbench.action.focusOtherSideEditor", "browser"),
-    ("workbench.action.focusPanel", "browser"),
-    ("workbench.action.focusPreviousGroup", "browser"),
-    ("workbench.action.focusPreviousPart", "browser"),
-    ("workbench.action.focusQuickOpen", "browser"),
-    ("workbench.action.focusRightGroup", "browser"),
-    ("workbench.action.focusSecondSideEditor", "browser"),
-    ("workbench.action.focusSideBar", "browser"),
-    ("workbench.action.focusStatusBar", "browser"),
-    ("workbench.action.focusWindow", "unknown"),
-    ("workbench.action.generateColorTheme", "browser"),
-    ("workbench.action.getStartedWithAccessibilityFeatures", "browser"),
-    ("workbench.action.gotoLine", "browser"),
-    ("workbench.action.gotoOffset", "browser"),
-    ("workbench.action.gotoSymbol", "browser"),
-    ("workbench.action.hideAgentsLauncher", "unknown"),
-    ("workbench.action.hideComment", "browser"),
-    ("workbench.action.hideEditorActions", "browser"),
-    ("workbench.action.hideEditorAreaForChat", "browser"),
-    ("workbench.action.hideEditorTabs", "browser"),
-    ("workbench.action.holdLockedScrolling", "browser"),
-    ("workbench.action.increaseViewHeight", "browser"),
-    ("workbench.action.increaseViewSize", "browser"),
-    ("workbench.action.increaseViewWidth", "browser"),
-    ("workbench.action.inspectContextKeys", "browser"),
-    ("workbench.action.inspectKeyMappings", "browser"),
-    ("workbench.action.inspectKeyMappingsJSON", "browser"),
-    ("workbench.action.installCommandLine", "unknown"),
-    ("workbench.action.issueReporter.captureScreenshot", "unknown"),
-    ("workbench.action.issueReporter.toggleRecording", "unknown"),
-    ("workbench.action.joinAllGroups", "browser"),
-    ("workbench.action.joinEditorInGroup", "browser"),
-    ("workbench.action.joinTwoGroups", "browser"),
-    ("workbench.action.keepEditor", "browser"),
-    ("workbench.action.keybindingsReference", "browser"),
-    ("workbench.action.lastEditorInGroup", "browser"),
-    ("workbench.action.localHistory.compareWithFile", "browser"),
-    ("workbench.action.localHistory.compareWithPrevious", "browser"),
-    ("workbench.action.localHistory.compareWithSelected", "browser"),
-    ("workbench.action.localHistory.create", "browser"),
-    ("workbench.action.localHistory.delete", "browser"),
-    ("workbench.action.localHistory.deleteAll", "browser"),
-    ("workbench.action.localHistory.open", "browser"),
-    ("workbench.action.localHistory.rename", "browser"),
-    ("workbench.action.localHistory.restore", "browser"),
-    ("workbench.action.localHistory.restoreViaEditor", "browser"),
-    ("workbench.action.localHistory.restoreViaPicker", "browser"),
-    ("workbench.action.localHistory.revealInOS", "unknown"),
-    ("workbench.action.localHistory.selectForCompare", "browser"),
-    ("workbench.action.lockEditorGroup", "browser"),
-    ("workbench.action.logStorage", "browser"),
-    ("workbench.action.logWorkingCopies", "browser"),
-    ("workbench.action.manageAccounts", "browser"),
-    ("workbench.action.manageCopilot", "browser"),
-    ("workbench.action.manageSandboxProfiles", "browser"),
-    ("workbench.action.managementModal.closePanel", "browser"),
-    ("workbench.action.maximizeAuxiliaryBar", "browser"),
-    ("workbench.action.maximizeEditorHideSidebar", "browser"),
-    ("workbench.action.minimizeOtherEditors", "browser"),
-    ("workbench.action.minimizeOtherEditorsHideSidebar", "browser"),
-    ("workbench.action.moveActiveEditorGroupDown", "browser"),
-    ("workbench.action.moveActiveEditorGroupLeft", "browser"),
-    ("workbench.action.moveActiveEditorGroupRight", "browser"),
-    ("workbench.action.moveActiveEditorGroupUp", "browser"),
-    ("workbench.action.moveEditorGroupToNewWindow", "browser"),
-    ("workbench.action.moveEditorIntoNewPartAbove", "browser"),
-    ("workbench.action.moveEditorIntoNewPartBelow", "browser"),
-    ("workbench.action.moveEditorIntoNewPartLeft", "browser"),
-    ("workbench.action.moveEditorIntoNewPartRight", "browser"),
-    ("workbench.action.moveEditorLeftInGroup", "browser"),
-    ("workbench.action.moveEditorRightInGroup", "browser"),
-    ("workbench.action.moveEditorToAboveGroup", "browser"),
-    ("workbench.action.moveEditorToBelowGroup", "browser"),
-    ("workbench.action.moveEditorToEnd", "browser"),
-    ("workbench.action.moveEditorToFirstGroup", "browser"),
-    ("workbench.action.moveEditorToLastGroup", "browser"),
-    ("workbench.action.moveEditorToLeftGroup", "browser"),
-    ("workbench.action.moveEditorToNewWindow", "browser"),
-    ("workbench.action.moveEditorToNextGroup", "browser"),
-    ("workbench.action.moveEditorToPart", "browser"),
-    ("workbench.action.moveEditorToPreviousGroup", "browser"),
-    ("workbench.action.moveEditorToRightGroup", "browser"),
-    ("workbench.action.moveEditorToStart", "browser"),
-    ("workbench.action.moveFocusedView", "browser"),
-    ("workbench.action.moveModalEditorToMain", "browser"),
-    ("workbench.action.moveModalEditorToWindow", "browser"),
-    ("workbench.action.movePanelToSecondarySideBar", "browser"),
-    ("workbench.action.movePanelToSidePanel", "browser"),
-    ("workbench.action.movePartDown", "browser"),
-    ("workbench.action.movePartLeft", "browser"),
-    ("workbench.action.movePartRight", "browser"),
-    ("workbench.action.movePartUp", "browser"),
-    ("workbench.action.moveSecondarySideBarToPanel", "browser"),
-    ("workbench.action.moveSideBarLeft", "browser"),
-    ("workbench.action.moveSideBarRight", "browser"),
-    ("workbench.action.moveSidePanelToPanel", "browser"),
-    ("workbench.action.moveView", "browser"),
-    ("workbench.action.navigateBack", "browser"),
-    ("workbench.action.navigateBackInEditLocations", "browser"),
-    ("workbench.action.navigateBackInNavigationLocations", "browser"),
-    ("workbench.action.navigateEditorGroups", "browser"),
-    ("workbench.action.navigateForward", "browser"),
-    ("workbench.action.navigateForwardInEditLocations", "browser"),
-    ("workbench.action.navigateForwardInNavigationLocations", "browser"),
-    ("workbench.action.navigateLast", "browser"),
-    ("workbench.action.navigateModalEditorNext", "browser"),
-    ("workbench.action.navigateModalEditorPrevious", "browser"),
-    ("workbench.action.navigatePreviousInEditLocations", "browser"),
-    ("workbench.action.navigatePreviousInNavigationLocations", "browser"),
-    ("workbench.action.navigateToLastEditLocation", "browser"),
-    ("workbench.action.navigateToLastNavigationLocation", "browser"),
-    ("workbench.action.newEmptyEditorWindow", "browser"),
-    ("workbench.action.newGroupAbove", "browser"),
-    ("workbench.action.newGroupBelow", "browser"),
-    ("workbench.action.newGroupLeft", "browser"),
-    ("workbench.action.newGroupRight", "browser"),
-    ("workbench.action.newLayout", "browser"),
-    ("workbench.action.newWindow", "browser"),
-    ("workbench.action.nextAuxiliaryBarView", "browser"),
-    ("workbench.action.nextEditor", "browser"),
-    ("workbench.action.nextEditorInGroup", "browser"),
-    ("workbench.action.nextPanelView", "browser"),
-    ("workbench.action.nextSideBarView", "browser"),
-    ("workbench.action.onboarding.resetShownState", "browser"),
-    ("workbench.action.onboarding.tryFeature", "browser"),
-    ("workbench.action.openAccessibilitySettings", "browser"),
-    ("workbench.action.openAgentsWindow", "unknown"),
-    ("workbench.action.openApplicationSettingsJson", "browser"),
-    ("workbench.action.openChat", "browser"),
-    ("workbench.action.openChatToSide", "browser"),
-    ("workbench.action.openDefaultKeybindingsFile", "browser"),
-    ("workbench.action.openDocumentationUrl", "browser"),
-    ("workbench.action.openEditorAtIndex", "browser"),
-    ("workbench.action.openExtensionLogsFolder", "unknown"),
-    ("workbench.action.openFolderSettings", "browser"),
-    ("workbench.action.openFolderSettingsFile", "browser"),
-    ("workbench.action.openGlobalKeybindings", "browser"),
-    ("workbench.action.openGlobalKeybindingsFile", "browser"),
-    ("workbench.action.openGlobalSettings", "browser"),
-    ("workbench.action.openImagesInCarousel", "browser"),
-    ("workbench.action.openIssueReporter", "both"),
-    ("workbench.action.openKeyboardLayoutPicker", "browser"),
-    ("workbench.action.openLanguageModelsJson", "browser"),
-    ("workbench.action.openLargeFile", "both"),
-    ("workbench.action.openLicenseUrl", "browser"),
-    ("workbench.action.openLogFile", "browser"),
-    ("workbench.action.openLogsFolder", "unknown"),
-    ("workbench.action.openNewsletterSignupUrl", "browser"),
-    ("workbench.action.openNextRecentlyUsedEditor", "browser"),
-    ("workbench.action.openNextRecentlyUsedEditorInGroup", "browser"),
-    ("workbench.action.openPreviousEditorFromHistory", "browser"),
-    ("workbench.action.openPreviousRecentlyUsedEditor", "browser"),
-    ("workbench.action.openPreviousRecentlyUsedEditorInGroup", "browser"),
-    ("workbench.action.openPrivacyStatementUrl", "browser"),
-    ("workbench.action.openProcessExplorer", "browser"),
-    ("workbench.action.openRawDefaultSettings", "browser"),
-    ("workbench.action.openRecent", "browser"),
-    ("workbench.action.openRemoteSettings", "browser"),
-    ("workbench.action.openRemoteSettingsFile", "browser"),
-    ("workbench.action.openRequestFeatureUrl", "browser"),
-    ("workbench.action.openSessionLogFile", "both"),
-    ("workbench.action.openSettings", "browser"),
-    ("workbench.action.openSettings2", "browser"),
-    ("workbench.action.openSettingsJson", "browser"),
-    ("workbench.action.openSnippets", "browser"),
-    ("workbench.action.openSurvey", "browser"),
-    ("workbench.action.openTipsAndTricksUrl", "browser"),
-    ("workbench.action.openVideoTutorialsUrl", "browser"),
-    ("workbench.action.openView", "browser"),
-    ("workbench.action.openWalkthrough", "browser"),
-    ("workbench.action.openWorkspace", "browser"),
-    ("workbench.action.openWorkspaceConfigFile", "browser"),
-    ("workbench.action.openWorkspaceFromEditor", "browser"),
-    ("workbench.action.openWorkspaceInAgentsWindow", "unknown"),
-    ("workbench.action.openWorkspaceInNewWindow", "browser"),
-    ("workbench.action.openWorkspaceSettings", "browser"),
-    ("workbench.action.openWorkspaceSettingsFile", "browser"),
-    ("workbench.action.openYouTubeUrl", "browser"),
-    ("workbench.action.output.addCompoundLog", "browser"),
-    ("workbench.action.output.remove", "browser"),
-    ("workbench.action.panel.toggleShowLabels", "browser"),
-    ("workbench.action.pauseSocketWriting", "both"),
-    ("workbench.action.pinEditor", "browser"),
-    ("workbench.action.previewColorTheme", "browser"),
-    ("workbench.action.previousAuxiliaryBarView", "browser"),
-    ("workbench.action.previousEditor", "browser"),
-    ("workbench.action.previousEditorInGroup", "browser"),
-    ("workbench.action.previousPanelView", "browser"),
-    ("workbench.action.previousSideBarView", "browser"),
-    ("workbench.action.problems.focus", "browser"),
-    ("workbench.action.quickInputBack", "browser"),
-    ("workbench.action.quickOpen", "browser"),
-    ("workbench.action.quickOpenLeastRecentlyUsedEditor", "browser"),
-    ("workbench.action.quickOpenLeastRecentlyUsedEditorInGroup", "browser"),
-    ("workbench.action.quickOpenNavigateNext", "browser"),
-    ("workbench.action.quickOpenNavigateNextInEditorPicker", "browser"),
-    ("workbench.action.quickOpenNavigateNextInFilePicker", "browser"),
-    ("workbench.action.quickOpenNavigateNextInRecentFilesPicker", "browser"),
-    ("workbench.action.quickOpenNavigateNextInTerminalPicker", "browser"),
-    ("workbench.action.quickOpenNavigateNextInViewPicker", "browser"),
-    ("workbench.action.quickOpenNavigatePrevious", "browser"),
-    ("workbench.action.quickOpenNavigatePreviousInEditorPicker", "browser"),
-    ("workbench.action.quickOpenNavigatePreviousInFilePicker", "browser"),
-    ("workbench.action.quickOpenNavigatePreviousInRecentFilesPicker", "browser"),
-    ("workbench.action.quickOpenNavigatePreviousInTerminalPicker", "browser"),
-    ("workbench.action.quickOpenNavigatePreviousInViewPicker", "browser"),
-    ("workbench.action.quickOpenPreviousEditor", "browser"),
-    ("workbench.action.quickOpenPreviousRecentlyUsedEditor", "browser"),
-    ("workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup", "browser"),
-    ("workbench.action.quickOpenRecent", "browser"),
-    ("workbench.action.quickOpenSelectNext", "browser"),
-    ("workbench.action.quickOpenSelectPrevious", "browser"),
-    ("workbench.action.quickOpenView", "browser"),
-    ("workbench.action.quickOpenWithModes", "browser"),
-    ("workbench.action.quickPickManyToggle", "browser"),
-    ("workbench.action.quickchat.close", "browser"),
-    ("workbench.action.quickchat.openInChatView", "browser"),
-    ("workbench.action.quickchat.toggle", "browser"),
-    ("workbench.action.quit", "unknown"),
-    ("workbench.action.reloadWindow", "browser"),
-    ("workbench.action.reloadWindowWithExtensionsDisabled", "unknown"),
-    ("workbench.action.removeDynamicAuthenticationProviders", "browser"),
-    ("workbench.action.removeLargeStorageDatabaseEntries", "browser"),
-    ("workbench.action.removeRootFolder", "browser"),
-    ("workbench.action.renameLayout", "browser"),
-    ("workbench.action.reopenClosedEditor", "browser"),
-    ("workbench.action.reopenTextEditor", "browser"),
-    ("workbench.action.reopenWithEditor", "browser"),
-    ("workbench.action.reportPerformanceIssueUsingReporter", "unknown"),
-    ("workbench.action.resetFocusedViewLocation", "browser"),
-    ("workbench.action.resetUserData", "browser"),
-    ("workbench.action.resetViewLocations", "browser"),
-    ("workbench.action.restartExtensionHost", "unknown"),
-    ("workbench.action.restoreAuxiliaryBar", "browser"),
-    ("workbench.action.restoreEditorsToMainWindow", "browser"),
-    ("workbench.action.returnToPrimaryFolderLocation", "browser"),
-    ("workbench.action.revealUserDataFolder", "unknown"),
-    ("workbench.action.revertAndCloseActiveEditor", "browser"),
-    ("workbench.action.saveLayout", "browser"),
-    ("workbench.action.saveWorkspaceAs", "browser"),
-    ("workbench.action.selectIconTheme", "browser"),
-    ("workbench.action.selectProductIconTheme", "browser"),
-    ("workbench.action.selectTheme", "browser"),
-    ("workbench.action.sessions.changeRemoteAgentHostLocationPreference", "unknown"),
-    ("workbench.action.sessions.changesRepositoryPicker", "browser"),
-    ("workbench.action.sessions.customizeWelcomeMessage", "browser"),
-    ("workbench.action.sessions.hideWelcomeMessage", "browser"),
-    ("workbench.action.sessions.newSession.pickFolderQuickPick", "browser"),
-    ("workbench.action.sessions.syncChanges", "browser"),
-    ("workbench.action.setDefaultLogLevel", "both"),
-    ("workbench.action.setLogLevel", "both"),
-    ("workbench.action.setNotificationsPosition.bottomLeft", "browser"),
-    ("workbench.action.setNotificationsPosition.bottomRight", "browser"),
-    ("workbench.action.setNotificationsPosition.topRight", "browser"),
-    ("workbench.action.share", "browser"),
-    ("workbench.action.showAboutDialog", "browser"),
-    ("workbench.action.showAgentSessionsQuickAccess", "browser"),
-    ("workbench.action.showAiToolUsageProfile", "browser"),
-    ("workbench.action.showAllEditors", "browser"),
-    ("workbench.action.showAllEditorsByMostRecentlyUsed", "browser"),
-    ("workbench.action.showAllSymbols", "browser"),
-    ("workbench.action.showCommands", "browser"),
-    ("workbench.action.showCommandsQuickAccess", "browser"),
-    ("workbench.action.showContentTracing", "unknown"),
-    ("workbench.action.showEditorActions", "browser"),
-    ("workbench.action.showEditorTab", "browser"),
-    ("workbench.action.showEditorsInActiveGroup", "browser"),
-    ("workbench.action.showEditorsInGroup", "browser"),
-    ("workbench.action.showFilesQuickAccess", "browser"),
-    ("workbench.action.showGPUInfo", "unknown"),
-    ("workbench.action.showHover", "browser"),
-    ("workbench.action.showInteractivePlayground", "browser"),
-    ("workbench.action.showLanguageExtensions", "browser"),
-    ("workbench.action.showLogs", "browser"),
-    ("workbench.action.showMultipleEditorTabs", "browser"),
-    ("workbench.action.showOutputChannels", "browser"),
-    ("workbench.action.showPolicyDiagnostics", "browser"),
-    ("workbench.action.showRuntimeExtensions", "browser"),
-    ("workbench.action.showTelemetry", "browser"),
-    ("workbench.action.showWindowLog", "both"),
-    ("workbench.action.snapshotTrackedDisposables", "browser"),
-    ("workbench.action.speech.stopReadAloud", "unknown"),
-    ("workbench.action.splitEditor", "browser"),
-    ("workbench.action.splitEditorDown", "browser"),
-    ("workbench.action.splitEditorInGroup", "browser"),
-    ("workbench.action.splitEditorLeft", "browser"),
-    ("workbench.action.splitEditorOrthogonal", "browser"),
-    ("workbench.action.splitEditorRight", "browser"),
-    ("workbench.action.splitEditorToAboveGroup", "browser"),
-    ("workbench.action.splitEditorToBelowGroup", "browser"),
-    ("workbench.action.splitEditorToFirstGroup", "browser"),
-    ("workbench.action.splitEditorToLastGroup", "browser"),
-    ("workbench.action.splitEditorToLeftGroup", "browser"),
-    ("workbench.action.splitEditorToNextGroup", "browser"),
-    ("workbench.action.splitEditorToPreviousGroup", "browser"),
-    ("workbench.action.splitEditorToRightGroup", "browser"),
-    ("workbench.action.splitEditorUp", "browser"),
-    ("workbench.action.startHeapTracing", "unknown"),
-    ("workbench.action.startTracing", "unknown"),
-    ("workbench.action.startTrackDisposables", "browser"),
-    ("workbench.action.stopTracing", "unknown"),
-    ("workbench.action.stopTrackDisposables", "browser"),
-    ("workbench.action.switchFolderLocation", "browser"),
-    ("workbench.action.switchLayout", "browser"),
-    ("workbench.action.switchToDefaultLayout", "browser"),
-    ("workbench.action.switchToMainWindow", "unknown"),
-    ("workbench.action.syncAccountPolicy", "browser"),
-    ("workbench.action.tasks.build", "browser"),
-    ("workbench.action.tasks.configureDefaultBuildTask", "browser"),
-    ("workbench.action.tasks.configureDefaultTestTask", "browser"),
-    ("workbench.action.tasks.configureTaskRunner", "browser"),
-    ("workbench.action.tasks.manageAutomaticRunning", "browser"),
-    ("workbench.action.tasks.openUserTasks", "browser"),
-    ("workbench.action.tasks.openWorkspaceFileTasks", "browser"),
-    ("workbench.action.tasks.reRunTask", "browser"),
-    ("workbench.action.tasks.rerunAllRunningTasks", "browser"),
-    ("workbench.action.tasks.rerunForActiveTerminal", "browser"),
-    ("workbench.action.tasks.restartTask", "browser"),
-    ("workbench.action.tasks.runTask", "browser"),
-    ("workbench.action.tasks.showLog", "browser"),
-    ("workbench.action.tasks.showTasks", "browser"),
-    ("workbench.action.tasks.terminate", "browser"),
-    ("workbench.action.tasks.test", "browser"),
-    ("workbench.action.tasks.toggleProblems", "browser"),
-    ("workbench.action.terminal.chat.disableSessionAutoApproval", "browser"),
-    ("workbench.action.terminal.chat.focusMostRecentChatTerminal", "browser"),
-    ("workbench.action.terminal.chat.focusMostRecentChatTerminalOutput", "browser"),
-    ("workbench.action.terminal.chat.focusTerminalByExecutionId", "browser"),
-    ("workbench.action.terminal.chat.focusTerminalById", "browser"),
-    ("workbench.action.terminal.chat.openTerminalSettingsLink", "browser"),
-    ("workbench.action.terminal.chat.viewHiddenChatTerminals", "browser"),
-    ("workbench.action.terminal.focusAccessibleBuffer", "browser"),
-    ("workbench.action.terminal.launchHelp", "browser"),
-    ("workbench.action.terminal.new", "browser"),
-    ("workbench.action.terminal.newWithProfile", "browser"),
-    ("workbench.action.terminal.openNativeConsole", "unknown"),
-    ("workbench.action.terminal.pastePwsh", "browser"),
-    ("workbench.action.terminal.sendSequence", "browser"),
-    ("workbench.action.toggleActivityBarVisibility", "browser"),
-    ("workbench.action.toggleAutoSave", "browser"),
-    ("workbench.action.toggleAuxiliaryBar", "browser"),
-    ("workbench.action.toggleCenteredLayout", "browser"),
-    ("workbench.action.toggleCommenting", "browser"),
-    ("workbench.action.toggleCompactAuxiliaryWindow", "browser"),
-    ("workbench.action.toggleConfirmBeforeClose", "browser"),
-    ("workbench.action.toggleDevTools", "unknown"),
-    ("workbench.action.toggleEditorGroupLayout", "browser"),
-    ("workbench.action.toggleEditorGroupLock", "browser"),
-    ("workbench.action.toggleEditorType", "browser"),
-    ("workbench.action.toggleEditorVisibility", "browser"),
-    ("workbench.action.toggleEditorWidths", "browser"),
-    ("workbench.action.toggleFullScreen", "browser"),
-    ("workbench.action.toggleKeepEditors", "browser"),
-    ("workbench.action.toggleKeybindingsLog", "browser"),
-    ("workbench.action.toggleLightDarkThemes", "browser"),
-    ("workbench.action.toggleLockedScrolling", "browser"),
-    ("workbench.action.toggleMaximizeEditorGroup", "browser"),
-    ("workbench.action.toggleMaximizedAuxiliaryBar", "browser"),
-    ("workbench.action.toggleMaximizedPanel", "browser"),
-    ("workbench.action.toggleMenuBar", "browser"),
-    ("workbench.action.toggleModalEditorMaximized", "browser"),
-    ("workbench.action.toggleModalEditorSidebar", "browser"),
-    ("workbench.action.toggleMultiCursorModifier", "browser"),
-    ("workbench.action.toggleNotebookClipboardLog", "browser"),
-    ("workbench.action.togglePanel", "browser"),
-    ("workbench.action.toggleScreencastMode", "browser"),
-    ("workbench.action.toggleSeparatePinnedEditorTabs", "browser"),
-    ("workbench.action.toggleSidebarPosition", "browser"),
-    ("workbench.action.toggleSidebarVisibility", "browser"),
-    ("workbench.action.toggleSplitEditorInGroup", "browser"),
-    ("workbench.action.toggleSplitEditorInGroupLayout", "browser"),
-    ("workbench.action.toggleStatusbarVisibility", "browser"),
-    ("workbench.action.toggleWindowAlwaysOnTop", "unknown"),
-    ("workbench.action.toggleZenMode", "browser"),
-    ("workbench.action.triggerReconnect", "both"),
-    ("workbench.action.troubleshootIssue.start", "browser"),
-    ("workbench.action.troubleshootIssue.stop", "browser"),
-    ("workbench.action.tryNewDefaultThemes", "browser"),
-    ("workbench.action.unifiedQuickAccess", "browser"),
-    ("workbench.action.uninstallCommandLine", "unknown"),
-    ("workbench.action.unlockEditorGroup", "browser"),
-    ("workbench.action.unpinActiveEditor", "browser"),
-    ("workbench.action.unpinEditor", "browser"),
-    ("workbench.action.url.openUrl", "browser"),
-    ("workbench.action.webview.openDeveloperTools", "unknown"),
-    ("workbench.action.webview.reloadWebviewAction", "browser"),
-    ("workbench.action.welcomeOnboarding2026", "browser"),
-    ("workbench.action.zenHideEditorTabs", "browser"),
-    ("workbench.action.zenShowEditorTab", "browser"),
-    ("workbench.action.zenShowMultipleEditorTabs", "browser"),
-    ("workbench.action.zoomIn", "unknown"),
-    ("workbench.action.zoomOut", "unknown"),
-    ("workbench.action.zoomReset", "unknown"),
-    ("workbench.actions.accounts.signIn", "browser"),
-    ("workbench.actions.problems.quickfix", "browser"),
-    ("workbench.actions.syncData.reset", "browser"),
-    ("workbench.actions.updateIndicator", "browser"),
-    ("workbench.agentPlugins.browse", "browser"),
-    ("workbench.agentPlugins.checkForUpdates", "browser"),
-    ("workbench.agentPlugins.forceUpdate", "browser"),
-    ("workbench.agentPlugins.refreshMarketplaces", "browser"),
-    ("workbench.agentSessions.action.copyIssueUrl", "browser"),
-    ("workbench.agentSessions.action.copyPullRequestUrl", "browser"),
-    ("workbench.agentSessions.action.openIssue", "browser"),
-    ("workbench.agentSessions.action.openPullRequestChanges", "browser"),
-    ("workbench.agentSessions.action.viewChanges", "browser"),
-    ("workbench.agentSessions.changes.collapseUnchangedRegions", "browser"),
-    ("workbench.agentSessions.changes.expandFullFile", "browser"),
-    ("workbench.agentSessions.changes.openFile", "browser"),
-    ("workbench.agentSessions.newSessionFromPullRequest", "browser"),
-    ("workbench.banner.focusBanner", "browser"),
-    ("workbench.banner.focusNextAction", "browser"),
-    ("workbench.banner.focusPreviousAction", "browser"),
-    ("workbench.browser.reloadMenu", "unknown"),
-    ("workbench.browser.showInTitleBar", "unknown"),
-    ("workbench.changesView.action.setListViewMode", "browser"),
-    ("workbench.changesView.action.setTreeViewMode", "browser"),
-    ("workbench.changesView.action.viewChanges", "browser"),
-    ("workbench.changesView.headerActions", "browser"),
-    ("workbench.command.new.agent", "browser"),
-    ("workbench.command.new.instructions", "browser"),
-    ("workbench.command.new.prompt", "browser"),
-    ("workbench.command.new.skill", "browser"),
-    ("workbench.command.new.untitled.prompt", "browser"),
-    ("workbench.debug.action.addDebugSessionToChat", "browser"),
-    ("workbench.debug.action.addScopeToChat", "browser"),
-    ("workbench.debug.action.addVariableToChat", "browser"),
-    ("workbench.debug.action.addWatchExpressionToChat", "browser"),
-    ("workbench.debug.action.copyAll", "browser"),
-    ("workbench.debug.action.editBreakpointAction", "browser"),
-    ("workbench.debug.action.focusRepl", "browser"),
-    ("workbench.debug.panel.action.clearReplAction", "browser"),
-    ("workbench.debug.viewlet.action.addDataBreakpointOnAddress", "browser"),
-    ("workbench.debug.viewlet.action.addFunctionBreakpointAction", "browser"),
-    ("workbench.debug.viewlet.action.addWatchExpression", "browser"),
-    ("workbench.debug.viewlet.action.copyAllWatchExpressions", "browser"),
-    ("workbench.debug.viewlet.action.copyValue", "browser"),
-    ("workbench.debug.viewlet.action.copyWorkspaceVariableValue", "browser"),
-    ("workbench.debug.viewlet.action.disableAllBreakpoints", "browser"),
-    ("workbench.debug.viewlet.action.editDataBreakpointOnAddress", "browser"),
-    ("workbench.debug.viewlet.action.enableAllBreakpoints", "browser"),
-    ("workbench.debug.viewlet.action.reapplyBreakpointsAction", "browser"),
-    ("workbench.debug.viewlet.action.removeAllBreakpoints", "browser"),
-    ("workbench.debug.viewlet.action.removeAllWatchExpressions", "browser"),
-    ("workbench.debug.viewlet.action.removeBreakpoint", "browser"),
-    ("workbench.debug.viewlet.action.toggleBreakpointsActivatedAction", "browser"),
-    ("workbench.debug.viewlet.action.toggleBreakpointsPresentation", "browser"),
-    ("workbench.debug.viewlet.action.viewMemory", "browser"),
-    ("workbench.edit.chat.cancel", "browser"),
-    ("workbench.editSessions.actions.delete", "browser"),
-    ("workbench.editSessions.actions.deleteAll", "browser"),
-    ("workbench.editSessions.actions.resetAuth", "browser"),
-    ("workbench.editSessions.actions.resume", "browser"),
-    ("workbench.editSessions.actions.resumeFromSerializedPayload", "browser"),
-    ("workbench.editSessions.actions.resumeLatest", "browser"),
-    ("workbench.editSessions.actions.showEditSessions", "browser"),
-    ("workbench.editSessions.actions.showOutputChannel", "browser"),
-    ("workbench.editSessions.actions.signIn", "browser"),
-    ("workbench.editSessions.actions.store", "browser"),
-    ("workbench.editSessions.actions.storeCurrent", "browser"),
-    ("workbench.editor.showTabs", "browser"),
-    ("workbench.experimental.requestHidDevice", "browser"),
-    ("workbench.experimental.requestSerialPort", "browser"),
-    ("workbench.experimental.requestUsbDevice", "browser"),
-    ("workbench.experimental.share.enabled", "browser"),
-    ("workbench.extensions.action.clearLanguage", "browser"),
-    (
-        "workbench.extensions.action.configureWorkspaceFolderRecommendedExtensions",
-        "browser",
-    ),
-    ("workbench.extensions.action.configureWorkspaceRecommendedExtensions", "browser"),
-    ("workbench.extensions.action.copyExtension", "browser"),
-    ("workbench.extensions.action.copyExtensionId", "browser"),
-    ("workbench.extensions.action.copyLink", "browser"),
-    ("workbench.extensions.action.debugExtensionHost", "unknown"),
-    ("workbench.extensions.action.devtoolsExtensionHost", "unknown"),
-    ("workbench.extensions.action.extensionHostProfile", "unknown"),
-    ("workbench.extensions.action.install.anotherVersion", "browser"),
-    ("workbench.extensions.action.install.specificVersion", "browser"),
-    ("workbench.extensions.action.installRecommendedExtension", "browser"),
-    ("workbench.extensions.action.manageAuthorizedExtensionURIs", "browser"),
-    ("workbench.extensions.action.openExtensionHostProfile", "unknown"),
-    ("workbench.extensions.action.openExtensionsFolder", "unknown"),
-    ("workbench.extensions.action.openInstalledWebExtensionsResource", "browser"),
-    ("workbench.extensions.action.saveExtensionHostProfile", "unknown"),
-    ("workbench.extensions.action.setColorTheme", "browser"),
-    ("workbench.extensions.action.setDisplayLanguage", "browser"),
-    ("workbench.extensions.action.setFileIconTheme", "browser"),
-    ("workbench.extensions.action.setProductIconTheme", "browser"),
-    ("workbench.extensions.action.showExtensionsForLanguage", "browser"),
-    ("workbench.extensions.action.showExtensionsWithIds", "browser"),
-    ("workbench.extensions.action.showRecommendedExtension", "browser"),
-    ("workbench.extensions.action.stopExtensionHostProfile", "unknown"),
-    ("workbench.extensions.action.toggleAutoUpdateForExtension", "browser"),
-    ("workbench.extensions.action.toggleAutoUpdatesForPublisher", "browser"),
-    ("workbench.extensions.action.togglePreRlease", "browser"),
-    ("workbench.extensions.actions.gallery.signIn", "browser"),
-    ("workbench.extensions.actions.installLocalExtensionsInRemote", "browser"),
-    ("workbench.extensions.installExtension", "browser"),
-    ("workbench.extensions.installLocalExtensions", "browser"),
-    ("workbench.extensions.installMissingDependencies", "browser"),
-    ("workbench.extensions.search", "browser"),
-    ("workbench.extensions.uninstallExtension", "browser"),
-    ("workbench.files.action.closeGroup", "browser"),
-    ("workbench.files.action.collapseExplorerFolders", "browser"),
-    ("workbench.files.action.compareFileWith", "browser"),
-    ("workbench.files.action.compareNewUntitledTextFiles", "browser"),
-    ("workbench.files.action.compareWithClipboard", "browser"),
-    ("workbench.files.action.compareWithSaved", "browser"),
-    ("workbench.files.action.configureSaveConflict", "browser"),
-    ("workbench.files.action.createFileFromExplorer", "browser"),
-    ("workbench.files.action.createFolderFromExplorer", "browser"),
-    ("workbench.files.action.createMissingFile", "browser"),
-    ("workbench.files.action.focusFilesExplorer", "browser"),
-    ("workbench.files.action.openFolder", "browser"),
-    ("workbench.files.action.refreshFilesExplorer", "browser"),
-    ("workbench.files.action.resolveConflict", "browser"),
-    ("workbench.files.action.resolveConflictLearnMore", "browser"),
-    ("workbench.files.action.resolveConflictLearnMoreDoNotShowAgain", "browser"),
-    ("workbench.files.action.reveal", "browser"),
-    ("workbench.files.action.revertModel", "browser"),
-    ("workbench.files.action.saveAllInGroup", "browser"),
-    ("workbench.files.action.saveIgnoreModifiedSince", "browser"),
-    ("workbench.files.action.saveModel", "browser"),
-    ("workbench.files.action.saveModelAs", "browser"),
-    ("workbench.files.action.saveModelElevated", "browser"),
-    ("workbench.files.action.showActiveFileInExplorer", "browser"),
-    ("workbench.files.action.unlock", "browser"),
-    ("workbench.getCodeExchangeProxyEndpoints", "browser"),
-    ("workbench.layoutControl.enabled", "browser"),
-    ("workbench.mcp.addConfiguration", "browser"),
-    ("workbench.mcp.agentHostServerOptions", "browser"),
-    ("workbench.mcp.authenticateAgentHostServer", "browser"),
-    ("workbench.mcp.browseResources", "browser"),
-    ("workbench.mcp.browseServers", "browser"),
-    ("workbench.mcp.browseServersPage", "browser"),
-    ("workbench.mcp.configureSamplingModels", "browser"),
-    ("workbench.mcp.editStoredInput", "browser"),
-    ("workbench.mcp.installFromManifest", "browser"),
-    ("workbench.mcp.listServer", "browser"),
-    ("workbench.mcp.openRemoteUserMcpJson", "browser"),
-    ("workbench.mcp.openUserMcpJson", "browser"),
-    ("workbench.mcp.openWorkspaceFolderMcpJson", "browser"),
-    ("workbench.mcp.openWorkspaceMcpJson", "browser"),
-    ("workbench.mcp.removeStoredInput", "browser"),
-    ("workbench.mcp.resetCachedTools", "browser"),
-    ("workbench.mcp.resetTrust", "browser"),
-    ("workbench.mcp.restartServer", "browser"),
-    ("workbench.mcp.serverOptions", "browser"),
-    ("workbench.mcp.serverOptionsInConfirmation", "browser"),
-    ("workbench.mcp.setOAuthClientSecret", "browser"),
-    ("workbench.mcp.showConfiguration", "browser"),
-    ("workbench.mcp.showInstalledServers", "browser"),
-    ("workbench.mcp.showOutput", "browser"),
-    ("workbench.mcp.skipAutostart", "browser"),
-    ("workbench.mcp.startPromptForServer", "browser"),
-    ("workbench.mcp.startServer", "browser"),
-    ("workbench.mcp.stopServer", "browser"),
-    ("workbench.models.filter", "browser"),
-    ("workbench.navigationControl.enabled", "browser"),
-    ("workbench.notebook.action.installMissingViewType", "browser"),
-    ("workbench.notebook.action.installOrEnableMissing", "browser"),
-    ("workbench.notebook.action.openAsText", "browser"),
-    ("workbench.notebook.action.openInTextEditor", "browser"),
-    ("workbench.notebook.layout.configure", "browser"),
-    ("workbench.notebook.layout.configure.editorTitle", "browser"),
-    ("workbench.notebook.layout.gettingStarted", "browser"),
-    ("workbench.notebook.layout.select", "browser"),
-    ("workbench.notebook.layout.webview.reset", "browser"),
-    ("workbench.notifications.showInTitleBar", "browser"),
-    ("workbench.profiles.actions.cleanupProfiles", "browser"),
-    ("workbench.profiles.actions.createFromCurrentProfile", "browser"),
-    ("workbench.profiles.actions.createProfile", "browser"),
-    ("workbench.profiles.actions.createTemporaryProfile", "browser"),
-    ("workbench.profiles.actions.deleteProfile", "browser"),
-    ("workbench.profiles.actions.exportProfile", "browser"),
-    ("workbench.profiles.actions.help", "browser"),
-    ("workbench.profiles.actions.resetWorkspaces", "browser"),
-    ("workbench.remote.action.closeUnusedPorts", "unknown"),
-    ("workbench.scm.action.focusNextInput", "browser"),
-    ("workbench.scm.action.focusNextResourceGroup", "browser"),
-    ("workbench.scm.action.focusPreviousInput", "browser"),
-    ("workbench.scm.action.focusPreviousResourceGroup", "browser"),
-    ("workbench.scm.action.graph.addHistoryItemChangeToChat", "browser"),
-    ("workbench.scm.action.graph.addHistoryItemToChat", "browser"),
-    ("workbench.scm.action.graph.openFile", "browser"),
-    ("workbench.scm.action.graph.pickHistoryItemRefs", "browser"),
-    ("workbench.scm.action.graph.pickRepository", "browser"),
-    ("workbench.scm.action.graph.refresh", "browser"),
-    ("workbench.scm.action.graph.revealCurrentHistoryItem", "browser"),
-    ("workbench.scm.action.graph.setListViewMode", "browser"),
-    ("workbench.scm.action.graph.setTreeViewMode", "browser"),
-    ("workbench.scm.action.graph.summarizeHistoryItem", "browser"),
-    ("workbench.scm.action.graph.viewChanges", "browser"),
-    ("workbench.scm.action.setListViewModeNavigation", "browser"),
-    ("workbench.scm.action.setTreeViewModeNavigation", "browser"),
-    ("workbench.scm.action.toggleShowStructuralDiff", "browser"),
-    ("workbench.statusBar.clearFocus", "browser"),
-    ("workbench.statusBar.focusFirst", "browser"),
-    ("workbench.statusBar.focusLast", "browser"),
-    ("workbench.statusBar.focusNext", "browser"),
-    ("workbench.statusBar.focusPrevious", "browser"),
-    ("workbench.testing.action.addTestResultToChat", "browser"),
-    ("workbench.testing.action.fixTestFailureInChat", "browser"),
-    ("workbench.trust.configure", "browser"),
-    ("workbench.trust.manage", "browser"),
-    ("workbench.userData.actions.cancelTurnOn", "browser"),
-    ("workbench.userData.actions.openSyncBackupsFolder", "unknown"),
-    ("workbench.userData.actions.signin", "browser"),
-    ("workbench.userData.actions.turningOn", "browser"),
-    ("workbench.userDataSync.actions.acceptMerges", "browser"),
-    ("workbench.userDataSync.actions.configure", "browser"),
-    ("workbench.userDataSync.actions.help", "browser"),
-    ("workbench.userDataSync.actions.manage", "browser"),
-    ("workbench.userDataSync.actions.settings", "browser"),
-    ("workbench.userDataSync.actions.showConflicts", "browser"),
-    ("workbench.userDataSync.actions.showLog", "browser"),
-    ("workbench.userDataSync.actions.showSyncedData", "browser"),
-    ("workbench.userDataSync.actions.syncNow", "browser"),
-    ("workbench.userDataSync.actions.turnOff", "browser"),
-    ("workbench.userDataSync.actions.turnOn", "browser"),
-    ("workspacePicker.sessionWorkspace.edit", "browser"),
-    ("workspacePicker.sessionWorkspace.openInEditor", "browser"),
-    ("workspacePicker.sessionWorkspace.remove", "browser"),
-    ("worktreeCleanup.filterMachine", "browser"),
-    ("worktreeCleanup.filterWorkspace", "browser"),
-    ("wsl.openDocs", "browser"),
-    ("zenMode.showTabs", "browser"),
+pub const DIGEST:&str = "79f671adf34b0ec450ac7b7e2fb6a88a90dfbb44d2d96aabfc7f87d7016d43e0";
+
+pub const COUNT:usize = 2800usize;
+
+const STRINGS:&[&'static str] = &[
+	"Report Issue",
+	"Restart",
+	"Show Sync Logs",
+	"_agentFeedbackReview.accept",
+	"_agentFeedbackReview.delete",
+	"_agentFeedbackReview.getComments",
+	"_agentFeedbackReview.getPullRequestThreadLinks",
+	"_agentFeedbackReview.reveal",
+	"_agentFeedbackReview.revealAt",
+	"_agentFeedbackReview.revealPullRequestThread",
+	"_agentHost.localModel.loadAndSend",
+	"_agentHost.permission.allow",
+	"_agentHost.permission.allowAlways",
+	"_agentHost.permission.deny",
+	"_aiEdits.clearAiContributions",
+	"_aiEdits.clearAllAiContributions",
+	"_aiEdits.hasAiContributions",
+	"_chat.acceptCommandArgumentHint",
+	"_chat.agentHost.manageToolApprovals",
+	"_chat.editSessions.accept",
+	"_chat.flushUserInteractionTelemetry",
+	"_chat.notifyQuestionCarouselAnswer",
+	"_chat.pickRepository",
+	"_chat.planAwareness.askFromSearch",
+	"_chat.planAwareness.closeMoment",
+	"_chat.planAwareness.focusCard",
+	"_chat.planAwareness.useCopilotFromBanner",
+	"_chat.resizeImage",
+	"_chat.resolveReadPath",
+	"_chat.showCodexContinuation",
+	"_chat.showStatusDashboard",
+	"_chat.tryPromoModel",
+	"_chat.voice.acceptInput",
+	"_chat.voice.activateSession",
+	"_chat.voice.getCurrentSession",
+	"_chat.voice.getSessionInfo",
+	"_chat.voice.prepareNewSession",
+	"_chat.voice.resolveSession",
+	"_chat.voice.selectModel",
+	"_chat.voice.switchToSession",
+	"_chat.voicePlayback.notifyEnd",
+	"_chat.voicePlayback.notifyStart",
+	"_chat.voicePlayback.replay",
+	"_chat.voicePlayback.stop",
+	"_developer.getConfigurationInformation",
+	"_executeCodeActionProvider",
+	"_executeCodeLensProvider",
+	"_executeColorPresentationProvider",
+	"_executeCompletionItemProvider",
+	"_executeDataToNotebook",
+	"_executeDeclarationProvider",
+	"_executeDeclarationProvider_recursive",
+	"_executeDefinitionProvider",
+	"_executeDefinitionProvider_recursive",
+	"_executeDocumentColorProvider",
+	"_executeDocumentHighlights",
+	"_executeDocumentRenameProvider",
+	"_executeDocumentSymbolProvider",
+	"_executeFoldingRangeProvider",
+	"_executeFormatDocumentProvider",
+	"_executeFormatOnTypeProvider",
+	"_executeFormatRangeProvider",
+	"_executeHoverProvider",
+	"_executeHoverProvider_recursive",
+	"_executeImplementationProvider",
+	"_executeImplementationProvider_recursive",
+	"_executeInlayHintProvider",
+	"_executeInlineValueProvider",
+	"_executeLinkProvider",
+	"_executeNotebookToData",
+	"_executeNotebookVariableProvider",
+	"_executePrepareCallHierarchy",
+	"_executePrepareRename",
+	"_executePrepareTypeHierarchy",
+	"_executeProvideIncomingCalls",
+	"_executeProvideOutgoingCalls",
+	"_executeProvideSubtypes",
+	"_executeProvideSupertypes",
+	"_executeReferenceProvider",
+	"_executeReferenceProvider_recursive",
+	"_executeSelectionRangeProvider",
+	"_executeSignatureHelpProvider",
+	"_executeStructuralDiffProvider",
+	"_executeTypeDefinitionProvider",
+	"_executeTypeDefinitionProvider_recursive",
+	"_executeWorkspaceSymbolProvider",
+	"_extensionTests.getLogLevel",
+	"_extensionTests.setLogLevel",
+	"_extensions.manage",
+	"_files.newWindow",
+	"_files.pickFolderAndOpen",
+	"_files.windowOpen",
+	"_generateCommandsDocumentation",
+	"_generateContextKeyInfo",
+	"_getAllCommands",
+	"_getAllSettings",
+	"_interactive.open",
+	"_issues.getSystemStatus",
+	"_listExtensionPromptFiles",
+	"_manageAccountPreferencesForExtension",
+	"_manageAccountPreferencesForMcpServer",
+	"_manageTrustedExtensionsForAccount",
+	"_manageTrustedMCPServersForAccount",
+	"_notebook.selectKernel",
+	"_open",
+	"_open.mergeEditor",
+	"_openChild",
+	"_provideDocumentRangeSemanticTokens",
+	"_provideDocumentRangeSemanticTokensLegend",
+	"_provideDocumentSemanticTokens",
+	"_provideDocumentSemanticTokensLegend",
+	"_remoteCLI.getSystemStatus",
+	"_remoteCLI.manageExtensions",
+	"_remoteCLI.openExternal",
+	"_remoteCLI.windowOpen",
+	"_resolveNotebookContentProvider",
+	"_resolveNotebookKernels",
+	"_revealTestInExplorer",
+	"_sessionsList.markRead",
+	"_sessionsList.markUnread",
+	"_setContext",
+	"_signOutOfAccount",
+	"_snippet.markAsUsed",
+	"_telemetry.setCapiAssignmentContext",
+	"_testing.getExplorerSelection",
+	"_update.applyupdate",
+	"_update.showUpdateInfo",
+	"_update.state",
+	"_workbench.action.chat.localModel.noticeAction",
+	"_workbench.action.chat.localModel.readyOfferLoad",
+	"_workbench.action.chat.localModel.readyOfferNotNow",
+	"_workbench.action.openCopilotSurvey",
+	"_workbench.action.openFolderSettings",
+	"_workbench.addToRecentlyOpened",
+	"_workbench.captureSyntaxTokens",
+	"_workbench.captureTreeSitterSyntaxTokens",
+	"_workbench.changes",
+	"_workbench.colorizeTextMateTokens",
+	"_workbench.diff",
+	"_workbench.editSessions.actions.continueEditSession",
+	"_workbench.editSessions.actions.continueEditSession.openLocalFolder",
+	"_workbench.editor.configureDefaultEditor",
+	"_workbench.extensions.action.cleanUpExtensionsFolder",
+	"_workbench.fetchJSON",
+	"_workbench.getRecentlyOpened",
+	"_workbench.getUntitledDocumentId",
+	"_workbench.open",
+	"_workbench.openMultiDiffEditor",
+	"_workbench.openScmMultiDiffEditor",
+	"_workbench.openUserSettingsEditor",
+	"_workbench.openWith",
+	"_workbench.pickWorkspaceFolder",
+	"_workbench.removeFromRecentlyOpened",
+	"_workbench.revertAllDirty",
+	"_workbench.whenAccountPolicySettled",
+	"acceptSelectedSuggestionOnEnter",
+	"accessibility.announcement.help",
+	"actionList.remove",
+	"addBreakpoint",
+	"addConditionalBreakpoint",
+	"addLogPoint",
+	"addModelAction",
+	"addRootFolder",
+	"addTriggeredBreakpoint",
+	"additionalComposites.action",
+	"agentFeedback.commentTarget.agentFeedback",
+	"agentFeedback.commentThread.addPullRequestComment",
+	"agentFeedbackEditor.action.addAtCurrentLine",
+	"agentFeedbackEditor.action.clearAll",
+	"agentFeedbackEditor.action.submit",
+	"agentFeedbackEditor.action.submitActiveSession",
+	"agentHost.exportDebugLogs",
+	"agentHost.openSessionEventsFile",
+	"agentHost.showRemoteHostOptions",
+	"agentHost.upgradeFromIncompatible",
+	"agentHostFilter.connection",
+	"agentHostFilter.rediscover",
+	"agentHostModePicker.configurePermissions",
+	"agentHostModePicker.mode",
+	"agentHostModePicker.permissions",
+	"agentPlugin.editor.update",
+	"agentPlugin.install",
+	"agentPlugin.manage",
+	"agentPlugin.openFolder",
+	"agentPlugin.openReadme",
+	"agentPlugin.uninstall",
+	"agentPlugin.update",
+	"agentSession.archive",
+	"agentSession.delete",
+	"agentSession.dumpTerminalTracking",
+	"agentSession.enterAgentSessionProjection",
+	"agentSession.exitAgentSessionProjection",
+	"agentSession.markRead",
+	"agentSession.markUnread",
+	"agentSession.openCustomizations",
+	"agentSession.openCustomizations.sessionsList",
+	"agentSession.pin",
+	"agentSession.rename",
+	"agentSession.restore",
+	"agentSession.showAllTerminals",
+	"agentSession.unarchive",
+	"agentSession.unpin",
+	"agentSessionSection.archive",
+	"agentSessionSection.collapseAll",
+	"agentSessionSection.markRead",
+	"agentSessionSection.unarchive",
+	"agentSessions.hideAgentSessionsSidebar",
+	"agentSessions.showAgentSessionsSidebar",
+	"agentSessions.toggleAgentSessionsSidebar",
+	"agentSessionsViewer.find",
+	"agentSessionsViewer.refresh",
+	"agentStatus.sparkle.dropdown",
+	"agentic.workbench.view.sessionsContainer",
+	"agents.openSessionInVSCode",
+	"agents.openVSCodeWindow",
+	"agents.returnToVSCodeEditor",
+	"agents.shouldShowReturnToVSCodeEditor",
+	"agentsBanner.hideGraphic",
+	"agentsVoice.cancelActiveRequest",
+	"agentsVoice.connecting",
+	"agentsVoice.disconnect",
+	"agentsVoice.openSettings",
+	"agentsVoice.pttStopInChat",
+	"agentsVoice.pushToTalk",
+	"agentsVoice.resetOnboarding",
+	"agentsVoice.showOnboarding",
+	"agentsVoice.showTranscripts",
+	"agentsVoice.simulateConnection",
+	"agentsVoice.startVoiceInChat",
+	"agentsVoice.toggleMute",
+	"agentsWindowExtensions.runtimeAction",
+	"agentsWindowExtensions.uninstall",
+	"aiCustomization.copyPath",
+	"aiCustomization.deleteFile",
+	"aiCustomization.disableItem",
+	"aiCustomization.enableItem",
+	"aiCustomization.focusView",
+	"aiCustomization.openFile",
+	"aiCustomization.runPrompt",
+	"aiCustomizationManagement.copyPath",
+	"aiCustomizationManagement.delete",
+	"aiCustomizationManagement.disableItem",
+	"aiCustomizationManagement.enableItem",
+	"aiCustomizationManagement.installChatCustomizationExtension",
+	"aiCustomizationManagement.openFile",
+	"aiCustomizationManagement.revealInOS",
+	"aiCustomizationManagement.runPrompt",
+	"aiCustomizationManagement.uninstallPlugin",
+	"appearanceCustomization.appearance",
+	"applyChangesToParentRepo.openFolder",
+	"archive",
+	"artifactIntegration.open",
+	"breadcrumbs.copyPath",
+	"breadcrumbs.focus",
+	"breadcrumbs.focusAndSelect",
+	"breadcrumbs.focusNext",
+	"breadcrumbs.focusNextWithPicker",
+	"breadcrumbs.focusPrevious",
+	"breadcrumbs.focusPreviousWithPicker",
+	"breadcrumbs.revealFocused",
+	"breadcrumbs.revealFocusedFromTreeAside",
+	"breadcrumbs.selectEditor",
+	"breadcrumbs.selectFocused",
+	"breadcrumbs.toggle",
+	"breadcrumbs.toggleFromEditorTitle",
+	"breadcrumbs.toggleToOn",
+	"callStack.collapse",
+	"callStackWidget.goToFile",
+	"canvas.retryExtensionConsent",
+	"changeset.review",
+	"chat.agentHost.sessionPills.copyCommitHash",
+	"chat.agentHost.sessionPills.copyCommitUrl",
+	"chat.agentHost.sessionPills.copyFileRelativePath",
+	"chat.agentHost.sessionPills.copyReferenceUrl",
+	"chat.agentHost.sessionPills.copyWebsiteUrl",
+	"chat.agentHost.sessionPills.removeArtifact",
+	"chat.configureToolSets",
+	"chat.dictation.disable",
+	"chat.dictation.openSettings",
+	"chat.modelPicker.details",
+	"chat.modelPicker.dismissConfigurationHint",
+	"chat.modelPicker.tabDetails",
+	"chat.models.action.clearSearchResults",
+	"chat.nextActionPrediction.openSettings",
+	"chat.nextActionPrediction.suggest",
+	"chat.pet.blobby",
+	"chat.pet.changeColor",
+	"chat.pet.developer.resetAchievements",
+	"chat.pet.developer.resetSize",
+	"chat.pet.developer.unlockAllAchievements",
+	"chat.pet.openAchievements",
+	"chat.sessionLinkAttachment.copyLink",
+	"chat.sessionLinkAttachment.open",
+	"chat.sessionWorkingSet.keepAll",
+	"chat.sessionWorkingSet.showPill",
+	"chat.sessionWorkingSet.showWorkingSet",
+	"chat.sessionWorkingSet.toggleKeepUndo",
+	"chat.sessionWorkingSet.undoAll",
+	"chat.sessionWorkingSet.viewAll",
+	"chat.titleBar.openInAgentsWindow.enabled",
+	"chat.titleBar.signIn.enabled",
+	"chat.toolOutput.save",
+	"chat.unifiedAgentsBar.enabled",
+	"chat.voiceMode.disable",
+	"chat.voiceMode.toggleTranscript",
+	"chatArtifacts.clearSource",
+	"chatArtifacts.copy",
+	"chatArtifacts.save",
+	"chatDebug.cache.agentSelectAll",
+	"chatEditing.acceptAllFiles",
+	"chatEditing.acceptFile",
+	"chatEditing.applyChangesToParentRepo",
+	"chatEditing.discardAllFiles",
+	"chatEditing.discardFile",
+	"chatEditing.multidiff.explain",
+	"chatEditing.openFileInDiff",
+	"chatEditing.toggleExplanationWidget",
+	"chatEditing.versionsPicker",
+	"chatEditing.viewChanges",
+	"chatEditor.action.accept",
+	"chatEditor.action.acceptAllEdits",
+	"chatEditor.action.acceptHunk",
+	"chatEditor.action.reject",
+	"chatEditor.action.reviewChanges",
+	"chatEditor.action.showAccessibleDiffView",
+	"chatEditor.action.toggleDiff",
+	"chatEditor.action.undoHunk",
+	"chatResources.showAboveInput",
+	"cleanSearchEditorState",
+	"clearFilterCodeActionWidget",
+	"closeQuickDiff",
+	"closeReferenceSearch",
+	"closeReferenceSearchEditor",
+	"codelens.showLensesInCurrentLine",
+	"codex.openAgentCustomizations",
+	"codex.signOutOfChatGPT",
+	"collapseSectionCodeAction",
+	"comments.collapse",
+	"comments.expand",
+	"comments.reply",
+	"commentsClearFilterText",
+	"commentsFocusFilter",
+	"commentsFocusViewFromFilter",
+	"compareFiles",
+	"compareSelected",
+	"configureModel",
+	"configureTestProfiles",
+	"copy",
+	"copyActiveEditor",
+	"copyAll",
+	"copyFilePath",
+	"copyRelativeFilePath",
+	"copyToClipboard",
+	"cursorRedo",
+	"cursorUndo",
+	"cursorWordAccessibilityLeft",
+	"cursorWordAccessibilityLeftSelect",
+	"cursorWordAccessibilityRight",
+	"cursorWordAccessibilityRightSelect",
+	"cursorWordPartStartLeft",
+	"cursorWordPartStartLeftSelect",
+	"debug",
+	"debug.action.goToDisassemblyAddress",
+	"debug.action.openDisassemblyView",
+	"debug.action.toggleDisassemblyViewSourceCode",
+	"debug.addConfiguration",
+	"debug.addToWatchExpressions",
+	"debug.attachToCurrentCodeRenderer",
+	"debug.breakWhenValueChanges",
+	"debug.breakWhenValueIsAccessed",
+	"debug.breakWhenValueIsRead",
+	"debug.clearBreakpointCondition",
+	"debug.collapseRepl",
+	"debug.copyEvaluatePath",
+	"debug.copyStackTrace",
+	"debug.copyWatchExpression",
+	"debug.editBreakpoint",
+	"debug.editBreakpointMode",
+	"debug.editFunctionBreakpoint",
+	"debug.editFunctionBreakpointHitCount",
+	"debug.enableOrDisableBreakpoint",
+	"debug.installAdditionalDebuggers",
+	"debug.jumpToCursor",
+	"debug.openBreakpointToSide",
+	"debug.openLaunchConfiguration",
+	"debug.openView",
+	"debug.removeBreakpoint",
+	"debug.removeRecentDynamicConfiguration",
+	"debug.removeWatchExpression",
+	"debug.renameWatchExpression",
+	"debug.replCopy",
+	"debug.replPaste",
+	"debug.setVariable",
+	"debug.setWatchExpression",
+	"debug.startFromConfig",
+	"debug.toggleBreakpoint",
+	"debug.toggleExceptionBreakpoints",
+	"debug.toggleHexValueFormat",
+	"debug.toggleReplIgnoreFocus",
+	"debugViz",
+	"decreaseSearchEditorContextLines",
+	"deleteAction",
+	"deleteAllLeft",
+	"deleteAllRight",
+	"deleteFile",
+	"deleteInsideWord",
+	"details.back",
+	"developer.onboarding.copyTryoutLink",
+	"developer.showCurrentFileAsReleaseNotes",
+	"diffEditor.revert",
+	"diffEditor.toggleCollapseUnchangedRegions",
+	"diffEditor.toggleShowMovedCodeBlocks",
+	"diffEditor.toggleUseInlineViewWhenSpaceIsLimited",
+	"diffEditor.viewMode.inlineTemporary",
+	"diffreview.close",
+	"discoveryTime",
+	"doNotShowAgain",
+	"done",
+	"down",
+	"editBreakpoint",
+	"editor.action.accessibilityHelpConfigureAssignedKeybindings",
+	"editor.action.accessibilityHelpConfigureKeybindings",
+	"editor.action.accessibilityHelpOpenHelpLink",
+	"editor.action.accessibleViewAcceptInlineCompletion",
+	"editor.action.accessibleViewDisableHint",
+	"editor.action.accessibleViewGoToSymbol",
+	"editor.action.accessibleViewNext",
+	"editor.action.accessibleViewNextCodeBlock",
+	"editor.action.accessibleViewPrevious",
+	"editor.action.accessibleViewPreviousCodeBlock",
+	"editor.action.addCursorsToBottom",
+	"editor.action.addCursorsToTop",
+	"editor.action.addSelectionToNextFindMatch",
+	"editor.action.addSelectionToPreviousFindMatch",
+	"editor.action.announceCursorPosition",
+	"editor.action.autoFix",
+	"editor.action.blockComment",
+	"editor.action.cancelSelectionAnchor",
+	"editor.action.changeAll",
+	"editor.action.changeTabDisplaySize",
+	"editor.action.clipboardCopyAction",
+	"editor.action.clipboardCopyWithSyntaxHighlightingAction",
+	"editor.action.clipboardCutAction",
+	"editor.action.clipboardPasteAction",
+	"editor.action.debugEditorGpuRenderer",
+	"editor.action.decreaseHoverVerbosityLevel",
+	"editor.action.defineKeybinding",
+	"editor.action.deleteLines",
+	"editor.action.detectIndentation",
+	"editor.action.diffReview.next",
+	"editor.action.diffReview.prev",
+	"editor.action.dirtydiff.next",
+	"editor.action.dirtydiff.previous",
+	"editor.action.duplicateSelection",
+	"editor.action.extensioneditor.findNext",
+	"editor.action.extensioneditor.findPrevious",
+	"editor.action.extensioneditor.showfind",
+	"editor.action.findReferences",
+	"editor.action.fixAll",
+	"editor.action.focusNextCursor",
+	"editor.action.focusPreviousCursor",
+	"editor.action.fontZoomIn",
+	"editor.action.fontZoomOut",
+	"editor.action.fontZoomReset",
+	"editor.action.forceRetokenize",
+	"editor.action.format",
+	"editor.action.formatChanges",
+	"editor.action.formatDocument",
+	"editor.action.formatDocument.multiple",
+	"editor.action.formatDocument.none",
+	"editor.action.formatSelection",
+	"editor.action.formatSelection.multiple",
+	"editor.action.goToBottomHover",
+	"editor.action.goToDeclaration",
+	"editor.action.goToImplementation",
+	"editor.action.goToLocations",
+	"editor.action.goToSelectionAnchor",
+	"editor.action.goToTopHover",
+	"editor.action.goToTypeDefinition",
+	"editor.action.gotoLine",
+	"editor.action.gotoOffset",
+	"editor.action.hideColorPicker",
+	"editor.action.hideEmptyEditorHint",
+	"editor.action.hideHover",
+	"editor.action.hideLongLineWarningHover",
+	"editor.action.inPlaceReplace.down",
+	"editor.action.inPlaceReplace.up",
+	"editor.action.increaseHoverVerbosityLevel",
+	"editor.action.indentLines",
+	"editor.action.indentUsingSpaces",
+	"editor.action.indentUsingTabs",
+	"editor.action.indentationToSpaces",
+	"editor.action.indentationToTabs",
+	"editor.action.inlineSuggest.acceptNextLine",
+	"editor.action.inlineSuggest.acceptNextWord",
+	"editor.action.inlineSuggest.cancelSnooze",
+	"editor.action.inlineSuggest.commit",
+	"editor.action.inlineSuggest.commitAlternativeAction",
+	"editor.action.inlineSuggest.dev.extractRepro",
+	"editor.action.inlineSuggest.hide",
+	"editor.action.inlineSuggest.jump",
+	"editor.action.inlineSuggest.renameSymbol",
+	"editor.action.inlineSuggest.showNext",
+	"editor.action.inlineSuggest.showPrevious",
+	"editor.action.inlineSuggest.snooze",
+	"editor.action.inlineSuggest.toggleAlwaysShowToolbar",
+	"editor.action.inlineSuggest.toggleShowCollapsed",
+	"editor.action.inlineSuggest.trigger",
+	"editor.action.insertColorWithStandaloneColorPicker",
+	"editor.action.insertCursorAbove",
+	"editor.action.insertCursorAtEndOfEachLineSelected",
+	"editor.action.insertCursorBelow",
+	"editor.action.insertFinalNewLine",
+	"editor.action.insertLineAfter",
+	"editor.action.insertLineBefore",
+	"editor.action.insertSnippet",
+	"editor.action.inspectTMScopes",
+	"editor.action.inspectTokens",
+	"editor.action.joinLines",
+	"editor.action.jumpToBracket",
+	"editor.action.linkedEditing",
+	"editor.action.marker.next",
+	"editor.action.marker.nextInFiles",
+	"editor.action.marker.prev",
+	"editor.action.marker.prevInFiles",
+	"editor.action.measureExtHostLatency",
+	"editor.action.moveSelectionToNextFindMatch",
+	"editor.action.moveSelectionToPreviousFindMatch",
+	"editor.action.nextCommentThreadAction",
+	"editor.action.nextCommentedRangeAction",
+	"editor.action.nextCommentingRange",
+	"editor.action.openDeclarationToTheSide",
+	"editor.action.openLink",
+	"editor.action.organizeImports",
+	"editor.action.outdentLines",
+	"editor.action.pageDownHover",
+	"editor.action.pageUpHover",
+	"editor.action.pasteAs",
+	"editor.action.pasteAsText",
+	"editor.action.peekImplementation",
+	"editor.action.peekLocations",
+	"editor.action.peekTypeDefinition",
+	"editor.action.previewDeclaration",
+	"editor.action.previousCommentThreadAction",
+	"editor.action.previousCommentedRangeAction",
+	"editor.action.previousCommentingRange",
+	"editor.action.quickCommand",
+	"editor.action.quickOutline",
+	"editor.action.refactor",
+	"editor.action.reindentlines",
+	"editor.action.reindentselectedlines",
+	"editor.action.removeBrackets",
+	"editor.action.removeDuplicateLines",
+	"editor.action.rename",
+	"editor.action.renderWhitespace.all",
+	"editor.action.renderWhitespace.boundary",
+	"editor.action.renderWhitespace.none",
+	"editor.action.renderWhitespace.selection",
+	"editor.action.renderWhitespace.trailing",
+	"editor.action.resetSuggestSize",
+	"editor.action.reverseLines",
+	"editor.action.scrollDownHover",
+	"editor.action.scrollLeftHover",
+	"editor.action.scrollRightHover",
+	"editor.action.scrollUpHover",
+	"editor.action.selectAll",
+	"editor.action.selectFromAnchorToCursor",
+	"editor.action.selectHighlights",
+	"editor.action.selectToBracket",
+	"editor.action.selectionClipboardPaste",
+	"editor.action.setSelectionAnchor",
+	"editor.action.showContextMenu",
+	"editor.action.showDefinitionPreviewHover",
+	"editor.action.showHover",
+	"editor.action.showReferences",
+	"editor.action.showSnippets",
+	"editor.action.smartSelect.grow",
+	"editor.action.sourceAction",
+	"editor.action.startDebugTextMate",
+	"editor.action.submitComment",
+	"editor.action.toggleColumnSelection",
+	"editor.action.toggleHighContrast",
+	"editor.action.toggleMinimap",
+	"editor.action.toggleOvertypeInsertMode",
+	"editor.action.toggleRenderControlCharacter",
+	"editor.action.toggleRenderWhitespace",
+	"editor.action.toggleScreenReaderAccessibilityMode",
+	"editor.action.toggleTabFocusMode",
+	"editor.action.toggleWordWrap",
+	"editor.action.transformToCamelcase",
+	"editor.action.transformToKebabcase",
+	"editor.action.transformToLowercase",
+	"editor.action.transformToPascalcase",
+	"editor.action.transformToSnakecase",
+	"editor.action.transformToTitlecase",
+	"editor.action.transformToUppercase",
+	"editor.action.transpose",
+	"editor.action.transposeLetters",
+	"editor.action.triggerParameterHints",
+	"editor.action.triggerSuggest",
+	"editor.action.trimTrailingWhitespace",
+	"editor.action.unicodeHighlight.disableHighlightingInComments",
+	"editor.action.unicodeHighlight.disableHighlightingInStrings",
+	"editor.action.unicodeHighlight.disableHighlightingOfAmbiguousCharacters",
+	"editor.action.unicodeHighlight.disableHighlightingOfInvisibleCharacters",
+	"editor.action.unicodeHighlight.disableHighlightingOfNonBasicAsciiCharacters",
+	"editor.action.unicodeHighlight.showExcludeOptions",
+	"editor.action.webvieweditor.findNext",
+	"editor.action.webvieweditor.findPrevious",
+	"editor.action.webvieweditor.hideFind",
+	"editor.action.webvieweditor.showFind",
+	"editor.action.wordHighlight.trigger",
+	"editor.createFoldingRangeFromSelection",
+	"editor.debug.action.addLogPoint",
+	"editor.debug.action.closeExceptionWidget",
+	"editor.debug.action.conditionalBreakpoint",
+	"editor.debug.action.copyAddress",
+	"editor.debug.action.editBreakpoint",
+	"editor.debug.action.runToCursor",
+	"editor.debug.action.selectionToRepl",
+	"editor.debug.action.selectionToWatch",
+	"editor.debug.action.showDebugHover",
+	"editor.debug.action.stepIntoTargets",
+	"editor.debug.action.toggleBreakpoint",
+	"editor.debug.action.toggleInlineBreakpoint",
+	"editor.debug.action.triggerByBreakpoint",
+	"editor.detectLanguage",
+	"editor.emmet.action.expandAbbreviation",
+	"editor.fold",
+	"editor.foldAll",
+	"editor.foldAllBlockComments",
+	"editor.foldAllExcept",
+	"editor.foldAllMarkerRegions",
+	"editor.foldRecursively",
+	"editor.gotoNextFold",
+	"editor.gotoNextSymbolFromResult.cancel",
+	"editor.gotoParentFold",
+	"editor.gotoPreviousFold",
+	"editor.inlayHints.Reset",
+	"editor.removeManualFoldingRanges",
+	"editor.tabs.addTab",
+	"editor.toggleFold",
+	"editor.toggleFoldRecursively",
+	"editor.toggleImportFold",
+	"editor.unfold",
+	"editor.unfoldAll",
+	"editor.unfoldAllExcept",
+	"editor.unfoldAllMarkerRegions",
+	"editor.unfoldRecursively",
+	"editorType.openModified",
+	"editorType.openOriginal",
+	"enable",
+	"execCopy",
+	"execCut",
+	"execPaste",
+	"expandLineSelection",
+	"expandSectionCodeAction",
+	"explorer.download",
+	"explorer.newFile",
+	"explorer.newFolder",
+	"explorer.openAndPassFocus",
+	"explorer.openToSide",
+	"explorer.openWith",
+	"explorer.upload",
+	"extension.bisect.next",
+	"extension.bisect.start",
+	"extension.bisect.stop",
+	"extension.installing",
+	"extension.open",
+	"extension.promptExtensionInstallFailure",
+	"extensionEditor.manageExtension",
+	"extensions.action.openExtension",
+	"extensions.action.statusLabel",
+	"extensions.config",
+	"extensions.disable",
+	"extensions.disableAIGlobally",
+	"extensions.disableAIInWorkspace",
+	"extensions.disableForWorkspace",
+	"extensions.disableGlobally",
+	"extensions.enable",
+	"extensions.enableAIGlobally",
+	"extensions.enableAIInWorkspace",
+	"extensions.enableForWorkspace",
+	"extensions.enableGlobally",
+	"extensions.ignore",
+	"extensions.install",
+	"extensions.installRemote",
+	"extensions.installWorkspace",
+	"extensions.jsonConfig",
+	"extensions.manage",
+	"extensions.output",
+	"extensions.restart",
+	"extensions.runtimeState",
+	"extensions.start",
+	"extensions.status",
+	"extensions.stop",
+	"extensions.sync",
+	"extensions.uninstall",
+	"extensionsAction.migrateDeprecatedExtension",
+	"fileWorkingCopy.overwrite",
+	"fileWorkingCopy.retry",
+	"fileWorkingCopy.revert",
+	"fileWorkingCopy.saveAs",
+	"fileWorkingCopy.saveElevated",
+	"fileWorkingCopy.unlock",
+	"files.participants.resetChoice",
+	"filesExplorer.cancelCut",
+	"filesExplorer.copy",
+	"filesExplorer.cut",
+	"filesExplorer.openFilePreserveFocus",
+	"filesExplorer.paste",
+	"firstCompressedFolder",
+	"focusNextRenameSuggestion",
+	"focusPreviousRenameSuggestion",
+	"forceKillProcess",
+	"getContextKeyInfo",
+	"goToNextReference",
+	"goToNextReferenceFromEmbeddedEditor",
+	"goToPreviousReference",
+	"goToPreviousReferenceFromEmbeddedEditor",
+	"goToSettingsAction",
+	"hideAccounts",
+	"hideCodeActionWidget",
+	"hideCompactMenu",
+	"history.showNext",
+	"history.showPrevious",
+	"iconSelectBox.reset",
+	"imageCarousel.cancelMarkUp",
+	"imageCarousel.download",
+	"imageCarousel.markUp",
+	"imagePreview.copyImage",
+	"imagePreview.reopenAsPreview",
+	"imagePreview.reopenAsText",
+	"imagePreview.selectZoomLevel",
+	"imagePreview.zoomIn",
+	"imagePreview.zoomOut",
+	"importProfile",
+	"increaseSearchEditorContextLines",
+	"inlineChat.fixDiagnostics",
+	"inlineChat.start",
+	"inlineChat2.continueInChat",
+	"inlineChat2.rephrase",
+	"install",
+	"installAdditionalDebuggers",
+	"interactive.execute",
+	"interactive.history.focus",
+	"interactive.history.next",
+	"interactive.history.previous",
+	"interactive.input.clear",
+	"interactive.input.focus",
+	"interactive.open",
+	"interactive.scrollToBottom",
+	"interactive.scrollToTop",
+	"interactiveEditor.start",
+	"jumpToPrevSnippetPlaceholder",
+	"keybindings.editor.acceptWhenExpression",
+	"keybindings.editor.addKeybinding",
+	"keybindings.editor.clearSearchHistory",
+	"keybindings.editor.clearSearchResults",
+	"keybindings.editor.copyCommandKeybindingEntry",
+	"keybindings.editor.copyCommandTitle",
+	"keybindings.editor.copyKeybindingEntry",
+	"keybindings.editor.defineKeybinding",
+	"keybindings.editor.defineWhenExpression",
+	"keybindings.editor.focusKeybindings",
+	"keybindings.editor.recordSearchKeys",
+	"keybindings.editor.rejectWhenExpression",
+	"keybindings.editor.removeKeybinding",
+	"keybindings.editor.resetKeybinding",
+	"keybindings.editor.searchKeybindings",
+	"keybindings.editor.showConflicts",
+	"keybindings.editor.showDefaultKeybindings",
+	"keybindings.editor.showExtensionKeybindings",
+	"keybindings.editor.showUserKeybindings",
+	"keybindings.editor.toggleSortByPrecedence",
+	"killProcess",
+	"label",
+	"lastCompressedFolder",
+	"layoutEditorGroups",
+	"list.clear",
+	"list.closeFind",
+	"list.collapse",
+	"list.collapseAll",
+	"list.collapseAllToFocus",
+	"list.expand",
+	"list.expandSelectionDown",
+	"list.expandSelectionUp",
+	"list.find",
+	"list.find.replInputFocus",
+	"list.focusAnyDown",
+	"list.focusAnyFirst",
+	"list.focusAnyLast",
+	"list.focusAnyUp",
+	"list.focusDown",
+	"list.focusFirst",
+	"list.focusLast",
+	"list.focusPageDown",
+	"list.focusPageUp",
+	"list.focusParent",
+	"list.focusUp",
+	"list.resizeColumn",
+	"list.scrollDown",
+	"list.scrollLeft",
+	"list.scrollRight",
+	"list.scrollUp",
+	"list.select",
+	"list.selectAll",
+	"list.selectAndPreserveFocus",
+	"list.showHover",
+	"list.stickyScroll.collapse",
+	"list.stickyScrollselect",
+	"list.stickyScrolltoggleExpand",
+	"list.toggleExpand",
+	"list.toggleFilterOnType",
+	"list.toggleFindMatchType",
+	"list.toggleFindMode",
+	"list.toggleKeyboardNavigation",
+	"list.toggleSelection",
+	"list.triggerTypeNavigation",
+	"lm.addLanguageModelsProviderGroup",
+	"lm.migrateLanguageModelsProviderGroup",
+	"loadedScripts.collapse",
+	"loading",
+	"manageDynamicAuthProviders",
+	"manageVendor",
+	"manageWorkspaceTrust",
+	"mcpServer.disable",
+	"mcpServer.disableForWorkspace",
+	"mcpServer.disableGlobally",
+	"mcpServer.enable",
+	"mcpServer.enableForWorkspace",
+	"mcpServer.enableGlobally",
+	"mcpServer.manage",
+	"menu.resetHiddenStates",
+	"merge.acceptAllInput1",
+	"merge.acceptAllInput2",
+	"merge.columnLayout",
+	"merge.dev.copyContentsJson",
+	"merge.dev.loadContentsFromFolder",
+	"merge.dev.openContentsJson",
+	"merge.dev.openSelectionInTemporaryMergeEditor",
+	"merge.dev.saveContentsToFolder",
+	"merge.goToNextUnhandledConflict",
+	"merge.goToPreviousUnhandledConflict",
+	"merge.mixedLayout",
+	"merge.openBaseEditor",
+	"merge.openResult",
+	"merge.showBase",
+	"merge.showBaseCenter",
+	"merge.showBaseTop",
+	"merge.showNonConflictingChanges",
+	"merge.toggleActiveConflictInput1",
+	"merge.toggleActiveConflictInput2",
+	"mergeEditor.compareInput1WithBase",
+	"mergeEditor.compareInput2WithBase",
+	"mergeEditor.resetCloseWithConflictsChoice",
+	"mergeEditor.resetResultToBaseAndAutoMerge",
+	"modelRouterForm.keepChanges",
+	"moveActiveEditor",
+	"moveFileToTrash",
+	"multiDiffEditor.collapseAll",
+	"multiDiffEditor.expandAll",
+	"multiDiffEditor.focusFileList",
+	"multiDiffEditor.goToFile",
+	"multiDiffEditor.goToNextChange",
+	"multiDiffEditor.goToPreviousChange",
+	"multiDiffEditor.openLayoutDebug",
+	"multiDiffEditor.positionFileListLeft",
+	"multiDiffEditor.positionFileListRight",
+	"multiDiffEditor.toggleFileList",
+	"multiDiffEditor.toggleSyncSplitView",
+	"multiDiffEditor.viewFileListAsList",
+	"multiDiffEditor.viewFileListAsTree",
+	"multiple",
+	"name",
+	"newProfile",
+	"newSessionWorkspacePicker.quickChat",
+	"nextCompressedFolder",
+	"noop",
+	"noteMultiCursor.deleteLeft",
+	"noteMultiCursor.deleteRight",
+	"noteMultiCursor.exit",
+	"notebook.action.changeTabDisplaySize",
+	"notebook.action.convertIndentationToSpaces",
+	"notebook.action.convertIndentationToTabs",
+	"notebook.action.indentUsingSpaces",
+	"notebook.action.indentUsingTabs",
+	"notebook.action.toggleNotebookStickyScroll",
+	"notebook.addFindMatchToSelection",
+	"notebook.cell.cancelExecution",
+	"notebook.cell.changeLanguage",
+	"notebook.cell.changeToCode",
+	"notebook.cell.changeToMarkdown",
+	"notebook.cell.chat.explainError",
+	"notebook.cell.chat.fixError",
+	"notebook.cell.chat.start",
+	"notebook.cell.chat.startAtTop",
+	"notebook.cell.clearOutputs",
+	"notebook.cell.collapseAllCellInputs",
+	"notebook.cell.collapseAllCellOutputs",
+	"notebook.cell.collapseCellInput",
+	"notebook.cell.collapseCellOutput",
+	"notebook.cell.copy",
+	"notebook.cell.copyDown",
+	"notebook.cell.copyUp",
+	"notebook.cell.cursorPageDown",
+	"notebook.cell.cursorPageDownSelect",
+	"notebook.cell.cursorPageUp",
+	"notebook.cell.cursorPageUpSelect",
+	"notebook.cell.cut",
+	"notebook.cell.delete",
+	"notebook.cell.detectLanguage",
+	"notebook.cell.edit",
+	"notebook.cell.execute",
+	"notebook.cell.executeAndFocusContainer",
+	"notebook.cell.executeAndInsertBelow",
+	"notebook.cell.executeAndSelectBelow",
+	"notebook.cell.executeCellAndBelow",
+	"notebook.cell.executeCellsAbove",
+	"notebook.cell.expandAllCellInputs",
+	"notebook.cell.expandAllCellOutputs",
+	"notebook.cell.expandCellInput",
+	"notebook.cell.expandCellOutput",
+	"notebook.cell.focusInOutput",
+	"notebook.cell.focusOutOutput",
+	"notebook.cell.insertCodeCellAtTop",
+	"notebook.cell.insertMarkdownCellAtTop",
+	"notebook.cell.joinAbove",
+	"notebook.cell.joinBelow",
+	"notebook.cell.joinSelected",
+	"notebook.cell.moveDown",
+	"notebook.cell.moveUp",
+	"notebook.cell.nullAction",
+	"notebook.cell.openFailureActions",
+	"notebook.cell.output.selectAll",
+	"notebook.cell.paste",
+	"notebook.cell.pasteAbove",
+	"notebook.cell.quitEdit",
+	"notebook.cell.split",
+	"notebook.cell.toggleLineNumbers",
+	"notebook.cell.toggleOutputScrolling",
+	"notebook.cell.toggleOutputs",
+	"notebook.cellOuput.showEmptyOutputs",
+	"notebook.cellOutput.addToChat",
+	"notebook.cellOutput.copy",
+	"notebook.cellOutput.openInOutputPreview",
+	"notebook.cellOutput.openInTextEditor",
+	"notebook.cellOutput.saveImage",
+	"notebook.centerActiveCell",
+	"notebook.chat.selectAndInsertKernelVariable",
+	"notebook.clearAllCellsOutputs",
+	"notebook.clearAllInlineValues",
+	"notebook.clearNotebookEdtitorTypeCache",
+	"notebook.clearNotebookKernelsMRUCache",
+	"notebook.commentSelectedCells",
+	"notebook.developer.addViewZones",
+	"notebook.diff.action.next",
+	"notebook.diff.action.previous",
+	"notebook.diff.cell.revertInput",
+	"notebook.diff.cell.revertMetadata",
+	"notebook.diff.cell.revertOutputs",
+	"notebook.diff.cell.switchOutputRenderingStyleToText",
+	"notebook.diff.cell.toggleCollapseUnchangedRegions",
+	"notebook.diff.inline.toggle",
+	"notebook.diff.openFile",
+	"notebook.diff.revertMetadata",
+	"notebook.diff.showMetadata",
+	"notebook.diff.showOutputs",
+	"notebook.diff.switchToText",
+	"notebook.diffEditor.2.cell.revertInput",
+	"notebook.diffEditor.2.cell.revertMetadata",
+	"notebook.diffEditor.2.cell.revertOutputs",
+	"notebook.diffEditor.2.goToCell",
+	"notebook.diffEditor.hideUnchangedCells",
+	"notebook.diffEditor.showUnchangedCells",
+	"notebook.execute",
+	"notebook.find",
+	"notebook.findNext.fromWidget",
+	"notebook.findPrevious.fromWidget",
+	"notebook.focusBottom",
+	"notebook.focusNextEditor",
+	"notebook.focusPreviousEditor",
+	"notebook.focusTop",
+	"notebook.fold",
+	"notebook.format",
+	"notebook.formatCell",
+	"notebook.hideFind",
+	"notebook.inspectLayout",
+	"notebook.openVariablesView",
+	"notebook.outline.toggleCodeCellSymbols",
+	"notebook.outline.toggleCodeCells",
+	"notebook.outline.toggleShowMarkdownHeadersOnly",
+	"notebook.quitEditAllCells",
+	"notebook.renderAllMarkdownCells",
+	"notebook.revealLastFailedCell",
+	"notebook.revealRunningCell",
+	"notebook.saveMimeTypeOrder",
+	"notebook.section.expandSection",
+	"notebook.section.foldSection",
+	"notebook.section.runCells",
+	"notebook.section.runSingleCell",
+	"notebook.selectAllFindMatches",
+	"notebook.selectIndentation",
+	"notebook.selectKernel",
+	"notebook.setProfile",
+	"notebook.toggle.diff.cell.ignoreTrimWhitespace",
+	"notebook.toggleCellToolbarPosition",
+	"notebook.toggleCellToolbarPositionFromEditorTitle",
+	"notebook.toggleLayoutTroubleshoot",
+	"notebook.toggleLineNumbers",
+	"notebook.toggleLineNumbersFromEditorTitle",
+	"notebook.unfold",
+	"notification.acceptPrimaryAction",
+	"notification.clear",
+	"notification.collapse",
+	"notification.expand",
+	"notification.toggle",
+	"notifications.clearAll",
+	"notifications.focusFirstToast",
+	"notifications.focusLastToast",
+	"notifications.focusNextToast",
+	"notifications.focusPreviousToast",
+	"notifications.focusToasts",
+	"notifications.hideList",
+	"notifications.hideToasts",
+	"notifications.showList",
+	"notifications.toggleDoNotDisturbMode",
+	"notifications.toggleDoNotDisturbModeBySource",
+	"notifications.toggleList",
+	"open sync file",
+	"openArgv",
+	"openEditors.closeAll",
+	"openEditors.newUntitledFile",
+	"openInOriginalWindow",
+	"openReference",
+	"openReferenceToSide",
+	"outline.collapse",
+	"outline.expand",
+	"outline.filterOnType",
+	"outline.followCursor",
+	"outline.sortByKind",
+	"outline.sortByName",
+	"outline.sortByPosition",
+	"path",
+	"perf.event.profiling",
+	"perf.insta.printAsyncCycles",
+	"perf.insta.printTraces",
+	"perfview.show",
+	"planReviewFeedback.action.clearAll",
+	"planReviewFeedback.action.submit",
+	"previousCompressedFolder",
+	"primaryAction",
+	"progress.cancel",
+	"quickDiff.base.switch",
+	"quickInput.accept",
+	"redo",
+	"refactorPreview.apply",
+	"refactorPreview.discard",
+	"refactorPreview.groupByFile",
+	"refactorPreview.groupByType",
+	"refactorPreview.toggleCheckedState",
+	"refactorPreview.toggleGrouping",
+	"registerWindowTitleVariable",
+	"reload",
+	"remoteConnections.devTunnel",
+	"remoteConnections.githubEnvironment",
+	"remoteConnections.off",
+	"remoteConnections.organizationSupport",
+	"remoteConnections.rename",
+	"remoteConnections.setUpCopilot",
+	"remoteConnections.sharing",
+	"remoteConnections.viewSetting",
+	"remoteExplorer.toggleForwardedPortsView",
+	"remotes.header.addSSHHost",
+	"remotes.header.addWebSocketHost",
+	"remotes.header.createDevContainer",
+	"remotes.header.signInToTunnels",
+	"remotes.troubleshootFailure",
+	"removeInlineBreakpoint",
+	"removeRootFolder",
+	"renameFile",
+	"renameGroupAction",
+	"reopenActiveEditorWith",
+	"repl.action.acceptInput",
+	"repl.action.clearFilterText",
+	"repl.action.copyAll",
+	"repl.action.filter",
+	"repl.action.find",
+	"repl.execute",
+	"repl.focusLastItemExecuted",
+	"repl.input.focus",
+	"report.slow",
+	"rerunSearchEditorSearch",
+	"reset",
+	"resetGettingStartedProgress",
+	"resetLocationAction",
+	"resetThisMenu",
+	"revealFileInOS",
+	"revealInExplorer",
+	"revealReference",
+	"runCommands",
+	"runToLine",
+	"saveAll",
+	"scheduledRequest.save",
+	"scm.acceptInput",
+	"scm.clearInput",
+	"scm.clearValidation",
+	"scm.editor.triggerSetup",
+	"scm.forceViewNextCommit",
+	"scm.forceViewPreviousCommit",
+	"scm.input.triggerSetup",
+	"scm.openInIntegratedTerminal",
+	"scm.openInTerminal",
+	"scm.setActiveProvider",
+	"scm.viewNextCommit",
+	"scm.viewPreviousCommit",
+	"search.action.focusFilesToExclude",
+	"search.action.focusFilesToInclude",
+	"search.action.focusQueryEditorWidget",
+	"search.action.openEditor",
+	"search.action.openInEditor",
+	"search.action.openNewEditorFromView",
+	"search.action.openNewEditorToSide",
+	"search.action.replaceAll",
+	"search.searchEditor.action.deleteFileResults",
+	"selectAllSearchEditorMatches",
+	"selectDefaultTestConfigurations",
+	"selectForCompare",
+	"selectNextCodeAction",
+	"selectPrevCodeAction",
+	"sessionChatPills.copyIssue",
+	"sessionChatPills.copyPullRequest",
+	"sessionChatPills.openPullRequestChanges",
+	"sessionChatPills.removeIssue",
+	"sessionChatPills.removePullRequest",
+	"sessions.action.fixCIChecks",
+	"sessions.action.revealCIChecks",
+	"sessions.action.showMultipleChatTabs",
+	"sessions.action.showSingleChat",
+	"sessions.action.titleBarAccountWidget",
+	"sessions.agentHost.agentMerge.openDefaults",
+	"sessions.agentHost.agentPicker",
+	"sessions.agentHost.mobileChatInputConfigPicker",
+	"sessions.agentHost.newSessionApprovePicker",
+	"sessions.agentHost.newSessionCodexApprovalsPicker",
+	"sessions.agentHost.newSessionModePicker",
+	"sessions.agentHost.newSessionPermissionModePicker",
+	"sessions.agentHost.openAgentPicker",
+	"sessions.agentHost.runningSessionCodexApprovalsPicker",
+	"sessions.agentHost.runningSessionConfigPicker",
+	"sessions.agentHost.runningSessionModePicker",
+	"sessions.agentHost.runningSessionPermissionModePicker",
+	"sessions.agentHost.showBranchChanges",
+	"sessions.agentHostFilter.pick",
+	"sessions.aquarium.simulateStreak",
+	"sessions.aquarium.toggleActionVisibility",
+	"sessions.arrangeSessions",
+	"sessions.artifacts.copyCommitHash",
+	"sessions.artifacts.copyFileRelativePath",
+	"sessions.artifacts.download",
+	"sessions.artifacts.downloadImage",
+	"sessions.artifacts.remove",
+	"sessions.artifacts.revealInOS",
+	"sessions.automations.acceptSkillCompletion",
+	"sessions.automations.import",
+	"sessions.automations.markAllRead",
+	"sessions.automations.toggleShowDisabled",
+	"sessions.blockedSessions.ignoreAllInputNeeded",
+	"sessions.changeGroupColor",
+	"sessions.changeGroupIcon",
+	"sessions.chat.addSessionReference",
+	"sessions.chat.disableSessionStorageCleanupSuggestions",
+	"sessions.chat.manageAgentSessionWorktrees",
+	"sessions.chat.replacePromptTemplatePlaceholder",
+	"sessions.chatCompositeBar.addChat",
+	"sessions.chatCompositeBar.close",
+	"sessions.chatCompositeBar.closeAllChats",
+	"sessions.chatCompositeBar.closeChat",
+	"sessions.chatCompositeBar.closeOtherChats",
+	"sessions.chatCompositeBar.deleteChat",
+	"sessions.chatCompositeBar.navigateNextChat",
+	"sessions.chatCompositeBar.navigatePreviousChat",
+	"sessions.chatCompositeBar.renameChat",
+	"sessions.chatCompositeBar.reopenLastClosedChat",
+	"sessions.chatCompositeBar.toggleMaximize",
+	"sessions.chatCompositeBar.togglePin",
+	"sessions.chatCompositeBar.togglePinChat",
+	"sessions.chatWindow.closeEditorArea",
+	"sessions.chatWindow.moveToMainWindow",
+	"sessions.chatWindow.newSession",
+	"sessions.chatWindow.openChat",
+	"sessions.chatsPicker.quickNavigateNext",
+	"sessions.chatsPicker.quickNavigatePrevious",
+	"sessions.closeAllSessions",
+	"sessions.closeEditorArea",
+	"sessions.closeMobileSidebarDrawer",
+	"sessions.codeReview.run",
+	"sessions.commandCenter.hideSessions",
+	"sessions.commandCenter.searchSessions",
+	"sessions.commandCenter.showAllSessions",
+	"sessions.compareModels",
+	"sessions.connectRemote",
+	"sessions.copyAgentHostChatLink",
+	"sessions.copyAgentHostSessionLink",
+	"sessions.createGroup",
+	"sessions.createSubgroup",
+	"sessions.customView.hideTestView",
+	"sessions.customView.showTestView",
+	"sessions.customView.testView.ping",
+	"sessions.customization.overview",
+	"sessions.debug.chatPills.copyArtifactPath",
+	"sessions.debug.showFakeChatPills",
+	"sessions.deleteGroupAction",
+	"sessions.detachChat",
+	"sessions.devContainer.installAppleContainer",
+	"sessions.devContainer.showEnvironmentLog",
+	"sessions.drafts.delete",
+	"sessions.drafts.open",
+	"sessions.drafts.resume",
+	"sessions.editGroupAction",
+	"sessions.evenSessionSizes",
+	"sessions.files.action.collapseExplorerFolders",
+	"sessions.files.action.downloadRemoteFile",
+	"sessions.files.action.findInFolder",
+	"sessions.focusActiveSession",
+	"sessions.focusNewSessionBranchPicker",
+	"sessions.focusNewSessionEnvironmentPicker",
+	"sessions.focusNewSessionHarnessPicker",
+	"sessions.focusNewSessionWorkspacePicker",
+	"sessions.focusNewSessionWorktreePicker",
+	"sessions.focusNextChatGroup",
+	"sessions.focusPreviousChatGroup",
+	"sessions.focusSessionSyncAction",
+	"sessions.getStarted.reset",
+	"sessions.getStarted.show",
+	"sessions.getStarted.showMe",
+	"sessions.goBack",
+	"sessions.goForward",
+	"sessions.groups.edit",
+	"sessions.groups.new",
+	"sessions.inbox.editPriorities",
+	"sessions.inbox.hidePrioritiesHint",
+	"sessions.list.deleteChat",
+	"sessions.list.moveChatToSession",
+	"sessions.list.moveSessionIntoSession",
+	"sessions.list.openChatToSide",
+	"sessions.list.openInEditorWindow",
+	"sessions.list.openParentSession",
+	"sessions.list.promoteChatToSession",
+	"sessions.mcpServersPanel.open",
+	"sessions.mobile.agentHostFilter.pick",
+	"sessions.mobile.openChangesView",
+	"sessions.mobile.openDiffView",
+	"sessions.modelPicker",
+	"sessions.moveChatToNextGroup",
+	"sessions.moveChatToPreviousGroup",
+	"sessions.newChatComposer.sessionControls",
+	"sessions.newSession.showOptionsToggle",
+	"sessions.newSession.togglePickerIconOnly",
+	"sessions.openActiveChatInChatWindow",
+	"sessions.openComparison",
+	"sessions.openCustomizationsAtLocation",
+	"sessions.openInChatWindow",
+	"sessions.openInVSCode",
+	"sessions.openOnMobile",
+	"sessions.openOnWeb",
+	"sessions.openRemotes",
+	"sessions.pending.actions",
+	"sessions.pending.open",
+	"sessions.ports.copyAddress",
+	"sessions.ports.forward",
+	"sessions.ports.openInBrowser",
+	"sessions.ports.openSandboxDesktop",
+	"sessions.ports.refresh",
+	"sessions.ports.stopForwarding",
+	"sessions.ports.viewDesktop",
+	"sessions.quickSwitchNextChat",
+	"sessions.quickSwitchPreviousChat",
+	"sessions.remotes.closeDetails",
+	"sessions.removeComparisonFromGroup",
+	"sessions.removeFromGroup",
+	"sessions.removeSectionFromGroup",
+	"sessions.renameFocusedGroup",
+	"sessions.renameGroupAction",
+	"sessions.reopenLastClosedItem",
+	"sessions.retryComparisonJudge",
+	"sessions.scheduled.cancel",
+	"sessions.scheduled.cancelEdit",
+	"sessions.scheduled.edit",
+	"sessions.scheduled.editTime",
+	"sessions.scheduled.preview",
+	"sessions.scheduled.reconcile",
+	"sessions.scheduled.reschedule",
+	"sessions.scheduled.save",
+	"sessions.scheduled.sendNow",
+	"sessions.searchEditor.runSearch",
+	"sessions.sendInBackground",
+	"sessions.sendLater",
+	"sessions.sessionHeader.rename",
+	"sessions.shareThisComputerAsGitHubEnvironment",
+	"sessions.showChatsPicker",
+	"sessions.showConnectionDiagnostics",
+	"sessions.showSessionDetails",
+	"sessions.showSessionsPicker",
+	"sessions.showSessionsPicker.navigateNext",
+	"sessions.showSessionsPicker.navigatePrevious",
+	"sessions.splitChatGroupDown",
+	"sessions.splitChatGroupRight",
+	"sessions.tunnelHost.toggleSharing",
+	"sessions.updateSessionFoldersWithChats",
+	"sessions.workspaceEditor.hideColors",
+	"sessions.workspaces.edit",
+	"sessions.workspaces.new",
+	"sessions.workspaces.openInEditor",
+	"sessions.workspaces.remove",
+	"sessions.worktreeSuggestion.preview",
+	"sessions.worktreeSuggestion.reset",
+	"sessionsList.showFocusedItemHover",
+	"sessionsView.deleteEmptyGroup",
+	"sessionsView.editWorkspace",
+	"sessionsView.manageAutomations",
+	"sessionsView.markAllAutomationRunsRead",
+	"sessionsView.markAllInGroupAsDone",
+	"sessionsView.newQuickChat",
+	"sessionsView.newSessionInFocusedGroup",
+	"sessionsView.newSessionInGroup",
+	"sessionsView.openWorkspaceInEditorWindow",
+	"sessionsView.removeWorkspace",
+	"sessionsView.sectionArchive",
+	"sessionsView.sectionNewSession",
+	"sessionsView.sectionNewSessionInEnvironment",
+	"sessionsViewPane.archiveChat",
+	"sessionsViewPane.archiveSession",
+	"sessionsViewPane.archiveSessionsWithUndo",
+	"sessionsViewPane.closeFind",
+	"sessionsViewPane.closeSession",
+	"sessionsViewPane.collapseAllGroups",
+	"sessionsViewPane.deleteSession",
+	"sessionsViewPane.deleteSessionGroupWithUndo",
+	"sessionsViewPane.filter.allWorktrees",
+	"sessionsViewPane.filterArchived",
+	"sessionsViewPane.filterScheduled",
+	"sessionsViewPane.find",
+	"sessionsViewPane.groupByEnvironment",
+	"sessionsViewPane.groupByRepository",
+	"sessionsViewPane.groupByTime",
+	"sessionsViewPane.groupByWorkspace",
+	"sessionsViewPane.hideAutomationSessionFromList",
+	"sessionsViewPane.hideCanvasSessionFromList",
+	"sessionsViewPane.importSession",
+	"sessionsViewPane.inboxAcknowledge",
+	"sessionsViewPane.inboxHold",
+	"sessionsViewPane.inboxMergePullRequest",
+	"sessionsViewPane.inboxMode",
+	"sessionsViewPane.inboxResume",
+	"sessionsViewPane.inboxSnooze",
+	"sessionsViewPane.markAllInSectionRead",
+	"sessionsViewPane.markAllNestedRead",
+	"sessionsViewPane.markRead",
+	"sessionsViewPane.markUnread",
+	"sessionsViewPane.navigateNextSession",
+	"sessionsViewPane.navigatePreviousSession",
+	"sessionsViewPane.openCustomizations",
+	"sessionsViewPane.openHostSettings",
+	"sessionsViewPane.openSectionFolderInNewWindow",
+	"sessionsViewPane.openSessionAtIndex",
+	"sessionsViewPane.openSessionSettings",
+	"sessionsViewPane.openToTheSide",
+	"sessionsViewPane.pinSession",
+	"sessionsViewPane.refresh",
+	"sessionsViewPane.removeHighPriority",
+	"sessionsViewPane.renameSession",
+	"sessionsViewPane.resetFilters",
+	"sessionsViewPane.showAllSessions",
+	"sessionsViewPane.showApplicationFilters",
+	"sessionsViewPane.showAutomationSessionInList",
+	"sessionsViewPane.showRecentSessions",
+	"sessionsViewPane.sortByCreated",
+	"sessionsViewPane.sortByUpdated",
+	"sessionsViewPane.toggleCompact",
+	"sessionsViewPane.toggleExternalSessionsSection",
+	"sessionsViewPane.toggleInboxHighPriority",
+	"sessionsViewPane.toggleSeparateGroupsAndWorkspaces",
+	"sessionsViewPane.unarchiveChat",
+	"sessionsViewPane.unarchiveSession",
+	"sessionsViewPane.unpinSession",
+	"setContext",
+	"setRootFolder",
+	"settings.action.clearSearchResults",
+	"settings.action.focusLevelUp",
+	"settings.action.focusSearchFromSettings",
+	"settings.action.focusSettingControl",
+	"settings.action.focusSettingsFile",
+	"settings.action.focusSettingsFromSearch",
+	"settings.action.focusSettingsFromSearchOnEnter",
+	"settings.action.focusSettingsList",
+	"settings.action.focusTOC",
+	"settings.action.search",
+	"settings.action.showContextMenu",
+	"settings.action.showPreviousSearch",
+	"settings.action.toggleAiSearch",
+	"settings.applyToAllProfiles",
+	"settings.copySettingAsJSON",
+	"settings.copySettingAsURL",
+	"settings.copySettingId",
+	"settings.filterByOnline",
+	"settings.filterByTelemetry",
+	"settings.filterUntrusted",
+	"settings.stopSyncingSetting",
+	"settings.switchToJSON",
+	"show synced data",
+	"show.slow",
+	"show.toggleCompositeBadge",
+	"show.toggleCompositePinned",
+	"showEditorScreenReaderNotification",
+	"showExtension",
+	"showPortSourceSetting",
+	"signIn-github-copilot",
+	"signOut",
+	"signals.sounds.help",
+	"single",
+	"sshHostKey.forget",
+	"status",
+	"statusBar.entry.showTooltip",
+	"statusBar.entry.toggleTooltip",
+	"statusbar.manage.extension",
+	"switchBack",
+	"testing.callStack.debug",
+	"testing.callStack.run",
+	"testing.cancelRun",
+	"testing.cancelTestRefresh",
+	"testing.clearTestResults",
+	"testing.collapseAll",
+	"testing.collapsePeekStack",
+	"testing.configureProfile",
+	"testing.continuousRunUsingForTest",
+	"testing.coverage.close",
+	"testing.coverage.goToNextMissedLine",
+	"testing.coverage.goToPreviousMissedLine",
+	"testing.coverage.uri",
+	"testing.coverageAll",
+	"testing.coverageFilterToTest",
+	"testing.coverageFilterToTestInEditor",
+	"testing.coverageSelected",
+	"testing.coverageToggleToolbar",
+	"testing.coverageViewChangeSorting",
+	"testing.coverageViewCollapseAll",
+	"testing.debug.uri",
+	"testing.debugAll",
+	"testing.debugSelected",
+	"testing.editFocusedTest",
+	"testing.getSelectedProfiles",
+	"testing.goToNextMessage",
+	"testing.goToPreviousMessage",
+	"testing.hideTest",
+	"testing.openCoverage",
+	"testing.openMessageInEditor",
+	"testing.openOutputPeek",
+	"testing.refreshTests",
+	"testing.run.uri",
+	"testing.runAll",
+	"testing.runSelected",
+	"testing.runUsing",
+	"testing.searchForTestExtension",
+	"testing.selectDefaultTestProfiles",
+	"testing.showMostRecentOutput",
+	"testing.sortByDuration",
+	"testing.sortByLocation",
+	"testing.sortByStatus",
+	"testing.startContinuousRun",
+	"testing.startContinuousRunFromExtension",
+	"testing.stopContinuousRun",
+	"testing.stopContinuousRunFromExtension",
+	"testing.toggleContinuousRunForTest",
+	"testing.toggleCoverageInExplorer",
+	"testing.toggleInlineCoverage",
+	"testing.toggleInlineTestOutput",
+	"testing.toggleResultsViewLayout",
+	"testing.toggleTestingPeekHistory",
+	"testing.unhideAllTests",
+	"testing.unhideTest",
+	"testing.viewAsList",
+	"testing.viewAsTree",
+	"themeUpdated.noThanks",
+	"themeUpdated.tryItOut",
+	"timeline.compareSelected",
+	"timeline.refresh",
+	"timeline.showWorkspaceTimeline",
+	"timeline.toggleFollowActiveEditor",
+	"toggle.diff.ignoreTrimWhitespace",
+	"toggle.diff.renderSideBySide",
+	"toggle.hideAccounts",
+	"toggle.hideManage",
+	"toggleAccountsVisibility",
+	"toggleMenuVisibility",
+	"togglePeekWidgetFocus",
+	"toggleQuickDiffWidgetFocus",
+	"toggleSearchEditorCaseSensitive",
+	"toggleSearchEditorRegex",
+	"toggleSearchEditorWholeWord",
+	"toggleSectionCodeAction",
+	"toolbar.toggle.more",
+	"toolbar.toggle.pickReactions",
+	"toolbar.toggle.reaction",
+	"tree.toggleStickyScroll",
+	"turn on sync",
+	"undo",
+	"unstartedSessionPrompt.copy",
+	"unstartedSessionPrompt.restore",
+	"up",
+	"update.cancelling",
+	"update.check",
+	"update.checkForUpdate",
+	"update.checking",
+	"update.downloadNow",
+	"update.downloadUpdate",
+	"update.downloading",
+	"update.install",
+	"update.installUpdate",
+	"update.restart",
+	"update.restartToUpdate",
+	"update.showCurrentReleaseNotes",
+	"update.showUpdateInfo",
+	"update.showUpdateReleaseNotes",
+	"update.updating",
+	"updateApiKeyAction",
+	"variables.collapse",
+	"voiceTranscripts.archiveAll",
+	"voiceTranscripts.deleteAll",
+	"voiceTranscripts.refresh",
+	"vs.actions.empty",
+	"vs.tree.collapse",
+	"vscode.changes",
+	"vscode.diff",
+	"vscode.editorChat.start",
+	"vscode.executeCodeActionProvider",
+	"vscode.executeCodeLensProvider",
+	"vscode.executeColorPresentationProvider",
+	"vscode.executeCompletionItemProvider",
+	"vscode.executeDataToNotebook",
+	"vscode.executeDeclarationProvider",
+	"vscode.executeDefinitionProvider",
+	"vscode.executeDocumentColorProvider",
+	"vscode.executeDocumentHighlights",
+	"vscode.executeDocumentRenameProvider",
+	"vscode.executeDocumentSymbolProvider",
+	"vscode.executeFoldingRangeProvider",
+	"vscode.executeFormatDocumentProvider",
+	"vscode.executeFormatOnTypeProvider",
+	"vscode.executeFormatRangeProvider",
+	"vscode.executeHoverProvider",
+	"vscode.executeImplementationProvider",
+	"vscode.executeInlayHintProvider",
+	"vscode.executeInlineValueProvider",
+	"vscode.executeLinkProvider",
+	"vscode.executeNotebookToData",
+	"vscode.executeNotebookVariableProvider",
+	"vscode.executeReferenceProvider",
+	"vscode.executeSelectionRangeProvider",
+	"vscode.executeSignatureHelpProvider",
+	"vscode.executeStructuralDiffProvider",
+	"vscode.executeTypeDefinitionProvider",
+	"vscode.executeWorkspaceSymbolProvider",
+	"vscode.experimental.editSession.continue",
+	"vscode.experimental.executeDeclarationProvider_recursive",
+	"vscode.experimental.executeDefinitionProvider_recursive",
+	"vscode.experimental.executeHoverProvider_recursive",
+	"vscode.experimental.executeImplementationProvider_recursive",
+	"vscode.experimental.executeReferenceProvider",
+	"vscode.experimental.executeTypeDefinitionProvider_recursive",
+	"vscode.extensionPromptFileProvider",
+	"vscode.getEditorLayout",
+	"vscode.moveViews",
+	"vscode.newWindow",
+	"vscode.open",
+	"vscode.openFolder",
+	"vscode.openIssueReporter",
+	"vscode.openWith",
+	"vscode.peekTestError",
+	"vscode.pickMultipleTestProfiles",
+	"vscode.pickTestProfile",
+	"vscode.prepareCallHierarchy",
+	"vscode.prepareRename",
+	"vscode.prepareTypeHierarchy",
+	"vscode.provideDocumentRangeSemanticTokens",
+	"vscode.provideDocumentRangeSemanticTokensLegend",
+	"vscode.provideDocumentSemanticTokens",
+	"vscode.provideDocumentSemanticTokensLegend",
+	"vscode.provideIncomingCalls",
+	"vscode.provideOutgoingCalls",
+	"vscode.provideSubtypes",
+	"vscode.provideSupertypes",
+	"vscode.removeFromRecentlyOpened",
+	"vscode.resolveNotebookContentProviders",
+	"vscode.revealTest",
+	"vscode.revealTestInExplorer",
+	"vscode.runTestsById",
+	"vscode.setEditorLayout",
+	"vscode.startContinuousTestRun",
+	"vscode.stopContinuousTestRun",
+	"vscode.testing.getControllersWithTests",
+	"vscode.testing.getTestsInFile",
+	"walkthroughs.selectStep",
+	"watch.collapse",
+	"welcome.goBack",
+	"welcome.markStepComplete",
+	"welcome.markStepIncomplete",
+	"welcome.showAllWalkthroughs",
+	"welcome.showNewFileEntries",
+	"widgetNavigation.focusNext",
+	"widgetNavigation.focusPrevious",
+	"window.commandCenter",
+	"workbench.action.acceptSelectedQuickOpenItem",
+	"workbench.action.activityBar.size.compact",
+	"workbench.action.activityBar.size.default",
+	"workbench.action.activityBarLocation.bottom",
+	"workbench.action.activityBarLocation.default",
+	"workbench.action.activityBarLocation.hide",
+	"workbench.action.activityBarLocation.top",
+	"workbench.action.addComment",
+	"workbench.action.addRootFolder",
+	"workbench.action.agentSessions.addCanvasToSidebar",
+	"workbench.action.agentSessions.addFileAsContext",
+	"workbench.action.agentSessions.closePinnedCanvas",
+	"workbench.action.agentSessions.closeSidebarPinnedCanvas",
+	"workbench.action.agentSessions.collapseAllDiffs",
+	"workbench.action.agentSessions.configureDefaultRunAction",
+	"workbench.action.agentSessions.expandAllDiffs",
+	"workbench.action.agentSessions.generateRunAction",
+	"workbench.action.agentSessions.goToPinnedCanvasChat",
+	"workbench.action.agentSessions.hideMainEditorPart",
+	"workbench.action.agentSessions.hidePinnedCanvasSessionFromList",
+	"workbench.action.agentSessions.maximizeMainEditorPart",
+	"workbench.action.agentSessions.newBrowserTab",
+	"workbench.action.agentSessions.newCanvasSession",
+	"workbench.action.agentSessions.newChangesTab",
+	"workbench.action.agentSessions.newFileTab",
+	"workbench.action.agentSessions.newSearchTab",
+	"workbench.action.agentSessions.newSideChat",
+	"workbench.action.agentSessions.openBrowser",
+	"workbench.action.agentSessions.openChanges",
+	"workbench.action.agentSessions.openChangesView",
+	"workbench.action.agentSessions.openDesktop",
+	"workbench.action.agentSessions.openFile",
+	"workbench.action.agentSessions.openFileInEmptyEditor",
+	"workbench.action.agentSessions.openModalEditorInEditor",
+	"workbench.action.agentSessions.openPullRequest",
+	"workbench.action.agentSessions.pickCanvasToAddToSidebar",
+	"workbench.action.agentSessions.removeCanvasFromSidebar",
+	"workbench.action.agentSessions.restoreMainEditorPart",
+	"workbench.action.agentSessions.revealCanvas",
+	"workbench.action.agentSessions.runScript.notAvailable",
+	"workbench.action.agentSessions.runScriptPrimary",
+	"workbench.action.agentSessions.separateTestFiles",
+	"workbench.action.agentSessions.setChangesListViewMode",
+	"workbench.action.agentSessions.setChangesTreeViewMode",
+	"workbench.action.agentSessions.showMainEditorPart",
+	"workbench.action.agentSessions.showPinnedCanvasSessionInList",
+	"workbench.action.agentSessions.swapChatAndSidePanelWidths",
+	"workbench.action.agentSessions.toggleCanvasPinnedToSidebar",
+	"workbench.action.agentSessions.toggleDetails",
+	"workbench.action.agentSessions.toggleDiffEditorWordWrap",
+	"workbench.action.agentSessions.toggleEditorWordWrap",
+	"workbench.action.agentSessions.toggleFloatingDetails",
+	"workbench.action.agentSessions.toggleSessionActivityBar",
+	"workbench.action.agentSessions.toggleSessionActivityBarFixedColumn",
+	"workbench.action.agentSessions.toggleSessionActivityBarLayoutActions",
+	"workbench.action.agentToggleSidePanel",
+	"workbench.action.agentToggleSidebarVisibility",
+	"workbench.action.agenticSignIn",
+	"workbench.action.agenticSignOut",
+	"workbench.action.agentsLauncher",
+	"workbench.action.agentsLauncher.sendInBackground",
+	"workbench.action.agentsView.closeAllChats",
+	"workbench.action.agentsView.closeChat",
+	"workbench.action.agentsView.closeChatPart",
+	"workbench.action.agentsView.focusChatPart",
+	"workbench.action.agentsView.newSession",
+	"workbench.action.agentsView.newSessionInSameFolder",
+	"workbench.action.agentsView.toggleChatPart",
+	"workbench.action.agentsWindowExtensions.backToList",
+	"workbench.action.alignQuickInputCenter",
+	"workbench.action.alignQuickInputTop",
+	"workbench.action.alternativeAcceptSelectedQuickOpenItem",
+	"workbench.action.askVScode",
+	"workbench.action.auxiliarybar.toggleShowLabels",
+	"workbench.action.blur",
+	"workbench.action.browseColorThemesInMarketplace",
+	"workbench.action.browser.pickDevicePreset",
+	"workbench.action.browser.resetEmulation",
+	"workbench.action.browser.resetZoom",
+	"workbench.action.browser.setColorScheme",
+	"workbench.action.browser.setUserAgent",
+	"workbench.action.browser.stopElementSelection",
+	"workbench.action.browser.toggleDeviceEmulation",
+	"workbench.action.browser.toggleMobileEmulation",
+	"workbench.action.browser.zoomIn",
+	"workbench.action.browser.zoomOut",
+	"workbench.action.cancelSnoozeStatusBarLink",
+	"workbench.action.chat.acceptElicitation",
+	"workbench.action.chat.acceptTool",
+	"workbench.action.chat.addDynamicVariable",
+	"workbench.action.chat.addPluginMarketplace",
+	"workbench.action.chat.agentHost.otel.exportAgentTracesDB",
+	"workbench.action.chat.agentHost.retryManagedPlugins",
+	"workbench.action.chat.agentHostNetworkDiagnostics",
+	"workbench.action.chat.agentsParallelWork.feedback",
+	"workbench.action.chat.agentsParallelWork.learnMore",
+	"workbench.action.chat.agentsWindowBanner.mute",
+	"workbench.action.chat.agentsWindowBanner.open",
+	"workbench.action.chat.applyCompareEdits",
+	"workbench.action.chat.applyInEditor",
+	"workbench.action.chat.archiveAllAgentSessions",
+	"workbench.action.chat.askInSideChat",
+	"workbench.action.chat.askSelectionInSideChat",
+	"workbench.action.chat.assignSelectedAgent",
+	"workbench.action.chat.attachAppWindowScreenshot",
+	"workbench.action.chat.attachContext",
+	"workbench.action.chat.attachFile",
+	"workbench.action.chat.attachFolder",
+	"workbench.action.chat.attachPinnedEditors",
+	"workbench.action.chat.attachSelection",
+	"workbench.action.chat.automationsDialog.insertNewline",
+	"workbench.action.chat.branchChatSession",
+	"workbench.action.chat.cancel",
+	"workbench.action.chat.cancelSpeechToText",
+	"workbench.action.chat.changeAgentSessionsBackground",
+	"workbench.action.chat.changeAgentSessionsBackgroundLayout",
+	"workbench.action.chat.changeModel",
+	"workbench.action.chat.chatSessionPrimaryPicker",
+	"workbench.action.chat.clearHistory",
+	"workbench.action.chat.clearInputHistory",
+	"workbench.action.chat.cloudSandbox.selectRepository",
+	"workbench.action.chat.cloudSandbox.showStartupErrorDetails",
+	"workbench.action.chat.compactAgentHostConversation",
+	"workbench.action.chat.configure.hooks",
+	"workbench.action.chat.configure.instructions",
+	"workbench.action.chat.configure.prompts",
+	"workbench.action.chat.configure.skills",
+	"workbench.action.chat.configureCodeCompletions",
+	"workbench.action.chat.configureDictationInstructions",
+	"workbench.action.chat.configureTools",
+	"workbench.action.chat.configureVoiceInstructions",
+	"workbench.action.chat.connectMissionControlEnvironment",
+	"workbench.action.chat.continueAgentHostChatInCopilot",
+	"workbench.action.chat.continueInCopilot",
+	"workbench.action.chat.copyAll",
+	"workbench.action.chat.copyCodeBlock",
+	"workbench.action.chat.copyFinalResponse",
+	"workbench.action.chat.copyImage",
+	"workbench.action.chat.copyImagePath",
+	"workbench.action.chat.copyItem",
+	"workbench.action.chat.copyKatexMathSource",
+	"workbench.action.chat.copySessionLink",
+	"workbench.action.chat.createPlugin",
+	"workbench.action.chat.debugAgentHostInDevTools",
+	"workbench.action.chat.delegateToAgentHostSession",
+	"workbench.action.chat.disableHookWarnings",
+	"workbench.action.chat.disablePromptCacheExpirationNotification",
+	"workbench.action.chat.disableRemoteByokNotification",
+	"workbench.action.chat.disableTips",
+	"workbench.action.chat.discardCompareEdits",
+	"workbench.action.chat.discardSuggestedRequest",
+	"workbench.action.chat.discardSuggestedRequestWithReason",
+	"workbench.action.chat.dismissSuggestedRequest",
+	"workbench.action.chat.dismissTip",
+	"workbench.action.chat.dismissTipToolbar",
+	"workbench.action.chat.editDecisionModelRouter",
+	"workbench.action.chat.editPendingRequest",
+	"workbench.action.chat.editRequests",
+	"workbench.action.chat.editSuggestedRequest",
+	"workbench.action.chat.editToolApproval",
+	"workbench.action.chat.enableComputerUse",
+	"workbench.action.chat.executeHandoff",
+	"workbench.action.chat.export",
+	"workbench.action.chat.exportAgentDebugLog",
+	"workbench.action.chat.exportAgentHostDebugLogs",
+	"workbench.action.chat.exportAsZip",
+	"workbench.action.chat.find",
+	"workbench.action.chat.findNext",
+	"workbench.action.chat.findPrevious",
+	"workbench.action.chat.focusConfirmation",
+	"workbench.action.chat.focusInput",
+	"workbench.action.chat.focusQuestionCarousel",
+	"workbench.action.chat.focusQuestionCarouselTerminal",
+	"workbench.action.chat.focusTip",
+	"workbench.action.chat.focusTodosView",
+	"workbench.action.chat.forgetSSHHostKey",
+	"workbench.action.chat.forkConversation",
+	"workbench.action.chat.generateAgent",
+	"workbench.action.chat.generateAgentInstructions",
+	"workbench.action.chat.generateHook",
+	"workbench.action.chat.generateOnDemandInstructions",
+	"workbench.action.chat.generatePrompt",
+	"workbench.action.chat.generateSkill",
+	"workbench.action.chat.getHandoffs",
+	"workbench.action.chat.hideFind",
+	"workbench.action.chat.hideInputSuggestion",
+	"workbench.action.chat.hideSetup",
+	"workbench.action.chat.holdToSpeechToText",
+	"workbench.action.chat.holdToVoiceChatInChatView",
+	"workbench.action.chat.import",
+	"workbench.action.chat.importAgentDebugLog",
+	"workbench.action.chat.inlineVoiceChat",
+	"workbench.action.chat.insertCodeBlock",
+	"workbench.action.chat.insertForkConversationCommand",
+	"workbench.action.chat.insertIntoNewFile",
+	"workbench.action.chat.insertIntoNotebook",
+	"workbench.action.chat.insertSearchResults",
+	"workbench.action.chat.insertTroubleshootCommand",
+	"workbench.action.chat.inspectAgentHostSubscriptions",
+	"workbench.action.chat.inspectChatModel",
+	"workbench.action.chat.inspectChatModelReferences",
+	"workbench.action.chat.installDictationModel",
+	"workbench.action.chat.installPluginFromSource",
+	"workbench.action.chat.installTrustedCA",
+	"workbench.action.chat.localModel.newAutoChat",
+	"workbench.action.chat.localModel.showDetails",
+	"workbench.action.chat.logChatIndex",
+	"workbench.action.chat.logInputHistory",
+	"workbench.action.chat.manage",
+	"workbench.action.chat.manageAdditionalSpend",
+	"workbench.action.chat.manageLanguageModelAuthentication",
+	"workbench.action.chat.manageModelGateways",
+	"workbench.action.chat.managePluginMarketplaces",
+	"workbench.action.chat.managePlugins",
+	"workbench.action.chat.manageSettings",
+	"workbench.action.chat.manageTrustedCA",
+	"workbench.action.chat.markAllAgentSessionsRead",
+	"workbench.action.chat.markHelpful",
+	"workbench.action.chat.markUnhelpful",
+	"workbench.action.chat.newChatInWorktree",
+	"workbench.action.chat.newLocalChat",
+	"workbench.action.chat.nextCodeBlock",
+	"workbench.action.chat.nextFileTree",
+	"workbench.action.chat.nextQuestion",
+	"workbench.action.chat.nextTip",
+	"workbench.action.chat.nextUserPrompt",
+	"workbench.action.chat.open",
+	"workbench.action.chat.openAgentDebugPanel",
+	"workbench.action.chat.openAgentDebugPanelForSession",
+	"workbench.action.chat.openAgentHostAutoApprovePicker",
+	"workbench.action.chat.openAgentHostChat",
+	"workbench.action.chat.openAgentHostCodexApprovalsPicker",
+	"workbench.action.chat.openAgentHostFolderPicker",
+	"workbench.action.chat.openAgentHostModePicker",
+	"workbench.action.chat.openAgentHostPermissionModePicker",
+	"workbench.action.chat.openAgentHostSettings",
+	"workbench.action.chat.openAgentSessionSettings",
+	"workbench.action.chat.openCompareBlockInDiffEditor",
+	"workbench.action.chat.openCopilotCliStateFile",
+	"workbench.action.chat.openDelegationPicker",
+	"workbench.action.chat.openFeatureSettings",
+	"workbench.action.chat.openImageInCarousel",
+	"workbench.action.chat.openInEditor",
+	"workbench.action.chat.openInNewWindow",
+	"workbench.action.chat.openInSidebar",
+	"workbench.action.chat.openInlineAttachment",
+	"workbench.action.chat.openLevelUp",
+	"workbench.action.chat.openLinkWith",
+	"workbench.action.chat.openModePicker",
+	"workbench.action.chat.openModelFeedbackSurvey",
+	"workbench.action.chat.openModelPicker",
+	"workbench.action.chat.openModelRoutersFolder",
+	"workbench.action.chat.openPermissionPicker",
+	"workbench.action.chat.openQuotaExceededDialog",
+	"workbench.action.chat.openSessionInAgentsWindow",
+	"workbench.action.chat.openSessionTargetPicker",
+	"workbench.action.chat.openSkillAtCursor",
+	"workbench.action.chat.openStorageFolder",
+	"workbench.action.chat.openWorkspaceInAgentsWindow.chatTitle",
+	"workbench.action.chat.openWorkspaceInAgentsWindow.titleBar",
+	"workbench.action.chat.pickAppWindowScreenshot",
+	"workbench.action.chat.planAwareness.focusMoment",
+	"workbench.action.chat.planAwareness.preview",
+	"workbench.action.chat.planAwareness.useCopilotFromCustomization",
+	"workbench.action.chat.previousCodeBlock",
+	"workbench.action.chat.previousFileTree",
+	"workbench.action.chat.previousQuestion",
+	"workbench.action.chat.previousTip",
+	"workbench.action.chat.previousUserPrompt",
+	"workbench.action.chat.profileAgentHost",
+	"workbench.action.chat.queueMessage",
+	"workbench.action.chat.queueSuggestedRequest",
+	"workbench.action.chat.quickVoiceChat",
+	"workbench.action.chat.readChatResponseAloud",
+	"workbench.action.chat.redoEdit",
+	"workbench.action.chat.redoEdit2",
+	"workbench.action.chat.removeAllPendingRequests",
+	"workbench.action.chat.removePendingRequest",
+	"workbench.action.chat.removeTrustedCA",
+	"workbench.action.chat.renderAutomationsHarnessChip",
+	"workbench.action.chat.renderAutomationsIsolationGroup",
+	"workbench.action.chat.renderAutomationsWorkspacePicker",
+	"workbench.action.chat.reportIssueForBug",
+	"workbench.action.chat.resetConnectorSuggestions",
+	"workbench.action.chat.resetCopilotHarnessIntroduction",
+	"workbench.action.chat.resetDismissedTips",
+	"workbench.action.chat.resetGrowthSession",
+	"workbench.action.chat.resetPermissionWarningDialogs",
+	"workbench.action.chat.resetSpeechToTextIntroduction",
+	"workbench.action.chat.resetTrustedTools",
+	"workbench.action.chat.restartLocalAgentHost",
+	"workbench.action.chat.restoreCheckpoint",
+	"workbench.action.chat.restoreLastCheckpoint",
+	"workbench.action.chat.retry",
+	"workbench.action.chat.retryPreparation",
+	"workbench.action.chat.rotateTrustedCA",
+	"workbench.action.chat.run-in-new-chat.prompt.current",
+	"workbench.action.chat.run.prompt",
+	"workbench.action.chat.run.prompt.current",
+	"workbench.action.chat.runAutomation",
+	"workbench.action.chat.runInTerminal",
+	"workbench.action.chat.selectSpeechToTextMicrophone",
+	"workbench.action.chat.sendPendingImmediately",
+	"workbench.action.chat.sendToNewChat",
+	"workbench.action.chat.setAgentSessionsOrientationSideBySide",
+	"workbench.action.chat.setAgentSessionsOrientationStacked",
+	"workbench.action.chat.showAgentsWindowEntryPoint",
+	"workbench.action.chat.showContextUsage",
+	"workbench.action.chat.showExtensionsUsingCopilot",
+	"workbench.action.chat.showSpeechToTextIntroduction",
+	"workbench.action.chat.signInIndicator",
+	"workbench.action.chat.simulateEntitlement",
+	"workbench.action.chat.skipTool",
+	"workbench.action.chat.speechToTextConnecting",
+	"workbench.action.chat.speechToTextPreparing",
+	"workbench.action.chat.startOver",
+	"workbench.action.chat.startParameterizedPrompt",
+	"workbench.action.chat.startVoiceChat",
+	"workbench.action.chat.steerWithMessage",
+	"workbench.action.chat.steerWithSuggestedRequest",
+	"workbench.action.chat.stopAgentHostProfile",
+	"workbench.action.chat.stopListening",
+	"workbench.action.chat.stopListeningAndSubmit",
+	"workbench.action.chat.stopReadChatItemAloud",
+	"workbench.action.chat.submit",
+	"workbench.action.chat.submitWithCodebase",
+	"workbench.action.chat.submitWithoutDispatching",
+	"workbench.action.chat.switchToNextModel",
+	"workbench.action.chat.switchToNextPinnedModel",
+	"workbench.action.chat.takeSuggestedRequestIntoInput",
+	"workbench.action.chat.toggle",
+	"workbench.action.chat.toggleAgentHostNewWorktree",
+	"workbench.action.chat.toggleAgentMode",
+	"workbench.action.chat.toggleAgentSessionsBackgroundTint",
+	"workbench.action.chat.toggleCompareBlockDiffViewMode",
+	"workbench.action.chat.toggleDefaultVisibility",
+	"workbench.action.chat.toggleFindCaseSensitive",
+	"workbench.action.chat.toggleFindRegex",
+	"workbench.action.chat.toggleFindWholeWord",
+	"workbench.action.chat.toggleShowAgentSessions",
+	"workbench.action.chat.toggleShowContextUsage",
+	"workbench.action.chat.toggleSpeechToText",
+	"workbench.action.chat.toggleThinkingContentAccessibleView",
+	"workbench.action.chat.triggerSetup",
+	"workbench.action.chat.triggerSetupAnonymousWithoutDialog",
+	"workbench.action.chat.triggerSetupForceSignIn",
+	"workbench.action.chat.triggerSetupFromAccounts",
+	"workbench.action.chat.triggerSetupSupportAnonymousAction",
+	"workbench.action.chat.tuneDecisionModelRouter",
+	"workbench.action.chat.turnOnComputerUse",
+	"workbench.action.chat.undoEdit",
+	"workbench.action.chat.undoEdits",
+	"workbench.action.chat.upgradePlan",
+	"workbench.action.chat.voiceChatInChatView",
+	"workbench.action.chat.voiceInputMode",
+	"workbench.action.chat.voiceInputMode.holdToTalk",
+	"workbench.action.chat.voiceInputMode.simulate.clear",
+	"workbench.action.chat.voiceInputMode.simulate.step",
+	"workbench.action.chatEditor.newChat",
+	"workbench.action.chatWindow.addTerminal",
+	"workbench.action.chatWindow.close",
+	"workbench.action.chatWindow.resetLayout",
+	"workbench.action.chatWindow.toggleArrangement",
+	"workbench.action.chatWindow.toggleChat",
+	"workbench.action.chatWindow.toggleConversation",
+	"workbench.action.chatWindow.toggleEditor",
+	"workbench.action.chatWindow.toggleTerminal",
+	"workbench.action.clearCommandHistory",
+	"workbench.action.clearEditorHistory",
+	"workbench.action.clearEditorHistoryWithoutConfirm",
+	"workbench.action.clearLocalePreference",
+	"workbench.action.clearRecentFiles",
+	"workbench.action.closeActiveEditor",
+	"workbench.action.closeActivePinnedEditor",
+	"workbench.action.closeAllEditors",
+	"workbench.action.closeAllGroups",
+	"workbench.action.closeAuxiliaryBar",
+	"workbench.action.closeEditorInAllGroups",
+	"workbench.action.closeEditorsAndGroup",
+	"workbench.action.closeEditorsInGroup",
+	"workbench.action.closeEditorsInOtherGroups",
+	"workbench.action.closeEditorsToTheLeft",
+	"workbench.action.closeEditorsToTheRight",
+	"workbench.action.closeFolder",
+	"workbench.action.closeGroup",
+	"workbench.action.closeModalEditor",
+	"workbench.action.closeOtherEditorTabInGroup",
+	"workbench.action.closeOtherEditors",
+	"workbench.action.closeOtherWindows",
+	"workbench.action.closePanel",
+	"workbench.action.closeQuickOpen",
+	"workbench.action.closeSidebar",
+	"workbench.action.closeUnmodifiedEditors",
+	"workbench.action.closeWindow",
+	"workbench.action.collapseAllComments",
+	"workbench.action.collapseVisibleComments",
+	"workbench.action.compareEditor.focusOtherSide",
+	"workbench.action.compareEditor.focusPrimarySide",
+	"workbench.action.compareEditor.focusSecondarySide",
+	"workbench.action.compareEditor.nextChange",
+	"workbench.action.compareEditor.openSide",
+	"workbench.action.compareEditor.previousChange",
+	"workbench.action.compareEditor.swapSides",
+	"workbench.action.configureDoNotDisturbMode",
+	"workbench.action.configureEditor",
+	"workbench.action.configureEditorLargeFileConfirmation",
+	"workbench.action.configureEditorTabs",
+	"workbench.action.configureLanguageBasedSettings",
+	"workbench.action.configureLocale",
+	"workbench.action.configureMeteredConnection",
+	"workbench.action.configureNotification",
+	"workbench.action.configureNotificationsPosition",
+	"workbench.action.configurePreferredDropAction",
+	"workbench.action.configurePreferredPasteAction",
+	"workbench.action.configureRuntimeArguments",
+	"workbench.action.continueOn.extensions",
+	"workbench.action.copyEditorGroupToNewWindow",
+	"workbench.action.copyEditorToNewWindow",
+	"workbench.action.copyNotificationMessage",
+	"workbench.action.customizeLayout",
+	"workbench.action.debug.callStackBottom",
+	"workbench.action.debug.callStackDown",
+	"workbench.action.debug.callStackTop",
+	"workbench.action.debug.callStackUp",
+	"workbench.action.debug.configure",
+	"workbench.action.debug.continue",
+	"workbench.action.debug.disconnect",
+	"workbench.action.debug.disconnectAndSuspend",
+	"workbench.action.debug.disconnectSingleSession",
+	"workbench.action.debug.focusProcess",
+	"workbench.action.debug.nextConsole",
+	"workbench.action.debug.pause",
+	"workbench.action.debug.prevConsole",
+	"workbench.action.debug.restart",
+	"workbench.action.debug.restartFrame",
+	"workbench.action.debug.reverseContinue",
+	"workbench.action.debug.run",
+	"workbench.action.debug.selectDebugConsole",
+	"workbench.action.debug.selectDebugSession",
+	"workbench.action.debug.selectRepl",
+	"workbench.action.debug.selectandstart",
+	"workbench.action.debug.showLoadedScripts",
+	"workbench.action.debug.start",
+	"workbench.action.debug.stepBack",
+	"workbench.action.debug.stepInto",
+	"workbench.action.debug.stepIntoTarget",
+	"workbench.action.debug.stepOut",
+	"workbench.action.debug.stepOver",
+	"workbench.action.debug.stop",
+	"workbench.action.debug.terminateThread",
+	"workbench.action.debugExtensionHostAndRenderer",
+	"workbench.action.debugRenderer",
+	"workbench.action.decreaseViewHeight",
+	"workbench.action.decreaseViewSize",
+	"workbench.action.decreaseViewWidth",
+	"workbench.action.deleteLayout",
+	"workbench.action.disableCompactAuxiliaryWindow",
+	"workbench.action.disableWindowAlwaysOnTop",
+	"workbench.action.download",
+	"workbench.action.duplicateActiveEditorGroupDown",
+	"workbench.action.duplicateActiveEditorGroupLeft",
+	"workbench.action.duplicateActiveEditorGroupRight",
+	"workbench.action.duplicateActiveEditorGroupUp",
+	"workbench.action.duplicateWorkspaceInNewWindow",
+	"workbench.action.editor.changeEOL",
+	"workbench.action.editor.changeEncoding",
+	"workbench.action.editor.changeLanguageMode",
+	"workbench.action.editor.nextChange",
+	"workbench.action.editor.previousChange",
+	"workbench.action.editorActionsDefault",
+	"workbench.action.editorActionsTitleBar",
+	"workbench.action.editorLayoutSingle",
+	"workbench.action.editorLayoutThreeColumns",
+	"workbench.action.editorLayoutThreeRows",
+	"workbench.action.editorLayoutTwoByTwoGrid",
+	"workbench.action.editorLayoutTwoColumns",
+	"workbench.action.editorLayoutTwoColumnsBottom",
+	"workbench.action.editorLayoutTwoRows",
+	"workbench.action.editorLayoutTwoRowsRight",
+	"workbench.action.edits.addFilesFromReferences",
+	"workbench.action.edits.submit",
+	"workbench.action.enableCompactAuxiliaryWindow",
+	"workbench.action.enableWindowAlwaysOnTop",
+	"workbench.action.evenEditorWidths",
+	"workbench.action.exitZenMode",
+	"workbench.action.expandAllComments",
+	"workbench.action.expandUnresolvedComments",
+	"workbench.action.extensionHostProfiler.stop",
+	"workbench.action.files.copyPathOfActiveFile",
+	"workbench.action.files.newFile",
+	"workbench.action.files.newMarkdownDocumentFromNewTabButton",
+	"workbench.action.files.newUntitledFile",
+	"workbench.action.files.newUntitledFileFromNewTabButton",
+	"workbench.action.files.openFile",
+	"workbench.action.files.openFileFolder",
+	"workbench.action.files.openFileFolderInNewWindow",
+	"workbench.action.files.openFileInNewWindow",
+	"workbench.action.files.openFolder",
+	"workbench.action.files.openFolderInNewWindow",
+	"workbench.action.files.openFolderViaWorkspace",
+	"workbench.action.files.revealActiveFileInWindows",
+	"workbench.action.files.revert",
+	"workbench.action.files.revertEditors",
+	"workbench.action.files.save",
+	"workbench.action.files.saveAll",
+	"workbench.action.files.saveAs",
+	"workbench.action.files.saveEditors",
+	"workbench.action.files.saveFiles",
+	"workbench.action.files.saveWithoutFormatting",
+	"workbench.action.files.showOpenedFileInNewWindow",
+	"workbench.action.firstEditorInGroup",
+	"workbench.action.focusAboveGroup",
+	"workbench.action.focusActiveEditorGroup",
+	"workbench.action.focusActivityBar",
+	"workbench.action.focusAuxiliaryBar",
+	"workbench.action.focusBanner",
+	"workbench.action.focusBelowGroup",
+	"workbench.action.focusCommentOnCurrentLine",
+	"workbench.action.focusFirstEditorGroup",
+	"workbench.action.focusFirstSideEditor",
+	"workbench.action.focusLastEditorGroup",
+	"workbench.action.focusLeftGroup",
+	"workbench.action.focusNextGroup",
+	"workbench.action.focusNextPart",
+	"workbench.action.focusOtherSideEditor",
+	"workbench.action.focusPanel",
+	"workbench.action.focusPreviousGroup",
+	"workbench.action.focusPreviousPart",
+	"workbench.action.focusQuickOpen",
+	"workbench.action.focusRightGroup",
+	"workbench.action.focusSecondSideEditor",
+	"workbench.action.focusSideBar",
+	"workbench.action.focusStatusBar",
+	"workbench.action.focusWindow",
+	"workbench.action.generateColorTheme",
+	"workbench.action.getStartedWithAccessibilityFeatures",
+	"workbench.action.gotoLine",
+	"workbench.action.gotoOffset",
+	"workbench.action.gotoSymbol",
+	"workbench.action.hideAgentsLauncher",
+	"workbench.action.hideComment",
+	"workbench.action.hideEditorActions",
+	"workbench.action.hideEditorAreaForChat",
+	"workbench.action.hideEditorTabs",
+	"workbench.action.holdLockedScrolling",
+	"workbench.action.increaseViewHeight",
+	"workbench.action.increaseViewSize",
+	"workbench.action.increaseViewWidth",
+	"workbench.action.inspectContextKeys",
+	"workbench.action.inspectKeyMappings",
+	"workbench.action.inspectKeyMappingsJSON",
+	"workbench.action.installCommandLine",
+	"workbench.action.issueReporter.captureScreenshot",
+	"workbench.action.issueReporter.toggleRecording",
+	"workbench.action.joinAllGroups",
+	"workbench.action.joinEditorInGroup",
+	"workbench.action.joinTwoGroups",
+	"workbench.action.keepEditor",
+	"workbench.action.keybindingsReference",
+	"workbench.action.lastEditorInGroup",
+	"workbench.action.localHistory.compareWithFile",
+	"workbench.action.localHistory.compareWithPrevious",
+	"workbench.action.localHistory.compareWithSelected",
+	"workbench.action.localHistory.create",
+	"workbench.action.localHistory.delete",
+	"workbench.action.localHistory.deleteAll",
+	"workbench.action.localHistory.open",
+	"workbench.action.localHistory.rename",
+	"workbench.action.localHistory.restore",
+	"workbench.action.localHistory.restoreViaEditor",
+	"workbench.action.localHistory.restoreViaPicker",
+	"workbench.action.localHistory.revealInOS",
+	"workbench.action.localHistory.selectForCompare",
+	"workbench.action.lockEditorGroup",
+	"workbench.action.logStorage",
+	"workbench.action.logWorkingCopies",
+	"workbench.action.manageAccounts",
+	"workbench.action.manageCopilot",
+	"workbench.action.manageSandboxProfiles",
+	"workbench.action.managementModal.closePanel",
+	"workbench.action.maximizeAuxiliaryBar",
+	"workbench.action.maximizeEditorHideSidebar",
+	"workbench.action.minimizeOtherEditors",
+	"workbench.action.minimizeOtherEditorsHideSidebar",
+	"workbench.action.moveActiveEditorGroupDown",
+	"workbench.action.moveActiveEditorGroupLeft",
+	"workbench.action.moveActiveEditorGroupRight",
+	"workbench.action.moveActiveEditorGroupUp",
+	"workbench.action.moveEditorGroupToNewWindow",
+	"workbench.action.moveEditorIntoNewPartAbove",
+	"workbench.action.moveEditorIntoNewPartBelow",
+	"workbench.action.moveEditorIntoNewPartLeft",
+	"workbench.action.moveEditorIntoNewPartRight",
+	"workbench.action.moveEditorLeftInGroup",
+	"workbench.action.moveEditorRightInGroup",
+	"workbench.action.moveEditorToAboveGroup",
+	"workbench.action.moveEditorToBelowGroup",
+	"workbench.action.moveEditorToEnd",
+	"workbench.action.moveEditorToFirstGroup",
+	"workbench.action.moveEditorToLastGroup",
+	"workbench.action.moveEditorToLeftGroup",
+	"workbench.action.moveEditorToNewWindow",
+	"workbench.action.moveEditorToNextGroup",
+	"workbench.action.moveEditorToPart",
+	"workbench.action.moveEditorToPreviousGroup",
+	"workbench.action.moveEditorToRightGroup",
+	"workbench.action.moveEditorToStart",
+	"workbench.action.moveFocusedView",
+	"workbench.action.moveModalEditorToMain",
+	"workbench.action.moveModalEditorToWindow",
+	"workbench.action.movePanelToSecondarySideBar",
+	"workbench.action.movePanelToSidePanel",
+	"workbench.action.movePartDown",
+	"workbench.action.movePartLeft",
+	"workbench.action.movePartRight",
+	"workbench.action.movePartUp",
+	"workbench.action.moveSecondarySideBarToPanel",
+	"workbench.action.moveSideBarLeft",
+	"workbench.action.moveSideBarRight",
+	"workbench.action.moveSidePanelToPanel",
+	"workbench.action.moveView",
+	"workbench.action.navigateBack",
+	"workbench.action.navigateBackInEditLocations",
+	"workbench.action.navigateBackInNavigationLocations",
+	"workbench.action.navigateEditorGroups",
+	"workbench.action.navigateForward",
+	"workbench.action.navigateForwardInEditLocations",
+	"workbench.action.navigateForwardInNavigationLocations",
+	"workbench.action.navigateLast",
+	"workbench.action.navigateModalEditorNext",
+	"workbench.action.navigateModalEditorPrevious",
+	"workbench.action.navigatePreviousInEditLocations",
+	"workbench.action.navigatePreviousInNavigationLocations",
+	"workbench.action.navigateToLastEditLocation",
+	"workbench.action.navigateToLastNavigationLocation",
+	"workbench.action.newEmptyEditorWindow",
+	"workbench.action.newGroupAbove",
+	"workbench.action.newGroupBelow",
+	"workbench.action.newGroupLeft",
+	"workbench.action.newGroupRight",
+	"workbench.action.newLayout",
+	"workbench.action.newWindow",
+	"workbench.action.nextAuxiliaryBarView",
+	"workbench.action.nextEditor",
+	"workbench.action.nextEditorInGroup",
+	"workbench.action.nextPanelView",
+	"workbench.action.nextSideBarView",
+	"workbench.action.onboarding.resetShownState",
+	"workbench.action.onboarding.tryFeature",
+	"workbench.action.openAccessibilitySettings",
+	"workbench.action.openAgentsWindow",
+	"workbench.action.openApplicationSettingsJson",
+	"workbench.action.openChat",
+	"workbench.action.openChatToSide",
+	"workbench.action.openDefaultKeybindingsFile",
+	"workbench.action.openDocumentationUrl",
+	"workbench.action.openEditorAtIndex",
+	"workbench.action.openExtensionLogsFolder",
+	"workbench.action.openFolderSettings",
+	"workbench.action.openFolderSettingsFile",
+	"workbench.action.openGlobalKeybindings",
+	"workbench.action.openGlobalKeybindingsFile",
+	"workbench.action.openGlobalSettings",
+	"workbench.action.openImagesInCarousel",
+	"workbench.action.openIssueReporter",
+	"workbench.action.openKeyboardLayoutPicker",
+	"workbench.action.openLanguageModelsJson",
+	"workbench.action.openLargeFile",
+	"workbench.action.openLicenseUrl",
+	"workbench.action.openLogFile",
+	"workbench.action.openLogsFolder",
+	"workbench.action.openNewsletterSignupUrl",
+	"workbench.action.openNextRecentlyUsedEditor",
+	"workbench.action.openNextRecentlyUsedEditorInGroup",
+	"workbench.action.openPreviousEditorFromHistory",
+	"workbench.action.openPreviousRecentlyUsedEditor",
+	"workbench.action.openPreviousRecentlyUsedEditorInGroup",
+	"workbench.action.openPrivacyStatementUrl",
+	"workbench.action.openProcessExplorer",
+	"workbench.action.openRawDefaultSettings",
+	"workbench.action.openRecent",
+	"workbench.action.openRemoteSettings",
+	"workbench.action.openRemoteSettingsFile",
+	"workbench.action.openRequestFeatureUrl",
+	"workbench.action.openSessionLogFile",
+	"workbench.action.openSettings",
+	"workbench.action.openSettings2",
+	"workbench.action.openSettingsJson",
+	"workbench.action.openSnippets",
+	"workbench.action.openSurvey",
+	"workbench.action.openTipsAndTricksUrl",
+	"workbench.action.openVideoTutorialsUrl",
+	"workbench.action.openView",
+	"workbench.action.openWalkthrough",
+	"workbench.action.openWorkspace",
+	"workbench.action.openWorkspaceConfigFile",
+	"workbench.action.openWorkspaceFromEditor",
+	"workbench.action.openWorkspaceInAgentsWindow",
+	"workbench.action.openWorkspaceInNewWindow",
+	"workbench.action.openWorkspaceSettings",
+	"workbench.action.openWorkspaceSettingsFile",
+	"workbench.action.openYouTubeUrl",
+	"workbench.action.output.addCompoundLog",
+	"workbench.action.output.remove",
+	"workbench.action.panel.toggleShowLabels",
+	"workbench.action.pauseSocketWriting",
+	"workbench.action.pinEditor",
+	"workbench.action.previewColorTheme",
+	"workbench.action.previousAuxiliaryBarView",
+	"workbench.action.previousEditor",
+	"workbench.action.previousEditorInGroup",
+	"workbench.action.previousPanelView",
+	"workbench.action.previousSideBarView",
+	"workbench.action.problems.focus",
+	"workbench.action.quickInputBack",
+	"workbench.action.quickOpen",
+	"workbench.action.quickOpenLeastRecentlyUsedEditor",
+	"workbench.action.quickOpenLeastRecentlyUsedEditorInGroup",
+	"workbench.action.quickOpenNavigateNext",
+	"workbench.action.quickOpenNavigateNextInEditorPicker",
+	"workbench.action.quickOpenNavigateNextInFilePicker",
+	"workbench.action.quickOpenNavigateNextInRecentFilesPicker",
+	"workbench.action.quickOpenNavigateNextInTerminalPicker",
+	"workbench.action.quickOpenNavigateNextInViewPicker",
+	"workbench.action.quickOpenNavigatePrevious",
+	"workbench.action.quickOpenNavigatePreviousInEditorPicker",
+	"workbench.action.quickOpenNavigatePreviousInFilePicker",
+	"workbench.action.quickOpenNavigatePreviousInRecentFilesPicker",
+	"workbench.action.quickOpenNavigatePreviousInTerminalPicker",
+	"workbench.action.quickOpenNavigatePreviousInViewPicker",
+	"workbench.action.quickOpenPreviousEditor",
+	"workbench.action.quickOpenPreviousRecentlyUsedEditor",
+	"workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup",
+	"workbench.action.quickOpenRecent",
+	"workbench.action.quickOpenSelectNext",
+	"workbench.action.quickOpenSelectPrevious",
+	"workbench.action.quickOpenView",
+	"workbench.action.quickOpenWithModes",
+	"workbench.action.quickPickManyToggle",
+	"workbench.action.quickchat.close",
+	"workbench.action.quickchat.openInChatView",
+	"workbench.action.quickchat.toggle",
+	"workbench.action.quit",
+	"workbench.action.reloadWindow",
+	"workbench.action.reloadWindowWithExtensionsDisabled",
+	"workbench.action.removeDynamicAuthenticationProviders",
+	"workbench.action.removeLargeStorageDatabaseEntries",
+	"workbench.action.removeRootFolder",
+	"workbench.action.renameLayout",
+	"workbench.action.reopenClosedEditor",
+	"workbench.action.reopenTextEditor",
+	"workbench.action.reopenWithEditor",
+	"workbench.action.reportPerformanceIssueUsingReporter",
+	"workbench.action.resetFocusedViewLocation",
+	"workbench.action.resetUserData",
+	"workbench.action.resetViewLocations",
+	"workbench.action.restartExtensionHost",
+	"workbench.action.restoreAuxiliaryBar",
+	"workbench.action.restoreEditorsToMainWindow",
+	"workbench.action.returnToPrimaryFolderLocation",
+	"workbench.action.revealUserDataFolder",
+	"workbench.action.revertAndCloseActiveEditor",
+	"workbench.action.saveLayout",
+	"workbench.action.saveWorkspaceAs",
+	"workbench.action.selectIconTheme",
+	"workbench.action.selectProductIconTheme",
+	"workbench.action.selectTheme",
+	"workbench.action.sessions.changeRemoteAgentHostLocationPreference",
+	"workbench.action.sessions.changesRepositoryPicker",
+	"workbench.action.sessions.customizeWelcomeMessage",
+	"workbench.action.sessions.hideWelcomeMessage",
+	"workbench.action.sessions.newSession.pickFolderQuickPick",
+	"workbench.action.sessions.syncChanges",
+	"workbench.action.setDefaultLogLevel",
+	"workbench.action.setLogLevel",
+	"workbench.action.setNotificationsPosition.bottomLeft",
+	"workbench.action.setNotificationsPosition.bottomRight",
+	"workbench.action.setNotificationsPosition.topRight",
+	"workbench.action.share",
+	"workbench.action.showAboutDialog",
+	"workbench.action.showAgentSessionsQuickAccess",
+	"workbench.action.showAiToolUsageProfile",
+	"workbench.action.showAllEditors",
+	"workbench.action.showAllEditorsByMostRecentlyUsed",
+	"workbench.action.showAllSymbols",
+	"workbench.action.showCommands",
+	"workbench.action.showCommandsQuickAccess",
+	"workbench.action.showContentTracing",
+	"workbench.action.showEditorActions",
+	"workbench.action.showEditorTab",
+	"workbench.action.showEditorsInActiveGroup",
+	"workbench.action.showEditorsInGroup",
+	"workbench.action.showFilesQuickAccess",
+	"workbench.action.showGPUInfo",
+	"workbench.action.showHover",
+	"workbench.action.showInteractivePlayground",
+	"workbench.action.showLanguageExtensions",
+	"workbench.action.showLogs",
+	"workbench.action.showMultipleEditorTabs",
+	"workbench.action.showOutputChannels",
+	"workbench.action.showPolicyDiagnostics",
+	"workbench.action.showRuntimeExtensions",
+	"workbench.action.showTelemetry",
+	"workbench.action.showWindowLog",
+	"workbench.action.snapshotTrackedDisposables",
+	"workbench.action.speech.stopReadAloud",
+	"workbench.action.splitEditor",
+	"workbench.action.splitEditorDown",
+	"workbench.action.splitEditorInGroup",
+	"workbench.action.splitEditorLeft",
+	"workbench.action.splitEditorOrthogonal",
+	"workbench.action.splitEditorRight",
+	"workbench.action.splitEditorToAboveGroup",
+	"workbench.action.splitEditorToBelowGroup",
+	"workbench.action.splitEditorToFirstGroup",
+	"workbench.action.splitEditorToLastGroup",
+	"workbench.action.splitEditorToLeftGroup",
+	"workbench.action.splitEditorToNextGroup",
+	"workbench.action.splitEditorToPreviousGroup",
+	"workbench.action.splitEditorToRightGroup",
+	"workbench.action.splitEditorUp",
+	"workbench.action.startHeapTracing",
+	"workbench.action.startTracing",
+	"workbench.action.startTrackDisposables",
+	"workbench.action.stopTracing",
+	"workbench.action.stopTrackDisposables",
+	"workbench.action.switchFolderLocation",
+	"workbench.action.switchLayout",
+	"workbench.action.switchToDefaultLayout",
+	"workbench.action.switchToMainWindow",
+	"workbench.action.syncAccountPolicy",
+	"workbench.action.tasks.build",
+	"workbench.action.tasks.configureDefaultBuildTask",
+	"workbench.action.tasks.configureDefaultTestTask",
+	"workbench.action.tasks.configureTaskRunner",
+	"workbench.action.tasks.manageAutomaticRunning",
+	"workbench.action.tasks.openUserTasks",
+	"workbench.action.tasks.openWorkspaceFileTasks",
+	"workbench.action.tasks.reRunTask",
+	"workbench.action.tasks.rerunAllRunningTasks",
+	"workbench.action.tasks.rerunForActiveTerminal",
+	"workbench.action.tasks.restartTask",
+	"workbench.action.tasks.runTask",
+	"workbench.action.tasks.showLog",
+	"workbench.action.tasks.showTasks",
+	"workbench.action.tasks.terminate",
+	"workbench.action.tasks.test",
+	"workbench.action.tasks.toggleProblems",
+	"workbench.action.terminal.chat.disableSessionAutoApproval",
+	"workbench.action.terminal.chat.focusMostRecentChatTerminal",
+	"workbench.action.terminal.chat.focusMostRecentChatTerminalOutput",
+	"workbench.action.terminal.chat.focusTerminalByExecutionId",
+	"workbench.action.terminal.chat.focusTerminalById",
+	"workbench.action.terminal.chat.openTerminalSettingsLink",
+	"workbench.action.terminal.chat.viewHiddenChatTerminals",
+	"workbench.action.terminal.focusAccessibleBuffer",
+	"workbench.action.terminal.launchHelp",
+	"workbench.action.terminal.new",
+	"workbench.action.terminal.newWithProfile",
+	"workbench.action.terminal.openNativeConsole",
+	"workbench.action.terminal.pastePwsh",
+	"workbench.action.terminal.sendSequence",
+	"workbench.action.toggleActivityBarVisibility",
+	"workbench.action.toggleAutoSave",
+	"workbench.action.toggleAuxiliaryBar",
+	"workbench.action.toggleCenteredLayout",
+	"workbench.action.toggleCommenting",
+	"workbench.action.toggleCompactAuxiliaryWindow",
+	"workbench.action.toggleConfirmBeforeClose",
+	"workbench.action.toggleDevTools",
+	"workbench.action.toggleEditorGroupLayout",
+	"workbench.action.toggleEditorGroupLock",
+	"workbench.action.toggleEditorType",
+	"workbench.action.toggleEditorVisibility",
+	"workbench.action.toggleEditorWidths",
+	"workbench.action.toggleFullScreen",
+	"workbench.action.toggleKeepEditors",
+	"workbench.action.toggleKeybindingsLog",
+	"workbench.action.toggleLightDarkThemes",
+	"workbench.action.toggleLockedScrolling",
+	"workbench.action.toggleMaximizeEditorGroup",
+	"workbench.action.toggleMaximizedAuxiliaryBar",
+	"workbench.action.toggleMaximizedPanel",
+	"workbench.action.toggleMenuBar",
+	"workbench.action.toggleModalEditorMaximized",
+	"workbench.action.toggleModalEditorSidebar",
+	"workbench.action.toggleMultiCursorModifier",
+	"workbench.action.toggleNotebookClipboardLog",
+	"workbench.action.togglePanel",
+	"workbench.action.toggleScreencastMode",
+	"workbench.action.toggleSeparatePinnedEditorTabs",
+	"workbench.action.toggleSidebarPosition",
+	"workbench.action.toggleSidebarVisibility",
+	"workbench.action.toggleSplitEditorInGroup",
+	"workbench.action.toggleSplitEditorInGroupLayout",
+	"workbench.action.toggleStatusbarVisibility",
+	"workbench.action.toggleWindowAlwaysOnTop",
+	"workbench.action.toggleZenMode",
+	"workbench.action.triggerReconnect",
+	"workbench.action.troubleshootIssue.start",
+	"workbench.action.troubleshootIssue.stop",
+	"workbench.action.tryNewDefaultThemes",
+	"workbench.action.unifiedQuickAccess",
+	"workbench.action.uninstallCommandLine",
+	"workbench.action.unlockEditorGroup",
+	"workbench.action.unpinActiveEditor",
+	"workbench.action.unpinEditor",
+	"workbench.action.url.openUrl",
+	"workbench.action.webview.openDeveloperTools",
+	"workbench.action.webview.reloadWebviewAction",
+	"workbench.action.welcomeOnboarding2026",
+	"workbench.action.zenHideEditorTabs",
+	"workbench.action.zenShowEditorTab",
+	"workbench.action.zenShowMultipleEditorTabs",
+	"workbench.action.zoomIn",
+	"workbench.action.zoomOut",
+	"workbench.action.zoomReset",
+	"workbench.actions.accounts.signIn",
+	"workbench.actions.problems.quickfix",
+	"workbench.actions.syncData.reset",
+	"workbench.actions.updateIndicator",
+	"workbench.agentPlugins.browse",
+	"workbench.agentPlugins.checkForUpdates",
+	"workbench.agentPlugins.forceUpdate",
+	"workbench.agentPlugins.refreshMarketplaces",
+	"workbench.agentSessions.action.copyIssueUrl",
+	"workbench.agentSessions.action.copyPullRequestUrl",
+	"workbench.agentSessions.action.openIssue",
+	"workbench.agentSessions.action.openPullRequestChanges",
+	"workbench.agentSessions.action.viewChanges",
+	"workbench.agentSessions.changes.collapseUnchangedRegions",
+	"workbench.agentSessions.changes.expandFullFile",
+	"workbench.agentSessions.changes.openFile",
+	"workbench.agentSessions.newSessionFromPullRequest",
+	"workbench.banner.focusBanner",
+	"workbench.banner.focusNextAction",
+	"workbench.banner.focusPreviousAction",
+	"workbench.browser.reloadMenu",
+	"workbench.browser.showInTitleBar",
+	"workbench.changesView.action.setListViewMode",
+	"workbench.changesView.action.setTreeViewMode",
+	"workbench.changesView.action.viewChanges",
+	"workbench.changesView.headerActions",
+	"workbench.command.new.agent",
+	"workbench.command.new.instructions",
+	"workbench.command.new.prompt",
+	"workbench.command.new.skill",
+	"workbench.command.new.untitled.prompt",
+	"workbench.debug.action.addDebugSessionToChat",
+	"workbench.debug.action.addScopeToChat",
+	"workbench.debug.action.addVariableToChat",
+	"workbench.debug.action.addWatchExpressionToChat",
+	"workbench.debug.action.copyAll",
+	"workbench.debug.action.editBreakpointAction",
+	"workbench.debug.action.focusRepl",
+	"workbench.debug.panel.action.clearReplAction",
+	"workbench.debug.viewlet.action.addDataBreakpointOnAddress",
+	"workbench.debug.viewlet.action.addFunctionBreakpointAction",
+	"workbench.debug.viewlet.action.addWatchExpression",
+	"workbench.debug.viewlet.action.copyAllWatchExpressions",
+	"workbench.debug.viewlet.action.copyValue",
+	"workbench.debug.viewlet.action.copyWorkspaceVariableValue",
+	"workbench.debug.viewlet.action.disableAllBreakpoints",
+	"workbench.debug.viewlet.action.editDataBreakpointOnAddress",
+	"workbench.debug.viewlet.action.enableAllBreakpoints",
+	"workbench.debug.viewlet.action.reapplyBreakpointsAction",
+	"workbench.debug.viewlet.action.removeAllBreakpoints",
+	"workbench.debug.viewlet.action.removeAllWatchExpressions",
+	"workbench.debug.viewlet.action.removeBreakpoint",
+	"workbench.debug.viewlet.action.toggleBreakpointsActivatedAction",
+	"workbench.debug.viewlet.action.toggleBreakpointsPresentation",
+	"workbench.debug.viewlet.action.viewMemory",
+	"workbench.edit.chat.cancel",
+	"workbench.editSessions.actions.delete",
+	"workbench.editSessions.actions.deleteAll",
+	"workbench.editSessions.actions.resetAuth",
+	"workbench.editSessions.actions.resume",
+	"workbench.editSessions.actions.resumeFromSerializedPayload",
+	"workbench.editSessions.actions.resumeLatest",
+	"workbench.editSessions.actions.showEditSessions",
+	"workbench.editSessions.actions.showOutputChannel",
+	"workbench.editSessions.actions.signIn",
+	"workbench.editSessions.actions.store",
+	"workbench.editSessions.actions.storeCurrent",
+	"workbench.editor.showTabs",
+	"workbench.experimental.requestHidDevice",
+	"workbench.experimental.requestSerialPort",
+	"workbench.experimental.requestUsbDevice",
+	"workbench.experimental.share.enabled",
+	"workbench.extensions.action.clearLanguage",
+	"workbench.extensions.action.configureWorkspaceFolderRecommendedExtensions",
+	"workbench.extensions.action.configureWorkspaceRecommendedExtensions",
+	"workbench.extensions.action.copyExtension",
+	"workbench.extensions.action.copyExtensionId",
+	"workbench.extensions.action.copyLink",
+	"workbench.extensions.action.debugExtensionHost",
+	"workbench.extensions.action.devtoolsExtensionHost",
+	"workbench.extensions.action.extensionHostProfile",
+	"workbench.extensions.action.install.anotherVersion",
+	"workbench.extensions.action.install.specificVersion",
+	"workbench.extensions.action.installRecommendedExtension",
+	"workbench.extensions.action.manageAuthorizedExtensionURIs",
+	"workbench.extensions.action.openExtensionHostProfile",
+	"workbench.extensions.action.openExtensionsFolder",
+	"workbench.extensions.action.openInstalledWebExtensionsResource",
+	"workbench.extensions.action.saveExtensionHostProfile",
+	"workbench.extensions.action.setColorTheme",
+	"workbench.extensions.action.setDisplayLanguage",
+	"workbench.extensions.action.setFileIconTheme",
+	"workbench.extensions.action.setProductIconTheme",
+	"workbench.extensions.action.showExtensionsForLanguage",
+	"workbench.extensions.action.showExtensionsWithIds",
+	"workbench.extensions.action.showRecommendedExtension",
+	"workbench.extensions.action.stopExtensionHostProfile",
+	"workbench.extensions.action.toggleAutoUpdateForExtension",
+	"workbench.extensions.action.toggleAutoUpdatesForPublisher",
+	"workbench.extensions.action.togglePreRlease",
+	"workbench.extensions.actions.gallery.signIn",
+	"workbench.extensions.actions.installLocalExtensionsInRemote",
+	"workbench.extensions.installExtension",
+	"workbench.extensions.installLocalExtensions",
+	"workbench.extensions.installMissingDependencies",
+	"workbench.extensions.search",
+	"workbench.extensions.uninstallExtension",
+	"workbench.files.action.closeGroup",
+	"workbench.files.action.collapseExplorerFolders",
+	"workbench.files.action.compareFileWith",
+	"workbench.files.action.compareNewUntitledTextFiles",
+	"workbench.files.action.compareWithClipboard",
+	"workbench.files.action.compareWithSaved",
+	"workbench.files.action.configureSaveConflict",
+	"workbench.files.action.createFileFromExplorer",
+	"workbench.files.action.createFolderFromExplorer",
+	"workbench.files.action.createMissingFile",
+	"workbench.files.action.focusFilesExplorer",
+	"workbench.files.action.openFolder",
+	"workbench.files.action.refreshFilesExplorer",
+	"workbench.files.action.resolveConflict",
+	"workbench.files.action.resolveConflictLearnMore",
+	"workbench.files.action.resolveConflictLearnMoreDoNotShowAgain",
+	"workbench.files.action.reveal",
+	"workbench.files.action.revertModel",
+	"workbench.files.action.saveAllInGroup",
+	"workbench.files.action.saveIgnoreModifiedSince",
+	"workbench.files.action.saveModel",
+	"workbench.files.action.saveModelAs",
+	"workbench.files.action.saveModelElevated",
+	"workbench.files.action.showActiveFileInExplorer",
+	"workbench.files.action.unlock",
+	"workbench.getCodeExchangeProxyEndpoints",
+	"workbench.layoutControl.enabled",
+	"workbench.mcp.addConfiguration",
+	"workbench.mcp.agentHostServerOptions",
+	"workbench.mcp.authenticateAgentHostServer",
+	"workbench.mcp.browseResources",
+	"workbench.mcp.browseServers",
+	"workbench.mcp.browseServersPage",
+	"workbench.mcp.configureSamplingModels",
+	"workbench.mcp.editStoredInput",
+	"workbench.mcp.installFromManifest",
+	"workbench.mcp.listServer",
+	"workbench.mcp.openRemoteUserMcpJson",
+	"workbench.mcp.openUserMcpJson",
+	"workbench.mcp.openWorkspaceFolderMcpJson",
+	"workbench.mcp.openWorkspaceMcpJson",
+	"workbench.mcp.removeStoredInput",
+	"workbench.mcp.resetCachedTools",
+	"workbench.mcp.resetTrust",
+	"workbench.mcp.restartServer",
+	"workbench.mcp.serverOptions",
+	"workbench.mcp.serverOptionsInConfirmation",
+	"workbench.mcp.setOAuthClientSecret",
+	"workbench.mcp.showConfiguration",
+	"workbench.mcp.showInstalledServers",
+	"workbench.mcp.showOutput",
+	"workbench.mcp.skipAutostart",
+	"workbench.mcp.startPromptForServer",
+	"workbench.mcp.startServer",
+	"workbench.mcp.stopServer",
+	"workbench.models.filter",
+	"workbench.navigationControl.enabled",
+	"workbench.notebook.action.installMissingViewType",
+	"workbench.notebook.action.installOrEnableMissing",
+	"workbench.notebook.action.openAsText",
+	"workbench.notebook.action.openInTextEditor",
+	"workbench.notebook.layout.configure",
+	"workbench.notebook.layout.configure.editorTitle",
+	"workbench.notebook.layout.gettingStarted",
+	"workbench.notebook.layout.select",
+	"workbench.notebook.layout.webview.reset",
+	"workbench.notifications.showInTitleBar",
+	"workbench.profiles.actions.cleanupProfiles",
+	"workbench.profiles.actions.createFromCurrentProfile",
+	"workbench.profiles.actions.createProfile",
+	"workbench.profiles.actions.createTemporaryProfile",
+	"workbench.profiles.actions.deleteProfile",
+	"workbench.profiles.actions.exportProfile",
+	"workbench.profiles.actions.help",
+	"workbench.profiles.actions.resetWorkspaces",
+	"workbench.remote.action.closeUnusedPorts",
+	"workbench.scm.action.focusNextInput",
+	"workbench.scm.action.focusNextResourceGroup",
+	"workbench.scm.action.focusPreviousInput",
+	"workbench.scm.action.focusPreviousResourceGroup",
+	"workbench.scm.action.graph.addHistoryItemChangeToChat",
+	"workbench.scm.action.graph.addHistoryItemToChat",
+	"workbench.scm.action.graph.openFile",
+	"workbench.scm.action.graph.pickHistoryItemRefs",
+	"workbench.scm.action.graph.pickRepository",
+	"workbench.scm.action.graph.refresh",
+	"workbench.scm.action.graph.revealCurrentHistoryItem",
+	"workbench.scm.action.graph.setListViewMode",
+	"workbench.scm.action.graph.setTreeViewMode",
+	"workbench.scm.action.graph.summarizeHistoryItem",
+	"workbench.scm.action.graph.viewChanges",
+	"workbench.scm.action.setListViewModeNavigation",
+	"workbench.scm.action.setTreeViewModeNavigation",
+	"workbench.scm.action.toggleShowStructuralDiff",
+	"workbench.statusBar.clearFocus",
+	"workbench.statusBar.focusFirst",
+	"workbench.statusBar.focusLast",
+	"workbench.statusBar.focusNext",
+	"workbench.statusBar.focusPrevious",
+	"workbench.testing.action.addTestResultToChat",
+	"workbench.testing.action.fixTestFailureInChat",
+	"workbench.trust.configure",
+	"workbench.trust.manage",
+	"workbench.userData.actions.cancelTurnOn",
+	"workbench.userData.actions.openSyncBackupsFolder",
+	"workbench.userData.actions.signin",
+	"workbench.userData.actions.turningOn",
+	"workbench.userDataSync.actions.acceptMerges",
+	"workbench.userDataSync.actions.configure",
+	"workbench.userDataSync.actions.help",
+	"workbench.userDataSync.actions.manage",
+	"workbench.userDataSync.actions.settings",
+	"workbench.userDataSync.actions.showConflicts",
+	"workbench.userDataSync.actions.showLog",
+	"workbench.userDataSync.actions.showSyncedData",
+	"workbench.userDataSync.actions.syncNow",
+	"workbench.userDataSync.actions.turnOff",
+	"workbench.userDataSync.actions.turnOn",
+	"workspacePicker.sessionWorkspace.edit",
+	"workspacePicker.sessionWorkspace.openInEditor",
+	"workspacePicker.sessionWorkspace.remove",
+	"worktreeCleanup.filterMachine",
+	"worktreeCleanup.filterWorkspace",
+	"wsl.openDocs",
+	"zenMode.showTabs",
 ];
-/// Returns `true` when any row's first field equals `ID`.
-pub fn Known(ID: &str) -> bool {
-    ALL.iter().any(|(Each, _)| *Each == ID)
+
+const SIDES:&[&'static str] = &[
+	"browser",
+	"both",
+	"unknown",
+];
+
+const ID_INDEX:&[u16] = &[
+	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+	16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+	32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 45, 46,
+	46, 47, 47, 48, 48, 49, 49, 50, 51, 52, 53, 54, 54, 55, 56, 57,
+	57, 58, 58, 59, 59, 60, 60, 61, 61, 62, 63, 64, 65, 66, 66, 67,
+	67, 68, 68, 69, 69, 70, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+	80, 80, 81, 81, 82, 83, 84, 85, 85, 86, 87, 88, 89, 90, 91, 92,
+	93, 94, 95, 96, 96, 97, 97, 98, 99, 100, 101, 102, 103, 103, 104, 105,
+	106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 115, 116, 117, 117, 118, 119,
+	120, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134,
+	135, 136, 136, 137, 138, 138, 139, 139, 140, 141, 142, 143, 144, 145, 146, 146,
+	147, 148, 149, 150, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161,
+	162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177,
+	178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193,
+	194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+	210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225,
+	226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241,
+	242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257,
+	258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+	274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289,
+	290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305,
+	306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321,
+	322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337,
+	338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353,
+	354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369,
+	370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385,
+	386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401,
+	402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417,
+	418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433,
+	434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449,
+	450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465,
+	466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481,
+	482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497,
+	498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513,
+	514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529,
+	530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545,
+	546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561,
+	562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577,
+	578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593,
+	594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609,
+	610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625,
+	626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
+	642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657,
+	658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673,
+	674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689,
+	690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705,
+	706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720, 721,
+	722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 737,
+	738, 739, 739, 740, 741, 742, 743, 744, 745, 746, 747, 748, 749, 750, 751, 752,
+	753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768,
+	769, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784,
+	785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800,
+	801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 816,
+	817, 818, 819, 820, 821, 822, 823, 824, 825, 826, 827, 828, 829, 830, 831, 832,
+	833, 834, 835, 836, 837, 838, 839, 840, 841, 842, 843, 844, 845, 846, 847, 848,
+	849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864,
+	865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 878, 879,
+	880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895,
+	896, 897, 898, 899, 900, 901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 911,
+	912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927,
+	928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939, 940, 941, 942, 943,
+	944, 945, 946, 947, 948, 949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959,
+	960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975,
+	976, 977, 978, 979, 980, 981, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991,
+	992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007,
+	1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023,
+	1024, 1025, 1026, 1027, 1028, 1029, 1030, 1031, 1032, 1033, 1034, 1035, 1036, 1037, 1038, 1039,
+	1040, 1041, 1042, 1043, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051, 1052, 1053, 1054, 1055,
+	1056, 1057, 1058, 1059, 1060, 1061, 1062, 1063, 1064, 1065, 1066, 1067, 1068, 1069, 1070, 1071,
+	1072, 1073, 1074, 1075, 1076, 1077, 1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1086, 1087,
+	1088, 1089, 1090, 1091, 1092, 1093, 1094, 1095, 1096, 1097, 1098, 1099, 1100, 1101, 1102, 1103,
+	1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1113, 1114, 1115, 1116, 1117, 1118, 1119,
+	1120, 1121, 1122, 1123, 1124, 1125, 1126, 1127, 1128, 1129, 1130, 1131, 1132, 1133, 1134, 1135,
+	1136, 1137, 1138, 1139, 1140, 1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151,
+	1152, 1153, 1154, 1155, 1156, 1157, 1158, 1159, 1160, 1161, 1162, 1163, 1164, 1165, 1166, 1167,
+	1168, 1169, 1170, 1171, 1172, 1173, 1174, 1175, 1176, 1177, 1178, 1179, 1180, 1181, 1182, 1183,
+	1184, 1185, 1186, 1187, 1188, 1189, 1190, 1191, 1192, 1193, 1194, 1195, 1196, 1197, 1198, 1199,
+	1200, 1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210, 1211, 1212, 1213, 1214, 1215,
+	1216, 1217, 1218, 1219, 1220, 1221, 1222, 1223, 1224, 1225, 1226, 1227, 1228, 1229, 1230, 1231,
+	1232, 1233, 1234, 1235, 1236, 1237, 1238, 1239, 1240, 1241, 1242, 1243, 1244, 1245, 1246, 1247,
+	1248, 1249, 1250, 1251, 1252, 1253, 1254, 1255, 1256, 1257, 1258, 1259, 1260, 1261, 1262, 1263,
+	1264, 1265, 1266, 1267, 1268, 1269, 1270, 1271, 1272, 1273, 1274, 1275, 1276, 1277, 1278, 1279,
+	1280, 1281, 1282, 1283, 1284, 1285, 1286, 1287, 1288, 1289, 1290, 1291, 1292, 1293, 1294, 1295,
+	1296, 1297, 1298, 1299, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1311,
+	1312, 1313, 1314, 1315, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324, 1325, 1326, 1327,
+	1328, 1329, 1330, 1331, 1332, 1333, 1334, 1335, 1336, 1337, 1338, 1339, 1340, 1341, 1342, 1343,
+	1344, 1345, 1346, 1347, 1348, 1349, 1350, 1351, 1352, 1353, 1354, 1355, 1356, 1357, 1358, 1359,
+	1360, 1361, 1362, 1363, 1364, 1365, 1366, 1367, 1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375,
+	1376, 1377, 1378, 1379, 1380, 1381, 1382, 1383, 1384, 1385, 1386, 1387, 1388, 1389, 1390, 1391,
+	1392, 1393, 1394, 1395, 1396, 1397, 1398, 1399, 1400, 1401, 1402, 1403, 1404, 1405, 1406, 1407,
+	1408, 1409, 1410, 1411, 1412, 1413, 1414, 1415, 1416, 1417, 1418, 1419, 1420, 1421, 1422, 1423,
+	1424, 1425, 1426, 1427, 1428, 1429, 1430, 1431, 1432, 1433, 1434, 1435, 1436, 1437, 1438, 1439,
+	1440, 1441, 1442, 1443, 1444, 1445, 1446, 1447, 1448, 1449, 1450, 1451, 1452, 1453, 1454, 1455,
+	1456, 1457, 1458, 1459, 1460, 1461, 1462, 1463, 1464, 1465, 1466, 1467, 1468, 1469, 1470, 1470,
+	1471, 1472, 1472, 1473, 1474, 1475, 1476, 1477, 1478, 1479, 1480, 1481, 1482, 1483, 1484, 1485,
+	1486, 1487, 1488, 1489, 1490, 1491, 1492, 1493, 1494, 1495, 1496, 1497, 1498, 1499, 1500, 1501,
+	1502, 1503, 1504, 1505, 1506, 1507, 1508, 1509, 1510, 1511, 1512, 1513, 1514, 1515, 1516, 1517,
+	1518, 1519, 1520, 1521, 1522, 1523, 1524, 1525, 1526, 1527, 1528, 1529, 1530, 1531, 1532, 1532,
+	1533, 1533, 1534, 1535, 1536, 1537, 1538, 1539, 1540, 1541, 1542, 1543, 1544, 1545, 1546, 1547,
+	1548, 1549, 1550, 1551, 1552, 1553, 1554, 1555, 1556, 1557, 1558, 1559, 1560, 1561, 1562, 1563,
+	1564, 1565, 1566, 1567, 1568, 1569, 1570, 1571, 1572, 1573, 1574, 1574, 1575, 1576, 1577, 1578,
+	1579, 1580, 1581, 1582, 1583, 1584, 1585, 1586, 1587, 1588, 1589, 1590, 1591, 1592, 1593, 1594,
+	1595, 1596, 1597, 1598, 1599, 1600, 1601, 1602, 1603, 1604, 1605, 1606, 1607, 1608, 1609, 1610,
+	1611, 1612, 1613, 1614, 1615, 1616, 1617, 1618, 1619, 1620, 1621, 1622, 1623, 1624, 1625, 1626,
+	1627, 1628, 1629, 1630, 1631, 1632, 1633, 1634, 1635, 1636, 1637, 1638, 1639, 1640, 1641, 1642,
+	1643, 1644, 1645, 1646, 1647, 1648, 1649, 1650, 1651, 1652, 1653, 1654, 1655, 1656, 1657, 1658,
+	1659, 1660, 1661, 1662, 1663, 1664, 1665, 1666, 1667, 1668, 1669, 1670, 1671, 1672, 1673, 1674,
+	1675, 1676, 1677, 1678, 1679, 1680, 1681, 1682, 1683, 1684, 1685, 1686, 1687, 1688, 1689, 1690,
+	1691, 1692, 1693, 1694, 1695, 1696, 1697, 1698, 1699, 1700, 1701, 1702, 1703, 1704, 1705, 1706,
+	1707, 1708, 1709, 1710, 1711, 1712, 1713, 1714, 1715, 1716, 1717, 1718, 1719, 1720, 1721, 1722,
+	1723, 1724, 1725, 1726, 1727, 1728, 1729, 1730, 1731, 1732, 1733, 1734, 1735, 1736, 1737, 1738,
+	1739, 1740, 1741, 1742, 1743, 1744, 1745, 1746, 1747, 1748, 1749, 1750, 1751, 1752, 1753, 1754,
+	1755, 1756, 1757, 1758, 1759, 1760, 1761, 1762, 1763, 1764, 1765, 1766, 1767, 1768, 1769, 1770,
+	1771, 1772, 1773, 1774, 1775, 1776, 1777, 1778, 1779, 1780, 1781, 1782, 1783, 1784, 1785, 1786,
+	1787, 1788, 1789, 1790, 1791, 1792, 1793, 1794, 1795, 1796, 1797, 1798, 1799, 1800, 1801, 1802,
+	1803, 1804, 1805, 1806, 1807, 1808, 1809, 1810, 1811, 1812, 1813, 1813, 1814, 1815, 1816, 1817,
+	1818, 1819, 1820, 1821, 1822, 1823, 1824, 1825, 1826, 1827, 1828, 1829, 1830, 1831, 1832, 1833,
+	1834, 1835, 1836, 1837, 1838, 1839, 1840, 1841, 1842, 1843, 1844, 1845, 1846, 1847, 1848, 1849,
+	1850, 1851, 1852, 1853, 1854, 1855, 1856, 1857, 1858, 1859, 1860, 1861, 1862, 1863, 1864, 1865,
+	1866, 1867, 1868, 1869, 1870, 1871, 1872, 1873, 1874, 1875, 1876, 1877, 1878, 1879, 1880, 1881,
+	1882, 1883, 1884, 1885, 1886, 1887, 1888, 1889, 1890, 1891, 1892, 1893, 1894, 1895, 1896, 1897,
+	1898, 1899, 1900, 1901, 1902, 1903, 1904, 1905, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913,
+	1914, 1915, 1916, 1917, 1918, 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927, 1928, 1929,
+	1930, 1931, 1932, 1933, 1934, 1935, 1936, 1937, 1938, 1939, 1940, 1941, 1942, 1943, 1944, 1945,
+	1946, 1947, 1948, 1949, 1950, 1951, 1952, 1953, 1954, 1955, 1955, 1956, 1957, 1958, 1959, 1960,
+	1961, 1962, 1963, 1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971, 1972, 1973, 1974, 1975, 1976,
+	1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992,
+	1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008,
+	2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024,
+	2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040,
+	2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056,
+	2057, 2058, 2059, 2060, 2061, 2062, 2063, 2064, 2065, 2066, 2067, 2068, 2069, 2070, 2071, 2072,
+	2073, 2074, 2075, 2076, 2077, 2078, 2079, 2080, 2081, 2082, 2083, 2084, 2085, 2086, 2087, 2088,
+	2089, 2090, 2091, 2092, 2093, 2094, 2095, 2096, 2097, 2098, 2099, 2100, 2101, 2102, 2103, 2104,
+	2105, 2106, 2107, 2108, 2109, 2110, 2111, 2112, 2113, 2114, 2115, 2116, 2117, 2118, 2119, 2120,
+	2121, 2122, 2123, 2124, 2125, 2126, 2127, 2128, 2129, 2130, 2131, 2132, 2133, 2134, 2135, 2136,
+	2137, 2138, 2139, 2140, 2141, 2142, 2143, 2144, 2145, 2146, 2147, 2148, 2149, 2150, 2151, 2152,
+	2153, 2154, 2155, 2156, 2157, 2158, 2159, 2160, 2161, 2162, 2163, 2164, 2165, 2166, 2167, 2168,
+	2169, 2170, 2171, 2172, 2173, 2174, 2175, 2176, 2177, 2178, 2179, 2180, 2181, 2182, 2183, 2184,
+	2185, 2186, 2187, 2188, 2189, 2190, 2191, 2192, 2193, 2194, 2195, 2196, 2197, 2198, 2199, 2200,
+	2201, 2202, 2203, 2204, 2205, 2206, 2207, 2208, 2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216,
+	2217, 2218, 2219, 2220, 2221, 2222, 2223, 2224, 2225, 2226, 2227, 2228, 2229, 2230, 2231, 2232,
+	2233, 2234, 2235, 2236, 2237, 2238, 2239, 2240, 2241, 2242, 2243, 2244, 2245, 2246, 2247, 2248,
+	2249, 2250, 2251, 2252, 2253, 2254, 2255, 2256, 2257, 2258, 2259, 2260, 2261, 2262, 2263, 2264,
+	2265, 2266, 2267, 2268, 2269, 2270, 2271, 2272, 2273, 2274, 2275, 2276, 2277, 2278, 2279, 2280,
+	2281, 2282, 2283, 2284, 2285, 2286, 2287, 2288, 2289, 2290, 2291, 2292, 2293, 2294, 2295, 2296,
+	2297, 2298, 2299, 2300, 2301, 2302, 2303, 2304, 2305, 2306, 2307, 2308, 2309, 2310, 2311, 2312,
+	2313, 2314, 2315, 2316, 2317, 2318, 2319, 2320, 2321, 2322, 2323, 2324, 2325, 2326, 2327, 2328,
+	2329, 2330, 2331, 2332, 2333, 2334, 2335, 2336, 2337, 2338, 2339, 2340, 2341, 2342, 2343, 2344,
+	2345, 2346, 2347, 2348, 2349, 2350, 2351, 2352, 2353, 2354, 2355, 2356, 2357, 2358, 2359, 2360,
+	2361, 2362, 2363, 2364, 2365, 2366, 2367, 2368, 2369, 2370, 2371, 2372, 2373, 2374, 2375, 2376,
+	2377, 2378, 2379, 2380, 2381, 2382, 2383, 2384, 2385, 2386, 2387, 2388, 2389, 2390, 2391, 2392,
+	2393, 2394, 2395, 2396, 2397, 2398, 2399, 2400, 2401, 2402, 2403, 2404, 2405, 2406, 2407, 2408,
+	2409, 2410, 2411, 2412, 2413, 2414, 2415, 2416, 2417, 2418, 2419, 2420, 2421, 2422, 2423, 2424,
+	2425, 2426, 2427, 2428, 2429, 2430, 2431, 2432, 2433, 2434, 2435, 2436, 2437, 2438, 2439, 2440,
+	2441, 2442, 2443, 2444, 2445, 2446, 2447, 2448, 2449, 2450, 2451, 2452, 2453, 2454, 2455, 2456,
+	2457, 2458, 2459, 2460, 2461, 2462, 2463, 2464, 2465, 2466, 2467, 2468, 2469, 2470, 2471, 2472,
+	2473, 2474, 2475, 2476, 2477, 2478, 2479, 2480, 2481, 2482, 2483, 2484, 2485, 2486, 2487, 2488,
+	2489, 2490, 2491, 2492, 2493, 2494, 2495, 2496, 2497, 2498, 2499, 2500, 2501, 2502, 2503, 2504,
+	2505, 2506, 2507, 2508, 2509, 2510, 2511, 2512, 2513, 2514, 2515, 2516, 2517, 2518, 2519, 2520,
+	2521, 2522, 2523, 2524, 2525, 2526, 2527, 2528, 2529, 2530, 2531, 2532, 2533, 2534, 2535, 2536,
+	2537, 2538, 2539, 2540, 2541, 2542, 2543, 2544, 2545, 2546, 2547, 2548, 2549, 2550, 2551, 2552,
+	2553, 2554, 2555, 2556, 2557, 2558, 2559, 2560, 2561, 2562, 2563, 2564, 2565, 2566, 2567, 2568,
+	2569, 2570, 2571, 2572, 2573, 2574, 2575, 2576, 2577, 2578, 2579, 2580, 2581, 2582, 2583, 2584,
+	2585, 2586, 2587, 2588, 2589, 2590, 2591, 2592, 2593, 2594, 2595, 2596, 2597, 2598, 2599, 2600,
+	2601, 2602, 2603, 2604, 2605, 2606, 2607, 2608, 2609, 2610, 2611, 2612, 2613, 2614, 2615, 2616,
+	2617, 2618, 2619, 2620, 2621, 2622, 2623, 2624, 2625, 2626, 2627, 2628, 2629, 2630, 2631, 2632,
+	2633, 2634, 2635, 2636, 2637, 2638, 2639, 2640, 2641, 2642, 2643, 2644, 2645, 2646, 2647, 2648,
+	2649, 2650, 2651, 2652, 2653, 2654, 2655, 2656, 2657, 2658, 2659, 2660, 2661, 2662, 2663, 2664,
+	2665, 2666, 2667, 2668, 2669, 2670, 2671, 2672, 2673, 2674, 2675, 2676, 2677, 2678, 2679, 2680,
+	2681, 2682, 2683, 2684, 2685, 2686, 2687, 2688, 2689, 2690, 2691, 2692, 2693, 2694, 2695, 2696,
+	2697, 2698, 2699, 2700, 2701, 2702, 2703, 2704, 2705, 2706, 2707, 2708, 2709, 2710, 2711, 2712,
+	2713, 2714, 2715, 2716, 2717, 2718, 2719, 2720, 2721, 2722, 2723, 2724, 2725, 2726, 2727, 2728,
+	2729, 2730, 2731, 2732, 2733, 2734, 2735, 2736, 2737, 2738, 2739, 2740, 2741, 2742, 2743, 2744,
+	2745, 2746, 2747, 2748, 2749, 2750, 2751, 2752, 2753, 2754, 2755, 2756, 2757, 2758, 2759, 2760,
+];
+
+const SIDE_INDEX:&[u8] = &[
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1,
+	0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1,
+	0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1,
+	0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 1, 0, 0, 2, 1, 0, 0, 0, 0, 1, 0, 0, 0,
+	0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0,
+	1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0,
+	0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,
+	2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	1, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+	0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0,
+	1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0,
+	0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0,
+	1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 2, 2, 0, 0,
+	0, 0, 2, 0, 2, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 2, 2, 0, 2, 0, 0, 0, 0, 0, 0, 2, 0,
+	2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2,
+	2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 2, 0, 2, 2,
+	2, 2, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
+	2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
+	2, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2,
+	0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
+	0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2,
+	0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0,
+	0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
+	0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0,
+	0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0,
+	0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0, 0,
+	0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0,
+	0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 2, 0, 0, 0, 0,
+	2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 2, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2,
+	0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 2, 2, 0,
+	2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
 }
+
+const fn Build_All() -> [(&str, &str); 2800] {
+	let mut Rows:[(&str, &str); 2800] = [("", ""); 2800];
+
+	let mut Index = 0usize;
+
+	while Index < 2800 {
+		Rows[Index] = (Text(STRINGS, ID_INDEX, Index), SIDES[SIDE_INDEX[Index] as usize]);
+
+		Index += 1;
+	}
+
+	Rows
+}
+
+pub const ALL:&[(&str, &str)] = &Build_All();
+
+/// Returns `true` when any row's first field equals `ID`.
+pub fn Known(ID:&str) -> bool {
+	ALL.iter().any(|(Each, _)| *Each == ID)
+}
+
 /// Command ids as constants, named from the id with non-alphanumeric
 /// characters replaced by `_`; colliding names receive a numeric suffix
 /// so identifiers stay unique on case-insensitive filesystems.
 #[allow(non_upper_case_globals)]
 pub mod ID {
-    pub const Report_Issue: &str = "Report Issue";
-    pub const Restart: &str = "Restart";
-    pub const Show_Sync_Logs: &str = "Show Sync Logs";
-    pub const _agentFeedbackReview_accept: &str = "_agentFeedbackReview.accept";
-    pub const _agentFeedbackReview_delete: &str = "_agentFeedbackReview.delete";
-    pub const _agentFeedbackReview_getComments: &str = "_agentFeedbackReview.getComments";
-    pub const _agentFeedbackReview_getPullRequestThreadLinks: &str = "_agentFeedbackReview.getPullRequestThreadLinks";
-    pub const _agentFeedbackReview_reveal: &str = "_agentFeedbackReview.reveal";
-    pub const _agentFeedbackReview_revealAt: &str = "_agentFeedbackReview.revealAt";
-    pub const _agentFeedbackReview_revealPullRequestThread: &str = "_agentFeedbackReview.revealPullRequestThread";
-    pub const _agentHost_localModel_loadAndSend: &str = "_agentHost.localModel.loadAndSend";
-    pub const _agentHost_permission_allow: &str = "_agentHost.permission.allow";
-    pub const _agentHost_permission_allowAlways: &str = "_agentHost.permission.allowAlways";
-    pub const _agentHost_permission_deny: &str = "_agentHost.permission.deny";
-    pub const _aiEdits_clearAiContributions: &str = "_aiEdits.clearAiContributions";
-    pub const _aiEdits_clearAllAiContributions: &str = "_aiEdits.clearAllAiContributions";
-    pub const _aiEdits_hasAiContributions: &str = "_aiEdits.hasAiContributions";
-    pub const _chat_acceptCommandArgumentHint: &str = "_chat.acceptCommandArgumentHint";
-    pub const _chat_agentHost_manageToolApprovals: &str = "_chat.agentHost.manageToolApprovals";
-    pub const _chat_editSessions_accept: &str = "_chat.editSessions.accept";
-    pub const _chat_flushUserInteractionTelemetry: &str = "_chat.flushUserInteractionTelemetry";
-    pub const _chat_notifyQuestionCarouselAnswer: &str = "_chat.notifyQuestionCarouselAnswer";
-    pub const _chat_pickRepository: &str = "_chat.pickRepository";
-    pub const _chat_planAwareness_askFromSearch: &str = "_chat.planAwareness.askFromSearch";
-    pub const _chat_planAwareness_closeMoment: &str = "_chat.planAwareness.closeMoment";
-    pub const _chat_planAwareness_focusCard: &str = "_chat.planAwareness.focusCard";
-    pub const _chat_planAwareness_useCopilotFromBanner: &str = "_chat.planAwareness.useCopilotFromBanner";
-    pub const _chat_resizeImage: &str = "_chat.resizeImage";
-    pub const _chat_resolveReadPath: &str = "_chat.resolveReadPath";
-    pub const _chat_showCodexContinuation: &str = "_chat.showCodexContinuation";
-    pub const _chat_showStatusDashboard: &str = "_chat.showStatusDashboard";
-    pub const _chat_tryPromoModel: &str = "_chat.tryPromoModel";
-    pub const _chat_voice_acceptInput: &str = "_chat.voice.acceptInput";
-    pub const _chat_voice_activateSession: &str = "_chat.voice.activateSession";
-    pub const _chat_voice_getCurrentSession: &str = "_chat.voice.getCurrentSession";
-    pub const _chat_voice_getSessionInfo: &str = "_chat.voice.getSessionInfo";
-    pub const _chat_voice_prepareNewSession: &str = "_chat.voice.prepareNewSession";
-    pub const _chat_voice_resolveSession: &str = "_chat.voice.resolveSession";
-    pub const _chat_voice_selectModel: &str = "_chat.voice.selectModel";
-    pub const _chat_voice_switchToSession: &str = "_chat.voice.switchToSession";
-    pub const _chat_voicePlayback_notifyEnd: &str = "_chat.voicePlayback.notifyEnd";
-    pub const _chat_voicePlayback_notifyStart: &str = "_chat.voicePlayback.notifyStart";
-    pub const _chat_voicePlayback_replay: &str = "_chat.voicePlayback.replay";
-    pub const _chat_voicePlayback_stop: &str = "_chat.voicePlayback.stop";
-    pub const _developer_getConfigurationInformation: &str = "_developer.getConfigurationInformation";
-    pub const _executeCodeActionProvider: &str = "_executeCodeActionProvider";
-    pub const _executeCodeLensProvider: &str = "_executeCodeLensProvider";
-    pub const _executeColorPresentationProvider: &str = "_executeColorPresentationProvider";
-    pub const _executeCompletionItemProvider: &str = "_executeCompletionItemProvider";
-    pub const _executeDataToNotebook: &str = "_executeDataToNotebook";
-    pub const _executeDeclarationProvider: &str = "_executeDeclarationProvider";
-    pub const _executeDeclarationProvider_recursive: &str = "_executeDeclarationProvider_recursive";
-    pub const _executeDefinitionProvider: &str = "_executeDefinitionProvider";
-    pub const _executeDefinitionProvider_recursive: &str = "_executeDefinitionProvider_recursive";
-    pub const _executeDocumentColorProvider: &str = "_executeDocumentColorProvider";
-    pub const _executeDocumentHighlights: &str = "_executeDocumentHighlights";
-    pub const _executeDocumentRenameProvider: &str = "_executeDocumentRenameProvider";
-    pub const _executeDocumentSymbolProvider: &str = "_executeDocumentSymbolProvider";
-    pub const _executeFoldingRangeProvider: &str = "_executeFoldingRangeProvider";
-    pub const _executeFormatDocumentProvider: &str = "_executeFormatDocumentProvider";
-    pub const _executeFormatOnTypeProvider: &str = "_executeFormatOnTypeProvider";
-    pub const _executeFormatRangeProvider: &str = "_executeFormatRangeProvider";
-    pub const _executeHoverProvider: &str = "_executeHoverProvider";
-    pub const _executeHoverProvider_recursive: &str = "_executeHoverProvider_recursive";
-    pub const _executeImplementationProvider: &str = "_executeImplementationProvider";
-    pub const _executeImplementationProvider_recursive: &str = "_executeImplementationProvider_recursive";
-    pub const _executeInlayHintProvider: &str = "_executeInlayHintProvider";
-    pub const _executeInlineValueProvider: &str = "_executeInlineValueProvider";
-    pub const _executeLinkProvider: &str = "_executeLinkProvider";
-    pub const _executeNotebookToData: &str = "_executeNotebookToData";
-    pub const _executeNotebookVariableProvider: &str = "_executeNotebookVariableProvider";
-    pub const _executePrepareCallHierarchy: &str = "_executePrepareCallHierarchy";
-    pub const _executePrepareRename: &str = "_executePrepareRename";
-    pub const _executePrepareTypeHierarchy: &str = "_executePrepareTypeHierarchy";
-    pub const _executeProvideIncomingCalls: &str = "_executeProvideIncomingCalls";
-    pub const _executeProvideOutgoingCalls: &str = "_executeProvideOutgoingCalls";
-    pub const _executeProvideSubtypes: &str = "_executeProvideSubtypes";
-    pub const _executeProvideSupertypes: &str = "_executeProvideSupertypes";
-    pub const _executeReferenceProvider: &str = "_executeReferenceProvider";
-    pub const _executeReferenceProvider_recursive: &str = "_executeReferenceProvider_recursive";
-    pub const _executeSelectionRangeProvider: &str = "_executeSelectionRangeProvider";
-    pub const _executeSignatureHelpProvider: &str = "_executeSignatureHelpProvider";
-    pub const _executeStructuralDiffProvider: &str = "_executeStructuralDiffProvider";
-    pub const _executeTypeDefinitionProvider: &str = "_executeTypeDefinitionProvider";
-    pub const _executeTypeDefinitionProvider_recursive: &str = "_executeTypeDefinitionProvider_recursive";
-    pub const _executeWorkspaceSymbolProvider: &str = "_executeWorkspaceSymbolProvider";
-    pub const _extensionTests_getLogLevel: &str = "_extensionTests.getLogLevel";
-    pub const _extensionTests_setLogLevel: &str = "_extensionTests.setLogLevel";
-    pub const _extensions_manage: &str = "_extensions.manage";
-    pub const _files_newWindow: &str = "_files.newWindow";
-    pub const _files_pickFolderAndOpen: &str = "_files.pickFolderAndOpen";
-    pub const _files_windowOpen: &str = "_files.windowOpen";
-    pub const _generateCommandsDocumentation: &str = "_generateCommandsDocumentation";
-    pub const _generateContextKeyInfo: &str = "_generateContextKeyInfo";
-    pub const _getAllCommands: &str = "_getAllCommands";
-    pub const _getAllSettings: &str = "_getAllSettings";
-    pub const _interactive_open: &str = "_interactive.open";
-    pub const _issues_getSystemStatus: &str = "_issues.getSystemStatus";
-    pub const _listExtensionPromptFiles: &str = "_listExtensionPromptFiles";
-    pub const _manageAccountPreferencesForExtension: &str = "_manageAccountPreferencesForExtension";
-    pub const _manageAccountPreferencesForMCPServer: &str = "_manageAccountPreferencesForMcpServer";
-    pub const _manageTrustedExtensionsForAccount: &str = "_manageTrustedExtensionsForAccount";
-    pub const _manageTrustedMCPServersForAccount: &str = "_manageTrustedMCPServersForAccount";
-    pub const _notebook_selectKernel: &str = "_notebook.selectKernel";
-    pub const _open: &str = "_open";
-    pub const _open_mergeEditor: &str = "_open.mergeEditor";
-    pub const _openChild: &str = "_openChild";
-    pub const _provideDocumentRangeSemanticTokens: &str = "_provideDocumentRangeSemanticTokens";
-    pub const _provideDocumentRangeSemanticTokensLegend: &str = "_provideDocumentRangeSemanticTokensLegend";
-    pub const _provideDocumentSemanticTokens: &str = "_provideDocumentSemanticTokens";
-    pub const _provideDocumentSemanticTokensLegend: &str = "_provideDocumentSemanticTokensLegend";
-    pub const _remoteCLI_getSystemStatus: &str = "_remoteCLI.getSystemStatus";
-    pub const _remoteCLI_manageExtensions: &str = "_remoteCLI.manageExtensions";
-    pub const _remoteCLI_openExternal: &str = "_remoteCLI.openExternal";
-    pub const _remoteCLI_windowOpen: &str = "_remoteCLI.windowOpen";
-    pub const _resolveNotebookContentProvider: &str = "_resolveNotebookContentProvider";
-    pub const _resolveNotebookKernels: &str = "_resolveNotebookKernels";
-    pub const _revealTestInExplorer: &str = "_revealTestInExplorer";
-    pub const _sessionsList_markRead: &str = "_sessionsList.markRead";
-    pub const _sessionsList_markUnread: &str = "_sessionsList.markUnread";
-    pub const _setContext: &str = "_setContext";
-    pub const _signOutOfAccount: &str = "_signOutOfAccount";
-    pub const _snippet_markAsUsed: &str = "_snippet.markAsUsed";
-    pub const _telemetry_setCapiAssignmentContext: &str = "_telemetry.setCapiAssignmentContext";
-    pub const _testing_getExplorerSelection: &str = "_testing.getExplorerSelection";
-    pub const _update_applyupdate: &str = "_update.applyupdate";
-    pub const _update_showUpdateInfo: &str = "_update.showUpdateInfo";
-    pub const _update_state: &str = "_update.state";
-    pub const _workbench_action_chat_localModel_noticeAction: &str = "_workbench.action.chat.localModel.noticeAction";
-    pub const _workbench_action_chat_localModel_readyOfferLoad: &str = "_workbench.action.chat.localModel.readyOfferLoad";
-    pub const _workbench_action_chat_localModel_readyOfferNotNow: &str = "_workbench.action.chat.localModel.readyOfferNotNow";
-    pub const _workbench_action_openCopilotSurvey: &str = "_workbench.action.openCopilotSurvey";
-    pub const _workbench_action_openFolderSettings: &str = "_workbench.action.openFolderSettings";
-    pub const _workbench_addToRecentlyOpened: &str = "_workbench.addToRecentlyOpened";
-    pub const _workbench_captureSyntaxTokens: &str = "_workbench.captureSyntaxTokens";
-    pub const _workbench_captureTreeSitterSyntaxTokens: &str = "_workbench.captureTreeSitterSyntaxTokens";
-    pub const _workbench_changes: &str = "_workbench.changes";
-    pub const _workbench_colorizeTextMateTokens: &str = "_workbench.colorizeTextMateTokens";
-    pub const _workbench_diff: &str = "_workbench.diff";
-    pub const _workbench_editSessions_actions_continueEditSession: &str = "_workbench.editSessions.actions.continueEditSession";
-    pub const _workbench_editSessions_actions_continueEditSession_openLocalFolder: &str = "_workbench.editSessions.actions.continueEditSession.openLocalFolder";
-    pub const _workbench_editor_configureDefaultEditor: &str = "_workbench.editor.configureDefaultEditor";
-    pub const _workbench_extensions_action_cleanUpExtensionsFolder: &str = "_workbench.extensions.action.cleanUpExtensionsFolder";
-    pub const _workbench_fetchJSON: &str = "_workbench.fetchJSON";
-    pub const _workbench_getRecentlyOpened: &str = "_workbench.getRecentlyOpened";
-    pub const _workbench_getUntitledDocumentID: &str = "_workbench.getUntitledDocumentId";
-    pub const _workbench_open: &str = "_workbench.open";
-    pub const _workbench_openMultiDiffEditor: &str = "_workbench.openMultiDiffEditor";
-    pub const _workbench_openScmMultiDiffEditor: &str = "_workbench.openScmMultiDiffEditor";
-    pub const _workbench_openUserSettingsEditor: &str = "_workbench.openUserSettingsEditor";
-    pub const _workbench_openWith: &str = "_workbench.openWith";
-    pub const _workbench_pickWorkspaceFolder: &str = "_workbench.pickWorkspaceFolder";
-    pub const _workbench_removeFromRecentlyOpened: &str = "_workbench.removeFromRecentlyOpened";
-    pub const _workbench_revertAllDirty: &str = "_workbench.revertAllDirty";
-    pub const _workbench_whenAccountPolicySettled: &str = "_workbench.whenAccountPolicySettled";
-    pub const acceptSelectedSuggestionOnEnter: &str = "acceptSelectedSuggestionOnEnter";
-    pub const accessibility_announcement_help: &str = "accessibility.announcement.help";
-    pub const actionList_remove: &str = "actionList.remove";
-    pub const addBreakpoint: &str = "addBreakpoint";
-    pub const addConditionalBreakpoint: &str = "addConditionalBreakpoint";
-    pub const addLogPoint: &str = "addLogPoint";
-    pub const addModelAction: &str = "addModelAction";
-    pub const addRootFolder: &str = "addRootFolder";
-    pub const addTriggeredBreakpoint: &str = "addTriggeredBreakpoint";
-    pub const additionalComposites_action: &str = "additionalComposites.action";
-    pub const agentFeedback_commentTarget_agentFeedback: &str = "agentFeedback.commentTarget.agentFeedback";
-    pub const agentFeedback_commentThread_addPullRequestComment: &str = "agentFeedback.commentThread.addPullRequestComment";
-    pub const agentFeedbackEditor_action_addAtCurrentLine: &str = "agentFeedbackEditor.action.addAtCurrentLine";
-    pub const agentFeedbackEditor_action_clearAll: &str = "agentFeedbackEditor.action.clearAll";
-    pub const agentFeedbackEditor_action_submit: &str = "agentFeedbackEditor.action.submit";
-    pub const agentFeedbackEditor_action_submitActiveSession: &str = "agentFeedbackEditor.action.submitActiveSession";
-    pub const agentHost_exportDebugLogs: &str = "agentHost.exportDebugLogs";
-    pub const agentHost_openSessionEventsFile: &str = "agentHost.openSessionEventsFile";
-    pub const agentHost_showRemoteHostOptions: &str = "agentHost.showRemoteHostOptions";
-    pub const agentHost_upgradeFromIncompatible: &str = "agentHost.upgradeFromIncompatible";
-    pub const agentHostFilter_connection: &str = "agentHostFilter.connection";
-    pub const agentHostFilter_rediscover: &str = "agentHostFilter.rediscover";
-    pub const agentHostModePicker_configurePermissions: &str = "agentHostModePicker.configurePermissions";
-    pub const agentHostModePicker_mode: &str = "agentHostModePicker.mode";
-    pub const agentHostModePicker_permissions: &str = "agentHostModePicker.permissions";
-    pub const agentPlugin_editor_update: &str = "agentPlugin.editor.update";
-    pub const agentPlugin_install: &str = "agentPlugin.install";
-    pub const agentPlugin_manage: &str = "agentPlugin.manage";
-    pub const agentPlugin_openFolder: &str = "agentPlugin.openFolder";
-    pub const agentPlugin_openReadme: &str = "agentPlugin.openReadme";
-    pub const agentPlugin_uninstall: &str = "agentPlugin.uninstall";
-    pub const agentPlugin_update: &str = "agentPlugin.update";
-    pub const agentSession_archive: &str = "agentSession.archive";
-    pub const agentSession_delete: &str = "agentSession.delete";
-    pub const agentSession_dumpTerminalTracking: &str = "agentSession.dumpTerminalTracking";
-    pub const agentSession_enterAgentSessionProjection: &str = "agentSession.enterAgentSessionProjection";
-    pub const agentSession_exitAgentSessionProjection: &str = "agentSession.exitAgentSessionProjection";
-    pub const agentSession_markRead: &str = "agentSession.markRead";
-    pub const agentSession_markUnread: &str = "agentSession.markUnread";
-    pub const agentSession_openCustomizations: &str = "agentSession.openCustomizations";
-    pub const agentSession_openCustomizations_sessionsList: &str = "agentSession.openCustomizations.sessionsList";
-    pub const agentSession_pin: &str = "agentSession.pin";
-    pub const agentSession_rename: &str = "agentSession.rename";
-    pub const agentSession_restore: &str = "agentSession.restore";
-    pub const agentSession_showAllTerminals: &str = "agentSession.showAllTerminals";
-    pub const agentSession_unarchive: &str = "agentSession.unarchive";
-    pub const agentSession_unpin: &str = "agentSession.unpin";
-    pub const agentSessionSection_archive: &str = "agentSessionSection.archive";
-    pub const agentSessionSection_collapseAll: &str = "agentSessionSection.collapseAll";
-    pub const agentSessionSection_markRead: &str = "agentSessionSection.markRead";
-    pub const agentSessionSection_unarchive: &str = "agentSessionSection.unarchive";
-    pub const agentSessions_hideAgentSessionsSidebar: &str = "agentSessions.hideAgentSessionsSidebar";
-    pub const agentSessions_showAgentSessionsSidebar: &str = "agentSessions.showAgentSessionsSidebar";
-    pub const agentSessions_toggleAgentSessionsSidebar: &str = "agentSessions.toggleAgentSessionsSidebar";
-    pub const agentSessionsViewer_find: &str = "agentSessionsViewer.find";
-    pub const agentSessionsViewer_refresh: &str = "agentSessionsViewer.refresh";
-    pub const agentStatus_sparkle_dropdown: &str = "agentStatus.sparkle.dropdown";
-    pub const agentic_workbench_view_sessionsContainer: &str = "agentic.workbench.view.sessionsContainer";
-    pub const agents_openSessionInVSCode: &str = "agents.openSessionInVSCode";
-    pub const agents_openVSCodeWindow: &str = "agents.openVSCodeWindow";
-    pub const agents_returnToVSCodeEditor: &str = "agents.returnToVSCodeEditor";
-    pub const agents_shouldShowReturnToVSCodeEditor: &str = "agents.shouldShowReturnToVSCodeEditor";
-    pub const agentsBanner_hideGraphic: &str = "agentsBanner.hideGraphic";
-    pub const agentsVoice_cancelActiveRequest: &str = "agentsVoice.cancelActiveRequest";
-    pub const agentsVoice_connecting: &str = "agentsVoice.connecting";
-    pub const agentsVoice_disconnect: &str = "agentsVoice.disconnect";
-    pub const agentsVoice_openSettings: &str = "agentsVoice.openSettings";
-    pub const agentsVoice_pttStopInChat: &str = "agentsVoice.pttStopInChat";
-    pub const agentsVoice_pushToTalk: &str = "agentsVoice.pushToTalk";
-    pub const agentsVoice_resetOnboarding: &str = "agentsVoice.resetOnboarding";
-    pub const agentsVoice_showOnboarding: &str = "agentsVoice.showOnboarding";
-    pub const agentsVoice_showTranscripts: &str = "agentsVoice.showTranscripts";
-    pub const agentsVoice_simulateConnection: &str = "agentsVoice.simulateConnection";
-    pub const agentsVoice_startVoiceInChat: &str = "agentsVoice.startVoiceInChat";
-    pub const agentsVoice_toggleMute: &str = "agentsVoice.toggleMute";
-    pub const agentsWindowExtensions_runtimeAction: &str = "agentsWindowExtensions.runtimeAction";
-    pub const agentsWindowExtensions_uninstall: &str = "agentsWindowExtensions.uninstall";
-    pub const aiCustomization_copyPath: &str = "aiCustomization.copyPath";
-    pub const aiCustomization_deleteFile: &str = "aiCustomization.deleteFile";
-    pub const aiCustomization_disableItem: &str = "aiCustomization.disableItem";
-    pub const aiCustomization_enableItem: &str = "aiCustomization.enableItem";
-    pub const aiCustomization_focusView: &str = "aiCustomization.focusView";
-    pub const aiCustomization_openFile: &str = "aiCustomization.openFile";
-    pub const aiCustomization_runPrompt: &str = "aiCustomization.runPrompt";
-    pub const aiCustomizationManagement_copyPath: &str = "aiCustomizationManagement.copyPath";
-    pub const aiCustomizationManagement_delete: &str = "aiCustomizationManagement.delete";
-    pub const aiCustomizationManagement_disableItem: &str = "aiCustomizationManagement.disableItem";
-    pub const aiCustomizationManagement_enableItem: &str = "aiCustomizationManagement.enableItem";
-    pub const aiCustomizationManagement_installChatCustomizationExtension: &str = "aiCustomizationManagement.installChatCustomizationExtension";
-    pub const aiCustomizationManagement_openFile: &str = "aiCustomizationManagement.openFile";
-    pub const aiCustomizationManagement_revealInOS: &str = "aiCustomizationManagement.revealInOS";
-    pub const aiCustomizationManagement_runPrompt: &str = "aiCustomizationManagement.runPrompt";
-    pub const aiCustomizationManagement_uninstallPlugin: &str = "aiCustomizationManagement.uninstallPlugin";
-    pub const appearanceCustomization_appearance: &str = "appearanceCustomization.appearance";
-    pub const applyChangesToParentRepo_openFolder: &str = "applyChangesToParentRepo.openFolder";
-    pub const archive: &str = "archive";
-    pub const artifactIntegration_open: &str = "artifactIntegration.open";
-    pub const breadcrumbs_copyPath: &str = "breadcrumbs.copyPath";
-    pub const breadcrumbs_focus: &str = "breadcrumbs.focus";
-    pub const breadcrumbs_focusAndSelect: &str = "breadcrumbs.focusAndSelect";
-    pub const breadcrumbs_focusNext: &str = "breadcrumbs.focusNext";
-    pub const breadcrumbs_focusNextWithPicker: &str = "breadcrumbs.focusNextWithPicker";
-    pub const breadcrumbs_focusPrevious: &str = "breadcrumbs.focusPrevious";
-    pub const breadcrumbs_focusPreviousWithPicker: &str = "breadcrumbs.focusPreviousWithPicker";
-    pub const breadcrumbs_revealFocused: &str = "breadcrumbs.revealFocused";
-    pub const breadcrumbs_revealFocusedFromTreeAside: &str = "breadcrumbs.revealFocusedFromTreeAside";
-    pub const breadcrumbs_selectEditor: &str = "breadcrumbs.selectEditor";
-    pub const breadcrumbs_selectFocused: &str = "breadcrumbs.selectFocused";
-    pub const breadcrumbs_toggle: &str = "breadcrumbs.toggle";
-    pub const breadcrumbs_toggleFromEditorTitle: &str = "breadcrumbs.toggleFromEditorTitle";
-    pub const breadcrumbs_toggleToOn: &str = "breadcrumbs.toggleToOn";
-    pub const callStack_collapse: &str = "callStack.collapse";
-    pub const callStackWidget_goToFile: &str = "callStackWidget.goToFile";
-    pub const canvas_retryExtensionConsent: &str = "canvas.retryExtensionConsent";
-    pub const changeset_review: &str = "changeset.review";
-    pub const chat_agentHost_sessionPills_copyCommitHash: &str = "chat.agentHost.sessionPills.copyCommitHash";
-    pub const chat_agentHost_sessionPills_copyCommitURL: &str = "chat.agentHost.sessionPills.copyCommitUrl";
-    pub const chat_agentHost_sessionPills_copyFileRelativePath: &str = "chat.agentHost.sessionPills.copyFileRelativePath";
-    pub const chat_agentHost_sessionPills_copyReferenceURL: &str = "chat.agentHost.sessionPills.copyReferenceUrl";
-    pub const chat_agentHost_sessionPills_copyWebsiteURL: &str = "chat.agentHost.sessionPills.copyWebsiteUrl";
-    pub const chat_agentHost_sessionPills_removeArtifact: &str = "chat.agentHost.sessionPills.removeArtifact";
-    pub const chat_configureToolSets: &str = "chat.configureToolSets";
-    pub const chat_dictation_disable: &str = "chat.dictation.disable";
-    pub const chat_dictation_openSettings: &str = "chat.dictation.openSettings";
-    pub const chat_modelPicker_details: &str = "chat.modelPicker.details";
-    pub const chat_modelPicker_dismissConfigurationHint: &str = "chat.modelPicker.dismissConfigurationHint";
-    pub const chat_modelPicker_tabDetails: &str = "chat.modelPicker.tabDetails";
-    pub const chat_models_action_clearSearchResults: &str = "chat.models.action.clearSearchResults";
-    pub const chat_nextActionPrediction_openSettings: &str = "chat.nextActionPrediction.openSettings";
-    pub const chat_nextActionPrediction_suggest: &str = "chat.nextActionPrediction.suggest";
-    pub const chat_pet_blobby: &str = "chat.pet.blobby";
-    pub const chat_pet_changeColor: &str = "chat.pet.changeColor";
-    pub const chat_pet_developer_resetAchievements: &str = "chat.pet.developer.resetAchievements";
-    pub const chat_pet_developer_resetSize: &str = "chat.pet.developer.resetSize";
-    pub const chat_pet_developer_unlockAllAchievements: &str = "chat.pet.developer.unlockAllAchievements";
-    pub const chat_pet_openAchievements: &str = "chat.pet.openAchievements";
-    pub const chat_sessionLinkAttachment_copyLink: &str = "chat.sessionLinkAttachment.copyLink";
-    pub const chat_sessionLinkAttachment_open: &str = "chat.sessionLinkAttachment.open";
-    pub const chat_sessionWorkingSet_keepAll: &str = "chat.sessionWorkingSet.keepAll";
-    pub const chat_sessionWorkingSet_showPill: &str = "chat.sessionWorkingSet.showPill";
-    pub const chat_sessionWorkingSet_showWorkingSet: &str = "chat.sessionWorkingSet.showWorkingSet";
-    pub const chat_sessionWorkingSet_toggleKeepUndo: &str = "chat.sessionWorkingSet.toggleKeepUndo";
-    pub const chat_sessionWorkingSet_undoAll: &str = "chat.sessionWorkingSet.undoAll";
-    pub const chat_sessionWorkingSet_viewAll: &str = "chat.sessionWorkingSet.viewAll";
-    pub const chat_titleBar_openInAgentsWindow_enabled: &str = "chat.titleBar.openInAgentsWindow.enabled";
-    pub const chat_titleBar_signIn_enabled: &str = "chat.titleBar.signIn.enabled";
-    pub const chat_toolOutput_save: &str = "chat.toolOutput.save";
-    pub const chat_unifiedAgentsBar_enabled: &str = "chat.unifiedAgentsBar.enabled";
-    pub const chat_voiceMode_disable: &str = "chat.voiceMode.disable";
-    pub const chat_voiceMode_toggleTranscript: &str = "chat.voiceMode.toggleTranscript";
-    pub const chatArtifacts_clearSource: &str = "chatArtifacts.clearSource";
-    pub const chatArtifacts_copy: &str = "chatArtifacts.copy";
-    pub const chatArtifacts_save: &str = "chatArtifacts.save";
-    pub const chatDebug_cache_agentSelectAll: &str = "chatDebug.cache.agentSelectAll";
-    pub const chatEditing_acceptAllFiles: &str = "chatEditing.acceptAllFiles";
-    pub const chatEditing_acceptFile: &str = "chatEditing.acceptFile";
-    pub const chatEditing_applyChangesToParentRepo: &str = "chatEditing.applyChangesToParentRepo";
-    pub const chatEditing_discardAllFiles: &str = "chatEditing.discardAllFiles";
-    pub const chatEditing_discardFile: &str = "chatEditing.discardFile";
-    pub const chatEditing_multidiff_explain: &str = "chatEditing.multidiff.explain";
-    pub const chatEditing_openFileInDiff: &str = "chatEditing.openFileInDiff";
-    pub const chatEditing_toggleExplanationWidget: &str = "chatEditing.toggleExplanationWidget";
-    pub const chatEditing_versionsPicker: &str = "chatEditing.versionsPicker";
-    pub const chatEditing_viewChanges: &str = "chatEditing.viewChanges";
-    pub const chatEditor_action_accept: &str = "chatEditor.action.accept";
-    pub const chatEditor_action_acceptAllEdits: &str = "chatEditor.action.acceptAllEdits";
-    pub const chatEditor_action_acceptHunk: &str = "chatEditor.action.acceptHunk";
-    pub const chatEditor_action_reject: &str = "chatEditor.action.reject";
-    pub const chatEditor_action_reviewChanges: &str = "chatEditor.action.reviewChanges";
-    pub const chatEditor_action_showAccessibleDiffView: &str = "chatEditor.action.showAccessibleDiffView";
-    pub const chatEditor_action_toggleDiff: &str = "chatEditor.action.toggleDiff";
-    pub const chatEditor_action_undoHunk: &str = "chatEditor.action.undoHunk";
-    pub const chatResources_showAboveInput: &str = "chatResources.showAboveInput";
-    pub const cleanSearchEditorState: &str = "cleanSearchEditorState";
-    pub const clearFilterCodeActionWidget: &str = "clearFilterCodeActionWidget";
-    pub const closeQuickDiff: &str = "closeQuickDiff";
-    pub const closeReferenceSearch: &str = "closeReferenceSearch";
-    pub const closeReferenceSearchEditor: &str = "closeReferenceSearchEditor";
-    pub const codelens_showLensesInCurrentLine: &str = "codelens.showLensesInCurrentLine";
-    pub const codex_openAgentCustomizations: &str = "codex.openAgentCustomizations";
-    pub const codex_signOutOfChatGPT: &str = "codex.signOutOfChatGPT";
-    pub const collapseSectionCodeAction: &str = "collapseSectionCodeAction";
-    pub const comments_collapse: &str = "comments.collapse";
-    pub const comments_expand: &str = "comments.expand";
-    pub const comments_reply: &str = "comments.reply";
-    pub const commentsClearFilterText: &str = "commentsClearFilterText";
-    pub const commentsFocusFilter: &str = "commentsFocusFilter";
-    pub const commentsFocusViewFromFilter: &str = "commentsFocusViewFromFilter";
-    pub const compareFiles: &str = "compareFiles";
-    pub const compareSelected: &str = "compareSelected";
-    pub const configureModel: &str = "configureModel";
-    pub const configureTestProfiles: &str = "configureTestProfiles";
-    pub const copy: &str = "copy";
-    pub const copyActiveEditor: &str = "copyActiveEditor";
-    pub const copyAll: &str = "copyAll";
-    pub const copyFilePath: &str = "copyFilePath";
-    pub const copyRelativeFilePath: &str = "copyRelativeFilePath";
-    pub const copyToClipboard: &str = "copyToClipboard";
-    pub const cursorRedo: &str = "cursorRedo";
-    pub const cursorUndo: &str = "cursorUndo";
-    pub const cursorWordAccessibilityLeft: &str = "cursorWordAccessibilityLeft";
-    pub const cursorWordAccessibilityLeftSelect: &str = "cursorWordAccessibilityLeftSelect";
-    pub const cursorWordAccessibilityRight: &str = "cursorWordAccessibilityRight";
-    pub const cursorWordAccessibilityRightSelect: &str = "cursorWordAccessibilityRightSelect";
-    pub const cursorWordPartStartLeft: &str = "cursorWordPartStartLeft";
-    pub const cursorWordPartStartLeftSelect: &str = "cursorWordPartStartLeftSelect";
-    pub const debug: &str = "debug";
-    pub const debug_action_goToDisassemblyAddress: &str = "debug.action.goToDisassemblyAddress";
-    pub const debug_action_openDisassemblyView: &str = "debug.action.openDisassemblyView";
-    pub const debug_action_toggleDisassemblyViewSourceCode: &str = "debug.action.toggleDisassemblyViewSourceCode";
-    pub const debug_addConfiguration: &str = "debug.addConfiguration";
-    pub const debug_addToWatchExpressions: &str = "debug.addToWatchExpressions";
-    pub const debug_attachToCurrentCodeRenderer: &str = "debug.attachToCurrentCodeRenderer";
-    pub const debug_breakWhenValueChanges: &str = "debug.breakWhenValueChanges";
-    pub const debug_breakWhenValueIsAccessed: &str = "debug.breakWhenValueIsAccessed";
-    pub const debug_breakWhenValueIsRead: &str = "debug.breakWhenValueIsRead";
-    pub const debug_clearBreakpointCondition: &str = "debug.clearBreakpointCondition";
-    pub const debug_collapseRepl: &str = "debug.collapseRepl";
-    pub const debug_copyEvaluatePath: &str = "debug.copyEvaluatePath";
-    pub const debug_copyStackTrace: &str = "debug.copyStackTrace";
-    pub const debug_copyWatchExpression: &str = "debug.copyWatchExpression";
-    pub const debug_editBreakpoint: &str = "debug.editBreakpoint";
-    pub const debug_editBreakpointMode: &str = "debug.editBreakpointMode";
-    pub const debug_editFunctionBreakpoint: &str = "debug.editFunctionBreakpoint";
-    pub const debug_editFunctionBreakpointHitCount: &str = "debug.editFunctionBreakpointHitCount";
-    pub const debug_enableOrDisableBreakpoint: &str = "debug.enableOrDisableBreakpoint";
-    pub const debug_installAdditionalDebuggers: &str = "debug.installAdditionalDebuggers";
-    pub const debug_jumpToCursor: &str = "debug.jumpToCursor";
-    pub const debug_openBreakpointToSide: &str = "debug.openBreakpointToSide";
-    pub const debug_openLaunchConfiguration: &str = "debug.openLaunchConfiguration";
-    pub const debug_openView: &str = "debug.openView";
-    pub const debug_removeBreakpoint: &str = "debug.removeBreakpoint";
-    pub const debug_removeRecentDynamicConfiguration: &str = "debug.removeRecentDynamicConfiguration";
-    pub const debug_removeWatchExpression: &str = "debug.removeWatchExpression";
-    pub const debug_renameWatchExpression: &str = "debug.renameWatchExpression";
-    pub const debug_replCopy: &str = "debug.replCopy";
-    pub const debug_replPaste: &str = "debug.replPaste";
-    pub const debug_setVariable: &str = "debug.setVariable";
-    pub const debug_setWatchExpression: &str = "debug.setWatchExpression";
-    pub const debug_startFromConfig: &str = "debug.startFromConfig";
-    pub const debug_toggleBreakpoint: &str = "debug.toggleBreakpoint";
-    pub const debug_toggleExceptionBreakpoints: &str = "debug.toggleExceptionBreakpoints";
-    pub const debug_toggleHexValueFormat: &str = "debug.toggleHexValueFormat";
-    pub const debug_toggleReplIgnoreFocus: &str = "debug.toggleReplIgnoreFocus";
-    pub const debugViz: &str = "debugViz";
-    pub const decreaseSearchEditorContextLines: &str = "decreaseSearchEditorContextLines";
-    pub const deleteAction: &str = "deleteAction";
-    pub const deleteAllLeft: &str = "deleteAllLeft";
-    pub const deleteAllRight: &str = "deleteAllRight";
-    pub const deleteFile: &str = "deleteFile";
-    pub const deleteInsideWord: &str = "deleteInsideWord";
-    pub const details_back: &str = "details.back";
-    pub const developer_onboarding_copyTryoutLink: &str = "developer.onboarding.copyTryoutLink";
-    pub const developer_showCurrentFileAsReleaseNotes: &str = "developer.showCurrentFileAsReleaseNotes";
-    pub const diffEditor_revert: &str = "diffEditor.revert";
-    pub const diffEditor_toggleCollapseUnchangedRegions: &str = "diffEditor.toggleCollapseUnchangedRegions";
-    pub const diffEditor_toggleShowMovedCodeBlocks: &str = "diffEditor.toggleShowMovedCodeBlocks";
-    pub const diffEditor_toggleUseInlineViewWhenSpaceIsLimited: &str = "diffEditor.toggleUseInlineViewWhenSpaceIsLimited";
-    pub const diffEditor_viewMode_inlineTemporary: &str = "diffEditor.viewMode.inlineTemporary";
-    pub const diffreview_close: &str = "diffreview.close";
-    pub const discoveryTime: &str = "discoveryTime";
-    pub const doNotShowAgain: &str = "doNotShowAgain";
-    pub const done: &str = "done";
-    pub const down: &str = "down";
-    pub const editBreakpoint: &str = "editBreakpoint";
-    pub const editor_action_accessibilityHelpConfigureAssignedKeybindings: &str = "editor.action.accessibilityHelpConfigureAssignedKeybindings";
-    pub const editor_action_accessibilityHelpConfigureKeybindings: &str = "editor.action.accessibilityHelpConfigureKeybindings";
-    pub const editor_action_accessibilityHelpOpenHelpLink: &str = "editor.action.accessibilityHelpOpenHelpLink";
-    pub const editor_action_accessibleViewAcceptInlineCompletion: &str = "editor.action.accessibleViewAcceptInlineCompletion";
-    pub const editor_action_accessibleViewDisableHint: &str = "editor.action.accessibleViewDisableHint";
-    pub const editor_action_accessibleViewGoToSymbol: &str = "editor.action.accessibleViewGoToSymbol";
-    pub const editor_action_accessibleViewNext: &str = "editor.action.accessibleViewNext";
-    pub const editor_action_accessibleViewNextCodeBlock: &str = "editor.action.accessibleViewNextCodeBlock";
-    pub const editor_action_accessibleViewPrevious: &str = "editor.action.accessibleViewPrevious";
-    pub const editor_action_accessibleViewPreviousCodeBlock: &str = "editor.action.accessibleViewPreviousCodeBlock";
-    pub const editor_action_addCursorsToBottom: &str = "editor.action.addCursorsToBottom";
-    pub const editor_action_addCursorsToTop: &str = "editor.action.addCursorsToTop";
-    pub const editor_action_addSelectionToNextFindMatch: &str = "editor.action.addSelectionToNextFindMatch";
-    pub const editor_action_addSelectionToPreviousFindMatch: &str = "editor.action.addSelectionToPreviousFindMatch";
-    pub const editor_action_announceCursorPosition: &str = "editor.action.announceCursorPosition";
-    pub const editor_action_autoFix: &str = "editor.action.autoFix";
-    pub const editor_action_blockComment: &str = "editor.action.blockComment";
-    pub const editor_action_cancelSelectionAnchor: &str = "editor.action.cancelSelectionAnchor";
-    pub const editor_action_changeAll: &str = "editor.action.changeAll";
-    pub const editor_action_changeTabDisplaySize: &str = "editor.action.changeTabDisplaySize";
-    pub const editor_action_clipboardCopyAction: &str = "editor.action.clipboardCopyAction";
-    pub const editor_action_clipboardCopyWithSyntaxHighlightingAction: &str = "editor.action.clipboardCopyWithSyntaxHighlightingAction";
-    pub const editor_action_clipboardCutAction: &str = "editor.action.clipboardCutAction";
-    pub const editor_action_clipboardPasteAction: &str = "editor.action.clipboardPasteAction";
-    pub const editor_action_debugEditorGPURenderer: &str = "editor.action.debugEditorGpuRenderer";
-    pub const editor_action_decreaseHoverVerbosityLevel: &str = "editor.action.decreaseHoverVerbosityLevel";
-    pub const editor_action_defineKeybinding: &str = "editor.action.defineKeybinding";
-    pub const editor_action_deleteLines: &str = "editor.action.deleteLines";
-    pub const editor_action_detectIndentation: &str = "editor.action.detectIndentation";
-    pub const editor_action_diffReview_next: &str = "editor.action.diffReview.next";
-    pub const editor_action_diffReview_prev: &str = "editor.action.diffReview.prev";
-    pub const editor_action_dirtydiff_next: &str = "editor.action.dirtydiff.next";
-    pub const editor_action_dirtydiff_previous: &str = "editor.action.dirtydiff.previous";
-    pub const editor_action_duplicateSelection: &str = "editor.action.duplicateSelection";
-    pub const editor_action_extensioneditor_findNext: &str = "editor.action.extensioneditor.findNext";
-    pub const editor_action_extensioneditor_findPrevious: &str = "editor.action.extensioneditor.findPrevious";
-    pub const editor_action_extensioneditor_showfind: &str = "editor.action.extensioneditor.showfind";
-    pub const editor_action_findReferences: &str = "editor.action.findReferences";
-    pub const editor_action_fixAll: &str = "editor.action.fixAll";
-    pub const editor_action_focusNextCursor: &str = "editor.action.focusNextCursor";
-    pub const editor_action_focusPreviousCursor: &str = "editor.action.focusPreviousCursor";
-    pub const editor_action_fontZoomIn: &str = "editor.action.fontZoomIn";
-    pub const editor_action_fontZoomOut: &str = "editor.action.fontZoomOut";
-    pub const editor_action_fontZoomReset: &str = "editor.action.fontZoomReset";
-    pub const editor_action_forceRetokenize: &str = "editor.action.forceRetokenize";
-    pub const editor_action_format: &str = "editor.action.format";
-    pub const editor_action_formatChanges: &str = "editor.action.formatChanges";
-    pub const editor_action_formatDocument: &str = "editor.action.formatDocument";
-    pub const editor_action_formatDocument_multiple: &str = "editor.action.formatDocument.multiple";
-    pub const editor_action_formatDocument_none: &str = "editor.action.formatDocument.none";
-    pub const editor_action_formatSelection: &str = "editor.action.formatSelection";
-    pub const editor_action_formatSelection_multiple: &str = "editor.action.formatSelection.multiple";
-    pub const editor_action_goToBottomHover: &str = "editor.action.goToBottomHover";
-    pub const editor_action_goToDeclaration: &str = "editor.action.goToDeclaration";
-    pub const editor_action_goToImplementation: &str = "editor.action.goToImplementation";
-    pub const editor_action_goToLocations: &str = "editor.action.goToLocations";
-    pub const editor_action_goToSelectionAnchor: &str = "editor.action.goToSelectionAnchor";
-    pub const editor_action_goToTopHover: &str = "editor.action.goToTopHover";
-    pub const editor_action_goToTypeDefinition: &str = "editor.action.goToTypeDefinition";
-    pub const editor_action_gotoLine: &str = "editor.action.gotoLine";
-    pub const editor_action_gotoOffset: &str = "editor.action.gotoOffset";
-    pub const editor_action_hideColorPicker: &str = "editor.action.hideColorPicker";
-    pub const editor_action_hideEmptyEditorHint: &str = "editor.action.hideEmptyEditorHint";
-    pub const editor_action_hideHover: &str = "editor.action.hideHover";
-    pub const editor_action_hideLongLineWarningHover: &str = "editor.action.hideLongLineWarningHover";
-    pub const editor_action_inPlaceReplace_down: &str = "editor.action.inPlaceReplace.down";
-    pub const editor_action_inPlaceReplace_up: &str = "editor.action.inPlaceReplace.up";
-    pub const editor_action_increaseHoverVerbosityLevel: &str = "editor.action.increaseHoverVerbosityLevel";
-    pub const editor_action_indentLines: &str = "editor.action.indentLines";
-    pub const editor_action_indentUsingSpaces: &str = "editor.action.indentUsingSpaces";
-    pub const editor_action_indentUsingTabs: &str = "editor.action.indentUsingTabs";
-    pub const editor_action_indentationToSpaces: &str = "editor.action.indentationToSpaces";
-    pub const editor_action_indentationToTabs: &str = "editor.action.indentationToTabs";
-    pub const editor_action_inlineSuggest_acceptNextLine: &str = "editor.action.inlineSuggest.acceptNextLine";
-    pub const editor_action_inlineSuggest_acceptNextWord: &str = "editor.action.inlineSuggest.acceptNextWord";
-    pub const editor_action_inlineSuggest_cancelSnooze: &str = "editor.action.inlineSuggest.cancelSnooze";
-    pub const editor_action_inlineSuggest_commit: &str = "editor.action.inlineSuggest.commit";
-    pub const editor_action_inlineSuggest_commitAlternativeAction: &str = "editor.action.inlineSuggest.commitAlternativeAction";
-    pub const editor_action_inlineSuggest_dev_extractRepro: &str = "editor.action.inlineSuggest.dev.extractRepro";
-    pub const editor_action_inlineSuggest_hide: &str = "editor.action.inlineSuggest.hide";
-    pub const editor_action_inlineSuggest_jump: &str = "editor.action.inlineSuggest.jump";
-    pub const editor_action_inlineSuggest_renameSymbol: &str = "editor.action.inlineSuggest.renameSymbol";
-    pub const editor_action_inlineSuggest_showNext: &str = "editor.action.inlineSuggest.showNext";
-    pub const editor_action_inlineSuggest_showPrevious: &str = "editor.action.inlineSuggest.showPrevious";
-    pub const editor_action_inlineSuggest_snooze: &str = "editor.action.inlineSuggest.snooze";
-    pub const editor_action_inlineSuggest_toggleAlwaysShowToolbar: &str = "editor.action.inlineSuggest.toggleAlwaysShowToolbar";
-    pub const editor_action_inlineSuggest_toggleShowCollapsed: &str = "editor.action.inlineSuggest.toggleShowCollapsed";
-    pub const editor_action_inlineSuggest_trigger: &str = "editor.action.inlineSuggest.trigger";
-    pub const editor_action_insertColorWithStandaloneColorPicker: &str = "editor.action.insertColorWithStandaloneColorPicker";
-    pub const editor_action_insertCursorAbove: &str = "editor.action.insertCursorAbove";
-    pub const editor_action_insertCursorAtEndOfEachLineSelected: &str = "editor.action.insertCursorAtEndOfEachLineSelected";
-    pub const editor_action_insertCursorBelow: &str = "editor.action.insertCursorBelow";
-    pub const editor_action_insertFinalNewLine: &str = "editor.action.insertFinalNewLine";
-    pub const editor_action_insertLineAfter: &str = "editor.action.insertLineAfter";
-    pub const editor_action_insertLineBefore: &str = "editor.action.insertLineBefore";
-    pub const editor_action_insertSnippet: &str = "editor.action.insertSnippet";
-    pub const editor_action_inspectTMScopes: &str = "editor.action.inspectTMScopes";
-    pub const editor_action_inspectTokens: &str = "editor.action.inspectTokens";
-    pub const editor_action_joinLines: &str = "editor.action.joinLines";
-    pub const editor_action_jumpToBracket: &str = "editor.action.jumpToBracket";
-    pub const editor_action_linkedEditing: &str = "editor.action.linkedEditing";
-    pub const editor_action_marker_next: &str = "editor.action.marker.next";
-    pub const editor_action_marker_nextInFiles: &str = "editor.action.marker.nextInFiles";
-    pub const editor_action_marker_prev: &str = "editor.action.marker.prev";
-    pub const editor_action_marker_prevInFiles: &str = "editor.action.marker.prevInFiles";
-    pub const editor_action_measureExtHostLatency: &str = "editor.action.measureExtHostLatency";
-    pub const editor_action_moveSelectionToNextFindMatch: &str = "editor.action.moveSelectionToNextFindMatch";
-    pub const editor_action_moveSelectionToPreviousFindMatch: &str = "editor.action.moveSelectionToPreviousFindMatch";
-    pub const editor_action_nextCommentThreadAction: &str = "editor.action.nextCommentThreadAction";
-    pub const editor_action_nextCommentedRangeAction: &str = "editor.action.nextCommentedRangeAction";
-    pub const editor_action_nextCommentingRange: &str = "editor.action.nextCommentingRange";
-    pub const editor_action_openDeclarationToTheSide: &str = "editor.action.openDeclarationToTheSide";
-    pub const editor_action_openLink: &str = "editor.action.openLink";
-    pub const editor_action_organizeImports: &str = "editor.action.organizeImports";
-    pub const editor_action_outdentLines: &str = "editor.action.outdentLines";
-    pub const editor_action_pageDownHover: &str = "editor.action.pageDownHover";
-    pub const editor_action_pageUpHover: &str = "editor.action.pageUpHover";
-    pub const editor_action_pasteAs: &str = "editor.action.pasteAs";
-    pub const editor_action_pasteAsText: &str = "editor.action.pasteAsText";
-    pub const editor_action_peekImplementation: &str = "editor.action.peekImplementation";
-    pub const editor_action_peekLocations: &str = "editor.action.peekLocations";
-    pub const editor_action_peekTypeDefinition: &str = "editor.action.peekTypeDefinition";
-    pub const editor_action_previewDeclaration: &str = "editor.action.previewDeclaration";
-    pub const editor_action_previousCommentThreadAction: &str = "editor.action.previousCommentThreadAction";
-    pub const editor_action_previousCommentedRangeAction: &str = "editor.action.previousCommentedRangeAction";
-    pub const editor_action_previousCommentingRange: &str = "editor.action.previousCommentingRange";
-    pub const editor_action_quickCommand: &str = "editor.action.quickCommand";
-    pub const editor_action_quickOutline: &str = "editor.action.quickOutline";
-    pub const editor_action_refactor: &str = "editor.action.refactor";
-    pub const editor_action_reindentlines: &str = "editor.action.reindentlines";
-    pub const editor_action_reindentselectedlines: &str = "editor.action.reindentselectedlines";
-    pub const editor_action_removeBrackets: &str = "editor.action.removeBrackets";
-    pub const editor_action_removeDuplicateLines: &str = "editor.action.removeDuplicateLines";
-    pub const editor_action_rename: &str = "editor.action.rename";
-    pub const editor_action_renderWhitespace_all: &str = "editor.action.renderWhitespace.all";
-    pub const editor_action_renderWhitespace_boundary: &str = "editor.action.renderWhitespace.boundary";
-    pub const editor_action_renderWhitespace_none: &str = "editor.action.renderWhitespace.none";
-    pub const editor_action_renderWhitespace_selection: &str = "editor.action.renderWhitespace.selection";
-    pub const editor_action_renderWhitespace_trailing: &str = "editor.action.renderWhitespace.trailing";
-    pub const editor_action_resetSuggestSize: &str = "editor.action.resetSuggestSize";
-    pub const editor_action_reverseLines: &str = "editor.action.reverseLines";
-    pub const editor_action_scrollDownHover: &str = "editor.action.scrollDownHover";
-    pub const editor_action_scrollLeftHover: &str = "editor.action.scrollLeftHover";
-    pub const editor_action_scrollRightHover: &str = "editor.action.scrollRightHover";
-    pub const editor_action_scrollUpHover: &str = "editor.action.scrollUpHover";
-    pub const editor_action_selectAll: &str = "editor.action.selectAll";
-    pub const editor_action_selectFromAnchorToCursor: &str = "editor.action.selectFromAnchorToCursor";
-    pub const editor_action_selectHighlights: &str = "editor.action.selectHighlights";
-    pub const editor_action_selectToBracket: &str = "editor.action.selectToBracket";
-    pub const editor_action_selectionClipboardPaste: &str = "editor.action.selectionClipboardPaste";
-    pub const editor_action_setSelectionAnchor: &str = "editor.action.setSelectionAnchor";
-    pub const editor_action_showContextMenu: &str = "editor.action.showContextMenu";
-    pub const editor_action_showDefinitionPreviewHover: &str = "editor.action.showDefinitionPreviewHover";
-    pub const editor_action_showHover: &str = "editor.action.showHover";
-    pub const editor_action_showReferences: &str = "editor.action.showReferences";
-    pub const editor_action_showSnippets: &str = "editor.action.showSnippets";
-    pub const editor_action_smartSelect_grow: &str = "editor.action.smartSelect.grow";
-    pub const editor_action_sourceAction: &str = "editor.action.sourceAction";
-    pub const editor_action_startDebugTextMate: &str = "editor.action.startDebugTextMate";
-    pub const editor_action_submitComment: &str = "editor.action.submitComment";
-    pub const editor_action_toggleColumnSelection: &str = "editor.action.toggleColumnSelection";
-    pub const editor_action_toggleHighContrast: &str = "editor.action.toggleHighContrast";
-    pub const editor_action_toggleMinimap: &str = "editor.action.toggleMinimap";
-    pub const editor_action_toggleOvertypeInsertMode: &str = "editor.action.toggleOvertypeInsertMode";
-    pub const editor_action_toggleRenderControlCharacter: &str = "editor.action.toggleRenderControlCharacter";
-    pub const editor_action_toggleRenderWhitespace: &str = "editor.action.toggleRenderWhitespace";
-    pub const editor_action_toggleScreenReaderAccessibilityMode: &str = "editor.action.toggleScreenReaderAccessibilityMode";
-    pub const editor_action_toggleTabFocusMode: &str = "editor.action.toggleTabFocusMode";
-    pub const editor_action_toggleWordWrap: &str = "editor.action.toggleWordWrap";
-    pub const editor_action_transformToCamelcase: &str = "editor.action.transformToCamelcase";
-    pub const editor_action_transformToKebabcase: &str = "editor.action.transformToKebabcase";
-    pub const editor_action_transformToLowercase: &str = "editor.action.transformToLowercase";
-    pub const editor_action_transformToPascalcase: &str = "editor.action.transformToPascalcase";
-    pub const editor_action_transformToSnakecase: &str = "editor.action.transformToSnakecase";
-    pub const editor_action_transformToTitlecase: &str = "editor.action.transformToTitlecase";
-    pub const editor_action_transformToUppercase: &str = "editor.action.transformToUppercase";
-    pub const editor_action_transpose: &str = "editor.action.transpose";
-    pub const editor_action_transposeLetters: &str = "editor.action.transposeLetters";
-    pub const editor_action_triggerParameterHints: &str = "editor.action.triggerParameterHints";
-    pub const editor_action_triggerSuggest: &str = "editor.action.triggerSuggest";
-    pub const editor_action_trimTrailingWhitespace: &str = "editor.action.trimTrailingWhitespace";
-    pub const editor_action_unicodeHighlight_disableHighlightingInComments: &str = "editor.action.unicodeHighlight.disableHighlightingInComments";
-    pub const editor_action_unicodeHighlight_disableHighlightingInStrings: &str = "editor.action.unicodeHighlight.disableHighlightingInStrings";
-    pub const editor_action_unicodeHighlight_disableHighlightingOfAmbiguousCharacters: &str = "editor.action.unicodeHighlight.disableHighlightingOfAmbiguousCharacters";
-    pub const editor_action_unicodeHighlight_disableHighlightingOfInvisibleCharacters: &str = "editor.action.unicodeHighlight.disableHighlightingOfInvisibleCharacters";
-    pub const editor_action_unicodeHighlight_disableHighlightingOfNonBasicASCIICharacters: &str = "editor.action.unicodeHighlight.disableHighlightingOfNonBasicAsciiCharacters";
-    pub const editor_action_unicodeHighlight_showExcludeOptions: &str = "editor.action.unicodeHighlight.showExcludeOptions";
-    pub const editor_action_webvieweditor_findNext: &str = "editor.action.webvieweditor.findNext";
-    pub const editor_action_webvieweditor_findPrevious: &str = "editor.action.webvieweditor.findPrevious";
-    pub const editor_action_webvieweditor_hideFind: &str = "editor.action.webvieweditor.hideFind";
-    pub const editor_action_webvieweditor_showFind: &str = "editor.action.webvieweditor.showFind";
-    pub const editor_action_wordHighlight_trigger: &str = "editor.action.wordHighlight.trigger";
-    pub const editor_createFoldingRangeFromSelection: &str = "editor.createFoldingRangeFromSelection";
-    pub const editor_debug_action_addLogPoint: &str = "editor.debug.action.addLogPoint";
-    pub const editor_debug_action_closeExceptionWidget: &str = "editor.debug.action.closeExceptionWidget";
-    pub const editor_debug_action_conditionalBreakpoint: &str = "editor.debug.action.conditionalBreakpoint";
-    pub const editor_debug_action_copyAddress: &str = "editor.debug.action.copyAddress";
-    pub const editor_debug_action_editBreakpoint: &str = "editor.debug.action.editBreakpoint";
-    pub const editor_debug_action_runToCursor: &str = "editor.debug.action.runToCursor";
-    pub const editor_debug_action_selectionToRepl: &str = "editor.debug.action.selectionToRepl";
-    pub const editor_debug_action_selectionToWatch: &str = "editor.debug.action.selectionToWatch";
-    pub const editor_debug_action_showDebugHover: &str = "editor.debug.action.showDebugHover";
-    pub const editor_debug_action_stepIntoTargets: &str = "editor.debug.action.stepIntoTargets";
-    pub const editor_debug_action_toggleBreakpoint: &str = "editor.debug.action.toggleBreakpoint";
-    pub const editor_debug_action_toggleInlineBreakpoint: &str = "editor.debug.action.toggleInlineBreakpoint";
-    pub const editor_debug_action_triggerByBreakpoint: &str = "editor.debug.action.triggerByBreakpoint";
-    pub const editor_detectLanguage: &str = "editor.detectLanguage";
-    pub const editor_emmet_action_expandAbbreviation: &str = "editor.emmet.action.expandAbbreviation";
-    pub const editor_fold: &str = "editor.fold";
-    pub const editor_foldAll: &str = "editor.foldAll";
-    pub const editor_foldAllBlockComments: &str = "editor.foldAllBlockComments";
-    pub const editor_foldAllExcept: &str = "editor.foldAllExcept";
-    pub const editor_foldAllMarkerRegions: &str = "editor.foldAllMarkerRegions";
-    pub const editor_foldRecursively: &str = "editor.foldRecursively";
-    pub const editor_gotoNextFold: &str = "editor.gotoNextFold";
-    pub const editor_gotoNextSymbolFromResult_cancel: &str = "editor.gotoNextSymbolFromResult.cancel";
-    pub const editor_gotoParentFold: &str = "editor.gotoParentFold";
-    pub const editor_gotoPreviousFold: &str = "editor.gotoPreviousFold";
-    pub const editor_inlayHints_Reset: &str = "editor.inlayHints.Reset";
-    pub const editor_removeManualFoldingRanges: &str = "editor.removeManualFoldingRanges";
-    pub const editor_tabs_addTab: &str = "editor.tabs.addTab";
-    pub const editor_toggleFold: &str = "editor.toggleFold";
-    pub const editor_toggleFoldRecursively: &str = "editor.toggleFoldRecursively";
-    pub const editor_toggleImportFold: &str = "editor.toggleImportFold";
-    pub const editor_unfold: &str = "editor.unfold";
-    pub const editor_unfoldAll: &str = "editor.unfoldAll";
-    pub const editor_unfoldAllExcept: &str = "editor.unfoldAllExcept";
-    pub const editor_unfoldAllMarkerRegions: &str = "editor.unfoldAllMarkerRegions";
-    pub const editor_unfoldRecursively: &str = "editor.unfoldRecursively";
-    pub const editorType_openModified: &str = "editorType.openModified";
-    pub const editorType_openOriginal: &str = "editorType.openOriginal";
-    pub const enable: &str = "enable";
-    pub const execCopy: &str = "execCopy";
-    pub const execCut: &str = "execCut";
-    pub const execPaste: &str = "execPaste";
-    pub const expandLineSelection: &str = "expandLineSelection";
-    pub const expandSectionCodeAction: &str = "expandSectionCodeAction";
-    pub const explorer_download: &str = "explorer.download";
-    pub const explorer_newFile: &str = "explorer.newFile";
-    pub const explorer_newFolder: &str = "explorer.newFolder";
-    pub const explorer_openAndPassFocus: &str = "explorer.openAndPassFocus";
-    pub const explorer_openToSide: &str = "explorer.openToSide";
-    pub const explorer_openWith: &str = "explorer.openWith";
-    pub const explorer_upload: &str = "explorer.upload";
-    pub const extension_bisect_next: &str = "extension.bisect.next";
-    pub const extension_bisect_start: &str = "extension.bisect.start";
-    pub const extension_bisect_stop: &str = "extension.bisect.stop";
-    pub const extension_installing: &str = "extension.installing";
-    pub const extension_open: &str = "extension.open";
-    pub const extension_promptExtensionInstallFailure: &str = "extension.promptExtensionInstallFailure";
-    pub const extensionEditor_manageExtension: &str = "extensionEditor.manageExtension";
-    pub const extensions_action_openExtension: &str = "extensions.action.openExtension";
-    pub const extensions_action_statusLabel: &str = "extensions.action.statusLabel";
-    pub const extensions_config: &str = "extensions.config";
-    pub const extensions_disable: &str = "extensions.disable";
-    pub const extensions_disableAIGlobally: &str = "extensions.disableAIGlobally";
-    pub const extensions_disableAIInWorkspace: &str = "extensions.disableAIInWorkspace";
-    pub const extensions_disableForWorkspace: &str = "extensions.disableForWorkspace";
-    pub const extensions_disableGlobally: &str = "extensions.disableGlobally";
-    pub const extensions_enable: &str = "extensions.enable";
-    pub const extensions_enableAIGlobally: &str = "extensions.enableAIGlobally";
-    pub const extensions_enableAIInWorkspace: &str = "extensions.enableAIInWorkspace";
-    pub const extensions_enableForWorkspace: &str = "extensions.enableForWorkspace";
-    pub const extensions_enableGlobally: &str = "extensions.enableGlobally";
-    pub const extensions_ignore: &str = "extensions.ignore";
-    pub const extensions_install: &str = "extensions.install";
-    pub const extensions_installRemote: &str = "extensions.installRemote";
-    pub const extensions_installWorkspace: &str = "extensions.installWorkspace";
-    pub const extensions_jsonConfig: &str = "extensions.jsonConfig";
-    pub const extensions_manage: &str = "extensions.manage";
-    pub const extensions_output: &str = "extensions.output";
-    pub const extensions_restart: &str = "extensions.restart";
-    pub const extensions_runtimeState: &str = "extensions.runtimeState";
-    pub const extensions_start: &str = "extensions.start";
-    pub const extensions_status: &str = "extensions.status";
-    pub const extensions_stop: &str = "extensions.stop";
-    pub const extensions_sync: &str = "extensions.sync";
-    pub const extensions_uninstall: &str = "extensions.uninstall";
-    pub const extensionsAction_migrateDeprecatedExtension: &str = "extensionsAction.migrateDeprecatedExtension";
-    pub const fileWorkingCopy_overwrite: &str = "fileWorkingCopy.overwrite";
-    pub const fileWorkingCopy_retry: &str = "fileWorkingCopy.retry";
-    pub const fileWorkingCopy_revert: &str = "fileWorkingCopy.revert";
-    pub const fileWorkingCopy_saveAs: &str = "fileWorkingCopy.saveAs";
-    pub const fileWorkingCopy_saveElevated: &str = "fileWorkingCopy.saveElevated";
-    pub const fileWorkingCopy_unlock: &str = "fileWorkingCopy.unlock";
-    pub const files_participants_resetChoice: &str = "files.participants.resetChoice";
-    pub const filesExplorer_cancelCut: &str = "filesExplorer.cancelCut";
-    pub const filesExplorer_copy: &str = "filesExplorer.copy";
-    pub const filesExplorer_cut: &str = "filesExplorer.cut";
-    pub const filesExplorer_openFilePreserveFocus: &str = "filesExplorer.openFilePreserveFocus";
-    pub const filesExplorer_paste: &str = "filesExplorer.paste";
-    pub const firstCompressedFolder: &str = "firstCompressedFolder";
-    pub const focusNextRenameSuggestion: &str = "focusNextRenameSuggestion";
-    pub const focusPreviousRenameSuggestion: &str = "focusPreviousRenameSuggestion";
-    pub const forceKillProcess: &str = "forceKillProcess";
-    pub const getContextKeyInfo: &str = "getContextKeyInfo";
-    pub const goToNextReference: &str = "goToNextReference";
-    pub const goToNextReferenceFromEmbeddedEditor: &str = "goToNextReferenceFromEmbeddedEditor";
-    pub const goToPreviousReference: &str = "goToPreviousReference";
-    pub const goToPreviousReferenceFromEmbeddedEditor: &str = "goToPreviousReferenceFromEmbeddedEditor";
-    pub const goToSettingsAction: &str = "goToSettingsAction";
-    pub const hideAccounts: &str = "hideAccounts";
-    pub const hideCodeActionWidget: &str = "hideCodeActionWidget";
-    pub const hideCompactMenu: &str = "hideCompactMenu";
-    pub const history_showNext: &str = "history.showNext";
-    pub const history_showPrevious: &str = "history.showPrevious";
-    pub const iconSelectBox_reset: &str = "iconSelectBox.reset";
-    pub const imageCarousel_cancelMarkUp: &str = "imageCarousel.cancelMarkUp";
-    pub const imageCarousel_download: &str = "imageCarousel.download";
-    pub const imageCarousel_markUp: &str = "imageCarousel.markUp";
-    pub const imagePreview_copyImage: &str = "imagePreview.copyImage";
-    pub const imagePreview_reopenAsPreview: &str = "imagePreview.reopenAsPreview";
-    pub const imagePreview_reopenAsText: &str = "imagePreview.reopenAsText";
-    pub const imagePreview_selectZoomLevel: &str = "imagePreview.selectZoomLevel";
-    pub const imagePreview_zoomIn: &str = "imagePreview.zoomIn";
-    pub const imagePreview_zoomOut: &str = "imagePreview.zoomOut";
-    pub const importProfile: &str = "importProfile";
-    pub const increaseSearchEditorContextLines: &str = "increaseSearchEditorContextLines";
-    pub const inlineChat_fixDiagnostics: &str = "inlineChat.fixDiagnostics";
-    pub const inlineChat_start: &str = "inlineChat.start";
-    pub const inlineChat2_continueInChat: &str = "inlineChat2.continueInChat";
-    pub const inlineChat2_rephrase: &str = "inlineChat2.rephrase";
-    pub const install: &str = "install";
-    pub const installAdditionalDebuggers: &str = "installAdditionalDebuggers";
-    pub const interactive_execute: &str = "interactive.execute";
-    pub const interactive_history_focus: &str = "interactive.history.focus";
-    pub const interactive_history_next: &str = "interactive.history.next";
-    pub const interactive_history_previous: &str = "interactive.history.previous";
-    pub const interactive_input_clear: &str = "interactive.input.clear";
-    pub const interactive_input_focus: &str = "interactive.input.focus";
-    pub const interactive_open: &str = "interactive.open";
-    pub const interactive_scrollToBottom: &str = "interactive.scrollToBottom";
-    pub const interactive_scrollToTop: &str = "interactive.scrollToTop";
-    pub const interactiveEditor_start: &str = "interactiveEditor.start";
-    pub const jumpToPrevSnippetPlaceholder: &str = "jumpToPrevSnippetPlaceholder";
-    pub const keybindings_editor_acceptWhenExpression: &str = "keybindings.editor.acceptWhenExpression";
-    pub const keybindings_editor_addKeybinding: &str = "keybindings.editor.addKeybinding";
-    pub const keybindings_editor_clearSearchHistory: &str = "keybindings.editor.clearSearchHistory";
-    pub const keybindings_editor_clearSearchResults: &str = "keybindings.editor.clearSearchResults";
-    pub const keybindings_editor_copyCommandKeybindingEntry: &str = "keybindings.editor.copyCommandKeybindingEntry";
-    pub const keybindings_editor_copyCommandTitle: &str = "keybindings.editor.copyCommandTitle";
-    pub const keybindings_editor_copyKeybindingEntry: &str = "keybindings.editor.copyKeybindingEntry";
-    pub const keybindings_editor_defineKeybinding: &str = "keybindings.editor.defineKeybinding";
-    pub const keybindings_editor_defineWhenExpression: &str = "keybindings.editor.defineWhenExpression";
-    pub const keybindings_editor_focusKeybindings: &str = "keybindings.editor.focusKeybindings";
-    pub const keybindings_editor_recordSearchKeys: &str = "keybindings.editor.recordSearchKeys";
-    pub const keybindings_editor_rejectWhenExpression: &str = "keybindings.editor.rejectWhenExpression";
-    pub const keybindings_editor_removeKeybinding: &str = "keybindings.editor.removeKeybinding";
-    pub const keybindings_editor_resetKeybinding: &str = "keybindings.editor.resetKeybinding";
-    pub const keybindings_editor_searchKeybindings: &str = "keybindings.editor.searchKeybindings";
-    pub const keybindings_editor_showConflicts: &str = "keybindings.editor.showConflicts";
-    pub const keybindings_editor_showDefaultKeybindings: &str = "keybindings.editor.showDefaultKeybindings";
-    pub const keybindings_editor_showExtensionKeybindings: &str = "keybindings.editor.showExtensionKeybindings";
-    pub const keybindings_editor_showUserKeybindings: &str = "keybindings.editor.showUserKeybindings";
-    pub const keybindings_editor_toggleSortByPrecedence: &str = "keybindings.editor.toggleSortByPrecedence";
-    pub const killProcess: &str = "killProcess";
-    pub const label: &str = "label";
-    pub const lastCompressedFolder: &str = "lastCompressedFolder";
-    pub const layoutEditorGroups: &str = "layoutEditorGroups";
-    pub const list_clear: &str = "list.clear";
-    pub const list_closeFind: &str = "list.closeFind";
-    pub const list_collapse: &str = "list.collapse";
-    pub const list_collapseAll: &str = "list.collapseAll";
-    pub const list_collapseAllToFocus: &str = "list.collapseAllToFocus";
-    pub const list_expand: &str = "list.expand";
-    pub const list_expandSelectionDown: &str = "list.expandSelectionDown";
-    pub const list_expandSelectionUp: &str = "list.expandSelectionUp";
-    pub const list_find: &str = "list.find";
-    pub const list_find_replInputFocus: &str = "list.find.replInputFocus";
-    pub const list_focusAnyDown: &str = "list.focusAnyDown";
-    pub const list_focusAnyFirst: &str = "list.focusAnyFirst";
-    pub const list_focusAnyLast: &str = "list.focusAnyLast";
-    pub const list_focusAnyUp: &str = "list.focusAnyUp";
-    pub const list_focusDown: &str = "list.focusDown";
-    pub const list_focusFirst: &str = "list.focusFirst";
-    pub const list_focusLast: &str = "list.focusLast";
-    pub const list_focusPageDown: &str = "list.focusPageDown";
-    pub const list_focusPageUp: &str = "list.focusPageUp";
-    pub const list_focusParent: &str = "list.focusParent";
-    pub const list_focusUp: &str = "list.focusUp";
-    pub const list_resizeColumn: &str = "list.resizeColumn";
-    pub const list_scrollDown: &str = "list.scrollDown";
-    pub const list_scrollLeft: &str = "list.scrollLeft";
-    pub const list_scrollRight: &str = "list.scrollRight";
-    pub const list_scrollUp: &str = "list.scrollUp";
-    pub const list_select: &str = "list.select";
-    pub const list_selectAll: &str = "list.selectAll";
-    pub const list_selectAndPreserveFocus: &str = "list.selectAndPreserveFocus";
-    pub const list_showHover: &str = "list.showHover";
-    pub const list_stickyScroll_collapse: &str = "list.stickyScroll.collapse";
-    pub const list_stickyScrollselect: &str = "list.stickyScrollselect";
-    pub const list_stickyScrolltoggleExpand: &str = "list.stickyScrolltoggleExpand";
-    pub const list_toggleExpand: &str = "list.toggleExpand";
-    pub const list_toggleFilterOnType: &str = "list.toggleFilterOnType";
-    pub const list_toggleFindMatchType: &str = "list.toggleFindMatchType";
-    pub const list_toggleFindMode: &str = "list.toggleFindMode";
-    pub const list_toggleKeyboardNavigation: &str = "list.toggleKeyboardNavigation";
-    pub const list_toggleSelection: &str = "list.toggleSelection";
-    pub const list_triggerTypeNavigation: &str = "list.triggerTypeNavigation";
-    pub const lm_addLanguageModelsProviderGroup: &str = "lm.addLanguageModelsProviderGroup";
-    pub const lm_migrateLanguageModelsProviderGroup: &str = "lm.migrateLanguageModelsProviderGroup";
-    pub const loadedScripts_collapse: &str = "loadedScripts.collapse";
-    pub const loading: &str = "loading";
-    pub const manageDynamicAuthProviders: &str = "manageDynamicAuthProviders";
-    pub const manageVendor: &str = "manageVendor";
-    pub const manageWorkspaceTrust: &str = "manageWorkspaceTrust";
-    pub const mcpServer_disable: &str = "mcpServer.disable";
-    pub const mcpServer_disableForWorkspace: &str = "mcpServer.disableForWorkspace";
-    pub const mcpServer_disableGlobally: &str = "mcpServer.disableGlobally";
-    pub const mcpServer_enable: &str = "mcpServer.enable";
-    pub const mcpServer_enableForWorkspace: &str = "mcpServer.enableForWorkspace";
-    pub const mcpServer_enableGlobally: &str = "mcpServer.enableGlobally";
-    pub const mcpServer_manage: &str = "mcpServer.manage";
-    pub const menu_resetHiddenStates: &str = "menu.resetHiddenStates";
-    pub const merge_acceptAllInput1: &str = "merge.acceptAllInput1";
-    pub const merge_acceptAllInput2: &str = "merge.acceptAllInput2";
-    pub const merge_columnLayout: &str = "merge.columnLayout";
-    pub const merge_dev_copyContentsJSON: &str = "merge.dev.copyContentsJson";
-    pub const merge_dev_loadContentsFromFolder: &str = "merge.dev.loadContentsFromFolder";
-    pub const merge_dev_openContentsJSON: &str = "merge.dev.openContentsJson";
-    pub const merge_dev_openSelectionInTemporaryMergeEditor: &str = "merge.dev.openSelectionInTemporaryMergeEditor";
-    pub const merge_dev_saveContentsToFolder: &str = "merge.dev.saveContentsToFolder";
-    pub const merge_goToNextUnhandledConflict: &str = "merge.goToNextUnhandledConflict";
-    pub const merge_goToPreviousUnhandledConflict: &str = "merge.goToPreviousUnhandledConflict";
-    pub const merge_mixedLayout: &str = "merge.mixedLayout";
-    pub const merge_openBaseEditor: &str = "merge.openBaseEditor";
-    pub const merge_openResult: &str = "merge.openResult";
-    pub const merge_showBase: &str = "merge.showBase";
-    pub const merge_showBaseCenter: &str = "merge.showBaseCenter";
-    pub const merge_showBaseTop: &str = "merge.showBaseTop";
-    pub const merge_showNonConflictingChanges: &str = "merge.showNonConflictingChanges";
-    pub const merge_toggleActiveConflictInput1: &str = "merge.toggleActiveConflictInput1";
-    pub const merge_toggleActiveConflictInput2: &str = "merge.toggleActiveConflictInput2";
-    pub const mergeEditor_compareInput1WithBase: &str = "mergeEditor.compareInput1WithBase";
-    pub const mergeEditor_compareInput2WithBase: &str = "mergeEditor.compareInput2WithBase";
-    pub const mergeEditor_resetCloseWithConflictsChoice: &str = "mergeEditor.resetCloseWithConflictsChoice";
-    pub const mergeEditor_resetResultToBaseAndAutoMerge: &str = "mergeEditor.resetResultToBaseAndAutoMerge";
-    pub const modelRouterForm_keepChanges: &str = "modelRouterForm.keepChanges";
-    pub const moveActiveEditor: &str = "moveActiveEditor";
-    pub const moveFileToTrash: &str = "moveFileToTrash";
-    pub const multiDiffEditor_collapseAll: &str = "multiDiffEditor.collapseAll";
-    pub const multiDiffEditor_expandAll: &str = "multiDiffEditor.expandAll";
-    pub const multiDiffEditor_focusFileList: &str = "multiDiffEditor.focusFileList";
-    pub const multiDiffEditor_goToFile: &str = "multiDiffEditor.goToFile";
-    pub const multiDiffEditor_goToNextChange: &str = "multiDiffEditor.goToNextChange";
-    pub const multiDiffEditor_goToPreviousChange: &str = "multiDiffEditor.goToPreviousChange";
-    pub const multiDiffEditor_openLayoutDebug: &str = "multiDiffEditor.openLayoutDebug";
-    pub const multiDiffEditor_positionFileListLeft: &str = "multiDiffEditor.positionFileListLeft";
-    pub const multiDiffEditor_positionFileListRight: &str = "multiDiffEditor.positionFileListRight";
-    pub const multiDiffEditor_toggleFileList: &str = "multiDiffEditor.toggleFileList";
-    pub const multiDiffEditor_toggleSyncSplitView: &str = "multiDiffEditor.toggleSyncSplitView";
-    pub const multiDiffEditor_viewFileListAsList: &str = "multiDiffEditor.viewFileListAsList";
-    pub const multiDiffEditor_viewFileListAsTree: &str = "multiDiffEditor.viewFileListAsTree";
-    pub const multiple: &str = "multiple";
-    pub const name: &str = "name";
-    pub const newProfile: &str = "newProfile";
-    pub const newSessionWorkspacePicker_quickChat: &str = "newSessionWorkspacePicker.quickChat";
-    pub const nextCompressedFolder: &str = "nextCompressedFolder";
-    pub const noop: &str = "noop";
-    pub const noteMultiCursor_deleteLeft: &str = "noteMultiCursor.deleteLeft";
-    pub const noteMultiCursor_deleteRight: &str = "noteMultiCursor.deleteRight";
-    pub const noteMultiCursor_exit: &str = "noteMultiCursor.exit";
-    pub const notebook_action_changeTabDisplaySize: &str = "notebook.action.changeTabDisplaySize";
-    pub const notebook_action_convertIndentationToSpaces: &str = "notebook.action.convertIndentationToSpaces";
-    pub const notebook_action_convertIndentationToTabs: &str = "notebook.action.convertIndentationToTabs";
-    pub const notebook_action_indentUsingSpaces: &str = "notebook.action.indentUsingSpaces";
-    pub const notebook_action_indentUsingTabs: &str = "notebook.action.indentUsingTabs";
-    pub const notebook_action_toggleNotebookStickyScroll: &str = "notebook.action.toggleNotebookStickyScroll";
-    pub const notebook_addFindMatchToSelection: &str = "notebook.addFindMatchToSelection";
-    pub const notebook_cell_cancelExecution: &str = "notebook.cell.cancelExecution";
-    pub const notebook_cell_changeLanguage: &str = "notebook.cell.changeLanguage";
-    pub const notebook_cell_changeToCode: &str = "notebook.cell.changeToCode";
-    pub const notebook_cell_changeToMarkdown: &str = "notebook.cell.changeToMarkdown";
-    pub const notebook_cell_chat_explainError: &str = "notebook.cell.chat.explainError";
-    pub const notebook_cell_chat_fixError: &str = "notebook.cell.chat.fixError";
-    pub const notebook_cell_chat_start: &str = "notebook.cell.chat.start";
-    pub const notebook_cell_chat_startAtTop: &str = "notebook.cell.chat.startAtTop";
-    pub const notebook_cell_clearOutputs: &str = "notebook.cell.clearOutputs";
-    pub const notebook_cell_collapseAllCellInputs: &str = "notebook.cell.collapseAllCellInputs";
-    pub const notebook_cell_collapseAllCellOutputs: &str = "notebook.cell.collapseAllCellOutputs";
-    pub const notebook_cell_collapseCellInput: &str = "notebook.cell.collapseCellInput";
-    pub const notebook_cell_collapseCellOutput: &str = "notebook.cell.collapseCellOutput";
-    pub const notebook_cell_copy: &str = "notebook.cell.copy";
-    pub const notebook_cell_copyDown: &str = "notebook.cell.copyDown";
-    pub const notebook_cell_copyUp: &str = "notebook.cell.copyUp";
-    pub const notebook_cell_cursorPageDown: &str = "notebook.cell.cursorPageDown";
-    pub const notebook_cell_cursorPageDownSelect: &str = "notebook.cell.cursorPageDownSelect";
-    pub const notebook_cell_cursorPageUp: &str = "notebook.cell.cursorPageUp";
-    pub const notebook_cell_cursorPageUpSelect: &str = "notebook.cell.cursorPageUpSelect";
-    pub const notebook_cell_cut: &str = "notebook.cell.cut";
-    pub const notebook_cell_delete: &str = "notebook.cell.delete";
-    pub const notebook_cell_detectLanguage: &str = "notebook.cell.detectLanguage";
-    pub const notebook_cell_edit: &str = "notebook.cell.edit";
-    pub const notebook_cell_execute: &str = "notebook.cell.execute";
-    pub const notebook_cell_executeAndFocusContainer: &str = "notebook.cell.executeAndFocusContainer";
-    pub const notebook_cell_executeAndInsertBelow: &str = "notebook.cell.executeAndInsertBelow";
-    pub const notebook_cell_executeAndSelectBelow: &str = "notebook.cell.executeAndSelectBelow";
-    pub const notebook_cell_executeCellAndBelow: &str = "notebook.cell.executeCellAndBelow";
-    pub const notebook_cell_executeCellsAbove: &str = "notebook.cell.executeCellsAbove";
-    pub const notebook_cell_expandAllCellInputs: &str = "notebook.cell.expandAllCellInputs";
-    pub const notebook_cell_expandAllCellOutputs: &str = "notebook.cell.expandAllCellOutputs";
-    pub const notebook_cell_expandCellInput: &str = "notebook.cell.expandCellInput";
-    pub const notebook_cell_expandCellOutput: &str = "notebook.cell.expandCellOutput";
-    pub const notebook_cell_focusInOutput: &str = "notebook.cell.focusInOutput";
-    pub const notebook_cell_focusOutOutput: &str = "notebook.cell.focusOutOutput";
-    pub const notebook_cell_insertCodeCellAtTop: &str = "notebook.cell.insertCodeCellAtTop";
-    pub const notebook_cell_insertMarkdownCellAtTop: &str = "notebook.cell.insertMarkdownCellAtTop";
-    pub const notebook_cell_joinAbove: &str = "notebook.cell.joinAbove";
-    pub const notebook_cell_joinBelow: &str = "notebook.cell.joinBelow";
-    pub const notebook_cell_joinSelected: &str = "notebook.cell.joinSelected";
-    pub const notebook_cell_moveDown: &str = "notebook.cell.moveDown";
-    pub const notebook_cell_moveUp: &str = "notebook.cell.moveUp";
-    pub const notebook_cell_nullAction: &str = "notebook.cell.nullAction";
-    pub const notebook_cell_openFailureActions: &str = "notebook.cell.openFailureActions";
-    pub const notebook_cell_output_selectAll: &str = "notebook.cell.output.selectAll";
-    pub const notebook_cell_paste: &str = "notebook.cell.paste";
-    pub const notebook_cell_pasteAbove: &str = "notebook.cell.pasteAbove";
-    pub const notebook_cell_quitEdit: &str = "notebook.cell.quitEdit";
-    pub const notebook_cell_split: &str = "notebook.cell.split";
-    pub const notebook_cell_toggleLineNumbers: &str = "notebook.cell.toggleLineNumbers";
-    pub const notebook_cell_toggleOutputScrolling: &str = "notebook.cell.toggleOutputScrolling";
-    pub const notebook_cell_toggleOutputs: &str = "notebook.cell.toggleOutputs";
-    pub const notebook_cellOuput_showEmptyOutputs: &str = "notebook.cellOuput.showEmptyOutputs";
-    pub const notebook_cellOutput_addToChat: &str = "notebook.cellOutput.addToChat";
-    pub const notebook_cellOutput_copy: &str = "notebook.cellOutput.copy";
-    pub const notebook_cellOutput_openInOutputPreview: &str = "notebook.cellOutput.openInOutputPreview";
-    pub const notebook_cellOutput_openInTextEditor: &str = "notebook.cellOutput.openInTextEditor";
-    pub const notebook_cellOutput_saveImage: &str = "notebook.cellOutput.saveImage";
-    pub const notebook_centerActiveCell: &str = "notebook.centerActiveCell";
-    pub const notebook_chat_selectAndInsertKernelVariable: &str = "notebook.chat.selectAndInsertKernelVariable";
-    pub const notebook_clearAllCellsOutputs: &str = "notebook.clearAllCellsOutputs";
-    pub const notebook_clearAllInlineValues: &str = "notebook.clearAllInlineValues";
-    pub const notebook_clearNotebookEdtitorTypeCache: &str = "notebook.clearNotebookEdtitorTypeCache";
-    pub const notebook_clearNotebookKernelsMRUCache: &str = "notebook.clearNotebookKernelsMRUCache";
-    pub const notebook_commentSelectedCells: &str = "notebook.commentSelectedCells";
-    pub const notebook_developer_addViewZones: &str = "notebook.developer.addViewZones";
-    pub const notebook_diff_action_next: &str = "notebook.diff.action.next";
-    pub const notebook_diff_action_previous: &str = "notebook.diff.action.previous";
-    pub const notebook_diff_cell_revertInput: &str = "notebook.diff.cell.revertInput";
-    pub const notebook_diff_cell_revertMetadata: &str = "notebook.diff.cell.revertMetadata";
-    pub const notebook_diff_cell_revertOutputs: &str = "notebook.diff.cell.revertOutputs";
-    pub const notebook_diff_cell_switchOutputRenderingStyleToText: &str = "notebook.diff.cell.switchOutputRenderingStyleToText";
-    pub const notebook_diff_cell_toggleCollapseUnchangedRegions: &str = "notebook.diff.cell.toggleCollapseUnchangedRegions";
-    pub const notebook_diff_inline_toggle: &str = "notebook.diff.inline.toggle";
-    pub const notebook_diff_openFile: &str = "notebook.diff.openFile";
-    pub const notebook_diff_revertMetadata: &str = "notebook.diff.revertMetadata";
-    pub const notebook_diff_showMetadata: &str = "notebook.diff.showMetadata";
-    pub const notebook_diff_showOutputs: &str = "notebook.diff.showOutputs";
-    pub const notebook_diff_switchToText: &str = "notebook.diff.switchToText";
-    pub const notebook_diffEditor_2_cell_revertInput: &str = "notebook.diffEditor.2.cell.revertInput";
-    pub const notebook_diffEditor_2_cell_revertMetadata: &str = "notebook.diffEditor.2.cell.revertMetadata";
-    pub const notebook_diffEditor_2_cell_revertOutputs: &str = "notebook.diffEditor.2.cell.revertOutputs";
-    pub const notebook_diffEditor_2_goToCell: &str = "notebook.diffEditor.2.goToCell";
-    pub const notebook_diffEditor_hideUnchangedCells: &str = "notebook.diffEditor.hideUnchangedCells";
-    pub const notebook_diffEditor_showUnchangedCells: &str = "notebook.diffEditor.showUnchangedCells";
-    pub const notebook_execute: &str = "notebook.execute";
-    pub const notebook_find: &str = "notebook.find";
-    pub const notebook_findNext_fromWidget: &str = "notebook.findNext.fromWidget";
-    pub const notebook_findPrevious_fromWidget: &str = "notebook.findPrevious.fromWidget";
-    pub const notebook_focusBottom: &str = "notebook.focusBottom";
-    pub const notebook_focusNextEditor: &str = "notebook.focusNextEditor";
-    pub const notebook_focusPreviousEditor: &str = "notebook.focusPreviousEditor";
-    pub const notebook_focusTop: &str = "notebook.focusTop";
-    pub const notebook_fold: &str = "notebook.fold";
-    pub const notebook_format: &str = "notebook.format";
-    pub const notebook_formatCell: &str = "notebook.formatCell";
-    pub const notebook_hideFind: &str = "notebook.hideFind";
-    pub const notebook_inspectLayout: &str = "notebook.inspectLayout";
-    pub const notebook_openVariablesView: &str = "notebook.openVariablesView";
-    pub const notebook_outline_toggleCodeCellSymbols: &str = "notebook.outline.toggleCodeCellSymbols";
-    pub const notebook_outline_toggleCodeCells: &str = "notebook.outline.toggleCodeCells";
-    pub const notebook_outline_toggleShowMarkdownHeadersOnly: &str = "notebook.outline.toggleShowMarkdownHeadersOnly";
-    pub const notebook_quitEditAllCells: &str = "notebook.quitEditAllCells";
-    pub const notebook_renderAllMarkdownCells: &str = "notebook.renderAllMarkdownCells";
-    pub const notebook_revealLastFailedCell: &str = "notebook.revealLastFailedCell";
-    pub const notebook_revealRunningCell: &str = "notebook.revealRunningCell";
-    pub const notebook_saveMIMETypeOrder: &str = "notebook.saveMimeTypeOrder";
-    pub const notebook_section_expandSection: &str = "notebook.section.expandSection";
-    pub const notebook_section_foldSection: &str = "notebook.section.foldSection";
-    pub const notebook_section_runCells: &str = "notebook.section.runCells";
-    pub const notebook_section_runSingleCell: &str = "notebook.section.runSingleCell";
-    pub const notebook_selectAllFindMatches: &str = "notebook.selectAllFindMatches";
-    pub const notebook_selectIndentation: &str = "notebook.selectIndentation";
-    pub const notebook_selectKernel: &str = "notebook.selectKernel";
-    pub const notebook_setProfile: &str = "notebook.setProfile";
-    pub const notebook_toggle_diff_cell_ignoreTrimWhitespace: &str = "notebook.toggle.diff.cell.ignoreTrimWhitespace";
-    pub const notebook_toggleCellToolbarPosition: &str = "notebook.toggleCellToolbarPosition";
-    pub const notebook_toggleCellToolbarPositionFromEditorTitle: &str = "notebook.toggleCellToolbarPositionFromEditorTitle";
-    pub const notebook_toggleLayoutTroubleshoot: &str = "notebook.toggleLayoutTroubleshoot";
-    pub const notebook_toggleLineNumbers: &str = "notebook.toggleLineNumbers";
-    pub const notebook_toggleLineNumbersFromEditorTitle: &str = "notebook.toggleLineNumbersFromEditorTitle";
-    pub const notebook_unfold: &str = "notebook.unfold";
-    pub const notification_acceptPrimaryAction: &str = "notification.acceptPrimaryAction";
-    pub const notification_clear: &str = "notification.clear";
-    pub const notification_collapse: &str = "notification.collapse";
-    pub const notification_expand: &str = "notification.expand";
-    pub const notification_toggle: &str = "notification.toggle";
-    pub const notifications_clearAll: &str = "notifications.clearAll";
-    pub const notifications_focusFirstToast: &str = "notifications.focusFirstToast";
-    pub const notifications_focusLastToast: &str = "notifications.focusLastToast";
-    pub const notifications_focusNextToast: &str = "notifications.focusNextToast";
-    pub const notifications_focusPreviousToast: &str = "notifications.focusPreviousToast";
-    pub const notifications_focusToasts: &str = "notifications.focusToasts";
-    pub const notifications_hideList: &str = "notifications.hideList";
-    pub const notifications_hideToasts: &str = "notifications.hideToasts";
-    pub const notifications_showList: &str = "notifications.showList";
-    pub const notifications_toggleDoNotDisturbMode: &str = "notifications.toggleDoNotDisturbMode";
-    pub const notifications_toggleDoNotDisturbModeBySource: &str = "notifications.toggleDoNotDisturbModeBySource";
-    pub const notifications_toggleList: &str = "notifications.toggleList";
-    pub const open_sync_file: &str = "open sync file";
-    pub const openArgv: &str = "openArgv";
-    pub const openEditors_closeAll: &str = "openEditors.closeAll";
-    pub const openEditors_newUntitledFile: &str = "openEditors.newUntitledFile";
-    pub const openInOriginalWindow: &str = "openInOriginalWindow";
-    pub const openReference: &str = "openReference";
-    pub const openReferenceToSide: &str = "openReferenceToSide";
-    pub const outline_collapse: &str = "outline.collapse";
-    pub const outline_expand: &str = "outline.expand";
-    pub const outline_filterOnType: &str = "outline.filterOnType";
-    pub const outline_followCursor: &str = "outline.followCursor";
-    pub const outline_sortByKind: &str = "outline.sortByKind";
-    pub const outline_sortByName: &str = "outline.sortByName";
-    pub const outline_sortByPosition: &str = "outline.sortByPosition";
-    pub const path: &str = "path";
-    pub const perf_event_profiling: &str = "perf.event.profiling";
-    pub const perf_insta_printAsyncCycles: &str = "perf.insta.printAsyncCycles";
-    pub const perf_insta_printTraces: &str = "perf.insta.printTraces";
-    pub const perfview_show: &str = "perfview.show";
-    pub const planReviewFeedback_action_clearAll: &str = "planReviewFeedback.action.clearAll";
-    pub const planReviewFeedback_action_submit: &str = "planReviewFeedback.action.submit";
-    pub const previousCompressedFolder: &str = "previousCompressedFolder";
-    pub const primaryAction: &str = "primaryAction";
-    pub const progress_cancel: &str = "progress.cancel";
-    pub const quickDiff_base_switch: &str = "quickDiff.base.switch";
-    pub const quickInput_accept: &str = "quickInput.accept";
-    pub const redo: &str = "redo";
-    pub const refactorPreview_apply: &str = "refactorPreview.apply";
-    pub const refactorPreview_discard: &str = "refactorPreview.discard";
-    pub const refactorPreview_groupByFile: &str = "refactorPreview.groupByFile";
-    pub const refactorPreview_groupByType: &str = "refactorPreview.groupByType";
-    pub const refactorPreview_toggleCheckedState: &str = "refactorPreview.toggleCheckedState";
-    pub const refactorPreview_toggleGrouping: &str = "refactorPreview.toggleGrouping";
-    pub const registerWindowTitleVariable: &str = "registerWindowTitleVariable";
-    pub const reload: &str = "reload";
-    pub const remoteConnections_devTunnel: &str = "remoteConnections.devTunnel";
-    pub const remoteConnections_githubEnvironment: &str = "remoteConnections.githubEnvironment";
-    pub const remoteConnections_off: &str = "remoteConnections.off";
-    pub const remoteConnections_organizationSupport: &str = "remoteConnections.organizationSupport";
-    pub const remoteConnections_rename: &str = "remoteConnections.rename";
-    pub const remoteConnections_setUpCopilot: &str = "remoteConnections.setUpCopilot";
-    pub const remoteConnections_sharing: &str = "remoteConnections.sharing";
-    pub const remoteConnections_viewSetting: &str = "remoteConnections.viewSetting";
-    pub const remoteExplorer_toggleForwardedPortsView: &str = "remoteExplorer.toggleForwardedPortsView";
-    pub const remotes_header_addSSHHost: &str = "remotes.header.addSSHHost";
-    pub const remotes_header_addWebSocketHost: &str = "remotes.header.addWebSocketHost";
-    pub const remotes_header_createDevContainer: &str = "remotes.header.createDevContainer";
-    pub const remotes_header_signInToTunnels: &str = "remotes.header.signInToTunnels";
-    pub const remotes_troubleshootFailure: &str = "remotes.troubleshootFailure";
-    pub const removeInlineBreakpoint: &str = "removeInlineBreakpoint";
-    pub const removeRootFolder: &str = "removeRootFolder";
-    pub const renameFile: &str = "renameFile";
-    pub const renameGroupAction: &str = "renameGroupAction";
-    pub const reopenActiveEditorWith: &str = "reopenActiveEditorWith";
-    pub const repl_action_acceptInput: &str = "repl.action.acceptInput";
-    pub const repl_action_clearFilterText: &str = "repl.action.clearFilterText";
-    pub const repl_action_copyAll: &str = "repl.action.copyAll";
-    pub const repl_action_filter: &str = "repl.action.filter";
-    pub const repl_action_find: &str = "repl.action.find";
-    pub const repl_execute: &str = "repl.execute";
-    pub const repl_focusLastItemExecuted: &str = "repl.focusLastItemExecuted";
-    pub const repl_input_focus: &str = "repl.input.focus";
-    pub const report_slow: &str = "report.slow";
-    pub const rerunSearchEditorSearch: &str = "rerunSearchEditorSearch";
-    pub const reset: &str = "reset";
-    pub const resetGettingStartedProgress: &str = "resetGettingStartedProgress";
-    pub const resetLocationAction: &str = "resetLocationAction";
-    pub const resetThisMenu: &str = "resetThisMenu";
-    pub const revealFileInOS: &str = "revealFileInOS";
-    pub const revealInExplorer: &str = "revealInExplorer";
-    pub const revealReference: &str = "revealReference";
-    pub const runCommands: &str = "runCommands";
-    pub const runToLine: &str = "runToLine";
-    pub const saveAll: &str = "saveAll";
-    pub const scheduledRequest_save: &str = "scheduledRequest.save";
-    pub const scm_acceptInput: &str = "scm.acceptInput";
-    pub const scm_clearInput: &str = "scm.clearInput";
-    pub const scm_clearValidation: &str = "scm.clearValidation";
-    pub const scm_editor_triggerSetup: &str = "scm.editor.triggerSetup";
-    pub const scm_forceViewNextCommit: &str = "scm.forceViewNextCommit";
-    pub const scm_forceViewPreviousCommit: &str = "scm.forceViewPreviousCommit";
-    pub const scm_input_triggerSetup: &str = "scm.input.triggerSetup";
-    pub const scm_openInIntegratedTerminal: &str = "scm.openInIntegratedTerminal";
-    pub const scm_openInTerminal: &str = "scm.openInTerminal";
-    pub const scm_setActiveProvider: &str = "scm.setActiveProvider";
-    pub const scm_viewNextCommit: &str = "scm.viewNextCommit";
-    pub const scm_viewPreviousCommit: &str = "scm.viewPreviousCommit";
-    pub const search_action_focusFilesToExclude: &str = "search.action.focusFilesToExclude";
-    pub const search_action_focusFilesToInclude: &str = "search.action.focusFilesToInclude";
-    pub const search_action_focusQueryEditorWidget: &str = "search.action.focusQueryEditorWidget";
-    pub const search_action_openEditor: &str = "search.action.openEditor";
-    pub const search_action_openInEditor: &str = "search.action.openInEditor";
-    pub const search_action_openNewEditorFromView: &str = "search.action.openNewEditorFromView";
-    pub const search_action_openNewEditorToSide: &str = "search.action.openNewEditorToSide";
-    pub const search_action_replaceAll: &str = "search.action.replaceAll";
-    pub const search_searchEditor_action_deleteFileResults: &str = "search.searchEditor.action.deleteFileResults";
-    pub const selectAllSearchEditorMatches: &str = "selectAllSearchEditorMatches";
-    pub const selectDefaultTestConfigurations: &str = "selectDefaultTestConfigurations";
-    pub const selectForCompare: &str = "selectForCompare";
-    pub const selectNextCodeAction: &str = "selectNextCodeAction";
-    pub const selectPrevCodeAction: &str = "selectPrevCodeAction";
-    pub const sessionChatPills_copyIssue: &str = "sessionChatPills.copyIssue";
-    pub const sessionChatPills_copyPullRequest: &str = "sessionChatPills.copyPullRequest";
-    pub const sessionChatPills_openPullRequestChanges: &str = "sessionChatPills.openPullRequestChanges";
-    pub const sessionChatPills_removeIssue: &str = "sessionChatPills.removeIssue";
-    pub const sessionChatPills_removePullRequest: &str = "sessionChatPills.removePullRequest";
-    pub const sessions_action_fixCIChecks: &str = "sessions.action.fixCIChecks";
-    pub const sessions_action_revealCIChecks: &str = "sessions.action.revealCIChecks";
-    pub const sessions_action_showMultipleChatTabs: &str = "sessions.action.showMultipleChatTabs";
-    pub const sessions_action_showSingleChat: &str = "sessions.action.showSingleChat";
-    pub const sessions_action_titleBarAccountWidget: &str = "sessions.action.titleBarAccountWidget";
-    pub const sessions_agentHost_agentMerge_openDefaults: &str = "sessions.agentHost.agentMerge.openDefaults";
-    pub const sessions_agentHost_agentPicker: &str = "sessions.agentHost.agentPicker";
-    pub const sessions_agentHost_mobileChatInputConfigPicker: &str = "sessions.agentHost.mobileChatInputConfigPicker";
-    pub const sessions_agentHost_newSessionApprovePicker: &str = "sessions.agentHost.newSessionApprovePicker";
-    pub const sessions_agentHost_newSessionCodexApprovalsPicker: &str = "sessions.agentHost.newSessionCodexApprovalsPicker";
-    pub const sessions_agentHost_newSessionModePicker: &str = "sessions.agentHost.newSessionModePicker";
-    pub const sessions_agentHost_newSessionPermissionModePicker: &str = "sessions.agentHost.newSessionPermissionModePicker";
-    pub const sessions_agentHost_openAgentPicker: &str = "sessions.agentHost.openAgentPicker";
-    pub const sessions_agentHost_runningSessionCodexApprovalsPicker: &str = "sessions.agentHost.runningSessionCodexApprovalsPicker";
-    pub const sessions_agentHost_runningSessionConfigPicker: &str = "sessions.agentHost.runningSessionConfigPicker";
-    pub const sessions_agentHost_runningSessionModePicker: &str = "sessions.agentHost.runningSessionModePicker";
-    pub const sessions_agentHost_runningSessionPermissionModePicker: &str = "sessions.agentHost.runningSessionPermissionModePicker";
-    pub const sessions_agentHost_showBranchChanges: &str = "sessions.agentHost.showBranchChanges";
-    pub const sessions_agentHostFilter_pick: &str = "sessions.agentHostFilter.pick";
-    pub const sessions_aquarium_simulateStreak: &str = "sessions.aquarium.simulateStreak";
-    pub const sessions_aquarium_toggleActionVisibility: &str = "sessions.aquarium.toggleActionVisibility";
-    pub const sessions_arrangeSessions: &str = "sessions.arrangeSessions";
-    pub const sessions_artifacts_copyCommitHash: &str = "sessions.artifacts.copyCommitHash";
-    pub const sessions_artifacts_copyFileRelativePath: &str = "sessions.artifacts.copyFileRelativePath";
-    pub const sessions_artifacts_download: &str = "sessions.artifacts.download";
-    pub const sessions_artifacts_downloadImage: &str = "sessions.artifacts.downloadImage";
-    pub const sessions_artifacts_remove: &str = "sessions.artifacts.remove";
-    pub const sessions_artifacts_revealInOS: &str = "sessions.artifacts.revealInOS";
-    pub const sessions_automations_acceptSkillCompletion: &str = "sessions.automations.acceptSkillCompletion";
-    pub const sessions_automations_import: &str = "sessions.automations.import";
-    pub const sessions_automations_markAllRead: &str = "sessions.automations.markAllRead";
-    pub const sessions_automations_toggleShowDisabled: &str = "sessions.automations.toggleShowDisabled";
-    pub const sessions_blockedSessions_ignoreAllInputNeeded: &str = "sessions.blockedSessions.ignoreAllInputNeeded";
-    pub const sessions_changeGroupColor: &str = "sessions.changeGroupColor";
-    pub const sessions_changeGroupIcon: &str = "sessions.changeGroupIcon";
-    pub const sessions_chat_addSessionReference: &str = "sessions.chat.addSessionReference";
-    pub const sessions_chat_disableSessionStorageCleanupSuggestions: &str = "sessions.chat.disableSessionStorageCleanupSuggestions";
-    pub const sessions_chat_manageAgentSessionWorktrees: &str = "sessions.chat.manageAgentSessionWorktrees";
-    pub const sessions_chat_replacePromptTemplatePlaceholder: &str = "sessions.chat.replacePromptTemplatePlaceholder";
-    pub const sessions_chatCompositeBar_addChat: &str = "sessions.chatCompositeBar.addChat";
-    pub const sessions_chatCompositeBar_close: &str = "sessions.chatCompositeBar.close";
-    pub const sessions_chatCompositeBar_closeAllChats: &str = "sessions.chatCompositeBar.closeAllChats";
-    pub const sessions_chatCompositeBar_closeChat: &str = "sessions.chatCompositeBar.closeChat";
-    pub const sessions_chatCompositeBar_closeOtherChats: &str = "sessions.chatCompositeBar.closeOtherChats";
-    pub const sessions_chatCompositeBar_deleteChat: &str = "sessions.chatCompositeBar.deleteChat";
-    pub const sessions_chatCompositeBar_navigateNextChat: &str = "sessions.chatCompositeBar.navigateNextChat";
-    pub const sessions_chatCompositeBar_navigatePreviousChat: &str = "sessions.chatCompositeBar.navigatePreviousChat";
-    pub const sessions_chatCompositeBar_renameChat: &str = "sessions.chatCompositeBar.renameChat";
-    pub const sessions_chatCompositeBar_reopenLastClosedChat: &str = "sessions.chatCompositeBar.reopenLastClosedChat";
-    pub const sessions_chatCompositeBar_toggleMaximize: &str = "sessions.chatCompositeBar.toggleMaximize";
-    pub const sessions_chatCompositeBar_togglePin: &str = "sessions.chatCompositeBar.togglePin";
-    pub const sessions_chatCompositeBar_togglePinChat: &str = "sessions.chatCompositeBar.togglePinChat";
-    pub const sessions_chatWindow_closeEditorArea: &str = "sessions.chatWindow.closeEditorArea";
-    pub const sessions_chatWindow_moveToMainWindow: &str = "sessions.chatWindow.moveToMainWindow";
-    pub const sessions_chatWindow_newSession: &str = "sessions.chatWindow.newSession";
-    pub const sessions_chatWindow_openChat: &str = "sessions.chatWindow.openChat";
-    pub const sessions_chatsPicker_quickNavigateNext: &str = "sessions.chatsPicker.quickNavigateNext";
-    pub const sessions_chatsPicker_quickNavigatePrevious: &str = "sessions.chatsPicker.quickNavigatePrevious";
-    pub const sessions_closeAllSessions: &str = "sessions.closeAllSessions";
-    pub const sessions_closeEditorArea: &str = "sessions.closeEditorArea";
-    pub const sessions_closeMobileSidebarDrawer: &str = "sessions.closeMobileSidebarDrawer";
-    pub const sessions_codeReview_run: &str = "sessions.codeReview.run";
-    pub const sessions_commandCenter_hideSessions: &str = "sessions.commandCenter.hideSessions";
-    pub const sessions_commandCenter_searchSessions: &str = "sessions.commandCenter.searchSessions";
-    pub const sessions_commandCenter_showAllSessions: &str = "sessions.commandCenter.showAllSessions";
-    pub const sessions_compareModels: &str = "sessions.compareModels";
-    pub const sessions_connectRemote: &str = "sessions.connectRemote";
-    pub const sessions_copyAgentHostChatLink: &str = "sessions.copyAgentHostChatLink";
-    pub const sessions_copyAgentHostSessionLink: &str = "sessions.copyAgentHostSessionLink";
-    pub const sessions_createGroup: &str = "sessions.createGroup";
-    pub const sessions_createSubgroup: &str = "sessions.createSubgroup";
-    pub const sessions_customView_hideTestView: &str = "sessions.customView.hideTestView";
-    pub const sessions_customView_showTestView: &str = "sessions.customView.showTestView";
-    pub const sessions_customView_testView_ping: &str = "sessions.customView.testView.ping";
-    pub const sessions_customization_overview: &str = "sessions.customization.overview";
-    pub const sessions_debug_chatPills_copyArtifactPath: &str = "sessions.debug.chatPills.copyArtifactPath";
-    pub const sessions_debug_showFakeChatPills: &str = "sessions.debug.showFakeChatPills";
-    pub const sessions_deleteGroupAction: &str = "sessions.deleteGroupAction";
-    pub const sessions_detachChat: &str = "sessions.detachChat";
-    pub const sessions_devContainer_installAppleContainer: &str = "sessions.devContainer.installAppleContainer";
-    pub const sessions_devContainer_showEnvironmentLog: &str = "sessions.devContainer.showEnvironmentLog";
-    pub const sessions_drafts_delete: &str = "sessions.drafts.delete";
-    pub const sessions_drafts_open: &str = "sessions.drafts.open";
-    pub const sessions_drafts_resume: &str = "sessions.drafts.resume";
-    pub const sessions_editGroupAction: &str = "sessions.editGroupAction";
-    pub const sessions_evenSessionSizes: &str = "sessions.evenSessionSizes";
-    pub const sessions_files_action_collapseExplorerFolders: &str = "sessions.files.action.collapseExplorerFolders";
-    pub const sessions_files_action_downloadRemoteFile: &str = "sessions.files.action.downloadRemoteFile";
-    pub const sessions_files_action_findInFolder: &str = "sessions.files.action.findInFolder";
-    pub const sessions_focusActiveSession: &str = "sessions.focusActiveSession";
-    pub const sessions_focusNewSessionBranchPicker: &str = "sessions.focusNewSessionBranchPicker";
-    pub const sessions_focusNewSessionEnvironmentPicker: &str = "sessions.focusNewSessionEnvironmentPicker";
-    pub const sessions_focusNewSessionHarnessPicker: &str = "sessions.focusNewSessionHarnessPicker";
-    pub const sessions_focusNewSessionWorkspacePicker: &str = "sessions.focusNewSessionWorkspacePicker";
-    pub const sessions_focusNewSessionWorktreePicker: &str = "sessions.focusNewSessionWorktreePicker";
-    pub const sessions_focusNextChatGroup: &str = "sessions.focusNextChatGroup";
-    pub const sessions_focusPreviousChatGroup: &str = "sessions.focusPreviousChatGroup";
-    pub const sessions_focusSessionSyncAction: &str = "sessions.focusSessionSyncAction";
-    pub const sessions_getStarted_reset: &str = "sessions.getStarted.reset";
-    pub const sessions_getStarted_show: &str = "sessions.getStarted.show";
-    pub const sessions_getStarted_showMe: &str = "sessions.getStarted.showMe";
-    pub const sessions_goBack: &str = "sessions.goBack";
-    pub const sessions_goForward: &str = "sessions.goForward";
-    pub const sessions_groups_edit: &str = "sessions.groups.edit";
-    pub const sessions_groups_new: &str = "sessions.groups.new";
-    pub const sessions_inbox_editPriorities: &str = "sessions.inbox.editPriorities";
-    pub const sessions_inbox_hidePrioritiesHint: &str = "sessions.inbox.hidePrioritiesHint";
-    pub const sessions_list_deleteChat: &str = "sessions.list.deleteChat";
-    pub const sessions_list_moveChatToSession: &str = "sessions.list.moveChatToSession";
-    pub const sessions_list_moveSessionIntoSession: &str = "sessions.list.moveSessionIntoSession";
-    pub const sessions_list_openChatToSide: &str = "sessions.list.openChatToSide";
-    pub const sessions_list_openInEditorWindow: &str = "sessions.list.openInEditorWindow";
-    pub const sessions_list_openParentSession: &str = "sessions.list.openParentSession";
-    pub const sessions_list_promoteChatToSession: &str = "sessions.list.promoteChatToSession";
-    pub const sessions_mcpServersPanel_open: &str = "sessions.mcpServersPanel.open";
-    pub const sessions_mobile_agentHostFilter_pick: &str = "sessions.mobile.agentHostFilter.pick";
-    pub const sessions_mobile_openChangesView: &str = "sessions.mobile.openChangesView";
-    pub const sessions_mobile_openDiffView: &str = "sessions.mobile.openDiffView";
-    pub const sessions_modelPicker: &str = "sessions.modelPicker";
-    pub const sessions_moveChatToNextGroup: &str = "sessions.moveChatToNextGroup";
-    pub const sessions_moveChatToPreviousGroup: &str = "sessions.moveChatToPreviousGroup";
-    pub const sessions_newChatComposer_sessionControls: &str = "sessions.newChatComposer.sessionControls";
-    pub const sessions_newSession_showOptionsToggle: &str = "sessions.newSession.showOptionsToggle";
-    pub const sessions_newSession_togglePickerIconOnly: &str = "sessions.newSession.togglePickerIconOnly";
-    pub const sessions_openActiveChatInChatWindow: &str = "sessions.openActiveChatInChatWindow";
-    pub const sessions_openComparison: &str = "sessions.openComparison";
-    pub const sessions_openCustomizationsAtLocation: &str = "sessions.openCustomizationsAtLocation";
-    pub const sessions_openInChatWindow: &str = "sessions.openInChatWindow";
-    pub const sessions_openInVSCode: &str = "sessions.openInVSCode";
-    pub const sessions_openOnMobile: &str = "sessions.openOnMobile";
-    pub const sessions_openOnWeb: &str = "sessions.openOnWeb";
-    pub const sessions_openRemotes: &str = "sessions.openRemotes";
-    pub const sessions_pending_actions: &str = "sessions.pending.actions";
-    pub const sessions_pending_open: &str = "sessions.pending.open";
-    pub const sessions_ports_copyAddress: &str = "sessions.ports.copyAddress";
-    pub const sessions_ports_forward: &str = "sessions.ports.forward";
-    pub const sessions_ports_openInBrowser: &str = "sessions.ports.openInBrowser";
-    pub const sessions_ports_openSandboxDesktop: &str = "sessions.ports.openSandboxDesktop";
-    pub const sessions_ports_refresh: &str = "sessions.ports.refresh";
-    pub const sessions_ports_stopForwarding: &str = "sessions.ports.stopForwarding";
-    pub const sessions_ports_viewDesktop: &str = "sessions.ports.viewDesktop";
-    pub const sessions_quickSwitchNextChat: &str = "sessions.quickSwitchNextChat";
-    pub const sessions_quickSwitchPreviousChat: &str = "sessions.quickSwitchPreviousChat";
-    pub const sessions_remotes_closeDetails: &str = "sessions.remotes.closeDetails";
-    pub const sessions_removeComparisonFromGroup: &str = "sessions.removeComparisonFromGroup";
-    pub const sessions_removeFromGroup: &str = "sessions.removeFromGroup";
-    pub const sessions_removeSectionFromGroup: &str = "sessions.removeSectionFromGroup";
-    pub const sessions_renameFocusedGroup: &str = "sessions.renameFocusedGroup";
-    pub const sessions_renameGroupAction: &str = "sessions.renameGroupAction";
-    pub const sessions_reopenLastClosedItem: &str = "sessions.reopenLastClosedItem";
-    pub const sessions_retryComparisonJudge: &str = "sessions.retryComparisonJudge";
-    pub const sessions_scheduled_cancel: &str = "sessions.scheduled.cancel";
-    pub const sessions_scheduled_cancelEdit: &str = "sessions.scheduled.cancelEdit";
-    pub const sessions_scheduled_edit: &str = "sessions.scheduled.edit";
-    pub const sessions_scheduled_editTime: &str = "sessions.scheduled.editTime";
-    pub const sessions_scheduled_preview: &str = "sessions.scheduled.preview";
-    pub const sessions_scheduled_reconcile: &str = "sessions.scheduled.reconcile";
-    pub const sessions_scheduled_reschedule: &str = "sessions.scheduled.reschedule";
-    pub const sessions_scheduled_save: &str = "sessions.scheduled.save";
-    pub const sessions_scheduled_sendNow: &str = "sessions.scheduled.sendNow";
-    pub const sessions_searchEditor_runSearch: &str = "sessions.searchEditor.runSearch";
-    pub const sessions_sendInBackground: &str = "sessions.sendInBackground";
-    pub const sessions_sendLater: &str = "sessions.sendLater";
-    pub const sessions_sessionHeader_rename: &str = "sessions.sessionHeader.rename";
-    pub const sessions_shareThisComputerAsGitHubEnvironment: &str = "sessions.shareThisComputerAsGitHubEnvironment";
-    pub const sessions_showChatsPicker: &str = "sessions.showChatsPicker";
-    pub const sessions_showConnectionDiagnostics: &str = "sessions.showConnectionDiagnostics";
-    pub const sessions_showSessionDetails: &str = "sessions.showSessionDetails";
-    pub const sessions_showSessionsPicker: &str = "sessions.showSessionsPicker";
-    pub const sessions_showSessionsPicker_navigateNext: &str = "sessions.showSessionsPicker.navigateNext";
-    pub const sessions_showSessionsPicker_navigatePrevious: &str = "sessions.showSessionsPicker.navigatePrevious";
-    pub const sessions_splitChatGroupDown: &str = "sessions.splitChatGroupDown";
-    pub const sessions_splitChatGroupRight: &str = "sessions.splitChatGroupRight";
-    pub const sessions_tunnelHost_toggleSharing: &str = "sessions.tunnelHost.toggleSharing";
-    pub const sessions_updateSessionFoldersWithChats: &str = "sessions.updateSessionFoldersWithChats";
-    pub const sessions_workspaceEditor_hideColors: &str = "sessions.workspaceEditor.hideColors";
-    pub const sessions_workspaces_edit: &str = "sessions.workspaces.edit";
-    pub const sessions_workspaces_new: &str = "sessions.workspaces.new";
-    pub const sessions_workspaces_openInEditor: &str = "sessions.workspaces.openInEditor";
-    pub const sessions_workspaces_remove: &str = "sessions.workspaces.remove";
-    pub const sessions_worktreeSuggestion_preview: &str = "sessions.worktreeSuggestion.preview";
-    pub const sessions_worktreeSuggestion_reset: &str = "sessions.worktreeSuggestion.reset";
-    pub const sessionsList_showFocusedItemHover: &str = "sessionsList.showFocusedItemHover";
-    pub const sessionsView_deleteEmptyGroup: &str = "sessionsView.deleteEmptyGroup";
-    pub const sessionsView_editWorkspace: &str = "sessionsView.editWorkspace";
-    pub const sessionsView_manageAutomations: &str = "sessionsView.manageAutomations";
-    pub const sessionsView_markAllAutomationRunsRead: &str = "sessionsView.markAllAutomationRunsRead";
-    pub const sessionsView_markAllInGroupAsDone: &str = "sessionsView.markAllInGroupAsDone";
-    pub const sessionsView_newQuickChat: &str = "sessionsView.newQuickChat";
-    pub const sessionsView_newSessionInFocusedGroup: &str = "sessionsView.newSessionInFocusedGroup";
-    pub const sessionsView_newSessionInGroup: &str = "sessionsView.newSessionInGroup";
-    pub const sessionsView_openWorkspaceInEditorWindow: &str = "sessionsView.openWorkspaceInEditorWindow";
-    pub const sessionsView_removeWorkspace: &str = "sessionsView.removeWorkspace";
-    pub const sessionsView_sectionArchive: &str = "sessionsView.sectionArchive";
-    pub const sessionsView_sectionNewSession: &str = "sessionsView.sectionNewSession";
-    pub const sessionsView_sectionNewSessionInEnvironment: &str = "sessionsView.sectionNewSessionInEnvironment";
-    pub const sessionsViewPane_archiveChat: &str = "sessionsViewPane.archiveChat";
-    pub const sessionsViewPane_archiveSession: &str = "sessionsViewPane.archiveSession";
-    pub const sessionsViewPane_archiveSessionsWithUndo: &str = "sessionsViewPane.archiveSessionsWithUndo";
-    pub const sessionsViewPane_closeFind: &str = "sessionsViewPane.closeFind";
-    pub const sessionsViewPane_closeSession: &str = "sessionsViewPane.closeSession";
-    pub const sessionsViewPane_collapseAllGroups: &str = "sessionsViewPane.collapseAllGroups";
-    pub const sessionsViewPane_deleteSession: &str = "sessionsViewPane.deleteSession";
-    pub const sessionsViewPane_deleteSessionGroupWithUndo: &str = "sessionsViewPane.deleteSessionGroupWithUndo";
-    pub const sessionsViewPane_filter_allWorktrees: &str = "sessionsViewPane.filter.allWorktrees";
-    pub const sessionsViewPane_filterArchived: &str = "sessionsViewPane.filterArchived";
-    pub const sessionsViewPane_filterScheduled: &str = "sessionsViewPane.filterScheduled";
-    pub const sessionsViewPane_find: &str = "sessionsViewPane.find";
-    pub const sessionsViewPane_groupByEnvironment: &str = "sessionsViewPane.groupByEnvironment";
-    pub const sessionsViewPane_groupByRepository: &str = "sessionsViewPane.groupByRepository";
-    pub const sessionsViewPane_groupByTime: &str = "sessionsViewPane.groupByTime";
-    pub const sessionsViewPane_groupByWorkspace: &str = "sessionsViewPane.groupByWorkspace";
-    pub const sessionsViewPane_hideAutomationSessionFromList: &str = "sessionsViewPane.hideAutomationSessionFromList";
-    pub const sessionsViewPane_hideCanvasSessionFromList: &str = "sessionsViewPane.hideCanvasSessionFromList";
-    pub const sessionsViewPane_importSession: &str = "sessionsViewPane.importSession";
-    pub const sessionsViewPane_inboxAcknowledge: &str = "sessionsViewPane.inboxAcknowledge";
-    pub const sessionsViewPane_inboxHold: &str = "sessionsViewPane.inboxHold";
-    pub const sessionsViewPane_inboxMergePullRequest: &str = "sessionsViewPane.inboxMergePullRequest";
-    pub const sessionsViewPane_inboxMode: &str = "sessionsViewPane.inboxMode";
-    pub const sessionsViewPane_inboxResume: &str = "sessionsViewPane.inboxResume";
-    pub const sessionsViewPane_inboxSnooze: &str = "sessionsViewPane.inboxSnooze";
-    pub const sessionsViewPane_markAllInSectionRead: &str = "sessionsViewPane.markAllInSectionRead";
-    pub const sessionsViewPane_markAllNestedRead: &str = "sessionsViewPane.markAllNestedRead";
-    pub const sessionsViewPane_markRead: &str = "sessionsViewPane.markRead";
-    pub const sessionsViewPane_markUnread: &str = "sessionsViewPane.markUnread";
-    pub const sessionsViewPane_navigateNextSession: &str = "sessionsViewPane.navigateNextSession";
-    pub const sessionsViewPane_navigatePreviousSession: &str = "sessionsViewPane.navigatePreviousSession";
-    pub const sessionsViewPane_openCustomizations: &str = "sessionsViewPane.openCustomizations";
-    pub const sessionsViewPane_openHostSettings: &str = "sessionsViewPane.openHostSettings";
-    pub const sessionsViewPane_openSectionFolderInNewWindow: &str = "sessionsViewPane.openSectionFolderInNewWindow";
-    pub const sessionsViewPane_openSessionAtIndex: &str = "sessionsViewPane.openSessionAtIndex";
-    pub const sessionsViewPane_openSessionSettings: &str = "sessionsViewPane.openSessionSettings";
-    pub const sessionsViewPane_openToTheSide: &str = "sessionsViewPane.openToTheSide";
-    pub const sessionsViewPane_pinSession: &str = "sessionsViewPane.pinSession";
-    pub const sessionsViewPane_refresh: &str = "sessionsViewPane.refresh";
-    pub const sessionsViewPane_removeHighPriority: &str = "sessionsViewPane.removeHighPriority";
-    pub const sessionsViewPane_renameSession: &str = "sessionsViewPane.renameSession";
-    pub const sessionsViewPane_resetFilters: &str = "sessionsViewPane.resetFilters";
-    pub const sessionsViewPane_showAllSessions: &str = "sessionsViewPane.showAllSessions";
-    pub const sessionsViewPane_showApplicationFilters: &str = "sessionsViewPane.showApplicationFilters";
-    pub const sessionsViewPane_showAutomationSessionInList: &str = "sessionsViewPane.showAutomationSessionInList";
-    pub const sessionsViewPane_showRecentSessions: &str = "sessionsViewPane.showRecentSessions";
-    pub const sessionsViewPane_sortByCreated: &str = "sessionsViewPane.sortByCreated";
-    pub const sessionsViewPane_sortByUpdated: &str = "sessionsViewPane.sortByUpdated";
-    pub const sessionsViewPane_toggleCompact: &str = "sessionsViewPane.toggleCompact";
-    pub const sessionsViewPane_toggleExternalSessionsSection: &str = "sessionsViewPane.toggleExternalSessionsSection";
-    pub const sessionsViewPane_toggleInboxHighPriority: &str = "sessionsViewPane.toggleInboxHighPriority";
-    pub const sessionsViewPane_toggleSeparateGroupsAndWorkspaces: &str = "sessionsViewPane.toggleSeparateGroupsAndWorkspaces";
-    pub const sessionsViewPane_unarchiveChat: &str = "sessionsViewPane.unarchiveChat";
-    pub const sessionsViewPane_unarchiveSession: &str = "sessionsViewPane.unarchiveSession";
-    pub const sessionsViewPane_unpinSession: &str = "sessionsViewPane.unpinSession";
-    pub const setContext: &str = "setContext";
-    pub const setRootFolder: &str = "setRootFolder";
-    pub const settings_action_clearSearchResults: &str = "settings.action.clearSearchResults";
-    pub const settings_action_focusLevelUp: &str = "settings.action.focusLevelUp";
-    pub const settings_action_focusSearchFromSettings: &str = "settings.action.focusSearchFromSettings";
-    pub const settings_action_focusSettingControl: &str = "settings.action.focusSettingControl";
-    pub const settings_action_focusSettingsFile: &str = "settings.action.focusSettingsFile";
-    pub const settings_action_focusSettingsFromSearch: &str = "settings.action.focusSettingsFromSearch";
-    pub const settings_action_focusSettingsFromSearchOnEnter: &str = "settings.action.focusSettingsFromSearchOnEnter";
-    pub const settings_action_focusSettingsList: &str = "settings.action.focusSettingsList";
-    pub const settings_action_focusTOC: &str = "settings.action.focusTOC";
-    pub const settings_action_search: &str = "settings.action.search";
-    pub const settings_action_showContextMenu: &str = "settings.action.showContextMenu";
-    pub const settings_action_showPreviousSearch: &str = "settings.action.showPreviousSearch";
-    pub const settings_action_toggleAiSearch: &str = "settings.action.toggleAiSearch";
-    pub const settings_applyToAllProfiles: &str = "settings.applyToAllProfiles";
-    pub const settings_copySettingAsJSON: &str = "settings.copySettingAsJSON";
-    pub const settings_copySettingAsURL: &str = "settings.copySettingAsURL";
-    pub const settings_copySettingID: &str = "settings.copySettingId";
-    pub const settings_filterByOnline: &str = "settings.filterByOnline";
-    pub const settings_filterByTelemetry: &str = "settings.filterByTelemetry";
-    pub const settings_filterUntrusted: &str = "settings.filterUntrusted";
-    pub const settings_stopSyncingSetting: &str = "settings.stopSyncingSetting";
-    pub const settings_switchToJSON: &str = "settings.switchToJSON";
-    pub const show_synced_data: &str = "show synced data";
-    pub const show_slow: &str = "show.slow";
-    pub const show_toggleCompositeBadge: &str = "show.toggleCompositeBadge";
-    pub const show_toggleCompositePinned: &str = "show.toggleCompositePinned";
-    pub const showEditorScreenReaderNotification: &str = "showEditorScreenReaderNotification";
-    pub const showExtension: &str = "showExtension";
-    pub const showPortSourceSetting: &str = "showPortSourceSetting";
-    pub const signIn_github_copilot: &str = "signIn-github-copilot";
-    pub const signOut: &str = "signOut";
-    pub const signals_sounds_help: &str = "signals.sounds.help";
-    pub const single: &str = "single";
-    pub const sshHostKey_forget: &str = "sshHostKey.forget";
-    pub const status: &str = "status";
-    pub const statusBar_entry_showTooltip: &str = "statusBar.entry.showTooltip";
-    pub const statusBar_entry_toggleTooltip: &str = "statusBar.entry.toggleTooltip";
-    pub const statusbar_manage_extension: &str = "statusbar.manage.extension";
-    pub const switchBack: &str = "switchBack";
-    pub const testing_callStack_debug: &str = "testing.callStack.debug";
-    pub const testing_callStack_run: &str = "testing.callStack.run";
-    pub const testing_cancelRun: &str = "testing.cancelRun";
-    pub const testing_cancelTestRefresh: &str = "testing.cancelTestRefresh";
-    pub const testing_clearTestResults: &str = "testing.clearTestResults";
-    pub const testing_collapseAll: &str = "testing.collapseAll";
-    pub const testing_collapsePeekStack: &str = "testing.collapsePeekStack";
-    pub const testing_configureProfile: &str = "testing.configureProfile";
-    pub const testing_continuousRunUsingForTest: &str = "testing.continuousRunUsingForTest";
-    pub const testing_coverage_close: &str = "testing.coverage.close";
-    pub const testing_coverage_goToNextMissedLine: &str = "testing.coverage.goToNextMissedLine";
-    pub const testing_coverage_goToPreviousMissedLine: &str = "testing.coverage.goToPreviousMissedLine";
-    pub const testing_coverage_uri: &str = "testing.coverage.uri";
-    pub const testing_coverageAll: &str = "testing.coverageAll";
-    pub const testing_coverageFilterToTest: &str = "testing.coverageFilterToTest";
-    pub const testing_coverageFilterToTestInEditor: &str = "testing.coverageFilterToTestInEditor";
-    pub const testing_coverageSelected: &str = "testing.coverageSelected";
-    pub const testing_coverageToggleToolbar: &str = "testing.coverageToggleToolbar";
-    pub const testing_coverageViewChangeSorting: &str = "testing.coverageViewChangeSorting";
-    pub const testing_coverageViewCollapseAll: &str = "testing.coverageViewCollapseAll";
-    pub const testing_debug_uri: &str = "testing.debug.uri";
-    pub const testing_debugAll: &str = "testing.debugAll";
-    pub const testing_debugSelected: &str = "testing.debugSelected";
-    pub const testing_editFocusedTest: &str = "testing.editFocusedTest";
-    pub const testing_getSelectedProfiles: &str = "testing.getSelectedProfiles";
-    pub const testing_goToNextMessage: &str = "testing.goToNextMessage";
-    pub const testing_goToPreviousMessage: &str = "testing.goToPreviousMessage";
-    pub const testing_hideTest: &str = "testing.hideTest";
-    pub const testing_openCoverage: &str = "testing.openCoverage";
-    pub const testing_openMessageInEditor: &str = "testing.openMessageInEditor";
-    pub const testing_openOutputPeek: &str = "testing.openOutputPeek";
-    pub const testing_refreshTests: &str = "testing.refreshTests";
-    pub const testing_run_uri: &str = "testing.run.uri";
-    pub const testing_runAll: &str = "testing.runAll";
-    pub const testing_runSelected: &str = "testing.runSelected";
-    pub const testing_runUsing: &str = "testing.runUsing";
-    pub const testing_searchForTestExtension: &str = "testing.searchForTestExtension";
-    pub const testing_selectDefaultTestProfiles: &str = "testing.selectDefaultTestProfiles";
-    pub const testing_showMostRecentOutput: &str = "testing.showMostRecentOutput";
-    pub const testing_sortByDuration: &str = "testing.sortByDuration";
-    pub const testing_sortByLocation: &str = "testing.sortByLocation";
-    pub const testing_sortByStatus: &str = "testing.sortByStatus";
-    pub const testing_startContinuousRun: &str = "testing.startContinuousRun";
-    pub const testing_startContinuousRunFromExtension: &str = "testing.startContinuousRunFromExtension";
-    pub const testing_stopContinuousRun: &str = "testing.stopContinuousRun";
-    pub const testing_stopContinuousRunFromExtension: &str = "testing.stopContinuousRunFromExtension";
-    pub const testing_toggleContinuousRunForTest: &str = "testing.toggleContinuousRunForTest";
-    pub const testing_toggleCoverageInExplorer: &str = "testing.toggleCoverageInExplorer";
-    pub const testing_toggleInlineCoverage: &str = "testing.toggleInlineCoverage";
-    pub const testing_toggleInlineTestOutput: &str = "testing.toggleInlineTestOutput";
-    pub const testing_toggleResultsViewLayout: &str = "testing.toggleResultsViewLayout";
-    pub const testing_toggleTestingPeekHistory: &str = "testing.toggleTestingPeekHistory";
-    pub const testing_unhideAllTests: &str = "testing.unhideAllTests";
-    pub const testing_unhideTest: &str = "testing.unhideTest";
-    pub const testing_viewAsList: &str = "testing.viewAsList";
-    pub const testing_viewAsTree: &str = "testing.viewAsTree";
-    pub const themeUpdated_noThanks: &str = "themeUpdated.noThanks";
-    pub const themeUpdated_tryItOut: &str = "themeUpdated.tryItOut";
-    pub const timeline_compareSelected: &str = "timeline.compareSelected";
-    pub const timeline_refresh: &str = "timeline.refresh";
-    pub const timeline_showWorkspaceTimeline: &str = "timeline.showWorkspaceTimeline";
-    pub const timeline_toggleFollowActiveEditor: &str = "timeline.toggleFollowActiveEditor";
-    pub const toggle_diff_ignoreTrimWhitespace: &str = "toggle.diff.ignoreTrimWhitespace";
-    pub const toggle_diff_renderSideBySide: &str = "toggle.diff.renderSideBySide";
-    pub const toggle_hideAccounts: &str = "toggle.hideAccounts";
-    pub const toggle_hideManage: &str = "toggle.hideManage";
-    pub const toggleAccountsVisibility: &str = "toggleAccountsVisibility";
-    pub const toggleMenuVisibility: &str = "toggleMenuVisibility";
-    pub const togglePeekWidgetFocus: &str = "togglePeekWidgetFocus";
-    pub const toggleQuickDiffWidgetFocus: &str = "toggleQuickDiffWidgetFocus";
-    pub const toggleSearchEditorCaseSensitive: &str = "toggleSearchEditorCaseSensitive";
-    pub const toggleSearchEditorRegex: &str = "toggleSearchEditorRegex";
-    pub const toggleSearchEditorWholeWord: &str = "toggleSearchEditorWholeWord";
-    pub const toggleSectionCodeAction: &str = "toggleSectionCodeAction";
-    pub const toolbar_toggle_more: &str = "toolbar.toggle.more";
-    pub const toolbar_toggle_pickReactions: &str = "toolbar.toggle.pickReactions";
-    pub const toolbar_toggle_reaction: &str = "toolbar.toggle.reaction";
-    pub const tree_toggleStickyScroll: &str = "tree.toggleStickyScroll";
-    pub const turn_on_sync: &str = "turn on sync";
-    pub const undo: &str = "undo";
-    pub const unstartedSessionPrompt_copy: &str = "unstartedSessionPrompt.copy";
-    pub const unstartedSessionPrompt_restore: &str = "unstartedSessionPrompt.restore";
-    pub const up: &str = "up";
-    pub const update_cancelling: &str = "update.cancelling";
-    pub const update_check: &str = "update.check";
-    pub const update_checkForUpdate: &str = "update.checkForUpdate";
-    pub const update_checking: &str = "update.checking";
-    pub const update_downloadNow: &str = "update.downloadNow";
-    pub const update_downloadUpdate: &str = "update.downloadUpdate";
-    pub const update_downloading: &str = "update.downloading";
-    pub const update_install: &str = "update.install";
-    pub const update_installUpdate: &str = "update.installUpdate";
-    pub const update_restart: &str = "update.restart";
-    pub const update_restartToUpdate: &str = "update.restartToUpdate";
-    pub const update_showCurrentReleaseNotes: &str = "update.showCurrentReleaseNotes";
-    pub const update_showUpdateInfo: &str = "update.showUpdateInfo";
-    pub const update_showUpdateReleaseNotes: &str = "update.showUpdateReleaseNotes";
-    pub const update_updating: &str = "update.updating";
-    pub const updateAPIKeyAction: &str = "updateApiKeyAction";
-    pub const variables_collapse: &str = "variables.collapse";
-    pub const voiceTranscripts_archiveAll: &str = "voiceTranscripts.archiveAll";
-    pub const voiceTranscripts_deleteAll: &str = "voiceTranscripts.deleteAll";
-    pub const voiceTranscripts_refresh: &str = "voiceTranscripts.refresh";
-    pub const vs_actions_empty: &str = "vs.actions.empty";
-    pub const vs_tree_collapse: &str = "vs.tree.collapse";
-    pub const vscode_changes: &str = "vscode.changes";
-    pub const vscode_diff: &str = "vscode.diff";
-    pub const vscode_editorChat_start: &str = "vscode.editorChat.start";
-    pub const vscode_executeCodeActionProvider: &str = "vscode.executeCodeActionProvider";
-    pub const vscode_executeCodeLensProvider: &str = "vscode.executeCodeLensProvider";
-    pub const vscode_executeColorPresentationProvider: &str = "vscode.executeColorPresentationProvider";
-    pub const vscode_executeCompletionItemProvider: &str = "vscode.executeCompletionItemProvider";
-    pub const vscode_executeDataToNotebook: &str = "vscode.executeDataToNotebook";
-    pub const vscode_executeDeclarationProvider: &str = "vscode.executeDeclarationProvider";
-    pub const vscode_executeDefinitionProvider: &str = "vscode.executeDefinitionProvider";
-    pub const vscode_executeDocumentColorProvider: &str = "vscode.executeDocumentColorProvider";
-    pub const vscode_executeDocumentHighlights: &str = "vscode.executeDocumentHighlights";
-    pub const vscode_executeDocumentRenameProvider: &str = "vscode.executeDocumentRenameProvider";
-    pub const vscode_executeDocumentSymbolProvider: &str = "vscode.executeDocumentSymbolProvider";
-    pub const vscode_executeFoldingRangeProvider: &str = "vscode.executeFoldingRangeProvider";
-    pub const vscode_executeFormatDocumentProvider: &str = "vscode.executeFormatDocumentProvider";
-    pub const vscode_executeFormatOnTypeProvider: &str = "vscode.executeFormatOnTypeProvider";
-    pub const vscode_executeFormatRangeProvider: &str = "vscode.executeFormatRangeProvider";
-    pub const vscode_executeHoverProvider: &str = "vscode.executeHoverProvider";
-    pub const vscode_executeImplementationProvider: &str = "vscode.executeImplementationProvider";
-    pub const vscode_executeInlayHintProvider: &str = "vscode.executeInlayHintProvider";
-    pub const vscode_executeInlineValueProvider: &str = "vscode.executeInlineValueProvider";
-    pub const vscode_executeLinkProvider: &str = "vscode.executeLinkProvider";
-    pub const vscode_executeNotebookToData: &str = "vscode.executeNotebookToData";
-    pub const vscode_executeNotebookVariableProvider: &str = "vscode.executeNotebookVariableProvider";
-    pub const vscode_executeReferenceProvider: &str = "vscode.executeReferenceProvider";
-    pub const vscode_executeSelectionRangeProvider: &str = "vscode.executeSelectionRangeProvider";
-    pub const vscode_executeSignatureHelpProvider: &str = "vscode.executeSignatureHelpProvider";
-    pub const vscode_executeStructuralDiffProvider: &str = "vscode.executeStructuralDiffProvider";
-    pub const vscode_executeTypeDefinitionProvider: &str = "vscode.executeTypeDefinitionProvider";
-    pub const vscode_executeWorkspaceSymbolProvider: &str = "vscode.executeWorkspaceSymbolProvider";
-    pub const vscode_experimental_editSession_continue: &str = "vscode.experimental.editSession.continue";
-    pub const vscode_experimental_executeDeclarationProvider_recursive: &str = "vscode.experimental.executeDeclarationProvider_recursive";
-    pub const vscode_experimental_executeDefinitionProvider_recursive: &str = "vscode.experimental.executeDefinitionProvider_recursive";
-    pub const vscode_experimental_executeHoverProvider_recursive: &str = "vscode.experimental.executeHoverProvider_recursive";
-    pub const vscode_experimental_executeImplementationProvider_recursive: &str = "vscode.experimental.executeImplementationProvider_recursive";
-    pub const vscode_experimental_executeReferenceProvider: &str = "vscode.experimental.executeReferenceProvider";
-    pub const vscode_experimental_executeTypeDefinitionProvider_recursive: &str = "vscode.experimental.executeTypeDefinitionProvider_recursive";
-    pub const vscode_extensionPromptFileProvider: &str = "vscode.extensionPromptFileProvider";
-    pub const vscode_getEditorLayout: &str = "vscode.getEditorLayout";
-    pub const vscode_moveViews: &str = "vscode.moveViews";
-    pub const vscode_newWindow: &str = "vscode.newWindow";
-    pub const vscode_open: &str = "vscode.open";
-    pub const vscode_openFolder: &str = "vscode.openFolder";
-    pub const vscode_openIssueReporter: &str = "vscode.openIssueReporter";
-    pub const vscode_openWith: &str = "vscode.openWith";
-    pub const vscode_peekTestError: &str = "vscode.peekTestError";
-    pub const vscode_pickMultipleTestProfiles: &str = "vscode.pickMultipleTestProfiles";
-    pub const vscode_pickTestProfile: &str = "vscode.pickTestProfile";
-    pub const vscode_prepareCallHierarchy: &str = "vscode.prepareCallHierarchy";
-    pub const vscode_prepareRename: &str = "vscode.prepareRename";
-    pub const vscode_prepareTypeHierarchy: &str = "vscode.prepareTypeHierarchy";
-    pub const vscode_provideDocumentRangeSemanticTokens: &str = "vscode.provideDocumentRangeSemanticTokens";
-    pub const vscode_provideDocumentRangeSemanticTokensLegend: &str = "vscode.provideDocumentRangeSemanticTokensLegend";
-    pub const vscode_provideDocumentSemanticTokens: &str = "vscode.provideDocumentSemanticTokens";
-    pub const vscode_provideDocumentSemanticTokensLegend: &str = "vscode.provideDocumentSemanticTokensLegend";
-    pub const vscode_provideIncomingCalls: &str = "vscode.provideIncomingCalls";
-    pub const vscode_provideOutgoingCalls: &str = "vscode.provideOutgoingCalls";
-    pub const vscode_provideSubtypes: &str = "vscode.provideSubtypes";
-    pub const vscode_provideSupertypes: &str = "vscode.provideSupertypes";
-    pub const vscode_removeFromRecentlyOpened: &str = "vscode.removeFromRecentlyOpened";
-    pub const vscode_resolveNotebookContentProviders: &str = "vscode.resolveNotebookContentProviders";
-    pub const vscode_revealTest: &str = "vscode.revealTest";
-    pub const vscode_revealTestInExplorer: &str = "vscode.revealTestInExplorer";
-    pub const vscode_runTestsByID: &str = "vscode.runTestsById";
-    pub const vscode_setEditorLayout: &str = "vscode.setEditorLayout";
-    pub const vscode_startContinuousTestRun: &str = "vscode.startContinuousTestRun";
-    pub const vscode_stopContinuousTestRun: &str = "vscode.stopContinuousTestRun";
-    pub const vscode_testing_getControllersWithTests: &str = "vscode.testing.getControllersWithTests";
-    pub const vscode_testing_getTestsInFile: &str = "vscode.testing.getTestsInFile";
-    pub const walkthroughs_selectStep: &str = "walkthroughs.selectStep";
-    pub const watch_collapse: &str = "watch.collapse";
-    pub const welcome_goBack: &str = "welcome.goBack";
-    pub const welcome_markStepComplete: &str = "welcome.markStepComplete";
-    pub const welcome_markStepIncomplete: &str = "welcome.markStepIncomplete";
-    pub const welcome_showAllWalkthroughs: &str = "welcome.showAllWalkthroughs";
-    pub const welcome_showNewFileEntries: &str = "welcome.showNewFileEntries";
-    pub const widgetNavigation_focusNext: &str = "widgetNavigation.focusNext";
-    pub const widgetNavigation_focusPrevious: &str = "widgetNavigation.focusPrevious";
-    pub const window_commandCenter: &str = "window.commandCenter";
-    pub const workbench_action_acceptSelectedQuickOpenItem: &str = "workbench.action.acceptSelectedQuickOpenItem";
-    pub const workbench_action_activityBar_size_compact: &str = "workbench.action.activityBar.size.compact";
-    pub const workbench_action_activityBar_size_default: &str = "workbench.action.activityBar.size.default";
-    pub const workbench_action_activityBarLocation_bottom: &str = "workbench.action.activityBarLocation.bottom";
-    pub const workbench_action_activityBarLocation_default: &str = "workbench.action.activityBarLocation.default";
-    pub const workbench_action_activityBarLocation_hide: &str = "workbench.action.activityBarLocation.hide";
-    pub const workbench_action_activityBarLocation_top: &str = "workbench.action.activityBarLocation.top";
-    pub const workbench_action_addComment: &str = "workbench.action.addComment";
-    pub const workbench_action_addRootFolder: &str = "workbench.action.addRootFolder";
-    pub const workbench_action_agentSessions_addCanvasToSidebar: &str = "workbench.action.agentSessions.addCanvasToSidebar";
-    pub const workbench_action_agentSessions_addFileAsContext: &str = "workbench.action.agentSessions.addFileAsContext";
-    pub const workbench_action_agentSessions_closePinnedCanvas: &str = "workbench.action.agentSessions.closePinnedCanvas";
-    pub const workbench_action_agentSessions_closeSidebarPinnedCanvas: &str = "workbench.action.agentSessions.closeSidebarPinnedCanvas";
-    pub const workbench_action_agentSessions_collapseAllDiffs: &str = "workbench.action.agentSessions.collapseAllDiffs";
-    pub const workbench_action_agentSessions_configureDefaultRunAction: &str = "workbench.action.agentSessions.configureDefaultRunAction";
-    pub const workbench_action_agentSessions_expandAllDiffs: &str = "workbench.action.agentSessions.expandAllDiffs";
-    pub const workbench_action_agentSessions_generateRunAction: &str = "workbench.action.agentSessions.generateRunAction";
-    pub const workbench_action_agentSessions_goToPinnedCanvasChat: &str = "workbench.action.agentSessions.goToPinnedCanvasChat";
-    pub const workbench_action_agentSessions_hideMainEditorPart: &str = "workbench.action.agentSessions.hideMainEditorPart";
-    pub const workbench_action_agentSessions_hidePinnedCanvasSessionFromList: &str = "workbench.action.agentSessions.hidePinnedCanvasSessionFromList";
-    pub const workbench_action_agentSessions_maximizeMainEditorPart: &str = "workbench.action.agentSessions.maximizeMainEditorPart";
-    pub const workbench_action_agentSessions_newBrowserTab: &str = "workbench.action.agentSessions.newBrowserTab";
-    pub const workbench_action_agentSessions_newCanvasSession: &str = "workbench.action.agentSessions.newCanvasSession";
-    pub const workbench_action_agentSessions_newChangesTab: &str = "workbench.action.agentSessions.newChangesTab";
-    pub const workbench_action_agentSessions_newFileTab: &str = "workbench.action.agentSessions.newFileTab";
-    pub const workbench_action_agentSessions_newSearchTab: &str = "workbench.action.agentSessions.newSearchTab";
-    pub const workbench_action_agentSessions_newSideChat: &str = "workbench.action.agentSessions.newSideChat";
-    pub const workbench_action_agentSessions_openBrowser: &str = "workbench.action.agentSessions.openBrowser";
-    pub const workbench_action_agentSessions_openChanges: &str = "workbench.action.agentSessions.openChanges";
-    pub const workbench_action_agentSessions_openChangesView: &str = "workbench.action.agentSessions.openChangesView";
-    pub const workbench_action_agentSessions_openDesktop: &str = "workbench.action.agentSessions.openDesktop";
-    pub const workbench_action_agentSessions_openFile: &str = "workbench.action.agentSessions.openFile";
-    pub const workbench_action_agentSessions_openFileInEmptyEditor: &str = "workbench.action.agentSessions.openFileInEmptyEditor";
-    pub const workbench_action_agentSessions_openModalEditorInEditor: &str = "workbench.action.agentSessions.openModalEditorInEditor";
-    pub const workbench_action_agentSessions_openPullRequest: &str = "workbench.action.agentSessions.openPullRequest";
-    pub const workbench_action_agentSessions_pickCanvasToAddToSidebar: &str = "workbench.action.agentSessions.pickCanvasToAddToSidebar";
-    pub const workbench_action_agentSessions_removeCanvasFromSidebar: &str = "workbench.action.agentSessions.removeCanvasFromSidebar";
-    pub const workbench_action_agentSessions_restoreMainEditorPart: &str = "workbench.action.agentSessions.restoreMainEditorPart";
-    pub const workbench_action_agentSessions_revealCanvas: &str = "workbench.action.agentSessions.revealCanvas";
-    pub const workbench_action_agentSessions_runScript_notAvailable: &str = "workbench.action.agentSessions.runScript.notAvailable";
-    pub const workbench_action_agentSessions_runScriptPrimary: &str = "workbench.action.agentSessions.runScriptPrimary";
-    pub const workbench_action_agentSessions_separateTestFiles: &str = "workbench.action.agentSessions.separateTestFiles";
-    pub const workbench_action_agentSessions_setChangesListViewMode: &str = "workbench.action.agentSessions.setChangesListViewMode";
-    pub const workbench_action_agentSessions_setChangesTreeViewMode: &str = "workbench.action.agentSessions.setChangesTreeViewMode";
-    pub const workbench_action_agentSessions_showMainEditorPart: &str = "workbench.action.agentSessions.showMainEditorPart";
-    pub const workbench_action_agentSessions_showPinnedCanvasSessionInList: &str = "workbench.action.agentSessions.showPinnedCanvasSessionInList";
-    pub const workbench_action_agentSessions_swapChatAndSidePanelWidths: &str = "workbench.action.agentSessions.swapChatAndSidePanelWidths";
-    pub const workbench_action_agentSessions_toggleCanvasPinnedToSidebar: &str = "workbench.action.agentSessions.toggleCanvasPinnedToSidebar";
-    pub const workbench_action_agentSessions_toggleDetails: &str = "workbench.action.agentSessions.toggleDetails";
-    pub const workbench_action_agentSessions_toggleDiffEditorWordWrap: &str = "workbench.action.agentSessions.toggleDiffEditorWordWrap";
-    pub const workbench_action_agentSessions_toggleEditorWordWrap: &str = "workbench.action.agentSessions.toggleEditorWordWrap";
-    pub const workbench_action_agentSessions_toggleFloatingDetails: &str = "workbench.action.agentSessions.toggleFloatingDetails";
-    pub const workbench_action_agentSessions_toggleSessionActivityBar: &str = "workbench.action.agentSessions.toggleSessionActivityBar";
-    pub const workbench_action_agentSessions_toggleSessionActivityBarFixedColumn: &str = "workbench.action.agentSessions.toggleSessionActivityBarFixedColumn";
-    pub const workbench_action_agentSessions_toggleSessionActivityBarLayoutActions: &str = "workbench.action.agentSessions.toggleSessionActivityBarLayoutActions";
-    pub const workbench_action_agentToggleSidePanel: &str = "workbench.action.agentToggleSidePanel";
-    pub const workbench_action_agentToggleSidebarVisibility: &str = "workbench.action.agentToggleSidebarVisibility";
-    pub const workbench_action_agenticSignIn: &str = "workbench.action.agenticSignIn";
-    pub const workbench_action_agenticSignOut: &str = "workbench.action.agenticSignOut";
-    pub const workbench_action_agentsLauncher: &str = "workbench.action.agentsLauncher";
-    pub const workbench_action_agentsLauncher_sendInBackground: &str = "workbench.action.agentsLauncher.sendInBackground";
-    pub const workbench_action_agentsView_closeAllChats: &str = "workbench.action.agentsView.closeAllChats";
-    pub const workbench_action_agentsView_closeChat: &str = "workbench.action.agentsView.closeChat";
-    pub const workbench_action_agentsView_closeChatPart: &str = "workbench.action.agentsView.closeChatPart";
-    pub const workbench_action_agentsView_focusChatPart: &str = "workbench.action.agentsView.focusChatPart";
-    pub const workbench_action_agentsView_newSession: &str = "workbench.action.agentsView.newSession";
-    pub const workbench_action_agentsView_newSessionInSameFolder: &str = "workbench.action.agentsView.newSessionInSameFolder";
-    pub const workbench_action_agentsView_toggleChatPart: &str = "workbench.action.agentsView.toggleChatPart";
-    pub const workbench_action_agentsWindowExtensions_backToList: &str = "workbench.action.agentsWindowExtensions.backToList";
-    pub const workbench_action_alignQuickInputCenter: &str = "workbench.action.alignQuickInputCenter";
-    pub const workbench_action_alignQuickInputTop: &str = "workbench.action.alignQuickInputTop";
-    pub const workbench_action_alternativeAcceptSelectedQuickOpenItem: &str = "workbench.action.alternativeAcceptSelectedQuickOpenItem";
-    pub const workbench_action_askVScode: &str = "workbench.action.askVScode";
-    pub const workbench_action_auxiliarybar_toggleShowLabels: &str = "workbench.action.auxiliarybar.toggleShowLabels";
-    pub const workbench_action_blur: &str = "workbench.action.blur";
-    pub const workbench_action_browseColorThemesInMarketplace: &str = "workbench.action.browseColorThemesInMarketplace";
-    pub const workbench_action_browser_pickDevicePreset: &str = "workbench.action.browser.pickDevicePreset";
-    pub const workbench_action_browser_resetEmulation: &str = "workbench.action.browser.resetEmulation";
-    pub const workbench_action_browser_resetZoom: &str = "workbench.action.browser.resetZoom";
-    pub const workbench_action_browser_setColorScheme: &str = "workbench.action.browser.setColorScheme";
-    pub const workbench_action_browser_setUserAgent: &str = "workbench.action.browser.setUserAgent";
-    pub const workbench_action_browser_stopElementSelection: &str = "workbench.action.browser.stopElementSelection";
-    pub const workbench_action_browser_toggleDeviceEmulation: &str = "workbench.action.browser.toggleDeviceEmulation";
-    pub const workbench_action_browser_toggleMobileEmulation: &str = "workbench.action.browser.toggleMobileEmulation";
-    pub const workbench_action_browser_zoomIn: &str = "workbench.action.browser.zoomIn";
-    pub const workbench_action_browser_zoomOut: &str = "workbench.action.browser.zoomOut";
-    pub const workbench_action_cancelSnoozeStatusBarLink: &str = "workbench.action.cancelSnoozeStatusBarLink";
-    pub const workbench_action_chat_acceptElicitation: &str = "workbench.action.chat.acceptElicitation";
-    pub const workbench_action_chat_acceptTool: &str = "workbench.action.chat.acceptTool";
-    pub const workbench_action_chat_addDynamicVariable: &str = "workbench.action.chat.addDynamicVariable";
-    pub const workbench_action_chat_addPluginMarketplace: &str = "workbench.action.chat.addPluginMarketplace";
-    pub const workbench_action_chat_agentHost_otel_exportAgentTracesDB: &str = "workbench.action.chat.agentHost.otel.exportAgentTracesDB";
-    pub const workbench_action_chat_agentHost_retryManagedPlugins: &str = "workbench.action.chat.agentHost.retryManagedPlugins";
-    pub const workbench_action_chat_agentHostNetworkDiagnostics: &str = "workbench.action.chat.agentHostNetworkDiagnostics";
-    pub const workbench_action_chat_agentsParallelWork_feedback: &str = "workbench.action.chat.agentsParallelWork.feedback";
-    pub const workbench_action_chat_agentsParallelWork_learnMore: &str = "workbench.action.chat.agentsParallelWork.learnMore";
-    pub const workbench_action_chat_agentsWindowBanner_mute: &str = "workbench.action.chat.agentsWindowBanner.mute";
-    pub const workbench_action_chat_agentsWindowBanner_open: &str = "workbench.action.chat.agentsWindowBanner.open";
-    pub const workbench_action_chat_applyCompareEdits: &str = "workbench.action.chat.applyCompareEdits";
-    pub const workbench_action_chat_applyInEditor: &str = "workbench.action.chat.applyInEditor";
-    pub const workbench_action_chat_archiveAllAgentSessions: &str = "workbench.action.chat.archiveAllAgentSessions";
-    pub const workbench_action_chat_askInSideChat: &str = "workbench.action.chat.askInSideChat";
-    pub const workbench_action_chat_askSelectionInSideChat: &str = "workbench.action.chat.askSelectionInSideChat";
-    pub const workbench_action_chat_assignSelectedAgent: &str = "workbench.action.chat.assignSelectedAgent";
-    pub const workbench_action_chat_attachAppWindowScreenshot: &str = "workbench.action.chat.attachAppWindowScreenshot";
-    pub const workbench_action_chat_attachContext: &str = "workbench.action.chat.attachContext";
-    pub const workbench_action_chat_attachFile: &str = "workbench.action.chat.attachFile";
-    pub const workbench_action_chat_attachFolder: &str = "workbench.action.chat.attachFolder";
-    pub const workbench_action_chat_attachPinnedEditors: &str = "workbench.action.chat.attachPinnedEditors";
-    pub const workbench_action_chat_attachSelection: &str = "workbench.action.chat.attachSelection";
-    pub const workbench_action_chat_automationsDialog_insertNewline: &str = "workbench.action.chat.automationsDialog.insertNewline";
-    pub const workbench_action_chat_branchChatSession: &str = "workbench.action.chat.branchChatSession";
-    pub const workbench_action_chat_cancel: &str = "workbench.action.chat.cancel";
-    pub const workbench_action_chat_cancelSpeechToText: &str = "workbench.action.chat.cancelSpeechToText";
-    pub const workbench_action_chat_changeAgentSessionsBackground: &str = "workbench.action.chat.changeAgentSessionsBackground";
-    pub const workbench_action_chat_changeAgentSessionsBackgroundLayout: &str = "workbench.action.chat.changeAgentSessionsBackgroundLayout";
-    pub const workbench_action_chat_changeModel: &str = "workbench.action.chat.changeModel";
-    pub const workbench_action_chat_chatSessionPrimaryPicker: &str = "workbench.action.chat.chatSessionPrimaryPicker";
-    pub const workbench_action_chat_clearHistory: &str = "workbench.action.chat.clearHistory";
-    pub const workbench_action_chat_clearInputHistory: &str = "workbench.action.chat.clearInputHistory";
-    pub const workbench_action_chat_cloudSandbox_selectRepository: &str = "workbench.action.chat.cloudSandbox.selectRepository";
-    pub const workbench_action_chat_cloudSandbox_showStartupErrorDetails: &str = "workbench.action.chat.cloudSandbox.showStartupErrorDetails";
-    pub const workbench_action_chat_compactAgentHostConversation: &str = "workbench.action.chat.compactAgentHostConversation";
-    pub const workbench_action_chat_configure_hooks: &str = "workbench.action.chat.configure.hooks";
-    pub const workbench_action_chat_configure_instructions: &str = "workbench.action.chat.configure.instructions";
-    pub const workbench_action_chat_configure_prompts: &str = "workbench.action.chat.configure.prompts";
-    pub const workbench_action_chat_configure_skills: &str = "workbench.action.chat.configure.skills";
-    pub const workbench_action_chat_configureCodeCompletions: &str = "workbench.action.chat.configureCodeCompletions";
-    pub const workbench_action_chat_configureDictationInstructions: &str = "workbench.action.chat.configureDictationInstructions";
-    pub const workbench_action_chat_configureTools: &str = "workbench.action.chat.configureTools";
-    pub const workbench_action_chat_configureVoiceInstructions: &str = "workbench.action.chat.configureVoiceInstructions";
-    pub const workbench_action_chat_connectMissionControlEnvironment: &str = "workbench.action.chat.connectMissionControlEnvironment";
-    pub const workbench_action_chat_continueAgentHostChatInCopilot: &str = "workbench.action.chat.continueAgentHostChatInCopilot";
-    pub const workbench_action_chat_continueInCopilot: &str = "workbench.action.chat.continueInCopilot";
-    pub const workbench_action_chat_copyAll: &str = "workbench.action.chat.copyAll";
-    pub const workbench_action_chat_copyCodeBlock: &str = "workbench.action.chat.copyCodeBlock";
-    pub const workbench_action_chat_copyFinalResponse: &str = "workbench.action.chat.copyFinalResponse";
-    pub const workbench_action_chat_copyImage: &str = "workbench.action.chat.copyImage";
-    pub const workbench_action_chat_copyImagePath: &str = "workbench.action.chat.copyImagePath";
-    pub const workbench_action_chat_copyItem: &str = "workbench.action.chat.copyItem";
-    pub const workbench_action_chat_copyKatexMathSource: &str = "workbench.action.chat.copyKatexMathSource";
-    pub const workbench_action_chat_copySessionLink: &str = "workbench.action.chat.copySessionLink";
-    pub const workbench_action_chat_createPlugin: &str = "workbench.action.chat.createPlugin";
-    pub const workbench_action_chat_debugAgentHostInDevTools: &str = "workbench.action.chat.debugAgentHostInDevTools";
-    pub const workbench_action_chat_delegateToAgentHostSession: &str = "workbench.action.chat.delegateToAgentHostSession";
-    pub const workbench_action_chat_disableHookWarnings: &str = "workbench.action.chat.disableHookWarnings";
-    pub const workbench_action_chat_disablePromptCacheExpirationNotification: &str = "workbench.action.chat.disablePromptCacheExpirationNotification";
-    pub const workbench_action_chat_disableRemoteByokNotification: &str = "workbench.action.chat.disableRemoteByokNotification";
-    pub const workbench_action_chat_disableTips: &str = "workbench.action.chat.disableTips";
-    pub const workbench_action_chat_discardCompareEdits: &str = "workbench.action.chat.discardCompareEdits";
-    pub const workbench_action_chat_discardSuggestedRequest: &str = "workbench.action.chat.discardSuggestedRequest";
-    pub const workbench_action_chat_discardSuggestedRequestWithReason: &str = "workbench.action.chat.discardSuggestedRequestWithReason";
-    pub const workbench_action_chat_dismissSuggestedRequest: &str = "workbench.action.chat.dismissSuggestedRequest";
-    pub const workbench_action_chat_dismissTip: &str = "workbench.action.chat.dismissTip";
-    pub const workbench_action_chat_dismissTipToolbar: &str = "workbench.action.chat.dismissTipToolbar";
-    pub const workbench_action_chat_editDecisionModelRouter: &str = "workbench.action.chat.editDecisionModelRouter";
-    pub const workbench_action_chat_editPendingRequest: &str = "workbench.action.chat.editPendingRequest";
-    pub const workbench_action_chat_editRequests: &str = "workbench.action.chat.editRequests";
-    pub const workbench_action_chat_editSuggestedRequest: &str = "workbench.action.chat.editSuggestedRequest";
-    pub const workbench_action_chat_editToolApproval: &str = "workbench.action.chat.editToolApproval";
-    pub const workbench_action_chat_enableComputerUse: &str = "workbench.action.chat.enableComputerUse";
-    pub const workbench_action_chat_executeHandoff: &str = "workbench.action.chat.executeHandoff";
-    pub const workbench_action_chat_export: &str = "workbench.action.chat.export";
-    pub const workbench_action_chat_exportAgentDebugLog: &str = "workbench.action.chat.exportAgentDebugLog";
-    pub const workbench_action_chat_exportAgentHostDebugLogs: &str = "workbench.action.chat.exportAgentHostDebugLogs";
-    pub const workbench_action_chat_exportAsZip: &str = "workbench.action.chat.exportAsZip";
-    pub const workbench_action_chat_find: &str = "workbench.action.chat.find";
-    pub const workbench_action_chat_findNext: &str = "workbench.action.chat.findNext";
-    pub const workbench_action_chat_findPrevious: &str = "workbench.action.chat.findPrevious";
-    pub const workbench_action_chat_focusConfirmation: &str = "workbench.action.chat.focusConfirmation";
-    pub const workbench_action_chat_focusInput: &str = "workbench.action.chat.focusInput";
-    pub const workbench_action_chat_focusQuestionCarousel: &str = "workbench.action.chat.focusQuestionCarousel";
-    pub const workbench_action_chat_focusQuestionCarouselTerminal: &str = "workbench.action.chat.focusQuestionCarouselTerminal";
-    pub const workbench_action_chat_focusTip: &str = "workbench.action.chat.focusTip";
-    pub const workbench_action_chat_focusTodosView: &str = "workbench.action.chat.focusTodosView";
-    pub const workbench_action_chat_forgetSSHHostKey: &str = "workbench.action.chat.forgetSSHHostKey";
-    pub const workbench_action_chat_forkConversation: &str = "workbench.action.chat.forkConversation";
-    pub const workbench_action_chat_generateAgent: &str = "workbench.action.chat.generateAgent";
-    pub const workbench_action_chat_generateAgentInstructions: &str = "workbench.action.chat.generateAgentInstructions";
-    pub const workbench_action_chat_generateHook: &str = "workbench.action.chat.generateHook";
-    pub const workbench_action_chat_generateOnDemandInstructions: &str = "workbench.action.chat.generateOnDemandInstructions";
-    pub const workbench_action_chat_generatePrompt: &str = "workbench.action.chat.generatePrompt";
-    pub const workbench_action_chat_generateSkill: &str = "workbench.action.chat.generateSkill";
-    pub const workbench_action_chat_getHandoffs: &str = "workbench.action.chat.getHandoffs";
-    pub const workbench_action_chat_hideFind: &str = "workbench.action.chat.hideFind";
-    pub const workbench_action_chat_hideInputSuggestion: &str = "workbench.action.chat.hideInputSuggestion";
-    pub const workbench_action_chat_hideSetup: &str = "workbench.action.chat.hideSetup";
-    pub const workbench_action_chat_holdToSpeechToText: &str = "workbench.action.chat.holdToSpeechToText";
-    pub const workbench_action_chat_holdToVoiceChatInChatView: &str = "workbench.action.chat.holdToVoiceChatInChatView";
-    pub const workbench_action_chat_import: &str = "workbench.action.chat.import";
-    pub const workbench_action_chat_importAgentDebugLog: &str = "workbench.action.chat.importAgentDebugLog";
-    pub const workbench_action_chat_inlineVoiceChat: &str = "workbench.action.chat.inlineVoiceChat";
-    pub const workbench_action_chat_insertCodeBlock: &str = "workbench.action.chat.insertCodeBlock";
-    pub const workbench_action_chat_insertForkConversationCommand: &str = "workbench.action.chat.insertForkConversationCommand";
-    pub const workbench_action_chat_insertIntoNewFile: &str = "workbench.action.chat.insertIntoNewFile";
-    pub const workbench_action_chat_insertIntoNotebook: &str = "workbench.action.chat.insertIntoNotebook";
-    pub const workbench_action_chat_insertSearchResults: &str = "workbench.action.chat.insertSearchResults";
-    pub const workbench_action_chat_insertTroubleshootCommand: &str = "workbench.action.chat.insertTroubleshootCommand";
-    pub const workbench_action_chat_inspectAgentHostSubscriptions: &str = "workbench.action.chat.inspectAgentHostSubscriptions";
-    pub const workbench_action_chat_inspectChatModel: &str = "workbench.action.chat.inspectChatModel";
-    pub const workbench_action_chat_inspectChatModelReferences: &str = "workbench.action.chat.inspectChatModelReferences";
-    pub const workbench_action_chat_installDictationModel: &str = "workbench.action.chat.installDictationModel";
-    pub const workbench_action_chat_installPluginFromSource: &str = "workbench.action.chat.installPluginFromSource";
-    pub const workbench_action_chat_installTrustedCA: &str = "workbench.action.chat.installTrustedCA";
-    pub const workbench_action_chat_localModel_newAutoChat: &str = "workbench.action.chat.localModel.newAutoChat";
-    pub const workbench_action_chat_localModel_showDetails: &str = "workbench.action.chat.localModel.showDetails";
-    pub const workbench_action_chat_logChatIndex: &str = "workbench.action.chat.logChatIndex";
-    pub const workbench_action_chat_logInputHistory: &str = "workbench.action.chat.logInputHistory";
-    pub const workbench_action_chat_manage: &str = "workbench.action.chat.manage";
-    pub const workbench_action_chat_manageAdditionalSpend: &str = "workbench.action.chat.manageAdditionalSpend";
-    pub const workbench_action_chat_manageLanguageModelAuthentication: &str = "workbench.action.chat.manageLanguageModelAuthentication";
-    pub const workbench_action_chat_manageModelGateways: &str = "workbench.action.chat.manageModelGateways";
-    pub const workbench_action_chat_managePluginMarketplaces: &str = "workbench.action.chat.managePluginMarketplaces";
-    pub const workbench_action_chat_managePlugins: &str = "workbench.action.chat.managePlugins";
-    pub const workbench_action_chat_manageSettings: &str = "workbench.action.chat.manageSettings";
-    pub const workbench_action_chat_manageTrustedCA: &str = "workbench.action.chat.manageTrustedCA";
-    pub const workbench_action_chat_markAllAgentSessionsRead: &str = "workbench.action.chat.markAllAgentSessionsRead";
-    pub const workbench_action_chat_markHelpful: &str = "workbench.action.chat.markHelpful";
-    pub const workbench_action_chat_markUnhelpful: &str = "workbench.action.chat.markUnhelpful";
-    pub const workbench_action_chat_newChatInWorktree: &str = "workbench.action.chat.newChatInWorktree";
-    pub const workbench_action_chat_newLocalChat: &str = "workbench.action.chat.newLocalChat";
-    pub const workbench_action_chat_nextCodeBlock: &str = "workbench.action.chat.nextCodeBlock";
-    pub const workbench_action_chat_nextFileTree: &str = "workbench.action.chat.nextFileTree";
-    pub const workbench_action_chat_nextQuestion: &str = "workbench.action.chat.nextQuestion";
-    pub const workbench_action_chat_nextTip: &str = "workbench.action.chat.nextTip";
-    pub const workbench_action_chat_nextUserPrompt: &str = "workbench.action.chat.nextUserPrompt";
-    pub const workbench_action_chat_open: &str = "workbench.action.chat.open";
-    pub const workbench_action_chat_openAgentDebugPanel: &str = "workbench.action.chat.openAgentDebugPanel";
-    pub const workbench_action_chat_openAgentDebugPanelForSession: &str = "workbench.action.chat.openAgentDebugPanelForSession";
-    pub const workbench_action_chat_openAgentHostAutoApprovePicker: &str = "workbench.action.chat.openAgentHostAutoApprovePicker";
-    pub const workbench_action_chat_openAgentHostChat: &str = "workbench.action.chat.openAgentHostChat";
-    pub const workbench_action_chat_openAgentHostCodexApprovalsPicker: &str = "workbench.action.chat.openAgentHostCodexApprovalsPicker";
-    pub const workbench_action_chat_openAgentHostFolderPicker: &str = "workbench.action.chat.openAgentHostFolderPicker";
-    pub const workbench_action_chat_openAgentHostModePicker: &str = "workbench.action.chat.openAgentHostModePicker";
-    pub const workbench_action_chat_openAgentHostPermissionModePicker: &str = "workbench.action.chat.openAgentHostPermissionModePicker";
-    pub const workbench_action_chat_openAgentHostSettings: &str = "workbench.action.chat.openAgentHostSettings";
-    pub const workbench_action_chat_openAgentSessionSettings: &str = "workbench.action.chat.openAgentSessionSettings";
-    pub const workbench_action_chat_openCompareBlockInDiffEditor: &str = "workbench.action.chat.openCompareBlockInDiffEditor";
-    pub const workbench_action_chat_openCopilotCLIStateFile: &str = "workbench.action.chat.openCopilotCliStateFile";
-    pub const workbench_action_chat_openDelegationPicker: &str = "workbench.action.chat.openDelegationPicker";
-    pub const workbench_action_chat_openFeatureSettings: &str = "workbench.action.chat.openFeatureSettings";
-    pub const workbench_action_chat_openImageInCarousel: &str = "workbench.action.chat.openImageInCarousel";
-    pub const workbench_action_chat_openInEditor: &str = "workbench.action.chat.openInEditor";
-    pub const workbench_action_chat_openInNewWindow: &str = "workbench.action.chat.openInNewWindow";
-    pub const workbench_action_chat_openInSidebar: &str = "workbench.action.chat.openInSidebar";
-    pub const workbench_action_chat_openInlineAttachment: &str = "workbench.action.chat.openInlineAttachment";
-    pub const workbench_action_chat_openLevelUp: &str = "workbench.action.chat.openLevelUp";
-    pub const workbench_action_chat_openLinkWith: &str = "workbench.action.chat.openLinkWith";
-    pub const workbench_action_chat_openModePicker: &str = "workbench.action.chat.openModePicker";
-    pub const workbench_action_chat_openModelFeedbackSurvey: &str = "workbench.action.chat.openModelFeedbackSurvey";
-    pub const workbench_action_chat_openModelPicker: &str = "workbench.action.chat.openModelPicker";
-    pub const workbench_action_chat_openModelRoutersFolder: &str = "workbench.action.chat.openModelRoutersFolder";
-    pub const workbench_action_chat_openPermissionPicker: &str = "workbench.action.chat.openPermissionPicker";
-    pub const workbench_action_chat_openQuotaExceededDialog: &str = "workbench.action.chat.openQuotaExceededDialog";
-    pub const workbench_action_chat_openSessionInAgentsWindow: &str = "workbench.action.chat.openSessionInAgentsWindow";
-    pub const workbench_action_chat_openSessionTargetPicker: &str = "workbench.action.chat.openSessionTargetPicker";
-    pub const workbench_action_chat_openSkillAtCursor: &str = "workbench.action.chat.openSkillAtCursor";
-    pub const workbench_action_chat_openStorageFolder: &str = "workbench.action.chat.openStorageFolder";
-    pub const workbench_action_chat_openWorkspaceInAgentsWindow_chatTitle: &str = "workbench.action.chat.openWorkspaceInAgentsWindow.chatTitle";
-    pub const workbench_action_chat_openWorkspaceInAgentsWindow_titleBar: &str = "workbench.action.chat.openWorkspaceInAgentsWindow.titleBar";
-    pub const workbench_action_chat_pickAppWindowScreenshot: &str = "workbench.action.chat.pickAppWindowScreenshot";
-    pub const workbench_action_chat_planAwareness_focusMoment: &str = "workbench.action.chat.planAwareness.focusMoment";
-    pub const workbench_action_chat_planAwareness_preview: &str = "workbench.action.chat.planAwareness.preview";
-    pub const workbench_action_chat_planAwareness_useCopilotFromCustomization: &str = "workbench.action.chat.planAwareness.useCopilotFromCustomization";
-    pub const workbench_action_chat_previousCodeBlock: &str = "workbench.action.chat.previousCodeBlock";
-    pub const workbench_action_chat_previousFileTree: &str = "workbench.action.chat.previousFileTree";
-    pub const workbench_action_chat_previousQuestion: &str = "workbench.action.chat.previousQuestion";
-    pub const workbench_action_chat_previousTip: &str = "workbench.action.chat.previousTip";
-    pub const workbench_action_chat_previousUserPrompt: &str = "workbench.action.chat.previousUserPrompt";
-    pub const workbench_action_chat_profileAgentHost: &str = "workbench.action.chat.profileAgentHost";
-    pub const workbench_action_chat_queueMessage: &str = "workbench.action.chat.queueMessage";
-    pub const workbench_action_chat_queueSuggestedRequest: &str = "workbench.action.chat.queueSuggestedRequest";
-    pub const workbench_action_chat_quickVoiceChat: &str = "workbench.action.chat.quickVoiceChat";
-    pub const workbench_action_chat_readChatResponseAloud: &str = "workbench.action.chat.readChatResponseAloud";
-    pub const workbench_action_chat_redoEdit: &str = "workbench.action.chat.redoEdit";
-    pub const workbench_action_chat_redoEdit2: &str = "workbench.action.chat.redoEdit2";
-    pub const workbench_action_chat_removeAllPendingRequests: &str = "workbench.action.chat.removeAllPendingRequests";
-    pub const workbench_action_chat_removePendingRequest: &str = "workbench.action.chat.removePendingRequest";
-    pub const workbench_action_chat_removeTrustedCA: &str = "workbench.action.chat.removeTrustedCA";
-    pub const workbench_action_chat_renderAutomationsHarnessChip: &str = "workbench.action.chat.renderAutomationsHarnessChip";
-    pub const workbench_action_chat_renderAutomationsIsolationGroup: &str = "workbench.action.chat.renderAutomationsIsolationGroup";
-    pub const workbench_action_chat_renderAutomationsWorkspacePicker: &str = "workbench.action.chat.renderAutomationsWorkspacePicker";
-    pub const workbench_action_chat_reportIssueForBug: &str = "workbench.action.chat.reportIssueForBug";
-    pub const workbench_action_chat_resetConnectorSuggestions: &str = "workbench.action.chat.resetConnectorSuggestions";
-    pub const workbench_action_chat_resetCopilotHarnessIntroduction: &str = "workbench.action.chat.resetCopilotHarnessIntroduction";
-    pub const workbench_action_chat_resetDismissedTips: &str = "workbench.action.chat.resetDismissedTips";
-    pub const workbench_action_chat_resetGrowthSession: &str = "workbench.action.chat.resetGrowthSession";
-    pub const workbench_action_chat_resetPermissionWarningDialogs: &str = "workbench.action.chat.resetPermissionWarningDialogs";
-    pub const workbench_action_chat_resetSpeechToTextIntroduction: &str = "workbench.action.chat.resetSpeechToTextIntroduction";
-    pub const workbench_action_chat_resetTrustedTools: &str = "workbench.action.chat.resetTrustedTools";
-    pub const workbench_action_chat_restartLocalAgentHost: &str = "workbench.action.chat.restartLocalAgentHost";
-    pub const workbench_action_chat_restoreCheckpoint: &str = "workbench.action.chat.restoreCheckpoint";
-    pub const workbench_action_chat_restoreLastCheckpoint: &str = "workbench.action.chat.restoreLastCheckpoint";
-    pub const workbench_action_chat_retry: &str = "workbench.action.chat.retry";
-    pub const workbench_action_chat_retryPreparation: &str = "workbench.action.chat.retryPreparation";
-    pub const workbench_action_chat_rotateTrustedCA: &str = "workbench.action.chat.rotateTrustedCA";
-    pub const workbench_action_chat_run_in_new_chat_prompt_current: &str = "workbench.action.chat.run-in-new-chat.prompt.current";
-    pub const workbench_action_chat_run_prompt: &str = "workbench.action.chat.run.prompt";
-    pub const workbench_action_chat_run_prompt_current: &str = "workbench.action.chat.run.prompt.current";
-    pub const workbench_action_chat_runAutomation: &str = "workbench.action.chat.runAutomation";
-    pub const workbench_action_chat_runInTerminal: &str = "workbench.action.chat.runInTerminal";
-    pub const workbench_action_chat_selectSpeechToTextMicrophone: &str = "workbench.action.chat.selectSpeechToTextMicrophone";
-    pub const workbench_action_chat_sendPendingImmediately: &str = "workbench.action.chat.sendPendingImmediately";
-    pub const workbench_action_chat_sendToNewChat: &str = "workbench.action.chat.sendToNewChat";
-    pub const workbench_action_chat_setAgentSessionsOrientationSideBySide: &str = "workbench.action.chat.setAgentSessionsOrientationSideBySide";
-    pub const workbench_action_chat_setAgentSessionsOrientationStacked: &str = "workbench.action.chat.setAgentSessionsOrientationStacked";
-    pub const workbench_action_chat_showAgentsWindowEntryPoint: &str = "workbench.action.chat.showAgentsWindowEntryPoint";
-    pub const workbench_action_chat_showContextUsage: &str = "workbench.action.chat.showContextUsage";
-    pub const workbench_action_chat_showExtensionsUsingCopilot: &str = "workbench.action.chat.showExtensionsUsingCopilot";
-    pub const workbench_action_chat_showSpeechToTextIntroduction: &str = "workbench.action.chat.showSpeechToTextIntroduction";
-    pub const workbench_action_chat_signInIndicator: &str = "workbench.action.chat.signInIndicator";
-    pub const workbench_action_chat_simulateEntitlement: &str = "workbench.action.chat.simulateEntitlement";
-    pub const workbench_action_chat_skipTool: &str = "workbench.action.chat.skipTool";
-    pub const workbench_action_chat_speechToTextConnecting: &str = "workbench.action.chat.speechToTextConnecting";
-    pub const workbench_action_chat_speechToTextPreparing: &str = "workbench.action.chat.speechToTextPreparing";
-    pub const workbench_action_chat_startOver: &str = "workbench.action.chat.startOver";
-    pub const workbench_action_chat_startParameterizedPrompt: &str = "workbench.action.chat.startParameterizedPrompt";
-    pub const workbench_action_chat_startVoiceChat: &str = "workbench.action.chat.startVoiceChat";
-    pub const workbench_action_chat_steerWithMessage: &str = "workbench.action.chat.steerWithMessage";
-    pub const workbench_action_chat_steerWithSuggestedRequest: &str = "workbench.action.chat.steerWithSuggestedRequest";
-    pub const workbench_action_chat_stopAgentHostProfile: &str = "workbench.action.chat.stopAgentHostProfile";
-    pub const workbench_action_chat_stopListening: &str = "workbench.action.chat.stopListening";
-    pub const workbench_action_chat_stopListeningAndSubmit: &str = "workbench.action.chat.stopListeningAndSubmit";
-    pub const workbench_action_chat_stopReadChatItemAloud: &str = "workbench.action.chat.stopReadChatItemAloud";
-    pub const workbench_action_chat_submit: &str = "workbench.action.chat.submit";
-    pub const workbench_action_chat_submitWithCodebase: &str = "workbench.action.chat.submitWithCodebase";
-    pub const workbench_action_chat_submitWithoutDispatching: &str = "workbench.action.chat.submitWithoutDispatching";
-    pub const workbench_action_chat_switchToNextModel: &str = "workbench.action.chat.switchToNextModel";
-    pub const workbench_action_chat_switchToNextPinnedModel: &str = "workbench.action.chat.switchToNextPinnedModel";
-    pub const workbench_action_chat_takeSuggestedRequestIntoInput: &str = "workbench.action.chat.takeSuggestedRequestIntoInput";
-    pub const workbench_action_chat_toggle: &str = "workbench.action.chat.toggle";
-    pub const workbench_action_chat_toggleAgentHostNewWorktree: &str = "workbench.action.chat.toggleAgentHostNewWorktree";
-    pub const workbench_action_chat_toggleAgentMode: &str = "workbench.action.chat.toggleAgentMode";
-    pub const workbench_action_chat_toggleAgentSessionsBackgroundTint: &str = "workbench.action.chat.toggleAgentSessionsBackgroundTint";
-    pub const workbench_action_chat_toggleCompareBlockDiffViewMode: &str = "workbench.action.chat.toggleCompareBlockDiffViewMode";
-    pub const workbench_action_chat_toggleDefaultVisibility: &str = "workbench.action.chat.toggleDefaultVisibility";
-    pub const workbench_action_chat_toggleFindCaseSensitive: &str = "workbench.action.chat.toggleFindCaseSensitive";
-    pub const workbench_action_chat_toggleFindRegex: &str = "workbench.action.chat.toggleFindRegex";
-    pub const workbench_action_chat_toggleFindWholeWord: &str = "workbench.action.chat.toggleFindWholeWord";
-    pub const workbench_action_chat_toggleShowAgentSessions: &str = "workbench.action.chat.toggleShowAgentSessions";
-    pub const workbench_action_chat_toggleShowContextUsage: &str = "workbench.action.chat.toggleShowContextUsage";
-    pub const workbench_action_chat_toggleSpeechToText: &str = "workbench.action.chat.toggleSpeechToText";
-    pub const workbench_action_chat_toggleThinkingContentAccessibleView: &str = "workbench.action.chat.toggleThinkingContentAccessibleView";
-    pub const workbench_action_chat_triggerSetup: &str = "workbench.action.chat.triggerSetup";
-    pub const workbench_action_chat_triggerSetupAnonymousWithoutDialog: &str = "workbench.action.chat.triggerSetupAnonymousWithoutDialog";
-    pub const workbench_action_chat_triggerSetupForceSignIn: &str = "workbench.action.chat.triggerSetupForceSignIn";
-    pub const workbench_action_chat_triggerSetupFromAccounts: &str = "workbench.action.chat.triggerSetupFromAccounts";
-    pub const workbench_action_chat_triggerSetupSupportAnonymousAction: &str = "workbench.action.chat.triggerSetupSupportAnonymousAction";
-    pub const workbench_action_chat_tuneDecisionModelRouter: &str = "workbench.action.chat.tuneDecisionModelRouter";
-    pub const workbench_action_chat_turnOnComputerUse: &str = "workbench.action.chat.turnOnComputerUse";
-    pub const workbench_action_chat_undoEdit: &str = "workbench.action.chat.undoEdit";
-    pub const workbench_action_chat_undoEdits: &str = "workbench.action.chat.undoEdits";
-    pub const workbench_action_chat_upgradePlan: &str = "workbench.action.chat.upgradePlan";
-    pub const workbench_action_chat_voiceChatInChatView: &str = "workbench.action.chat.voiceChatInChatView";
-    pub const workbench_action_chat_voiceInputMode: &str = "workbench.action.chat.voiceInputMode";
-    pub const workbench_action_chat_voiceInputMode_holdToTalk: &str = "workbench.action.chat.voiceInputMode.holdToTalk";
-    pub const workbench_action_chat_voiceInputMode_simulate_clear: &str = "workbench.action.chat.voiceInputMode.simulate.clear";
-    pub const workbench_action_chat_voiceInputMode_simulate_step: &str = "workbench.action.chat.voiceInputMode.simulate.step";
-    pub const workbench_action_chatEditor_newChat: &str = "workbench.action.chatEditor.newChat";
-    pub const workbench_action_chatWindow_addTerminal: &str = "workbench.action.chatWindow.addTerminal";
-    pub const workbench_action_chatWindow_close: &str = "workbench.action.chatWindow.close";
-    pub const workbench_action_chatWindow_resetLayout: &str = "workbench.action.chatWindow.resetLayout";
-    pub const workbench_action_chatWindow_toggleArrangement: &str = "workbench.action.chatWindow.toggleArrangement";
-    pub const workbench_action_chatWindow_toggleChat: &str = "workbench.action.chatWindow.toggleChat";
-    pub const workbench_action_chatWindow_toggleConversation: &str = "workbench.action.chatWindow.toggleConversation";
-    pub const workbench_action_chatWindow_toggleEditor: &str = "workbench.action.chatWindow.toggleEditor";
-    pub const workbench_action_chatWindow_toggleTerminal: &str = "workbench.action.chatWindow.toggleTerminal";
-    pub const workbench_action_clearCommandHistory: &str = "workbench.action.clearCommandHistory";
-    pub const workbench_action_clearEditorHistory: &str = "workbench.action.clearEditorHistory";
-    pub const workbench_action_clearEditorHistoryWithoutConfirm: &str = "workbench.action.clearEditorHistoryWithoutConfirm";
-    pub const workbench_action_clearLocalePreference: &str = "workbench.action.clearLocalePreference";
-    pub const workbench_action_clearRecentFiles: &str = "workbench.action.clearRecentFiles";
-    pub const workbench_action_closeActiveEditor: &str = "workbench.action.closeActiveEditor";
-    pub const workbench_action_closeActivePinnedEditor: &str = "workbench.action.closeActivePinnedEditor";
-    pub const workbench_action_closeAllEditors: &str = "workbench.action.closeAllEditors";
-    pub const workbench_action_closeAllGroups: &str = "workbench.action.closeAllGroups";
-    pub const workbench_action_closeAuxiliaryBar: &str = "workbench.action.closeAuxiliaryBar";
-    pub const workbench_action_closeEditorInAllGroups: &str = "workbench.action.closeEditorInAllGroups";
-    pub const workbench_action_closeEditorsAndGroup: &str = "workbench.action.closeEditorsAndGroup";
-    pub const workbench_action_closeEditorsInGroup: &str = "workbench.action.closeEditorsInGroup";
-    pub const workbench_action_closeEditorsInOtherGroups: &str = "workbench.action.closeEditorsInOtherGroups";
-    pub const workbench_action_closeEditorsToTheLeft: &str = "workbench.action.closeEditorsToTheLeft";
-    pub const workbench_action_closeEditorsToTheRight: &str = "workbench.action.closeEditorsToTheRight";
-    pub const workbench_action_closeFolder: &str = "workbench.action.closeFolder";
-    pub const workbench_action_closeGroup: &str = "workbench.action.closeGroup";
-    pub const workbench_action_closeModalEditor: &str = "workbench.action.closeModalEditor";
-    pub const workbench_action_closeOtherEditorTabInGroup: &str = "workbench.action.closeOtherEditorTabInGroup";
-    pub const workbench_action_closeOtherEditors: &str = "workbench.action.closeOtherEditors";
-    pub const workbench_action_closeOtherWindows: &str = "workbench.action.closeOtherWindows";
-    pub const workbench_action_closePanel: &str = "workbench.action.closePanel";
-    pub const workbench_action_closeQuickOpen: &str = "workbench.action.closeQuickOpen";
-    pub const workbench_action_closeSidebar: &str = "workbench.action.closeSidebar";
-    pub const workbench_action_closeUnmodifiedEditors: &str = "workbench.action.closeUnmodifiedEditors";
-    pub const workbench_action_closeWindow: &str = "workbench.action.closeWindow";
-    pub const workbench_action_collapseAllComments: &str = "workbench.action.collapseAllComments";
-    pub const workbench_action_collapseVisibleComments: &str = "workbench.action.collapseVisibleComments";
-    pub const workbench_action_compareEditor_focusOtherSide: &str = "workbench.action.compareEditor.focusOtherSide";
-    pub const workbench_action_compareEditor_focusPrimarySide: &str = "workbench.action.compareEditor.focusPrimarySide";
-    pub const workbench_action_compareEditor_focusSecondarySide: &str = "workbench.action.compareEditor.focusSecondarySide";
-    pub const workbench_action_compareEditor_nextChange: &str = "workbench.action.compareEditor.nextChange";
-    pub const workbench_action_compareEditor_openSide: &str = "workbench.action.compareEditor.openSide";
-    pub const workbench_action_compareEditor_previousChange: &str = "workbench.action.compareEditor.previousChange";
-    pub const workbench_action_compareEditor_swapSides: &str = "workbench.action.compareEditor.swapSides";
-    pub const workbench_action_configureDoNotDisturbMode: &str = "workbench.action.configureDoNotDisturbMode";
-    pub const workbench_action_configureEditor: &str = "workbench.action.configureEditor";
-    pub const workbench_action_configureEditorLargeFileConfirmation: &str = "workbench.action.configureEditorLargeFileConfirmation";
-    pub const workbench_action_configureEditorTabs: &str = "workbench.action.configureEditorTabs";
-    pub const workbench_action_configureLanguageBasedSettings: &str = "workbench.action.configureLanguageBasedSettings";
-    pub const workbench_action_configureLocale: &str = "workbench.action.configureLocale";
-    pub const workbench_action_configureMeteredConnection: &str = "workbench.action.configureMeteredConnection";
-    pub const workbench_action_configureNotification: &str = "workbench.action.configureNotification";
-    pub const workbench_action_configureNotificationsPosition: &str = "workbench.action.configureNotificationsPosition";
-    pub const workbench_action_configurePreferredDropAction: &str = "workbench.action.configurePreferredDropAction";
-    pub const workbench_action_configurePreferredPasteAction: &str = "workbench.action.configurePreferredPasteAction";
-    pub const workbench_action_configureRuntimeArguments: &str = "workbench.action.configureRuntimeArguments";
-    pub const workbench_action_continueOn_extensions: &str = "workbench.action.continueOn.extensions";
-    pub const workbench_action_copyEditorGroupToNewWindow: &str = "workbench.action.copyEditorGroupToNewWindow";
-    pub const workbench_action_copyEditorToNewWindow: &str = "workbench.action.copyEditorToNewWindow";
-    pub const workbench_action_copyNotificationMessage: &str = "workbench.action.copyNotificationMessage";
-    pub const workbench_action_customizeLayout: &str = "workbench.action.customizeLayout";
-    pub const workbench_action_debug_callStackBottom: &str = "workbench.action.debug.callStackBottom";
-    pub const workbench_action_debug_callStackDown: &str = "workbench.action.debug.callStackDown";
-    pub const workbench_action_debug_callStackTop: &str = "workbench.action.debug.callStackTop";
-    pub const workbench_action_debug_callStackUp: &str = "workbench.action.debug.callStackUp";
-    pub const workbench_action_debug_configure: &str = "workbench.action.debug.configure";
-    pub const workbench_action_debug_continue: &str = "workbench.action.debug.continue";
-    pub const workbench_action_debug_disconnect: &str = "workbench.action.debug.disconnect";
-    pub const workbench_action_debug_disconnectAndSuspend: &str = "workbench.action.debug.disconnectAndSuspend";
-    pub const workbench_action_debug_disconnectSingleSession: &str = "workbench.action.debug.disconnectSingleSession";
-    pub const workbench_action_debug_focusProcess: &str = "workbench.action.debug.focusProcess";
-    pub const workbench_action_debug_nextConsole: &str = "workbench.action.debug.nextConsole";
-    pub const workbench_action_debug_pause: &str = "workbench.action.debug.pause";
-    pub const workbench_action_debug_prevConsole: &str = "workbench.action.debug.prevConsole";
-    pub const workbench_action_debug_restart: &str = "workbench.action.debug.restart";
-    pub const workbench_action_debug_restartFrame: &str = "workbench.action.debug.restartFrame";
-    pub const workbench_action_debug_reverseContinue: &str = "workbench.action.debug.reverseContinue";
-    pub const workbench_action_debug_run: &str = "workbench.action.debug.run";
-    pub const workbench_action_debug_selectDebugConsole: &str = "workbench.action.debug.selectDebugConsole";
-    pub const workbench_action_debug_selectDebugSession: &str = "workbench.action.debug.selectDebugSession";
-    pub const workbench_action_debug_selectRepl: &str = "workbench.action.debug.selectRepl";
-    pub const workbench_action_debug_selectandstart: &str = "workbench.action.debug.selectandstart";
-    pub const workbench_action_debug_showLoadedScripts: &str = "workbench.action.debug.showLoadedScripts";
-    pub const workbench_action_debug_start: &str = "workbench.action.debug.start";
-    pub const workbench_action_debug_stepBack: &str = "workbench.action.debug.stepBack";
-    pub const workbench_action_debug_stepInto: &str = "workbench.action.debug.stepInto";
-    pub const workbench_action_debug_stepIntoTarget: &str = "workbench.action.debug.stepIntoTarget";
-    pub const workbench_action_debug_stepOut: &str = "workbench.action.debug.stepOut";
-    pub const workbench_action_debug_stepOver: &str = "workbench.action.debug.stepOver";
-    pub const workbench_action_debug_stop: &str = "workbench.action.debug.stop";
-    pub const workbench_action_debug_terminateThread: &str = "workbench.action.debug.terminateThread";
-    pub const workbench_action_debugExtensionHostAndRenderer: &str = "workbench.action.debugExtensionHostAndRenderer";
-    pub const workbench_action_debugRenderer: &str = "workbench.action.debugRenderer";
-    pub const workbench_action_decreaseViewHeight: &str = "workbench.action.decreaseViewHeight";
-    pub const workbench_action_decreaseViewSize: &str = "workbench.action.decreaseViewSize";
-    pub const workbench_action_decreaseViewWidth: &str = "workbench.action.decreaseViewWidth";
-    pub const workbench_action_deleteLayout: &str = "workbench.action.deleteLayout";
-    pub const workbench_action_disableCompactAuxiliaryWindow: &str = "workbench.action.disableCompactAuxiliaryWindow";
-    pub const workbench_action_disableWindowAlwaysOnTop: &str = "workbench.action.disableWindowAlwaysOnTop";
-    pub const workbench_action_download: &str = "workbench.action.download";
-    pub const workbench_action_duplicateActiveEditorGroupDown: &str = "workbench.action.duplicateActiveEditorGroupDown";
-    pub const workbench_action_duplicateActiveEditorGroupLeft: &str = "workbench.action.duplicateActiveEditorGroupLeft";
-    pub const workbench_action_duplicateActiveEditorGroupRight: &str = "workbench.action.duplicateActiveEditorGroupRight";
-    pub const workbench_action_duplicateActiveEditorGroupUp: &str = "workbench.action.duplicateActiveEditorGroupUp";
-    pub const workbench_action_duplicateWorkspaceInNewWindow: &str = "workbench.action.duplicateWorkspaceInNewWindow";
-    pub const workbench_action_editor_changeEOL: &str = "workbench.action.editor.changeEOL";
-    pub const workbench_action_editor_changeEncoding: &str = "workbench.action.editor.changeEncoding";
-    pub const workbench_action_editor_changeLanguageMode: &str = "workbench.action.editor.changeLanguageMode";
-    pub const workbench_action_editor_nextChange: &str = "workbench.action.editor.nextChange";
-    pub const workbench_action_editor_previousChange: &str = "workbench.action.editor.previousChange";
-    pub const workbench_action_editorActionsDefault: &str = "workbench.action.editorActionsDefault";
-    pub const workbench_action_editorActionsTitleBar: &str = "workbench.action.editorActionsTitleBar";
-    pub const workbench_action_editorLayoutSingle: &str = "workbench.action.editorLayoutSingle";
-    pub const workbench_action_editorLayoutThreeColumns: &str = "workbench.action.editorLayoutThreeColumns";
-    pub const workbench_action_editorLayoutThreeRows: &str = "workbench.action.editorLayoutThreeRows";
-    pub const workbench_action_editorLayoutTwoByTwoGrid: &str = "workbench.action.editorLayoutTwoByTwoGrid";
-    pub const workbench_action_editorLayoutTwoColumns: &str = "workbench.action.editorLayoutTwoColumns";
-    pub const workbench_action_editorLayoutTwoColumnsBottom: &str = "workbench.action.editorLayoutTwoColumnsBottom";
-    pub const workbench_action_editorLayoutTwoRows: &str = "workbench.action.editorLayoutTwoRows";
-    pub const workbench_action_editorLayoutTwoRowsRight: &str = "workbench.action.editorLayoutTwoRowsRight";
-    pub const workbench_action_edits_addFilesFromReferences: &str = "workbench.action.edits.addFilesFromReferences";
-    pub const workbench_action_edits_submit: &str = "workbench.action.edits.submit";
-    pub const workbench_action_enableCompactAuxiliaryWindow: &str = "workbench.action.enableCompactAuxiliaryWindow";
-    pub const workbench_action_enableWindowAlwaysOnTop: &str = "workbench.action.enableWindowAlwaysOnTop";
-    pub const workbench_action_evenEditorWidths: &str = "workbench.action.evenEditorWidths";
-    pub const workbench_action_exitZenMode: &str = "workbench.action.exitZenMode";
-    pub const workbench_action_expandAllComments: &str = "workbench.action.expandAllComments";
-    pub const workbench_action_expandUnresolvedComments: &str = "workbench.action.expandUnresolvedComments";
-    pub const workbench_action_extensionHostProfiler_stop: &str = "workbench.action.extensionHostProfiler.stop";
-    pub const workbench_action_files_copyPathOfActiveFile: &str = "workbench.action.files.copyPathOfActiveFile";
-    pub const workbench_action_files_newFile: &str = "workbench.action.files.newFile";
-    pub const workbench_action_files_newMarkdownDocumentFromNewTabButton: &str = "workbench.action.files.newMarkdownDocumentFromNewTabButton";
-    pub const workbench_action_files_newUntitledFile: &str = "workbench.action.files.newUntitledFile";
-    pub const workbench_action_files_newUntitledFileFromNewTabButton: &str = "workbench.action.files.newUntitledFileFromNewTabButton";
-    pub const workbench_action_files_openFile: &str = "workbench.action.files.openFile";
-    pub const workbench_action_files_openFileFolder: &str = "workbench.action.files.openFileFolder";
-    pub const workbench_action_files_openFileFolderInNewWindow: &str = "workbench.action.files.openFileFolderInNewWindow";
-    pub const workbench_action_files_openFileInNewWindow: &str = "workbench.action.files.openFileInNewWindow";
-    pub const workbench_action_files_openFolder: &str = "workbench.action.files.openFolder";
-    pub const workbench_action_files_openFolderInNewWindow: &str = "workbench.action.files.openFolderInNewWindow";
-    pub const workbench_action_files_openFolderViaWorkspace: &str = "workbench.action.files.openFolderViaWorkspace";
-    pub const workbench_action_files_revealActiveFileInWindows: &str = "workbench.action.files.revealActiveFileInWindows";
-    pub const workbench_action_files_revert: &str = "workbench.action.files.revert";
-    pub const workbench_action_files_revertEditors: &str = "workbench.action.files.revertEditors";
-    pub const workbench_action_files_save: &str = "workbench.action.files.save";
-    pub const workbench_action_files_saveAll: &str = "workbench.action.files.saveAll";
-    pub const workbench_action_files_saveAs: &str = "workbench.action.files.saveAs";
-    pub const workbench_action_files_saveEditors: &str = "workbench.action.files.saveEditors";
-    pub const workbench_action_files_saveFiles: &str = "workbench.action.files.saveFiles";
-    pub const workbench_action_files_saveWithoutFormatting: &str = "workbench.action.files.saveWithoutFormatting";
-    pub const workbench_action_files_showOpenedFileInNewWindow: &str = "workbench.action.files.showOpenedFileInNewWindow";
-    pub const workbench_action_firstEditorInGroup: &str = "workbench.action.firstEditorInGroup";
-    pub const workbench_action_focusAboveGroup: &str = "workbench.action.focusAboveGroup";
-    pub const workbench_action_focusActiveEditorGroup: &str = "workbench.action.focusActiveEditorGroup";
-    pub const workbench_action_focusActivityBar: &str = "workbench.action.focusActivityBar";
-    pub const workbench_action_focusAuxiliaryBar: &str = "workbench.action.focusAuxiliaryBar";
-    pub const workbench_action_focusBanner: &str = "workbench.action.focusBanner";
-    pub const workbench_action_focusBelowGroup: &str = "workbench.action.focusBelowGroup";
-    pub const workbench_action_focusCommentOnCurrentLine: &str = "workbench.action.focusCommentOnCurrentLine";
-    pub const workbench_action_focusFirstEditorGroup: &str = "workbench.action.focusFirstEditorGroup";
-    pub const workbench_action_focusFirstSideEditor: &str = "workbench.action.focusFirstSideEditor";
-    pub const workbench_action_focusLastEditorGroup: &str = "workbench.action.focusLastEditorGroup";
-    pub const workbench_action_focusLeftGroup: &str = "workbench.action.focusLeftGroup";
-    pub const workbench_action_focusNextGroup: &str = "workbench.action.focusNextGroup";
-    pub const workbench_action_focusNextPart: &str = "workbench.action.focusNextPart";
-    pub const workbench_action_focusOtherSideEditor: &str = "workbench.action.focusOtherSideEditor";
-    pub const workbench_action_focusPanel: &str = "workbench.action.focusPanel";
-    pub const workbench_action_focusPreviousGroup: &str = "workbench.action.focusPreviousGroup";
-    pub const workbench_action_focusPreviousPart: &str = "workbench.action.focusPreviousPart";
-    pub const workbench_action_focusQuickOpen: &str = "workbench.action.focusQuickOpen";
-    pub const workbench_action_focusRightGroup: &str = "workbench.action.focusRightGroup";
-    pub const workbench_action_focusSecondSideEditor: &str = "workbench.action.focusSecondSideEditor";
-    pub const workbench_action_focusSideBar: &str = "workbench.action.focusSideBar";
-    pub const workbench_action_focusStatusBar: &str = "workbench.action.focusStatusBar";
-    pub const workbench_action_focusWindow: &str = "workbench.action.focusWindow";
-    pub const workbench_action_generateColorTheme: &str = "workbench.action.generateColorTheme";
-    pub const workbench_action_getStartedWithAccessibilityFeatures: &str = "workbench.action.getStartedWithAccessibilityFeatures";
-    pub const workbench_action_gotoLine: &str = "workbench.action.gotoLine";
-    pub const workbench_action_gotoOffset: &str = "workbench.action.gotoOffset";
-    pub const workbench_action_gotoSymbol: &str = "workbench.action.gotoSymbol";
-    pub const workbench_action_hideAgentsLauncher: &str = "workbench.action.hideAgentsLauncher";
-    pub const workbench_action_hideComment: &str = "workbench.action.hideComment";
-    pub const workbench_action_hideEditorActions: &str = "workbench.action.hideEditorActions";
-    pub const workbench_action_hideEditorAreaForChat: &str = "workbench.action.hideEditorAreaForChat";
-    pub const workbench_action_hideEditorTabs: &str = "workbench.action.hideEditorTabs";
-    pub const workbench_action_holdLockedScrolling: &str = "workbench.action.holdLockedScrolling";
-    pub const workbench_action_increaseViewHeight: &str = "workbench.action.increaseViewHeight";
-    pub const workbench_action_increaseViewSize: &str = "workbench.action.increaseViewSize";
-    pub const workbench_action_increaseViewWidth: &str = "workbench.action.increaseViewWidth";
-    pub const workbench_action_inspectContextKeys: &str = "workbench.action.inspectContextKeys";
-    pub const workbench_action_inspectKeyMappings: &str = "workbench.action.inspectKeyMappings";
-    pub const workbench_action_inspectKeyMappingsJSON: &str = "workbench.action.inspectKeyMappingsJSON";
-    pub const workbench_action_installCommandLine: &str = "workbench.action.installCommandLine";
-    pub const workbench_action_issueReporter_captureScreenshot: &str = "workbench.action.issueReporter.captureScreenshot";
-    pub const workbench_action_issueReporter_toggleRecording: &str = "workbench.action.issueReporter.toggleRecording";
-    pub const workbench_action_joinAllGroups: &str = "workbench.action.joinAllGroups";
-    pub const workbench_action_joinEditorInGroup: &str = "workbench.action.joinEditorInGroup";
-    pub const workbench_action_joinTwoGroups: &str = "workbench.action.joinTwoGroups";
-    pub const workbench_action_keepEditor: &str = "workbench.action.keepEditor";
-    pub const workbench_action_keybindingsReference: &str = "workbench.action.keybindingsReference";
-    pub const workbench_action_lastEditorInGroup: &str = "workbench.action.lastEditorInGroup";
-    pub const workbench_action_localHistory_compareWithFile: &str = "workbench.action.localHistory.compareWithFile";
-    pub const workbench_action_localHistory_compareWithPrevious: &str = "workbench.action.localHistory.compareWithPrevious";
-    pub const workbench_action_localHistory_compareWithSelected: &str = "workbench.action.localHistory.compareWithSelected";
-    pub const workbench_action_localHistory_create: &str = "workbench.action.localHistory.create";
-    pub const workbench_action_localHistory_delete: &str = "workbench.action.localHistory.delete";
-    pub const workbench_action_localHistory_deleteAll: &str = "workbench.action.localHistory.deleteAll";
-    pub const workbench_action_localHistory_open: &str = "workbench.action.localHistory.open";
-    pub const workbench_action_localHistory_rename: &str = "workbench.action.localHistory.rename";
-    pub const workbench_action_localHistory_restore: &str = "workbench.action.localHistory.restore";
-    pub const workbench_action_localHistory_restoreViaEditor: &str = "workbench.action.localHistory.restoreViaEditor";
-    pub const workbench_action_localHistory_restoreViaPicker: &str = "workbench.action.localHistory.restoreViaPicker";
-    pub const workbench_action_localHistory_revealInOS: &str = "workbench.action.localHistory.revealInOS";
-    pub const workbench_action_localHistory_selectForCompare: &str = "workbench.action.localHistory.selectForCompare";
-    pub const workbench_action_lockEditorGroup: &str = "workbench.action.lockEditorGroup";
-    pub const workbench_action_logStorage: &str = "workbench.action.logStorage";
-    pub const workbench_action_logWorkingCopies: &str = "workbench.action.logWorkingCopies";
-    pub const workbench_action_manageAccounts: &str = "workbench.action.manageAccounts";
-    pub const workbench_action_manageCopilot: &str = "workbench.action.manageCopilot";
-    pub const workbench_action_manageSandboxProfiles: &str = "workbench.action.manageSandboxProfiles";
-    pub const workbench_action_managementModal_closePanel: &str = "workbench.action.managementModal.closePanel";
-    pub const workbench_action_maximizeAuxiliaryBar: &str = "workbench.action.maximizeAuxiliaryBar";
-    pub const workbench_action_maximizeEditorHideSidebar: &str = "workbench.action.maximizeEditorHideSidebar";
-    pub const workbench_action_minimizeOtherEditors: &str = "workbench.action.minimizeOtherEditors";
-    pub const workbench_action_minimizeOtherEditorsHideSidebar: &str = "workbench.action.minimizeOtherEditorsHideSidebar";
-    pub const workbench_action_moveActiveEditorGroupDown: &str = "workbench.action.moveActiveEditorGroupDown";
-    pub const workbench_action_moveActiveEditorGroupLeft: &str = "workbench.action.moveActiveEditorGroupLeft";
-    pub const workbench_action_moveActiveEditorGroupRight: &str = "workbench.action.moveActiveEditorGroupRight";
-    pub const workbench_action_moveActiveEditorGroupUp: &str = "workbench.action.moveActiveEditorGroupUp";
-    pub const workbench_action_moveEditorGroupToNewWindow: &str = "workbench.action.moveEditorGroupToNewWindow";
-    pub const workbench_action_moveEditorIntoNewPartAbove: &str = "workbench.action.moveEditorIntoNewPartAbove";
-    pub const workbench_action_moveEditorIntoNewPartBelow: &str = "workbench.action.moveEditorIntoNewPartBelow";
-    pub const workbench_action_moveEditorIntoNewPartLeft: &str = "workbench.action.moveEditorIntoNewPartLeft";
-    pub const workbench_action_moveEditorIntoNewPartRight: &str = "workbench.action.moveEditorIntoNewPartRight";
-    pub const workbench_action_moveEditorLeftInGroup: &str = "workbench.action.moveEditorLeftInGroup";
-    pub const workbench_action_moveEditorRightInGroup: &str = "workbench.action.moveEditorRightInGroup";
-    pub const workbench_action_moveEditorToAboveGroup: &str = "workbench.action.moveEditorToAboveGroup";
-    pub const workbench_action_moveEditorToBelowGroup: &str = "workbench.action.moveEditorToBelowGroup";
-    pub const workbench_action_moveEditorToEnd: &str = "workbench.action.moveEditorToEnd";
-    pub const workbench_action_moveEditorToFirstGroup: &str = "workbench.action.moveEditorToFirstGroup";
-    pub const workbench_action_moveEditorToLastGroup: &str = "workbench.action.moveEditorToLastGroup";
-    pub const workbench_action_moveEditorToLeftGroup: &str = "workbench.action.moveEditorToLeftGroup";
-    pub const workbench_action_moveEditorToNewWindow: &str = "workbench.action.moveEditorToNewWindow";
-    pub const workbench_action_moveEditorToNextGroup: &str = "workbench.action.moveEditorToNextGroup";
-    pub const workbench_action_moveEditorToPart: &str = "workbench.action.moveEditorToPart";
-    pub const workbench_action_moveEditorToPreviousGroup: &str = "workbench.action.moveEditorToPreviousGroup";
-    pub const workbench_action_moveEditorToRightGroup: &str = "workbench.action.moveEditorToRightGroup";
-    pub const workbench_action_moveEditorToStart: &str = "workbench.action.moveEditorToStart";
-    pub const workbench_action_moveFocusedView: &str = "workbench.action.moveFocusedView";
-    pub const workbench_action_moveModalEditorToMain: &str = "workbench.action.moveModalEditorToMain";
-    pub const workbench_action_moveModalEditorToWindow: &str = "workbench.action.moveModalEditorToWindow";
-    pub const workbench_action_movePanelToSecondarySideBar: &str = "workbench.action.movePanelToSecondarySideBar";
-    pub const workbench_action_movePanelToSidePanel: &str = "workbench.action.movePanelToSidePanel";
-    pub const workbench_action_movePartDown: &str = "workbench.action.movePartDown";
-    pub const workbench_action_movePartLeft: &str = "workbench.action.movePartLeft";
-    pub const workbench_action_movePartRight: &str = "workbench.action.movePartRight";
-    pub const workbench_action_movePartUp: &str = "workbench.action.movePartUp";
-    pub const workbench_action_moveSecondarySideBarToPanel: &str = "workbench.action.moveSecondarySideBarToPanel";
-    pub const workbench_action_moveSideBarLeft: &str = "workbench.action.moveSideBarLeft";
-    pub const workbench_action_moveSideBarRight: &str = "workbench.action.moveSideBarRight";
-    pub const workbench_action_moveSidePanelToPanel: &str = "workbench.action.moveSidePanelToPanel";
-    pub const workbench_action_moveView: &str = "workbench.action.moveView";
-    pub const workbench_action_navigateBack: &str = "workbench.action.navigateBack";
-    pub const workbench_action_navigateBackInEditLocations: &str = "workbench.action.navigateBackInEditLocations";
-    pub const workbench_action_navigateBackInNavigationLocations: &str = "workbench.action.navigateBackInNavigationLocations";
-    pub const workbench_action_navigateEditorGroups: &str = "workbench.action.navigateEditorGroups";
-    pub const workbench_action_navigateForward: &str = "workbench.action.navigateForward";
-    pub const workbench_action_navigateForwardInEditLocations: &str = "workbench.action.navigateForwardInEditLocations";
-    pub const workbench_action_navigateForwardInNavigationLocations: &str = "workbench.action.navigateForwardInNavigationLocations";
-    pub const workbench_action_navigateLast: &str = "workbench.action.navigateLast";
-    pub const workbench_action_navigateModalEditorNext: &str = "workbench.action.navigateModalEditorNext";
-    pub const workbench_action_navigateModalEditorPrevious: &str = "workbench.action.navigateModalEditorPrevious";
-    pub const workbench_action_navigatePreviousInEditLocations: &str = "workbench.action.navigatePreviousInEditLocations";
-    pub const workbench_action_navigatePreviousInNavigationLocations: &str = "workbench.action.navigatePreviousInNavigationLocations";
-    pub const workbench_action_navigateToLastEditLocation: &str = "workbench.action.navigateToLastEditLocation";
-    pub const workbench_action_navigateToLastNavigationLocation: &str = "workbench.action.navigateToLastNavigationLocation";
-    pub const workbench_action_newEmptyEditorWindow: &str = "workbench.action.newEmptyEditorWindow";
-    pub const workbench_action_newGroupAbove: &str = "workbench.action.newGroupAbove";
-    pub const workbench_action_newGroupBelow: &str = "workbench.action.newGroupBelow";
-    pub const workbench_action_newGroupLeft: &str = "workbench.action.newGroupLeft";
-    pub const workbench_action_newGroupRight: &str = "workbench.action.newGroupRight";
-    pub const workbench_action_newLayout: &str = "workbench.action.newLayout";
-    pub const workbench_action_newWindow: &str = "workbench.action.newWindow";
-    pub const workbench_action_nextAuxiliaryBarView: &str = "workbench.action.nextAuxiliaryBarView";
-    pub const workbench_action_nextEditor: &str = "workbench.action.nextEditor";
-    pub const workbench_action_nextEditorInGroup: &str = "workbench.action.nextEditorInGroup";
-    pub const workbench_action_nextPanelView: &str = "workbench.action.nextPanelView";
-    pub const workbench_action_nextSideBarView: &str = "workbench.action.nextSideBarView";
-    pub const workbench_action_onboarding_resetShownState: &str = "workbench.action.onboarding.resetShownState";
-    pub const workbench_action_onboarding_tryFeature: &str = "workbench.action.onboarding.tryFeature";
-    pub const workbench_action_openAccessibilitySettings: &str = "workbench.action.openAccessibilitySettings";
-    pub const workbench_action_openAgentsWindow: &str = "workbench.action.openAgentsWindow";
-    pub const workbench_action_openApplicationSettingsJSON: &str = "workbench.action.openApplicationSettingsJson";
-    pub const workbench_action_openChat: &str = "workbench.action.openChat";
-    pub const workbench_action_openChatToSide: &str = "workbench.action.openChatToSide";
-    pub const workbench_action_openDefaultKeybindingsFile: &str = "workbench.action.openDefaultKeybindingsFile";
-    pub const workbench_action_openDocumentationURL: &str = "workbench.action.openDocumentationUrl";
-    pub const workbench_action_openEditorAtIndex: &str = "workbench.action.openEditorAtIndex";
-    pub const workbench_action_openExtensionLogsFolder: &str = "workbench.action.openExtensionLogsFolder";
-    pub const workbench_action_openFolderSettings: &str = "workbench.action.openFolderSettings";
-    pub const workbench_action_openFolderSettingsFile: &str = "workbench.action.openFolderSettingsFile";
-    pub const workbench_action_openGlobalKeybindings: &str = "workbench.action.openGlobalKeybindings";
-    pub const workbench_action_openGlobalKeybindingsFile: &str = "workbench.action.openGlobalKeybindingsFile";
-    pub const workbench_action_openGlobalSettings: &str = "workbench.action.openGlobalSettings";
-    pub const workbench_action_openImagesInCarousel: &str = "workbench.action.openImagesInCarousel";
-    pub const workbench_action_openIssueReporter: &str = "workbench.action.openIssueReporter";
-    pub const workbench_action_openKeyboardLayoutPicker: &str = "workbench.action.openKeyboardLayoutPicker";
-    pub const workbench_action_openLanguageModelsJSON: &str = "workbench.action.openLanguageModelsJson";
-    pub const workbench_action_openLargeFile: &str = "workbench.action.openLargeFile";
-    pub const workbench_action_openLicenseURL: &str = "workbench.action.openLicenseUrl";
-    pub const workbench_action_openLogFile: &str = "workbench.action.openLogFile";
-    pub const workbench_action_openLogsFolder: &str = "workbench.action.openLogsFolder";
-    pub const workbench_action_openNewsletterSignupURL: &str = "workbench.action.openNewsletterSignupUrl";
-    pub const workbench_action_openNextRecentlyUsedEditor: &str = "workbench.action.openNextRecentlyUsedEditor";
-    pub const workbench_action_openNextRecentlyUsedEditorInGroup: &str = "workbench.action.openNextRecentlyUsedEditorInGroup";
-    pub const workbench_action_openPreviousEditorFromHistory: &str = "workbench.action.openPreviousEditorFromHistory";
-    pub const workbench_action_openPreviousRecentlyUsedEditor: &str = "workbench.action.openPreviousRecentlyUsedEditor";
-    pub const workbench_action_openPreviousRecentlyUsedEditorInGroup: &str = "workbench.action.openPreviousRecentlyUsedEditorInGroup";
-    pub const workbench_action_openPrivacyStatementURL: &str = "workbench.action.openPrivacyStatementUrl";
-    pub const workbench_action_openProcessExplorer: &str = "workbench.action.openProcessExplorer";
-    pub const workbench_action_openRawDefaultSettings: &str = "workbench.action.openRawDefaultSettings";
-    pub const workbench_action_openRecent: &str = "workbench.action.openRecent";
-    pub const workbench_action_openRemoteSettings: &str = "workbench.action.openRemoteSettings";
-    pub const workbench_action_openRemoteSettingsFile: &str = "workbench.action.openRemoteSettingsFile";
-    pub const workbench_action_openRequestFeatureURL: &str = "workbench.action.openRequestFeatureUrl";
-    pub const workbench_action_openSessionLogFile: &str = "workbench.action.openSessionLogFile";
-    pub const workbench_action_openSettings: &str = "workbench.action.openSettings";
-    pub const workbench_action_openSettings2: &str = "workbench.action.openSettings2";
-    pub const workbench_action_openSettingsJSON: &str = "workbench.action.openSettingsJson";
-    pub const workbench_action_openSnippets: &str = "workbench.action.openSnippets";
-    pub const workbench_action_openSurvey: &str = "workbench.action.openSurvey";
-    pub const workbench_action_openTipsAndTricksURL: &str = "workbench.action.openTipsAndTricksUrl";
-    pub const workbench_action_openVideoTutorialsURL: &str = "workbench.action.openVideoTutorialsUrl";
-    pub const workbench_action_openView: &str = "workbench.action.openView";
-    pub const workbench_action_openWalkthrough: &str = "workbench.action.openWalkthrough";
-    pub const workbench_action_openWorkspace: &str = "workbench.action.openWorkspace";
-    pub const workbench_action_openWorkspaceConfigFile: &str = "workbench.action.openWorkspaceConfigFile";
-    pub const workbench_action_openWorkspaceFromEditor: &str = "workbench.action.openWorkspaceFromEditor";
-    pub const workbench_action_openWorkspaceInAgentsWindow: &str = "workbench.action.openWorkspaceInAgentsWindow";
-    pub const workbench_action_openWorkspaceInNewWindow: &str = "workbench.action.openWorkspaceInNewWindow";
-    pub const workbench_action_openWorkspaceSettings: &str = "workbench.action.openWorkspaceSettings";
-    pub const workbench_action_openWorkspaceSettingsFile: &str = "workbench.action.openWorkspaceSettingsFile";
-    pub const workbench_action_openYouTubeURL: &str = "workbench.action.openYouTubeUrl";
-    pub const workbench_action_output_addCompoundLog: &str = "workbench.action.output.addCompoundLog";
-    pub const workbench_action_output_remove: &str = "workbench.action.output.remove";
-    pub const workbench_action_panel_toggleShowLabels: &str = "workbench.action.panel.toggleShowLabels";
-    pub const workbench_action_pauseSocketWriting: &str = "workbench.action.pauseSocketWriting";
-    pub const workbench_action_pinEditor: &str = "workbench.action.pinEditor";
-    pub const workbench_action_previewColorTheme: &str = "workbench.action.previewColorTheme";
-    pub const workbench_action_previousAuxiliaryBarView: &str = "workbench.action.previousAuxiliaryBarView";
-    pub const workbench_action_previousEditor: &str = "workbench.action.previousEditor";
-    pub const workbench_action_previousEditorInGroup: &str = "workbench.action.previousEditorInGroup";
-    pub const workbench_action_previousPanelView: &str = "workbench.action.previousPanelView";
-    pub const workbench_action_previousSideBarView: &str = "workbench.action.previousSideBarView";
-    pub const workbench_action_problems_focus: &str = "workbench.action.problems.focus";
-    pub const workbench_action_quickInputBack: &str = "workbench.action.quickInputBack";
-    pub const workbench_action_quickOpen: &str = "workbench.action.quickOpen";
-    pub const workbench_action_quickOpenLeastRecentlyUsedEditor: &str = "workbench.action.quickOpenLeastRecentlyUsedEditor";
-    pub const workbench_action_quickOpenLeastRecentlyUsedEditorInGroup: &str = "workbench.action.quickOpenLeastRecentlyUsedEditorInGroup";
-    pub const workbench_action_quickOpenNavigateNext: &str = "workbench.action.quickOpenNavigateNext";
-    pub const workbench_action_quickOpenNavigateNextInEditorPicker: &str = "workbench.action.quickOpenNavigateNextInEditorPicker";
-    pub const workbench_action_quickOpenNavigateNextInFilePicker: &str = "workbench.action.quickOpenNavigateNextInFilePicker";
-    pub const workbench_action_quickOpenNavigateNextInRecentFilesPicker: &str = "workbench.action.quickOpenNavigateNextInRecentFilesPicker";
-    pub const workbench_action_quickOpenNavigateNextInTerminalPicker: &str = "workbench.action.quickOpenNavigateNextInTerminalPicker";
-    pub const workbench_action_quickOpenNavigateNextInViewPicker: &str = "workbench.action.quickOpenNavigateNextInViewPicker";
-    pub const workbench_action_quickOpenNavigatePrevious: &str = "workbench.action.quickOpenNavigatePrevious";
-    pub const workbench_action_quickOpenNavigatePreviousInEditorPicker: &str = "workbench.action.quickOpenNavigatePreviousInEditorPicker";
-    pub const workbench_action_quickOpenNavigatePreviousInFilePicker: &str = "workbench.action.quickOpenNavigatePreviousInFilePicker";
-    pub const workbench_action_quickOpenNavigatePreviousInRecentFilesPicker: &str = "workbench.action.quickOpenNavigatePreviousInRecentFilesPicker";
-    pub const workbench_action_quickOpenNavigatePreviousInTerminalPicker: &str = "workbench.action.quickOpenNavigatePreviousInTerminalPicker";
-    pub const workbench_action_quickOpenNavigatePreviousInViewPicker: &str = "workbench.action.quickOpenNavigatePreviousInViewPicker";
-    pub const workbench_action_quickOpenPreviousEditor: &str = "workbench.action.quickOpenPreviousEditor";
-    pub const workbench_action_quickOpenPreviousRecentlyUsedEditor: &str = "workbench.action.quickOpenPreviousRecentlyUsedEditor";
-    pub const workbench_action_quickOpenPreviousRecentlyUsedEditorInGroup: &str = "workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup";
-    pub const workbench_action_quickOpenRecent: &str = "workbench.action.quickOpenRecent";
-    pub const workbench_action_quickOpenSelectNext: &str = "workbench.action.quickOpenSelectNext";
-    pub const workbench_action_quickOpenSelectPrevious: &str = "workbench.action.quickOpenSelectPrevious";
-    pub const workbench_action_quickOpenView: &str = "workbench.action.quickOpenView";
-    pub const workbench_action_quickOpenWithModes: &str = "workbench.action.quickOpenWithModes";
-    pub const workbench_action_quickPickManyToggle: &str = "workbench.action.quickPickManyToggle";
-    pub const workbench_action_quickchat_close: &str = "workbench.action.quickchat.close";
-    pub const workbench_action_quickchat_openInChatView: &str = "workbench.action.quickchat.openInChatView";
-    pub const workbench_action_quickchat_toggle: &str = "workbench.action.quickchat.toggle";
-    pub const workbench_action_quit: &str = "workbench.action.quit";
-    pub const workbench_action_reloadWindow: &str = "workbench.action.reloadWindow";
-    pub const workbench_action_reloadWindowWithExtensionsDisabled: &str = "workbench.action.reloadWindowWithExtensionsDisabled";
-    pub const workbench_action_removeDynamicAuthenticationProviders: &str = "workbench.action.removeDynamicAuthenticationProviders";
-    pub const workbench_action_removeLargeStorageDatabaseEntries: &str = "workbench.action.removeLargeStorageDatabaseEntries";
-    pub const workbench_action_removeRootFolder: &str = "workbench.action.removeRootFolder";
-    pub const workbench_action_renameLayout: &str = "workbench.action.renameLayout";
-    pub const workbench_action_reopenClosedEditor: &str = "workbench.action.reopenClosedEditor";
-    pub const workbench_action_reopenTextEditor: &str = "workbench.action.reopenTextEditor";
-    pub const workbench_action_reopenWithEditor: &str = "workbench.action.reopenWithEditor";
-    pub const workbench_action_reportPerformanceIssueUsingReporter: &str = "workbench.action.reportPerformanceIssueUsingReporter";
-    pub const workbench_action_resetFocusedViewLocation: &str = "workbench.action.resetFocusedViewLocation";
-    pub const workbench_action_resetUserData: &str = "workbench.action.resetUserData";
-    pub const workbench_action_resetViewLocations: &str = "workbench.action.resetViewLocations";
-    pub const workbench_action_restartExtensionHost: &str = "workbench.action.restartExtensionHost";
-    pub const workbench_action_restoreAuxiliaryBar: &str = "workbench.action.restoreAuxiliaryBar";
-    pub const workbench_action_restoreEditorsToMainWindow: &str = "workbench.action.restoreEditorsToMainWindow";
-    pub const workbench_action_returnToPrimaryFolderLocation: &str = "workbench.action.returnToPrimaryFolderLocation";
-    pub const workbench_action_revealUserDataFolder: &str = "workbench.action.revealUserDataFolder";
-    pub const workbench_action_revertAndCloseActiveEditor: &str = "workbench.action.revertAndCloseActiveEditor";
-    pub const workbench_action_saveLayout: &str = "workbench.action.saveLayout";
-    pub const workbench_action_saveWorkspaceAs: &str = "workbench.action.saveWorkspaceAs";
-    pub const workbench_action_selectIconTheme: &str = "workbench.action.selectIconTheme";
-    pub const workbench_action_selectProductIconTheme: &str = "workbench.action.selectProductIconTheme";
-    pub const workbench_action_selectTheme: &str = "workbench.action.selectTheme";
-    pub const workbench_action_sessions_changeRemoteAgentHostLocationPreference: &str = "workbench.action.sessions.changeRemoteAgentHostLocationPreference";
-    pub const workbench_action_sessions_changesRepositoryPicker: &str = "workbench.action.sessions.changesRepositoryPicker";
-    pub const workbench_action_sessions_customizeWelcomeMessage: &str = "workbench.action.sessions.customizeWelcomeMessage";
-    pub const workbench_action_sessions_hideWelcomeMessage: &str = "workbench.action.sessions.hideWelcomeMessage";
-    pub const workbench_action_sessions_newSession_pickFolderQuickPick: &str = "workbench.action.sessions.newSession.pickFolderQuickPick";
-    pub const workbench_action_sessions_syncChanges: &str = "workbench.action.sessions.syncChanges";
-    pub const workbench_action_setDefaultLogLevel: &str = "workbench.action.setDefaultLogLevel";
-    pub const workbench_action_setLogLevel: &str = "workbench.action.setLogLevel";
-    pub const workbench_action_setNotificationsPosition_bottomLeft: &str = "workbench.action.setNotificationsPosition.bottomLeft";
-    pub const workbench_action_setNotificationsPosition_bottomRight: &str = "workbench.action.setNotificationsPosition.bottomRight";
-    pub const workbench_action_setNotificationsPosition_topRight: &str = "workbench.action.setNotificationsPosition.topRight";
-    pub const workbench_action_share: &str = "workbench.action.share";
-    pub const workbench_action_showAboutDialog: &str = "workbench.action.showAboutDialog";
-    pub const workbench_action_showAgentSessionsQuickAccess: &str = "workbench.action.showAgentSessionsQuickAccess";
-    pub const workbench_action_showAiToolUsageProfile: &str = "workbench.action.showAiToolUsageProfile";
-    pub const workbench_action_showAllEditors: &str = "workbench.action.showAllEditors";
-    pub const workbench_action_showAllEditorsByMostRecentlyUsed: &str = "workbench.action.showAllEditorsByMostRecentlyUsed";
-    pub const workbench_action_showAllSymbols: &str = "workbench.action.showAllSymbols";
-    pub const workbench_action_showCommands: &str = "workbench.action.showCommands";
-    pub const workbench_action_showCommandsQuickAccess: &str = "workbench.action.showCommandsQuickAccess";
-    pub const workbench_action_showContentTracing: &str = "workbench.action.showContentTracing";
-    pub const workbench_action_showEditorActions: &str = "workbench.action.showEditorActions";
-    pub const workbench_action_showEditorTab: &str = "workbench.action.showEditorTab";
-    pub const workbench_action_showEditorsInActiveGroup: &str = "workbench.action.showEditorsInActiveGroup";
-    pub const workbench_action_showEditorsInGroup: &str = "workbench.action.showEditorsInGroup";
-    pub const workbench_action_showFilesQuickAccess: &str = "workbench.action.showFilesQuickAccess";
-    pub const workbench_action_showGPUInfo: &str = "workbench.action.showGPUInfo";
-    pub const workbench_action_showHover: &str = "workbench.action.showHover";
-    pub const workbench_action_showInteractivePlayground: &str = "workbench.action.showInteractivePlayground";
-    pub const workbench_action_showLanguageExtensions: &str = "workbench.action.showLanguageExtensions";
-    pub const workbench_action_showLogs: &str = "workbench.action.showLogs";
-    pub const workbench_action_showMultipleEditorTabs: &str = "workbench.action.showMultipleEditorTabs";
-    pub const workbench_action_showOutputChannels: &str = "workbench.action.showOutputChannels";
-    pub const workbench_action_showPolicyDiagnostics: &str = "workbench.action.showPolicyDiagnostics";
-    pub const workbench_action_showRuntimeExtensions: &str = "workbench.action.showRuntimeExtensions";
-    pub const workbench_action_showTelemetry: &str = "workbench.action.showTelemetry";
-    pub const workbench_action_showWindowLog: &str = "workbench.action.showWindowLog";
-    pub const workbench_action_snapshotTrackedDisposables: &str = "workbench.action.snapshotTrackedDisposables";
-    pub const workbench_action_speech_stopReadAloud: &str = "workbench.action.speech.stopReadAloud";
-    pub const workbench_action_splitEditor: &str = "workbench.action.splitEditor";
-    pub const workbench_action_splitEditorDown: &str = "workbench.action.splitEditorDown";
-    pub const workbench_action_splitEditorInGroup: &str = "workbench.action.splitEditorInGroup";
-    pub const workbench_action_splitEditorLeft: &str = "workbench.action.splitEditorLeft";
-    pub const workbench_action_splitEditorOrthogonal: &str = "workbench.action.splitEditorOrthogonal";
-    pub const workbench_action_splitEditorRight: &str = "workbench.action.splitEditorRight";
-    pub const workbench_action_splitEditorToAboveGroup: &str = "workbench.action.splitEditorToAboveGroup";
-    pub const workbench_action_splitEditorToBelowGroup: &str = "workbench.action.splitEditorToBelowGroup";
-    pub const workbench_action_splitEditorToFirstGroup: &str = "workbench.action.splitEditorToFirstGroup";
-    pub const workbench_action_splitEditorToLastGroup: &str = "workbench.action.splitEditorToLastGroup";
-    pub const workbench_action_splitEditorToLeftGroup: &str = "workbench.action.splitEditorToLeftGroup";
-    pub const workbench_action_splitEditorToNextGroup: &str = "workbench.action.splitEditorToNextGroup";
-    pub const workbench_action_splitEditorToPreviousGroup: &str = "workbench.action.splitEditorToPreviousGroup";
-    pub const workbench_action_splitEditorToRightGroup: &str = "workbench.action.splitEditorToRightGroup";
-    pub const workbench_action_splitEditorUp: &str = "workbench.action.splitEditorUp";
-    pub const workbench_action_startHeapTracing: &str = "workbench.action.startHeapTracing";
-    pub const workbench_action_startTracing: &str = "workbench.action.startTracing";
-    pub const workbench_action_startTrackDisposables: &str = "workbench.action.startTrackDisposables";
-    pub const workbench_action_stopTracing: &str = "workbench.action.stopTracing";
-    pub const workbench_action_stopTrackDisposables: &str = "workbench.action.stopTrackDisposables";
-    pub const workbench_action_switchFolderLocation: &str = "workbench.action.switchFolderLocation";
-    pub const workbench_action_switchLayout: &str = "workbench.action.switchLayout";
-    pub const workbench_action_switchToDefaultLayout: &str = "workbench.action.switchToDefaultLayout";
-    pub const workbench_action_switchToMainWindow: &str = "workbench.action.switchToMainWindow";
-    pub const workbench_action_syncAccountPolicy: &str = "workbench.action.syncAccountPolicy";
-    pub const workbench_action_tasks_build: &str = "workbench.action.tasks.build";
-    pub const workbench_action_tasks_configureDefaultBuildTask: &str = "workbench.action.tasks.configureDefaultBuildTask";
-    pub const workbench_action_tasks_configureDefaultTestTask: &str = "workbench.action.tasks.configureDefaultTestTask";
-    pub const workbench_action_tasks_configureTaskRunner: &str = "workbench.action.tasks.configureTaskRunner";
-    pub const workbench_action_tasks_manageAutomaticRunning: &str = "workbench.action.tasks.manageAutomaticRunning";
-    pub const workbench_action_tasks_openUserTasks: &str = "workbench.action.tasks.openUserTasks";
-    pub const workbench_action_tasks_openWorkspaceFileTasks: &str = "workbench.action.tasks.openWorkspaceFileTasks";
-    pub const workbench_action_tasks_reRunTask: &str = "workbench.action.tasks.reRunTask";
-    pub const workbench_action_tasks_rerunAllRunningTasks: &str = "workbench.action.tasks.rerunAllRunningTasks";
-    pub const workbench_action_tasks_rerunForActiveTerminal: &str = "workbench.action.tasks.rerunForActiveTerminal";
-    pub const workbench_action_tasks_restartTask: &str = "workbench.action.tasks.restartTask";
-    pub const workbench_action_tasks_runTask: &str = "workbench.action.tasks.runTask";
-    pub const workbench_action_tasks_showLog: &str = "workbench.action.tasks.showLog";
-    pub const workbench_action_tasks_showTasks: &str = "workbench.action.tasks.showTasks";
-    pub const workbench_action_tasks_terminate: &str = "workbench.action.tasks.terminate";
-    pub const workbench_action_tasks_test: &str = "workbench.action.tasks.test";
-    pub const workbench_action_tasks_toggleProblems: &str = "workbench.action.tasks.toggleProblems";
-    pub const workbench_action_terminal_chat_disableSessionAutoApproval: &str = "workbench.action.terminal.chat.disableSessionAutoApproval";
-    pub const workbench_action_terminal_chat_focusMostRecentChatTerminal: &str = "workbench.action.terminal.chat.focusMostRecentChatTerminal";
-    pub const workbench_action_terminal_chat_focusMostRecentChatTerminalOutput: &str = "workbench.action.terminal.chat.focusMostRecentChatTerminalOutput";
-    pub const workbench_action_terminal_chat_focusTerminalByExecutionID: &str = "workbench.action.terminal.chat.focusTerminalByExecutionId";
-    pub const workbench_action_terminal_chat_focusTerminalByID: &str = "workbench.action.terminal.chat.focusTerminalById";
-    pub const workbench_action_terminal_chat_openTerminalSettingsLink: &str = "workbench.action.terminal.chat.openTerminalSettingsLink";
-    pub const workbench_action_terminal_chat_viewHiddenChatTerminals: &str = "workbench.action.terminal.chat.viewHiddenChatTerminals";
-    pub const workbench_action_terminal_focusAccessibleBuffer: &str = "workbench.action.terminal.focusAccessibleBuffer";
-    pub const workbench_action_terminal_launchHelp: &str = "workbench.action.terminal.launchHelp";
-    pub const workbench_action_terminal_new: &str = "workbench.action.terminal.new";
-    pub const workbench_action_terminal_newWithProfile: &str = "workbench.action.terminal.newWithProfile";
-    pub const workbench_action_terminal_openNativeConsole: &str = "workbench.action.terminal.openNativeConsole";
-    pub const workbench_action_terminal_pastePwsh: &str = "workbench.action.terminal.pastePwsh";
-    pub const workbench_action_terminal_sendSequence: &str = "workbench.action.terminal.sendSequence";
-    pub const workbench_action_toggleActivityBarVisibility: &str = "workbench.action.toggleActivityBarVisibility";
-    pub const workbench_action_toggleAutoSave: &str = "workbench.action.toggleAutoSave";
-    pub const workbench_action_toggleAuxiliaryBar: &str = "workbench.action.toggleAuxiliaryBar";
-    pub const workbench_action_toggleCenteredLayout: &str = "workbench.action.toggleCenteredLayout";
-    pub const workbench_action_toggleCommenting: &str = "workbench.action.toggleCommenting";
-    pub const workbench_action_toggleCompactAuxiliaryWindow: &str = "workbench.action.toggleCompactAuxiliaryWindow";
-    pub const workbench_action_toggleConfirmBeforeClose: &str = "workbench.action.toggleConfirmBeforeClose";
-    pub const workbench_action_toggleDevTools: &str = "workbench.action.toggleDevTools";
-    pub const workbench_action_toggleEditorGroupLayout: &str = "workbench.action.toggleEditorGroupLayout";
-    pub const workbench_action_toggleEditorGroupLock: &str = "workbench.action.toggleEditorGroupLock";
-    pub const workbench_action_toggleEditorType: &str = "workbench.action.toggleEditorType";
-    pub const workbench_action_toggleEditorVisibility: &str = "workbench.action.toggleEditorVisibility";
-    pub const workbench_action_toggleEditorWidths: &str = "workbench.action.toggleEditorWidths";
-    pub const workbench_action_toggleFullScreen: &str = "workbench.action.toggleFullScreen";
-    pub const workbench_action_toggleKeepEditors: &str = "workbench.action.toggleKeepEditors";
-    pub const workbench_action_toggleKeybindingsLog: &str = "workbench.action.toggleKeybindingsLog";
-    pub const workbench_action_toggleLightDarkThemes: &str = "workbench.action.toggleLightDarkThemes";
-    pub const workbench_action_toggleLockedScrolling: &str = "workbench.action.toggleLockedScrolling";
-    pub const workbench_action_toggleMaximizeEditorGroup: &str = "workbench.action.toggleMaximizeEditorGroup";
-    pub const workbench_action_toggleMaximizedAuxiliaryBar: &str = "workbench.action.toggleMaximizedAuxiliaryBar";
-    pub const workbench_action_toggleMaximizedPanel: &str = "workbench.action.toggleMaximizedPanel";
-    pub const workbench_action_toggleMenuBar: &str = "workbench.action.toggleMenuBar";
-    pub const workbench_action_toggleModalEditorMaximized: &str = "workbench.action.toggleModalEditorMaximized";
-    pub const workbench_action_toggleModalEditorSidebar: &str = "workbench.action.toggleModalEditorSidebar";
-    pub const workbench_action_toggleMultiCursorModifier: &str = "workbench.action.toggleMultiCursorModifier";
-    pub const workbench_action_toggleNotebookClipboardLog: &str = "workbench.action.toggleNotebookClipboardLog";
-    pub const workbench_action_togglePanel: &str = "workbench.action.togglePanel";
-    pub const workbench_action_toggleScreencastMode: &str = "workbench.action.toggleScreencastMode";
-    pub const workbench_action_toggleSeparatePinnedEditorTabs: &str = "workbench.action.toggleSeparatePinnedEditorTabs";
-    pub const workbench_action_toggleSidebarPosition: &str = "workbench.action.toggleSidebarPosition";
-    pub const workbench_action_toggleSidebarVisibility: &str = "workbench.action.toggleSidebarVisibility";
-    pub const workbench_action_toggleSplitEditorInGroup: &str = "workbench.action.toggleSplitEditorInGroup";
-    pub const workbench_action_toggleSplitEditorInGroupLayout: &str = "workbench.action.toggleSplitEditorInGroupLayout";
-    pub const workbench_action_toggleStatusbarVisibility: &str = "workbench.action.toggleStatusbarVisibility";
-    pub const workbench_action_toggleWindowAlwaysOnTop: &str = "workbench.action.toggleWindowAlwaysOnTop";
-    pub const workbench_action_toggleZenMode: &str = "workbench.action.toggleZenMode";
-    pub const workbench_action_triggerReconnect: &str = "workbench.action.triggerReconnect";
-    pub const workbench_action_troubleshootIssue_start: &str = "workbench.action.troubleshootIssue.start";
-    pub const workbench_action_troubleshootIssue_stop: &str = "workbench.action.troubleshootIssue.stop";
-    pub const workbench_action_tryNewDefaultThemes: &str = "workbench.action.tryNewDefaultThemes";
-    pub const workbench_action_unifiedQuickAccess: &str = "workbench.action.unifiedQuickAccess";
-    pub const workbench_action_uninstallCommandLine: &str = "workbench.action.uninstallCommandLine";
-    pub const workbench_action_unlockEditorGroup: &str = "workbench.action.unlockEditorGroup";
-    pub const workbench_action_unpinActiveEditor: &str = "workbench.action.unpinActiveEditor";
-    pub const workbench_action_unpinEditor: &str = "workbench.action.unpinEditor";
-    pub const workbench_action_url_openURL: &str = "workbench.action.url.openUrl";
-    pub const workbench_action_webview_openDeveloperTools: &str = "workbench.action.webview.openDeveloperTools";
-    pub const workbench_action_webview_reloadWebviewAction: &str = "workbench.action.webview.reloadWebviewAction";
-    pub const workbench_action_welcomeOnboarding2026: &str = "workbench.action.welcomeOnboarding2026";
-    pub const workbench_action_zenHideEditorTabs: &str = "workbench.action.zenHideEditorTabs";
-    pub const workbench_action_zenShowEditorTab: &str = "workbench.action.zenShowEditorTab";
-    pub const workbench_action_zenShowMultipleEditorTabs: &str = "workbench.action.zenShowMultipleEditorTabs";
-    pub const workbench_action_zoomIn: &str = "workbench.action.zoomIn";
-    pub const workbench_action_zoomOut: &str = "workbench.action.zoomOut";
-    pub const workbench_action_zoomReset: &str = "workbench.action.zoomReset";
-    pub const workbench_actions_accounts_signIn: &str = "workbench.actions.accounts.signIn";
-    pub const workbench_actions_problems_quickfix: &str = "workbench.actions.problems.quickfix";
-    pub const workbench_actions_syncData_reset: &str = "workbench.actions.syncData.reset";
-    pub const workbench_actions_updateIndicator: &str = "workbench.actions.updateIndicator";
-    pub const workbench_agentPlugins_browse: &str = "workbench.agentPlugins.browse";
-    pub const workbench_agentPlugins_checkForUpdates: &str = "workbench.agentPlugins.checkForUpdates";
-    pub const workbench_agentPlugins_forceUpdate: &str = "workbench.agentPlugins.forceUpdate";
-    pub const workbench_agentPlugins_refreshMarketplaces: &str = "workbench.agentPlugins.refreshMarketplaces";
-    pub const workbench_agentSessions_action_copyIssueURL: &str = "workbench.agentSessions.action.copyIssueUrl";
-    pub const workbench_agentSessions_action_copyPullRequestURL: &str = "workbench.agentSessions.action.copyPullRequestUrl";
-    pub const workbench_agentSessions_action_openIssue: &str = "workbench.agentSessions.action.openIssue";
-    pub const workbench_agentSessions_action_openPullRequestChanges: &str = "workbench.agentSessions.action.openPullRequestChanges";
-    pub const workbench_agentSessions_action_viewChanges: &str = "workbench.agentSessions.action.viewChanges";
-    pub const workbench_agentSessions_changes_collapseUnchangedRegions: &str = "workbench.agentSessions.changes.collapseUnchangedRegions";
-    pub const workbench_agentSessions_changes_expandFullFile: &str = "workbench.agentSessions.changes.expandFullFile";
-    pub const workbench_agentSessions_changes_openFile: &str = "workbench.agentSessions.changes.openFile";
-    pub const workbench_agentSessions_newSessionFromPullRequest: &str = "workbench.agentSessions.newSessionFromPullRequest";
-    pub const workbench_banner_focusBanner: &str = "workbench.banner.focusBanner";
-    pub const workbench_banner_focusNextAction: &str = "workbench.banner.focusNextAction";
-    pub const workbench_banner_focusPreviousAction: &str = "workbench.banner.focusPreviousAction";
-    pub const workbench_browser_reloadMenu: &str = "workbench.browser.reloadMenu";
-    pub const workbench_browser_showInTitleBar: &str = "workbench.browser.showInTitleBar";
-    pub const workbench_changesView_action_setListViewMode: &str = "workbench.changesView.action.setListViewMode";
-    pub const workbench_changesView_action_setTreeViewMode: &str = "workbench.changesView.action.setTreeViewMode";
-    pub const workbench_changesView_action_viewChanges: &str = "workbench.changesView.action.viewChanges";
-    pub const workbench_changesView_headerActions: &str = "workbench.changesView.headerActions";
-    pub const workbench_command_new_agent: &str = "workbench.command.new.agent";
-    pub const workbench_command_new_instructions: &str = "workbench.command.new.instructions";
-    pub const workbench_command_new_prompt: &str = "workbench.command.new.prompt";
-    pub const workbench_command_new_skill: &str = "workbench.command.new.skill";
-    pub const workbench_command_new_untitled_prompt: &str = "workbench.command.new.untitled.prompt";
-    pub const workbench_debug_action_addDebugSessionToChat: &str = "workbench.debug.action.addDebugSessionToChat";
-    pub const workbench_debug_action_addScopeToChat: &str = "workbench.debug.action.addScopeToChat";
-    pub const workbench_debug_action_addVariableToChat: &str = "workbench.debug.action.addVariableToChat";
-    pub const workbench_debug_action_addWatchExpressionToChat: &str = "workbench.debug.action.addWatchExpressionToChat";
-    pub const workbench_debug_action_copyAll: &str = "workbench.debug.action.copyAll";
-    pub const workbench_debug_action_editBreakpointAction: &str = "workbench.debug.action.editBreakpointAction";
-    pub const workbench_debug_action_focusRepl: &str = "workbench.debug.action.focusRepl";
-    pub const workbench_debug_panel_action_clearReplAction: &str = "workbench.debug.panel.action.clearReplAction";
-    pub const workbench_debug_viewlet_action_addDataBreakpointOnAddress: &str = "workbench.debug.viewlet.action.addDataBreakpointOnAddress";
-    pub const workbench_debug_viewlet_action_addFunctionBreakpointAction: &str = "workbench.debug.viewlet.action.addFunctionBreakpointAction";
-    pub const workbench_debug_viewlet_action_addWatchExpression: &str = "workbench.debug.viewlet.action.addWatchExpression";
-    pub const workbench_debug_viewlet_action_copyAllWatchExpressions: &str = "workbench.debug.viewlet.action.copyAllWatchExpressions";
-    pub const workbench_debug_viewlet_action_copyValue: &str = "workbench.debug.viewlet.action.copyValue";
-    pub const workbench_debug_viewlet_action_copyWorkspaceVariableValue: &str = "workbench.debug.viewlet.action.copyWorkspaceVariableValue";
-    pub const workbench_debug_viewlet_action_disableAllBreakpoints: &str = "workbench.debug.viewlet.action.disableAllBreakpoints";
-    pub const workbench_debug_viewlet_action_editDataBreakpointOnAddress: &str = "workbench.debug.viewlet.action.editDataBreakpointOnAddress";
-    pub const workbench_debug_viewlet_action_enableAllBreakpoints: &str = "workbench.debug.viewlet.action.enableAllBreakpoints";
-    pub const workbench_debug_viewlet_action_reapplyBreakpointsAction: &str = "workbench.debug.viewlet.action.reapplyBreakpointsAction";
-    pub const workbench_debug_viewlet_action_removeAllBreakpoints: &str = "workbench.debug.viewlet.action.removeAllBreakpoints";
-    pub const workbench_debug_viewlet_action_removeAllWatchExpressions: &str = "workbench.debug.viewlet.action.removeAllWatchExpressions";
-    pub const workbench_debug_viewlet_action_removeBreakpoint: &str = "workbench.debug.viewlet.action.removeBreakpoint";
-    pub const workbench_debug_viewlet_action_toggleBreakpointsActivatedAction: &str = "workbench.debug.viewlet.action.toggleBreakpointsActivatedAction";
-    pub const workbench_debug_viewlet_action_toggleBreakpointsPresentation: &str = "workbench.debug.viewlet.action.toggleBreakpointsPresentation";
-    pub const workbench_debug_viewlet_action_viewMemory: &str = "workbench.debug.viewlet.action.viewMemory";
-    pub const workbench_edit_chat_cancel: &str = "workbench.edit.chat.cancel";
-    pub const workbench_editSessions_actions_delete: &str = "workbench.editSessions.actions.delete";
-    pub const workbench_editSessions_actions_deleteAll: &str = "workbench.editSessions.actions.deleteAll";
-    pub const workbench_editSessions_actions_resetAuth: &str = "workbench.editSessions.actions.resetAuth";
-    pub const workbench_editSessions_actions_resume: &str = "workbench.editSessions.actions.resume";
-    pub const workbench_editSessions_actions_resumeFromSerializedPayload: &str = "workbench.editSessions.actions.resumeFromSerializedPayload";
-    pub const workbench_editSessions_actions_resumeLatest: &str = "workbench.editSessions.actions.resumeLatest";
-    pub const workbench_editSessions_actions_showEditSessions: &str = "workbench.editSessions.actions.showEditSessions";
-    pub const workbench_editSessions_actions_showOutputChannel: &str = "workbench.editSessions.actions.showOutputChannel";
-    pub const workbench_editSessions_actions_signIn: &str = "workbench.editSessions.actions.signIn";
-    pub const workbench_editSessions_actions_store: &str = "workbench.editSessions.actions.store";
-    pub const workbench_editSessions_actions_storeCurrent: &str = "workbench.editSessions.actions.storeCurrent";
-    pub const workbench_editor_showTabs: &str = "workbench.editor.showTabs";
-    pub const workbench_experimental_requestHidDevice: &str = "workbench.experimental.requestHidDevice";
-    pub const workbench_experimental_requestSerialPort: &str = "workbench.experimental.requestSerialPort";
-    pub const workbench_experimental_requestUsbDevice: &str = "workbench.experimental.requestUsbDevice";
-    pub const workbench_experimental_share_enabled: &str = "workbench.experimental.share.enabled";
-    pub const workbench_extensions_action_clearLanguage: &str = "workbench.extensions.action.clearLanguage";
-    pub const workbench_extensions_action_configureWorkspaceFolderRecommendedExtensions: &str = "workbench.extensions.action.configureWorkspaceFolderRecommendedExtensions";
-    pub const workbench_extensions_action_configureWorkspaceRecommendedExtensions: &str = "workbench.extensions.action.configureWorkspaceRecommendedExtensions";
-    pub const workbench_extensions_action_copyExtension: &str = "workbench.extensions.action.copyExtension";
-    pub const workbench_extensions_action_copyExtensionID: &str = "workbench.extensions.action.copyExtensionId";
-    pub const workbench_extensions_action_copyLink: &str = "workbench.extensions.action.copyLink";
-    pub const workbench_extensions_action_debugExtensionHost: &str = "workbench.extensions.action.debugExtensionHost";
-    pub const workbench_extensions_action_devtoolsExtensionHost: &str = "workbench.extensions.action.devtoolsExtensionHost";
-    pub const workbench_extensions_action_extensionHostProfile: &str = "workbench.extensions.action.extensionHostProfile";
-    pub const workbench_extensions_action_install_anotherVersion: &str = "workbench.extensions.action.install.anotherVersion";
-    pub const workbench_extensions_action_install_specificVersion: &str = "workbench.extensions.action.install.specificVersion";
-    pub const workbench_extensions_action_installRecommendedExtension: &str = "workbench.extensions.action.installRecommendedExtension";
-    pub const workbench_extensions_action_manageAuthorizedExtensionURIs: &str = "workbench.extensions.action.manageAuthorizedExtensionURIs";
-    pub const workbench_extensions_action_openExtensionHostProfile: &str = "workbench.extensions.action.openExtensionHostProfile";
-    pub const workbench_extensions_action_openExtensionsFolder: &str = "workbench.extensions.action.openExtensionsFolder";
-    pub const workbench_extensions_action_openInstalledWebExtensionsResource: &str = "workbench.extensions.action.openInstalledWebExtensionsResource";
-    pub const workbench_extensions_action_saveExtensionHostProfile: &str = "workbench.extensions.action.saveExtensionHostProfile";
-    pub const workbench_extensions_action_setColorTheme: &str = "workbench.extensions.action.setColorTheme";
-    pub const workbench_extensions_action_setDisplayLanguage: &str = "workbench.extensions.action.setDisplayLanguage";
-    pub const workbench_extensions_action_setFileIconTheme: &str = "workbench.extensions.action.setFileIconTheme";
-    pub const workbench_extensions_action_setProductIconTheme: &str = "workbench.extensions.action.setProductIconTheme";
-    pub const workbench_extensions_action_showExtensionsForLanguage: &str = "workbench.extensions.action.showExtensionsForLanguage";
-    pub const workbench_extensions_action_showExtensionsWithIDs: &str = "workbench.extensions.action.showExtensionsWithIds";
-    pub const workbench_extensions_action_showRecommendedExtension: &str = "workbench.extensions.action.showRecommendedExtension";
-    pub const workbench_extensions_action_stopExtensionHostProfile: &str = "workbench.extensions.action.stopExtensionHostProfile";
-    pub const workbench_extensions_action_toggleAutoUpdateForExtension: &str = "workbench.extensions.action.toggleAutoUpdateForExtension";
-    pub const workbench_extensions_action_toggleAutoUpdatesForPublisher: &str = "workbench.extensions.action.toggleAutoUpdatesForPublisher";
-    pub const workbench_extensions_action_togglePreRlease: &str = "workbench.extensions.action.togglePreRlease";
-    pub const workbench_extensions_actions_gallery_signIn: &str = "workbench.extensions.actions.gallery.signIn";
-    pub const workbench_extensions_actions_installLocalExtensionsInRemote: &str = "workbench.extensions.actions.installLocalExtensionsInRemote";
-    pub const workbench_extensions_installExtension: &str = "workbench.extensions.installExtension";
-    pub const workbench_extensions_installLocalExtensions: &str = "workbench.extensions.installLocalExtensions";
-    pub const workbench_extensions_installMissingDependencies: &str = "workbench.extensions.installMissingDependencies";
-    pub const workbench_extensions_search: &str = "workbench.extensions.search";
-    pub const workbench_extensions_uninstallExtension: &str = "workbench.extensions.uninstallExtension";
-    pub const workbench_files_action_closeGroup: &str = "workbench.files.action.closeGroup";
-    pub const workbench_files_action_collapseExplorerFolders: &str = "workbench.files.action.collapseExplorerFolders";
-    pub const workbench_files_action_compareFileWith: &str = "workbench.files.action.compareFileWith";
-    pub const workbench_files_action_compareNewUntitledTextFiles: &str = "workbench.files.action.compareNewUntitledTextFiles";
-    pub const workbench_files_action_compareWithClipboard: &str = "workbench.files.action.compareWithClipboard";
-    pub const workbench_files_action_compareWithSaved: &str = "workbench.files.action.compareWithSaved";
-    pub const workbench_files_action_configureSaveConflict: &str = "workbench.files.action.configureSaveConflict";
-    pub const workbench_files_action_createFileFromExplorer: &str = "workbench.files.action.createFileFromExplorer";
-    pub const workbench_files_action_createFolderFromExplorer: &str = "workbench.files.action.createFolderFromExplorer";
-    pub const workbench_files_action_createMissingFile: &str = "workbench.files.action.createMissingFile";
-    pub const workbench_files_action_focusFilesExplorer: &str = "workbench.files.action.focusFilesExplorer";
-    pub const workbench_files_action_openFolder: &str = "workbench.files.action.openFolder";
-    pub const workbench_files_action_refreshFilesExplorer: &str = "workbench.files.action.refreshFilesExplorer";
-    pub const workbench_files_action_resolveConflict: &str = "workbench.files.action.resolveConflict";
-    pub const workbench_files_action_resolveConflictLearnMore: &str = "workbench.files.action.resolveConflictLearnMore";
-    pub const workbench_files_action_resolveConflictLearnMoreDoNotShowAgain: &str = "workbench.files.action.resolveConflictLearnMoreDoNotShowAgain";
-    pub const workbench_files_action_reveal: &str = "workbench.files.action.reveal";
-    pub const workbench_files_action_revertModel: &str = "workbench.files.action.revertModel";
-    pub const workbench_files_action_saveAllInGroup: &str = "workbench.files.action.saveAllInGroup";
-    pub const workbench_files_action_saveIgnoreModifiedSince: &str = "workbench.files.action.saveIgnoreModifiedSince";
-    pub const workbench_files_action_saveModel: &str = "workbench.files.action.saveModel";
-    pub const workbench_files_action_saveModelAs: &str = "workbench.files.action.saveModelAs";
-    pub const workbench_files_action_saveModelElevated: &str = "workbench.files.action.saveModelElevated";
-    pub const workbench_files_action_showActiveFileInExplorer: &str = "workbench.files.action.showActiveFileInExplorer";
-    pub const workbench_files_action_unlock: &str = "workbench.files.action.unlock";
-    pub const workbench_getCodeExchangeProxyEndpoints: &str = "workbench.getCodeExchangeProxyEndpoints";
-    pub const workbench_layoutControl_enabled: &str = "workbench.layoutControl.enabled";
-    pub const workbench_mcp_addConfiguration: &str = "workbench.mcp.addConfiguration";
-    pub const workbench_mcp_agentHostServerOptions: &str = "workbench.mcp.agentHostServerOptions";
-    pub const workbench_mcp_authenticateAgentHostServer: &str = "workbench.mcp.authenticateAgentHostServer";
-    pub const workbench_mcp_browseResources: &str = "workbench.mcp.browseResources";
-    pub const workbench_mcp_browseServers: &str = "workbench.mcp.browseServers";
-    pub const workbench_mcp_browseServersPage: &str = "workbench.mcp.browseServersPage";
-    pub const workbench_mcp_configureSamplingModels: &str = "workbench.mcp.configureSamplingModels";
-    pub const workbench_mcp_editStoredInput: &str = "workbench.mcp.editStoredInput";
-    pub const workbench_mcp_installFromManifest: &str = "workbench.mcp.installFromManifest";
-    pub const workbench_mcp_listServer: &str = "workbench.mcp.listServer";
-    pub const workbench_mcp_openRemoteUserMCPJSON: &str = "workbench.mcp.openRemoteUserMcpJson";
-    pub const workbench_mcp_openUserMCPJSON: &str = "workbench.mcp.openUserMcpJson";
-    pub const workbench_mcp_openWorkspaceFolderMCPJSON: &str = "workbench.mcp.openWorkspaceFolderMcpJson";
-    pub const workbench_mcp_openWorkspaceMCPJSON: &str = "workbench.mcp.openWorkspaceMcpJson";
-    pub const workbench_mcp_removeStoredInput: &str = "workbench.mcp.removeStoredInput";
-    pub const workbench_mcp_resetCachedTools: &str = "workbench.mcp.resetCachedTools";
-    pub const workbench_mcp_resetTrust: &str = "workbench.mcp.resetTrust";
-    pub const workbench_mcp_restartServer: &str = "workbench.mcp.restartServer";
-    pub const workbench_mcp_serverOptions: &str = "workbench.mcp.serverOptions";
-    pub const workbench_mcp_serverOptionsInConfirmation: &str = "workbench.mcp.serverOptionsInConfirmation";
-    pub const workbench_mcp_setOAuthClientSecret: &str = "workbench.mcp.setOAuthClientSecret";
-    pub const workbench_mcp_showConfiguration: &str = "workbench.mcp.showConfiguration";
-    pub const workbench_mcp_showInstalledServers: &str = "workbench.mcp.showInstalledServers";
-    pub const workbench_mcp_showOutput: &str = "workbench.mcp.showOutput";
-    pub const workbench_mcp_skipAutostart: &str = "workbench.mcp.skipAutostart";
-    pub const workbench_mcp_startPromptForServer: &str = "workbench.mcp.startPromptForServer";
-    pub const workbench_mcp_startServer: &str = "workbench.mcp.startServer";
-    pub const workbench_mcp_stopServer: &str = "workbench.mcp.stopServer";
-    pub const workbench_models_filter: &str = "workbench.models.filter";
-    pub const workbench_navigationControl_enabled: &str = "workbench.navigationControl.enabled";
-    pub const workbench_notebook_action_installMissingViewType: &str = "workbench.notebook.action.installMissingViewType";
-    pub const workbench_notebook_action_installOrEnableMissing: &str = "workbench.notebook.action.installOrEnableMissing";
-    pub const workbench_notebook_action_openAsText: &str = "workbench.notebook.action.openAsText";
-    pub const workbench_notebook_action_openInTextEditor: &str = "workbench.notebook.action.openInTextEditor";
-    pub const workbench_notebook_layout_configure: &str = "workbench.notebook.layout.configure";
-    pub const workbench_notebook_layout_configure_editorTitle: &str = "workbench.notebook.layout.configure.editorTitle";
-    pub const workbench_notebook_layout_gettingStarted: &str = "workbench.notebook.layout.gettingStarted";
-    pub const workbench_notebook_layout_select: &str = "workbench.notebook.layout.select";
-    pub const workbench_notebook_layout_webview_reset: &str = "workbench.notebook.layout.webview.reset";
-    pub const workbench_notifications_showInTitleBar: &str = "workbench.notifications.showInTitleBar";
-    pub const workbench_profiles_actions_cleanupProfiles: &str = "workbench.profiles.actions.cleanupProfiles";
-    pub const workbench_profiles_actions_createFromCurrentProfile: &str = "workbench.profiles.actions.createFromCurrentProfile";
-    pub const workbench_profiles_actions_createProfile: &str = "workbench.profiles.actions.createProfile";
-    pub const workbench_profiles_actions_createTemporaryProfile: &str = "workbench.profiles.actions.createTemporaryProfile";
-    pub const workbench_profiles_actions_deleteProfile: &str = "workbench.profiles.actions.deleteProfile";
-    pub const workbench_profiles_actions_exportProfile: &str = "workbench.profiles.actions.exportProfile";
-    pub const workbench_profiles_actions_help: &str = "workbench.profiles.actions.help";
-    pub const workbench_profiles_actions_resetWorkspaces: &str = "workbench.profiles.actions.resetWorkspaces";
-    pub const workbench_remote_action_closeUnusedPorts: &str = "workbench.remote.action.closeUnusedPorts";
-    pub const workbench_scm_action_focusNextInput: &str = "workbench.scm.action.focusNextInput";
-    pub const workbench_scm_action_focusNextResourceGroup: &str = "workbench.scm.action.focusNextResourceGroup";
-    pub const workbench_scm_action_focusPreviousInput: &str = "workbench.scm.action.focusPreviousInput";
-    pub const workbench_scm_action_focusPreviousResourceGroup: &str = "workbench.scm.action.focusPreviousResourceGroup";
-    pub const workbench_scm_action_graph_addHistoryItemChangeToChat: &str = "workbench.scm.action.graph.addHistoryItemChangeToChat";
-    pub const workbench_scm_action_graph_addHistoryItemToChat: &str = "workbench.scm.action.graph.addHistoryItemToChat";
-    pub const workbench_scm_action_graph_openFile: &str = "workbench.scm.action.graph.openFile";
-    pub const workbench_scm_action_graph_pickHistoryItemRefs: &str = "workbench.scm.action.graph.pickHistoryItemRefs";
-    pub const workbench_scm_action_graph_pickRepository: &str = "workbench.scm.action.graph.pickRepository";
-    pub const workbench_scm_action_graph_refresh: &str = "workbench.scm.action.graph.refresh";
-    pub const workbench_scm_action_graph_revealCurrentHistoryItem: &str = "workbench.scm.action.graph.revealCurrentHistoryItem";
-    pub const workbench_scm_action_graph_setListViewMode: &str = "workbench.scm.action.graph.setListViewMode";
-    pub const workbench_scm_action_graph_setTreeViewMode: &str = "workbench.scm.action.graph.setTreeViewMode";
-    pub const workbench_scm_action_graph_summarizeHistoryItem: &str = "workbench.scm.action.graph.summarizeHistoryItem";
-    pub const workbench_scm_action_graph_viewChanges: &str = "workbench.scm.action.graph.viewChanges";
-    pub const workbench_scm_action_setListViewModeNavigation: &str = "workbench.scm.action.setListViewModeNavigation";
-    pub const workbench_scm_action_setTreeViewModeNavigation: &str = "workbench.scm.action.setTreeViewModeNavigation";
-    pub const workbench_scm_action_toggleShowStructuralDiff: &str = "workbench.scm.action.toggleShowStructuralDiff";
-    pub const workbench_statusBar_clearFocus: &str = "workbench.statusBar.clearFocus";
-    pub const workbench_statusBar_focusFirst: &str = "workbench.statusBar.focusFirst";
-    pub const workbench_statusBar_focusLast: &str = "workbench.statusBar.focusLast";
-    pub const workbench_statusBar_focusNext: &str = "workbench.statusBar.focusNext";
-    pub const workbench_statusBar_focusPrevious: &str = "workbench.statusBar.focusPrevious";
-    pub const workbench_testing_action_addTestResultToChat: &str = "workbench.testing.action.addTestResultToChat";
-    pub const workbench_testing_action_fixTestFailureInChat: &str = "workbench.testing.action.fixTestFailureInChat";
-    pub const workbench_trust_configure: &str = "workbench.trust.configure";
-    pub const workbench_trust_manage: &str = "workbench.trust.manage";
-    pub const workbench_userData_actions_cancelTurnOn: &str = "workbench.userData.actions.cancelTurnOn";
-    pub const workbench_userData_actions_openSyncBackupsFolder: &str = "workbench.userData.actions.openSyncBackupsFolder";
-    pub const workbench_userData_actions_signin: &str = "workbench.userData.actions.signin";
-    pub const workbench_userData_actions_turningOn: &str = "workbench.userData.actions.turningOn";
-    pub const workbench_userDataSync_actions_acceptMerges: &str = "workbench.userDataSync.actions.acceptMerges";
-    pub const workbench_userDataSync_actions_configure: &str = "workbench.userDataSync.actions.configure";
-    pub const workbench_userDataSync_actions_help: &str = "workbench.userDataSync.actions.help";
-    pub const workbench_userDataSync_actions_manage: &str = "workbench.userDataSync.actions.manage";
-    pub const workbench_userDataSync_actions_settings: &str = "workbench.userDataSync.actions.settings";
-    pub const workbench_userDataSync_actions_showConflicts: &str = "workbench.userDataSync.actions.showConflicts";
-    pub const workbench_userDataSync_actions_showLog: &str = "workbench.userDataSync.actions.showLog";
-    pub const workbench_userDataSync_actions_showSyncedData: &str = "workbench.userDataSync.actions.showSyncedData";
-    pub const workbench_userDataSync_actions_syncNow: &str = "workbench.userDataSync.actions.syncNow";
-    pub const workbench_userDataSync_actions_turnOff: &str = "workbench.userDataSync.actions.turnOff";
-    pub const workbench_userDataSync_actions_turnOn: &str = "workbench.userDataSync.actions.turnOn";
-    pub const workspacePicker_sessionWorkspace_edit: &str = "workspacePicker.sessionWorkspace.edit";
-    pub const workspacePicker_sessionWorkspace_openInEditor: &str = "workspacePicker.sessionWorkspace.openInEditor";
-    pub const workspacePicker_sessionWorkspace_remove: &str = "workspacePicker.sessionWorkspace.remove";
-    pub const worktreeCleanup_filterMachine: &str = "worktreeCleanup.filterMachine";
-    pub const worktreeCleanup_filterWorkspace: &str = "worktreeCleanup.filterWorkspace";
-    pub const wsl_openDocs: &str = "wsl.openDocs";
-    pub const zenMode_showTabs: &str = "zenMode.showTabs";
+	macro_rules! ID_Constant {
+		($($Name:ident => $Index:literal),* $(,)?) => {
+			$(
+				pub const $Name:&str = STRINGS[$Index];
+			)*
+		};
+	}
+
+	ID_Constant! {
+		Report_Issue => 0,
+		Restart => 1,
+		Show_Sync_Logs => 2,
+		_agentFeedbackReview_accept => 3,
+		_agentFeedbackReview_delete => 4,
+		_agentFeedbackReview_getComments => 5,
+		_agentFeedbackReview_getPullRequestThreadLinks => 6,
+		_agentFeedbackReview_reveal => 7,
+		_agentFeedbackReview_revealAt => 8,
+		_agentFeedbackReview_revealPullRequestThread => 9,
+		_agentHost_localModel_loadAndSend => 10,
+		_agentHost_permission_allow => 11,
+		_agentHost_permission_allowAlways => 12,
+		_agentHost_permission_deny => 13,
+		_aiEdits_clearAiContributions => 14,
+		_aiEdits_clearAllAiContributions => 15,
+		_aiEdits_hasAiContributions => 16,
+		_chat_acceptCommandArgumentHint => 17,
+		_chat_agentHost_manageToolApprovals => 18,
+		_chat_editSessions_accept => 19,
+		_chat_flushUserInteractionTelemetry => 20,
+		_chat_notifyQuestionCarouselAnswer => 21,
+		_chat_pickRepository => 22,
+		_chat_planAwareness_askFromSearch => 23,
+		_chat_planAwareness_closeMoment => 24,
+		_chat_planAwareness_focusCard => 25,
+		_chat_planAwareness_useCopilotFromBanner => 26,
+		_chat_resizeImage => 27,
+		_chat_resolveReadPath => 28,
+		_chat_showCodexContinuation => 29,
+		_chat_showStatusDashboard => 30,
+		_chat_tryPromoModel => 31,
+		_chat_voice_acceptInput => 32,
+		_chat_voice_activateSession => 33,
+		_chat_voice_getCurrentSession => 34,
+		_chat_voice_getSessionInfo => 35,
+		_chat_voice_prepareNewSession => 36,
+		_chat_voice_resolveSession => 37,
+		_chat_voice_selectModel => 38,
+		_chat_voice_switchToSession => 39,
+		_chat_voicePlayback_notifyEnd => 40,
+		_chat_voicePlayback_notifyStart => 41,
+		_chat_voicePlayback_replay => 42,
+		_chat_voicePlayback_stop => 43,
+		_developer_getConfigurationInformation => 44,
+		_executeCodeActionProvider => 45,
+		_executeCodeLensProvider => 46,
+		_executeColorPresentationProvider => 47,
+		_executeCompletionItemProvider => 48,
+		_executeDataToNotebook => 49,
+		_executeDeclarationProvider => 50,
+		_executeDeclarationProvider_recursive => 51,
+		_executeDefinitionProvider => 52,
+		_executeDefinitionProvider_recursive => 53,
+		_executeDocumentColorProvider => 54,
+		_executeDocumentHighlights => 55,
+		_executeDocumentRenameProvider => 56,
+		_executeDocumentSymbolProvider => 57,
+		_executeFoldingRangeProvider => 58,
+		_executeFormatDocumentProvider => 59,
+		_executeFormatOnTypeProvider => 60,
+		_executeFormatRangeProvider => 61,
+		_executeHoverProvider => 62,
+		_executeHoverProvider_recursive => 63,
+		_executeImplementationProvider => 64,
+		_executeImplementationProvider_recursive => 65,
+		_executeInlayHintProvider => 66,
+		_executeInlineValueProvider => 67,
+		_executeLinkProvider => 68,
+		_executeNotebookToData => 69,
+		_executeNotebookVariableProvider => 70,
+		_executePrepareCallHierarchy => 71,
+		_executePrepareRename => 72,
+		_executePrepareTypeHierarchy => 73,
+		_executeProvideIncomingCalls => 74,
+		_executeProvideOutgoingCalls => 75,
+		_executeProvideSubtypes => 76,
+		_executeProvideSupertypes => 77,
+		_executeReferenceProvider => 78,
+		_executeReferenceProvider_recursive => 79,
+		_executeSelectionRangeProvider => 80,
+		_executeSignatureHelpProvider => 81,
+		_executeStructuralDiffProvider => 82,
+		_executeTypeDefinitionProvider => 83,
+		_executeTypeDefinitionProvider_recursive => 84,
+		_executeWorkspaceSymbolProvider => 85,
+		_extensionTests_getLogLevel => 86,
+		_extensionTests_setLogLevel => 87,
+		_extensions_manage => 88,
+		_files_newWindow => 89,
+		_files_pickFolderAndOpen => 90,
+		_files_windowOpen => 91,
+		_generateCommandsDocumentation => 92,
+		_generateContextKeyInfo => 93,
+		_getAllCommands => 94,
+		_getAllSettings => 95,
+		_interactive_open => 96,
+		_issues_getSystemStatus => 97,
+		_listExtensionPromptFiles => 98,
+		_manageAccountPreferencesForExtension => 99,
+		_manageAccountPreferencesForMCPServer => 100,
+		_manageTrustedExtensionsForAccount => 101,
+		_manageTrustedMCPServersForAccount => 102,
+		_notebook_selectKernel => 103,
+		_open => 104,
+		_open_mergeEditor => 105,
+		_openChild => 106,
+		_provideDocumentRangeSemanticTokens => 107,
+		_provideDocumentRangeSemanticTokensLegend => 108,
+		_provideDocumentSemanticTokens => 109,
+		_provideDocumentSemanticTokensLegend => 110,
+		_remoteCLI_getSystemStatus => 111,
+		_remoteCLI_manageExtensions => 112,
+		_remoteCLI_openExternal => 113,
+		_remoteCLI_windowOpen => 114,
+		_resolveNotebookContentProvider => 115,
+		_resolveNotebookKernels => 116,
+		_revealTestInExplorer => 117,
+		_sessionsList_markRead => 118,
+		_sessionsList_markUnread => 119,
+		_setContext => 120,
+		_signOutOfAccount => 121,
+		_snippet_markAsUsed => 122,
+		_telemetry_setCapiAssignmentContext => 123,
+		_testing_getExplorerSelection => 124,
+		_update_applyupdate => 125,
+		_update_showUpdateInfo => 126,
+		_update_state => 127,
+		_workbench_action_chat_localModel_noticeAction => 128,
+		_workbench_action_chat_localModel_readyOfferLoad => 129,
+		_workbench_action_chat_localModel_readyOfferNotNow => 130,
+		_workbench_action_openCopilotSurvey => 131,
+		_workbench_action_openFolderSettings => 132,
+		_workbench_addToRecentlyOpened => 133,
+		_workbench_captureSyntaxTokens => 134,
+		_workbench_captureTreeSitterSyntaxTokens => 135,
+		_workbench_changes => 136,
+		_workbench_colorizeTextMateTokens => 137,
+		_workbench_diff => 138,
+		_workbench_editSessions_actions_continueEditSession => 139,
+		_workbench_editSessions_actions_continueEditSession_openLocalFolder => 140,
+		_workbench_editor_configureDefaultEditor => 141,
+		_workbench_extensions_action_cleanUpExtensionsFolder => 142,
+		_workbench_fetchJSON => 143,
+		_workbench_getRecentlyOpened => 144,
+		_workbench_getUntitledDocumentID => 145,
+		_workbench_open => 146,
+		_workbench_openMultiDiffEditor => 147,
+		_workbench_openScmMultiDiffEditor => 148,
+		_workbench_openUserSettingsEditor => 149,
+		_workbench_openWith => 150,
+		_workbench_pickWorkspaceFolder => 151,
+		_workbench_removeFromRecentlyOpened => 152,
+		_workbench_revertAllDirty => 153,
+		_workbench_whenAccountPolicySettled => 154,
+		acceptSelectedSuggestionOnEnter => 155,
+		accessibility_announcement_help => 156,
+		actionList_remove => 157,
+		addBreakpoint => 158,
+		addConditionalBreakpoint => 159,
+		addLogPoint => 160,
+		addModelAction => 161,
+		addRootFolder => 162,
+		addTriggeredBreakpoint => 163,
+		additionalComposites_action => 164,
+		agentFeedback_commentTarget_agentFeedback => 165,
+		agentFeedback_commentThread_addPullRequestComment => 166,
+		agentFeedbackEditor_action_addAtCurrentLine => 167,
+		agentFeedbackEditor_action_clearAll => 168,
+		agentFeedbackEditor_action_submit => 169,
+		agentFeedbackEditor_action_submitActiveSession => 170,
+		agentHost_exportDebugLogs => 171,
+		agentHost_openSessionEventsFile => 172,
+		agentHost_showRemoteHostOptions => 173,
+		agentHost_upgradeFromIncompatible => 174,
+		agentHostFilter_connection => 175,
+		agentHostFilter_rediscover => 176,
+		agentHostModePicker_configurePermissions => 177,
+		agentHostModePicker_mode => 178,
+		agentHostModePicker_permissions => 179,
+		agentPlugin_editor_update => 180,
+		agentPlugin_install => 181,
+		agentPlugin_manage => 182,
+		agentPlugin_openFolder => 183,
+		agentPlugin_openReadme => 184,
+		agentPlugin_uninstall => 185,
+		agentPlugin_update => 186,
+		agentSession_archive => 187,
+		agentSession_delete => 188,
+		agentSession_dumpTerminalTracking => 189,
+		agentSession_enterAgentSessionProjection => 190,
+		agentSession_exitAgentSessionProjection => 191,
+		agentSession_markRead => 192,
+		agentSession_markUnread => 193,
+		agentSession_openCustomizations => 194,
+		agentSession_openCustomizations_sessionsList => 195,
+		agentSession_pin => 196,
+		agentSession_rename => 197,
+		agentSession_restore => 198,
+		agentSession_showAllTerminals => 199,
+		agentSession_unarchive => 200,
+		agentSession_unpin => 201,
+		agentSessionSection_archive => 202,
+		agentSessionSection_collapseAll => 203,
+		agentSessionSection_markRead => 204,
+		agentSessionSection_unarchive => 205,
+		agentSessions_hideAgentSessionsSidebar => 206,
+		agentSessions_showAgentSessionsSidebar => 207,
+		agentSessions_toggleAgentSessionsSidebar => 208,
+		agentSessionsViewer_find => 209,
+		agentSessionsViewer_refresh => 210,
+		agentStatus_sparkle_dropdown => 211,
+		agentic_workbench_view_sessionsContainer => 212,
+		agents_openSessionInVSCode => 213,
+		agents_openVSCodeWindow => 214,
+		agents_returnToVSCodeEditor => 215,
+		agents_shouldShowReturnToVSCodeEditor => 216,
+		agentsBanner_hideGraphic => 217,
+		agentsVoice_cancelActiveRequest => 218,
+		agentsVoice_connecting => 219,
+		agentsVoice_disconnect => 220,
+		agentsVoice_openSettings => 221,
+		agentsVoice_pttStopInChat => 222,
+		agentsVoice_pushToTalk => 223,
+		agentsVoice_resetOnboarding => 224,
+		agentsVoice_showOnboarding => 225,
+		agentsVoice_showTranscripts => 226,
+		agentsVoice_simulateConnection => 227,
+		agentsVoice_startVoiceInChat => 228,
+		agentsVoice_toggleMute => 229,
+		agentsWindowExtensions_runtimeAction => 230,
+		agentsWindowExtensions_uninstall => 231,
+		aiCustomization_copyPath => 232,
+		aiCustomization_deleteFile => 233,
+		aiCustomization_disableItem => 234,
+		aiCustomization_enableItem => 235,
+		aiCustomization_focusView => 236,
+		aiCustomization_openFile => 237,
+		aiCustomization_runPrompt => 238,
+		aiCustomizationManagement_copyPath => 239,
+		aiCustomizationManagement_delete => 240,
+		aiCustomizationManagement_disableItem => 241,
+		aiCustomizationManagement_enableItem => 242,
+		aiCustomizationManagement_installChatCustomizationExtension => 243,
+		aiCustomizationManagement_openFile => 244,
+		aiCustomizationManagement_revealInOS => 245,
+		aiCustomizationManagement_runPrompt => 246,
+		aiCustomizationManagement_uninstallPlugin => 247,
+		appearanceCustomization_appearance => 248,
+		applyChangesToParentRepo_openFolder => 249,
+		archive => 250,
+		artifactIntegration_open => 251,
+		breadcrumbs_copyPath => 252,
+		breadcrumbs_focus => 253,
+		breadcrumbs_focusAndSelect => 254,
+		breadcrumbs_focusNext => 255,
+		breadcrumbs_focusNextWithPicker => 256,
+		breadcrumbs_focusPrevious => 257,
+		breadcrumbs_focusPreviousWithPicker => 258,
+		breadcrumbs_revealFocused => 259,
+		breadcrumbs_revealFocusedFromTreeAside => 260,
+		breadcrumbs_selectEditor => 261,
+		breadcrumbs_selectFocused => 262,
+		breadcrumbs_toggle => 263,
+		breadcrumbs_toggleFromEditorTitle => 264,
+		breadcrumbs_toggleToOn => 265,
+		callStack_collapse => 266,
+		callStackWidget_goToFile => 267,
+		canvas_retryExtensionConsent => 268,
+		changeset_review => 269,
+		chat_agentHost_sessionPills_copyCommitHash => 270,
+		chat_agentHost_sessionPills_copyCommitURL => 271,
+		chat_agentHost_sessionPills_copyFileRelativePath => 272,
+		chat_agentHost_sessionPills_copyReferenceURL => 273,
+		chat_agentHost_sessionPills_copyWebsiteURL => 274,
+		chat_agentHost_sessionPills_removeArtifact => 275,
+		chat_configureToolSets => 276,
+		chat_dictation_disable => 277,
+		chat_dictation_openSettings => 278,
+		chat_modelPicker_details => 279,
+		chat_modelPicker_dismissConfigurationHint => 280,
+		chat_modelPicker_tabDetails => 281,
+		chat_models_action_clearSearchResults => 282,
+		chat_nextActionPrediction_openSettings => 283,
+		chat_nextActionPrediction_suggest => 284,
+		chat_pet_blobby => 285,
+		chat_pet_changeColor => 286,
+		chat_pet_developer_resetAchievements => 287,
+		chat_pet_developer_resetSize => 288,
+		chat_pet_developer_unlockAllAchievements => 289,
+		chat_pet_openAchievements => 290,
+		chat_sessionLinkAttachment_copyLink => 291,
+		chat_sessionLinkAttachment_open => 292,
+		chat_sessionWorkingSet_keepAll => 293,
+		chat_sessionWorkingSet_showPill => 294,
+		chat_sessionWorkingSet_showWorkingSet => 295,
+		chat_sessionWorkingSet_toggleKeepUndo => 296,
+		chat_sessionWorkingSet_undoAll => 297,
+		chat_sessionWorkingSet_viewAll => 298,
+		chat_titleBar_openInAgentsWindow_enabled => 299,
+		chat_titleBar_signIn_enabled => 300,
+		chat_toolOutput_save => 301,
+		chat_unifiedAgentsBar_enabled => 302,
+		chat_voiceMode_disable => 303,
+		chat_voiceMode_toggleTranscript => 304,
+		chatArtifacts_clearSource => 305,
+		chatArtifacts_copy => 306,
+		chatArtifacts_save => 307,
+		chatDebug_cache_agentSelectAll => 308,
+		chatEditing_acceptAllFiles => 309,
+		chatEditing_acceptFile => 310,
+		chatEditing_applyChangesToParentRepo => 311,
+		chatEditing_discardAllFiles => 312,
+		chatEditing_discardFile => 313,
+		chatEditing_multidiff_explain => 314,
+		chatEditing_openFileInDiff => 315,
+		chatEditing_toggleExplanationWidget => 316,
+		chatEditing_versionsPicker => 317,
+		chatEditing_viewChanges => 318,
+		chatEditor_action_accept => 319,
+		chatEditor_action_acceptAllEdits => 320,
+		chatEditor_action_acceptHunk => 321,
+		chatEditor_action_reject => 322,
+		chatEditor_action_reviewChanges => 323,
+		chatEditor_action_showAccessibleDiffView => 324,
+		chatEditor_action_toggleDiff => 325,
+		chatEditor_action_undoHunk => 326,
+		chatResources_showAboveInput => 327,
+		cleanSearchEditorState => 328,
+		clearFilterCodeActionWidget => 329,
+		closeQuickDiff => 330,
+		closeReferenceSearch => 331,
+		closeReferenceSearchEditor => 332,
+		codelens_showLensesInCurrentLine => 333,
+		codex_openAgentCustomizations => 334,
+		codex_signOutOfChatGPT => 335,
+		collapseSectionCodeAction => 336,
+		comments_collapse => 337,
+		comments_expand => 338,
+		comments_reply => 339,
+		commentsClearFilterText => 340,
+		commentsFocusFilter => 341,
+		commentsFocusViewFromFilter => 342,
+		compareFiles => 343,
+		compareSelected => 344,
+		configureModel => 345,
+		configureTestProfiles => 346,
+		copy => 347,
+		copyActiveEditor => 348,
+		copyAll => 349,
+		copyFilePath => 350,
+		copyRelativeFilePath => 351,
+		copyToClipboard => 352,
+		cursorRedo => 353,
+		cursorUndo => 354,
+		cursorWordAccessibilityLeft => 355,
+		cursorWordAccessibilityLeftSelect => 356,
+		cursorWordAccessibilityRight => 357,
+		cursorWordAccessibilityRightSelect => 358,
+		cursorWordPartStartLeft => 359,
+		cursorWordPartStartLeftSelect => 360,
+		debug => 361,
+		debug_action_goToDisassemblyAddress => 362,
+		debug_action_openDisassemblyView => 363,
+		debug_action_toggleDisassemblyViewSourceCode => 364,
+		debug_addConfiguration => 365,
+		debug_addToWatchExpressions => 366,
+		debug_attachToCurrentCodeRenderer => 367,
+		debug_breakWhenValueChanges => 368,
+		debug_breakWhenValueIsAccessed => 369,
+		debug_breakWhenValueIsRead => 370,
+		debug_clearBreakpointCondition => 371,
+		debug_collapseRepl => 372,
+		debug_copyEvaluatePath => 373,
+		debug_copyStackTrace => 374,
+		debug_copyWatchExpression => 375,
+		debug_editBreakpoint => 376,
+		debug_editBreakpointMode => 377,
+		debug_editFunctionBreakpoint => 378,
+		debug_editFunctionBreakpointHitCount => 379,
+		debug_enableOrDisableBreakpoint => 380,
+		debug_installAdditionalDebuggers => 381,
+		debug_jumpToCursor => 382,
+		debug_openBreakpointToSide => 383,
+		debug_openLaunchConfiguration => 384,
+		debug_openView => 385,
+		debug_removeBreakpoint => 386,
+		debug_removeRecentDynamicConfiguration => 387,
+		debug_removeWatchExpression => 388,
+		debug_renameWatchExpression => 389,
+		debug_replCopy => 390,
+		debug_replPaste => 391,
+		debug_setVariable => 392,
+		debug_setWatchExpression => 393,
+		debug_startFromConfig => 394,
+		debug_toggleBreakpoint => 395,
+		debug_toggleExceptionBreakpoints => 396,
+		debug_toggleHexValueFormat => 397,
+		debug_toggleReplIgnoreFocus => 398,
+		debugViz => 399,
+		decreaseSearchEditorContextLines => 400,
+		deleteAction => 401,
+		deleteAllLeft => 402,
+		deleteAllRight => 403,
+		deleteFile => 404,
+		deleteInsideWord => 405,
+		details_back => 406,
+		developer_onboarding_copyTryoutLink => 407,
+		developer_showCurrentFileAsReleaseNotes => 408,
+		diffEditor_revert => 409,
+		diffEditor_toggleCollapseUnchangedRegions => 410,
+		diffEditor_toggleShowMovedCodeBlocks => 411,
+		diffEditor_toggleUseInlineViewWhenSpaceIsLimited => 412,
+		diffEditor_viewMode_inlineTemporary => 413,
+		diffreview_close => 414,
+		discoveryTime => 415,
+		doNotShowAgain => 416,
+		done => 417,
+		down => 418,
+		editBreakpoint => 419,
+		editor_action_accessibilityHelpConfigureAssignedKeybindings => 420,
+		editor_action_accessibilityHelpConfigureKeybindings => 421,
+		editor_action_accessibilityHelpOpenHelpLink => 422,
+		editor_action_accessibleViewAcceptInlineCompletion => 423,
+		editor_action_accessibleViewDisableHint => 424,
+		editor_action_accessibleViewGoToSymbol => 425,
+		editor_action_accessibleViewNext => 426,
+		editor_action_accessibleViewNextCodeBlock => 427,
+		editor_action_accessibleViewPrevious => 428,
+		editor_action_accessibleViewPreviousCodeBlock => 429,
+		editor_action_addCursorsToBottom => 430,
+		editor_action_addCursorsToTop => 431,
+		editor_action_addSelectionToNextFindMatch => 432,
+		editor_action_addSelectionToPreviousFindMatch => 433,
+		editor_action_announceCursorPosition => 434,
+		editor_action_autoFix => 435,
+		editor_action_blockComment => 436,
+		editor_action_cancelSelectionAnchor => 437,
+		editor_action_changeAll => 438,
+		editor_action_changeTabDisplaySize => 439,
+		editor_action_clipboardCopyAction => 440,
+		editor_action_clipboardCopyWithSyntaxHighlightingAction => 441,
+		editor_action_clipboardCutAction => 442,
+		editor_action_clipboardPasteAction => 443,
+		editor_action_debugEditorGPURenderer => 444,
+		editor_action_decreaseHoverVerbosityLevel => 445,
+		editor_action_defineKeybinding => 446,
+		editor_action_deleteLines => 447,
+		editor_action_detectIndentation => 448,
+		editor_action_diffReview_next => 449,
+		editor_action_diffReview_prev => 450,
+		editor_action_dirtydiff_next => 451,
+		editor_action_dirtydiff_previous => 452,
+		editor_action_duplicateSelection => 453,
+		editor_action_extensioneditor_findNext => 454,
+		editor_action_extensioneditor_findPrevious => 455,
+		editor_action_extensioneditor_showfind => 456,
+		editor_action_findReferences => 457,
+		editor_action_fixAll => 458,
+		editor_action_focusNextCursor => 459,
+		editor_action_focusPreviousCursor => 460,
+		editor_action_fontZoomIn => 461,
+		editor_action_fontZoomOut => 462,
+		editor_action_fontZoomReset => 463,
+		editor_action_forceRetokenize => 464,
+		editor_action_format => 465,
+		editor_action_formatChanges => 466,
+		editor_action_formatDocument => 467,
+		editor_action_formatDocument_multiple => 468,
+		editor_action_formatDocument_none => 469,
+		editor_action_formatSelection => 470,
+		editor_action_formatSelection_multiple => 471,
+		editor_action_goToBottomHover => 472,
+		editor_action_goToDeclaration => 473,
+		editor_action_goToImplementation => 474,
+		editor_action_goToLocations => 475,
+		editor_action_goToSelectionAnchor => 476,
+		editor_action_goToTopHover => 477,
+		editor_action_goToTypeDefinition => 478,
+		editor_action_gotoLine => 479,
+		editor_action_gotoOffset => 480,
+		editor_action_hideColorPicker => 481,
+		editor_action_hideEmptyEditorHint => 482,
+		editor_action_hideHover => 483,
+		editor_action_hideLongLineWarningHover => 484,
+		editor_action_inPlaceReplace_down => 485,
+		editor_action_inPlaceReplace_up => 486,
+		editor_action_increaseHoverVerbosityLevel => 487,
+		editor_action_indentLines => 488,
+		editor_action_indentUsingSpaces => 489,
+		editor_action_indentUsingTabs => 490,
+		editor_action_indentationToSpaces => 491,
+		editor_action_indentationToTabs => 492,
+		editor_action_inlineSuggest_acceptNextLine => 493,
+		editor_action_inlineSuggest_acceptNextWord => 494,
+		editor_action_inlineSuggest_cancelSnooze => 495,
+		editor_action_inlineSuggest_commit => 496,
+		editor_action_inlineSuggest_commitAlternativeAction => 497,
+		editor_action_inlineSuggest_dev_extractRepro => 498,
+		editor_action_inlineSuggest_hide => 499,
+		editor_action_inlineSuggest_jump => 500,
+		editor_action_inlineSuggest_renameSymbol => 501,
+		editor_action_inlineSuggest_showNext => 502,
+		editor_action_inlineSuggest_showPrevious => 503,
+		editor_action_inlineSuggest_snooze => 504,
+		editor_action_inlineSuggest_toggleAlwaysShowToolbar => 505,
+		editor_action_inlineSuggest_toggleShowCollapsed => 506,
+		editor_action_inlineSuggest_trigger => 507,
+		editor_action_insertColorWithStandaloneColorPicker => 508,
+		editor_action_insertCursorAbove => 509,
+		editor_action_insertCursorAtEndOfEachLineSelected => 510,
+		editor_action_insertCursorBelow => 511,
+		editor_action_insertFinalNewLine => 512,
+		editor_action_insertLineAfter => 513,
+		editor_action_insertLineBefore => 514,
+		editor_action_insertSnippet => 515,
+		editor_action_inspectTMScopes => 516,
+		editor_action_inspectTokens => 517,
+		editor_action_joinLines => 518,
+		editor_action_jumpToBracket => 519,
+		editor_action_linkedEditing => 520,
+		editor_action_marker_next => 521,
+		editor_action_marker_nextInFiles => 522,
+		editor_action_marker_prev => 523,
+		editor_action_marker_prevInFiles => 524,
+		editor_action_measureExtHostLatency => 525,
+		editor_action_moveSelectionToNextFindMatch => 526,
+		editor_action_moveSelectionToPreviousFindMatch => 527,
+		editor_action_nextCommentThreadAction => 528,
+		editor_action_nextCommentedRangeAction => 529,
+		editor_action_nextCommentingRange => 530,
+		editor_action_openDeclarationToTheSide => 531,
+		editor_action_openLink => 532,
+		editor_action_organizeImports => 533,
+		editor_action_outdentLines => 534,
+		editor_action_pageDownHover => 535,
+		editor_action_pageUpHover => 536,
+		editor_action_pasteAs => 537,
+		editor_action_pasteAsText => 538,
+		editor_action_peekImplementation => 539,
+		editor_action_peekLocations => 540,
+		editor_action_peekTypeDefinition => 541,
+		editor_action_previewDeclaration => 542,
+		editor_action_previousCommentThreadAction => 543,
+		editor_action_previousCommentedRangeAction => 544,
+		editor_action_previousCommentingRange => 545,
+		editor_action_quickCommand => 546,
+		editor_action_quickOutline => 547,
+		editor_action_refactor => 548,
+		editor_action_reindentlines => 549,
+		editor_action_reindentselectedlines => 550,
+		editor_action_removeBrackets => 551,
+		editor_action_removeDuplicateLines => 552,
+		editor_action_rename => 553,
+		editor_action_renderWhitespace_all => 554,
+		editor_action_renderWhitespace_boundary => 555,
+		editor_action_renderWhitespace_none => 556,
+		editor_action_renderWhitespace_selection => 557,
+		editor_action_renderWhitespace_trailing => 558,
+		editor_action_resetSuggestSize => 559,
+		editor_action_reverseLines => 560,
+		editor_action_scrollDownHover => 561,
+		editor_action_scrollLeftHover => 562,
+		editor_action_scrollRightHover => 563,
+		editor_action_scrollUpHover => 564,
+		editor_action_selectAll => 565,
+		editor_action_selectFromAnchorToCursor => 566,
+		editor_action_selectHighlights => 567,
+		editor_action_selectToBracket => 568,
+		editor_action_selectionClipboardPaste => 569,
+		editor_action_setSelectionAnchor => 570,
+		editor_action_showContextMenu => 571,
+		editor_action_showDefinitionPreviewHover => 572,
+		editor_action_showHover => 573,
+		editor_action_showReferences => 574,
+		editor_action_showSnippets => 575,
+		editor_action_smartSelect_grow => 576,
+		editor_action_sourceAction => 577,
+		editor_action_startDebugTextMate => 578,
+		editor_action_submitComment => 579,
+		editor_action_toggleColumnSelection => 580,
+		editor_action_toggleHighContrast => 581,
+		editor_action_toggleMinimap => 582,
+		editor_action_toggleOvertypeInsertMode => 583,
+		editor_action_toggleRenderControlCharacter => 584,
+		editor_action_toggleRenderWhitespace => 585,
+		editor_action_toggleScreenReaderAccessibilityMode => 586,
+		editor_action_toggleTabFocusMode => 587,
+		editor_action_toggleWordWrap => 588,
+		editor_action_transformToCamelcase => 589,
+		editor_action_transformToKebabcase => 590,
+		editor_action_transformToLowercase => 591,
+		editor_action_transformToPascalcase => 592,
+		editor_action_transformToSnakecase => 593,
+		editor_action_transformToTitlecase => 594,
+		editor_action_transformToUppercase => 595,
+		editor_action_transpose => 596,
+		editor_action_transposeLetters => 597,
+		editor_action_triggerParameterHints => 598,
+		editor_action_triggerSuggest => 599,
+		editor_action_trimTrailingWhitespace => 600,
+		editor_action_unicodeHighlight_disableHighlightingInComments => 601,
+		editor_action_unicodeHighlight_disableHighlightingInStrings => 602,
+		editor_action_unicodeHighlight_disableHighlightingOfAmbiguousCharacters => 603,
+		editor_action_unicodeHighlight_disableHighlightingOfInvisibleCharacters => 604,
+		editor_action_unicodeHighlight_disableHighlightingOfNonBasicASCIICharacters => 605,
+		editor_action_unicodeHighlight_showExcludeOptions => 606,
+		editor_action_webvieweditor_findNext => 607,
+		editor_action_webvieweditor_findPrevious => 608,
+		editor_action_webvieweditor_hideFind => 609,
+		editor_action_webvieweditor_showFind => 610,
+		editor_action_wordHighlight_trigger => 611,
+		editor_createFoldingRangeFromSelection => 612,
+		editor_debug_action_addLogPoint => 613,
+		editor_debug_action_closeExceptionWidget => 614,
+		editor_debug_action_conditionalBreakpoint => 615,
+		editor_debug_action_copyAddress => 616,
+		editor_debug_action_editBreakpoint => 617,
+		editor_debug_action_runToCursor => 618,
+		editor_debug_action_selectionToRepl => 619,
+		editor_debug_action_selectionToWatch => 620,
+		editor_debug_action_showDebugHover => 621,
+		editor_debug_action_stepIntoTargets => 622,
+		editor_debug_action_toggleBreakpoint => 623,
+		editor_debug_action_toggleInlineBreakpoint => 624,
+		editor_debug_action_triggerByBreakpoint => 625,
+		editor_detectLanguage => 626,
+		editor_emmet_action_expandAbbreviation => 627,
+		editor_fold => 628,
+		editor_foldAll => 629,
+		editor_foldAllBlockComments => 630,
+		editor_foldAllExcept => 631,
+		editor_foldAllMarkerRegions => 632,
+		editor_foldRecursively => 633,
+		editor_gotoNextFold => 634,
+		editor_gotoNextSymbolFromResult_cancel => 635,
+		editor_gotoParentFold => 636,
+		editor_gotoPreviousFold => 637,
+		editor_inlayHints_Reset => 638,
+		editor_removeManualFoldingRanges => 639,
+		editor_tabs_addTab => 640,
+		editor_toggleFold => 641,
+		editor_toggleFoldRecursively => 642,
+		editor_toggleImportFold => 643,
+		editor_unfold => 644,
+		editor_unfoldAll => 645,
+		editor_unfoldAllExcept => 646,
+		editor_unfoldAllMarkerRegions => 647,
+		editor_unfoldRecursively => 648,
+		editorType_openModified => 649,
+		editorType_openOriginal => 650,
+		enable => 651,
+		execCopy => 652,
+		execCut => 653,
+		execPaste => 654,
+		expandLineSelection => 655,
+		expandSectionCodeAction => 656,
+		explorer_download => 657,
+		explorer_newFile => 658,
+		explorer_newFolder => 659,
+		explorer_openAndPassFocus => 660,
+		explorer_openToSide => 661,
+		explorer_openWith => 662,
+		explorer_upload => 663,
+		extension_bisect_next => 664,
+		extension_bisect_start => 665,
+		extension_bisect_stop => 666,
+		extension_installing => 667,
+		extension_open => 668,
+		extension_promptExtensionInstallFailure => 669,
+		extensionEditor_manageExtension => 670,
+		extensions_action_openExtension => 671,
+		extensions_action_statusLabel => 672,
+		extensions_config => 673,
+		extensions_disable => 674,
+		extensions_disableAIGlobally => 675,
+		extensions_disableAIInWorkspace => 676,
+		extensions_disableForWorkspace => 677,
+		extensions_disableGlobally => 678,
+		extensions_enable => 679,
+		extensions_enableAIGlobally => 680,
+		extensions_enableAIInWorkspace => 681,
+		extensions_enableForWorkspace => 682,
+		extensions_enableGlobally => 683,
+		extensions_ignore => 684,
+		extensions_install => 685,
+		extensions_installRemote => 686,
+		extensions_installWorkspace => 687,
+		extensions_jsonConfig => 688,
+		extensions_manage => 689,
+		extensions_output => 690,
+		extensions_restart => 691,
+		extensions_runtimeState => 692,
+		extensions_start => 693,
+		extensions_status => 694,
+		extensions_stop => 695,
+		extensions_sync => 696,
+		extensions_uninstall => 697,
+		extensionsAction_migrateDeprecatedExtension => 698,
+		fileWorkingCopy_overwrite => 699,
+		fileWorkingCopy_retry => 700,
+		fileWorkingCopy_revert => 701,
+		fileWorkingCopy_saveAs => 702,
+		fileWorkingCopy_saveElevated => 703,
+		fileWorkingCopy_unlock => 704,
+		files_participants_resetChoice => 705,
+		filesExplorer_cancelCut => 706,
+		filesExplorer_copy => 707,
+		filesExplorer_cut => 708,
+		filesExplorer_openFilePreserveFocus => 709,
+		filesExplorer_paste => 710,
+		firstCompressedFolder => 711,
+		focusNextRenameSuggestion => 712,
+		focusPreviousRenameSuggestion => 713,
+		forceKillProcess => 714,
+		getContextKeyInfo => 715,
+		goToNextReference => 716,
+		goToNextReferenceFromEmbeddedEditor => 717,
+		goToPreviousReference => 718,
+		goToPreviousReferenceFromEmbeddedEditor => 719,
+		goToSettingsAction => 720,
+		hideAccounts => 721,
+		hideCodeActionWidget => 722,
+		hideCompactMenu => 723,
+		history_showNext => 724,
+		history_showPrevious => 725,
+		iconSelectBox_reset => 726,
+		imageCarousel_cancelMarkUp => 727,
+		imageCarousel_download => 728,
+		imageCarousel_markUp => 729,
+		imagePreview_copyImage => 730,
+		imagePreview_reopenAsPreview => 731,
+		imagePreview_reopenAsText => 732,
+		imagePreview_selectZoomLevel => 733,
+		imagePreview_zoomIn => 734,
+		imagePreview_zoomOut => 735,
+		importProfile => 736,
+		increaseSearchEditorContextLines => 737,
+		inlineChat_fixDiagnostics => 738,
+		inlineChat_start => 739,
+		inlineChat2_continueInChat => 740,
+		inlineChat2_rephrase => 741,
+		install => 742,
+		installAdditionalDebuggers => 743,
+		interactive_execute => 744,
+		interactive_history_focus => 745,
+		interactive_history_next => 746,
+		interactive_history_previous => 747,
+		interactive_input_clear => 748,
+		interactive_input_focus => 749,
+		interactive_open => 750,
+		interactive_scrollToBottom => 751,
+		interactive_scrollToTop => 752,
+		interactiveEditor_start => 753,
+		jumpToPrevSnippetPlaceholder => 754,
+		keybindings_editor_acceptWhenExpression => 755,
+		keybindings_editor_addKeybinding => 756,
+		keybindings_editor_clearSearchHistory => 757,
+		keybindings_editor_clearSearchResults => 758,
+		keybindings_editor_copyCommandKeybindingEntry => 759,
+		keybindings_editor_copyCommandTitle => 760,
+		keybindings_editor_copyKeybindingEntry => 761,
+		keybindings_editor_defineKeybinding => 762,
+		keybindings_editor_defineWhenExpression => 763,
+		keybindings_editor_focusKeybindings => 764,
+		keybindings_editor_recordSearchKeys => 765,
+		keybindings_editor_rejectWhenExpression => 766,
+		keybindings_editor_removeKeybinding => 767,
+		keybindings_editor_resetKeybinding => 768,
+		keybindings_editor_searchKeybindings => 769,
+		keybindings_editor_showConflicts => 770,
+		keybindings_editor_showDefaultKeybindings => 771,
+		keybindings_editor_showExtensionKeybindings => 772,
+		keybindings_editor_showUserKeybindings => 773,
+		keybindings_editor_toggleSortByPrecedence => 774,
+		killProcess => 775,
+		label => 776,
+		lastCompressedFolder => 777,
+		layoutEditorGroups => 778,
+		list_clear => 779,
+		list_closeFind => 780,
+		list_collapse => 781,
+		list_collapseAll => 782,
+		list_collapseAllToFocus => 783,
+		list_expand => 784,
+		list_expandSelectionDown => 785,
+		list_expandSelectionUp => 786,
+		list_find => 787,
+		list_find_replInputFocus => 788,
+		list_focusAnyDown => 789,
+		list_focusAnyFirst => 790,
+		list_focusAnyLast => 791,
+		list_focusAnyUp => 792,
+		list_focusDown => 793,
+		list_focusFirst => 794,
+		list_focusLast => 795,
+		list_focusPageDown => 796,
+		list_focusPageUp => 797,
+		list_focusParent => 798,
+		list_focusUp => 799,
+		list_resizeColumn => 800,
+		list_scrollDown => 801,
+		list_scrollLeft => 802,
+		list_scrollRight => 803,
+		list_scrollUp => 804,
+		list_select => 805,
+		list_selectAll => 806,
+		list_selectAndPreserveFocus => 807,
+		list_showHover => 808,
+		list_stickyScroll_collapse => 809,
+		list_stickyScrollselect => 810,
+		list_stickyScrolltoggleExpand => 811,
+		list_toggleExpand => 812,
+		list_toggleFilterOnType => 813,
+		list_toggleFindMatchType => 814,
+		list_toggleFindMode => 815,
+		list_toggleKeyboardNavigation => 816,
+		list_toggleSelection => 817,
+		list_triggerTypeNavigation => 818,
+		lm_addLanguageModelsProviderGroup => 819,
+		lm_migrateLanguageModelsProviderGroup => 820,
+		loadedScripts_collapse => 821,
+		loading => 822,
+		manageDynamicAuthProviders => 823,
+		manageVendor => 824,
+		manageWorkspaceTrust => 825,
+		mcpServer_disable => 826,
+		mcpServer_disableForWorkspace => 827,
+		mcpServer_disableGlobally => 828,
+		mcpServer_enable => 829,
+		mcpServer_enableForWorkspace => 830,
+		mcpServer_enableGlobally => 831,
+		mcpServer_manage => 832,
+		menu_resetHiddenStates => 833,
+		merge_acceptAllInput1 => 834,
+		merge_acceptAllInput2 => 835,
+		merge_columnLayout => 836,
+		merge_dev_copyContentsJSON => 837,
+		merge_dev_loadContentsFromFolder => 838,
+		merge_dev_openContentsJSON => 839,
+		merge_dev_openSelectionInTemporaryMergeEditor => 840,
+		merge_dev_saveContentsToFolder => 841,
+		merge_goToNextUnhandledConflict => 842,
+		merge_goToPreviousUnhandledConflict => 843,
+		merge_mixedLayout => 844,
+		merge_openBaseEditor => 845,
+		merge_openResult => 846,
+		merge_showBase => 847,
+		merge_showBaseCenter => 848,
+		merge_showBaseTop => 849,
+		merge_showNonConflictingChanges => 850,
+		merge_toggleActiveConflictInput1 => 851,
+		merge_toggleActiveConflictInput2 => 852,
+		mergeEditor_compareInput1WithBase => 853,
+		mergeEditor_compareInput2WithBase => 854,
+		mergeEditor_resetCloseWithConflictsChoice => 855,
+		mergeEditor_resetResultToBaseAndAutoMerge => 856,
+		modelRouterForm_keepChanges => 857,
+		moveActiveEditor => 858,
+		moveFileToTrash => 859,
+		multiDiffEditor_collapseAll => 860,
+		multiDiffEditor_expandAll => 861,
+		multiDiffEditor_focusFileList => 862,
+		multiDiffEditor_goToFile => 863,
+		multiDiffEditor_goToNextChange => 864,
+		multiDiffEditor_goToPreviousChange => 865,
+		multiDiffEditor_openLayoutDebug => 866,
+		multiDiffEditor_positionFileListLeft => 867,
+		multiDiffEditor_positionFileListRight => 868,
+		multiDiffEditor_toggleFileList => 869,
+		multiDiffEditor_toggleSyncSplitView => 870,
+		multiDiffEditor_viewFileListAsList => 871,
+		multiDiffEditor_viewFileListAsTree => 872,
+		multiple => 873,
+		name => 874,
+		newProfile => 875,
+		newSessionWorkspacePicker_quickChat => 876,
+		nextCompressedFolder => 877,
+		noop => 878,
+		noteMultiCursor_deleteLeft => 879,
+		noteMultiCursor_deleteRight => 880,
+		noteMultiCursor_exit => 881,
+		notebook_action_changeTabDisplaySize => 882,
+		notebook_action_convertIndentationToSpaces => 883,
+		notebook_action_convertIndentationToTabs => 884,
+		notebook_action_indentUsingSpaces => 885,
+		notebook_action_indentUsingTabs => 886,
+		notebook_action_toggleNotebookStickyScroll => 887,
+		notebook_addFindMatchToSelection => 888,
+		notebook_cell_cancelExecution => 889,
+		notebook_cell_changeLanguage => 890,
+		notebook_cell_changeToCode => 891,
+		notebook_cell_changeToMarkdown => 892,
+		notebook_cell_chat_explainError => 893,
+		notebook_cell_chat_fixError => 894,
+		notebook_cell_chat_start => 895,
+		notebook_cell_chat_startAtTop => 896,
+		notebook_cell_clearOutputs => 897,
+		notebook_cell_collapseAllCellInputs => 898,
+		notebook_cell_collapseAllCellOutputs => 899,
+		notebook_cell_collapseCellInput => 900,
+		notebook_cell_collapseCellOutput => 901,
+		notebook_cell_copy => 902,
+		notebook_cell_copyDown => 903,
+		notebook_cell_copyUp => 904,
+		notebook_cell_cursorPageDown => 905,
+		notebook_cell_cursorPageDownSelect => 906,
+		notebook_cell_cursorPageUp => 907,
+		notebook_cell_cursorPageUpSelect => 908,
+		notebook_cell_cut => 909,
+		notebook_cell_delete => 910,
+		notebook_cell_detectLanguage => 911,
+		notebook_cell_edit => 912,
+		notebook_cell_execute => 913,
+		notebook_cell_executeAndFocusContainer => 914,
+		notebook_cell_executeAndInsertBelow => 915,
+		notebook_cell_executeAndSelectBelow => 916,
+		notebook_cell_executeCellAndBelow => 917,
+		notebook_cell_executeCellsAbove => 918,
+		notebook_cell_expandAllCellInputs => 919,
+		notebook_cell_expandAllCellOutputs => 920,
+		notebook_cell_expandCellInput => 921,
+		notebook_cell_expandCellOutput => 922,
+		notebook_cell_focusInOutput => 923,
+		notebook_cell_focusOutOutput => 924,
+		notebook_cell_insertCodeCellAtTop => 925,
+		notebook_cell_insertMarkdownCellAtTop => 926,
+		notebook_cell_joinAbove => 927,
+		notebook_cell_joinBelow => 928,
+		notebook_cell_joinSelected => 929,
+		notebook_cell_moveDown => 930,
+		notebook_cell_moveUp => 931,
+		notebook_cell_nullAction => 932,
+		notebook_cell_openFailureActions => 933,
+		notebook_cell_output_selectAll => 934,
+		notebook_cell_paste => 935,
+		notebook_cell_pasteAbove => 936,
+		notebook_cell_quitEdit => 937,
+		notebook_cell_split => 938,
+		notebook_cell_toggleLineNumbers => 939,
+		notebook_cell_toggleOutputScrolling => 940,
+		notebook_cell_toggleOutputs => 941,
+		notebook_cellOuput_showEmptyOutputs => 942,
+		notebook_cellOutput_addToChat => 943,
+		notebook_cellOutput_copy => 944,
+		notebook_cellOutput_openInOutputPreview => 945,
+		notebook_cellOutput_openInTextEditor => 946,
+		notebook_cellOutput_saveImage => 947,
+		notebook_centerActiveCell => 948,
+		notebook_chat_selectAndInsertKernelVariable => 949,
+		notebook_clearAllCellsOutputs => 950,
+		notebook_clearAllInlineValues => 951,
+		notebook_clearNotebookEdtitorTypeCache => 952,
+		notebook_clearNotebookKernelsMRUCache => 953,
+		notebook_commentSelectedCells => 954,
+		notebook_developer_addViewZones => 955,
+		notebook_diff_action_next => 956,
+		notebook_diff_action_previous => 957,
+		notebook_diff_cell_revertInput => 958,
+		notebook_diff_cell_revertMetadata => 959,
+		notebook_diff_cell_revertOutputs => 960,
+		notebook_diff_cell_switchOutputRenderingStyleToText => 961,
+		notebook_diff_cell_toggleCollapseUnchangedRegions => 962,
+		notebook_diff_inline_toggle => 963,
+		notebook_diff_openFile => 964,
+		notebook_diff_revertMetadata => 965,
+		notebook_diff_showMetadata => 966,
+		notebook_diff_showOutputs => 967,
+		notebook_diff_switchToText => 968,
+		notebook_diffEditor_2_cell_revertInput => 969,
+		notebook_diffEditor_2_cell_revertMetadata => 970,
+		notebook_diffEditor_2_cell_revertOutputs => 971,
+		notebook_diffEditor_2_goToCell => 972,
+		notebook_diffEditor_hideUnchangedCells => 973,
+		notebook_diffEditor_showUnchangedCells => 974,
+		notebook_execute => 975,
+		notebook_find => 976,
+		notebook_findNext_fromWidget => 977,
+		notebook_findPrevious_fromWidget => 978,
+		notebook_focusBottom => 979,
+		notebook_focusNextEditor => 980,
+		notebook_focusPreviousEditor => 981,
+		notebook_focusTop => 982,
+		notebook_fold => 983,
+		notebook_format => 984,
+		notebook_formatCell => 985,
+		notebook_hideFind => 986,
+		notebook_inspectLayout => 987,
+		notebook_openVariablesView => 988,
+		notebook_outline_toggleCodeCellSymbols => 989,
+		notebook_outline_toggleCodeCells => 990,
+		notebook_outline_toggleShowMarkdownHeadersOnly => 991,
+		notebook_quitEditAllCells => 992,
+		notebook_renderAllMarkdownCells => 993,
+		notebook_revealLastFailedCell => 994,
+		notebook_revealRunningCell => 995,
+		notebook_saveMIMETypeOrder => 996,
+		notebook_section_expandSection => 997,
+		notebook_section_foldSection => 998,
+		notebook_section_runCells => 999,
+		notebook_section_runSingleCell => 1000,
+		notebook_selectAllFindMatches => 1001,
+		notebook_selectIndentation => 1002,
+		notebook_selectKernel => 1003,
+		notebook_setProfile => 1004,
+		notebook_toggle_diff_cell_ignoreTrimWhitespace => 1005,
+		notebook_toggleCellToolbarPosition => 1006,
+		notebook_toggleCellToolbarPositionFromEditorTitle => 1007,
+		notebook_toggleLayoutTroubleshoot => 1008,
+		notebook_toggleLineNumbers => 1009,
+		notebook_toggleLineNumbersFromEditorTitle => 1010,
+		notebook_unfold => 1011,
+		notification_acceptPrimaryAction => 1012,
+		notification_clear => 1013,
+		notification_collapse => 1014,
+		notification_expand => 1015,
+		notification_toggle => 1016,
+		notifications_clearAll => 1017,
+		notifications_focusFirstToast => 1018,
+		notifications_focusLastToast => 1019,
+		notifications_focusNextToast => 1020,
+		notifications_focusPreviousToast => 1021,
+		notifications_focusToasts => 1022,
+		notifications_hideList => 1023,
+		notifications_hideToasts => 1024,
+		notifications_showList => 1025,
+		notifications_toggleDoNotDisturbMode => 1026,
+		notifications_toggleDoNotDisturbModeBySource => 1027,
+		notifications_toggleList => 1028,
+		open_sync_file => 1029,
+		openArgv => 1030,
+		openEditors_closeAll => 1031,
+		openEditors_newUntitledFile => 1032,
+		openInOriginalWindow => 1033,
+		openReference => 1034,
+		openReferenceToSide => 1035,
+		outline_collapse => 1036,
+		outline_expand => 1037,
+		outline_filterOnType => 1038,
+		outline_followCursor => 1039,
+		outline_sortByKind => 1040,
+		outline_sortByName => 1041,
+		outline_sortByPosition => 1042,
+		path => 1043,
+		perf_event_profiling => 1044,
+		perf_insta_printAsyncCycles => 1045,
+		perf_insta_printTraces => 1046,
+		perfview_show => 1047,
+		planReviewFeedback_action_clearAll => 1048,
+		planReviewFeedback_action_submit => 1049,
+		previousCompressedFolder => 1050,
+		primaryAction => 1051,
+		progress_cancel => 1052,
+		quickDiff_base_switch => 1053,
+		quickInput_accept => 1054,
+		redo => 1055,
+		refactorPreview_apply => 1056,
+		refactorPreview_discard => 1057,
+		refactorPreview_groupByFile => 1058,
+		refactorPreview_groupByType => 1059,
+		refactorPreview_toggleCheckedState => 1060,
+		refactorPreview_toggleGrouping => 1061,
+		registerWindowTitleVariable => 1062,
+		reload => 1063,
+		remoteConnections_devTunnel => 1064,
+		remoteConnections_githubEnvironment => 1065,
+		remoteConnections_off => 1066,
+		remoteConnections_organizationSupport => 1067,
+		remoteConnections_rename => 1068,
+		remoteConnections_setUpCopilot => 1069,
+		remoteConnections_sharing => 1070,
+		remoteConnections_viewSetting => 1071,
+		remoteExplorer_toggleForwardedPortsView => 1072,
+		remotes_header_addSSHHost => 1073,
+		remotes_header_addWebSocketHost => 1074,
+		remotes_header_createDevContainer => 1075,
+		remotes_header_signInToTunnels => 1076,
+		remotes_troubleshootFailure => 1077,
+		removeInlineBreakpoint => 1078,
+		removeRootFolder => 1079,
+		renameFile => 1080,
+		renameGroupAction => 1081,
+		reopenActiveEditorWith => 1082,
+		repl_action_acceptInput => 1083,
+		repl_action_clearFilterText => 1084,
+		repl_action_copyAll => 1085,
+		repl_action_filter => 1086,
+		repl_action_find => 1087,
+		repl_execute => 1088,
+		repl_focusLastItemExecuted => 1089,
+		repl_input_focus => 1090,
+		report_slow => 1091,
+		rerunSearchEditorSearch => 1092,
+		reset => 1093,
+		resetGettingStartedProgress => 1094,
+		resetLocationAction => 1095,
+		resetThisMenu => 1096,
+		revealFileInOS => 1097,
+		revealInExplorer => 1098,
+		revealReference => 1099,
+		runCommands => 1100,
+		runToLine => 1101,
+		saveAll => 1102,
+		scheduledRequest_save => 1103,
+		scm_acceptInput => 1104,
+		scm_clearInput => 1105,
+		scm_clearValidation => 1106,
+		scm_editor_triggerSetup => 1107,
+		scm_forceViewNextCommit => 1108,
+		scm_forceViewPreviousCommit => 1109,
+		scm_input_triggerSetup => 1110,
+		scm_openInIntegratedTerminal => 1111,
+		scm_openInTerminal => 1112,
+		scm_setActiveProvider => 1113,
+		scm_viewNextCommit => 1114,
+		scm_viewPreviousCommit => 1115,
+		search_action_focusFilesToExclude => 1116,
+		search_action_focusFilesToInclude => 1117,
+		search_action_focusQueryEditorWidget => 1118,
+		search_action_openEditor => 1119,
+		search_action_openInEditor => 1120,
+		search_action_openNewEditorFromView => 1121,
+		search_action_openNewEditorToSide => 1122,
+		search_action_replaceAll => 1123,
+		search_searchEditor_action_deleteFileResults => 1124,
+		selectAllSearchEditorMatches => 1125,
+		selectDefaultTestConfigurations => 1126,
+		selectForCompare => 1127,
+		selectNextCodeAction => 1128,
+		selectPrevCodeAction => 1129,
+		sessionChatPills_copyIssue => 1130,
+		sessionChatPills_copyPullRequest => 1131,
+		sessionChatPills_openPullRequestChanges => 1132,
+		sessionChatPills_removeIssue => 1133,
+		sessionChatPills_removePullRequest => 1134,
+		sessions_action_fixCIChecks => 1135,
+		sessions_action_revealCIChecks => 1136,
+		sessions_action_showMultipleChatTabs => 1137,
+		sessions_action_showSingleChat => 1138,
+		sessions_action_titleBarAccountWidget => 1139,
+		sessions_agentHost_agentMerge_openDefaults => 1140,
+		sessions_agentHost_agentPicker => 1141,
+		sessions_agentHost_mobileChatInputConfigPicker => 1142,
+		sessions_agentHost_newSessionApprovePicker => 1143,
+		sessions_agentHost_newSessionCodexApprovalsPicker => 1144,
+		sessions_agentHost_newSessionModePicker => 1145,
+		sessions_agentHost_newSessionPermissionModePicker => 1146,
+		sessions_agentHost_openAgentPicker => 1147,
+		sessions_agentHost_runningSessionCodexApprovalsPicker => 1148,
+		sessions_agentHost_runningSessionConfigPicker => 1149,
+		sessions_agentHost_runningSessionModePicker => 1150,
+		sessions_agentHost_runningSessionPermissionModePicker => 1151,
+		sessions_agentHost_showBranchChanges => 1152,
+		sessions_agentHostFilter_pick => 1153,
+		sessions_aquarium_simulateStreak => 1154,
+		sessions_aquarium_toggleActionVisibility => 1155,
+		sessions_arrangeSessions => 1156,
+		sessions_artifacts_copyCommitHash => 1157,
+		sessions_artifacts_copyFileRelativePath => 1158,
+		sessions_artifacts_download => 1159,
+		sessions_artifacts_downloadImage => 1160,
+		sessions_artifacts_remove => 1161,
+		sessions_artifacts_revealInOS => 1162,
+		sessions_automations_acceptSkillCompletion => 1163,
+		sessions_automations_import => 1164,
+		sessions_automations_markAllRead => 1165,
+		sessions_automations_toggleShowDisabled => 1166,
+		sessions_blockedSessions_ignoreAllInputNeeded => 1167,
+		sessions_changeGroupColor => 1168,
+		sessions_changeGroupIcon => 1169,
+		sessions_chat_addSessionReference => 1170,
+		sessions_chat_disableSessionStorageCleanupSuggestions => 1171,
+		sessions_chat_manageAgentSessionWorktrees => 1172,
+		sessions_chat_replacePromptTemplatePlaceholder => 1173,
+		sessions_chatCompositeBar_addChat => 1174,
+		sessions_chatCompositeBar_close => 1175,
+		sessions_chatCompositeBar_closeAllChats => 1176,
+		sessions_chatCompositeBar_closeChat => 1177,
+		sessions_chatCompositeBar_closeOtherChats => 1178,
+		sessions_chatCompositeBar_deleteChat => 1179,
+		sessions_chatCompositeBar_navigateNextChat => 1180,
+		sessions_chatCompositeBar_navigatePreviousChat => 1181,
+		sessions_chatCompositeBar_renameChat => 1182,
+		sessions_chatCompositeBar_reopenLastClosedChat => 1183,
+		sessions_chatCompositeBar_toggleMaximize => 1184,
+		sessions_chatCompositeBar_togglePin => 1185,
+		sessions_chatCompositeBar_togglePinChat => 1186,
+		sessions_chatWindow_closeEditorArea => 1187,
+		sessions_chatWindow_moveToMainWindow => 1188,
+		sessions_chatWindow_newSession => 1189,
+		sessions_chatWindow_openChat => 1190,
+		sessions_chatsPicker_quickNavigateNext => 1191,
+		sessions_chatsPicker_quickNavigatePrevious => 1192,
+		sessions_closeAllSessions => 1193,
+		sessions_closeEditorArea => 1194,
+		sessions_closeMobileSidebarDrawer => 1195,
+		sessions_codeReview_run => 1196,
+		sessions_commandCenter_hideSessions => 1197,
+		sessions_commandCenter_searchSessions => 1198,
+		sessions_commandCenter_showAllSessions => 1199,
+		sessions_compareModels => 1200,
+		sessions_connectRemote => 1201,
+		sessions_copyAgentHostChatLink => 1202,
+		sessions_copyAgentHostSessionLink => 1203,
+		sessions_createGroup => 1204,
+		sessions_createSubgroup => 1205,
+		sessions_customView_hideTestView => 1206,
+		sessions_customView_showTestView => 1207,
+		sessions_customView_testView_ping => 1208,
+		sessions_customization_overview => 1209,
+		sessions_debug_chatPills_copyArtifactPath => 1210,
+		sessions_debug_showFakeChatPills => 1211,
+		sessions_deleteGroupAction => 1212,
+		sessions_detachChat => 1213,
+		sessions_devContainer_installAppleContainer => 1214,
+		sessions_devContainer_showEnvironmentLog => 1215,
+		sessions_drafts_delete => 1216,
+		sessions_drafts_open => 1217,
+		sessions_drafts_resume => 1218,
+		sessions_editGroupAction => 1219,
+		sessions_evenSessionSizes => 1220,
+		sessions_files_action_collapseExplorerFolders => 1221,
+		sessions_files_action_downloadRemoteFile => 1222,
+		sessions_files_action_findInFolder => 1223,
+		sessions_focusActiveSession => 1224,
+		sessions_focusNewSessionBranchPicker => 1225,
+		sessions_focusNewSessionEnvironmentPicker => 1226,
+		sessions_focusNewSessionHarnessPicker => 1227,
+		sessions_focusNewSessionWorkspacePicker => 1228,
+		sessions_focusNewSessionWorktreePicker => 1229,
+		sessions_focusNextChatGroup => 1230,
+		sessions_focusPreviousChatGroup => 1231,
+		sessions_focusSessionSyncAction => 1232,
+		sessions_getStarted_reset => 1233,
+		sessions_getStarted_show => 1234,
+		sessions_getStarted_showMe => 1235,
+		sessions_goBack => 1236,
+		sessions_goForward => 1237,
+		sessions_groups_edit => 1238,
+		sessions_groups_new => 1239,
+		sessions_inbox_editPriorities => 1240,
+		sessions_inbox_hidePrioritiesHint => 1241,
+		sessions_list_deleteChat => 1242,
+		sessions_list_moveChatToSession => 1243,
+		sessions_list_moveSessionIntoSession => 1244,
+		sessions_list_openChatToSide => 1245,
+		sessions_list_openInEditorWindow => 1246,
+		sessions_list_openParentSession => 1247,
+		sessions_list_promoteChatToSession => 1248,
+		sessions_mcpServersPanel_open => 1249,
+		sessions_mobile_agentHostFilter_pick => 1250,
+		sessions_mobile_openChangesView => 1251,
+		sessions_mobile_openDiffView => 1252,
+		sessions_modelPicker => 1253,
+		sessions_moveChatToNextGroup => 1254,
+		sessions_moveChatToPreviousGroup => 1255,
+		sessions_newChatComposer_sessionControls => 1256,
+		sessions_newSession_showOptionsToggle => 1257,
+		sessions_newSession_togglePickerIconOnly => 1258,
+		sessions_openActiveChatInChatWindow => 1259,
+		sessions_openComparison => 1260,
+		sessions_openCustomizationsAtLocation => 1261,
+		sessions_openInChatWindow => 1262,
+		sessions_openInVSCode => 1263,
+		sessions_openOnMobile => 1264,
+		sessions_openOnWeb => 1265,
+		sessions_openRemotes => 1266,
+		sessions_pending_actions => 1267,
+		sessions_pending_open => 1268,
+		sessions_ports_copyAddress => 1269,
+		sessions_ports_forward => 1270,
+		sessions_ports_openInBrowser => 1271,
+		sessions_ports_openSandboxDesktop => 1272,
+		sessions_ports_refresh => 1273,
+		sessions_ports_stopForwarding => 1274,
+		sessions_ports_viewDesktop => 1275,
+		sessions_quickSwitchNextChat => 1276,
+		sessions_quickSwitchPreviousChat => 1277,
+		sessions_remotes_closeDetails => 1278,
+		sessions_removeComparisonFromGroup => 1279,
+		sessions_removeFromGroup => 1280,
+		sessions_removeSectionFromGroup => 1281,
+		sessions_renameFocusedGroup => 1282,
+		sessions_renameGroupAction => 1283,
+		sessions_reopenLastClosedItem => 1284,
+		sessions_retryComparisonJudge => 1285,
+		sessions_scheduled_cancel => 1286,
+		sessions_scheduled_cancelEdit => 1287,
+		sessions_scheduled_edit => 1288,
+		sessions_scheduled_editTime => 1289,
+		sessions_scheduled_preview => 1290,
+		sessions_scheduled_reconcile => 1291,
+		sessions_scheduled_reschedule => 1292,
+		sessions_scheduled_save => 1293,
+		sessions_scheduled_sendNow => 1294,
+		sessions_searchEditor_runSearch => 1295,
+		sessions_sendInBackground => 1296,
+		sessions_sendLater => 1297,
+		sessions_sessionHeader_rename => 1298,
+		sessions_shareThisComputerAsGitHubEnvironment => 1299,
+		sessions_showChatsPicker => 1300,
+		sessions_showConnectionDiagnostics => 1301,
+		sessions_showSessionDetails => 1302,
+		sessions_showSessionsPicker => 1303,
+		sessions_showSessionsPicker_navigateNext => 1304,
+		sessions_showSessionsPicker_navigatePrevious => 1305,
+		sessions_splitChatGroupDown => 1306,
+		sessions_splitChatGroupRight => 1307,
+		sessions_tunnelHost_toggleSharing => 1308,
+		sessions_updateSessionFoldersWithChats => 1309,
+		sessions_workspaceEditor_hideColors => 1310,
+		sessions_workspaces_edit => 1311,
+		sessions_workspaces_new => 1312,
+		sessions_workspaces_openInEditor => 1313,
+		sessions_workspaces_remove => 1314,
+		sessions_worktreeSuggestion_preview => 1315,
+		sessions_worktreeSuggestion_reset => 1316,
+		sessionsList_showFocusedItemHover => 1317,
+		sessionsView_deleteEmptyGroup => 1318,
+		sessionsView_editWorkspace => 1319,
+		sessionsView_manageAutomations => 1320,
+		sessionsView_markAllAutomationRunsRead => 1321,
+		sessionsView_markAllInGroupAsDone => 1322,
+		sessionsView_newQuickChat => 1323,
+		sessionsView_newSessionInFocusedGroup => 1324,
+		sessionsView_newSessionInGroup => 1325,
+		sessionsView_openWorkspaceInEditorWindow => 1326,
+		sessionsView_removeWorkspace => 1327,
+		sessionsView_sectionArchive => 1328,
+		sessionsView_sectionNewSession => 1329,
+		sessionsView_sectionNewSessionInEnvironment => 1330,
+		sessionsViewPane_archiveChat => 1331,
+		sessionsViewPane_archiveSession => 1332,
+		sessionsViewPane_archiveSessionsWithUndo => 1333,
+		sessionsViewPane_closeFind => 1334,
+		sessionsViewPane_closeSession => 1335,
+		sessionsViewPane_collapseAllGroups => 1336,
+		sessionsViewPane_deleteSession => 1337,
+		sessionsViewPane_deleteSessionGroupWithUndo => 1338,
+		sessionsViewPane_filter_allWorktrees => 1339,
+		sessionsViewPane_filterArchived => 1340,
+		sessionsViewPane_filterScheduled => 1341,
+		sessionsViewPane_find => 1342,
+		sessionsViewPane_groupByEnvironment => 1343,
+		sessionsViewPane_groupByRepository => 1344,
+		sessionsViewPane_groupByTime => 1345,
+		sessionsViewPane_groupByWorkspace => 1346,
+		sessionsViewPane_hideAutomationSessionFromList => 1347,
+		sessionsViewPane_hideCanvasSessionFromList => 1348,
+		sessionsViewPane_importSession => 1349,
+		sessionsViewPane_inboxAcknowledge => 1350,
+		sessionsViewPane_inboxHold => 1351,
+		sessionsViewPane_inboxMergePullRequest => 1352,
+		sessionsViewPane_inboxMode => 1353,
+		sessionsViewPane_inboxResume => 1354,
+		sessionsViewPane_inboxSnooze => 1355,
+		sessionsViewPane_markAllInSectionRead => 1356,
+		sessionsViewPane_markAllNestedRead => 1357,
+		sessionsViewPane_markRead => 1358,
+		sessionsViewPane_markUnread => 1359,
+		sessionsViewPane_navigateNextSession => 1360,
+		sessionsViewPane_navigatePreviousSession => 1361,
+		sessionsViewPane_openCustomizations => 1362,
+		sessionsViewPane_openHostSettings => 1363,
+		sessionsViewPane_openSectionFolderInNewWindow => 1364,
+		sessionsViewPane_openSessionAtIndex => 1365,
+		sessionsViewPane_openSessionSettings => 1366,
+		sessionsViewPane_openToTheSide => 1367,
+		sessionsViewPane_pinSession => 1368,
+		sessionsViewPane_refresh => 1369,
+		sessionsViewPane_removeHighPriority => 1370,
+		sessionsViewPane_renameSession => 1371,
+		sessionsViewPane_resetFilters => 1372,
+		sessionsViewPane_showAllSessions => 1373,
+		sessionsViewPane_showApplicationFilters => 1374,
+		sessionsViewPane_showAutomationSessionInList => 1375,
+		sessionsViewPane_showRecentSessions => 1376,
+		sessionsViewPane_sortByCreated => 1377,
+		sessionsViewPane_sortByUpdated => 1378,
+		sessionsViewPane_toggleCompact => 1379,
+		sessionsViewPane_toggleExternalSessionsSection => 1380,
+		sessionsViewPane_toggleInboxHighPriority => 1381,
+		sessionsViewPane_toggleSeparateGroupsAndWorkspaces => 1382,
+		sessionsViewPane_unarchiveChat => 1383,
+		sessionsViewPane_unarchiveSession => 1384,
+		sessionsViewPane_unpinSession => 1385,
+		setContext => 1386,
+		setRootFolder => 1387,
+		settings_action_clearSearchResults => 1388,
+		settings_action_focusLevelUp => 1389,
+		settings_action_focusSearchFromSettings => 1390,
+		settings_action_focusSettingControl => 1391,
+		settings_action_focusSettingsFile => 1392,
+		settings_action_focusSettingsFromSearch => 1393,
+		settings_action_focusSettingsFromSearchOnEnter => 1394,
+		settings_action_focusSettingsList => 1395,
+		settings_action_focusTOC => 1396,
+		settings_action_search => 1397,
+		settings_action_showContextMenu => 1398,
+		settings_action_showPreviousSearch => 1399,
+		settings_action_toggleAiSearch => 1400,
+		settings_applyToAllProfiles => 1401,
+		settings_copySettingAsJSON => 1402,
+		settings_copySettingAsURL => 1403,
+		settings_copySettingID => 1404,
+		settings_filterByOnline => 1405,
+		settings_filterByTelemetry => 1406,
+		settings_filterUntrusted => 1407,
+		settings_stopSyncingSetting => 1408,
+		settings_switchToJSON => 1409,
+		show_synced_data => 1410,
+		show_slow => 1411,
+		show_toggleCompositeBadge => 1412,
+		show_toggleCompositePinned => 1413,
+		showEditorScreenReaderNotification => 1414,
+		showExtension => 1415,
+		showPortSourceSetting => 1416,
+		signIn_github_copilot => 1417,
+		signOut => 1418,
+		signals_sounds_help => 1419,
+		single => 1420,
+		sshHostKey_forget => 1421,
+		status => 1422,
+		statusBar_entry_showTooltip => 1423,
+		statusBar_entry_toggleTooltip => 1424,
+		statusbar_manage_extension => 1425,
+		switchBack => 1426,
+		testing_callStack_debug => 1427,
+		testing_callStack_run => 1428,
+		testing_cancelRun => 1429,
+		testing_cancelTestRefresh => 1430,
+		testing_clearTestResults => 1431,
+		testing_collapseAll => 1432,
+		testing_collapsePeekStack => 1433,
+		testing_configureProfile => 1434,
+		testing_continuousRunUsingForTest => 1435,
+		testing_coverage_close => 1436,
+		testing_coverage_goToNextMissedLine => 1437,
+		testing_coverage_goToPreviousMissedLine => 1438,
+		testing_coverage_uri => 1439,
+		testing_coverageAll => 1440,
+		testing_coverageFilterToTest => 1441,
+		testing_coverageFilterToTestInEditor => 1442,
+		testing_coverageSelected => 1443,
+		testing_coverageToggleToolbar => 1444,
+		testing_coverageViewChangeSorting => 1445,
+		testing_coverageViewCollapseAll => 1446,
+		testing_debug_uri => 1447,
+		testing_debugAll => 1448,
+		testing_debugSelected => 1449,
+		testing_editFocusedTest => 1450,
+		testing_getSelectedProfiles => 1451,
+		testing_goToNextMessage => 1452,
+		testing_goToPreviousMessage => 1453,
+		testing_hideTest => 1454,
+		testing_openCoverage => 1455,
+		testing_openMessageInEditor => 1456,
+		testing_openOutputPeek => 1457,
+		testing_refreshTests => 1458,
+		testing_run_uri => 1459,
+		testing_runAll => 1460,
+		testing_runSelected => 1461,
+		testing_runUsing => 1462,
+		testing_searchForTestExtension => 1463,
+		testing_selectDefaultTestProfiles => 1464,
+		testing_showMostRecentOutput => 1465,
+		testing_sortByDuration => 1466,
+		testing_sortByLocation => 1467,
+		testing_sortByStatus => 1468,
+		testing_startContinuousRun => 1469,
+		testing_startContinuousRunFromExtension => 1470,
+		testing_stopContinuousRun => 1471,
+		testing_stopContinuousRunFromExtension => 1472,
+		testing_toggleContinuousRunForTest => 1473,
+		testing_toggleCoverageInExplorer => 1474,
+		testing_toggleInlineCoverage => 1475,
+		testing_toggleInlineTestOutput => 1476,
+		testing_toggleResultsViewLayout => 1477,
+		testing_toggleTestingPeekHistory => 1478,
+		testing_unhideAllTests => 1479,
+		testing_unhideTest => 1480,
+		testing_viewAsList => 1481,
+		testing_viewAsTree => 1482,
+		themeUpdated_noThanks => 1483,
+		themeUpdated_tryItOut => 1484,
+		timeline_compareSelected => 1485,
+		timeline_refresh => 1486,
+		timeline_showWorkspaceTimeline => 1487,
+		timeline_toggleFollowActiveEditor => 1488,
+		toggle_diff_ignoreTrimWhitespace => 1489,
+		toggle_diff_renderSideBySide => 1490,
+		toggle_hideAccounts => 1491,
+		toggle_hideManage => 1492,
+		toggleAccountsVisibility => 1493,
+		toggleMenuVisibility => 1494,
+		togglePeekWidgetFocus => 1495,
+		toggleQuickDiffWidgetFocus => 1496,
+		toggleSearchEditorCaseSensitive => 1497,
+		toggleSearchEditorRegex => 1498,
+		toggleSearchEditorWholeWord => 1499,
+		toggleSectionCodeAction => 1500,
+		toolbar_toggle_more => 1501,
+		toolbar_toggle_pickReactions => 1502,
+		toolbar_toggle_reaction => 1503,
+		tree_toggleStickyScroll => 1504,
+		turn_on_sync => 1505,
+		undo => 1506,
+		unstartedSessionPrompt_copy => 1507,
+		unstartedSessionPrompt_restore => 1508,
+		up => 1509,
+		update_cancelling => 1510,
+		update_check => 1511,
+		update_checkForUpdate => 1512,
+		update_checking => 1513,
+		update_downloadNow => 1514,
+		update_downloadUpdate => 1515,
+		update_downloading => 1516,
+		update_install => 1517,
+		update_installUpdate => 1518,
+		update_restart => 1519,
+		update_restartToUpdate => 1520,
+		update_showCurrentReleaseNotes => 1521,
+		update_showUpdateInfo => 1522,
+		update_showUpdateReleaseNotes => 1523,
+		update_updating => 1524,
+		updateAPIKeyAction => 1525,
+		variables_collapse => 1526,
+		voiceTranscripts_archiveAll => 1527,
+		voiceTranscripts_deleteAll => 1528,
+		voiceTranscripts_refresh => 1529,
+		vs_actions_empty => 1530,
+		vs_tree_collapse => 1531,
+		vscode_changes => 1532,
+		vscode_diff => 1533,
+		vscode_editorChat_start => 1534,
+		vscode_executeCodeActionProvider => 1535,
+		vscode_executeCodeLensProvider => 1536,
+		vscode_executeColorPresentationProvider => 1537,
+		vscode_executeCompletionItemProvider => 1538,
+		vscode_executeDataToNotebook => 1539,
+		vscode_executeDeclarationProvider => 1540,
+		vscode_executeDefinitionProvider => 1541,
+		vscode_executeDocumentColorProvider => 1542,
+		vscode_executeDocumentHighlights => 1543,
+		vscode_executeDocumentRenameProvider => 1544,
+		vscode_executeDocumentSymbolProvider => 1545,
+		vscode_executeFoldingRangeProvider => 1546,
+		vscode_executeFormatDocumentProvider => 1547,
+		vscode_executeFormatOnTypeProvider => 1548,
+		vscode_executeFormatRangeProvider => 1549,
+		vscode_executeHoverProvider => 1550,
+		vscode_executeImplementationProvider => 1551,
+		vscode_executeInlayHintProvider => 1552,
+		vscode_executeInlineValueProvider => 1553,
+		vscode_executeLinkProvider => 1554,
+		vscode_executeNotebookToData => 1555,
+		vscode_executeNotebookVariableProvider => 1556,
+		vscode_executeReferenceProvider => 1557,
+		vscode_executeSelectionRangeProvider => 1558,
+		vscode_executeSignatureHelpProvider => 1559,
+		vscode_executeStructuralDiffProvider => 1560,
+		vscode_executeTypeDefinitionProvider => 1561,
+		vscode_executeWorkspaceSymbolProvider => 1562,
+		vscode_experimental_editSession_continue => 1563,
+		vscode_experimental_executeDeclarationProvider_recursive => 1564,
+		vscode_experimental_executeDefinitionProvider_recursive => 1565,
+		vscode_experimental_executeHoverProvider_recursive => 1566,
+		vscode_experimental_executeImplementationProvider_recursive => 1567,
+		vscode_experimental_executeReferenceProvider => 1568,
+		vscode_experimental_executeTypeDefinitionProvider_recursive => 1569,
+		vscode_extensionPromptFileProvider => 1570,
+		vscode_getEditorLayout => 1571,
+		vscode_moveViews => 1572,
+		vscode_newWindow => 1573,
+		vscode_open => 1574,
+		vscode_openFolder => 1575,
+		vscode_openIssueReporter => 1576,
+		vscode_openWith => 1577,
+		vscode_peekTestError => 1578,
+		vscode_pickMultipleTestProfiles => 1579,
+		vscode_pickTestProfile => 1580,
+		vscode_prepareCallHierarchy => 1581,
+		vscode_prepareRename => 1582,
+		vscode_prepareTypeHierarchy => 1583,
+		vscode_provideDocumentRangeSemanticTokens => 1584,
+		vscode_provideDocumentRangeSemanticTokensLegend => 1585,
+		vscode_provideDocumentSemanticTokens => 1586,
+		vscode_provideDocumentSemanticTokensLegend => 1587,
+		vscode_provideIncomingCalls => 1588,
+		vscode_provideOutgoingCalls => 1589,
+		vscode_provideSubtypes => 1590,
+		vscode_provideSupertypes => 1591,
+		vscode_removeFromRecentlyOpened => 1592,
+		vscode_resolveNotebookContentProviders => 1593,
+		vscode_revealTest => 1594,
+		vscode_revealTestInExplorer => 1595,
+		vscode_runTestsByID => 1596,
+		vscode_setEditorLayout => 1597,
+		vscode_startContinuousTestRun => 1598,
+		vscode_stopContinuousTestRun => 1599,
+		vscode_testing_getControllersWithTests => 1600,
+		vscode_testing_getTestsInFile => 1601,
+		walkthroughs_selectStep => 1602,
+		watch_collapse => 1603,
+		welcome_goBack => 1604,
+		welcome_markStepComplete => 1605,
+		welcome_markStepIncomplete => 1606,
+		welcome_showAllWalkthroughs => 1607,
+		welcome_showNewFileEntries => 1608,
+		widgetNavigation_focusNext => 1609,
+		widgetNavigation_focusPrevious => 1610,
+		window_commandCenter => 1611,
+		workbench_action_acceptSelectedQuickOpenItem => 1612,
+		workbench_action_activityBar_size_compact => 1613,
+		workbench_action_activityBar_size_default => 1614,
+		workbench_action_activityBarLocation_bottom => 1615,
+		workbench_action_activityBarLocation_default => 1616,
+		workbench_action_activityBarLocation_hide => 1617,
+		workbench_action_activityBarLocation_top => 1618,
+		workbench_action_addComment => 1619,
+		workbench_action_addRootFolder => 1620,
+		workbench_action_agentSessions_addCanvasToSidebar => 1621,
+		workbench_action_agentSessions_addFileAsContext => 1622,
+		workbench_action_agentSessions_closePinnedCanvas => 1623,
+		workbench_action_agentSessions_closeSidebarPinnedCanvas => 1624,
+		workbench_action_agentSessions_collapseAllDiffs => 1625,
+		workbench_action_agentSessions_configureDefaultRunAction => 1626,
+		workbench_action_agentSessions_expandAllDiffs => 1627,
+		workbench_action_agentSessions_generateRunAction => 1628,
+		workbench_action_agentSessions_goToPinnedCanvasChat => 1629,
+		workbench_action_agentSessions_hideMainEditorPart => 1630,
+		workbench_action_agentSessions_hidePinnedCanvasSessionFromList => 1631,
+		workbench_action_agentSessions_maximizeMainEditorPart => 1632,
+		workbench_action_agentSessions_newBrowserTab => 1633,
+		workbench_action_agentSessions_newCanvasSession => 1634,
+		workbench_action_agentSessions_newChangesTab => 1635,
+		workbench_action_agentSessions_newFileTab => 1636,
+		workbench_action_agentSessions_newSearchTab => 1637,
+		workbench_action_agentSessions_newSideChat => 1638,
+		workbench_action_agentSessions_openBrowser => 1639,
+		workbench_action_agentSessions_openChanges => 1640,
+		workbench_action_agentSessions_openChangesView => 1641,
+		workbench_action_agentSessions_openDesktop => 1642,
+		workbench_action_agentSessions_openFile => 1643,
+		workbench_action_agentSessions_openFileInEmptyEditor => 1644,
+		workbench_action_agentSessions_openModalEditorInEditor => 1645,
+		workbench_action_agentSessions_openPullRequest => 1646,
+		workbench_action_agentSessions_pickCanvasToAddToSidebar => 1647,
+		workbench_action_agentSessions_removeCanvasFromSidebar => 1648,
+		workbench_action_agentSessions_restoreMainEditorPart => 1649,
+		workbench_action_agentSessions_revealCanvas => 1650,
+		workbench_action_agentSessions_runScript_notAvailable => 1651,
+		workbench_action_agentSessions_runScriptPrimary => 1652,
+		workbench_action_agentSessions_separateTestFiles => 1653,
+		workbench_action_agentSessions_setChangesListViewMode => 1654,
+		workbench_action_agentSessions_setChangesTreeViewMode => 1655,
+		workbench_action_agentSessions_showMainEditorPart => 1656,
+		workbench_action_agentSessions_showPinnedCanvasSessionInList => 1657,
+		workbench_action_agentSessions_swapChatAndSidePanelWidths => 1658,
+		workbench_action_agentSessions_toggleCanvasPinnedToSidebar => 1659,
+		workbench_action_agentSessions_toggleDetails => 1660,
+		workbench_action_agentSessions_toggleDiffEditorWordWrap => 1661,
+		workbench_action_agentSessions_toggleEditorWordWrap => 1662,
+		workbench_action_agentSessions_toggleFloatingDetails => 1663,
+		workbench_action_agentSessions_toggleSessionActivityBar => 1664,
+		workbench_action_agentSessions_toggleSessionActivityBarFixedColumn => 1665,
+		workbench_action_agentSessions_toggleSessionActivityBarLayoutActions => 1666,
+		workbench_action_agentToggleSidePanel => 1667,
+		workbench_action_agentToggleSidebarVisibility => 1668,
+		workbench_action_agenticSignIn => 1669,
+		workbench_action_agenticSignOut => 1670,
+		workbench_action_agentsLauncher => 1671,
+		workbench_action_agentsLauncher_sendInBackground => 1672,
+		workbench_action_agentsView_closeAllChats => 1673,
+		workbench_action_agentsView_closeChat => 1674,
+		workbench_action_agentsView_closeChatPart => 1675,
+		workbench_action_agentsView_focusChatPart => 1676,
+		workbench_action_agentsView_newSession => 1677,
+		workbench_action_agentsView_newSessionInSameFolder => 1678,
+		workbench_action_agentsView_toggleChatPart => 1679,
+		workbench_action_agentsWindowExtensions_backToList => 1680,
+		workbench_action_alignQuickInputCenter => 1681,
+		workbench_action_alignQuickInputTop => 1682,
+		workbench_action_alternativeAcceptSelectedQuickOpenItem => 1683,
+		workbench_action_askVScode => 1684,
+		workbench_action_auxiliarybar_toggleShowLabels => 1685,
+		workbench_action_blur => 1686,
+		workbench_action_browseColorThemesInMarketplace => 1687,
+		workbench_action_browser_pickDevicePreset => 1688,
+		workbench_action_browser_resetEmulation => 1689,
+		workbench_action_browser_resetZoom => 1690,
+		workbench_action_browser_setColorScheme => 1691,
+		workbench_action_browser_setUserAgent => 1692,
+		workbench_action_browser_stopElementSelection => 1693,
+		workbench_action_browser_toggleDeviceEmulation => 1694,
+		workbench_action_browser_toggleMobileEmulation => 1695,
+		workbench_action_browser_zoomIn => 1696,
+		workbench_action_browser_zoomOut => 1697,
+		workbench_action_cancelSnoozeStatusBarLink => 1698,
+		workbench_action_chat_acceptElicitation => 1699,
+		workbench_action_chat_acceptTool => 1700,
+		workbench_action_chat_addDynamicVariable => 1701,
+		workbench_action_chat_addPluginMarketplace => 1702,
+		workbench_action_chat_agentHost_otel_exportAgentTracesDB => 1703,
+		workbench_action_chat_agentHost_retryManagedPlugins => 1704,
+		workbench_action_chat_agentHostNetworkDiagnostics => 1705,
+		workbench_action_chat_agentsParallelWork_feedback => 1706,
+		workbench_action_chat_agentsParallelWork_learnMore => 1707,
+		workbench_action_chat_agentsWindowBanner_mute => 1708,
+		workbench_action_chat_agentsWindowBanner_open => 1709,
+		workbench_action_chat_applyCompareEdits => 1710,
+		workbench_action_chat_applyInEditor => 1711,
+		workbench_action_chat_archiveAllAgentSessions => 1712,
+		workbench_action_chat_askInSideChat => 1713,
+		workbench_action_chat_askSelectionInSideChat => 1714,
+		workbench_action_chat_assignSelectedAgent => 1715,
+		workbench_action_chat_attachAppWindowScreenshot => 1716,
+		workbench_action_chat_attachContext => 1717,
+		workbench_action_chat_attachFile => 1718,
+		workbench_action_chat_attachFolder => 1719,
+		workbench_action_chat_attachPinnedEditors => 1720,
+		workbench_action_chat_attachSelection => 1721,
+		workbench_action_chat_automationsDialog_insertNewline => 1722,
+		workbench_action_chat_branchChatSession => 1723,
+		workbench_action_chat_cancel => 1724,
+		workbench_action_chat_cancelSpeechToText => 1725,
+		workbench_action_chat_changeAgentSessionsBackground => 1726,
+		workbench_action_chat_changeAgentSessionsBackgroundLayout => 1727,
+		workbench_action_chat_changeModel => 1728,
+		workbench_action_chat_chatSessionPrimaryPicker => 1729,
+		workbench_action_chat_clearHistory => 1730,
+		workbench_action_chat_clearInputHistory => 1731,
+		workbench_action_chat_cloudSandbox_selectRepository => 1732,
+		workbench_action_chat_cloudSandbox_showStartupErrorDetails => 1733,
+		workbench_action_chat_compactAgentHostConversation => 1734,
+		workbench_action_chat_configure_hooks => 1735,
+		workbench_action_chat_configure_instructions => 1736,
+		workbench_action_chat_configure_prompts => 1737,
+		workbench_action_chat_configure_skills => 1738,
+		workbench_action_chat_configureCodeCompletions => 1739,
+		workbench_action_chat_configureDictationInstructions => 1740,
+		workbench_action_chat_configureTools => 1741,
+		workbench_action_chat_configureVoiceInstructions => 1742,
+		workbench_action_chat_connectMissionControlEnvironment => 1743,
+		workbench_action_chat_continueAgentHostChatInCopilot => 1744,
+		workbench_action_chat_continueInCopilot => 1745,
+		workbench_action_chat_copyAll => 1746,
+		workbench_action_chat_copyCodeBlock => 1747,
+		workbench_action_chat_copyFinalResponse => 1748,
+		workbench_action_chat_copyImage => 1749,
+		workbench_action_chat_copyImagePath => 1750,
+		workbench_action_chat_copyItem => 1751,
+		workbench_action_chat_copyKatexMathSource => 1752,
+		workbench_action_chat_copySessionLink => 1753,
+		workbench_action_chat_createPlugin => 1754,
+		workbench_action_chat_debugAgentHostInDevTools => 1755,
+		workbench_action_chat_delegateToAgentHostSession => 1756,
+		workbench_action_chat_disableHookWarnings => 1757,
+		workbench_action_chat_disablePromptCacheExpirationNotification => 1758,
+		workbench_action_chat_disableRemoteByokNotification => 1759,
+		workbench_action_chat_disableTips => 1760,
+		workbench_action_chat_discardCompareEdits => 1761,
+		workbench_action_chat_discardSuggestedRequest => 1762,
+		workbench_action_chat_discardSuggestedRequestWithReason => 1763,
+		workbench_action_chat_dismissSuggestedRequest => 1764,
+		workbench_action_chat_dismissTip => 1765,
+		workbench_action_chat_dismissTipToolbar => 1766,
+		workbench_action_chat_editDecisionModelRouter => 1767,
+		workbench_action_chat_editPendingRequest => 1768,
+		workbench_action_chat_editRequests => 1769,
+		workbench_action_chat_editSuggestedRequest => 1770,
+		workbench_action_chat_editToolApproval => 1771,
+		workbench_action_chat_enableComputerUse => 1772,
+		workbench_action_chat_executeHandoff => 1773,
+		workbench_action_chat_export => 1774,
+		workbench_action_chat_exportAgentDebugLog => 1775,
+		workbench_action_chat_exportAgentHostDebugLogs => 1776,
+		workbench_action_chat_exportAsZip => 1777,
+		workbench_action_chat_find => 1778,
+		workbench_action_chat_findNext => 1779,
+		workbench_action_chat_findPrevious => 1780,
+		workbench_action_chat_focusConfirmation => 1781,
+		workbench_action_chat_focusInput => 1782,
+		workbench_action_chat_focusQuestionCarousel => 1783,
+		workbench_action_chat_focusQuestionCarouselTerminal => 1784,
+		workbench_action_chat_focusTip => 1785,
+		workbench_action_chat_focusTodosView => 1786,
+		workbench_action_chat_forgetSSHHostKey => 1787,
+		workbench_action_chat_forkConversation => 1788,
+		workbench_action_chat_generateAgent => 1789,
+		workbench_action_chat_generateAgentInstructions => 1790,
+		workbench_action_chat_generateHook => 1791,
+		workbench_action_chat_generateOnDemandInstructions => 1792,
+		workbench_action_chat_generatePrompt => 1793,
+		workbench_action_chat_generateSkill => 1794,
+		workbench_action_chat_getHandoffs => 1795,
+		workbench_action_chat_hideFind => 1796,
+		workbench_action_chat_hideInputSuggestion => 1797,
+		workbench_action_chat_hideSetup => 1798,
+		workbench_action_chat_holdToSpeechToText => 1799,
+		workbench_action_chat_holdToVoiceChatInChatView => 1800,
+		workbench_action_chat_import => 1801,
+		workbench_action_chat_importAgentDebugLog => 1802,
+		workbench_action_chat_inlineVoiceChat => 1803,
+		workbench_action_chat_insertCodeBlock => 1804,
+		workbench_action_chat_insertForkConversationCommand => 1805,
+		workbench_action_chat_insertIntoNewFile => 1806,
+		workbench_action_chat_insertIntoNotebook => 1807,
+		workbench_action_chat_insertSearchResults => 1808,
+		workbench_action_chat_insertTroubleshootCommand => 1809,
+		workbench_action_chat_inspectAgentHostSubscriptions => 1810,
+		workbench_action_chat_inspectChatModel => 1811,
+		workbench_action_chat_inspectChatModelReferences => 1812,
+		workbench_action_chat_installDictationModel => 1813,
+		workbench_action_chat_installPluginFromSource => 1814,
+		workbench_action_chat_installTrustedCA => 1815,
+		workbench_action_chat_localModel_newAutoChat => 1816,
+		workbench_action_chat_localModel_showDetails => 1817,
+		workbench_action_chat_logChatIndex => 1818,
+		workbench_action_chat_logInputHistory => 1819,
+		workbench_action_chat_manage => 1820,
+		workbench_action_chat_manageAdditionalSpend => 1821,
+		workbench_action_chat_manageLanguageModelAuthentication => 1822,
+		workbench_action_chat_manageModelGateways => 1823,
+		workbench_action_chat_managePluginMarketplaces => 1824,
+		workbench_action_chat_managePlugins => 1825,
+		workbench_action_chat_manageSettings => 1826,
+		workbench_action_chat_manageTrustedCA => 1827,
+		workbench_action_chat_markAllAgentSessionsRead => 1828,
+		workbench_action_chat_markHelpful => 1829,
+		workbench_action_chat_markUnhelpful => 1830,
+		workbench_action_chat_newChatInWorktree => 1831,
+		workbench_action_chat_newLocalChat => 1832,
+		workbench_action_chat_nextCodeBlock => 1833,
+		workbench_action_chat_nextFileTree => 1834,
+		workbench_action_chat_nextQuestion => 1835,
+		workbench_action_chat_nextTip => 1836,
+		workbench_action_chat_nextUserPrompt => 1837,
+		workbench_action_chat_open => 1838,
+		workbench_action_chat_openAgentDebugPanel => 1839,
+		workbench_action_chat_openAgentDebugPanelForSession => 1840,
+		workbench_action_chat_openAgentHostAutoApprovePicker => 1841,
+		workbench_action_chat_openAgentHostChat => 1842,
+		workbench_action_chat_openAgentHostCodexApprovalsPicker => 1843,
+		workbench_action_chat_openAgentHostFolderPicker => 1844,
+		workbench_action_chat_openAgentHostModePicker => 1845,
+		workbench_action_chat_openAgentHostPermissionModePicker => 1846,
+		workbench_action_chat_openAgentHostSettings => 1847,
+		workbench_action_chat_openAgentSessionSettings => 1848,
+		workbench_action_chat_openCompareBlockInDiffEditor => 1849,
+		workbench_action_chat_openCopilotCLIStateFile => 1850,
+		workbench_action_chat_openDelegationPicker => 1851,
+		workbench_action_chat_openFeatureSettings => 1852,
+		workbench_action_chat_openImageInCarousel => 1853,
+		workbench_action_chat_openInEditor => 1854,
+		workbench_action_chat_openInNewWindow => 1855,
+		workbench_action_chat_openInSidebar => 1856,
+		workbench_action_chat_openInlineAttachment => 1857,
+		workbench_action_chat_openLevelUp => 1858,
+		workbench_action_chat_openLinkWith => 1859,
+		workbench_action_chat_openModePicker => 1860,
+		workbench_action_chat_openModelFeedbackSurvey => 1861,
+		workbench_action_chat_openModelPicker => 1862,
+		workbench_action_chat_openModelRoutersFolder => 1863,
+		workbench_action_chat_openPermissionPicker => 1864,
+		workbench_action_chat_openQuotaExceededDialog => 1865,
+		workbench_action_chat_openSessionInAgentsWindow => 1866,
+		workbench_action_chat_openSessionTargetPicker => 1867,
+		workbench_action_chat_openSkillAtCursor => 1868,
+		workbench_action_chat_openStorageFolder => 1869,
+		workbench_action_chat_openWorkspaceInAgentsWindow_chatTitle => 1870,
+		workbench_action_chat_openWorkspaceInAgentsWindow_titleBar => 1871,
+		workbench_action_chat_pickAppWindowScreenshot => 1872,
+		workbench_action_chat_planAwareness_focusMoment => 1873,
+		workbench_action_chat_planAwareness_preview => 1874,
+		workbench_action_chat_planAwareness_useCopilotFromCustomization => 1875,
+		workbench_action_chat_previousCodeBlock => 1876,
+		workbench_action_chat_previousFileTree => 1877,
+		workbench_action_chat_previousQuestion => 1878,
+		workbench_action_chat_previousTip => 1879,
+		workbench_action_chat_previousUserPrompt => 1880,
+		workbench_action_chat_profileAgentHost => 1881,
+		workbench_action_chat_queueMessage => 1882,
+		workbench_action_chat_queueSuggestedRequest => 1883,
+		workbench_action_chat_quickVoiceChat => 1884,
+		workbench_action_chat_readChatResponseAloud => 1885,
+		workbench_action_chat_redoEdit => 1886,
+		workbench_action_chat_redoEdit2 => 1887,
+		workbench_action_chat_removeAllPendingRequests => 1888,
+		workbench_action_chat_removePendingRequest => 1889,
+		workbench_action_chat_removeTrustedCA => 1890,
+		workbench_action_chat_renderAutomationsHarnessChip => 1891,
+		workbench_action_chat_renderAutomationsIsolationGroup => 1892,
+		workbench_action_chat_renderAutomationsWorkspacePicker => 1893,
+		workbench_action_chat_reportIssueForBug => 1894,
+		workbench_action_chat_resetConnectorSuggestions => 1895,
+		workbench_action_chat_resetCopilotHarnessIntroduction => 1896,
+		workbench_action_chat_resetDismissedTips => 1897,
+		workbench_action_chat_resetGrowthSession => 1898,
+		workbench_action_chat_resetPermissionWarningDialogs => 1899,
+		workbench_action_chat_resetSpeechToTextIntroduction => 1900,
+		workbench_action_chat_resetTrustedTools => 1901,
+		workbench_action_chat_restartLocalAgentHost => 1902,
+		workbench_action_chat_restoreCheckpoint => 1903,
+		workbench_action_chat_restoreLastCheckpoint => 1904,
+		workbench_action_chat_retry => 1905,
+		workbench_action_chat_retryPreparation => 1906,
+		workbench_action_chat_rotateTrustedCA => 1907,
+		workbench_action_chat_run_in_new_chat_prompt_current => 1908,
+		workbench_action_chat_run_prompt => 1909,
+		workbench_action_chat_run_prompt_current => 1910,
+		workbench_action_chat_runAutomation => 1911,
+		workbench_action_chat_runInTerminal => 1912,
+		workbench_action_chat_selectSpeechToTextMicrophone => 1913,
+		workbench_action_chat_sendPendingImmediately => 1914,
+		workbench_action_chat_sendToNewChat => 1915,
+		workbench_action_chat_setAgentSessionsOrientationSideBySide => 1916,
+		workbench_action_chat_setAgentSessionsOrientationStacked => 1917,
+		workbench_action_chat_showAgentsWindowEntryPoint => 1918,
+		workbench_action_chat_showContextUsage => 1919,
+		workbench_action_chat_showExtensionsUsingCopilot => 1920,
+		workbench_action_chat_showSpeechToTextIntroduction => 1921,
+		workbench_action_chat_signInIndicator => 1922,
+		workbench_action_chat_simulateEntitlement => 1923,
+		workbench_action_chat_skipTool => 1924,
+		workbench_action_chat_speechToTextConnecting => 1925,
+		workbench_action_chat_speechToTextPreparing => 1926,
+		workbench_action_chat_startOver => 1927,
+		workbench_action_chat_startParameterizedPrompt => 1928,
+		workbench_action_chat_startVoiceChat => 1929,
+		workbench_action_chat_steerWithMessage => 1930,
+		workbench_action_chat_steerWithSuggestedRequest => 1931,
+		workbench_action_chat_stopAgentHostProfile => 1932,
+		workbench_action_chat_stopListening => 1933,
+		workbench_action_chat_stopListeningAndSubmit => 1934,
+		workbench_action_chat_stopReadChatItemAloud => 1935,
+		workbench_action_chat_submit => 1936,
+		workbench_action_chat_submitWithCodebase => 1937,
+		workbench_action_chat_submitWithoutDispatching => 1938,
+		workbench_action_chat_switchToNextModel => 1939,
+		workbench_action_chat_switchToNextPinnedModel => 1940,
+		workbench_action_chat_takeSuggestedRequestIntoInput => 1941,
+		workbench_action_chat_toggle => 1942,
+		workbench_action_chat_toggleAgentHostNewWorktree => 1943,
+		workbench_action_chat_toggleAgentMode => 1944,
+		workbench_action_chat_toggleAgentSessionsBackgroundTint => 1945,
+		workbench_action_chat_toggleCompareBlockDiffViewMode => 1946,
+		workbench_action_chat_toggleDefaultVisibility => 1947,
+		workbench_action_chat_toggleFindCaseSensitive => 1948,
+		workbench_action_chat_toggleFindRegex => 1949,
+		workbench_action_chat_toggleFindWholeWord => 1950,
+		workbench_action_chat_toggleShowAgentSessions => 1951,
+		workbench_action_chat_toggleShowContextUsage => 1952,
+		workbench_action_chat_toggleSpeechToText => 1953,
+		workbench_action_chat_toggleThinkingContentAccessibleView => 1954,
+		workbench_action_chat_triggerSetup => 1955,
+		workbench_action_chat_triggerSetupAnonymousWithoutDialog => 1956,
+		workbench_action_chat_triggerSetupForceSignIn => 1957,
+		workbench_action_chat_triggerSetupFromAccounts => 1958,
+		workbench_action_chat_triggerSetupSupportAnonymousAction => 1959,
+		workbench_action_chat_tuneDecisionModelRouter => 1960,
+		workbench_action_chat_turnOnComputerUse => 1961,
+		workbench_action_chat_undoEdit => 1962,
+		workbench_action_chat_undoEdits => 1963,
+		workbench_action_chat_upgradePlan => 1964,
+		workbench_action_chat_voiceChatInChatView => 1965,
+		workbench_action_chat_voiceInputMode => 1966,
+		workbench_action_chat_voiceInputMode_holdToTalk => 1967,
+		workbench_action_chat_voiceInputMode_simulate_clear => 1968,
+		workbench_action_chat_voiceInputMode_simulate_step => 1969,
+		workbench_action_chatEditor_newChat => 1970,
+		workbench_action_chatWindow_addTerminal => 1971,
+		workbench_action_chatWindow_close => 1972,
+		workbench_action_chatWindow_resetLayout => 1973,
+		workbench_action_chatWindow_toggleArrangement => 1974,
+		workbench_action_chatWindow_toggleChat => 1975,
+		workbench_action_chatWindow_toggleConversation => 1976,
+		workbench_action_chatWindow_toggleEditor => 1977,
+		workbench_action_chatWindow_toggleTerminal => 1978,
+		workbench_action_clearCommandHistory => 1979,
+		workbench_action_clearEditorHistory => 1980,
+		workbench_action_clearEditorHistoryWithoutConfirm => 1981,
+		workbench_action_clearLocalePreference => 1982,
+		workbench_action_clearRecentFiles => 1983,
+		workbench_action_closeActiveEditor => 1984,
+		workbench_action_closeActivePinnedEditor => 1985,
+		workbench_action_closeAllEditors => 1986,
+		workbench_action_closeAllGroups => 1987,
+		workbench_action_closeAuxiliaryBar => 1988,
+		workbench_action_closeEditorInAllGroups => 1989,
+		workbench_action_closeEditorsAndGroup => 1990,
+		workbench_action_closeEditorsInGroup => 1991,
+		workbench_action_closeEditorsInOtherGroups => 1992,
+		workbench_action_closeEditorsToTheLeft => 1993,
+		workbench_action_closeEditorsToTheRight => 1994,
+		workbench_action_closeFolder => 1995,
+		workbench_action_closeGroup => 1996,
+		workbench_action_closeModalEditor => 1997,
+		workbench_action_closeOtherEditorTabInGroup => 1998,
+		workbench_action_closeOtherEditors => 1999,
+		workbench_action_closeOtherWindows => 2000,
+		workbench_action_closePanel => 2001,
+		workbench_action_closeQuickOpen => 2002,
+		workbench_action_closeSidebar => 2003,
+		workbench_action_closeUnmodifiedEditors => 2004,
+		workbench_action_closeWindow => 2005,
+		workbench_action_collapseAllComments => 2006,
+		workbench_action_collapseVisibleComments => 2007,
+		workbench_action_compareEditor_focusOtherSide => 2008,
+		workbench_action_compareEditor_focusPrimarySide => 2009,
+		workbench_action_compareEditor_focusSecondarySide => 2010,
+		workbench_action_compareEditor_nextChange => 2011,
+		workbench_action_compareEditor_openSide => 2012,
+		workbench_action_compareEditor_previousChange => 2013,
+		workbench_action_compareEditor_swapSides => 2014,
+		workbench_action_configureDoNotDisturbMode => 2015,
+		workbench_action_configureEditor => 2016,
+		workbench_action_configureEditorLargeFileConfirmation => 2017,
+		workbench_action_configureEditorTabs => 2018,
+		workbench_action_configureLanguageBasedSettings => 2019,
+		workbench_action_configureLocale => 2020,
+		workbench_action_configureMeteredConnection => 2021,
+		workbench_action_configureNotification => 2022,
+		workbench_action_configureNotificationsPosition => 2023,
+		workbench_action_configurePreferredDropAction => 2024,
+		workbench_action_configurePreferredPasteAction => 2025,
+		workbench_action_configureRuntimeArguments => 2026,
+		workbench_action_continueOn_extensions => 2027,
+		workbench_action_copyEditorGroupToNewWindow => 2028,
+		workbench_action_copyEditorToNewWindow => 2029,
+		workbench_action_copyNotificationMessage => 2030,
+		workbench_action_customizeLayout => 2031,
+		workbench_action_debug_callStackBottom => 2032,
+		workbench_action_debug_callStackDown => 2033,
+		workbench_action_debug_callStackTop => 2034,
+		workbench_action_debug_callStackUp => 2035,
+		workbench_action_debug_configure => 2036,
+		workbench_action_debug_continue => 2037,
+		workbench_action_debug_disconnect => 2038,
+		workbench_action_debug_disconnectAndSuspend => 2039,
+		workbench_action_debug_disconnectSingleSession => 2040,
+		workbench_action_debug_focusProcess => 2041,
+		workbench_action_debug_nextConsole => 2042,
+		workbench_action_debug_pause => 2043,
+		workbench_action_debug_prevConsole => 2044,
+		workbench_action_debug_restart => 2045,
+		workbench_action_debug_restartFrame => 2046,
+		workbench_action_debug_reverseContinue => 2047,
+		workbench_action_debug_run => 2048,
+		workbench_action_debug_selectDebugConsole => 2049,
+		workbench_action_debug_selectDebugSession => 2050,
+		workbench_action_debug_selectRepl => 2051,
+		workbench_action_debug_selectandstart => 2052,
+		workbench_action_debug_showLoadedScripts => 2053,
+		workbench_action_debug_start => 2054,
+		workbench_action_debug_stepBack => 2055,
+		workbench_action_debug_stepInto => 2056,
+		workbench_action_debug_stepIntoTarget => 2057,
+		workbench_action_debug_stepOut => 2058,
+		workbench_action_debug_stepOver => 2059,
+		workbench_action_debug_stop => 2060,
+		workbench_action_debug_terminateThread => 2061,
+		workbench_action_debugExtensionHostAndRenderer => 2062,
+		workbench_action_debugRenderer => 2063,
+		workbench_action_decreaseViewHeight => 2064,
+		workbench_action_decreaseViewSize => 2065,
+		workbench_action_decreaseViewWidth => 2066,
+		workbench_action_deleteLayout => 2067,
+		workbench_action_disableCompactAuxiliaryWindow => 2068,
+		workbench_action_disableWindowAlwaysOnTop => 2069,
+		workbench_action_download => 2070,
+		workbench_action_duplicateActiveEditorGroupDown => 2071,
+		workbench_action_duplicateActiveEditorGroupLeft => 2072,
+		workbench_action_duplicateActiveEditorGroupRight => 2073,
+		workbench_action_duplicateActiveEditorGroupUp => 2074,
+		workbench_action_duplicateWorkspaceInNewWindow => 2075,
+		workbench_action_editor_changeEOL => 2076,
+		workbench_action_editor_changeEncoding => 2077,
+		workbench_action_editor_changeLanguageMode => 2078,
+		workbench_action_editor_nextChange => 2079,
+		workbench_action_editor_previousChange => 2080,
+		workbench_action_editorActionsDefault => 2081,
+		workbench_action_editorActionsTitleBar => 2082,
+		workbench_action_editorLayoutSingle => 2083,
+		workbench_action_editorLayoutThreeColumns => 2084,
+		workbench_action_editorLayoutThreeRows => 2085,
+		workbench_action_editorLayoutTwoByTwoGrid => 2086,
+		workbench_action_editorLayoutTwoColumns => 2087,
+		workbench_action_editorLayoutTwoColumnsBottom => 2088,
+		workbench_action_editorLayoutTwoRows => 2089,
+		workbench_action_editorLayoutTwoRowsRight => 2090,
+		workbench_action_edits_addFilesFromReferences => 2091,
+		workbench_action_edits_submit => 2092,
+		workbench_action_enableCompactAuxiliaryWindow => 2093,
+		workbench_action_enableWindowAlwaysOnTop => 2094,
+		workbench_action_evenEditorWidths => 2095,
+		workbench_action_exitZenMode => 2096,
+		workbench_action_expandAllComments => 2097,
+		workbench_action_expandUnresolvedComments => 2098,
+		workbench_action_extensionHostProfiler_stop => 2099,
+		workbench_action_files_copyPathOfActiveFile => 2100,
+		workbench_action_files_newFile => 2101,
+		workbench_action_files_newMarkdownDocumentFromNewTabButton => 2102,
+		workbench_action_files_newUntitledFile => 2103,
+		workbench_action_files_newUntitledFileFromNewTabButton => 2104,
+		workbench_action_files_openFile => 2105,
+		workbench_action_files_openFileFolder => 2106,
+		workbench_action_files_openFileFolderInNewWindow => 2107,
+		workbench_action_files_openFileInNewWindow => 2108,
+		workbench_action_files_openFolder => 2109,
+		workbench_action_files_openFolderInNewWindow => 2110,
+		workbench_action_files_openFolderViaWorkspace => 2111,
+		workbench_action_files_revealActiveFileInWindows => 2112,
+		workbench_action_files_revert => 2113,
+		workbench_action_files_revertEditors => 2114,
+		workbench_action_files_save => 2115,
+		workbench_action_files_saveAll => 2116,
+		workbench_action_files_saveAs => 2117,
+		workbench_action_files_saveEditors => 2118,
+		workbench_action_files_saveFiles => 2119,
+		workbench_action_files_saveWithoutFormatting => 2120,
+		workbench_action_files_showOpenedFileInNewWindow => 2121,
+		workbench_action_firstEditorInGroup => 2122,
+		workbench_action_focusAboveGroup => 2123,
+		workbench_action_focusActiveEditorGroup => 2124,
+		workbench_action_focusActivityBar => 2125,
+		workbench_action_focusAuxiliaryBar => 2126,
+		workbench_action_focusBanner => 2127,
+		workbench_action_focusBelowGroup => 2128,
+		workbench_action_focusCommentOnCurrentLine => 2129,
+		workbench_action_focusFirstEditorGroup => 2130,
+		workbench_action_focusFirstSideEditor => 2131,
+		workbench_action_focusLastEditorGroup => 2132,
+		workbench_action_focusLeftGroup => 2133,
+		workbench_action_focusNextGroup => 2134,
+		workbench_action_focusNextPart => 2135,
+		workbench_action_focusOtherSideEditor => 2136,
+		workbench_action_focusPanel => 2137,
+		workbench_action_focusPreviousGroup => 2138,
+		workbench_action_focusPreviousPart => 2139,
+		workbench_action_focusQuickOpen => 2140,
+		workbench_action_focusRightGroup => 2141,
+		workbench_action_focusSecondSideEditor => 2142,
+		workbench_action_focusSideBar => 2143,
+		workbench_action_focusStatusBar => 2144,
+		workbench_action_focusWindow => 2145,
+		workbench_action_generateColorTheme => 2146,
+		workbench_action_getStartedWithAccessibilityFeatures => 2147,
+		workbench_action_gotoLine => 2148,
+		workbench_action_gotoOffset => 2149,
+		workbench_action_gotoSymbol => 2150,
+		workbench_action_hideAgentsLauncher => 2151,
+		workbench_action_hideComment => 2152,
+		workbench_action_hideEditorActions => 2153,
+		workbench_action_hideEditorAreaForChat => 2154,
+		workbench_action_hideEditorTabs => 2155,
+		workbench_action_holdLockedScrolling => 2156,
+		workbench_action_increaseViewHeight => 2157,
+		workbench_action_increaseViewSize => 2158,
+		workbench_action_increaseViewWidth => 2159,
+		workbench_action_inspectContextKeys => 2160,
+		workbench_action_inspectKeyMappings => 2161,
+		workbench_action_inspectKeyMappingsJSON => 2162,
+		workbench_action_installCommandLine => 2163,
+		workbench_action_issueReporter_captureScreenshot => 2164,
+		workbench_action_issueReporter_toggleRecording => 2165,
+		workbench_action_joinAllGroups => 2166,
+		workbench_action_joinEditorInGroup => 2167,
+		workbench_action_joinTwoGroups => 2168,
+		workbench_action_keepEditor => 2169,
+		workbench_action_keybindingsReference => 2170,
+		workbench_action_lastEditorInGroup => 2171,
+		workbench_action_localHistory_compareWithFile => 2172,
+		workbench_action_localHistory_compareWithPrevious => 2173,
+		workbench_action_localHistory_compareWithSelected => 2174,
+		workbench_action_localHistory_create => 2175,
+		workbench_action_localHistory_delete => 2176,
+		workbench_action_localHistory_deleteAll => 2177,
+		workbench_action_localHistory_open => 2178,
+		workbench_action_localHistory_rename => 2179,
+		workbench_action_localHistory_restore => 2180,
+		workbench_action_localHistory_restoreViaEditor => 2181,
+		workbench_action_localHistory_restoreViaPicker => 2182,
+		workbench_action_localHistory_revealInOS => 2183,
+		workbench_action_localHistory_selectForCompare => 2184,
+		workbench_action_lockEditorGroup => 2185,
+		workbench_action_logStorage => 2186,
+		workbench_action_logWorkingCopies => 2187,
+		workbench_action_manageAccounts => 2188,
+		workbench_action_manageCopilot => 2189,
+		workbench_action_manageSandboxProfiles => 2190,
+		workbench_action_managementModal_closePanel => 2191,
+		workbench_action_maximizeAuxiliaryBar => 2192,
+		workbench_action_maximizeEditorHideSidebar => 2193,
+		workbench_action_minimizeOtherEditors => 2194,
+		workbench_action_minimizeOtherEditorsHideSidebar => 2195,
+		workbench_action_moveActiveEditorGroupDown => 2196,
+		workbench_action_moveActiveEditorGroupLeft => 2197,
+		workbench_action_moveActiveEditorGroupRight => 2198,
+		workbench_action_moveActiveEditorGroupUp => 2199,
+		workbench_action_moveEditorGroupToNewWindow => 2200,
+		workbench_action_moveEditorIntoNewPartAbove => 2201,
+		workbench_action_moveEditorIntoNewPartBelow => 2202,
+		workbench_action_moveEditorIntoNewPartLeft => 2203,
+		workbench_action_moveEditorIntoNewPartRight => 2204,
+		workbench_action_moveEditorLeftInGroup => 2205,
+		workbench_action_moveEditorRightInGroup => 2206,
+		workbench_action_moveEditorToAboveGroup => 2207,
+		workbench_action_moveEditorToBelowGroup => 2208,
+		workbench_action_moveEditorToEnd => 2209,
+		workbench_action_moveEditorToFirstGroup => 2210,
+		workbench_action_moveEditorToLastGroup => 2211,
+		workbench_action_moveEditorToLeftGroup => 2212,
+		workbench_action_moveEditorToNewWindow => 2213,
+		workbench_action_moveEditorToNextGroup => 2214,
+		workbench_action_moveEditorToPart => 2215,
+		workbench_action_moveEditorToPreviousGroup => 2216,
+		workbench_action_moveEditorToRightGroup => 2217,
+		workbench_action_moveEditorToStart => 2218,
+		workbench_action_moveFocusedView => 2219,
+		workbench_action_moveModalEditorToMain => 2220,
+		workbench_action_moveModalEditorToWindow => 2221,
+		workbench_action_movePanelToSecondarySideBar => 2222,
+		workbench_action_movePanelToSidePanel => 2223,
+		workbench_action_movePartDown => 2224,
+		workbench_action_movePartLeft => 2225,
+		workbench_action_movePartRight => 2226,
+		workbench_action_movePartUp => 2227,
+		workbench_action_moveSecondarySideBarToPanel => 2228,
+		workbench_action_moveSideBarLeft => 2229,
+		workbench_action_moveSideBarRight => 2230,
+		workbench_action_moveSidePanelToPanel => 2231,
+		workbench_action_moveView => 2232,
+		workbench_action_navigateBack => 2233,
+		workbench_action_navigateBackInEditLocations => 2234,
+		workbench_action_navigateBackInNavigationLocations => 2235,
+		workbench_action_navigateEditorGroups => 2236,
+		workbench_action_navigateForward => 2237,
+		workbench_action_navigateForwardInEditLocations => 2238,
+		workbench_action_navigateForwardInNavigationLocations => 2239,
+		workbench_action_navigateLast => 2240,
+		workbench_action_navigateModalEditorNext => 2241,
+		workbench_action_navigateModalEditorPrevious => 2242,
+		workbench_action_navigatePreviousInEditLocations => 2243,
+		workbench_action_navigatePreviousInNavigationLocations => 2244,
+		workbench_action_navigateToLastEditLocation => 2245,
+		workbench_action_navigateToLastNavigationLocation => 2246,
+		workbench_action_newEmptyEditorWindow => 2247,
+		workbench_action_newGroupAbove => 2248,
+		workbench_action_newGroupBelow => 2249,
+		workbench_action_newGroupLeft => 2250,
+		workbench_action_newGroupRight => 2251,
+		workbench_action_newLayout => 2252,
+		workbench_action_newWindow => 2253,
+		workbench_action_nextAuxiliaryBarView => 2254,
+		workbench_action_nextEditor => 2255,
+		workbench_action_nextEditorInGroup => 2256,
+		workbench_action_nextPanelView => 2257,
+		workbench_action_nextSideBarView => 2258,
+		workbench_action_onboarding_resetShownState => 2259,
+		workbench_action_onboarding_tryFeature => 2260,
+		workbench_action_openAccessibilitySettings => 2261,
+		workbench_action_openAgentsWindow => 2262,
+		workbench_action_openApplicationSettingsJSON => 2263,
+		workbench_action_openChat => 2264,
+		workbench_action_openChatToSide => 2265,
+		workbench_action_openDefaultKeybindingsFile => 2266,
+		workbench_action_openDocumentationURL => 2267,
+		workbench_action_openEditorAtIndex => 2268,
+		workbench_action_openExtensionLogsFolder => 2269,
+		workbench_action_openFolderSettings => 2270,
+		workbench_action_openFolderSettingsFile => 2271,
+		workbench_action_openGlobalKeybindings => 2272,
+		workbench_action_openGlobalKeybindingsFile => 2273,
+		workbench_action_openGlobalSettings => 2274,
+		workbench_action_openImagesInCarousel => 2275,
+		workbench_action_openIssueReporter => 2276,
+		workbench_action_openKeyboardLayoutPicker => 2277,
+		workbench_action_openLanguageModelsJSON => 2278,
+		workbench_action_openLargeFile => 2279,
+		workbench_action_openLicenseURL => 2280,
+		workbench_action_openLogFile => 2281,
+		workbench_action_openLogsFolder => 2282,
+		workbench_action_openNewsletterSignupURL => 2283,
+		workbench_action_openNextRecentlyUsedEditor => 2284,
+		workbench_action_openNextRecentlyUsedEditorInGroup => 2285,
+		workbench_action_openPreviousEditorFromHistory => 2286,
+		workbench_action_openPreviousRecentlyUsedEditor => 2287,
+		workbench_action_openPreviousRecentlyUsedEditorInGroup => 2288,
+		workbench_action_openPrivacyStatementURL => 2289,
+		workbench_action_openProcessExplorer => 2290,
+		workbench_action_openRawDefaultSettings => 2291,
+		workbench_action_openRecent => 2292,
+		workbench_action_openRemoteSettings => 2293,
+		workbench_action_openRemoteSettingsFile => 2294,
+		workbench_action_openRequestFeatureURL => 2295,
+		workbench_action_openSessionLogFile => 2296,
+		workbench_action_openSettings => 2297,
+		workbench_action_openSettings2 => 2298,
+		workbench_action_openSettingsJSON => 2299,
+		workbench_action_openSnippets => 2300,
+		workbench_action_openSurvey => 2301,
+		workbench_action_openTipsAndTricksURL => 2302,
+		workbench_action_openVideoTutorialsURL => 2303,
+		workbench_action_openView => 2304,
+		workbench_action_openWalkthrough => 2305,
+		workbench_action_openWorkspace => 2306,
+		workbench_action_openWorkspaceConfigFile => 2307,
+		workbench_action_openWorkspaceFromEditor => 2308,
+		workbench_action_openWorkspaceInAgentsWindow => 2309,
+		workbench_action_openWorkspaceInNewWindow => 2310,
+		workbench_action_openWorkspaceSettings => 2311,
+		workbench_action_openWorkspaceSettingsFile => 2312,
+		workbench_action_openYouTubeURL => 2313,
+		workbench_action_output_addCompoundLog => 2314,
+		workbench_action_output_remove => 2315,
+		workbench_action_panel_toggleShowLabels => 2316,
+		workbench_action_pauseSocketWriting => 2317,
+		workbench_action_pinEditor => 2318,
+		workbench_action_previewColorTheme => 2319,
+		workbench_action_previousAuxiliaryBarView => 2320,
+		workbench_action_previousEditor => 2321,
+		workbench_action_previousEditorInGroup => 2322,
+		workbench_action_previousPanelView => 2323,
+		workbench_action_previousSideBarView => 2324,
+		workbench_action_problems_focus => 2325,
+		workbench_action_quickInputBack => 2326,
+		workbench_action_quickOpen => 2327,
+		workbench_action_quickOpenLeastRecentlyUsedEditor => 2328,
+		workbench_action_quickOpenLeastRecentlyUsedEditorInGroup => 2329,
+		workbench_action_quickOpenNavigateNext => 2330,
+		workbench_action_quickOpenNavigateNextInEditorPicker => 2331,
+		workbench_action_quickOpenNavigateNextInFilePicker => 2332,
+		workbench_action_quickOpenNavigateNextInRecentFilesPicker => 2333,
+		workbench_action_quickOpenNavigateNextInTerminalPicker => 2334,
+		workbench_action_quickOpenNavigateNextInViewPicker => 2335,
+		workbench_action_quickOpenNavigatePrevious => 2336,
+		workbench_action_quickOpenNavigatePreviousInEditorPicker => 2337,
+		workbench_action_quickOpenNavigatePreviousInFilePicker => 2338,
+		workbench_action_quickOpenNavigatePreviousInRecentFilesPicker => 2339,
+		workbench_action_quickOpenNavigatePreviousInTerminalPicker => 2340,
+		workbench_action_quickOpenNavigatePreviousInViewPicker => 2341,
+		workbench_action_quickOpenPreviousEditor => 2342,
+		workbench_action_quickOpenPreviousRecentlyUsedEditor => 2343,
+		workbench_action_quickOpenPreviousRecentlyUsedEditorInGroup => 2344,
+		workbench_action_quickOpenRecent => 2345,
+		workbench_action_quickOpenSelectNext => 2346,
+		workbench_action_quickOpenSelectPrevious => 2347,
+		workbench_action_quickOpenView => 2348,
+		workbench_action_quickOpenWithModes => 2349,
+		workbench_action_quickPickManyToggle => 2350,
+		workbench_action_quickchat_close => 2351,
+		workbench_action_quickchat_openInChatView => 2352,
+		workbench_action_quickchat_toggle => 2353,
+		workbench_action_quit => 2354,
+		workbench_action_reloadWindow => 2355,
+		workbench_action_reloadWindowWithExtensionsDisabled => 2356,
+		workbench_action_removeDynamicAuthenticationProviders => 2357,
+		workbench_action_removeLargeStorageDatabaseEntries => 2358,
+		workbench_action_removeRootFolder => 2359,
+		workbench_action_renameLayout => 2360,
+		workbench_action_reopenClosedEditor => 2361,
+		workbench_action_reopenTextEditor => 2362,
+		workbench_action_reopenWithEditor => 2363,
+		workbench_action_reportPerformanceIssueUsingReporter => 2364,
+		workbench_action_resetFocusedViewLocation => 2365,
+		workbench_action_resetUserData => 2366,
+		workbench_action_resetViewLocations => 2367,
+		workbench_action_restartExtensionHost => 2368,
+		workbench_action_restoreAuxiliaryBar => 2369,
+		workbench_action_restoreEditorsToMainWindow => 2370,
+		workbench_action_returnToPrimaryFolderLocation => 2371,
+		workbench_action_revealUserDataFolder => 2372,
+		workbench_action_revertAndCloseActiveEditor => 2373,
+		workbench_action_saveLayout => 2374,
+		workbench_action_saveWorkspaceAs => 2375,
+		workbench_action_selectIconTheme => 2376,
+		workbench_action_selectProductIconTheme => 2377,
+		workbench_action_selectTheme => 2378,
+		workbench_action_sessions_changeRemoteAgentHostLocationPreference => 2379,
+		workbench_action_sessions_changesRepositoryPicker => 2380,
+		workbench_action_sessions_customizeWelcomeMessage => 2381,
+		workbench_action_sessions_hideWelcomeMessage => 2382,
+		workbench_action_sessions_newSession_pickFolderQuickPick => 2383,
+		workbench_action_sessions_syncChanges => 2384,
+		workbench_action_setDefaultLogLevel => 2385,
+		workbench_action_setLogLevel => 2386,
+		workbench_action_setNotificationsPosition_bottomLeft => 2387,
+		workbench_action_setNotificationsPosition_bottomRight => 2388,
+		workbench_action_setNotificationsPosition_topRight => 2389,
+		workbench_action_share => 2390,
+		workbench_action_showAboutDialog => 2391,
+		workbench_action_showAgentSessionsQuickAccess => 2392,
+		workbench_action_showAiToolUsageProfile => 2393,
+		workbench_action_showAllEditors => 2394,
+		workbench_action_showAllEditorsByMostRecentlyUsed => 2395,
+		workbench_action_showAllSymbols => 2396,
+		workbench_action_showCommands => 2397,
+		workbench_action_showCommandsQuickAccess => 2398,
+		workbench_action_showContentTracing => 2399,
+		workbench_action_showEditorActions => 2400,
+		workbench_action_showEditorTab => 2401,
+		workbench_action_showEditorsInActiveGroup => 2402,
+		workbench_action_showEditorsInGroup => 2403,
+		workbench_action_showFilesQuickAccess => 2404,
+		workbench_action_showGPUInfo => 2405,
+		workbench_action_showHover => 2406,
+		workbench_action_showInteractivePlayground => 2407,
+		workbench_action_showLanguageExtensions => 2408,
+		workbench_action_showLogs => 2409,
+		workbench_action_showMultipleEditorTabs => 2410,
+		workbench_action_showOutputChannels => 2411,
+		workbench_action_showPolicyDiagnostics => 2412,
+		workbench_action_showRuntimeExtensions => 2413,
+		workbench_action_showTelemetry => 2414,
+		workbench_action_showWindowLog => 2415,
+		workbench_action_snapshotTrackedDisposables => 2416,
+		workbench_action_speech_stopReadAloud => 2417,
+		workbench_action_splitEditor => 2418,
+		workbench_action_splitEditorDown => 2419,
+		workbench_action_splitEditorInGroup => 2420,
+		workbench_action_splitEditorLeft => 2421,
+		workbench_action_splitEditorOrthogonal => 2422,
+		workbench_action_splitEditorRight => 2423,
+		workbench_action_splitEditorToAboveGroup => 2424,
+		workbench_action_splitEditorToBelowGroup => 2425,
+		workbench_action_splitEditorToFirstGroup => 2426,
+		workbench_action_splitEditorToLastGroup => 2427,
+		workbench_action_splitEditorToLeftGroup => 2428,
+		workbench_action_splitEditorToNextGroup => 2429,
+		workbench_action_splitEditorToPreviousGroup => 2430,
+		workbench_action_splitEditorToRightGroup => 2431,
+		workbench_action_splitEditorUp => 2432,
+		workbench_action_startHeapTracing => 2433,
+		workbench_action_startTracing => 2434,
+		workbench_action_startTrackDisposables => 2435,
+		workbench_action_stopTracing => 2436,
+		workbench_action_stopTrackDisposables => 2437,
+		workbench_action_switchFolderLocation => 2438,
+		workbench_action_switchLayout => 2439,
+		workbench_action_switchToDefaultLayout => 2440,
+		workbench_action_switchToMainWindow => 2441,
+		workbench_action_syncAccountPolicy => 2442,
+		workbench_action_tasks_build => 2443,
+		workbench_action_tasks_configureDefaultBuildTask => 2444,
+		workbench_action_tasks_configureDefaultTestTask => 2445,
+		workbench_action_tasks_configureTaskRunner => 2446,
+		workbench_action_tasks_manageAutomaticRunning => 2447,
+		workbench_action_tasks_openUserTasks => 2448,
+		workbench_action_tasks_openWorkspaceFileTasks => 2449,
+		workbench_action_tasks_reRunTask => 2450,
+		workbench_action_tasks_rerunAllRunningTasks => 2451,
+		workbench_action_tasks_rerunForActiveTerminal => 2452,
+		workbench_action_tasks_restartTask => 2453,
+		workbench_action_tasks_runTask => 2454,
+		workbench_action_tasks_showLog => 2455,
+		workbench_action_tasks_showTasks => 2456,
+		workbench_action_tasks_terminate => 2457,
+		workbench_action_tasks_test => 2458,
+		workbench_action_tasks_toggleProblems => 2459,
+		workbench_action_terminal_chat_disableSessionAutoApproval => 2460,
+		workbench_action_terminal_chat_focusMostRecentChatTerminal => 2461,
+		workbench_action_terminal_chat_focusMostRecentChatTerminalOutput => 2462,
+		workbench_action_terminal_chat_focusTerminalByExecutionID => 2463,
+		workbench_action_terminal_chat_focusTerminalByID => 2464,
+		workbench_action_terminal_chat_openTerminalSettingsLink => 2465,
+		workbench_action_terminal_chat_viewHiddenChatTerminals => 2466,
+		workbench_action_terminal_focusAccessibleBuffer => 2467,
+		workbench_action_terminal_launchHelp => 2468,
+		workbench_action_terminal_new => 2469,
+		workbench_action_terminal_newWithProfile => 2470,
+		workbench_action_terminal_openNativeConsole => 2471,
+		workbench_action_terminal_pastePwsh => 2472,
+		workbench_action_terminal_sendSequence => 2473,
+		workbench_action_toggleActivityBarVisibility => 2474,
+		workbench_action_toggleAutoSave => 2475,
+		workbench_action_toggleAuxiliaryBar => 2476,
+		workbench_action_toggleCenteredLayout => 2477,
+		workbench_action_toggleCommenting => 2478,
+		workbench_action_toggleCompactAuxiliaryWindow => 2479,
+		workbench_action_toggleConfirmBeforeClose => 2480,
+		workbench_action_toggleDevTools => 2481,
+		workbench_action_toggleEditorGroupLayout => 2482,
+		workbench_action_toggleEditorGroupLock => 2483,
+		workbench_action_toggleEditorType => 2484,
+		workbench_action_toggleEditorVisibility => 2485,
+		workbench_action_toggleEditorWidths => 2486,
+		workbench_action_toggleFullScreen => 2487,
+		workbench_action_toggleKeepEditors => 2488,
+		workbench_action_toggleKeybindingsLog => 2489,
+		workbench_action_toggleLightDarkThemes => 2490,
+		workbench_action_toggleLockedScrolling => 2491,
+		workbench_action_toggleMaximizeEditorGroup => 2492,
+		workbench_action_toggleMaximizedAuxiliaryBar => 2493,
+		workbench_action_toggleMaximizedPanel => 2494,
+		workbench_action_toggleMenuBar => 2495,
+		workbench_action_toggleModalEditorMaximized => 2496,
+		workbench_action_toggleModalEditorSidebar => 2497,
+		workbench_action_toggleMultiCursorModifier => 2498,
+		workbench_action_toggleNotebookClipboardLog => 2499,
+		workbench_action_togglePanel => 2500,
+		workbench_action_toggleScreencastMode => 2501,
+		workbench_action_toggleSeparatePinnedEditorTabs => 2502,
+		workbench_action_toggleSidebarPosition => 2503,
+		workbench_action_toggleSidebarVisibility => 2504,
+		workbench_action_toggleSplitEditorInGroup => 2505,
+		workbench_action_toggleSplitEditorInGroupLayout => 2506,
+		workbench_action_toggleStatusbarVisibility => 2507,
+		workbench_action_toggleWindowAlwaysOnTop => 2508,
+		workbench_action_toggleZenMode => 2509,
+		workbench_action_triggerReconnect => 2510,
+		workbench_action_troubleshootIssue_start => 2511,
+		workbench_action_troubleshootIssue_stop => 2512,
+		workbench_action_tryNewDefaultThemes => 2513,
+		workbench_action_unifiedQuickAccess => 2514,
+		workbench_action_uninstallCommandLine => 2515,
+		workbench_action_unlockEditorGroup => 2516,
+		workbench_action_unpinActiveEditor => 2517,
+		workbench_action_unpinEditor => 2518,
+		workbench_action_url_openURL => 2519,
+		workbench_action_webview_openDeveloperTools => 2520,
+		workbench_action_webview_reloadWebviewAction => 2521,
+		workbench_action_welcomeOnboarding2026 => 2522,
+		workbench_action_zenHideEditorTabs => 2523,
+		workbench_action_zenShowEditorTab => 2524,
+		workbench_action_zenShowMultipleEditorTabs => 2525,
+		workbench_action_zoomIn => 2526,
+		workbench_action_zoomOut => 2527,
+		workbench_action_zoomReset => 2528,
+		workbench_actions_accounts_signIn => 2529,
+		workbench_actions_problems_quickfix => 2530,
+		workbench_actions_syncData_reset => 2531,
+		workbench_actions_updateIndicator => 2532,
+		workbench_agentPlugins_browse => 2533,
+		workbench_agentPlugins_checkForUpdates => 2534,
+		workbench_agentPlugins_forceUpdate => 2535,
+		workbench_agentPlugins_refreshMarketplaces => 2536,
+		workbench_agentSessions_action_copyIssueURL => 2537,
+		workbench_agentSessions_action_copyPullRequestURL => 2538,
+		workbench_agentSessions_action_openIssue => 2539,
+		workbench_agentSessions_action_openPullRequestChanges => 2540,
+		workbench_agentSessions_action_viewChanges => 2541,
+		workbench_agentSessions_changes_collapseUnchangedRegions => 2542,
+		workbench_agentSessions_changes_expandFullFile => 2543,
+		workbench_agentSessions_changes_openFile => 2544,
+		workbench_agentSessions_newSessionFromPullRequest => 2545,
+		workbench_banner_focusBanner => 2546,
+		workbench_banner_focusNextAction => 2547,
+		workbench_banner_focusPreviousAction => 2548,
+		workbench_browser_reloadMenu => 2549,
+		workbench_browser_showInTitleBar => 2550,
+		workbench_changesView_action_setListViewMode => 2551,
+		workbench_changesView_action_setTreeViewMode => 2552,
+		workbench_changesView_action_viewChanges => 2553,
+		workbench_changesView_headerActions => 2554,
+		workbench_command_new_agent => 2555,
+		workbench_command_new_instructions => 2556,
+		workbench_command_new_prompt => 2557,
+		workbench_command_new_skill => 2558,
+		workbench_command_new_untitled_prompt => 2559,
+		workbench_debug_action_addDebugSessionToChat => 2560,
+		workbench_debug_action_addScopeToChat => 2561,
+		workbench_debug_action_addVariableToChat => 2562,
+		workbench_debug_action_addWatchExpressionToChat => 2563,
+		workbench_debug_action_copyAll => 2564,
+		workbench_debug_action_editBreakpointAction => 2565,
+		workbench_debug_action_focusRepl => 2566,
+		workbench_debug_panel_action_clearReplAction => 2567,
+		workbench_debug_viewlet_action_addDataBreakpointOnAddress => 2568,
+		workbench_debug_viewlet_action_addFunctionBreakpointAction => 2569,
+		workbench_debug_viewlet_action_addWatchExpression => 2570,
+		workbench_debug_viewlet_action_copyAllWatchExpressions => 2571,
+		workbench_debug_viewlet_action_copyValue => 2572,
+		workbench_debug_viewlet_action_copyWorkspaceVariableValue => 2573,
+		workbench_debug_viewlet_action_disableAllBreakpoints => 2574,
+		workbench_debug_viewlet_action_editDataBreakpointOnAddress => 2575,
+		workbench_debug_viewlet_action_enableAllBreakpoints => 2576,
+		workbench_debug_viewlet_action_reapplyBreakpointsAction => 2577,
+		workbench_debug_viewlet_action_removeAllBreakpoints => 2578,
+		workbench_debug_viewlet_action_removeAllWatchExpressions => 2579,
+		workbench_debug_viewlet_action_removeBreakpoint => 2580,
+		workbench_debug_viewlet_action_toggleBreakpointsActivatedAction => 2581,
+		workbench_debug_viewlet_action_toggleBreakpointsPresentation => 2582,
+		workbench_debug_viewlet_action_viewMemory => 2583,
+		workbench_edit_chat_cancel => 2584,
+		workbench_editSessions_actions_delete => 2585,
+		workbench_editSessions_actions_deleteAll => 2586,
+		workbench_editSessions_actions_resetAuth => 2587,
+		workbench_editSessions_actions_resume => 2588,
+		workbench_editSessions_actions_resumeFromSerializedPayload => 2589,
+		workbench_editSessions_actions_resumeLatest => 2590,
+		workbench_editSessions_actions_showEditSessions => 2591,
+		workbench_editSessions_actions_showOutputChannel => 2592,
+		workbench_editSessions_actions_signIn => 2593,
+		workbench_editSessions_actions_store => 2594,
+		workbench_editSessions_actions_storeCurrent => 2595,
+		workbench_editor_showTabs => 2596,
+		workbench_experimental_requestHidDevice => 2597,
+		workbench_experimental_requestSerialPort => 2598,
+		workbench_experimental_requestUsbDevice => 2599,
+		workbench_experimental_share_enabled => 2600,
+		workbench_extensions_action_clearLanguage => 2601,
+		workbench_extensions_action_configureWorkspaceFolderRecommendedExtensions => 2602,
+		workbench_extensions_action_configureWorkspaceRecommendedExtensions => 2603,
+		workbench_extensions_action_copyExtension => 2604,
+		workbench_extensions_action_copyExtensionID => 2605,
+		workbench_extensions_action_copyLink => 2606,
+		workbench_extensions_action_debugExtensionHost => 2607,
+		workbench_extensions_action_devtoolsExtensionHost => 2608,
+		workbench_extensions_action_extensionHostProfile => 2609,
+		workbench_extensions_action_install_anotherVersion => 2610,
+		workbench_extensions_action_install_specificVersion => 2611,
+		workbench_extensions_action_installRecommendedExtension => 2612,
+		workbench_extensions_action_manageAuthorizedExtensionURIs => 2613,
+		workbench_extensions_action_openExtensionHostProfile => 2614,
+		workbench_extensions_action_openExtensionsFolder => 2615,
+		workbench_extensions_action_openInstalledWebExtensionsResource => 2616,
+		workbench_extensions_action_saveExtensionHostProfile => 2617,
+		workbench_extensions_action_setColorTheme => 2618,
+		workbench_extensions_action_setDisplayLanguage => 2619,
+		workbench_extensions_action_setFileIconTheme => 2620,
+		workbench_extensions_action_setProductIconTheme => 2621,
+		workbench_extensions_action_showExtensionsForLanguage => 2622,
+		workbench_extensions_action_showExtensionsWithIDs => 2623,
+		workbench_extensions_action_showRecommendedExtension => 2624,
+		workbench_extensions_action_stopExtensionHostProfile => 2625,
+		workbench_extensions_action_toggleAutoUpdateForExtension => 2626,
+		workbench_extensions_action_toggleAutoUpdatesForPublisher => 2627,
+		workbench_extensions_action_togglePreRlease => 2628,
+		workbench_extensions_actions_gallery_signIn => 2629,
+		workbench_extensions_actions_installLocalExtensionsInRemote => 2630,
+		workbench_extensions_installExtension => 2631,
+		workbench_extensions_installLocalExtensions => 2632,
+		workbench_extensions_installMissingDependencies => 2633,
+		workbench_extensions_search => 2634,
+		workbench_extensions_uninstallExtension => 2635,
+		workbench_files_action_closeGroup => 2636,
+		workbench_files_action_collapseExplorerFolders => 2637,
+		workbench_files_action_compareFileWith => 2638,
+		workbench_files_action_compareNewUntitledTextFiles => 2639,
+		workbench_files_action_compareWithClipboard => 2640,
+		workbench_files_action_compareWithSaved => 2641,
+		workbench_files_action_configureSaveConflict => 2642,
+		workbench_files_action_createFileFromExplorer => 2643,
+		workbench_files_action_createFolderFromExplorer => 2644,
+		workbench_files_action_createMissingFile => 2645,
+		workbench_files_action_focusFilesExplorer => 2646,
+		workbench_files_action_openFolder => 2647,
+		workbench_files_action_refreshFilesExplorer => 2648,
+		workbench_files_action_resolveConflict => 2649,
+		workbench_files_action_resolveConflictLearnMore => 2650,
+		workbench_files_action_resolveConflictLearnMoreDoNotShowAgain => 2651,
+		workbench_files_action_reveal => 2652,
+		workbench_files_action_revertModel => 2653,
+		workbench_files_action_saveAllInGroup => 2654,
+		workbench_files_action_saveIgnoreModifiedSince => 2655,
+		workbench_files_action_saveModel => 2656,
+		workbench_files_action_saveModelAs => 2657,
+		workbench_files_action_saveModelElevated => 2658,
+		workbench_files_action_showActiveFileInExplorer => 2659,
+		workbench_files_action_unlock => 2660,
+		workbench_getCodeExchangeProxyEndpoints => 2661,
+		workbench_layoutControl_enabled => 2662,
+		workbench_mcp_addConfiguration => 2663,
+		workbench_mcp_agentHostServerOptions => 2664,
+		workbench_mcp_authenticateAgentHostServer => 2665,
+		workbench_mcp_browseResources => 2666,
+		workbench_mcp_browseServers => 2667,
+		workbench_mcp_browseServersPage => 2668,
+		workbench_mcp_configureSamplingModels => 2669,
+		workbench_mcp_editStoredInput => 2670,
+		workbench_mcp_installFromManifest => 2671,
+		workbench_mcp_listServer => 2672,
+		workbench_mcp_openRemoteUserMCPJSON => 2673,
+		workbench_mcp_openUserMCPJSON => 2674,
+		workbench_mcp_openWorkspaceFolderMCPJSON => 2675,
+		workbench_mcp_openWorkspaceMCPJSON => 2676,
+		workbench_mcp_removeStoredInput => 2677,
+		workbench_mcp_resetCachedTools => 2678,
+		workbench_mcp_resetTrust => 2679,
+		workbench_mcp_restartServer => 2680,
+		workbench_mcp_serverOptions => 2681,
+		workbench_mcp_serverOptionsInConfirmation => 2682,
+		workbench_mcp_setOAuthClientSecret => 2683,
+		workbench_mcp_showConfiguration => 2684,
+		workbench_mcp_showInstalledServers => 2685,
+		workbench_mcp_showOutput => 2686,
+		workbench_mcp_skipAutostart => 2687,
+		workbench_mcp_startPromptForServer => 2688,
+		workbench_mcp_startServer => 2689,
+		workbench_mcp_stopServer => 2690,
+		workbench_models_filter => 2691,
+		workbench_navigationControl_enabled => 2692,
+		workbench_notebook_action_installMissingViewType => 2693,
+		workbench_notebook_action_installOrEnableMissing => 2694,
+		workbench_notebook_action_openAsText => 2695,
+		workbench_notebook_action_openInTextEditor => 2696,
+		workbench_notebook_layout_configure => 2697,
+		workbench_notebook_layout_configure_editorTitle => 2698,
+		workbench_notebook_layout_gettingStarted => 2699,
+		workbench_notebook_layout_select => 2700,
+		workbench_notebook_layout_webview_reset => 2701,
+		workbench_notifications_showInTitleBar => 2702,
+		workbench_profiles_actions_cleanupProfiles => 2703,
+		workbench_profiles_actions_createFromCurrentProfile => 2704,
+		workbench_profiles_actions_createProfile => 2705,
+		workbench_profiles_actions_createTemporaryProfile => 2706,
+		workbench_profiles_actions_deleteProfile => 2707,
+		workbench_profiles_actions_exportProfile => 2708,
+		workbench_profiles_actions_help => 2709,
+		workbench_profiles_actions_resetWorkspaces => 2710,
+		workbench_remote_action_closeUnusedPorts => 2711,
+		workbench_scm_action_focusNextInput => 2712,
+		workbench_scm_action_focusNextResourceGroup => 2713,
+		workbench_scm_action_focusPreviousInput => 2714,
+		workbench_scm_action_focusPreviousResourceGroup => 2715,
+		workbench_scm_action_graph_addHistoryItemChangeToChat => 2716,
+		workbench_scm_action_graph_addHistoryItemToChat => 2717,
+		workbench_scm_action_graph_openFile => 2718,
+		workbench_scm_action_graph_pickHistoryItemRefs => 2719,
+		workbench_scm_action_graph_pickRepository => 2720,
+		workbench_scm_action_graph_refresh => 2721,
+		workbench_scm_action_graph_revealCurrentHistoryItem => 2722,
+		workbench_scm_action_graph_setListViewMode => 2723,
+		workbench_scm_action_graph_setTreeViewMode => 2724,
+		workbench_scm_action_graph_summarizeHistoryItem => 2725,
+		workbench_scm_action_graph_viewChanges => 2726,
+		workbench_scm_action_setListViewModeNavigation => 2727,
+		workbench_scm_action_setTreeViewModeNavigation => 2728,
+		workbench_scm_action_toggleShowStructuralDiff => 2729,
+		workbench_statusBar_clearFocus => 2730,
+		workbench_statusBar_focusFirst => 2731,
+		workbench_statusBar_focusLast => 2732,
+		workbench_statusBar_focusNext => 2733,
+		workbench_statusBar_focusPrevious => 2734,
+		workbench_testing_action_addTestResultToChat => 2735,
+		workbench_testing_action_fixTestFailureInChat => 2736,
+		workbench_trust_configure => 2737,
+		workbench_trust_manage => 2738,
+		workbench_userData_actions_cancelTurnOn => 2739,
+		workbench_userData_actions_openSyncBackupsFolder => 2740,
+		workbench_userData_actions_signin => 2741,
+		workbench_userData_actions_turningOn => 2742,
+		workbench_userDataSync_actions_acceptMerges => 2743,
+		workbench_userDataSync_actions_configure => 2744,
+		workbench_userDataSync_actions_help => 2745,
+		workbench_userDataSync_actions_manage => 2746,
+		workbench_userDataSync_actions_settings => 2747,
+		workbench_userDataSync_actions_showConflicts => 2748,
+		workbench_userDataSync_actions_showLog => 2749,
+		workbench_userDataSync_actions_showSyncedData => 2750,
+		workbench_userDataSync_actions_syncNow => 2751,
+		workbench_userDataSync_actions_turnOff => 2752,
+		workbench_userDataSync_actions_turnOn => 2753,
+		workspacePicker_sessionWorkspace_edit => 2754,
+		workspacePicker_sessionWorkspace_openInEditor => 2755,
+		workspacePicker_sessionWorkspace_remove => 2756,
+		worktreeCleanup_filterMachine => 2757,
+		worktreeCleanup_filterWorkspace => 2758,
+		wsl_openDocs => 2759,
+		zenMode_showTabs => 2760,
+	}
+
+	use super::STRINGS;
 }
