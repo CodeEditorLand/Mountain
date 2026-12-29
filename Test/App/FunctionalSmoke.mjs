@@ -1236,7 +1236,7 @@ function pfFileIconThemeState() {
 					id: fit.id,
 					isLoaded: fit.isLoaded ?? null,
 					label: fit.label,
-					settingsId: fit.settingsId,
+					settingsID: fit.settingsId,
 				}
 			: null;
 	} catch (e) {
@@ -1295,10 +1295,10 @@ function pfStatusbarContract() {
 	const ids = items.map((i) => i.id).filter(Boolean);
 	const idCounts = {};
 	for (const id of ids) idCounts[id] = (idCounts[id] || 0) + 1;
-	const duplicateIds = Object.entries(idCounts)
+	const duplicateIDs = Object.entries(idCounts)
 		.filter(([, n]) => n > 1)
 		.map(([id, count]) => ({ count, id }));
-	const missingIdItems = items
+	const missingIDItems = items
 		.filter((i) => !i.id)
 		.map((i) => ({
 			ariaLabel: i.ariaLabel,
@@ -1333,14 +1333,14 @@ function pfStatusbarContract() {
 				)
 			: null,
 		duplicateAriaLabels: dupOf("ariaLabel"),
-		duplicateIds,
+		duplicateIDs,
 		duplicateTexts: dupOf("text"),
 		duplicateTitles: dupOf("title"),
 		exists: !!bar,
 		idCounts,
 		itemCount: items.length,
 		items,
-		missingIdItems,
+		missingIDItems,
 		prettierItems: prettierItems.map((i) => ({
 			ariaLabel: i.ariaLabel,
 			codicon: i.codicon,
@@ -1357,10 +1357,10 @@ function pfStatusbarContract() {
 	};
 }
 function pfInstallDuplicateIdObserver() {
-	if (globalThis.__landSmokeIdObserverInstalled)
+	if (globalThis.__landSmokeIDObserverInstalled)
 		return { already: true, installed: true };
 	const records = [];
-	globalThis.__landSmokeDuplicateIdRecords = records;
+	globalThis.__landSmokeDuplicateIDRecords = records;
 	const check = (el, source) => {
 		if (!el || el.nodeType !== 1 || !el.id) return;
 		const count = [...document.querySelectorAll("[id]")].filter(
@@ -1400,8 +1400,8 @@ function pfInstallDuplicateIdObserver() {
 		childList: true,
 		subtree: true,
 	});
-	globalThis.__landSmokeIdObserverInstalled = true;
-	globalThis.__landSmokeIdObserver = observer;
+	globalThis.__landSmokeIDObserverInstalled = true;
+	globalThis.__landSmokeIDObserver = observer;
 	scan(
 		document.querySelector(".monaco-workbench") || document.body,
 		"initial",
@@ -1436,7 +1436,7 @@ function pfScmServiceState() {
 	} catch (e) {
 		repositoryReadError = String(e?.message ?? e);
 	}
-	const providerIds = repositories.map(
+	const providerIDs = repositories.map(
 		(r) => r?.provider?.id ?? r?.id ?? null,
 	);
 	const rootUris = repositories.map((r) =>
@@ -1480,7 +1480,7 @@ function pfScmServiceState() {
 		handleKeys: [...new Set(handleKeys)],
 		handles,
 		providerCount,
-		providerIds,
+		providerIDs,
 		repositoryCount: repositories.length,
 		repositoryReadError,
 		rootUris,
@@ -1539,7 +1539,7 @@ function pfScmTreeState() {
 			labelX: Math.round(labelRect.left + labelRect.width / 2),
 			labelY: Math.round(labelRect.top + labelRect.height / 2),
 			name,
-			rowId: row.id || null,
+			rowID: row.id || null,
 			text: text.slice(0, 160),
 			tooltip,
 			visible:
@@ -2266,7 +2266,7 @@ function terminalInstances() {
 		);
 	});
 }
-function terminalBuffer(instanceId) {
+function terminalBuffer(instanceID) {
 	return repl.evalFn((id) => {
 		const t = globalThis.__CEL_SERVICES__.Terminal;
 		const inst =
@@ -2303,7 +2303,7 @@ function terminalBuffer(instanceId) {
 			pid: inst.processId ?? null,
 			title: inst.title,
 		};
-	}, instanceId);
+	}, instanceID);
 }
 
 // Normalize xterm hard-wrapped buffer rows into one logical text stream, then
@@ -2746,7 +2746,7 @@ defineCheck(
 				}
 				return {
 					count: ids.length,
-					duplicateIds: ids.length - set.size,
+					duplicateIDs: ids.length - set.size,
 					isMap: cmds instanceof Map,
 					missing,
 					present,
@@ -2775,7 +2775,7 @@ defineCheck(
 				r.isMap &&
 				r.count > 500 &&
 				r.missing.length === 0 &&
-				r.duplicateIds === 0,
+				r.duplicateIDs === 0,
 		};
 	},
 	{ owner: "Sky command service", quick: true },
@@ -3387,7 +3387,7 @@ defineCheck(
 			.filter(Boolean);
 		const themeFontHint = theme
 			? String(
-					[theme.id, theme.label, theme.settingsId].join(" "),
+					[theme.id, theme.label, theme.settingsID].join(" "),
 				).toLowerCase()
 			: "";
 		const hasGlyph = (c) => {
@@ -5689,7 +5689,7 @@ defineCheck(
 				),
 			),
 		];
-		const ids = distinct(first.providerIds);
+		const ids = distinct(first.providerIDs);
 		const roots = distinct(
 			(first.rootUris || []).map((u) => String(u).toLowerCase()),
 		);
@@ -5714,8 +5714,8 @@ defineCheck(
 			problems.push(
 				`distinctRootUris=${roots.length}(${roots.join(",")})`,
 			);
-		if (!(first.providerIds || []).every((id) => id !== null))
-			problems.push("providerIdMissing");
+		if (!(first.providerIDs || []).every((id) => id !== null))
+			problems.push("providerIDMissing");
 		if (!(first.rootUris || []).every((u) => u))
 			problems.push("providerRootUriMissing");
 		if (new Set(handleKeys).size !== handleKeys.length)
@@ -5728,7 +5728,7 @@ defineCheck(
 				handleKeys: [...(s.handleKeys || [])].sort(),
 				handles: s.handles,
 				providerCount: s.providerCount,
-				providerIds: s.providerIds,
+				providerIDs: s.providerIDs,
 				repositoryCount: s.repositoryCount,
 				rootUris: s.rootUris,
 			});
@@ -6953,11 +6953,11 @@ defineCheck(
 		if (s.barCount !== 1) problems.push(`statusbarBarCount=${s.barCount}`);
 		if (!(s.itemCount >= CORE_STATUS_IDS.length))
 			problems.push(`statusbarItemCountTooLow=${s.itemCount}`);
-		for (const m of s.missingIdItems || [])
+		for (const m of s.missingIDItems || [])
 			problems.push(
 				`statusbarItemMissingId:${(m.ariaLabel || m.text || "").slice(0, 40)}`,
 			);
-		for (const d of s.duplicateIds || [])
+		for (const d of s.duplicateIDs || [])
 			problems.push(`duplicateStatusbarId:${d.id}=${d.count}`);
 		const byId = {};
 		for (const it of s.items || [])
@@ -7091,9 +7091,9 @@ defineCheck(
 			for (const id of partIds)
 				partCounts[id] = (partCounts[id] || 0) + 1;
 			const observerRecords = Array.isArray(
-				globalThis.__landSmokeDuplicateIdRecords,
+				globalThis.__landSmokeDuplicateIDRecords,
 			)
-				? [...globalThis.__landSmokeDuplicateIdRecords]
+				? [...globalThis.__landSmokeDuplicateIDRecords]
 				: [];
 			return {
 				distinctIds: map.size,
@@ -7102,7 +7102,7 @@ defineCheck(
 					.filter(([, c]) => c > 1)
 					.map(([id]) => id),
 				duplicates: duplicates.slice(0, 20),
-				observerInstalled: !!globalThis.__landSmokeIdObserverInstalled,
+				observerInstalled: !!globalThis.__landSmokeIDObserverInstalled,
 				observerRecordCount: observerRecords.length,
 				observerRecords: observerRecords.slice(0, 20),
 				partCounts,
@@ -7113,7 +7113,7 @@ defineCheck(
 		const problems = [];
 		if (!snap.rootFound) problems.push("workbenchRootMissing");
 		if (!snap.observerInstalled)
-			problems.push("duplicateIdObserverNotInstalled");
+			problems.push("duplicateIDObserverNotInstalled");
 		for (const d of snap.duplicates || [])
 			problems.push(`duplicateDomId:${d.id}=${d.count}`);
 		for (const id of snap.duplicatePartIds || [])
