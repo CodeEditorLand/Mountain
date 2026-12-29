@@ -47,9 +47,11 @@ pub async fn Fn(AppState:&ApplicationState) {
 		)));
 	}
 
-
-	if let Some(WorkSpacePath) =
-		AppState.WorkSpaceMementoPath.lock().clone().filter(|Path| !Path.as_os_str().is_empty())
+	if let Some(WorkSpacePath) = AppState
+		.WorkSpaceMementoPath
+		.lock()
+		.clone()
+		.filter(|Path| !Path.as_os_str().is_empty())
 	{
 		M!(MementoStore::Save(
 			&WorkSpacePath,

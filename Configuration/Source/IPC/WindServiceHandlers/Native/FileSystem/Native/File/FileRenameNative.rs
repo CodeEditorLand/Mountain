@@ -49,16 +49,16 @@ pub async fn Fn(
 		)
 		.await;
 
-
-	Async::Adapter::New(Local::Struct::New()).Rename(
-		std::path::Path::new(&Source),
-		std::path::Path::new(&Target),
-		true,
-	)
-	.await
-	.map_err(|E| {
-		format!("Failed to rename: {} -> {} ({})", Source, Target, E)
-	})?;
+	Async::Adapter::New(Local::Struct::New())
+		.Rename(
+			std::path::Path::new(&Source),
+			std::path::Path::new(&Target),
+			true,
+		)
+		.await
+		.map_err(|E| {
+			format!("Failed to rename: {} -> {} ({})", Source, Target, E)
+		})?;
 
 	// Notify Cocoon so `onDidRenameFiles` fires for extensions (GitLens, etc.)
 	dev_log!("vfs", "file:rename ok {} -> {}", Source, Target);

@@ -34,55 +34,55 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 
 	std::fs::create_dir_all(&Directory).expect("create temp directory");
 
-
 	std::fs::write(
 		Directory.join("extensions.manifest.json"),
 		serde_json::to_string(&serde_json::json!({
-		"count": 3,
-		"extensions": [
-			{
-				"builtin": true,
-				"id": "vscode.git",
-				"manifest": {
-					"activationEvents": ["*"],
-					"contributes": {
-						"commands": [{"command": "git.cmd"}],
-						"terminal": {
-							"profiles": [{"id": "extension.js-debug.debugTerminal"}]
-						}
+			"count": 3,
+			"extensions": [
+				{
+					"builtin": true,
+					"id": "vscode.git",
+					"manifest": {
+						"activationEvents": ["*"],
+						"contributes": {
+							"commands": [{"command": "git.cmd"}],
+							"terminal": {
+								"profiles": [{"id": "extension.js-debug.debugTerminal"}]
+							}
+						},
+						"enabledApiProposals": ["workspaceFolderLocations", "extensionsAny"],
+						"main": "./out/main.js",
+						"name": "git",
+						"publisher": "vscode",
+						"version": "10.0.0"
 					},
-					"enabledApiProposals": ["workspaceFolderLocations", "extensionsAny"],
-					"main": "./out/main.js",
-					"name": "git",
-					"publisher": "vscode",
-					"version": "10.0.0"
+					"path": "extensions/git"
 				},
-				"path": "extensions/git"
-			},
-			{
-				"builtin": true,
-				"id": "vscode.emmet",
-				"manifest": {
-					"enabledApiProposals": [],
-					"name": "emmet",
-					"publisher": "vscode",
-					"version": "10.0.0"
+				{
+					"builtin": true,
+					"id": "vscode.emmet",
+					"manifest": {
+						"enabledApiProposals": [],
+						"name": "emmet",
+						"publisher": "vscode",
+						"version": "10.0.0"
+					},
+					"path": "extensions/emmet"
 				},
-				"path": "extensions/emmet"
-			},
-			{
-				"builtin": true,
-				"id": "vscode.bat",
-				"manifest": {
-					"name": "bat",
-					"publisher": "vscode",
-					"version": "10.0.0"
-				},
-				"path": "extensions/bat"
-			}
-		],
-		"version": 1
-	})).expect("serialise cache"),
+				{
+					"builtin": true,
+					"id": "vscode.bat",
+					"manifest": {
+						"name": "bat",
+						"publisher": "vscode",
+						"version": "10.0.0"
+					},
+					"path": "extensions/bat"
+				}
+			],
+			"version": 1
+		}))
+		.expect("serialise cache"),
 	)
 	.expect("write cache");
 
@@ -207,45 +207,45 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 	let SlashNormalise =
 		|Path:&std::path::Path| Path.to_string_lossy().replace('\\', "/");
 
-
 	std::fs::write(
 		Base.join("extensions.manifest.json"),
 		serde_json::to_string(&serde_json::json!({
-		"count": 3,
-		"extensions": [
-			{
-				"builtin": true,
-				"id": "vscode.git",
-				"manifest": {
-					"name": "git",
-					"publisher": "vscode",
-					"version": "10.0.0"
+			"count": 3,
+			"extensions": [
+				{
+					"builtin": true,
+					"id": "vscode.git",
+					"manifest": {
+						"name": "git",
+						"publisher": "vscode",
+						"version": "10.0.0"
+					},
+					"path": "extensions/git"
 				},
-				"path": "extensions/git"
-			},
-			{
-				"builtin": false,
-				"id": "acme.configured",
-				"manifest": {
-					"name": "configured",
-					"publisher": "acme",
-					"version": "1.0.0"
+				{
+					"builtin": false,
+					"id": "acme.configured",
+					"manifest": {
+						"name": "configured",
+						"publisher": "acme",
+						"version": "1.0.0"
+					},
+					"path": SlashNormalise(&ConfiguredExtension)
 				},
-				"path": SlashNormalise(&ConfiguredExtension)
-			},
-			{
-				"builtin": false,
-				"id": "acme.other",
-				"manifest": {
-					"name": "other",
-					"publisher": "acme",
-					"version": "1.0.0"
-				},
-				"path": SlashNormalise(&OtherExtension)
-			}
-		],
-		"version": 1
-	})).expect("serialise cache"),
+				{
+					"builtin": false,
+					"id": "acme.other",
+					"manifest": {
+						"name": "other",
+						"publisher": "acme",
+						"version": "1.0.0"
+					},
+					"path": SlashNormalise(&OtherExtension)
+				}
+			],
+			"version": 1
+		}))
+		.expect("serialise cache"),
 	)
 	.expect("write cache");
 
@@ -259,15 +259,16 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 		.expect("cache load succeeds")
 		.expect("cache hit");
 
-
 	assert!(Loaded.get("vscode.git").expect("builtin git hydrated").IsBuiltin);
-
 
 	// Absolute user-root paths sit under a directory named `extensions` too;
 	// the legacy parent-name heuristic must not tag them as built-in.
-	assert!(!Loaded
-		.get("acme.configured")
-		.expect("configured user extension hydrated").IsBuiltin);
+	assert!(
+		!Loaded
+			.get("acme.configured")
+			.expect("configured user extension hydrated")
+			.IsBuiltin
+	);
 
 	assert!(!Loaded.contains_key("acme.other"));
 
@@ -282,8 +283,12 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 
 	assert!(LoadedOther.contains_key("vscode.git"));
 
-
-	assert!(!LoadedOther.get("acme.other").expect("other user extension hydrated").IsBuiltin);
+	assert!(
+		!LoadedOther
+			.get("acme.other")
+			.expect("other user extension hydrated")
+			.IsBuiltin
+	);
 
 	assert!(!LoadedOther.contains_key("acme.configured"));
 
@@ -348,21 +353,21 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 		"the normalized boundary never carries the raw manifest"
 	);
 
-
 	std::fs::write(
 		Directory.join("extensions.manifest.json"),
 		serde_json::to_string(&serde_json::json!({
-		"count": 1,
-		"extensions": [
-			{
-				"builtin": true,
-				"id": "acme.normalized",
-				"normalized": Normalized,
-				"path": "extensions/acme.normalized"
-			}
-		],
-		"version": 1
-	})).expect("serialise cache"),
+			"count": 1,
+			"extensions": [
+				{
+					"builtin": true,
+					"id": "acme.normalized",
+					"normalized": Normalized,
+					"path": "extensions/acme.normalized"
+				}
+			],
+			"version": 1
+		}))
+		.expect("serialise cache"),
 	)
 	.expect("write cache");
 
@@ -448,8 +453,10 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 
 	assert!(DTO.Contributes.is_some());
 
-
-	assert_eq!(DTO.ContributionRows.as_ref().expect("normalized rows")["commands"], serde_json::json!(["acme.run"]));
+	assert_eq!(
+		DTO.ContributionRows.as_ref().expect("normalized rows")["commands"],
+		serde_json::json!(["acme.run"])
+	);
 
 	assert!(DTO.IsBuiltin);
 
@@ -484,47 +491,47 @@ fn skips_rows_without_valid_normalized_boundary() {
 
 	let Valid = Hosted::ExtensionManifest::Normalized(&Valid);
 
-
 	std::fs::write(
 		Directory.join("extensions.manifest.json"),
 		serde_json::to_string(&serde_json::json!({
-		"count": 4,
-		"extensions": [
-			{
-				"builtin": true,
-				"id": "acme.foreign",
-				"normalized": {
-					"name": "foreign",
-					"publisher": "acme",
-					"schema": "Other.Manifest/1",
-					"version": "1.0.0"
+			"count": 4,
+			"extensions": [
+				{
+					"builtin": true,
+					"id": "acme.foreign",
+					"normalized": {
+						"name": "foreign",
+						"publisher": "acme",
+						"schema": "Other.Manifest/1",
+						"version": "1.0.0"
+					},
+					"path": "extensions/acme.foreign"
 				},
-				"path": "extensions/acme.foreign"
-			},
-			{
-				"builtin": true,
-				"id": "acme.missing",
-				"path": "extensions/acme.missing"
-			},
-			{
-				"builtin": true,
-				"id": "acme.legacy",
-				"manifest": {
-					"name": "legacy",
-					"publisher": "acme",
-					"version": "1.0.0"
+				{
+					"builtin": true,
+					"id": "acme.missing",
+					"path": "extensions/acme.missing"
 				},
-				"path": "extensions/acme.legacy"
-			},
-			{
-				"builtin": true,
-				"id": "acme.valid",
-				"normalized": Valid,
-				"path": "extensions/acme.valid"
-			}
-		],
-		"version": 1
-	})).expect("serialise cache"),
+				{
+					"builtin": true,
+					"id": "acme.legacy",
+					"manifest": {
+						"name": "legacy",
+						"publisher": "acme",
+						"version": "1.0.0"
+					},
+					"path": "extensions/acme.legacy"
+				},
+				{
+					"builtin": true,
+					"id": "acme.valid",
+					"normalized": Valid,
+					"path": "extensions/acme.valid"
+				}
+			],
+			"version": 1
+		}))
+		.expect("serialise cache"),
 	)
 	.expect("write cache");
 

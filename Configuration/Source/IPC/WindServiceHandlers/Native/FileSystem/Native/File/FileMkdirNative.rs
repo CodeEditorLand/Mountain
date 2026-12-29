@@ -42,8 +42,8 @@ pub async fn Fn(
 		.RunWillFileOperation(0, vec![json!({ "uri": FileURI.clone() })])
 		.await;
 
-
-	Async::Adapter::New(Local::Struct::New()).Create_Directory(std::path::Path::new(&Path), true)
+	Async::Adapter::New(Local::Struct::New())
+		.Create_Directory(std::path::Path::new(&Path), true)
 		.await
 		.map_err(|E| format!("Failed to mkdir: {} ({})", Path, E))?;
 

@@ -55,8 +55,10 @@ impl ApplicationRunTime {
 
 		let GlobalMemento = AppState.Configuration.GetGlobalMemento();
 
-
-		MementoStore::Save(&AppState.GlobalMementoPath.lock().clone(), &GlobalMemento)?;
+		MementoStore::Save(
+			&AppState.GlobalMementoPath.lock().clone(),
+			&GlobalMemento,
+		)?;
 
 		// Workspace memento is optional: only an entered workspace publishes
 		// `WorkSpaceMementoPath` (`MementoWorkSpace::Fn`).

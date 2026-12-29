@@ -399,9 +399,9 @@ pub(crate) async fn Fn(
 						},
 
 						Restart_Refusal::Exhausted => {
-
 							dev_log!(
 								"cocoon",
+
 								"error: [CocoonHealth] Max restarts ({}) \
 								 reached; not restarting",
 								Hosted::Platform::Process::Supervisor::Snapshot(

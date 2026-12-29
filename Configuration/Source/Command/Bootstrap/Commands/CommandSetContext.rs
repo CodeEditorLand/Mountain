@@ -55,7 +55,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 /// Build the `sky://command/execute` payload for the workbench `_setContext`
 /// command, preserving both positional and single-value argument shapes.
 fn Relay_Payload(Argument:&Value) -> Value {
-
 	json!({ "args": (match Argument {
 		Value::Null => json!([]),
 

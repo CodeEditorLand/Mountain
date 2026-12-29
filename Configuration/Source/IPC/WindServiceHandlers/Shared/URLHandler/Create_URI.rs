@@ -19,9 +19,12 @@ pub fn Fn(Options:&Value) -> Option<String> {
 
 			let Fragment = M!(Texted(Object, "fragment", ""));
 
-
 			Some(Hosted::URL::Build::Fn(
-				Scheme, M!(Texted(Object, "authority", "")), Path, Query, Fragment,
+				Scheme,
+				M!(Texted(Object, "authority", "")),
+				Path,
+				Query,
+				Fragment,
 			))
 		},
 

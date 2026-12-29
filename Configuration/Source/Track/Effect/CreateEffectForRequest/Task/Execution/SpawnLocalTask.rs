@@ -88,12 +88,15 @@ async fn MatchAndPublish(
 
 			let Problems = Matcher.Problems();
 
-
-			(Cleanups, if Emitted == 0 {
-				Vec::new()
-			} else {
-				Problems[Problems.len() - Emitted..].to_vec()
-			}, Problems.to_vec())
+			(
+				Cleanups,
+				if Emitted == 0 {
+					Vec::new()
+				} else {
+					Problems[Problems.len() - Emitted..].to_vec()
+				},
+				Problems.to_vec(),
+			)
 		},
 
 		Err(_) => return,
@@ -340,13 +343,14 @@ pub(super) async fn Fn(
 		)
 	};
 
-
 	let Engine = Arc::new(Mutex::new(
-		super::super::ProblemMatchers::Engine::Struct::New(super::super::ProblemMatchers::ResolveAll::With(
-		&ProblemMatchers,
-		&Spec.Source,
-		&Contributions,
-	)),
+		super::super::ProblemMatchers::Engine::Struct::New(
+			super::super::ProblemMatchers::ResolveAll::With(
+				&ProblemMatchers,
+				&Spec.Source,
+				&Contributions,
+			),
+		),
 	));
 
 	// Base directory for resolving captured relative file paths when
@@ -368,8 +372,11 @@ pub(super) async fn Fn(
 	// keeps its exit-code-only behavior and needs no diagnostics provider.
 	let Diagnostics:Option<Arc<dyn Diagnostic::Manager::Trait>> =
 		if HasProblemMatchers {
-
-			Some({ let Eliminated: Arc<dyn Diagnostic::Manager::Trait> = RunTime.Environment.Require(); Eliminated })
+			Some({
+				let Eliminated:Arc<dyn Diagnostic::Manager::Trait> =
+					RunTime.Environment.Require();
+				Eliminated
+			})
 		} else {
 			None
 		};
@@ -670,8 +677,8 @@ pub(super) async fn Fn(
 				|_| json!({ "hasErrors": false, "matchers": [], "problems": [] }),
 			);
 
-
-		let HasErrors = ExitCode != 0 || Report["hasErrors"].as_bool().unwrap_or(false);
+		let HasErrors =
+			ExitCode != 0 || Report["hasErrors"].as_bool().unwrap_or(false);
 
 		let Problems = Report["problems"].clone();
 

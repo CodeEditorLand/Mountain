@@ -91,7 +91,6 @@ pub fn Finish(
 		);
 	}
 
-
 	if std::str::from_utf8(&inner.result)
 		.ok()
 		.and_then(|Text| {
@@ -99,7 +98,9 @@ pub fn Finish(
 
 			Hosted::Boundary::Decode::Fn(Text, &Limit).ok()
 		})
-		.is_some_and(|value| value.is_null()) && matches!(classification.kind, Kind::Unknown | Kind::Gap) {
+		.is_some_and(|value| value.is_null())
+		&& matches!(classification.kind, Kind::Unknown | Kind::Gap)
+	{
 		let outcome = if classification.kind == Kind::Gap {
 			Outcome::Gap
 		} else {

@@ -285,7 +285,8 @@ pub(crate) fn Fn(
 	// that reads `HOME` resolves the same directory as Mountain.
 	#[cfg(windows)]
 	if !Environment.contains_key("HOME") {
-		if let Some(Profile) = Hosted::Environment::Read::String("USERPROFILE") {
+		if let Some(Profile) = Hosted::Environment::Read::String("USERPROFILE")
+		{
 			Environment.insert("HOME".into(), Profile);
 		}
 	}
@@ -317,7 +318,8 @@ pub(crate) fn Fn(
 	// `LAND_COCOON_COMPILE_CACHE=0|false`) and is inherited by any Node child
 	// the extension host spawns.
 	let CompileCacheDisabled = matches!(
-		Hosted::Environment::Read::String("LAND_COCOON_COMPILE_CACHE").as_deref(),
+		Hosted::Environment::Read::String("LAND_COCOON_COMPILE_CACHE")
+			.as_deref(),
 		Some("0") | Some("false")
 	);
 
@@ -344,7 +346,8 @@ use std::collections::HashMap;
 fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 	let mut Candidates:Vec<PathBuf> = Vec::new();
 
-	if let Some(Explicit) = Hosted::Environment::Read::String("LAND_VSCODE_OUT") {
+	if let Some(Explicit) = Hosted::Environment::Read::String("LAND_VSCODE_OUT")
+	{
 		if !Explicit.is_empty() {
 			Candidates.push(PathBuf::from(Explicit));
 		}
@@ -420,7 +423,9 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 /// beside the other per-user Tauri caches (`app_cache_dir`, falling back to
 /// `app_data_dir`) so clearing the app cache clears it too.
 fn CompileCacheDirectory(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
-	if let Some(Explicit) = Hosted::Environment::Read::String("COCOON_COMPILE_CACHE") {
+	if let Some(Explicit) =
+		Hosted::Environment::Read::String("COCOON_COMPILE_CACHE")
+	{
 		if !Explicit.is_empty() {
 			return Some(PathBuf::from(Explicit));
 		}

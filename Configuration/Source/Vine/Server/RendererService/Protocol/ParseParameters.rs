@@ -21,11 +21,12 @@ pub(in super::super) fn Fn(Parameter:&[u8]) -> Result<Value, String> {
 		b"{}" => Ok(Value::Object(serde_json::Map::new())),
 
 		_ => {
-
-
-			Hosted::Boundary::Decode::Fn(std::str::from_utf8(Parameter)
-				.map_err(|Error| Error.to_string())?, &Hosted::Boundary::Limit::Default::Fn())
-				.map_err(|Error| Error.to_string())
+			Hosted::Boundary::Decode::Fn(
+				std::str::from_utf8(Parameter)
+					.map_err(|Error| Error.to_string())?,
+				&Hosted::Boundary::Limit::Default::Fn(),
+			)
+			.map_err(|Error| Error.to_string())
 		},
 	}
 }

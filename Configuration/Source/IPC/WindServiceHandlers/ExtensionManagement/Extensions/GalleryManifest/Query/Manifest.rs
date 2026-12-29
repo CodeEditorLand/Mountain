@@ -98,7 +98,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	)
 	.await?;
 
-
 	crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadFullManifest::Fn(
 		std::path::Path::new(&crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(&VSIX)
 		.map_err(|Error| {

@@ -68,16 +68,20 @@ impl Handle {
 
 	/// Number of entries in the latest snapshot.
 	pub fn len(&self) -> usize {
-
-
-		{ let Eliminated: &BBTreeSet<String> = &**self.Snapshot.borrow(); Eliminated }.len()
+		{
+			let Eliminated:&BBTreeSet<String> = &**self.Snapshot.borrow();
+			Eliminated
+		}
+		.len()
 	}
 
 	/// Whether the latest snapshot is empty.
 	pub fn is_empty(&self) -> bool {
-
-
-		{ let Eliminated: &BBTreeSet<String> = &**self.Snapshot.borrow(); Eliminated }.is_empty()
+		{
+			let Eliminated:&BBTreeSet<String> = &**self.Snapshot.borrow();
+			Eliminated
+		}
+		.is_empty()
 	}
 
 	/// Marks `uri` dirty or clean through the owning actor and awaits the

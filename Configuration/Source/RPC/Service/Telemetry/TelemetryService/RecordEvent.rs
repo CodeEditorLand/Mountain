@@ -20,7 +20,6 @@ impl Struct {
 
 		#[cfg(feature = "Telemetry")]
 		{
-
 			crate::Diagnostics::Emit::EmitEvent::Fn(
 				Name,
 				&[

@@ -33,9 +33,8 @@
 //   node repl-client.mjs ping state
 //   node repl-client.mjs --JSON --allow-refused extensions gates
 //   node repl-client.mjs --timeout 120000 'eval __LAND_TEST__.run("vs/base/test/common/strings.test")'
-
-import net from "node:net";
 import fs from "node:fs";
+import net from "node:net";
 
 const argv = process.argv.slice(2);
 const opts = {
@@ -59,10 +58,15 @@ for (let i = 0; i < argv.length; i++) {
 	};
 	if (arg === "--help" || arg === "-h") {
 		(() => {
-	process.stdout.write(
-		fs.readFileSync(new URL(import.meta.url), "utf8").split("\n").filter((line) => line.startsWith("//")).map((line) => line.replace(/^\/\/ ?/, "")).join("\n") + "\n",
-	);
-})();
+			process.stdout.write(
+				fs
+					.readFileSync(new URL(import.meta.url), "utf8")
+					.split("\n")
+					.filter((line) => line.startsWith("//"))
+					.map((line) => line.replace(/^\/\/ ?/, ""))
+					.join("\n") + "\n",
+			);
+		})();
 		process.exit(0);
 	} else if (arg === "--port" || arg === "-Port" || arg === "-p")
 		opts.port = Number(next());

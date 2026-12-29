@@ -155,9 +155,10 @@ fn CspReportsValueAndMembershipDrift() {
 /// The summary is bounded and names every drift category.
 #[test]
 fn DriftSummaryIsBounded() {
-
 	let Drift = Verify::Drift {
-		Missing_From_ACL:(0..20).map(|Index| format!("Command{Index}")).collect(),
+		Missing_From_ACL:(0..20)
+			.map(|Index| format!("Command{Index}"))
+			.collect(),
 
 		Extra_In_ACL:vec!["Extra".to_string()],
 

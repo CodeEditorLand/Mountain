@@ -38,8 +38,10 @@ fn Terminal(Identifier:u64) -> TerminalStateDTO {
 fn ReplayEventPreservesOrderedOutputAndDimensions() {
 	let Terminal = Terminal(3);
 
-
-	let Event = TerminalReplayEvent(&Terminal, b"PTY_REPLAY_SEQ:0\r\nPTY_REPLAY_SEQ:1\r\n");
+	let Event = TerminalReplayEvent(
+		&Terminal,
+		b"PTY_REPLAY_SEQ:0\r\nPTY_REPLAY_SEQ:1\r\n",
+	);
 
 	let Events = Event["events"].as_array().expect("events");
 

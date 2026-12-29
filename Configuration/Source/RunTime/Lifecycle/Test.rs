@@ -119,7 +119,6 @@ fn Begin_Completes_And_Refuses_Skipped_Or_Out_Of_Order_Phases() {
 		Err(Refusal::Not_Active)
 	));
 
-
 	assert_eq!(Machine.Begin().expect("begin").Generation, 1);
 
 	assert_eq!(Machine.Phase(), Some(Phase::Quiesce));
@@ -132,8 +131,10 @@ fn Begin_Completes_And_Refuses_Skipped_Or_Out_Of_Order_Phases() {
 	));
 
 	for Current in Flow::Extension_Host_Restart.Phases() {
-
-		assert_eq!(Machine.Complete(1, *Current).expect("ordered phase").Generation, 1);
+		assert_eq!(
+			Machine.Complete(1, *Current).expect("ordered phase").Generation,
+			1
+		);
 	}
 
 	assert_eq!(Machine.State(), State::Ready);
@@ -207,7 +208,6 @@ fn Failure_Is_Terminal_And_A_New_Generation_Resets_Completed() {
 		Machine.Complete(Generation, Phase::Start),
 		Err(Refusal::Already_Terminal)
 	));
-
 
 	assert_eq!(Machine.Begin().expect("restart").Generation, Generation + 1);
 

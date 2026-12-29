@@ -294,7 +294,6 @@ impl Runtime {
 			&& coordinator.active_prepares < self.config.max_in_flight;
 
 		if has_capacity {
-
 			return match coordinator.Admit_New(
 				Flight::New(work, sender),
 				&self.operations,

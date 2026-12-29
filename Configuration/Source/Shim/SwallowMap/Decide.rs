@@ -36,22 +36,24 @@ pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
 
 		match Kind {
 			"SWALLOW" => {
+				return (
+					SwallowAction::Enum::Swallow,
+					if Row.Method == "output:" {
+						RedirectTarget::Enum::Output
+					} else {
+						match Owner {
+							"Wind" => RedirectTarget::Enum::Wind,
 
-				return (SwallowAction::Enum::Swallow, if Row.Method == "output:" {
-					RedirectTarget::Enum::Output
-				} else {
-					match Owner {
-						"Wind" => RedirectTarget::Enum::Wind,
+							"Cocoon" => RedirectTarget::Enum::Cocoon,
 
-						"Cocoon" => RedirectTarget::Enum::Cocoon,
+							"Mountain" => RedirectTarget::Enum::Mountain,
 
-						"Mountain" => RedirectTarget::Enum::Mountain,
+							"Sky" => RedirectTarget::Enum::Sky,
 
-						"Sky" => RedirectTarget::Enum::Sky,
-
-						_ => RedirectTarget::Enum::None,
-					}
-				});
+							_ => RedirectTarget::Enum::None,
+						}
+					},
+				);
 			},
 
 			"DISCARD" => {

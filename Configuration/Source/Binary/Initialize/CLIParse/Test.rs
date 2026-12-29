@@ -42,24 +42,24 @@ fn WriteWorkspace(Root:&std::path::Path) -> PathBuf {
 
 	let ConfigurationPath = Root.join("smoketest.code-workspace");
 
-
 	std::fs::write(
 		&ConfigurationPath,
 		serde_json::to_string(&serde_json::json!({
-		"folders": [
-			{ "path": "public" },
-			{ "path": Root.join("routes").to_string_lossy() },
-			{
-				"name": "Custom",
-				"uri": url::Url::from_directory_path(Root.join("views"))
-					.expect("folder URI")
-					.as_str()
+			"folders": [
+				{ "path": "public" },
+				{ "path": Root.join("routes").to_string_lossy() },
+				{
+					"name": "Custom",
+					"uri": url::Url::from_directory_path(Root.join("views"))
+						.expect("folder URI")
+						.as_str()
+				}
+			],
+			"settings": {
+				"workbench.startupEditor": "none"
 			}
-		],
-		"settings": {
-			"workbench.startupEditor": "none"
-		}
-	})).expect("serialize workspace"),
+		}))
+		.expect("serialize workspace"),
 	)
 	.expect("write workspace");
 
@@ -129,7 +129,6 @@ fn Keeps_Single_Folder_Mode_For_Explicit_Directory() {
 #[test]
 fn Promotes_Workspace_File_Passed_As_Folder() {
 	let Root = UniqueRoot("promote");
-
 
 	let Outcome = Fn(vec![WriteWorkspace(&Root)], None);
 

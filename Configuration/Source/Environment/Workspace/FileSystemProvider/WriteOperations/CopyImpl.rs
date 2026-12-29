@@ -33,8 +33,9 @@ pub(crate) async fn Fn(
 	// recursively explode).
 	let Source_Canonical = Port.Canonical(source).await.ok();
 
-
-	if Source_Canonical.is_some() && Source_Canonical == Port.Canonical(Target).await.ok() {
+	if Source_Canonical.is_some()
+		&& Source_Canonical == Port.Canonical(Target).await.ok()
+	{
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Target".to_string(),
 			Reason:"Cannot copy file to itself".to_string(),

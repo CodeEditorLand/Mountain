@@ -453,23 +453,24 @@ pub fn Fn(
 
 		let gRPCToken = Vine::Security::Token::SessionToken::Fn();
 
-
-		WindowBuilder = WindowBuilder.initialization_script(Script!("Binary/Build/Builder/WindowBuild/gRPCConfig")
-			.replace(
-				"__LAND_GRPC_ENDPOINT_VALUE__",
-				&serde_json::to_string(&gRPCEndpoint)
-					.unwrap_or_else(|_| String::from("null")),
-			)
-			.replace(
-				"__LAND_GRPC_SHELL_VALUE__",
-				&serde_json::to_string(&gRPCShell)
-					.unwrap_or_else(|_| String::from("null")),
-			)
-			.replace(
-				"__LAND_GRPC_TOKEN_VALUE__",
-				&serde_json::to_string(&gRPCToken)
-					.unwrap_or_else(|_| String::from("null")),
-			));
+		WindowBuilder = WindowBuilder.initialization_script(
+			Script!("Binary/Build/Builder/WindowBuild/gRPCConfig")
+				.replace(
+					"__LAND_GRPC_ENDPOINT_VALUE__",
+					&serde_json::to_string(&gRPCEndpoint)
+						.unwrap_or_else(|_| String::from("null")),
+				)
+				.replace(
+					"__LAND_GRPC_SHELL_VALUE__",
+					&serde_json::to_string(&gRPCShell)
+						.unwrap_or_else(|_| String::from("null")),
+				)
+				.replace(
+					"__LAND_GRPC_TOKEN_VALUE__",
+					&serde_json::to_string(&gRPCToken)
+						.unwrap_or_else(|_| String::from("null")),
+				),
+		);
 	}
 
 	let Window = WindowBuilder.build()?;

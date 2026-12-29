@@ -55,13 +55,12 @@
 //
 // Check statuses: PASS, FAIL, WARN (passed with a caveat), SKIP (not applicable /
 // blocked by another failed check). Only FAIL makes the exit code nonzero.
-
-import net from "node:net";
-import fs from "node:fs";
-import path from "node:path";
-import os from "node:os";
-import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // ---------------------------------------------------------------------------
@@ -69,7 +68,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // ---------------------------------------------------------------------------
 function usage() {
 	process.stdout.write(
-		fs.readFileSync(fileURLToPath(import.meta.url), "utf8")
+		fs
+			.readFileSync(fileURLToPath(import.meta.url), "utf8")
 			.split("\n")
 			.filter((l) => l.startsWith("//"))
 			.map((l) => l.replace(/^\/\/ ?/, ""))
@@ -205,81 +205,86 @@ function effectivePrettierMode() {
 function evaluatePrettierExpectation() {
 	const mode = effectivePrettierMode();
 	const evidence = ((extensionsDirectory) => {
-	const result = {
-		candidates: [],
-		directory: extensionsDirectory ?? null,
-		exists: false,
-		multipleValid: false,
-		present: false,
-		selected: null,
-		valid: [],
-	};
-	if (!extensionsDirectory) return result;
-	let entries;
-	try {
-		entries = fs.readdirSync(extensionsDirectory, { withFileTypes: true });
-		result.exists = true;
-	} catch {
-		return result;
-	}
-	for (const entry of entries) {
-		if (!entry.isDirectory()) continue;
-		const name = entry.name;
-		const match = PRETTIER_EXTENSION_DIRECTORY_PATTERN.exec(name);
-		if (!match) continue;
-		const candidate = {
-			directory: path.join(extensionsDirectory, name),
-			directoryName: name,
-			directoryVersion: match[1] ?? null,
-			error: null,
-			manifestName: null,
-			manifestPublisher: null,
-			valid: false,
-			version: null,
+		const result = {
+			candidates: [],
+			directory: extensionsDirectory ?? null,
+			exists: false,
+			multipleValid: false,
+			present: false,
+			selected: null,
+			valid: [],
 		};
+		if (!extensionsDirectory) return result;
+		let entries;
 		try {
-			const manifest = JSON.parse(
-				fs.readFileSync(
-					path.join(candidate.directory, "package.json"),
-					"utf8",
-				),
-			);
-			candidate.manifestName = manifest?.name ?? null;
-			candidate.manifestPublisher = manifest?.publisher ?? null;
-			candidate.version = manifest?.version ?? null;
-			candidate.valid =
-				candidate.manifestPublisher === "esbenp" &&
-				candidate.manifestName === "prettier-vscode" &&
-				typeof candidate.version === "string" &&
-				candidate.version.length > 0;
-			if (!candidate.valid) {
-				candidate.error = "manifest is not esbenp.prettier-vscode";
-			}
-		} catch (error) {
-			candidate.error = String(error?.message ?? error);
+			entries = fs.readdirSync(extensionsDirectory, {
+				withFileTypes: true,
+			});
+			result.exists = true;
+		} catch {
+			return result;
 		}
-		result.candidates.push(candidate);
-		if (candidate.valid) result.valid.push(candidate);
-	}
-	result.multipleValid = result.valid.length > 1;
-	if (result.valid.length > 0) {
-		result.selected = [...result.valid].sort((left, right) =>
-			String(right.version ?? "").localeCompare(
-				String(left.version ?? ""),
-				undefined,
-				{
-					numeric: true,
-				},
-			),
-		)[0];
-		result.present = true;
-	}
-	return result;
-})((() => {
-	return (
-		opts.extensionRoot || path.join(os.homedir(), ".fiddee", "extensions")
+		for (const entry of entries) {
+			if (!entry.isDirectory()) continue;
+			const name = entry.name;
+			const match = PRETTIER_EXTENSION_DIRECTORY_PATTERN.exec(name);
+			if (!match) continue;
+			const candidate = {
+				directory: path.join(extensionsDirectory, name),
+				directoryName: name,
+				directoryVersion: match[1] ?? null,
+				error: null,
+				manifestName: null,
+				manifestPublisher: null,
+				valid: false,
+				version: null,
+			};
+			try {
+				const manifest = JSON.parse(
+					fs.readFileSync(
+						path.join(candidate.directory, "package.json"),
+						"utf8",
+					),
+				);
+				candidate.manifestName = manifest?.name ?? null;
+				candidate.manifestPublisher = manifest?.publisher ?? null;
+				candidate.version = manifest?.version ?? null;
+				candidate.valid =
+					candidate.manifestPublisher === "esbenp" &&
+					candidate.manifestName === "prettier-vscode" &&
+					typeof candidate.version === "string" &&
+					candidate.version.length > 0;
+				if (!candidate.valid) {
+					candidate.error = "manifest is not esbenp.prettier-vscode";
+				}
+			} catch (error) {
+				candidate.error = String(error?.message ?? error);
+			}
+			result.candidates.push(candidate);
+			if (candidate.valid) result.valid.push(candidate);
+		}
+		result.multipleValid = result.valid.length > 1;
+		if (result.valid.length > 0) {
+			result.selected = [...result.valid].sort((left, right) =>
+				String(right.version ?? "").localeCompare(
+					String(left.version ?? ""),
+					undefined,
+					{
+						numeric: true,
+					},
+				),
+			)[0];
+			result.present = true;
+		}
+		return result;
+	})(
+		(() => {
+			return (
+				opts.extensionRoot ||
+				path.join(os.homedir(), ".fiddee", "extensions")
+			);
+		})(),
 	);
-})());
 	const present = evidence.present === true;
 	if (mode === "required") {
 		return {
@@ -339,9 +344,11 @@ function evaluatePrettierStatusGate(summary, expectPrettier) {
 		const aria = String(first.ariaLabel ?? "")
 			.replace(/\s+/g, " ")
 			.trim();
-		const hasCheckCodicon = (Array.isArray(first.codiconClasses)
-			? first.codiconClasses.map(String)
-			: []).some((entry) =>
+		const hasCheckCodicon = (
+			Array.isArray(first.codiconClasses)
+				? first.codiconClasses.map(String)
+				: []
+		).some((entry) =>
 			PRETTIER_STATUS_BAR_CODICONS.some((codicon) =>
 				entry.split(/\s+/).includes(codicon),
 			),
@@ -479,9 +486,11 @@ class Repl {
 			if (!this.sock) await this.connect(Math.min(timeoutMs, 6000));
 			return await new Promise((resolve, reject) => {
 				const timer = setTimeout(() => {
-					this._drop(new Error(
-						`REPL reply timeout after ${timeoutMs}ms for ${line.slice(0, 90)}${line.length > 90 ? "..." : ""}`,
-					));
+					this._drop(
+						new Error(
+							`REPL reply timeout after ${timeoutMs}ms for ${line.slice(0, 90)}${line.length > 90 ? "..." : ""}`,
+						),
+					);
 				}, timeoutMs);
 				this.pending = { reject, resolve, timer };
 				try {
@@ -523,7 +532,9 @@ class Repl {
 		};
 	}
 	async evalFn(fn, ...args) {
-		const r = await this.evalJs(`return await (${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(", ")});`);
+		const r = await this.evalJs(
+			`return await (${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(", ")});`,
+		);
 		if (!r.ok)
 			throw new Error(
 				`eval failed (${r.kind || "error"}): ${String(r.error).split("\n")[0]}`,
@@ -628,11 +639,13 @@ class Cdp {
 		this.target = null;
 	}
 	async connect() {
-		const page = (await (await fetch(`http://127.0.0.1:${this.port}/json/list`, {
-			signal: AbortSignal.timeout(4000),
-		})).json()).find(
-			(t) => t.type === "page" && /^https?:/.test(t.url),
-		);
+		const page = (
+			await (
+				await fetch(`http://127.0.0.1:${this.port}/json/list`, {
+					signal: AbortSignal.timeout(4000),
+				})
+			).json()
+		).find((t) => t.type === "page" && /^https?:/.test(t.url));
 		if (!page)
 			throw new Error(`no page target on CDP 127.0.0.1:${this.port}`);
 		this.target = { id: page.id, title: page.title, url: page.url };
@@ -1062,42 +1075,44 @@ function pfMenuDump() {
 		.filter(Boolean);
 }
 function pfToastState(marker) {
-	return [...document.querySelectorAll(".notification-toast")].filter(
-		(t) => !marker || t.textContent.includes(marker),
-	).map((t) => {
-		const b = t.getBoundingClientRect();
-		const btn = t.querySelector(".codicon-notifications-clear");
-		const bb = btn ? btn.getBoundingClientRect() : null;
-		return {
-			ariaLabel:
-				t.getAttribute("aria-label") ||
-				t.querySelector("[aria-label]")?.getAttribute("aria-label") ||
-				null,
-			close: bb
-				? {
-						h: Math.round(bb.height),
-						w: Math.round(bb.width),
-						x: Math.round(bb.left + bb.width / 2),
-						y: Math.round(bb.top + bb.height / 2),
-					}
-				: null,
-			rect: {
-				h: Math.round(b.height),
-				w: Math.round(b.width),
-				x: Math.round(b.left + b.width / 2),
-				y: Math.round(b.top + b.height / 2),
-			},
-			role:
-				t.getAttribute("role") ||
-				t.querySelector("[role]")?.getAttribute("role") ||
-				null,
-			text: (t.textContent || "")
-				.replace(/\s+/g, " ")
-				.trim()
-				.slice(0, 200),
-			visible: b.width > 0 && b.height > 0,
-		};
-	});
+	return [...document.querySelectorAll(".notification-toast")]
+		.filter((t) => !marker || t.textContent.includes(marker))
+		.map((t) => {
+			const b = t.getBoundingClientRect();
+			const btn = t.querySelector(".codicon-notifications-clear");
+			const bb = btn ? btn.getBoundingClientRect() : null;
+			return {
+				ariaLabel:
+					t.getAttribute("aria-label") ||
+					t
+						.querySelector("[aria-label]")
+						?.getAttribute("aria-label") ||
+					null,
+				close: bb
+					? {
+							h: Math.round(bb.height),
+							w: Math.round(bb.width),
+							x: Math.round(bb.left + bb.width / 2),
+							y: Math.round(bb.top + bb.height / 2),
+						}
+					: null,
+				rect: {
+					h: Math.round(b.height),
+					w: Math.round(b.width),
+					x: Math.round(b.left + b.width / 2),
+					y: Math.round(b.top + b.height / 2),
+				},
+				role:
+					t.getAttribute("role") ||
+					t.querySelector("[role]")?.getAttribute("role") ||
+					null,
+				text: (t.textContent || "")
+					.replace(/\s+/g, " ")
+					.trim()
+					.slice(0, 200),
+				visible: b.width > 0 && b.height > 0,
+			};
+		});
 }
 function pfTerminalDom() {
 	const panel = document.querySelector(".part.panel");
@@ -1945,31 +1960,31 @@ async function clickAt(x, y) {
 	});
 }
 async function quickState() {
-	return cdp.evalFn((() => {
-	const w = document.querySelector(".quick-input-widget");
-	const input = document.querySelector(".quick-input-box input");
-	const rows = [
-		...document.querySelectorAll(".quick-input-list .monaco-list-row"),
-	].filter((e) => e.offsetParent !== null);
-	return {
-		count: rows.length,
-		display: w ? getComputedStyle(w).display : null,
-		input: input ? input.value : null,
-		placeholder: input ? input.getAttribute("placeholder") : null,
-		rows: rows.slice(0, 15).map((e) => ({
-			keys: [...e.querySelectorAll(".monaco-keybinding")].map((k) =>
-				k.textContent.trim(),
-			),
-			label:
-				e.getAttribute("aria-label") ||
-				e.textContent.replace(/\s+/g, " ").trim().slice(0, 120),
-		})),
-		visible:
-			!!w &&
-			getComputedStyle(w).display !== "none" &&
-			w.getBoundingClientRect().height > 0,
-	};
-}));
+	return cdp.evalFn(() => {
+		const w = document.querySelector(".quick-input-widget");
+		const input = document.querySelector(".quick-input-box input");
+		const rows = [
+			...document.querySelectorAll(".quick-input-list .monaco-list-row"),
+		].filter((e) => e.offsetParent !== null);
+		return {
+			count: rows.length,
+			display: w ? getComputedStyle(w).display : null,
+			input: input ? input.value : null,
+			placeholder: input ? input.getAttribute("placeholder") : null,
+			rows: rows.slice(0, 15).map((e) => ({
+				keys: [...e.querySelectorAll(".monaco-keybinding")].map((k) =>
+					k.textContent.trim(),
+				),
+				label:
+					e.getAttribute("aria-label") ||
+					e.textContent.replace(/\s+/g, " ").trim().slice(0, 120),
+			})),
+			visible:
+				!!w &&
+				getComputedStyle(w).display !== "none" &&
+				w.getBoundingClientRect().height > 0,
+		};
+	});
 }
 async function ensureQuickClosed() {
 	if (!cdp) return;
@@ -1980,29 +1995,31 @@ async function ensureQuickClosed() {
 	}
 }
 async function visibleMenuState() {
-	return cdp.evalFn((() => {
-	const menus = [...document.querySelectorAll(".monaco-menu")].map((m) => {
-		const b = m.getBoundingClientRect();
-		const cs = getComputedStyle(m);
-		const visible =
-			b.width > 0 &&
-			b.height > 0 &&
-			cs.display !== "none" &&
-			cs.visibility !== "hidden" &&
-			Number(cs.opacity) !== 0;
-		return {
-			cls: String(m.className),
-			display: cs.display,
-			items: m.querySelectorAll(".action-item").length,
-			offsetParent: !!m.offsetParent,
-			opacity: cs.opacity,
-			rect: [b.left, b.top, b.width, b.height].map(Math.round),
-			visibility: cs.visibility,
-			visible,
-		};
+	return cdp.evalFn(() => {
+		const menus = [...document.querySelectorAll(".monaco-menu")].map(
+			(m) => {
+				const b = m.getBoundingClientRect();
+				const cs = getComputedStyle(m);
+				const visible =
+					b.width > 0 &&
+					b.height > 0 &&
+					cs.display !== "none" &&
+					cs.visibility !== "hidden" &&
+					Number(cs.opacity) !== 0;
+				return {
+					cls: String(m.className),
+					display: cs.display,
+					items: m.querySelectorAll(".action-item").length,
+					offsetParent: !!m.offsetParent,
+					opacity: cs.opacity,
+					rect: [b.left, b.top, b.width, b.height].map(Math.round),
+					visibility: cs.visibility,
+					visible,
+				};
+			},
+		);
+		return { menus, visibleCount: menus.filter((m) => m.visible).length };
 	});
-	return { menus, visibleCount: menus.filter((m) => m.visible).length };
-}));
 }
 async function ensureMenusClosed() {
 	if (!cdp) return { closed: true, visibleCount: 0 };
@@ -2100,7 +2117,11 @@ async function closeEditorFile(filePath) {
 			await closeActiveViaCommand();
 		} else {
 			try {
-				await repl.ui("vscode.open", [pathToFileURL(filePath).href], 10000);
+				await repl.ui(
+					"vscode.open",
+					[pathToFileURL(filePath).href],
+					10000,
+				);
 				await sleep(300);
 			} catch {}
 			const st2 = await editorState();
@@ -2118,16 +2139,18 @@ async function closeEditorFile(filePath) {
 				await closeActiveViaCommand();
 			}
 		}
-		if (!(await cdp.evalFn(pfEditorTabs)).some((t) => String(t.label || "").toLowerCase() === base))
+		if (
+			!(await cdp.evalFn(pfEditorTabs)).some(
+				(t) => String(t.label || "").toLowerCase() === base,
+			)
+		)
 			return true;
 	}
 	return false;
 }
 async function closeSettingsEditor() {
 	if (!cdp) return;
-	if (await cdp.evalFn(
-		() => !!document.querySelector(".settings-editor"),
-	)) {
+	if (await cdp.evalFn(() => !!document.querySelector(".settings-editor"))) {
 		await closeActiveViaCommand();
 	}
 }
@@ -2190,12 +2213,17 @@ async function openPalette(query) {
 	await ensureMenusClosed();
 	await keyChord("F1", "F1", 112, 0);
 	await sleep(700);
-	if (!(await poll(
-		() => quickState(),
-		(q) => q.visible,
-		2500,
-		150,
-	)).ok) return { opened: false, state: await quickState() };
+	if (
+		!(
+			await poll(
+				() => quickState(),
+				(q) => q.visible,
+				2500,
+				150,
+			)
+		).ok
+	)
+		return { opened: false, state: await quickState() };
 	if (query) {
 		await cdp.send("Input.insertText", { text: query });
 		await sleep(900);
@@ -2206,11 +2234,13 @@ async function clickQuickRow(match) {
 	const info = await cdp.evalFn((m) => {
 		const r = [
 			...document.querySelectorAll(".quick-input-list .monaco-list-row"),
-		].filter((e) => e.offsetParent !== null).find((e) =>
-			(e.getAttribute("aria-label") || e.textContent || "")
-				.trim()
-				.includes(m),
-		);
+		]
+			.filter((e) => e.offsetParent !== null)
+			.find((e) =>
+				(e.getAttribute("aria-label") || e.textContent || "")
+					.trim()
+					.includes(m),
+			);
 		if (!r) return null;
 		const b = r.getBoundingClientRect();
 		return {
@@ -2226,12 +2256,14 @@ async function clickQuickRow(match) {
 }
 function terminalInstances() {
 	return repl.evalFn(() => {
-		return (globalThis.__CEL_SERVICES__.Terminal.instances || []).map((i) => ({
-			exitCode: i.exitCode ?? null,
-			id: i.instanceId,
-			pid: i.processId ?? null,
-			title: i.title,
-		}));
+		return (globalThis.__CEL_SERVICES__.Terminal.instances || []).map(
+			(i) => ({
+				exitCode: i.exitCode ?? null,
+				id: i.instanceId,
+				pid: i.processId ?? null,
+				title: i.title,
+			}),
+		);
 	});
 }
 function terminalBuffer(instanceId) {
@@ -2297,17 +2329,20 @@ function terminalMarkerEvidence(lines, marker) {
 	const typedEcho = `echo ${marker}`;
 	const typedEchoIndex = joined.indexOf(typedEcho);
 	const typedEchoSeen = typedEchoIndex >= 0;
-	const outputAfterTypedEcho = (typedEchoSeen
-		? joined.indexOf(marker, typedEchoIndex + typedEcho.length)
-		: -1) >= 0;
+	const outputAfterTypedEcho =
+		(typedEchoSeen
+			? joined.indexOf(marker, typedEchoIndex + typedEcho.length)
+			: -1) >= 0;
 	const markerOccurrences = countOccurrences(joined, marker);
 	const unwrappedOutputLine = bufferLines.some(
 		(line) => line.trim() === marker,
 	);
 	const lastMarkerIndex = joined.lastIndexOf(marker);
-	const freshPromptAfterOutput = /PS\s+[^>]*>\s*$/.test(lastMarkerIndex >= 0
+	const freshPromptAfterOutput = /PS\s+[^>]*>\s*$/.test(
+		lastMarkerIndex >= 0
 			? joined.slice(lastMarkerIndex + marker.length)
-			: "");
+			: "",
+	);
 	const executedOutputSeen =
 		outputAfterTypedEcho ||
 		(typedEchoSeen && markerOccurrences >= 2) ||
@@ -2520,7 +2555,11 @@ defineCheck(
 			),
 		);
 		const pass =
-			(app.ok && workspace.ok && dto.ok && win.ok && gates.ok) &&
+			app.ok &&
+			workspace.ok &&
+			dto.ok &&
+			win.ok &&
+			gates.ok &&
 			app.json.pid === S.replPID &&
 			app.json.ready.handle === true &&
 			app.json.ready.runtime === true &&
@@ -2679,49 +2718,57 @@ defineCheck(
 	"commands",
 	"Workbench command registry exposes the expected command ids",
 	async () => {
-		const r = await cdp.evalFn(((expected) => {
-	const reg =
-		globalThis.__CEL_SERVICES__ &&
-		globalThis.__CEL_SERVICES__.CommandRegistry;
-	if (!reg || typeof reg.getCommands !== "function")
-		return { count: 0, isMap: false, missing: expected, present: {} };
-	const cmds = reg.getCommands();
-	const ids =
-		cmds instanceof Map
-			? [...cmds.keys()]
-			: Array.isArray(cmds)
-				? cmds.map((c) => c.id)
-				: [];
-	const set = new Set(ids);
-	const present = {};
-	const missing = [];
-	for (const id of expected) {
-		present[id] = set.has(id);
-		if (!set.has(id)) missing.push(id);
-	}
-	return {
-		count: ids.length,
-		duplicateIds: ids.length - set.size,
-		isMap: cmds instanceof Map,
-		missing,
-		present,
-		sample: ids.slice(0, 5),
-	};
-}), [
-			"workbench.action.showCommands",
-			"workbench.action.quickOpen",
-			"actions.find",
-			"workbench.action.files.save",
-			"workbench.action.openSettings",
-			"workbench.action.terminal.new",
-			"workbench.action.tasks.runTask",
-			"workbench.action.findInFiles",
-			"workbench.extensions.search",
-			"workbench.extensions.action.installVSIX",
-			"workbench.view.extensions",
-			"undo",
-			"redo",
-		]);
+		const r = await cdp.evalFn(
+			(expected) => {
+				const reg =
+					globalThis.__CEL_SERVICES__ &&
+					globalThis.__CEL_SERVICES__.CommandRegistry;
+				if (!reg || typeof reg.getCommands !== "function")
+					return {
+						count: 0,
+						isMap: false,
+						missing: expected,
+						present: {},
+					};
+				const cmds = reg.getCommands();
+				const ids =
+					cmds instanceof Map
+						? [...cmds.keys()]
+						: Array.isArray(cmds)
+							? cmds.map((c) => c.id)
+							: [];
+				const set = new Set(ids);
+				const present = {};
+				const missing = [];
+				for (const id of expected) {
+					present[id] = set.has(id);
+					if (!set.has(id)) missing.push(id);
+				}
+				return {
+					count: ids.length,
+					duplicateIds: ids.length - set.size,
+					isMap: cmds instanceof Map,
+					missing,
+					present,
+					sample: ids.slice(0, 5),
+				};
+			},
+			[
+				"workbench.action.showCommands",
+				"workbench.action.quickOpen",
+				"actions.find",
+				"workbench.action.files.save",
+				"workbench.action.openSettings",
+				"workbench.action.terminal.new",
+				"workbench.action.tasks.runTask",
+				"workbench.action.findInFiles",
+				"workbench.extensions.search",
+				"workbench.extensions.action.installVSIX",
+				"workbench.view.extensions",
+				"undo",
+				"redo",
+			],
+		);
 		return {
 			evidence: r,
 			pass:
@@ -2861,8 +2908,11 @@ defineCheck(
 		const userDir = path.join(os.homedir(), ".fiddee", "extensions");
 		const listed = (ex.json.scan_paths || []).some((p) =>
 			((a, b) => {
-	return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
-})(p, userDir),
+				return (
+					path.resolve(a).toLowerCase() ===
+					path.resolve(b).toLowerCase()
+				);
+			})(p, userDir),
 		);
 		const exists = fs.existsSync(userDir);
 		const entries = exists
@@ -2871,7 +2921,9 @@ defineCheck(
 					.filter((e) => e.isDirectory())
 					.map((e) => e.name)
 			: [];
-		const userScanned = Object.values(ex.json.scanned || {}).filter((x) => !x.isBuiltin);
+		const userScanned = Object.values(ex.json.scanned || {}).filter(
+			(x) => !x.isBuiltin,
+		);
 		const prettierExpectation = evaluatePrettierExpectation();
 		const prettierMode = prettierExpectation.mode;
 		const scannedPrettier = userScanned.some((x) =>
@@ -3064,151 +3116,192 @@ defineCheck(
 		// @font-face rule inline (no <link href> for codicon.css) can have an empty assets list even though the
 		// font is loaded and rendered. Probe the live page instead: stylesheet links, performance entries,
 		// CSSFontFaceRule src, computed ::before glyph, and a direct same-origin fetch of codicon.ttf.
-		const page = cdp ? await cdp.evalFn((async () => {
-	const out = {
-		check: document.fonts.check("16px codicon"),
-		codicons: document.querySelectorAll(".codicon").length,
-		cssFetch: null,
-		cssURL: null,
-		faceRules: [],
-		glyph: null,
-		links: [...document.querySelectorAll('link[rel="stylesheet"]')]
-			.map((l) => l.href)
-			.filter((h) => /codicon/i.test(h)),
-		loaded: [...document.fonts]
-			.filter((f) => /codicon/i.test(f.family))
-			.map((f) => ({ family: f.family, status: f.status })),
-		origin: location.origin,
-		perf: performance
-			.getEntriesByType("resource")
-			.map((e) => ({
-				decodedBodySize: e.decodedBodySize || 0,
-				initiatorType: e.initiatorType,
-				name: e.name,
-				responseStatus: e.responseStatus || 0,
-				transferSize: e.transferSize || 0,
-			}))
-			.filter((e) => /codicon/i.test(e.name)),
-		ttfFetch: null,
-		ttfURL: null,
-	};
-	for (const s of [...document.styleSheets]) {
-		try {
-			for (const rule of [...s.cssRules]) {
-				if (
-					rule.constructor &&
-					rule.constructor.name === "CSSFontFaceRule" &&
-					/codicon/i.test(rule.cssText || "")
-				) {
-					out.faceRules.push({
-						cssText: String(rule.cssText).slice(0, 300),
-						href: s.href || null,
-					});
-					const m =
-						/url\(\s*["']?([^"')]+codicon\.ttf[^"')]*)["']?\s*\)/i.exec(
-							rule.cssText || "",
-						);
-					if (m && !out.faceTTFURL) {
+		const page = cdp
+			? await cdp.evalFn(async () => {
+					const out = {
+						check: document.fonts.check("16px codicon"),
+						codicons: document.querySelectorAll(".codicon").length,
+						cssFetch: null,
+						cssURL: null,
+						faceRules: [],
+						glyph: null,
+						links: [
+							...document.querySelectorAll(
+								'link[rel="stylesheet"]',
+							),
+						]
+							.map((l) => l.href)
+							.filter((h) => /codicon/i.test(h)),
+						loaded: [...document.fonts]
+							.filter((f) => /codicon/i.test(f.family))
+							.map((f) => ({
+								family: f.family,
+								status: f.status,
+							})),
+						origin: location.origin,
+						perf: performance
+							.getEntriesByType("resource")
+							.map((e) => ({
+								decodedBodySize: e.decodedBodySize || 0,
+								initiatorType: e.initiatorType,
+								name: e.name,
+								responseStatus: e.responseStatus || 0,
+								transferSize: e.transferSize || 0,
+							}))
+							.filter((e) => /codicon/i.test(e.name)),
+						ttfFetch: null,
+						ttfURL: null,
+					};
+					for (const s of [...document.styleSheets]) {
 						try {
-							out.faceTTFURL = new URL(m[1], location.href).href;
+							for (const rule of [...s.cssRules]) {
+								if (
+									rule.constructor &&
+									rule.constructor.name ===
+										"CSSFontFaceRule" &&
+									/codicon/i.test(rule.cssText || "")
+								) {
+									out.faceRules.push({
+										cssText: String(rule.cssText).slice(
+											0,
+											300,
+										),
+										href: s.href || null,
+									});
+									const m =
+										/url\(\s*["']?([^"')]+codicon\.ttf[^"')]*)["']?\s*\)/i.exec(
+											rule.cssText || "",
+										);
+									if (m && !out.faceTTFURL) {
+										try {
+											out.faceTTFURL = new URL(
+												m[1],
+												location.href,
+											).href;
+										} catch (e) {
+											/* ignore */
+										}
+									}
+								}
+							}
 						} catch (e) {
-							/* ignore */
+							/* cross-origin stylesheet */
 						}
 					}
-				}
-			}
-		} catch (e) {
-			/* cross-origin stylesheet */
-		}
-	}
-	for (const el of [...document.querySelectorAll(".codicon")].slice(0, 80)) {
-		const b = getComputedStyle(el, "::before");
-		if (
-			b &&
-			b.content &&
-			b.content !== "none" &&
-			b.content !== "normal" &&
-			b.content !== '""' &&
-			b.content !== "''"
-		) {
-			out.glyph = {
-				cls: String(el.className).slice(0, 120),
-				content: b.content,
-				fontFamily: b.fontFamily,
-				fontSize: b.fontSize,
-				fontWeight: b.fontWeight,
-			};
-			break;
-		}
-	}
-	const perfTtf = out.perf.find((e) => /codicon\.ttf(\?|$)/i.test(e.name));
-	const linkCSS = out.links.find((h) => /codicon\.css(\?|$)/i.test(h));
-	out.ttfURL =
-		(perfTtf && perfTtf.name) ||
-		out.faceTTFURL ||
-		(linkCSS
-			? linkCSS.replace(/codicon\.css(\?.*)?$/i, "codicon.ttf")
-			: null) ||
-		new URL(
-			"/Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf",
-			location.href,
-		).href;
-	out.cssURL =
-		linkCSS || out.ttfURL.replace(/codicon\.ttf(\?.*)?$/i, "codicon.css");
-	async function probe(url) {
-		try {
-			const res = await Promise.race([
-				fetch(url, { cache: "no-store" }),
-				new Promise((_, rej) =>
-					setTimeout(() => rej(new Error("fetch timeout")), 4000),
-				),
-			]);
-			return {
-				bytes: (await res.arrayBuffer()).byteLength,
-				contentType: res.headers.get("content-type"),
-				ok: res.ok,
-				status: res.status,
-				url,
-			};
-		} catch (e) {
-			return { error: String(e.message || e), url };
-		}
-	}
-	out.ttfFetch = await probe(out.ttfURL);
-	out.cssFetch = await probe(out.cssURL);
-	return out;
-})) : null;
+					for (const el of [
+						...document.querySelectorAll(".codicon"),
+					].slice(0, 80)) {
+						const b = getComputedStyle(el, "::before");
+						if (
+							b &&
+							b.content &&
+							b.content !== "none" &&
+							b.content !== "normal" &&
+							b.content !== '""' &&
+							b.content !== "''"
+						) {
+							out.glyph = {
+								cls: String(el.className).slice(0, 120),
+								content: b.content,
+								fontFamily: b.fontFamily,
+								fontSize: b.fontSize,
+								fontWeight: b.fontWeight,
+							};
+							break;
+						}
+					}
+					const perfTtf = out.perf.find((e) =>
+						/codicon\.ttf(\?|$)/i.test(e.name),
+					);
+					const linkCSS = out.links.find((h) =>
+						/codicon\.css(\?|$)/i.test(h),
+					);
+					out.ttfURL =
+						(perfTtf && perfTtf.name) ||
+						out.faceTTFURL ||
+						(linkCSS
+							? linkCSS.replace(
+									/codicon\.css(\?.*)?$/i,
+									"codicon.ttf",
+								)
+							: null) ||
+						new URL(
+							"/Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf",
+							location.href,
+						).href;
+					out.cssURL =
+						linkCSS ||
+						out.ttfURL.replace(
+							/codicon\.ttf(\?.*)?$/i,
+							"codicon.css",
+						);
+					async function probe(url) {
+						try {
+							const res = await Promise.race([
+								fetch(url, { cache: "no-store" }),
+								new Promise((_, rej) =>
+									setTimeout(
+										() => rej(new Error("fetch timeout")),
+										4000,
+									),
+								),
+							]);
+							return {
+								bytes: (await res.arrayBuffer()).byteLength,
+								contentType: res.headers.get("content-type"),
+								ok: res.ok,
+								status: res.status,
+								url,
+							};
+						} catch (e) {
+							return { error: String(e.message || e), url };
+						}
+					}
+					out.ttfFetch = await probe(out.ttfURL);
+					out.cssFetch = await probe(out.cssURL);
+					return out;
+				})
+			: null;
 		const perfTtf = page
 			? (page.perf || []).find((e) => /codicon\.ttf/i.test(e.name))
 			: null;
 		const ttfVerifiedBy = [
-			(!!snapTtf &&
+			!!snapTtf &&
 			((snapTtf.decoded_bytes || snapTtf.decodedBodySize || 0) > 0 ||
 				(snapTtf.transfer_size || snapTtf.transferSize || 0) > 0 ||
 				snapTtf.status === 200 ||
-				snapTtf.ok === true)) ? "snapshot-assets" : null,
-			(!!perfTtf &&
+				snapTtf.ok === true)
+				? "snapshot-assets"
+				: null,
+			!!perfTtf &&
 			(perfTtf.responseStatus === 200 ||
 				perfTtf.decodedBodySize > 0 ||
-				perfTtf.transferSize > 0)) ? "performance-entry" : null,
-			(!!page?.ttfFetch &&
+				perfTtf.transferSize > 0)
+				? "performance-entry"
+				: null,
+			!!page?.ttfFetch &&
 			page.ttfFetch.ok === true &&
 			page.ttfFetch.status === 200 &&
-			page.ttfFetch.bytes > 0) ? "direct-fetch" : null,
+			page.ttfFetch.bytes > 0
+				? "direct-fetch"
+				: null,
 		].filter(Boolean);
 		const glyphOk =
 			!!page?.glyph &&
 			/codicon/i.test(page.glyph.fontFamily || "") &&
 			!!page.glyph.content &&
 			page.glyph.content !== "none";
-		const pass = (i.source === "webview" &&
+		const pass =
+			i.source === "webview" &&
 			i.font?.check === true &&
 			faces.some((f) => f.status === "loaded") &&
 			(i.dom?.codicon_elements || 0) > 0 &&
 			(i.dom?.samples || []).some((s) =>
 				/codicon/i.test(s.font_family || ""),
 			) &&
-			(!page || page.check === true)) && ttfVerifiedBy.length > 0 && (!page || glyphOk);
+			(!page || page.check === true) &&
+			ttfVerifiedBy.length > 0 &&
+			(!page || glyphOk);
 		const cssOk =
 			snapCSS.length > 0 ||
 			(page &&
@@ -3440,11 +3533,15 @@ defineCheck(
 	"Color theme can be switched (toggle light/dark) and restored",
 	async () => {
 		const before = await cdp.evalFn(pfThemeState);
-		const themes = await repl.evalFn((() => {
-	return globalThis.__CEL_SERVICES__.Theme.getColorThemes().then((list) => ({
-		count: Array.isArray(list) ? list.length : (list && list.length) || 0,
-	}));
-}));
+		const themes = await repl.evalFn(() => {
+			return globalThis.__CEL_SERVICES__.Theme.getColorThemes().then(
+				(list) => ({
+					count: Array.isArray(list)
+						? list.length
+						: (list && list.length) || 0,
+				}),
+			);
+		});
 		const toggle = await repl.ui(
 			"workbench.action.toggleLightDarkThemes",
 			undefined,
@@ -3465,7 +3562,8 @@ defineCheck(
 		const pass =
 			toggle.ok &&
 			themes.count > 0 &&
-			(after.id !== before.id && after.themeClass !== before.themeClass) &&
+			after.id !== before.id &&
+			after.themeClass !== before.themeClass &&
 			(!restored ||
 				(restored.id === before.id &&
 					restored.themeClass === before.themeClass));
@@ -3492,64 +3590,79 @@ defineCheck(
 	"keybindings",
 	"Windows keybinding labels resolve for core commands (Ctrl+P/F/S/Z etc.)",
 	async () => {
-		const r = await cdp.evalFn(((ids) => {
-	const kb =
-		globalThis.__CEL_SERVICES__ && globalThis.__CEL_SERVICES__.Keybinding;
-	const labels = {};
-	const missing = [];
-	for (const id of ids) {
-		let v = null;
-		try {
-			v = kb && kb.lookupKeybinding ? kb.lookupKeybinding(id) : null;
-		} catch (e) {
-			labels[id] = "ERR:" + e.message;
-			continue;
-		}
-		if (!v) {
-			labels[id] = null;
-			missing.push(id);
-			continue;
-		}
-		let label = null;
-		try {
-			label = typeof v.getLabel === "function" ? v.getLabel() : String(v);
-		} catch (e) {
-			label = "ERR:" + e.message;
-		}
-		labels[id] = label;
-	}
-	let content = "";
-	try {
-		content = kb.getDefaultKeybindingsContent
-			? kb.getDefaultKeybindingsContent()
-			: "";
-	} catch (e) {
-		content = "";
-	}
-	const mentions = {};
-	for (const id of [
-		"workbench.action.showCommands",
-		"workbench.action.quickOpen",
-		"actions.find",
-		"workbench.action.files.save",
-		"workbench.action.openSettings",
-		"undo",
-	])
-		mentions[id] = content.includes('"' + id + '"');
-	return { defaultContentLength: content.length, labels, mentions, missing };
-}), [
-			"workbench.action.showCommands",
-			"workbench.action.quickOpen",
-			"actions.find",
-			"workbench.action.files.save",
-			"workbench.action.openSettings",
-			"workbench.action.togglePanel",
-			"undo",
-			"redo",
-			"workbench.action.files.newUntitledFile",
-			"workbench.action.terminal.toggleTerminal",
-			"workbench.action.findInFiles",
-		]);
+		const r = await cdp.evalFn(
+			(ids) => {
+				const kb =
+					globalThis.__CEL_SERVICES__ &&
+					globalThis.__CEL_SERVICES__.Keybinding;
+				const labels = {};
+				const missing = [];
+				for (const id of ids) {
+					let v = null;
+					try {
+						v =
+							kb && kb.lookupKeybinding
+								? kb.lookupKeybinding(id)
+								: null;
+					} catch (e) {
+						labels[id] = "ERR:" + e.message;
+						continue;
+					}
+					if (!v) {
+						labels[id] = null;
+						missing.push(id);
+						continue;
+					}
+					let label = null;
+					try {
+						label =
+							typeof v.getLabel === "function"
+								? v.getLabel()
+								: String(v);
+					} catch (e) {
+						label = "ERR:" + e.message;
+					}
+					labels[id] = label;
+				}
+				let content = "";
+				try {
+					content = kb.getDefaultKeybindingsContent
+						? kb.getDefaultKeybindingsContent()
+						: "";
+				} catch (e) {
+					content = "";
+				}
+				const mentions = {};
+				for (const id of [
+					"workbench.action.showCommands",
+					"workbench.action.quickOpen",
+					"actions.find",
+					"workbench.action.files.save",
+					"workbench.action.openSettings",
+					"undo",
+				])
+					mentions[id] = content.includes('"' + id + '"');
+				return {
+					defaultContentLength: content.length,
+					labels,
+					mentions,
+					missing,
+				};
+			},
+			[
+				"workbench.action.showCommands",
+				"workbench.action.quickOpen",
+				"actions.find",
+				"workbench.action.files.save",
+				"workbench.action.openSettings",
+				"workbench.action.togglePanel",
+				"undo",
+				"redo",
+				"workbench.action.files.newUntitledFile",
+				"workbench.action.terminal.toggleTerminal",
+				"workbench.action.findInFiles",
+			],
+		);
 		const expected = {
 			"actions.find": /^Ctrl\+F$/,
 			"redo": /^(Ctrl\+Y|Ctrl\+Shift\+Z)$/,
@@ -3720,63 +3833,64 @@ defineCheck(
 		await recordKeydown();
 		await keyChord("f", "KeyF", 70, 2);
 		await sleep(1200);
-		const find = await cdp.evalFn((() => {
-	// Only the editor's own find widget counts. `.simple-find-part` belongs to Chat's find widget and is
-	// always present in the DOM (hidden) even when no editor is open. Editor Find lives at
-	// `.editor-group-container .monaco-editor .editor-widget.find-widget` (class list includes `find-widget`
-	// and `visible` only while Find is open).
-	const roots = [
-		...document.querySelectorAll(
-			".editor-group-container .monaco-editor .find-widget",
-		),
-	];
-	const candidates = roots.map((e) => {
-		const b = e.getBoundingClientRect();
-		const cs = getComputedStyle(e);
-		return {
-			cls: String(e.className),
-			display: cs.display,
-			h: Math.round(b.height),
-			hasVisibleClass: e.classList.contains("visible"),
-			visibility: cs.visibility,
-			visible:
-				e.classList.contains("visible") &&
-				cs.display !== "none" &&
-				cs.visibility !== "hidden" &&
-				b.width > 0 &&
-				b.height > 0,
-			w: Math.round(b.width),
-		};
-	});
-	const chatSimple = [...document.querySelectorAll(".simple-find-part")].map(
-		(e) => {
-			const b = e.getBoundingClientRect();
+		const find = await cdp.evalFn(() => {
+			// Only the editor's own find widget counts. `.simple-find-part` belongs to Chat's find widget and is
+			// always present in the DOM (hidden) even when no editor is open. Editor Find lives at
+			// `.editor-group-container .monaco-editor .editor-widget.find-widget` (class list includes `find-widget`
+			// and `visible` only while Find is open).
+			const roots = [
+				...document.querySelectorAll(
+					".editor-group-container .monaco-editor .find-widget",
+				),
+			];
+			const candidates = roots.map((e) => {
+				const b = e.getBoundingClientRect();
+				const cs = getComputedStyle(e);
+				return {
+					cls: String(e.className),
+					display: cs.display,
+					h: Math.round(b.height),
+					hasVisibleClass: e.classList.contains("visible"),
+					visibility: cs.visibility,
+					visible:
+						e.classList.contains("visible") &&
+						cs.display !== "none" &&
+						cs.visibility !== "hidden" &&
+						b.width > 0 &&
+						b.height > 0,
+					w: Math.round(b.width),
+				};
+			});
+			const chatSimple = [
+				...document.querySelectorAll(".simple-find-part"),
+			].map((e) => {
+				const b = e.getBoundingClientRect();
+				return {
+					cls: String(e.className),
+					display: getComputedStyle(e).display,
+					h: Math.round(b.height),
+					hasVisibleClass: e.classList.contains("visible"),
+					w: Math.round(b.width),
+				};
+			});
+			const activeEditor = !!document.querySelector(
+				".editor-group-container .monaco-editor .view-lines",
+			);
 			return {
-				cls: String(e.className),
-				display: getComputedStyle(e).display,
-				h: Math.round(b.height),
-				hasVisibleClass: e.classList.contains("visible"),
-				w: Math.round(b.width),
+				activeEditor,
+				activeElement: document.activeElement
+					? String(
+							document.activeElement.className ||
+								document.activeElement.tagName,
+						)
+					: null,
+				candidates,
+				chatSimpleFindWidgets: chatSimple,
+				rootSelector:
+					".editor-group-container .monaco-editor .find-widget",
+				visible: candidates.some((c) => c.visible),
 			};
-		},
-	);
-	const activeEditor = !!document.querySelector(
-		".editor-group-container .monaco-editor .view-lines",
-	);
-	return {
-		activeEditor,
-		activeElement: document.activeElement
-			? String(
-					document.activeElement.className ||
-						document.activeElement.tagName,
-				)
-			: null,
-		candidates,
-		chatSimpleFindWidgets: chatSimple,
-		rootSelector: ".editor-group-container .monaco-editor .find-widget",
-		visible: candidates.some((c) => c.visible),
-	};
-}));
+		});
 		const keys = await readKeydown();
 		const pass =
 			opened.waited.ok &&
@@ -3860,11 +3974,13 @@ defineCheck(
 			return { checkboxes, menu: menuName, offenders, plain };
 		};
 		const readView = async () => {
-			if (!(await openMenu("View", [
-				"Word Wrap",
-				"Command Palette...",
-				"Explorer",
-			]))) {
+			if (
+				!(await openMenu("View", [
+					"Word Wrap",
+					"Command Palette...",
+					"Explorer",
+				]))
+			) {
 				return {
 					closed: (await ensureMenusClosed()).closed === true,
 					items: [],
@@ -3893,12 +4009,16 @@ defineCheck(
 			return {
 				beforeClose,
 				closeDetail: closed,
-				closed: closed.closed === true && (await poll(
-				async () => visibleMenuState(),
-				(st) => st.visibleCount === 0,
-				2000,
-				150,
-			)).ok,
+				closed:
+					closed.closed === true &&
+					(
+						await poll(
+							async () => visibleMenuState(),
+							(st) => st.visibleCount === 0,
+							2000,
+							150,
+						)
+					).ok,
 				items,
 				itemsPollOk: itemsPoll.ok,
 				opened: true,
@@ -3906,11 +4026,13 @@ defineCheck(
 			};
 		};
 		const toggleWordWrap = async () => {
-			if (!(await openMenu("View", [
-				"Word Wrap",
-				"Command Palette...",
-				"Explorer",
-			]))) {
+			if (
+				!(await openMenu("View", [
+					"Word Wrap",
+					"Command Palette...",
+					"Explorer",
+				]))
+			) {
 				await ensureMenusClosed();
 				return {
 					ok: false,
@@ -3919,40 +4041,43 @@ defineCheck(
 			}
 			// Let the opened menu finish layout before measuring the item center.
 			await sleep(450);
-			const rect = await cdp.evalFn(((label) => {
-	const isVisible = (m) => {
-		const b = m.getBoundingClientRect();
-		const cs = getComputedStyle(m);
-		return (
-			b.width > 0 &&
-			b.height > 0 &&
-			cs.display !== "none" &&
-			cs.visibility !== "hidden" &&
-			Number(cs.opacity) !== 0
-		);
-	};
-	const menu = [...document.querySelectorAll(".monaco-menu")]
-		.filter(isVisible)
-		.sort(
-			(a, b) =>
-				b.querySelectorAll(".action-item").length -
-				a.querySelectorAll(".action-item").length,
-		)[0];
-	if (!menu) return null;
-	const it = [...menu.querySelectorAll(".action-item")].find(
-		(x) =>
-			(x.querySelector(".action-label")?.textContent || "").trim() ===
-			label,
-	);
-	if (!it) return null;
-	const b = (it.querySelector("a.action-menu-item") || it).getBoundingClientRect();
-	if (b.width < 2 || b.height < 2) return null;
-	return {
-		label,
-		x: Math.round(b.left + b.width / 2),
-		y: Math.round(b.top + b.height / 2),
-	};
-}), "Word Wrap");
+			const rect = await cdp.evalFn((label) => {
+				const isVisible = (m) => {
+					const b = m.getBoundingClientRect();
+					const cs = getComputedStyle(m);
+					return (
+						b.width > 0 &&
+						b.height > 0 &&
+						cs.display !== "none" &&
+						cs.visibility !== "hidden" &&
+						Number(cs.opacity) !== 0
+					);
+				};
+				const menu = [...document.querySelectorAll(".monaco-menu")]
+					.filter(isVisible)
+					.sort(
+						(a, b) =>
+							b.querySelectorAll(".action-item").length -
+							a.querySelectorAll(".action-item").length,
+					)[0];
+				if (!menu) return null;
+				const it = [...menu.querySelectorAll(".action-item")].find(
+					(x) =>
+						(
+							x.querySelector(".action-label")?.textContent || ""
+						).trim() === label,
+				);
+				if (!it) return null;
+				const b = (
+					it.querySelector("a.action-menu-item") || it
+				).getBoundingClientRect();
+				if (b.width < 2 || b.height < 2) return null;
+				return {
+					label,
+					x: Math.round(b.left + b.width / 2),
+					y: Math.round(b.top + b.height / 2),
+				};
+			}, "Word Wrap");
 			if (!rect) {
 				await ensureMenusClosed();
 				return { ok: false, reason: "Word Wrap item rect not found" };
@@ -4366,12 +4491,15 @@ defineCheck(
 		await ensureMenusClosed();
 		const readme = path.join(S.scratchDir, "README.md");
 		await repl.ui("workbench.view.explorer", undefined, 10000);
-		const rows = (await poll(
-			async () => cdp.evalFn(pfExplorerRows),
-			(rows) => rows.length >= 5,
-			6000,
-			300,
-		)).value || [];
+		const rows =
+			(
+				await poll(
+					async () => cdp.evalFn(pfExplorerRows),
+					(rows) => rows.length >= 5,
+					6000,
+					300,
+				)
+			).value || [];
 		// The scratch folder has several README.md files (root, benchmarks/, tests/, land/). Pick the root-level one:
 		// its label carries the workspace-folder scope class `scratch-name-dir-icon` (and aria-level=1).
 		const row =
@@ -4581,58 +4709,58 @@ async function focusEditorForTyping() {
 	};
 }
 async function attemptCdpText(marker) {
-	await cdp.evalFn((() => {
-	window.__landSmokeInputEvents = [];
-	const rec = (type) => (e) => {
-		if (window.__landSmokeInputEvents.length < 80)
-			window.__landSmokeInputEvents.push({
-				data: e.data || null,
-				defaultPrevented: !!e.defaultPrevented,
-				inputType: e.inputType || null,
-				key: e.key || null,
-				target: String(
-					e.target && (e.target.className || e.target.tagName),
-				),
-				type,
-			});
-	};
-	for (const t of [
-		"keydown",
-		"keypress",
-		"beforeinput",
-		"input",
-		"textInput",
-		"keyup",
-	])
-		window.addEventListener(t, rec(t), true);
-	const el = document.activeElement;
-	if (el && el.editContext) {
-		for (const t of [
-			"textupdate",
-			"textformatupdate",
-			"compositionstart",
-			"compositionend",
-		]) {
-			try {
-				el.editContext.addEventListener(t, (e) => {
-					if (window.__landSmokeInputEvents.length < 80)
-						window.__landSmokeInputEvents.push({
-							selectionEnd: e.selectionEnd,
-							selectionStart: e.selectionStart,
-							text: e.text || null,
-							type: "editcontext:" + t,
-						});
+	await cdp.evalFn(() => {
+		window.__landSmokeInputEvents = [];
+		const rec = (type) => (e) => {
+			if (window.__landSmokeInputEvents.length < 80)
+				window.__landSmokeInputEvents.push({
+					data: e.data || null,
+					defaultPrevented: !!e.defaultPrevented,
+					inputType: e.inputType || null,
+					key: e.key || null,
+					target: String(
+						e.target && (e.target.className || e.target.tagName),
+					),
+					type,
 				});
-			} catch (err) {
-				/* ignore */
+		};
+		for (const t of [
+			"keydown",
+			"keypress",
+			"beforeinput",
+			"input",
+			"textInput",
+			"keyup",
+		])
+			window.addEventListener(t, rec(t), true);
+		const el = document.activeElement;
+		if (el && el.editContext) {
+			for (const t of [
+				"textupdate",
+				"textformatupdate",
+				"compositionstart",
+				"compositionend",
+			]) {
+				try {
+					el.editContext.addEventListener(t, (e) => {
+						if (window.__landSmokeInputEvents.length < 80)
+							window.__landSmokeInputEvents.push({
+								selectionEnd: e.selectionEnd,
+								selectionStart: e.selectionStart,
+								text: e.text || null,
+								type: "editcontext:" + t,
+							});
+					});
+				} catch (err) {
+					/* ignore */
+				}
 			}
 		}
-	}
-	return {
-		activeClass: el ? String(el.className || "") : null,
-		editContext: !!(el && el.editContext),
-	};
-}));
+		return {
+			activeClass: el ? String(el.className || "") : null,
+			editContext: !!(el && el.editContext),
+		};
+	});
 	const before = await cdp.evalFn(pfEditorInputInfo);
 	let sendErr = null;
 	try {
@@ -4643,9 +4771,9 @@ async function attemptCdpText(marker) {
 	const polled = await poll(
 		async () => {
 			const st = await editorState();
-			const events = await cdp.evalFn((() => {
-	return (window.__landSmokeInputEvents || []).slice(-30);
-}));
+			const events = await cdp.evalFn(() => {
+				return (window.__landSmokeInputEvents || []).slice(-30);
+			});
 			const info = await cdp.evalFn(pfEditorInputInfo);
 			return {
 				dirty: info.dirty,
@@ -5174,16 +5302,26 @@ defineCheck(
 		const models = [];
 		let allOk = true;
 		for (const [rel, expected] of targets) {
-			const r = await openFileViaCommand(path.join(S.scratchDir, ...rel.split("/")), true);
-			const lang = (await poll(
-				async () => {
-					const st = await editorState();
-					return { lang: st.lang, lines: st.lines, uri: st.uri };
-				},
-				(v) => v.lang === expected,
-				3500,
-				300,
-			)).value?.lang ?? r.state.lang;
+			const r = await openFileViaCommand(
+				path.join(S.scratchDir, ...rel.split("/")),
+				true,
+			);
+			const lang =
+				(
+					await poll(
+						async () => {
+							const st = await editorState();
+							return {
+								lang: st.lang,
+								lines: st.lines,
+								uri: st.uri,
+							};
+						},
+						(v) => v.lang === expected,
+						3500,
+						300,
+					)
+				).value?.lang ?? r.state.lang;
 			models.push({
 				actual: lang,
 				expected,
@@ -5213,7 +5351,10 @@ defineCheck(
 	"lsp",
 	"Hover on src/index.ts shows TypeScript type information",
 	async () => {
-		await openFileViaCommand(path.join(S.scratchDir, "src", "index.ts"), true);
+		await openFileViaCommand(
+			path.join(S.scratchDir, "src", "index.ts"),
+			true,
+		);
 		// Line 11 is `\tfor (let i = 0; i < n; i++) {`; column 11 is the loop variable `i` (column 10 was whitespace).
 		const setup = await cdp.evalFn(pfSetCursor, 11, 11);
 		await sleep(300);
@@ -5255,7 +5396,10 @@ defineCheck(
 	"lsp",
 	"Trigger Suggest on src/index.ts offers completions",
 	async () => {
-		await openFileViaCommand(path.join(S.scratchDir, "src", "index.ts"), true);
+		await openFileViaCommand(
+			path.join(S.scratchDir, "src", "index.ts"),
+			true,
+		);
 		const setup = await cdp.evalFn(pfSetCursor, 11, 10);
 		await sleep(300);
 		const reply = await repl.ui(
@@ -5329,41 +5473,47 @@ defineCheck(
 		]) {
 			await openFileViaCommand(file, true);
 			const r = await poll(
-				async () => cdp.evalFn((() => {
-	const s = globalThis.__CEL_SERVICES__;
-	const m = s.EditorService.activeTextEditorControl?.getModel();
-	if (!m) return { noModel: true };
-	let markers = [],
-		readErr = null;
-	try {
-		markers = s.Markers.read({ resource: m.uri }).map((x) => ({
-			line: x.startLineNumber,
-			message: String(x.message || "")
-				.replace(/\s+/g, " ")
-				.slice(0, 120),
-			severity: x.severity,
-			source: x.source || null,
-		}));
-	} catch (e) {
-		readErr = String(e.message || e);
-	}
-	const markerKeys = markers.map(
-		(x) => `${x.line}|${x.message}|${x.severity}|${x.source}`,
-	);
-	return {
-		duplicateMarkerCount: markerKeys.length - new Set(markerKeys).size,
-		lang: m.getLanguageId(),
-		lines: m.getLineCount(),
-		markers: markers.length,
-		readErr,
-		sample: markers.slice(0, 6),
-		squiggles: document.querySelectorAll(
-			".monaco-editor .squiggly-error, .monaco-editor .squiggly-warning, .monaco-editor .squiggly-info",
-		).length,
-		uniqueMarkerCount: new Set(markerKeys).size,
-		uri: String(m.uri),
-	};
-})),
+				async () =>
+					cdp.evalFn(() => {
+						const s = globalThis.__CEL_SERVICES__;
+						const m =
+							s.EditorService.activeTextEditorControl?.getModel();
+						if (!m) return { noModel: true };
+						let markers = [],
+							readErr = null;
+						try {
+							markers = s.Markers.read({ resource: m.uri }).map(
+								(x) => ({
+									line: x.startLineNumber,
+									message: String(x.message || "")
+										.replace(/\s+/g, " ")
+										.slice(0, 120),
+									severity: x.severity,
+									source: x.source || null,
+								}),
+							);
+						} catch (e) {
+							readErr = String(e.message || e);
+						}
+						const markerKeys = markers.map(
+							(x) =>
+								`${x.line}|${x.message}|${x.severity}|${x.source}`,
+						);
+						return {
+							duplicateMarkerCount:
+								markerKeys.length - new Set(markerKeys).size,
+							lang: m.getLanguageId(),
+							lines: m.getLineCount(),
+							markers: markers.length,
+							readErr,
+							sample: markers.slice(0, 6),
+							squiggles: document.querySelectorAll(
+								".monaco-editor .squiggly-error, .monaco-editor .squiggly-warning, .monaco-editor .squiggly-info",
+							).length,
+							uniqueMarkerCount: new Set(markerKeys).size,
+							uri: String(m.uri),
+						};
+					}),
 				(v) => (v.markers || 0) > 0 || (v.squiggles || 0) > 0,
 				8000,
 				400,
@@ -5429,8 +5579,8 @@ defineCheck(
 			250,
 		);
 		await (async () => {
-	await keyChord("Enter", "Enter", 13, 0);
-})();
+			await keyChord("Enter", "Enter", 13, 0);
+		})();
 		const results = await poll(
 			async () => cdp.evalFn(pfSearchState),
 			(s) => s.rows > 0 && /results? in \d+ files?/i.test(s.viewText),
@@ -5519,16 +5669,19 @@ defineCheck(
 						skip: true,
 					};
 		await repl.ui("workbench.view.scm", undefined, 12000);
-		const first = (await poll(
-			async () => repl.evalFn(pfScmServiceState),
-			(s) =>
-				s.servicePresent &&
-				s.repositoryCount > 0 &&
-				s.providerCount !== null &&
-				s.providerCount > 0,
-			15000,
-			500,
-		)).value || (await repl.evalFn(pfScmServiceState));
+		const first =
+			(
+				await poll(
+					async () => repl.evalFn(pfScmServiceState),
+					(s) =>
+						s.servicePresent &&
+						s.repositoryCount > 0 &&
+						s.providerCount !== null &&
+						s.providerCount > 0,
+					15000,
+					500,
+				)
+			).value || (await repl.evalFn(pfScmServiceState));
 		const distinct = (arr) => [
 			...new Set(
 				(arr || []).filter(
@@ -5584,31 +5737,33 @@ defineCheck(
 		if (identity(second) !== identity(first))
 			problems.push("providerStateChangedAcrossSettle");
 		const replay = await (async () => {
-	try {
-		const r = await repl.call("sky:replay-events", [], 20000);
-		if (!r.ok) return { error: r.error, ok: false };
-		let v = r.value;
-		if (typeof v === "string") {
 			try {
-				v = JSON.parse(v);
-			} catch {
-				/* keep string */
+				const r = await repl.call("sky:replay-events", [], 20000);
+				if (!r.ok) return { error: r.error, ok: false };
+				let v = r.value;
+				if (typeof v === "string") {
+					try {
+						v = JSON.parse(v);
+					} catch {
+						/* keep string */
+					}
+				}
+				const pick = (key) =>
+					v?.[key] ?? v?.summary?.[key] ?? v?.result?.[key] ?? NaN;
+				const scmProviders = Number(pick("scmProviders"));
+				const scmGroups = Number(pick("scmGroups"));
+				return {
+					ok: true,
+					raw: v,
+					scmGroups: Number.isFinite(scmGroups) ? scmGroups : null,
+					scmProviders: Number.isFinite(scmProviders)
+						? scmProviders
+						: null,
+				};
+			} catch (e) {
+				return { error: String(e?.message || e), ok: false };
 			}
-		}
-		const pick = (key) =>
-			v?.[key] ?? v?.summary?.[key] ?? v?.result?.[key] ?? NaN;
-		const scmProviders = Number(pick("scmProviders"));
-		const scmGroups = Number(pick("scmGroups"));
-		return {
-			ok: true,
-			raw: v,
-			scmGroups: Number.isFinite(scmGroups) ? scmGroups : null,
-			scmProviders: Number.isFinite(scmProviders) ? scmProviders : null,
-		};
-	} catch (e) {
-		return { error: String(e?.message || e), ok: false };
-	}
-})();
+		})();
 		if (!replay.ok)
 			problems.push(
 				`replayEventsFailed:${String(replay.error).slice(0, 120)}`,
@@ -5723,30 +5878,30 @@ defineCheck(
 			if (add.status !== 0)
 				throw new Error("git add failed: " + add.stderr);
 			const gt0 = (() => {
-	const r = runGit([
-		"status",
-		"--porcelain=v1",
-		"-z",
-		"--untracked-files=all",
-	]);
-	if (r.status !== 0)
-		return {
-			entries: [],
-			error: r.stderr || `git status exit ${r.status}`,
-			ok: false,
-		};
-	const parts = r.stdout.split("\0").filter((p) => p.length > 0);
-	const entries = [];
-	for (let i = 0; i < parts.length; i++) {
-		const p = parts[i];
-		if (p.length < 4) continue;
-		const xy = p.slice(0, 2);
-		const rel = p.slice(3);
-		if (xy[0] === "R" || xy[0] === "C") i++;
-		entries.push({ basename: path.basename(rel), rel, xy });
-	}
-	return { entries, ok: true };
-})();
+				const r = runGit([
+					"status",
+					"--porcelain=v1",
+					"-z",
+					"--untracked-files=all",
+				]);
+				if (r.status !== 0)
+					return {
+						entries: [],
+						error: r.stderr || `git status exit ${r.status}`,
+						ok: false,
+					};
+				const parts = r.stdout.split("\0").filter((p) => p.length > 0);
+				const entries = [];
+				for (let i = 0; i < parts.length; i++) {
+					const p = parts[i];
+					if (p.length < 4) continue;
+					const xy = p.slice(0, 2);
+					const rel = p.slice(3);
+					if (xy[0] === "R" || xy[0] === "C") i++;
+					entries.push({ basename: path.basename(rel), rel, xy });
+				}
+				return { entries, ok: true };
+			})();
 			if (!gt0.ok) throw new Error("git status failed: " + gt0.error);
 			await repl.ui("workbench.view.scm", undefined, 12000);
 			const rowFor = (dom, name) =>
@@ -5757,17 +5912,20 @@ defineCheck(
 							r.aria.includes(name) ||
 							r.text.includes(name)),
 				);
-			let tree = (await poll(
-				async () => cdp.evalFn(pfScmTreeState),
-				(t) =>
-					t.viewPresent &&
-					t.viewVisible &&
-					!t.hasScanningText &&
-					!!rowFor(t, untrackedName) &&
-					!!rowFor(t, stagedName),
-				20000,
-				600,
-			)).value || (await cdp.evalFn(pfScmTreeState));
+			let tree =
+				(
+					await poll(
+						async () => cdp.evalFn(pfScmTreeState),
+						(t) =>
+							t.viewPresent &&
+							t.viewVisible &&
+							!t.hasScanningText &&
+							!!rowFor(t, untrackedName) &&
+							!!rowFor(t, stagedName),
+						20000,
+						600,
+					)
+				).value || (await cdp.evalFn(pfScmTreeState));
 			await sleep(1200);
 			tree = await cdp.evalFn(pfScmTreeState);
 			const problems = [];
@@ -5971,40 +6129,42 @@ defineCheck(
 			}
 			let unstageMoved = null;
 			if (stageMoved) {
-				const unstageBtn = (rowFor(tree, untrackedName)?.actions || []).find(
-					(a) => a.visible && /^Unstage Changes$/i.test(a.label),
-				);
+				const unstageBtn = (
+					rowFor(tree, untrackedName)?.actions || []
+				).find((a) => a.visible && /^Unstage Changes$/i.test(a.label));
 				if (!unstageBtn)
 					problems.push("unstageActionMissingOnStagedRow");
 				else {
 					await clickAt(unstageBtn.x, unstageBtn.y);
-					unstageMoved = (await poll(
-						async () => {
-							const cached = runGit([
-								"diff",
-								"--cached",
-								"--name-only",
-							]);
-							const dom = await cdp.evalFn(pfScmTreeState);
-							return {
-								cached: cached.stdout
-									.split(/\r?\n/)
-									.map((s) => s.trim())
-									.filter(Boolean),
-								row: rowFor(dom, untrackedName),
-							};
-						},
-						(v) =>
-							!v.cached.includes(untrackedName) &&
-							!!v.row &&
-							/Untracked/i.test(
-								(v.row.tooltip || "") +
-									" " +
-									(v.row.aria || ""),
-							),
-						12000,
-						400,
-					)).ok;
+					unstageMoved = (
+						await poll(
+							async () => {
+								const cached = runGit([
+									"diff",
+									"--cached",
+									"--name-only",
+								]);
+								const dom = await cdp.evalFn(pfScmTreeState);
+								return {
+									cached: cached.stdout
+										.split(/\r?\n/)
+										.map((s) => s.trim())
+										.filter(Boolean),
+									row: rowFor(dom, untrackedName),
+								};
+							},
+							(v) =>
+								!v.cached.includes(untrackedName) &&
+								!!v.row &&
+								/Untracked/i.test(
+									(v.row.tooltip || "") +
+										" " +
+										(v.row.aria || ""),
+								),
+							12000,
+							400,
+						)
+					).ok;
 					if (!unstageMoved)
 						problems.push("unstageActionDidNotRestoreRowOrIndex");
 				}
@@ -6090,7 +6250,8 @@ defineCheck(
 			15000,
 			350,
 		);
-		const ours = (inst.value || []).find((i) => !beforeIDs.has(i.id)) || null;
+		const ours =
+			(inst.value || []).find((i) => !beforeIDs.has(i.id)) || null;
 		if (ours) {
 			S.createdTerminalIDs.add(ours.id);
 			if (ours.pid) S.createdTerminalPIDs.add(ours.pid);
@@ -6201,7 +6362,8 @@ defineCheck(
 				note: "no terminal was created by the previous check",
 				skip: true,
 			};
-		const ours = (await terminalInstances()).find((i) => ids.includes(i.id)) || null;
+		const ours =
+			(await terminalInstances()).find((i) => ids.includes(i.id)) || null;
 		const killReply = await repl.ui(
 			"workbench.action.terminal.kill",
 			undefined,
@@ -6574,12 +6736,14 @@ defineCheck(
 				await sleep(150);
 				await clickAt(t2.close.x, t2.close.y);
 			}
-			dismissed = (await poll(
-				async () => cdp.evalFn(pfToastState, marker),
-				(t) => t.length === 0,
-				4000,
-				200,
-			)).ok;
+			dismissed = (
+				await poll(
+					async () => cdp.evalFn(pfToastState, marker),
+					(t) => t.length === 0,
+					4000,
+					200,
+				)
+			).ok;
 		}
 		await cdp.evalFn(pfNotificationCleanup);
 		return {
@@ -6723,19 +6887,21 @@ defineCheck(
 	async () => {
 		await openFileViaCommand(path.join(S.scratchDir, "README.md"), true);
 		await sleep(700);
-		const s = await cdp.evalFn((() => {
-	const bar = document.querySelector(".statusbar");
-	const b = bar ? bar.getBoundingClientRect() : null;
-	return {
-		count: document.querySelectorAll(".statusbar-item").length,
-		exists: !!bar,
-		items: [...document.querySelectorAll(".statusbar-item")]
-			.map((e) => e.textContent.trim())
-			.filter(Boolean)
-			.slice(0, 25),
-		rect: b ? [b.left, b.top, b.width, b.height].map(Math.round) : null,
-	};
-}));
+		const s = await cdp.evalFn(() => {
+			const bar = document.querySelector(".statusbar");
+			const b = bar ? bar.getBoundingClientRect() : null;
+			return {
+				count: document.querySelectorAll(".statusbar-item").length,
+				exists: !!bar,
+				items: [...document.querySelectorAll(".statusbar-item")]
+					.map((e) => e.textContent.trim())
+					.filter(Boolean)
+					.slice(0, 25),
+				rect: b
+					? [b.left, b.top, b.width, b.height].map(Math.round)
+					: null,
+			};
+		});
 		const hasCursor = s.items.some((t) => /^Ln \d+, Col \d+/.test(t));
 		const hasLang = s.items.some((t) => /Markdown|Plain Text/i.test(t));
 		return {
@@ -6768,15 +6934,20 @@ defineCheck(
 		const prettierExpectation = evaluatePrettierExpectation();
 		const expectPrettier = prettierExpectation.expectPrettier;
 		const prettierExtDir = prettierExpectation.evidence.directory;
-		const s = (await poll(
-			async () => cdp.evalFn(pfStatusbarContract),
-			(s) =>
-				s.exists &&
-				CORE_STATUS_IDS.every((id) => (s.idCounts[id] || 0) >= 1) &&
-				(!expectPrettier || s.prettierItems.length >= 1),
-			14000,
-			400,
-		)).value || (await cdp.evalFn(pfStatusbarContract));
+		const s =
+			(
+				await poll(
+					async () => cdp.evalFn(pfStatusbarContract),
+					(s) =>
+						s.exists &&
+						CORE_STATUS_IDS.every(
+							(id) => (s.idCounts[id] || 0) >= 1,
+						) &&
+						(!expectPrettier || s.prettierItems.length >= 1),
+					14000,
+					400,
+				)
+			).value || (await cdp.evalFn(pfStatusbarContract));
 		const problems = [];
 		if (!s.exists) problems.push("statusbarMissing");
 		if (s.barCount !== 1) problems.push(`statusbarBarCount=${s.barCount}`);
@@ -6885,53 +7056,60 @@ defineCheck(
 			/* reported below */
 		}
 		await sleep(800);
-		const snap = await cdp.evalFn((() => {
-	const root = document.querySelector(".monaco-workbench");
-	const nodes = root ? [...root.querySelectorAll("[id]")] : [];
-	if (root && root.id) nodes.push(root);
-	const map = new Map();
-	for (const el of nodes) {
-		if (!el.id) continue;
-		if (!map.has(el.id)) map.set(el.id, []);
-		const r = el.getBoundingClientRect();
-		map.get(el.id).push({
-			cls: String(el.className || "").slice(0, 120),
-			rect: [r.x, r.y, r.width, r.height].map(Math.round),
-			tag: el.tagName,
-			text: (el.textContent || "")
-				.replace(/\s+/g, " ")
-				.trim()
-				.slice(0, 100),
+		const snap = await cdp.evalFn(() => {
+			const root = document.querySelector(".monaco-workbench");
+			const nodes = root ? [...root.querySelectorAll("[id]")] : [];
+			if (root && root.id) nodes.push(root);
+			const map = new Map();
+			for (const el of nodes) {
+				if (!el.id) continue;
+				if (!map.has(el.id)) map.set(el.id, []);
+				const r = el.getBoundingClientRect();
+				map.get(el.id).push({
+					cls: String(el.className || "").slice(0, 120),
+					rect: [r.x, r.y, r.width, r.height].map(Math.round),
+					tag: el.tagName,
+					text: (el.textContent || "")
+						.replace(/\s+/g, " ")
+						.trim()
+						.slice(0, 100),
+				});
+			}
+			const duplicates = [...map.entries()]
+				.filter(([, els]) => els.length > 1)
+				.map(([id, els]) => ({
+					count: els.length,
+					els: els.slice(0, 4),
+					id,
+				}));
+			const partIds = [
+				...document.querySelectorAll(".monaco-workbench .part"),
+			]
+				.map((e) => e.id)
+				.filter(Boolean);
+			const partCounts = {};
+			for (const id of partIds)
+				partCounts[id] = (partCounts[id] || 0) + 1;
+			const observerRecords = Array.isArray(
+				globalThis.__landSmokeDuplicateIdRecords,
+			)
+				? [...globalThis.__landSmokeDuplicateIdRecords]
+				: [];
+			return {
+				distinctIds: map.size,
+				duplicateCount: duplicates.length,
+				duplicatePartIds: Object.entries(partCounts)
+					.filter(([, c]) => c > 1)
+					.map(([id]) => id),
+				duplicates: duplicates.slice(0, 20),
+				observerInstalled: !!globalThis.__landSmokeIdObserverInstalled,
+				observerRecordCount: observerRecords.length,
+				observerRecords: observerRecords.slice(0, 20),
+				partCounts,
+				rootFound: !!root,
+				totalIdNodes: nodes.length,
+			};
 		});
-	}
-	const duplicates = [...map.entries()]
-		.filter(([, els]) => els.length > 1)
-		.map(([id, els]) => ({ count: els.length, els: els.slice(0, 4), id }));
-	const partIds = [...document.querySelectorAll(".monaco-workbench .part")]
-		.map((e) => e.id)
-		.filter(Boolean);
-	const partCounts = {};
-	for (const id of partIds) partCounts[id] = (partCounts[id] || 0) + 1;
-	const observerRecords = Array.isArray(
-		globalThis.__landSmokeDuplicateIdRecords,
-	)
-		? [...globalThis.__landSmokeDuplicateIdRecords]
-		: [];
-	return {
-		distinctIds: map.size,
-		duplicateCount: duplicates.length,
-		duplicatePartIds: Object.entries(partCounts)
-			.filter(([, c]) => c > 1)
-			.map(([id]) => id),
-		duplicates: duplicates.slice(0, 20),
-		observerInstalled: !!globalThis.__landSmokeIdObserverInstalled,
-		observerRecordCount: observerRecords.length,
-		observerRecords: observerRecords.slice(0, 20),
-		partCounts,
-		rootFound: !!root,
-		totalIdNodes: nodes.length,
-	};
-}));
 		const problems = [];
 		if (!snap.rootFound) problems.push("workbenchRootMissing");
 		if (!snap.observerInstalled)
@@ -7030,9 +7208,9 @@ defineCheck(
 			5000,
 			300,
 		);
-		const matchingAlerts = (ledger.ok ? ledger.value.json.alerts || [] : []).filter(
-			(a) => a.id === rec.id || a.title === title,
-		);
+		const matchingAlerts = (
+			ledger.ok ? ledger.value.json.alerts || [] : []
+		).filter((a) => a.id === rec.id || a.title === title);
 		const finalRec = matchingAlerts.find((a) => a.id === rec.id) ?? null;
 		const ledgerCountForRequest = matchingAlerts.length;
 		const pass =
@@ -7277,7 +7455,11 @@ async function cleanup() {
 		};
 		if (created.length > 0) {
 			try {
-				if ((await terminalInstances()).some((i) => created.includes(i.id))) {
+				if (
+					(await terminalInstances()).some((i) =>
+						created.includes(i.id),
+					)
+				) {
 					try {
 						await repl.ui(
 							"workbench.action.terminal.kill",
@@ -7295,9 +7477,10 @@ async function cleanup() {
 				)) {
 					try {
 						await repl.evalFn((id) => {
-							const i = (globalThis.__CEL_SERVICES__.Terminal.instances || []).find(
-								(x) => x.instanceId === id,
-							);
+							const i = (
+								globalThis.__CEL_SERVICES__.Terminal
+									.instances || []
+							).find((x) => x.instanceId === id);
 							if (i && typeof i.dispose === "function")
 								i.dispose();
 							return true;
@@ -7332,7 +7515,11 @@ async function cleanup() {
 		// Close the panel only if it was hidden before this run and no terminal instances remain.
 		if (S.panelVisibleBefore === false) {
 			try {
-				if ((await terminalInstances()).length === 0 && cdp && cdp.attached) {
+				if (
+					(await terminalInstances()).length === 0 &&
+					cdp &&
+					cdp.attached
+				) {
 					const p = await cdp.evalFn(pfPanelState);
 					if (
 						p.panelRect &&
@@ -7607,56 +7794,65 @@ async function main() {
 	try {
 		for (const c of selected)
 			await (async (id, area, title, fn, meta = {}) => {
-	const started = Date.now();
-	let status = "PASS",
-		evidence = null,
-		note = null,
-		error = null,
-		skipped = false;
-	try {
-		const out = await fn();
-		if (
-			out &&
-			typeof out === "object" &&
-			("pass" in out || "skip" in out || "warn" in out)
-		) {
-			evidence = out.evidence ?? null;
-			note = out.note ?? null;
-			if (out.skip) {
-				status = "SKIP";
-				skipped = true;
-			} else if (!out.pass) status = "FAIL";
-			else status = out.warn ? "WARN" : "PASS";
-		} else evidence = out ?? null;
-	} catch (e) {
-		status = "FAIL";
-		error =
-			e && e.stack
-				? e.stack.split("\n").slice(0, 5).join("\n")
-				: String(e);
-	}
-	const r = { area, durationMs: Date.now() - started, id, status, title };
-	if (meta.dependsOn) r.dependsOn = meta.dependsOn;
-	if (meta.owner) r.owner = meta.owner;
-	if (note) r.note = note;
-	if (error) r.error = error;
-	r.evidence = evidence;
-	results.push(r);
-	if (!opts.JSON) {
-		log(`${status.padEnd(4)} ${id} — ${title} (${r.durationMs}ms)`);
-		if (status === "FAIL")
-			log(
-				"     " +
-					JSON.stringify({ error: r.error, evidence, note }).slice(
-						0,
-						1800,
-					),
-			);
-		else if (status === "WARN" || status === "SKIP")
-			log("     " + (note || ""));
-	}
-	return r;
-})(c.id, c.area, c.title, c.fn, c.meta);
+				const started = Date.now();
+				let status = "PASS",
+					evidence = null,
+					note = null,
+					error = null,
+					skipped = false;
+				try {
+					const out = await fn();
+					if (
+						out &&
+						typeof out === "object" &&
+						("pass" in out || "skip" in out || "warn" in out)
+					) {
+						evidence = out.evidence ?? null;
+						note = out.note ?? null;
+						if (out.skip) {
+							status = "SKIP";
+							skipped = true;
+						} else if (!out.pass) status = "FAIL";
+						else status = out.warn ? "WARN" : "PASS";
+					} else evidence = out ?? null;
+				} catch (e) {
+					status = "FAIL";
+					error =
+						e && e.stack
+							? e.stack.split("\n").slice(0, 5).join("\n")
+							: String(e);
+				}
+				const r = {
+					area,
+					durationMs: Date.now() - started,
+					id,
+					status,
+					title,
+				};
+				if (meta.dependsOn) r.dependsOn = meta.dependsOn;
+				if (meta.owner) r.owner = meta.owner;
+				if (note) r.note = note;
+				if (error) r.error = error;
+				r.evidence = evidence;
+				results.push(r);
+				if (!opts.JSON) {
+					log(
+						`${status.padEnd(4)} ${id} — ${title} (${r.durationMs}ms)`,
+					);
+					if (status === "FAIL")
+						log(
+							"     " +
+								JSON.stringify({
+									error: r.error,
+									evidence,
+									note,
+								}).slice(0, 1800),
+						);
+					else if (status === "WARN" || status === "SKIP")
+						log("     " + (note || ""));
+				}
+				return r;
+			})(c.id, c.area, c.title, c.fn, c.meta);
 	} finally {
 		cleanupInfo = await cleanup();
 		const res = cleanupInfo.steps.find((s) => s.step === "residual") || {};

@@ -29,11 +29,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// found", causing VS Code to overwrite existing files it cannot read.
 	let Port = Async::Adapter::New(Local::Struct::New());
 
-
-	Ok(json!(Port
-		.Exists(std::path::Path::new(&Path))
-		.await
-		.map_err(|E| format!("file:exists I/O error for {}: {}", Path, E))?))
+	Ok(json!(
+		Port.Exists(std::path::Path::new(&Path)).await.map_err(|E| {
+			format!("file:exists I/O error for {}: {}", Path, E)
+		})?
+	))
 }
 
 use serde_json::{Value, json};

@@ -67,26 +67,26 @@
 		}
 
 		var inv = (() => {
-		try {
-			var T = globalThis.__TAURI_INTERNALS__;
+			try {
+				var T = globalThis.__TAURI_INTERNALS__;
 
-			if (T && typeof T.invoke === "function") {
-				return function (c, a) {
-					return T.invoke(c, a);
-				};
-			}
+				if (T && typeof T.invoke === "function") {
+					return function (c, a) {
+						return T.invoke(c, a);
+					};
+				}
 
-			var H = globalThis.__LAND_HOST__;
+				var H = globalThis.__LAND_HOST__;
 
-			if (H && typeof H.Invoke === "function") {
-				return function (c, a) {
-					return H.Invoke(c, a);
-				};
-			}
-		} catch (e) {}
+				if (H && typeof H.Invoke === "function") {
+					return function (c, a) {
+						return H.Invoke(c, a);
+					};
+				}
+			} catch (e) {}
 
-		return null;
-	})();
+			return null;
+		})();
 
 		if (inv) {
 			try {
@@ -110,28 +110,34 @@
 	(async function () {
 		try {
 			((v) => {
-		var u =
-			v === undefined || typeof v === "function" || typeof v === "symbol";
+				var u =
+					v === undefined ||
+					typeof v === "function" ||
+					typeof v === "symbol";
 
-		send({ ok: true, undefined: u, value: u ? null : v });
-	})(await ((src) => {
-		var AF = async function () {}.constructor;
+				send({ ok: true, undefined: u, value: u ? null : v });
+			})(
+				await ((src) => {
+					var AF = async function () {}.constructor;
 
-		try {
-			// An expression-form script (`(async () => { ... })();`) keeps its
-			// trailing semicolon; inside `return (...)` that is a syntax error,
-			// which would silently fall back to the statement body and yield
-			// `undefined` (relayed as null). Trim one trailing semicolon so the
-			// expression form compiles and its value is returned.
-			return new AF("return (" + src.replace(/;\s*$/, "") + "\n);");
-		} catch (e1) {
-			try {
-				return new AF(src);
-			} catch (e2) {
-				throw e2;
-			}
-		}
-	})(__LAND_BIND__.__LAND_JS__)());
+					try {
+						// An expression-form script (`(async () => { ... })();`) keeps its
+						// trailing semicolon; inside `return (...)` that is a syntax error,
+						// which would silently fall back to the statement body and yield
+						// `undefined` (relayed as null). Trim one trailing semicolon so the
+						// expression form compiles and its value is returned.
+						return new AF(
+							"return (" + src.replace(/;\s*$/, "") + "\n);",
+						);
+					} catch (e1) {
+						try {
+							return new AF(src);
+						} catch (e2) {
+							throw e2;
+						}
+					}
+				})(__LAND_BIND__.__LAND_JS__)(),
+			);
 		} catch (e) {
 			var m;
 

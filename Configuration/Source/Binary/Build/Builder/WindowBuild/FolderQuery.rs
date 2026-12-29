@@ -72,7 +72,6 @@ fn NormalizeNativePath(NativePath:&Path) -> PathBuf {
 
 	let Trimmed = NativeText.trim_end_matches(|C:char| C == '/' || C == '\\');
 
-
 	PathBuf::from(if Trimmed.is_empty() || NativePath.parent().is_none() {
 		NativeText
 	} else {

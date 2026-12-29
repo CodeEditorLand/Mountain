@@ -692,11 +692,11 @@ mod Test {
 		}
 
 		for Key in ["wind-live-1", "wind-live-2", "wind-live-3"] {
-
 			assert!(
 				!Registry
-				.read(Key, |_, Each| Each.Cancelled.clone())
-				.expect("live entry must stay registered").Is_Cancelled(),
+					.read(Key, |_, Each| Each.Cancelled.clone())
+					.expect("live entry must stay registered")
+					.Is_Cancelled(),
 				"eviction must not cancel live token for {Key}"
 			);
 		}
@@ -796,10 +796,12 @@ mod Test {
 
 			assert!(Registry.contains_key(&Key));
 
-
-			assert!(!Registry
-				.read(&Key, |_, Each| Each.Cancelled.clone())
-				.expect("newer live entry stays registered").Is_Cancelled());
+			assert!(
+				!Registry
+					.read(&Key, |_, Each| Each.Cancelled.clone())
+					.expect("newer live entry stays registered")
+					.Is_Cancelled()
+			);
 		}
 
 		assert_eq!(Count.load(Ordering::SeqCst), 2);

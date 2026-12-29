@@ -96,21 +96,29 @@ mod Tests {
 	/// fall back to the safe empty object.
 	#[test]
 	fn defaults_absent_or_non_object_proposals_to_empty_object() {
+		assert_eq!(
+			Resolve(None, Map::new())["extensionEnabledApiProposals"],
+			json!({})
+		);
 
-		assert_eq!(Resolve(None, Map::new())["extensionEnabledApiProposals"], json!({}));
+		assert_eq!(
+			Resolve(Some(json!({ "nameShort": "FIDDEE" })), Map::new())["extensionEnabledApiProposals"],
+			json!({})
+		);
 
+		assert_eq!(
+			Resolve(
+				Some(
+					json!({ "extensionEnabledApiProposals": ["not", "an", "object"] }),
+				),
+				Map::new(),
+			)["extensionEnabledApiProposals"],
+			json!({})
+		);
 
-		assert_eq!(Resolve(Some(json!({ "nameShort": "FIDDEE" })), Map::new())["extensionEnabledApiProposals"], json!({}));
-
-
-		assert_eq!(Resolve(
-			Some(
-				json!({ "extensionEnabledApiProposals": ["not", "an", "object"] }),
-			),
-			Map::new(),
-		)["extensionEnabledApiProposals"], json!({}));
-
-
-		assert_eq!(Resolve(Some(Value::Null), Map::new())["extensionEnabledApiProposals"], json!({}));
+		assert_eq!(
+			Resolve(Some(Value::Null), Map::new())["extensionEnabledApiProposals"],
+			json!({})
+		);
 	}
 }

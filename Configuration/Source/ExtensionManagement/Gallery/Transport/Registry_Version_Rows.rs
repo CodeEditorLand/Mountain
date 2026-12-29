@@ -81,13 +81,14 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			}
 
 			for Row in &Rows {
-
 				// Only the exact platform this page asked for: mixing
 				// platforms here would install another OS's native build.
 				if Row
 					.get("targetPlatform")
 					.and_then(Value::as_str)
-					.unwrap_or("universal") != Platform {
+					.unwrap_or("universal")
+					!= Platform
+				{
 					continue;
 				}
 

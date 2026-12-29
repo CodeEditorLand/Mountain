@@ -30,7 +30,6 @@ mod Test {
 
 		let GlobalExtension = "test-clear-sync-keys.global";
 
-
 		SyncKeys().Insert(
 			RegistryKey(true, GlobalExtension),
 			vec!["test-clear-sync-keys:one".to_string()],

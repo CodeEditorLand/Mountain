@@ -235,19 +235,20 @@ fn Asset_Details(
 
 	SidecarName:&str,
 ) -> (u64, Option<String>) {
-
-
-	(Assets
-		.iter()
-		.find(|Each| Each.get("name").and_then(Value::as_str) == Some(Name))
-		.and_then(|Each| Each.get("size").and_then(Value::as_u64))
-		.unwrap_or(0), Assets
-		.iter()
-		.find(|Each| {
-			Each.get("name").and_then(Value::as_str) == Some(SidecarName)
-		})
-		.and_then(|Each| Each.get("url").and_then(Value::as_str))
-		.map(str::to_string))
+	(
+		Assets
+			.iter()
+			.find(|Each| Each.get("name").and_then(Value::as_str) == Some(Name))
+			.and_then(|Each| Each.get("size").and_then(Value::as_u64))
+			.unwrap_or(0),
+		Assets
+			.iter()
+			.find(|Each| {
+				Each.get("name").and_then(Value::as_str) == Some(SidecarName)
+			})
+			.and_then(|Each| Each.get("url").and_then(Value::as_str))
+			.map(str::to_string),
+	)
 }
 
 #[cfg(test)]

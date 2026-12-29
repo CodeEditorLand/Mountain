@@ -24,7 +24,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Runtime::Debug) fn
 				Object.get("scheme").and_then(Value::as_str),
 				Object.get("path").and_then(Value::as_str),
 			) {
-
 				let Query =
 					Object.get("query").and_then(Value::as_str).unwrap_or("");
 
@@ -34,10 +33,14 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Runtime::Debug) fn
 					.unwrap_or("");
 
 				return Hosted::URL::Build_Reference::Fn(
-					Scheme, Object
-					.get("authority")
-					.and_then(Value::as_str)
-					.unwrap_or(""), Path, Query, Fragment,
+					Scheme,
+					Object
+						.get("authority")
+						.and_then(Value::as_str)
+						.unwrap_or(""),
+					Path,
+					Query,
+					Fragment,
 				);
 			}
 

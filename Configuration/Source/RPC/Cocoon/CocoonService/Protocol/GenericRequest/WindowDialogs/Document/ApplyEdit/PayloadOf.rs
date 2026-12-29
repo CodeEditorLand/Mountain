@@ -23,7 +23,6 @@
 
 /// Normalizes `applyEdit` parameters into Sky's WorkspaceEdit payload.
 pub(super) fn Fn(Params:&Value) -> Value {
-
 	NormalizeObject(match Params {
 		Value::Array(Items)
 			if !Items.is_empty() && !Items.iter().all(IsEntry) =>
@@ -93,7 +92,6 @@ fn NormalizeObject(Value:Value) -> Value {
 			.get("edits")
 			.or_else(|| Map.get("textEdits"))
 			.and_then(Value::as_array);
-
 
 		if Edits.is_some_and(|Items| Items.iter().all(|Each| !IsEntry(Each))) {
 			let Resource = Map.get(ResourceKey).cloned().unwrap_or(Value::Null);

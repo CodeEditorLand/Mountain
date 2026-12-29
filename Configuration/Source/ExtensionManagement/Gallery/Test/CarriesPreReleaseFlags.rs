@@ -12,17 +12,20 @@ fn carries_pre_release_flags() {
 		"preRelease": true
 	});
 
-
-	let Shape =
-		Extension_Shape::Fn("rust-lang", "rust-analyzer", &Entry, vec![Version_Row::Fn(
-		"0.4.3168",
-		"win32-x64",
-		true,
-		"https://example.invalid/rust-analyzer.vsix",
-		"^1.144.0",
-		"",
-		&[],
-	)]);
+	let Shape = Extension_Shape::Fn(
+		"rust-lang",
+		"rust-analyzer",
+		&Entry,
+		vec![Version_Row::Fn(
+			"0.4.3168",
+			"win32-x64",
+			true,
+			"https://example.invalid/rust-analyzer.vsix",
+			"^1.144.0",
+			"",
+			&[],
+		)],
+	);
 
 	assert_eq!(Shape["preRelease"], serde_json::json!(true));
 
@@ -45,20 +48,19 @@ fn carries_pre_release_flags() {
 		"preRelease": false
 	});
 
-
 	let Stable_Shape = Extension_Shape::Fn(
 		"rust-lang",
 		"rust-analyzer",
 		&Stable,
 		vec![Version_Row::Fn(
-		"0.3.3162",
-		"win32-x64",
-		false,
-		"https://example.invalid/rust-analyzer-stable.vsix",
-		"^1.93.0",
-		"",
-		&[],
-	)],
+			"0.3.3162",
+			"win32-x64",
+			false,
+			"https://example.invalid/rust-analyzer-stable.vsix",
+			"^1.93.0",
+			"",
+			&[],
+		)],
 	);
 
 	assert_eq!(Stable_Shape["preRelease"], serde_json::json!(false));

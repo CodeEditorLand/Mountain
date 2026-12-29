@@ -10,7 +10,6 @@ pub(crate) fn Fn(
 
 	Map:Arc<BBTreeMap<String, Value>>,
 ) {
-
 	if let Some(StoragePath) = if IsGlobalScope {
 		Some(env.ApplicationState.GlobalMementoPath.lock().clone())
 	} else {

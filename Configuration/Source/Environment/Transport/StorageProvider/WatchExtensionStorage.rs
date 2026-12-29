@@ -39,8 +39,8 @@ pub(crate) fn Watch(SideCarIdentifier:&str, ExtensionID:&str) {
 		return;
 	}
 
-
-	let _ = WatchedExtensions.Add(ComposeWatchKey(SideCarIdentifier, ExtensionID));
+	let _ =
+		WatchedExtensions.Add(ComposeWatchKey(SideCarIdentifier, ExtensionID));
 }
 
 /// Reports whether a sidecar registered the extension id for shared storage

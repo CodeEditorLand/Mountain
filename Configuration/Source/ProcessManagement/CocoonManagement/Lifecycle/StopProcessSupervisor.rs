@@ -27,7 +27,6 @@ pub(crate) async fn Fn() {
 
 			match Snapshot.Phase {
 				Phase::Starting | Phase::Ready | Phase::Stopping => {
-
 					if Snapshot.Phase != Phase::Stopping {
 						dev_log!(
 							"cocoon",
@@ -50,16 +49,15 @@ pub(crate) async fn Fn() {
 				},
 
 				Phase::Stopped | Phase::Failed => {
-
 					dev_log!(
 						"cocoon",
 						"[CocoonShutdown] Child PID {} already exited; \
 						 clearing handle.",
 						Snapshot
-						.Last_Exit
-						.as_ref()
-						.map(|Facts| Facts.PID)
-						.unwrap_or(0)
+							.Last_Exit
+							.as_ref()
+							.map(|Facts| Facts.PID)
+							.unwrap_or(0)
 					);
 				},
 

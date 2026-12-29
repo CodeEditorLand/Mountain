@@ -921,9 +921,11 @@ fn RetiredGrammarAndNativeHighlightingStayUpstreamOwned() {
 			.exists()
 	);
 
-
-	assert!(!std::fs::read_to_string(Provider.join("Contract/ImplRegistry.rs"))
-			.expect("read language registry impl").contains("fn ComputeFullSyntaxHighlighting("));
+	assert!(
+		!std::fs::read_to_string(Provider.join("Contract/ImplRegistry.rs"))
+			.expect("read language registry impl")
+			.contains("fn ComputeFullSyntaxHighlighting(")
+	);
 
 	let Effect = std::fs::read_to_string(Manifest.join(
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/Languages/CreateEffect.rs",

@@ -280,10 +280,11 @@ impl Executor::Trait for MountainEnvironment {
 				#[Rail::when("Capability/CommandRelay")]
 				{
 					if IsAwaitedRendererCommand(&CommandIdentifier) {
-
 						return RelayRendererCommand(
 							&CommandIdentifier,
+
 							Argument,
+
 							&crate::Command::Relay::SkyCommandRelay::Struct::New(
 								self.ApplicationHandle.clone(),
 							),

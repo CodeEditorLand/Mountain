@@ -493,8 +493,10 @@ fn Default_Collection_Reads_Generated_Model_Not_Extension_Manifests() {
 
 	assert!(!Walker.contains("contributes"));
 
-
-	assert!(!include_str!("../../../../ExtensionManagement/Scanner.rs").contains("pub mod Configuration"));
+	assert!(
+		!include_str!("../../../../ExtensionManagement/Scanner.rs")
+			.contains("pub mod Configuration")
+	);
 }
 
 use std::{

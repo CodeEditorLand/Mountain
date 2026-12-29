@@ -218,8 +218,10 @@ fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
 
 	assert!(Degraded.NonReactorCompiled);
 
-
-	assert_eq!(Find("Test.Feature.MissingGate").State, Availability::Unavailable);
+	assert_eq!(
+		Find("Test.Feature.MissingGate").State,
+		Availability::Unavailable
+	);
 
 	let Disabled = Find("Test.Feature.Disabled");
 
@@ -294,12 +296,15 @@ fn runtime_report_carries_capability_values_and_defaults() {
 		&Compiled,
 	);
 
-
-	assert_eq!(Report
-		.Capabilities
-		.iter()
-		.find(|Each| Each.Name == "Transport")
-		.expect("transport capability").Value, "IPC");
+	assert_eq!(
+		Report
+			.Capabilities
+			.iter()
+			.find(|Each| Each.Name == "Transport")
+			.expect("transport capability")
+			.Value,
+		"IPC"
+	);
 
 	let SnapshotOnly = Report
 		.Capabilities
@@ -436,7 +441,11 @@ fn typed_runtime_capability_api_rejects_unknown_names_and_resolves_declared_ones
 
 #[test]
 fn generated_compact_profiles_resolve_to_their_enabled_rows() {
-	use crate::Generated_FeatureCore::{Defines, Features, FEATURES as Registry};
+	use crate::Generated_FeatureCore::{
+		Defines,
+		FEATURES as Registry,
+		Features,
+	};
 
 	for Profile in crate::Generated_FeatureCore::PROFILES {
 		let Resolved = Features(Profile);

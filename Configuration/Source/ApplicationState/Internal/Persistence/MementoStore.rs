@@ -99,17 +99,25 @@ pub fn Save(
 ) -> Result<(), Error_Common::Enum> {
 	let Store = Store_Of(StorageFilePath)?;
 
+	Store
+		.Save(&{
+			let Eliminated:BTreeMap<String, Value> = Data
+				.iter()
+				.map(|(Key, Value)| (Key.clone(), Value.clone()))
+				.collect();
+			Eliminated
+		})
+		.map(|_| ())
+		.map_err(|Cause| {
+			dev_log!(
+				"storage",
+				"error: [MementoStore] Failed to save memento to '{}': {}",
+				StorageFilePath.display(),
+				Cause
+			);
 
-	Store.Save(&{ let Eliminated: BTreeMap<String, Value> = Data.iter().map(|(Key, Value)| (Key.clone(), Value.clone())).collect(); Eliminated }).map(|_| ()).map_err(|Cause| {
-		dev_log!(
-			"storage",
-			"error: [MementoStore] Failed to save memento to '{}': {}",
-			StorageFilePath.display(),
-			Cause
-		);
-
-		Map_Error(Cause, StorageFilePath)
-	})
+			Map_Error(Cause, StorageFilePath)
+		})
 }
 
 /// Queues the live scope map handle for the owner's coalesced debounced

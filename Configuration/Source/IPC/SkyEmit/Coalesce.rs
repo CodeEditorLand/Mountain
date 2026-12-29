@@ -328,8 +328,10 @@ fn MergeDiagnostics(Previous:&Value, Next:&Value) -> Option<Value> {
 		Merged.insert(Key.to_string(), Combined);
 	}
 
-
-	Merged.insert("changedURIs".to_string(), MergeChangedURIs(First.get("changedURIs"), Second.get("changedURIs"))?);
+	Merged.insert(
+		"changedURIs".to_string(),
+		MergeChangedURIs(First.get("changedURIs"), Second.get("changedURIs"))?,
+	);
 
 	Some(Value::Object(Merged))
 }
@@ -442,7 +444,6 @@ mod Tests {
 		assert_eq!(Merged["resources"].as_array().map(Vec::len), Some(2));
 
 		let Cleared = json!({ "handle": 3, "resources": null });
-
 
 		assert!(MergeDecorations(&Merged, &Cleared).expect("null supersedes")["resources"].is_null());
 	}

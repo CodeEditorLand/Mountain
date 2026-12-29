@@ -127,12 +127,14 @@ fn Layers_Merge_Applies_Override_Precedence() {
 
 	assert_eq!(Merged["editor"]["wordWrap"], json!("on"));
 
-
-	assert_eq!(super::Layers::Layers::Overlay(
-		&json!({ "editor": { "fontSize": 12 } }),
-		&json!({ "editor": { "fontSize": 16 } }),
-		&json!({ "editor": { "fontSize": 18 } }),
-	)["editor"]["fontSize"], json!(18));
+	assert_eq!(
+		super::Layers::Layers::Overlay(
+			&json!({ "editor": { "fontSize": 12 } }),
+			&json!({ "editor": { "fontSize": 16 } }),
+			&json!({ "editor": { "fontSize": 18 } }),
+		)["editor"]["fontSize"],
+		json!(18)
+	);
 }
 
 #[test]
@@ -219,9 +221,12 @@ fn Inspect_Resolves_Scopes_And_Effective_Precedence() {
 		Some(vec!["rust".to_string(), "typescript".to_string()])
 	);
 
-
-	assert_eq!(super::Inspect::Fn(&Layers, "editor.tabSize", None)
-		.expect("inspected base key").EffectiveValue, Some(json!(10)));
+	assert_eq!(
+		super::Inspect::Fn(&Layers, "editor.tabSize", None)
+			.expect("inspected base key")
+			.EffectiveValue,
+		Some(json!(10))
+	);
 
 	assert!(super::Inspect::Fn(&Layers, "editor.missing", None).is_none());
 }

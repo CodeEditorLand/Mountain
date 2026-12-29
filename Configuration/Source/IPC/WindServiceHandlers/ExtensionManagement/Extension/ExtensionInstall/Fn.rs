@@ -178,38 +178,39 @@ pub(crate) fn Proactor_Work(
 
 	let Commit_Args = Args;
 
+	Some(Work::Install(Key, Prepare, {
+		let Eliminated:Commit_Handler = Arc::new(
+			move |Plan:InstallPlan| -> Box_Future<Result<Reply, Failure>> {
+				let ApplicationHandle = Commit_Handle.clone();
 
-	Some(Work::Install(Key, Prepare, { let Eliminated: Commit_Handler = Arc::new(
-		move |Plan:InstallPlan| -> Box_Future<Result<Reply, Failure>> {
-			let ApplicationHandle = Commit_Handle.clone();
+				let Runtime = Commit_Runtime.clone();
 
-			let Runtime = Commit_Runtime.clone();
+				let Args = Commit_Args.clone();
 
-			let Args = Commit_Args.clone();
+				Box::pin(async move {
+					match Commit_Install(
+						ApplicationHandle,
+						Runtime,
+						Args,
+						Plan,
+						crate::IPC::DevLog::NowNano::Fn(),
+					)
+					.await
+					{
+						Ok(Envelope) => Ok(Reply::Value(Envelope)),
 
-			Box::pin(async move {
-
-				match Commit_Install(
-					ApplicationHandle,
-					Runtime,
-					Args,
-					Plan,
-					crate::IPC::DevLog::NowNano::Fn(),
-				)
-				.await
-				{
-					Ok(Envelope) => Ok(Reply::Value(Envelope)),
-
-					Err(Message) => {
-						Err(Failure {
-							stage:Stage::Committing,
-							message:Message,
-						})
-					},
-				}
-			})
-		},
-	); Eliminated }))
+						Err(Message) => {
+							Err(Failure {
+								stage:Stage::Committing,
+								message:Message,
+							})
+						},
+					}
+				})
+			},
+		);
+		Eliminated
+	}))
 }
 
 /// Installs a local VSIX or a gallery identifier's VSIX; `Fn` logs every
@@ -458,7 +459,6 @@ pub(crate) async fn Commit_Install(
 	// `InstallExtensionInProfileTask` persists.
 	let Options = Args.get(1).filter(|Each| Each.is_object());
 
-
 	let IsGallery = Gallery_Target(&Args).is_some();
 
 	let Operation = Install_Options::Operation(Options);
@@ -498,7 +498,6 @@ pub(crate) async fn Commit_Install(
 		Previous.as_ref().map(|(_, Description)| Description.clone());
 
 	if let Some(Description) = Existing.as_mut() {
-
 		crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With::Fn(
 			Description,
 

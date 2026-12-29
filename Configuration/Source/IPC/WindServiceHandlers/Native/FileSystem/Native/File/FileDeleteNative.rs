@@ -53,8 +53,8 @@ pub async fn Fn(
 		.RunWillFileOperation(1, vec![json!({ "uri": FileURI.clone() })])
 		.await;
 
-
-	Async::Adapter::New(Local::Struct::New()).Delete(std::path::Path::new(&Path), Recursive)
+	Async::Adapter::New(Local::Struct::New())
+		.Delete(std::path::Path::new(&Path), Recursive)
 		.await
 		.map_err(|E| format!("Failed to delete: {} ({})", Path, E))?;
 

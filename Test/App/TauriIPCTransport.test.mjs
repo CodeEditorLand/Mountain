@@ -107,10 +107,14 @@ const MakeEnv = (Options = {}) => {
 const Deferred = () => {
 	let Resolve;
 	let Reject;
-	return { Promise: new Promise((Res, Rej) => {
-		Resolve = Res;
-		Reject = Rej;
-	}), Reject, Resolve };
+	return {
+		Promise: new Promise((Res, Rej) => {
+			Resolve = Res;
+			Reject = Rej;
+		}),
+		Reject,
+		Resolve,
+	};
 };
 
 const OkResponse = (Payload) => ({

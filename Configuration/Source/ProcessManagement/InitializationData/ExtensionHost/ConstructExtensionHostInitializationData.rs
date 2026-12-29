@@ -327,10 +327,12 @@ pub async fn Fn(
 		.ok()
 		.flatten()
 		.or_else(|| {
-			Hosted::Environment::Read::String("SHELL").filter(|Text| !Text.is_empty())
+			Hosted::Environment::Read::String("SHELL")
+				.filter(|Text| !Text.is_empty())
 		})
 		.or_else(|| {
-			Hosted::Environment::Read::String("COMSPEC").filter(|Text| !Text.is_empty())
+			Hosted::Environment::Read::String("COMSPEC")
+				.filter(|Text| !Text.is_empty())
 		})
 		.unwrap_or_default();
 

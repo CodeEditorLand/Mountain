@@ -92,8 +92,9 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 	if ResolvedWorkspace.is_none() && Collected.is_empty() {
 		match Hosted::Environment::Read::String("Open") {
 			Some(EnvironmentValue) => {
-
-				for Piece in EnvironmentValue.split(Hosted::Platform::Path_List_Separator::Const) {
+				for Piece in EnvironmentValue
+					.split(Hosted::Platform::Path_List_Separator::Const)
+				{
 					let Piece = Piece.trim();
 
 					if Piece.is_empty() {

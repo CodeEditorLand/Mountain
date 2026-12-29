@@ -426,15 +426,16 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 
 		assert_eq!(snapshot.queued[0].stage, Stage::Queued);
 
-
 		assert_eq!(
 			(match runtime.Submit(work_c) {
-			Ok(_) => {
-				panic!("third flight must be refused while the queue is full")
-			},
+				Ok(_) => {
+					panic!(
+						"third flight must be refused while the queue is full"
+					)
+				},
 
-			Err(outcome) => outcome,
-		}),
+				Err(outcome) => outcome,
+			}),
 			Outcome::Gap(InstallGap::Overloaded {
 				max_in_flight:1,
 
@@ -464,8 +465,10 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 			Outcome::Delivered(json!("file:///a.vsix"))
 		);
 
-
-		assert_eq!(completions.recv().await.expect("a settled").flight, Some(key_a.clone()));
+		assert_eq!(
+			completions.recv().await.expect("a settled").flight,
+			Some(key_a.clone())
+		);
 
 		started_b.recv().await.expect("b admitted after a released its permit");
 
@@ -484,8 +487,10 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 			Outcome::Delivered(json!("file:///b.vsix"))
 		);
 
-
-		assert_eq!(completions.recv().await.expect("b settled").flight, Some(key_b.clone()));
+		assert_eq!(
+			completions.recv().await.expect("b settled").flight,
+			Some(key_b.clone())
+		);
 
 		let metrics = runtime.Metrics();
 
@@ -597,12 +602,13 @@ fn cancel_during_prepare_never_commits() {
 
 		let (commit_gate, mut commit_started) = Gate::New();
 
-
-		let ticket = runtime.Submit(Work::Install(
-			key.clone(),
-			prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
-			commit_gate.Commit(Ok(Reply::Value(json!({ "ok": true })))),
-		)).expect("admitted");
+		let ticket = runtime
+			.Submit(Work::Install(
+				key.clone(),
+				prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
+				commit_gate.Commit(Ok(Reply::Value(json!({ "ok": true })))),
+			))
+			.expect("admitted");
 
 		prepare_started.recv().await.expect("prepare started");
 
@@ -744,12 +750,13 @@ fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 
 		let envelope = json!({ "identifier": { "id": "publisher.ext" } });
 
-
-		let ticket = runtime.Submit(Work::Install(
-			key.clone(),
-			prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
-			commit_gate.Commit(Ok(Reply::Value(envelope.clone()))),
-		)).expect("admitted");
+		let ticket = runtime
+			.Submit(Work::Install(
+				key.clone(),
+				prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
+				commit_gate.Commit(Ok(Reply::Value(envelope.clone()))),
+			))
+			.expect("admitted");
 
 		prepare_started.recv().await.expect("prepare started");
 
@@ -761,7 +768,6 @@ fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 			runtime.Cancel(&key).await,
 			CancelOutcome::Commit_In_Progress
 		);
-
 
 		assert_eq!(
 			runtime.Cancel_All().await,
@@ -813,13 +819,18 @@ fn prepare_timeout_settles_timed_out_without_commit() {
 
 		let (commit_gate, mut commit_started) = Gate::New();
 
-
-
-		assert_eq!(runtime.Submit(Work::Install(
-			key.clone(),
-			prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
-			commit_gate.Commit(Ok(Reply::Value(json!({ "ok": true })))),
-		)).expect("admitted").Wait().await, Outcome::TimedOut);
+		assert_eq!(
+			runtime
+				.Submit(Work::Install(
+					key.clone(),
+					prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
+					commit_gate.Commit(Ok(Reply::Value(json!({ "ok": true })))),
+				))
+				.expect("admitted")
+				.Wait()
+				.await,
+			Outcome::TimedOut
+		);
 
 		let event = completions.recv().await.expect("timeout event");
 
@@ -971,16 +982,15 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 
 		assert!(second.Coalesced());
 
-
 		assert_eq!(
 			(match runtime.Submit(Work::Download(
-			key.clone(),
-			gate.Prepare(Ok(Reply::Value(json!("file:///unused.vsix")))),
-		)) {
-			Ok(_) => panic!("third waiter must be refused"),
+				key.clone(),
+				gate.Prepare(Ok(Reply::Value(json!("file:///unused.vsix")))),
+			)) {
+				Ok(_) => panic!("third waiter must be refused"),
 
-			Err(outcome) => outcome,
-		}),
+				Err(outcome) => outcome,
+			}),
 			Outcome::Gap(InstallGap::WaiterLimit { max_waiters:2 })
 		);
 
@@ -994,7 +1004,6 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 			first.Wait().await,
 			Outcome::Delivered(json!("file:///shared.vsix"))
 		);
-
 
 		assert_eq!(completions.recv().await.expect("settled").waiters, 2);
 
@@ -1042,7 +1051,6 @@ fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 			))
 			.expect("b queued");
 
-
 		assert_eq!(
 			runtime.Shutdown().await,
 			CancelReport { queued:1, preparing:1, commits_left_running:0 }
@@ -1054,15 +1062,17 @@ fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 
 		assert_eq!(ticket_a.Wait().await, Outcome::Cancelled);
 
+		assert_eq!(
+			(match runtime.Submit(Work::Download(
+				key_a.clone(),
+				gate_a.Prepare(Ok(Reply::Value(json!("file:///a.vsix")))),
+			)) {
+				Ok(_) => panic!("a closed runtime must refuse new work"),
 
-		assert_eq!((match runtime.Submit(Work::Download(
-			key_a.clone(),
-			gate_a.Prepare(Ok(Reply::Value(json!("file:///a.vsix")))),
-		)) {
-			Ok(_) => panic!("a closed runtime must refuse new work"),
-
-			Err(outcome) => outcome,
-		}), Outcome::Gap(InstallGap::Closed));
+				Err(outcome) => outcome,
+			}),
+			Outcome::Gap(InstallGap::Closed)
+		);
 
 		assert_eq!(runtime.Metrics().rejected_closed, 1);
 
@@ -1094,10 +1104,10 @@ fn outer_retry_is_opt_in_and_bounded() {
 
 		let attempts_for_handler = attempts.clone();
 
-
-
 		assert_eq!(
-			runtime.Submit(Work::Download(key, { let Eliminated: Prepare_Handler = Arc::new(
+			runtime
+				.Submit(Work::Download(key, {
+					let Eliminated: Prepare_Handler = Arc::new(
 			move |_attempt:u32| -> Box_Future<Result<Reply, Failure>> {
 				let attempts = attempts_for_handler.clone();
 
@@ -1114,7 +1124,12 @@ fn outer_retry_is_opt_in_and_bounded() {
 					}
 				})
 			},
-		); Eliminated })).expect("admitted").Wait().await,
+		);
+					Eliminated
+				}))
+				.expect("admitted")
+				.Wait()
+				.await,
 			Outcome::Delivered(json!("file:///retried.vsix"))
 		);
 

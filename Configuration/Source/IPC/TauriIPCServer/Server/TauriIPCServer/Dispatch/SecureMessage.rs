@@ -16,10 +16,13 @@ impl Struct {
 
 		encrypted_data:serde_json::Value,
 	) -> Result<(), String> {
-
-		Hosted::Boundary::Check::Fn(&encrypted_data, &Hosted::Boundary::Limit::Default::Fn()).map_err(
-			|Error| format!("Failed to deserialize encrypted Message: {Error}"),
-		)?;
+		Hosted::Boundary::Check::Fn(
+			&encrypted_data,
+			&Hosted::Boundary::Limit::Default::Fn(),
+		)
+		.map_err(|Error| {
+			format!("Failed to deserialize encrypted Message: {Error}")
+		})?;
 
 		let encrypted_message:EncryptedMessage =
 			Deserialize::deserialize(encrypted_data).map_err(|Error| {

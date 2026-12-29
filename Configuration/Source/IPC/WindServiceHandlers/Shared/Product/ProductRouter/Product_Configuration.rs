@@ -4,7 +4,6 @@
 pub(super) fn Fn() -> Value {
 	let Overlay = super::Identity_Overlay::Fn();
 
-
 	super::Product_Configuration::Resolve::Resolve(crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()
 		.and_then(|Root| {
 			std::fs::read_to_string(

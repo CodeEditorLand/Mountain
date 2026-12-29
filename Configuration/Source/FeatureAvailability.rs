@@ -6,9 +6,10 @@
 //!   (`crate::Generated_FeatureCore`, written by `Maintain FeatureCore`) and
 //!   the shared typed vocabulary `Common::Domain::FeatureAvailability`; holds
 //!   no second capability or feature table of its own.
-//! - Expands each compact generated `ProfileSnapshot` through the Maintain-owned
-//!   `Generated_FeatureCore::Features(Profile)` resolver; the profile snapshot
-//!   carries only feature indices plus capabilities/Cargo features.
+//! - Expands each compact generated `ProfileSnapshot` through the
+//!   Maintain-owned `Generated_FeatureCore::Features(Profile)` resolver; the
+//!   profile snapshot carries only feature indices plus capabilities/Cargo
+//!   features.
 //! - `Select::Fn()` picks the profile snapshot for the running binary: the
 //!   generated `Current()` environment selector first (`LAND_PROFILE`,
 //!   `LandProfile`, `Profile`), then a pure match of the compiled Cargo gates

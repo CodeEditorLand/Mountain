@@ -1039,7 +1039,6 @@ fn ParsesFileLocationAndApplyTo() {
 /// `HasErrors`.
 #[test]
 fn WatchingTransitionsCaptureFilesAndClearProblems() {
-
 	let mut Engine = Engine::New(ResolveAll(
 		&[json!({
 			"background": {
@@ -1114,7 +1113,6 @@ fn WatchingTransitionsCaptureFilesAndClearProblems() {
 	assert_eq!(Begins.len(), 1);
 
 	assert_eq!(Begins[0].File, None);
-
 
 	assert_eq!(Engine.ClearProblems("watch-clean", None).len(), 1);
 

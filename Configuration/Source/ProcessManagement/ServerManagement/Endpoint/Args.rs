@@ -58,12 +58,15 @@ pub fn With_Smoke_Test_Driver(
 
 /// Vanilla server command-line arguments.
 pub fn Fn(Port:u16, DataDir:&Path) -> Vec<String> {
-
-	With_Smoke_Test_Driver(Port, DataDir, ["Smoke", "VSCODE_SMOKE_TEST_DRIVER"].iter().any(|Key| {
+	With_Smoke_Test_Driver(
+		Port,
+		DataDir,
+		["Smoke", "VSCODE_SMOKE_TEST_DRIVER"].iter().any(|Key| {
 			Hosted::Environment::Read::String(Key)
 				.map(|Value| Is_Enabled(&Value))
 				.unwrap_or(false)
-		}))
+		}),
+	)
 }
 
 use std::path::Path;

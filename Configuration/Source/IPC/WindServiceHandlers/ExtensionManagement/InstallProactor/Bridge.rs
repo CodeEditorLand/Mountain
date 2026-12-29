@@ -87,33 +87,37 @@ pub fn Download_Work(
 
 	let options = options.clone();
 
+	Work::Download(key, {
+		let Eliminated:Prepare_Handler = Arc::new(
+			move |_attempt:u32| -> Box_Future<Result<Reply, Failure>> {
+				let identifier = identifier.clone();
 
-	Work::Download(key, { let Eliminated: Prepare_Handler = Arc::new(move |_attempt:u32| -> Box_Future<Result<Reply, Failure>> {
-			let identifier = identifier.clone();
+				let version = version.clone();
 
-			let version = version.clone();
+				let target_platform = target_platform.clone();
 
-			let target_platform = target_platform.clone();
+				let options = options.clone();
 
-			let options = options.clone();
+				Box::pin(async move {
+					match Download_With_Options::Fn(
+						&identifier,
+						&version,
+						&target_platform,
+						&options,
+					)
+					.await
+					{
+						Ok(uri) => Ok(Reply::Value(uri)),
 
-			Box::pin(async move {
-				match Download_With_Options::Fn(
-					&identifier,
-					&version,
-					&target_platform,
-					&options,
-				)
-				.await
-				{
-					Ok(uri) => Ok(Reply::Value(uri)),
-
-					Err(message) => {
-						Err(Failure { stage:Stage::Preparing, message })
-					},
-				}
-			})
-		}); Eliminated })
+						Err(message) => {
+							Err(Failure { stage:Stage::Preparing, message })
+						},
+					}
+				})
+			},
+		);
+		Eliminated
+	})
 }
 
 /// Run one gallery download through the proactor with the legacy

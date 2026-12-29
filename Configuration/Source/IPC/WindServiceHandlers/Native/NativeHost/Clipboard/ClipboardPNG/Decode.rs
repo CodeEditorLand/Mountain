@@ -83,10 +83,12 @@ pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 		return None;
 	}
 
-
 	// Bound decompression to the bytes the declared dimensions need so a
 	// small compressed stream cannot expand without limit.
-	let mut Limited = std::io::Read::take(flate2::read::ZlibDecoder::new(Compressed.as_slice()), Expected as u64);
+	let mut Limited = std::io::Read::take(
+		flate2::read::ZlibDecoder::new(Compressed.as_slice()),
+		Expected as u64,
+	);
 
 	if std::io::Read::read_to_end(&mut Limited, &mut Raw).is_err() {
 		return None;

@@ -196,18 +196,17 @@ impl Struct {
 					.or_else(|| Base.as_ref().map(|Base| Base.FileLocation))
 					.unwrap_or_default();
 
-
 				if Patterns.is_empty() {
 					return None;
 				}
 
 				Some(Self {
-					ApplyTo: Map
-					.get("applyTo")
-					.and_then(Value::as_str)
-					.and_then(super::ApplyTo::Enum::FromText)
-					.or_else(|| Base.as_ref().map(|Base| Base.ApplyTo))
-					.unwrap_or_default(),
+					ApplyTo:Map
+						.get("applyTo")
+						.and_then(Value::as_str)
+						.and_then(super::ApplyTo::Enum::FromText)
+						.or_else(|| Base.as_ref().map(|Base| Base.ApplyTo))
+						.unwrap_or_default(),
 					FileLocation,
 					Name,
 					Owner,

@@ -47,8 +47,6 @@ pub fn Fn(Value_:&Value) -> Option<String> {
 				.and_then(Value::as_str)
 				.unwrap_or("");
 
-
-
 			let Joined = if !Authority.is_empty() && !Path.starts_with('/') {
 				format!("/{Path}")
 			} else {
@@ -56,15 +54,19 @@ pub fn Fn(Value_:&Value) -> Option<String> {
 			};
 
 			Some(Hosted::URL::Build_Reference::Fn(
-				Scheme, Authority, &Joined, Object
-				.get("query")
-				.or_else(|| Object.get("_query"))
-				.and_then(Value::as_str)
-				.unwrap_or(""), Object
-				.get("fragment")
-				.or_else(|| Object.get("_fragment"))
-				.and_then(Value::as_str)
-				.unwrap_or(""),
+				Scheme,
+				Authority,
+				&Joined,
+				Object
+					.get("query")
+					.or_else(|| Object.get("_query"))
+					.and_then(Value::as_str)
+					.unwrap_or(""),
+				Object
+					.get("fragment")
+					.or_else(|| Object.get("_fragment"))
+					.and_then(Value::as_str)
+					.unwrap_or(""),
 			))
 		},
 

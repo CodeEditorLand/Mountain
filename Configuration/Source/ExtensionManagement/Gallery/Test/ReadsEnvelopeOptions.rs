@@ -18,11 +18,13 @@ fn reads_envelope_options() {
 
 	assert!(!Options.IncludePreRelease);
 
-
-	assert!(!Query_Options::Struct::From_Args(&[json!({
-		"compatible": false,
-		"properties": { "compatible": true }
-	})]).Compatible);
+	assert!(
+		!Query_Options::Struct::From_Args(&[json!({
+			"compatible": false,
+			"properties": { "compatible": true }
+		})])
+		.Compatible
+	);
 }
 
 use serde_json::json;

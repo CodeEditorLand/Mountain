@@ -41,7 +41,6 @@ pub async fn Fn(
 		|> Default)
 	);
 
-
 	match crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"extensionHostMessage".to_string(),

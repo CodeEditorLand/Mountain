@@ -79,15 +79,18 @@ fn SerializesTypedWireKeys() {
 	let WithTrace =
 		super::Schema::Struct { dev_log:Some("ipc".to_string()), ..Descriptor };
 
-
-	assert_eq!(serde_json::to_value(&WithTrace).expect("descriptor serializes").get("devLog"), Some(&serde_json::json!("ipc")));
+	assert_eq!(
+		serde_json::to_value(&WithTrace)
+			.expect("descriptor serializes")
+			.get("devLog"),
+		Some(&serde_json::json!("ipc"))
+	);
 }
 
 /// The rendered TypeScript projection matches the one checked-in Common
 /// projection.
 #[test]
 fn RendersCheckedInTypeScriptProjection() {
-
 	assert_eq!(
 		super::Project::Fn(),
 		include_str!(

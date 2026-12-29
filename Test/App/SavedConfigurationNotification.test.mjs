@@ -34,9 +34,11 @@ const UpdateValue =
 
 /** Mirror of ConfigurationProvider::Runtime::ChangedKeys: JSONC text -> dotted leaf values. */
 const KeysOf = (Text) => {
-	const Parsed = JSON.parse(Text.replace(/\/\*[\s\S]*?\*\//g, "")
-		.replace(/(^|[^:])\/\/.*$/gm, "$1")
-		.replace(/,\s*([}\]])/g, "$1"));
+	const Parsed = JSON.parse(
+		Text.replace(/\/\*[\s\S]*?\*\//g, "")
+			.replace(/(^|[^:])\/\/.*$/gm, "$1")
+			.replace(/,\s*([}\]])/g, "$1"),
+	);
 	const Out = new Map();
 
 	const Flatten = (Value, Prefix) => {
@@ -123,7 +125,9 @@ test("saved settings derive changed keys from JSONC before and after text", () =
 });
 
 test("Mountain captures and reloads saved user settings", () => {
-	const RouterSource = Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs");
+	const RouterSource = Read(
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+	);
 
 	assert.match(
 		RouterSource,
@@ -226,7 +230,9 @@ test("Mountain captures and reloads saved user settings", () => {
 });
 
 test("Sky document symbol provider retries transient empty replies on a bounded backoff", () => {
-	const Source = Read("Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts");
+	const Source = Read(
+		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
+	);
 
 	const Start = Source.indexOf('"documentSymbolProvider"');
 

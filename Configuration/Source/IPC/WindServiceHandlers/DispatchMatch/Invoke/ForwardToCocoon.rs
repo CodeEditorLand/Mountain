@@ -631,7 +631,6 @@ pub mod Forward {
 					&Submitted,
 					"notification not accepted by proactor",
 				) {
-
 				Failure::NotificationDegraded(
 					Domain, Command, match Submitted.kind() {
 					::Hosted::Execution::BestEffort::OutcomeKind::Degraded => {

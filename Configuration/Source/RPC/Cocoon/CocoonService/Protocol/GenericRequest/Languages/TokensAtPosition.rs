@@ -43,7 +43,6 @@ pub async fn Fn(
 			},
 		};
 
-
 	let Payload = json!({
 		"position": (match super::super::Parameters::Field::At::Fn(&Params, "position", 1) {
 			Some(Position) if !Position.is_null() => (*Position).clone(),
@@ -51,7 +50,9 @@ pub async fn Fn(
 			_ => {
 				return super::super::FileSystem::Result::Err::Fn(
 					RequestID,
+
 					-32000,
+
 					"language.tokensAtPosition: missing position".to_string(),
 				);
 			},

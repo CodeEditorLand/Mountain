@@ -94,37 +94,39 @@ pub fn LanguageOf(ID:&str) -> Option<Language> {
 		.ok()
 		.map(|Index| Aliases[Index].Language)?;
 
-
-	{ let Eliminated: [(&str, Language); 25] = [
-		(LanguageID::Rust.As_Str(), Language::Rust),
-		(LanguageID::Javascript.As_Str(), Language::JavaScript),
-		(LanguageID::Javascriptreact.As_Str(), Language::JavaScript),
-		(LanguageID::Typescript.As_Str(), Language::TypeScript),
-		(LanguageID::Typescriptreact.As_Str(), Language::TypeScript),
-		(LanguageID::Json.As_Str(), Language::JSON),
-		(LanguageID::Jsonl.As_Str(), Language::JSON),
-		(LanguageID::Jsonc.As_Str(), Language::JSONC),
-		(LanguageID::Python.As_Str(), Language::Python),
-		(LanguageID::C.As_Str(), Language::C),
-		(LanguageID::Cpp.As_Str(), Language::Cpp),
-		(LanguageID::Csharp.As_Str(), Language::CSharp),
-		(LanguageID::Java.As_Str(), Language::Java),
-		(LanguageID::Go.As_Str(), Language::Go),
-		(LanguageID::Shellscript.As_Str(), Language::Shell),
-		(LanguageID::Yaml.As_Str(), Language::YAML),
-		(LanguageID::Toml.As_Str(), Language::TOML),
-		(LanguageID::Css.As_Str(), Language::CSS),
-		(LanguageID::Scss.As_Str(), Language::Scss),
-		(LanguageID::Less.As_Str(), Language::Less),
-		(LanguageID::Html.As_Str(), Language::HTML),
-		(LanguageID::Xml.As_Str(), Language::XML),
-		(LanguageID::Xsl.As_Str(), Language::XML),
-		(LanguageID::Markdown.As_Str(), Language::Markdown),
-		(LanguageID::Sql.As_Str(), Language::SQL),
-	]; Eliminated }
-		.iter()
-		.find(|(ID, _)| *ID == Canonical)
-		.map(|(_, Language)| *Language)
+	{
+		let Eliminated:[(&str, Language); 25] = [
+			(LanguageID::Rust.As_Str(), Language::Rust),
+			(LanguageID::Javascript.As_Str(), Language::JavaScript),
+			(LanguageID::Javascriptreact.As_Str(), Language::JavaScript),
+			(LanguageID::Typescript.As_Str(), Language::TypeScript),
+			(LanguageID::Typescriptreact.As_Str(), Language::TypeScript),
+			(LanguageID::Json.As_Str(), Language::JSON),
+			(LanguageID::Jsonl.As_Str(), Language::JSON),
+			(LanguageID::Jsonc.As_Str(), Language::JSONC),
+			(LanguageID::Python.As_Str(), Language::Python),
+			(LanguageID::C.As_Str(), Language::C),
+			(LanguageID::Cpp.As_Str(), Language::Cpp),
+			(LanguageID::Csharp.As_Str(), Language::CSharp),
+			(LanguageID::Java.As_Str(), Language::Java),
+			(LanguageID::Go.As_Str(), Language::Go),
+			(LanguageID::Shellscript.As_Str(), Language::Shell),
+			(LanguageID::Yaml.As_Str(), Language::YAML),
+			(LanguageID::Toml.As_Str(), Language::TOML),
+			(LanguageID::Css.As_Str(), Language::CSS),
+			(LanguageID::Scss.As_Str(), Language::Scss),
+			(LanguageID::Less.As_Str(), Language::Less),
+			(LanguageID::Html.As_Str(), Language::HTML),
+			(LanguageID::Xml.As_Str(), Language::XML),
+			(LanguageID::Xsl.As_Str(), Language::XML),
+			(LanguageID::Markdown.As_Str(), Language::Markdown),
+			(LanguageID::Sql.As_Str(), Language::SQL),
+		];
+		Eliminated
+	}
+	.iter()
+	.find(|(ID, _)| *ID == Canonical)
+	.map(|(_, Language)| *Language)
 }
 
 use Common::Generated::IdentifierVocabulary::LanguageID;

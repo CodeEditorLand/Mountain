@@ -83,15 +83,17 @@ impl Synchronization::Trait for MountainEnvironment {
 
 		Entries.insert("updatedAt".to_string(), json!(UpdatedAt));
 
-
-		let Body = Hosted::Persistence::Codec::Encode(Hosted::Persistence::Schema_Registry::Resolve(SnapshotPath::Schema), &Entries)
-			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
-					Description:format!(
-						"sync snapshot serialisation failed: {Error}"
-					),
-				}
-			})?;
+		let Body = Hosted::Persistence::Codec::Encode(
+			Hosted::Persistence::Schema_Registry::Resolve(SnapshotPath::Schema),
+			&Entries,
+		)
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"sync snapshot serialisation failed: {Error}"
+				),
+			}
+		})?;
 
 		if Body.len() > MaxSnapshotBytes::Const {
 			return Err(Error_Common::Enum::IPCError {

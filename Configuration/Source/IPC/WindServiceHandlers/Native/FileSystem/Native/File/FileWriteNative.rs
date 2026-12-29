@@ -47,8 +47,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Start = std::time::Instant::now();
 
-
-	Async::Adapter::New(Local::Struct::New()).Write(std::path::Path::new(&Path), &Bytes)
+	Async::Adapter::New(Local::Struct::New())
+		.Write(std::path::Path::new(&Path), &Bytes)
 		.await
 		.map_err(|E| format!("Failed to write file: {} (path: {})", E, Path))?;
 

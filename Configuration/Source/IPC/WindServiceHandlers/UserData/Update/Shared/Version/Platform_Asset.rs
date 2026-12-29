@@ -45,9 +45,9 @@ pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
 				return None;
 			}
 
-
-
-			match OS.iter().any(|Token| Name.contains(Token)) && Arch.iter().any(|Token| Name.contains(Token)) {
+			match OS.iter().any(|Token| Name.contains(Token))
+				&& Arch.iter().any(|Token| Name.contains(Token))
+			{
 				true => Some((Original.to_string(), URL.to_string())),
 
 				false => None,

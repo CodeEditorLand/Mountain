@@ -28,8 +28,9 @@ pub fn Fn(
 		return Ok(std::path::PathBuf::from(Directory));
 	}
 
-
-	if let Some(Directory) = crate::CLI::LaunchOverrides::Get().UserDataDir.as_ref() {
+	if let Some(Directory) =
+		crate::CLI::LaunchOverrides::Get().UserDataDir.as_ref()
+	{
 		return Ok(Directory.clone());
 	}
 

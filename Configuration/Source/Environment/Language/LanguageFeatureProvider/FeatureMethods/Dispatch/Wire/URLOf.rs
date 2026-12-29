@@ -15,7 +15,6 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 			{
 				Value_.to_string()
 			} else {
-
 				let Path =
 					Object.get("path").and_then(Value::as_str).unwrap_or("");
 
@@ -27,14 +26,19 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-
-				Hosted::URL::Build::Fn(Object
-					.get("scheme")
-					.and_then(Value::as_str)
-					.unwrap_or("file"), Object
-					.get("authority")
-					.and_then(Value::as_str)
-					.unwrap_or(""), Path, Query, Fragment)
+				Hosted::URL::Build::Fn(
+					Object
+						.get("scheme")
+						.and_then(Value::as_str)
+						.unwrap_or("file"),
+					Object
+						.get("authority")
+						.and_then(Value::as_str)
+						.unwrap_or(""),
+					Path,
+					Query,
+					Fragment,
+				)
 			}
 		},
 

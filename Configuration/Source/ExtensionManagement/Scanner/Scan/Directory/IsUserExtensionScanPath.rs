@@ -28,7 +28,6 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 	match LodgeOverride {
 		Some(Override) => {
 			if !Override.is_empty() {
-
 				if Hosted::Platform::Path_Key::Same(
 					DirectoryPath,
 					&std::path::PathBuf::from(&Override),
@@ -66,10 +65,12 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 	// a user-scope root so the classifier matches the scan-path config.
 	match dirs::home_dir() {
 		Some(Home) => {
-
-			if Hosted::Platform::Path_Key::Same(DirectoryPath, &Home
-				.join(ExtensionScan::Path::LegacyUserRoot::Const)
-				.join(ExtensionScan::Path::ExtensionsDirectoryName::Const)) {
+			if Hosted::Platform::Path_Key::Same(
+				DirectoryPath,
+				&Home
+					.join(ExtensionScan::Path::LegacyUserRoot::Const)
+					.join(ExtensionScan::Path::ExtensionsDirectoryName::Const),
+			) {
 				return true;
 			}
 		},

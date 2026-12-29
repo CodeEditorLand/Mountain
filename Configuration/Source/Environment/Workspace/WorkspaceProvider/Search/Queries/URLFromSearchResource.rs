@@ -17,9 +17,7 @@ pub(crate) fn Fn(Resource:&Value) -> Option<Url> {
 				return Url::parse(Inner).ok();
 			}
 
-
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
-
 
 			let Query =
 				Object.get("query").and_then(Value::as_str).unwrap_or("");
@@ -28,7 +26,11 @@ pub(crate) fn Fn(Resource:&Value) -> Option<Url> {
 				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
 
 			let Text = Hosted::URL::Build::Fn(
-				Object.get("scheme").and_then(Value::as_str).unwrap_or("file"), Object.get("authority").and_then(Value::as_str).unwrap_or(""), Path, Query, Fragment,
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("file"),
+				Object.get("authority").and_then(Value::as_str).unwrap_or(""),
+				Path,
+				Query,
+				Fragment,
 			);
 
 			Url::parse(&Text).ok()

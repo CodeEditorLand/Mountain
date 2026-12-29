@@ -33,27 +33,34 @@ pub(crate) fn Fn(
 	}
 
 	let Resolve = |Entry:&Value| -> Option<Value> {
+		ByLayoutID
+			.get(&match Entry {
+				Value::Number(Number) => Number.as_u64(),
 
-		ByLayoutID.get(&match Entry {
-			Value::Number(Number) => Number.as_u64(),
+				Value::Object(Object) => {
+					match Object.get("terminal") {
+						Some(Value::Number(Number)) => Number.as_u64(),
 
-			Value::Object(Object) => {
-				match Object.get("terminal") {
-					Some(Value::Number(Number)) => Number.as_u64(),
+						// Already-expanded layout: keep its process details
+						// as-is.
+						Some(Value::Object(_)) => {
+							return Object.get("terminal").cloned();
+						},
 
-					// Already-expanded layout: keep its process details as-is.
-					Some(Value::Object(_)) => {
-						return Object.get("terminal").cloned();
-					},
+						_ => None,
+					}
+				},
 
-					_ => None,
-				}
-			},
-
-			_ => None,
-		}?).map(|Terminal| {
-			TerminalProcessDetails(Terminal, true, WorkspaceID, WorkspaceName)
-		})
+				_ => None,
+			}?)
+			.map(|Terminal| {
+				TerminalProcessDetails(
+					Terminal,
+					true,
+					WorkspaceID,
+					WorkspaceName,
+				)
+			})
 	};
 
 	let mut ExpandedTabs:Vec<Value> = Vec::new();
@@ -83,7 +90,6 @@ pub(crate) fn Fn(
 			if ExpandedTerminals.is_empty() {
 				continue;
 			}
-
 
 			ExpandedTabs.push(json!({
 				"activePersistentProcessId": Tab

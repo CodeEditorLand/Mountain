@@ -162,7 +162,6 @@ const fn Is_Strictly_Ascending(Table:&[&str]) -> bool {
 			Byte += 1;
 		}
 
-
 		if !(if Equal { Previous.len() < Current.len() } else { Less }) {
 			return false;
 		}

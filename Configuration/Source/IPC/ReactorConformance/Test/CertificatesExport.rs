@@ -360,16 +360,20 @@ fn Fn() {
 
 	let Target = Dir.join("nested").join("Knowledge.redb");
 
+	assert_eq!(
+		crate::IPC::ReactorConformance::Report::Export::Write(&Target)
+			.expect("publish rows to temp store"),
+		Rows.len()
+	);
 
-	assert_eq!(crate::IPC::ReactorConformance::Report::Export::Write(&Target)
-			.expect("publish rows to temp store"), Rows.len());
-
-
-	assert_eq!(Store::Derived::Read::Fn(
-		&Target,
-		Store::Derived::Kind::Enum::ReactorConformanceCertificate,
-	)
-	.expect("read published rows"), Rows);
+	assert_eq!(
+		Store::Derived::Read::Fn(
+			&Target,
+			Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+		)
+		.expect("read published rows"),
+		Rows
+	);
 
 	// The env-gated helper publishes only when LAND_CONFORMANCE_WRITE=1.
 	match std::env::var(
@@ -388,12 +392,14 @@ fn Fn() {
 				crate::IPC::ReactorConformance::Report::Export::Store_Path()
 			);
 
-
-			assert_eq!(Store::Derived::Read::Fn(
-				&Requested,
-				Store::Derived::Kind::Enum::ReactorConformanceCertificate,
-			)
-			.expect("read refreshed rows"), Rows);
+			assert_eq!(
+				Store::Derived::Read::Fn(
+					&Requested,
+					Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+				)
+				.expect("read refreshed rows"),
+				Rows
+			);
 		},
 
 		_ => {
@@ -412,19 +418,19 @@ fn Fn() {
 		let Store_Path =
 			crate::IPC::ReactorConformance::Report::Export::Store_Path();
 
-
 		assert_eq!(
 			Store::Derived::Read::Fn(
-			&Store_Path,
-			Store::Derived::Kind::Enum::ReactorConformanceCertificate,
-		)
-		.unwrap_or_else(|Error| {
-			panic!(
-				"missing committed ReactorConformanceCertificate rows {}: \
-				 {Error}; run the conformance tests with LAND_CONFORMANCE_WRITE=1",
-				Store_Path.display()
+				&Store_Path,
+				Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 			)
-		}), Rows,
+			.unwrap_or_else(|Error| {
+				panic!(
+					"missing committed ReactorConformanceCertificate rows {}: \
+				 {Error}; run the conformance tests with LAND_CONFORMANCE_WRITE=1",
+					Store_Path.display()
+				)
+			}),
+			Rows,
 			"stored conformance rows are stale; refresh them with \
 			 LAND_CONFORMANCE_WRITE=1"
 		);

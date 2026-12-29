@@ -250,7 +250,6 @@ pub(super) fn Fn(
 				io::Error::new(io::ErrorKind::InvalidInput, "missing id")
 			})?;
 
-
 			let Payload = json!({
 				"__LAND_COMMAND_ARGS__": (match parsed_body.get("args") {
 				Some(Value::Null) | None => json!([]),

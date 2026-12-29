@@ -28,9 +28,9 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 		ShellPath
 	);
 
-
 	let Some(Integration) = Common::Terminal::Table::ShellOfID(&Shell)
-		.and_then(|Row| Row.Integration) else {
+		.and_then(|Row| Row.Integration)
+	else {
 		dev_log!(
 			"terminal",
 			"[ShellIntegration] unsupported shell '{}' - no injection",

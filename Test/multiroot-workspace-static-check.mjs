@@ -171,7 +171,9 @@ const Checks = [
 		() => {
 			const FileURI = "file:///D:/work/smoketest.code-workspace";
 
-			const Value = new URLSearchParams(`?workspace=${encodeURIComponent(FileURI)}`).get("workspace");
+			const Value = new URLSearchParams(
+				`?workspace=${encodeURIComponent(FileURI)}`,
+			).get("workspace");
 
 			assert.equal(Value, FileURI);
 

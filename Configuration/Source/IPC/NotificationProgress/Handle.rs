@@ -62,8 +62,8 @@ pub type Emitter = Arc<dyn Fn(&str, Value) + Send + Sync>;
 fn NowMillis() -> u64 {
 	static Origin:OnceLock<Instant> = OnceLock::new();
 
-
-	u64::try_from(Origin.get_or_init(Instant::now).elapsed().as_millis()).unwrap_or(u64::MAX)
+	u64::try_from(Origin.get_or_init(Instant::now).elapsed().as_millis())
+		.unwrap_or(u64::MAX)
 }
 
 /// Cheaply cloneable handle to the lazily started notification/progress actor.

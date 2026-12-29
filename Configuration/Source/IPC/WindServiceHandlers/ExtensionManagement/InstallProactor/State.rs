@@ -245,7 +245,6 @@ impl Coordinator {
 	pub(crate) fn Publish(&mut self, latest:&Latest<Arc<Snapshot>>) {
 		self.sequence = self.sequence.wrapping_add(1);
 
-
 		latest.publish(Arc::new(Snapshot {
 			sequence:self.sequence,
 

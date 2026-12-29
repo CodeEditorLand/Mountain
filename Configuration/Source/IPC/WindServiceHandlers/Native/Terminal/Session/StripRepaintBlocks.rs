@@ -101,9 +101,11 @@ mod Tests {
 
 		let Contaminated = format!("{Original}{}", Repaint(69..=99));
 
-
-		assert_eq!(String::from_utf8(StripRepaintBlocks(Contaminated.as_bytes()))
-				.expect("utf8"), Original);
+		assert_eq!(
+			String::from_utf8(StripRepaintBlocks(Contaminated.as_bytes()))
+				.expect("utf8"),
+			Original
+		);
 	}
 
 	#[test]
@@ -114,15 +116,21 @@ mod Tests {
 			Repaint(4..=6)
 		);
 
-
-		assert_eq!(String::from_utf8(StripRepaintBlocks(Input.as_bytes()))
-			.expect("utf8"), "before\r\nmiddle\r\ntail\r\n");
+		assert_eq!(
+			String::from_utf8(StripRepaintBlocks(Input.as_bytes()))
+				.expect("utf8"),
+			"before\r\nmiddle\r\ntail\r\n"
+		);
 	}
 
 	#[test]
 	fn UnterminatedRepaintTailIsDropped() {
-
-		assert_eq!(StripRepaintBlocks(b"before\r\n\x1b[?25l\x1b[Hpartial repaint without show"), b"before\r\n".to_vec());
+		assert_eq!(
+			StripRepaintBlocks(
+				b"before\r\n\x1b[?25l\x1b[Hpartial repaint without show"
+			),
+			b"before\r\n".to_vec()
+		);
 	}
 
 	#[test]

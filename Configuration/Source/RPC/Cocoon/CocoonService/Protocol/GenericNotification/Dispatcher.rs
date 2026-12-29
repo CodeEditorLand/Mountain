@@ -307,16 +307,16 @@ pub async fn Fn(
 
 		// ---- File system (fire-and-forget write) ----
 		"writeFile" => {
-
-			let Path =
-				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(Params
-				.get("uri")
-				.and_then(|V| {
-					V.get("value")
-						.and_then(Value::as_str)
-						.or_else(|| V.as_str())
-				})
-				.unwrap_or(""));
+			let Path = crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
+				Params
+					.get("uri")
+					.and_then(|V| {
+						V.get("value")
+							.and_then(Value::as_str)
+							.or_else(|| V.as_str())
+					})
+					.unwrap_or(""),
+			);
 
 			let Create =
 				crate::RPC::CocoonService::Protocol::GenericRequest::FileSystem::ProviderForward::Flag::Fn(
@@ -336,10 +336,17 @@ pub async fn Fn(
 					true,
 				);
 
-
 			let Outcome = Service
 				.Environment
-				.WriteFile(&Path, { let Eliminated: Vec<u8> = M!(Bytes(Params, "content")); Eliminated }, Create, Overwrite)
+				.WriteFile(
+					&Path,
+					{
+						let Eliminated:Vec<u8> = M!(Bytes(Params, "content"));
+						Eliminated
+					},
+					Create,
+					Overwrite,
+				)
 				.await;
 
 			#[cfg(feature = "ReactorRPC")]

@@ -8,9 +8,9 @@
 //!   (`Generated_FeatureCore::Runtime::Feature::Compiled`) through
 //!   `Common::Domain::FeatureAvailability::Resolve::Fn`:
 //! - `Build_With(Profile, Features, Capabilities, SelectedBy, Ambiguous,
-//!   Compiled)` takes the resolved feature rows and capability pairs as
-//!   slices (production passes `Features(Profile)` and `Profile.Capabilities`;
-//!   tests pass synthetic rows) and owns every decision below:
+//!   Compiled)` takes the resolved feature rows and capability pairs as slices
+//!   (production passes `Features(Profile)` and `Profile.Capabilities`; tests
+//!   pass synthetic rows) and owns every decision below:
 //!   - every enabled snapshot feature becomes a `Status` with its declared and
 //!     runtime availability, strategy, implementation, reason, compiled
 //!     reactor/non-reactor gate flags and `Degraded` flag;
@@ -238,15 +238,10 @@ pub fn Build(
 
 	Build_With(
 		Profile,
-
 		&Features,
-
 		Profile.Capabilities,
-
 		SelectedBy,
-
 		Ambiguous,
-
 		&Compiled,
 	)
 }

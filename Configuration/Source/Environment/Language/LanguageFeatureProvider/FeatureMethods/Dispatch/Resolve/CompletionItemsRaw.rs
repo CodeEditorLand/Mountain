@@ -50,17 +50,16 @@ pub(crate) async fn Fn(
 	for registration in Matching {
 		let Handle = registration.Handle;
 
-
 		let Reply = match super::super::super::InvokeProvider::Dispatch::Fn::Fn(
 			Environment,
 			&registration,
 			vec![
-			json!(Handle),
-			TaggedURI.clone(),
-			WirePosition.clone(),
-			context_dto.clone(),
-			token_value.clone(),
-		],
+				json!(Handle),
+				TaggedURI.clone(),
+				WirePosition.clone(),
+				context_dto.clone(),
+				token_value.clone(),
+			],
 		)
 		.await
 		{

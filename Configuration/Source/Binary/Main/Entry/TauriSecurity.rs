@@ -45,12 +45,14 @@ pub fn Fn(Handle:&tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
 		.map(|Wire| Wire.to_string())
 		.collect();
 
+	Drift.Csp_Mismatches = TauriSecurity::Verify::Csp(
+		Static_Csp,
+		&(match Handle.config().app.security.csp.as_ref() {
+			Some(Csp) => Csp_Pairs(Csp),
 
-	Drift.Csp_Mismatches = TauriSecurity::Verify::Csp(Static_Csp, &(match Handle.config().app.security.csp.as_ref() {
-		Some(Csp) => Csp_Pairs(Csp),
-
-		None => Vec::new(),
-	}));
+			None => Vec::new(),
+		}),
+	);
 
 	if Drift.Is_Clean() {
 		dev_log!(
@@ -109,7 +111,6 @@ fn Csp_Pairs(Csp:&tauri::utils::config::Csp) -> Vec<(String, String)> {
 
 					let Name = Tokens.next()?.to_string();
 
-
 					Some((Name, Tokens.collect::<Vec<_>>().join(" ")))
 				})
 				.collect()
@@ -118,12 +119,14 @@ fn Csp_Pairs(Csp:&tauri::utils::config::Csp) -> Vec<(String, String)> {
 		Csp_Enum::DirectiveMap(Map) => {
 			Map.iter()
 				.map(|(Name, Sources)| {
+					(
+						Name.clone(),
+						match Sources {
+							CspDirectiveSources::Inline(Text) => Text.clone(),
 
-					(Name.clone(), match Sources {
-						CspDirectiveSources::Inline(Text) => Text.clone(),
-
-						CspDirectiveSources::List(Items) => Items.join(" "),
-					})
+							CspDirectiveSources::List(Items) => Items.join(" "),
+						},
+					)
 				})
 				.collect()
 		},

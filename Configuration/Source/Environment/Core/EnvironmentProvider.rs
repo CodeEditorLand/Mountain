@@ -251,33 +251,36 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 			.and_then(Value::as_bool)
 			.unwrap_or(false);
 
+		open::that(
+			(match AllowTunneling {
+				true => {
+					match Common::Environment::Values::Trait::AsExternalURI(
+						self,
+						URI.clone(),
+					)
+					.await
+					{
+						Ok(Resolved) => Resolved,
 
-		open::that((match AllowTunneling {
-			true => {
-				match Common::Environment::Values::Trait::AsExternalURI(
-					self,
-					URI.clone(),
-				)
-				.await
-				{
-					Ok(Resolved) => Resolved,
-
-					Err(Error) => {
-						dev_log!(
-							"lifecycle",
-							"warn: [EnvironmentProvider] OpenExternal tunnel \
+						Err(Error) => {
+							dev_log!(
+								"lifecycle",
+								"warn: [EnvironmentProvider] OpenExternal tunnel \
 						 resolution failed for '{}': {}; opening the original URI",
-							URI,
-							Error
-						);
+								URI,
+								Error
+							);
 
-						URI
-					},
-				}
-			},
+							URI
+						},
+					}
+				},
 
-			false => URI,
-		}).as_str()).map_err(|Error| {
+				false => URI,
+			})
+			.as_str(),
+		)
+		.map_err(|Error| {
 			Error_Common::Enum::ExternalServiceError {
 				ServiceName:"open".to_string(),
 				Description:Error.to_string(),

@@ -21,9 +21,10 @@ fn enabled_api_proposals_round_trip() {
 		]
 	);
 
-
 	assert_eq!(
-		serde_json::to_value(&Declared).expect("serialise DTO").get("enabledApiProposals"),
+		serde_json::to_value(&Declared)
+			.expect("serialise DTO")
+			.get("enabledApiProposals"),
 		Some(&json!(["workspaceFolderLocations", "extensionsAny"]))
 	);
 
