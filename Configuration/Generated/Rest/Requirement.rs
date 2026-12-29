@@ -18,18 +18,22 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"Channels.Projection_Current", "Commands.Projection_Current", "Conditions.Projection_Current", "Extensions.Projection_Current", "Proxies.Projection_Current", "Schemas.Projection_Current", "Services.Projection_Current", "Workarounds.Projection_Current",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[&'static str] = &[
 	"Rest", "Rest", "Rest", "Rest", "Rest", "Rest", "Rest", "Rest",
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[&'static str] = &[
 	"Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate",
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
 	"Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied",
 ];

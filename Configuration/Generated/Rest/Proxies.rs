@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"ExtHostAiEmbeddingVector", "ExtHostAiRelatedInformation", "ExtHostAiSettingsSearch", "ExtHostAuthentication", "ExtHostBrowserTunnelProxy", "ExtHostBrowsers", "ExtHostChatAgents", "ExtHostChatArtifactIntegrations", "ExtHostChatContext", "ExtHostChatDebug", "ExtHostChatOutputRenderer", "ExtHostChatProvider", "ExtHostChatQuota", "ExtHostChatSessions", "ExtHostChatSkills", "ExtHostCodeMapper",
 	"ExtHostCommands", "ExtHostCommentThreadsView", "ExtHostComments", "ExtHostConfiguration", "ExtHostCustomEditors", "ExtHostDataChannels", "ExtHostDebugService", "ExtHostDecorations", "ExtHostDiagnostics", "ExtHostDocumentContentProviders", "ExtHostDocumentSaveParticipant", "ExtHostDocuments", "ExtHostDocumentsAndEditors", "ExtHostEditorInsets", "ExtHostEditorTabs", "ExtHostEditors",
@@ -32,6 +33,7 @@ const COLUMN_0:&[&'static str] = &[
 	"MainThreadTimeline", "MainThreadTreeViews", "MainThreadTunnelService", "MainThreadUriOpeners", "MainThreadUrls", "MainThreadWebviewPanels", "MainThreadWebviewViews", "MainThreadWebviews", "MainThreadWindow", "MainThreadWorkspace",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[&'static str] = &[
 	"ExtHostAiEmbeddingVectorShape", "ExtHostAiRelatedInformationShape", "ExtHostAiSettingsSearchShape", "ExtHostAuthenticationShape", "ExtHostBrowserTunnelProxyShape", "ExtHostBrowsersShape", "ExtHostChatAgentsShape2", "ExtHostChatArtifactIntegrationsShape", "ExtHostChatContextShape", "ExtHostChatDebugShape", "ExtHostChatOutputRendererShape", "ExtHostLanguageModelsShape", "ExtHostChatQuotaShape", "ExtHostChatSessionsShape", "ExtHostLanguageModelToolsShape", "ExtHostCodeMapperShape",
 	"ExtHostCommandsShape", "ExtHostCommentThreadsViewShape", "ExtHostCommentsShape", "ExtHostConfigurationShape", "ExtHostCustomEditorsShape", "ExtHostDataChannelsShape", "ExtHostDebugServiceShape", "ExtHostDecorationsShape", "ExtHostDiagnosticsShape", "ExtHostDocumentContentProvidersShape", "ExtHostDocumentSaveParticipantShape", "ExtHostDocumentsShape", "ExtHostDocumentsAndEditorsShape", "ExtHostEditorInsetsShape", "IExtHostEditorTabsShape", "ExtHostEditorsShape",
@@ -46,6 +48,7 @@ const COLUMN_1:&[&'static str] = &[
 	"MainThreadTimelineShape", "MainThreadTreeViewsShape", "MainThreadTunnelServiceShape", "MainThreadUriOpenersShape", "MainThreadUrlsShape", "MainThreadWebviewPanelsShape", "MainThreadWebviewViewsShape", "MainThreadWebviewsShape", "MainThreadWindowShape", "MainThreadWorkspaceShape",
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[&'static str] = &[
 	"vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts",
 	"vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts",
@@ -60,6 +63,7 @@ const COLUMN_2:&[&'static str] = &[
 	"vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts", "vs/workbench/api/common/extHost.protocol.ts",
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
 	"both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both",
 	"both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both", "both",

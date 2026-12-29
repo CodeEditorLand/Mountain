@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"KeyCode.RightArrow",
 	"KeyMod.CtrlCmd | KeyCode.RightArrow",
@@ -232,6 +233,7 @@ const STRINGS:&[&'static str] = &[
 	"StatusBarFocused",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"breadcrumbs.focusNext", "breadcrumbs.focusNextWithPicker", "breadcrumbs.focusPrevious", "breadcrumbs.focusPreviousWithPicker", "breadcrumbs.revealFocused", "breadcrumbs.revealFocusedFromTreeAside", "breadcrumbs.selectEditor", "breadcrumbs.selectFocused", "breadcrumbs.toggleToOn", "closeQuickDiff", "closeReferenceSearch", "closeReferenceSearch", "copyActiveEditor", "copyFilePath", "copyFilePath", "copyRelativeFilePath",
 	"copyRelativeFilePath", "cursorWordAccessibilityLeft", "cursorWordAccessibilityLeftSelect", "cursorWordAccessibilityRight", "cursorWordAccessibilityRightSelect", "debug.enableOrDisableBreakpoint", "debug.installAdditionalDebuggers", "debug.openBreakpointToSide", "debug.openView", "debug.removeWatchExpression", "debug.renameWatchExpression", "debug.toggleBreakpoint", "deleteFile", "deleteFile", "diffEditor.viewMode.inlineTemporary", "editor.action.hideEmptyEditorHint",
@@ -249,6 +251,7 @@ const COLUMN_0:&[&'static str] = &[
 	"workbench.action.tasks.build", "workbench.action.terminal.openNativeConsole", "workbench.action.unpinEditor", "workbench.banner.focusBanner", "workbench.banner.focusNextAction", "workbench.banner.focusPreviousAction", "workbench.debug.viewlet.action.copyValue", "workbench.files.action.compareWithSaved", "workbench.statusBar.clearFocus", "workbench.statusBar.focusFirst", "workbench.statusBar.focusLast", "workbench.statusBar.focusNext", "workbench.statusBar.focusPrevious",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 6, 6, 9, 10, 11, 12,
 	13, 3, 14, 1, 15, 16, 16, 5, 17, 18, 19, 4, 18, 20, 16, 6,
@@ -266,6 +269,7 @@ const COLUMN_1:&[u16] = &[
 	95, 96, 89, 6, 0, 2, 26, 97, 6, 29, 40, 0, 2,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	98, 99, 98, 99, 98, 99, 98, 98, 100, 101, 102, 103, 104, 105, 106, 105,
 	106, 107, 107, 107, 107, 104, 16, 108, 109, 110, 111, 112, 113, 114, 16, 115,
@@ -283,6 +287,7 @@ const COLUMN_2:&[u16] = &[
 	205, 206, 207, 208, 208, 208, 209, 16, 210, 210, 210, 210, 210,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
 	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
 	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",

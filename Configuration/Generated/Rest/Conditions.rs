@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"isLinux",
 	"isMacintosh",
@@ -506,6 +507,7 @@ const STRINGS:&[&'static str] = &[
 	"vs/workbench/api/node/extHostTask.ts",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[u16] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -588,6 +590,7 @@ const COLUMN_0:&[u16] = &[
 	5, 5, 5, 5, 5, 5, 5,
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	6, 7, 8, 9, 9, 9, 10, 11, 12, 13, 14, 15, 15, 16, 17, 17,
 	18, 18, 19, 20, 21, 22, 23, 23, 24, 25, 26, 26, 27, 28, 29, 30,
@@ -670,6 +673,7 @@ const COLUMN_1:&[u16] = &[
 	116, 47, 482, 483, 398, 484, 484,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

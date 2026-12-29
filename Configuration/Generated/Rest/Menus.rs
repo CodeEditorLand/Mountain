@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"AutomationCommands.createManually",
 	"AutomationCommands.duplicate",
@@ -1119,6 +1120,7 @@ const STRINGS:&[&'static str] = &[
 	"vs/workbench/contrib/debug/browser/repl.ts",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[u16] = &[
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 9, 9, 9, 10,
 	10, 11, 11, 11, 12, 12, 12, 12, 13, 13, 13, 13, 14, 14, 15, 15,
@@ -1160,6 +1162,7 @@ const COLUMN_0:&[u16] = &[
 	535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 545, 546, 547, 548, 549,
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	550, 551, 551, 550, 550, 552, 550, 550, 553, 554, 550, 550, 555, 556, 556, 557,
 	557, 558, 557, 557, 559, 559, 559, 560, 559, 559, 559, 560, 561, 556, 562, 550,
@@ -1201,6 +1204,7 @@ const COLUMN_1:&[u16] = &[
 	645, 681, 645, 550, 685, 556, 683, 683, 683, 550, 556, 556, 556, 675, 698, 550,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	699, 700, 701, 702, 703, 704, 705, 706, 556, 707, 708, 709, 710, 711, 710, 712,
 	713, 714, 715, 716, 717, 717, 717, 717, 717, 717, 717, 717, 556, 556, 718, 719,
@@ -1242,6 +1246,7 @@ const COLUMN_2:&[u16] = &[
 	968, 969, 969, 970, 971, 556, 556, 556, 556, 707, 556, 556, 556, 556, 972, 707,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[u16] = &[
 	973, 973, 973, 973, 973, 973, 973, 973, 974, 975, 976, 976, 977, 978, 979, 980,
 	980, 980, 980, 980, 980, 980, 980, 980, 980, 980, 980, 980, 981, 981, 981, 981,

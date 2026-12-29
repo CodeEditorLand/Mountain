@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"Adapter", "Boundary", "Candidate", "Capability", "Change", "Channel", "Check", "Column", "Command", "Commitlog", "Composition", "Condition", "Connection", "Constraint", "Consumer", "ControlFlow",
 	"Decision", "Delta", "Dialect", "Env", "Error", "Event", "Export", "Extension", "ExtensionPoint", "FactKind", "Feature", "Filter", "FlowProjection", "Freeze", "Hook", "Host",
@@ -27,6 +28,7 @@ const COLUMN_0:&[&'static str] = &[
 	"Selection", "Service", "Session", "State", "StateFamily", "Step", "Subscription", "Substitution", "Surface", "Terminal", "Tool", "Transition", "Tree", "Turn", "View", "Workaround",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[&'static str] = &[
 	"Adapters", "Boundaries", "Candidates", "Capabilities", "Changes", "Channels", "Checks", "Columns", "Commands", "Commitlog", "Compositions", "Conditions", "Connections", "Constraint", "Consumers", "ControlFlows",
 	"Decisions", "Deltas", "Dialects", "Env", "Errors", "Events", "Exports", "Extensions", "ExtensionPoints", "FactKinds", "Features", "Filters", "FlowProjections", "Freezes", "Hooks", "Hosts",
@@ -36,6 +38,7 @@ const COLUMN_1:&[&'static str] = &[
 	"Selections", "Services", "Sessions", "States", "StateFamilies", "Steps", "Subscriptions", "Substitutions", "Surfaces", "Terminals", "Tools", "Transition", "Trees", "Turns", "Views", "Workarounds",
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[&'static str] = &[
 	"Adapter", "Boundary", "Candidate", "Capability", "Change", "Channel", "Check", "Column", "Command", "Commitlog", "Composition", "Condition", "Connection", "Constraint", "Consumer", "ControlFlow",
 	"Decision", "Delta", "Dialect", "Env", "Error", "Event", "Export", "Extension", "ExtensionPoint", "FactKind", "Feature", "Filter", "FlowProjection", "Freeze", "Hook", "Host",
@@ -45,6 +48,7 @@ const COLUMN_2:&[&'static str] = &[
 	"Selection", "Service", "Session", "State", "StateFamily", "Step", "Subscription", "Substitution", "Surface", "Terminal", "Tool", "Transition", "Tree", "Turn", "View", "Workaround",
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
 	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
 	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
@@ -54,6 +58,7 @@ const COLUMN_3:&[&'static str] = &[
 	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
 ];
 
+/// Packed column COLUMN_4 in row order.
 const COLUMN_4:&[&'static str] = &[
 	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
 	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",

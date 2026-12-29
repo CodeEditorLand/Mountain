@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"BigInt", "CreateOptionLayoutItem", "CreateToggleLayoutItem", "GetDWORDRegKey", "GetStringRegKey", "REMOTE_NOT_SUPPORTED", "Ready", "abortPendingRestart", "accept", "acceptChange", "acceptDocumentPropertiesChanged", "acceptDocumentsAndEditorsDelta", "acceptInput", "acceptProgress", "acceptQuotas", "accessor",
 	"acquireAccountApiClient", "acquireApiClient", "acquireLock", "acquireOrCreate", "acquirePort", "actionClicked", "activate", "activateAutomation", "activateByEvent", "activateDebuggers", "active", "adapt", "addAction", "addAttachments", "addBackgroundColorRule", "addBufferMarker",
@@ -164,6 +165,7 @@ const COLUMN_0:&[&'static str] = &[
 	"writeHandoff", "writeLastSyncStoredRemoteUserData", "writeLine", "writeMemory", "writeMessage", "writeNativeTextAreaContent", "writePtyData", "writeScreenReaderContent",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u64] = &[
 	1, 9, 1, 2, 2, 1, 2, 3, 12, 2, 1, 3, 2, 2, 2, 14,
 	1, 1, 3, 4, 2, 7, 1, 1, 12, 4, 1, 1, 6, 2, 1, 1,
@@ -310,6 +312,7 @@ const COLUMN_1:&[u64] = &[
 	12, 1, 6, 1, 9, 9, 1, 1,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u64] = &[
 	1, 1, 1, 1, 2, 1, 2, 1, 4, 1, 1, 2, 2, 1, 2, 3,
 	1, 1, 1, 1, 2, 2, 1, 1, 9, 3, 1, 1, 3, 1, 1, 1,
@@ -456,6 +459,7 @@ const COLUMN_2:&[u64] = &[
 	1, 1, 2, 1, 1, 2, 1, 1,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[bool] = &[
 	false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
 	false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,

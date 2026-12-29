@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"Element/Rest/Target/Microsoft/VSCode",
 	"/Static/Application",
@@ -27,14 +28,17 @@ const STRINGS:&[&'static str] = &[
 	"http://127.0.0.1:8129/",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"Node", "Sky", "Tauri", "Tauri-Embed", "Tauri-Server",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	0, 1, 2, 2, 2,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	3, 3, 4, 4, 5,
 ];

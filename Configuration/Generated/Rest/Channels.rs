@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"vs/code/electron-utility/sharedProcess/sharedProcessMain.ts",
 	"vs/code/electron-main/app.ts",
@@ -43,6 +44,7 @@ const STRINGS:&[&'static str] = &[
 	"both",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"IUserDataSyncResourceProviderService", "NativeMcpDiscoveryHelper", "NativeMcpDiscoveryHelper", "agentHost", "agentHostClientByokLm", "agentHostClientCommands", "agentHostClientForwarding", "agentHostClientProxy", "agentHostConnectionTracker", "agentHostLogger", "agentHostManagement", "agentHostMcpOAuthMetadata", "agentHostProtocol", "agentHostProxy", "appleContainerInstaller", "browserView",
 	"browserViewGroup", "checksum", "cloudSandboxPortRelay", "customEndpointTelemetry", "devContainerAgentHost", "diagnostics", "diagnostics", "download", "encryption", "extensionGalleryManifest", "extensionHostStarter", "extensionLock", "extensionRecommendationNotification", "extensionTipsService", "extensionhostdebugservice", "extensions",
@@ -53,6 +55,7 @@ const COLUMN_0:&[&'static str] = &[
 	"webview", "workspaces", "wslRemoteAgentHost",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[&'static str] = &[
 	"IUserDataSyncResourceProviderService", "INativeMcpDiscoveryHelperService", "", "", "", "", "IAgentHostClientForwardingMainService", "", "", "", "", "", "", "", "IAppleContainerInstallerService", "IBrowserViewMainService",
 	"IBrowserViewGroupMainService", "IChecksumService", "ICloudSandboxPortRelayService", "ICustomEndpointTelemetryService", "IDevContainerAgentHostMainService", "IDiagnosticsMainService", "IDiagnosticsService", "", "IEncryptionMainService", "", "IExtensionHostStarter", "IExtensionLockMainService", "", "IExtensionTipsService", "IWindowsMainService", "IExtensionManagementService",
@@ -63,6 +66,7 @@ const COLUMN_1:&[&'static str] = &[
 	"IWebviewManagerService", "IWorkspacesService", "IWSLRemoteAgentHostMainService",
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	0, 1, 2, 3, 4, 4, 0, 4, 3, 3, 3, 0, 3, 2, 0, 1,
 	1, 0, 0, 0, 0, 1, 0, 5, 1, 6, 1, 1, 7, 0, 1, 0,
@@ -73,6 +77,7 @@ const COLUMN_2:&[u16] = &[
 	1, 1, 0,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[u16] = &[
 	19, 19, 20, 20, 19, 19, 19, 19, 20, 20, 20, 19, 20, 20, 19, 19,
 	19, 19, 19, 19, 19, 19, 19, 21, 19, 21, 19, 19, 19, 19, 19, 19,

@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"Capability::Derive",
 	"Column::Derive",
@@ -46,30 +47,35 @@ const STRINGS:&[&'static str] = &[
 	"Compose",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"Capability::Derive->Cascade::Run", "Capability::Derive->Check::Run", "Capability::Derive->Feature::Derive", "Capability::Derive->Key::Collect", "Capability::Derive->Manifest::Derive_From_Rails", "Capability::Derive->Position::Derive", "Capability::Derive->Rail::Reduce", "Capability::Derive->Selection::Derive", "Capability::Derive->Subscription::Derive", "Column::Derive->Index::Derive", "Concept::Fold->Concept::Seal", "Concept::Seal->Lock::Write", "Feature::Derive->Check::Run", "Feature::Derive->Key::Collect", "Freeze::Derive->Concept::Seal", "Freeze::Derive->Lock::Write",
 	"Freeze::Run->Concept::Seal", "Freeze::Run/Freeze::Derive", "Freeze::Run/Lock::Verify", "Freeze::Run/Lock::Write", "Lock::Verify->Lock::Write", "Manifest::Derive_From_Rails->Cascade::Run", "Manifest::Derive_From_Rails->Check::Run", "Position::Derive->Check::Run", "Rail::Reduce->Cascade::Run", "Rail::Reduce->Check::Run", "Rail::Reduce->Manifest::Derive_From_Rails", "Rest/Scan->Column::Derive", "Rest/Scan->Rest/Model", "Selection::Derive->Cascade::Run", "Selection::Derive->Check::Run", "Selection::Derive->Rail::Reduce",
 	"Subscription::Derive->Cascade::Run", "Subscription::Derive->Check::Run", "Subscription::Derive->Key::Collect", "Tree::Derive->Capability::Derive", "Tree::Derive->Check::Run", "View::Derive->Listener::Derive",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 4, 5, 5,
 	6, 6, 6, 6, 7, 8, 8, 9, 10, 10, 10, 11, 11, 12, 12, 12,
 	13, 13, 13, 14, 14, 15,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	16, 17, 4, 18, 8, 9, 10, 12, 13, 19, 3, 20, 17, 18, 3, 20,
 	3, 5, 7, 20, 20, 16, 17, 17, 16, 17, 8, 1, 21, 16, 17, 10,
 	16, 17, 18, 0, 17, 22,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[u16] = &[
 	23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23,
 	23, 24, 24, 24, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23,
 	23, 23, 23, 23, 23, 23,
 ];
 
+/// Packed column COLUMN_4 in row order.
 const COLUMN_4:&[u32] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 1, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

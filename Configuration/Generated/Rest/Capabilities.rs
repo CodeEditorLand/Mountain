@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"Accessibility", "AccessibilitySignal", "AccessibilitySignals", "Accounts", "Action", "ActionWidget", "Actions", "Activity", "AgentEditorComments", "AgentHost", "AgentPlugins", "AgentsMode", "AgentsVoice", "AiEmbeddingVector", "AiRelatedInformation", "AiSettingsSearch",
 	"AiToolUsage", "Api", "ArtifactIntegrations", "Assignment", "Authentication", "AuxiliaryWindow", "Backup", "Banner", "BaseBrowser", "BaseCommon", "BaseNode", "BaseParts", "BracketPairColorizer2Telemetry", "BrowserView", "BulkEdit", "CallHierarchy",
@@ -36,6 +37,7 @@ const COLUMN_0:&[&'static str] = &[
 	"WelcomeGettingStarted", "WelcomeOnboarding", "WelcomeViews", "WelcomeWalkthrough", "Window", "Windows", "WorkingCopy", "Workspace", "Workspaces",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[bool] = &[
 	false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
 	false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
@@ -54,6 +56,7 @@ const COLUMN_1:&[bool] = &[
 	false, false, false, false, true, false, false, false, false,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[&'static str] = &[
 	"accessibility", "accessibilitySignal", "accessibilitySignals", "accounts", "action", "actionWidget", "actions", "activity", "agentEditorComments", "agentHost", "agentPlugins", "agentsMode", "agentsVoice", "aiEmbeddingVector", "aiRelatedInformation", "aiSettingsSearch",
 	"aiToolUsage", "api", "artifactIntegrations", "assignment", "authentication", "auxiliaryWindow", "backup", "banner", "base_browser", "base_common", "base_node", "base_parts", "bracketPairColorizer2Telemetry", "browserView", "bulkEdit", "callHierarchy",
@@ -72,6 +75,7 @@ const COLUMN_2:&[&'static str] = &[
 	"welcomeGettingStarted", "welcomeOnboarding", "welcomeViews", "welcomeWalkthrough", "window", "windows", "workingCopy", "workspace", "workspaces",
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
 	"accessibility", "accessibilitySignal", "accessibilitySignals", "accounts", "action", "actionWidget", "actions", "activity", "agentEditorComments", "agentHost", "agentPlugins", "agentsMode", "agentsVoice", "aiEmbeddingVector", "aiRelatedInformation", "aiSettingsSearch",
 	"aiToolUsage", "api", "artifactIntegrations", "assignment", "authentication", "auxiliaryWindow", "backup", "banner", "base-browser", "base-common", "base-node", "base-parts", "bracketPairColorizer2Telemetry", "browserView", "bulkEdit", "callHierarchy",
@@ -90,6 +94,7 @@ const COLUMN_3:&[&'static str] = &[
 	"welcomeGettingStarted", "welcomeOnboarding", "welcomeViews", "welcomeWalkthrough", "windows", "windows", "workingCopy", "workspace", "workspaces",
 ];
 
+/// Packed column COLUMN_4 in row order.
 const COLUMN_4:&[usize] = &[
 	6, 2, 0, 0, 0, 2, 3, 2, 2, 16, 0, 2, 4, 1, 1, 1,
 	2, 16, 2, 2, 11, 4, 2, 2, 0, 0, 0, 0, 0, 16, 0, 3,

@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"IActionViewItemService@vs/platform/actions/browser/actionViewItemService.ts", "IAiEmbeddingVectorService@vs/workbench/services/aiEmbeddingVector/common/aiEmbeddingVectorService.ts", "IAiRelatedInformationService@vs/workbench/services/aiRelatedInformation/common/aiRelatedInformation.ts", "IAiSettingsSearchService@vs/workbench/services/aiSettingsSearch/common/aiSettingsSearch.ts", "IAllowedExtensionsService@vs/platform/extensionManagement/common/extensionManagement.ts", "IAllowedMcpServersService@vs/platform/mcp/common/mcpManagement.ts", "IAuthenticationAccessService@vs/workbench/services/authentication/browser/authenticationAccessService.ts", "IAuthenticationExtensionsService@vs/workbench/services/authentication/common/authentication.ts", "IAuthenticationMcpAccessService@vs/workbench/services/authentication/browser/authenticationMcpAccessService.ts", "IAuthenticationMcpService@vs/workbench/services/authentication/browser/authenticationMcpService.ts", "IAuthenticationMcpUsageService@vs/workbench/services/authentication/browser/authenticationMcpUsageService.ts", "IAuthenticationQueryService@vs/workbench/services/authentication/common/authenticationQuery.ts", "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts", "IAuthenticationUsageService@vs/workbench/services/authentication/browser/authenticationUsageService.ts", "IBuiltinExtensionsScannerService@vs/platform/extensions/common/extensions.ts", "ICSSDevelopmentService@vs/platform/cssDev/node/cssDevService.ts",
 	"IChatAttachmentResolveService@vs/workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.ts", "IChatOutputPartStateCache@vs/workbench/contrib/chat/browser/widget/chatContentParts/chatOutputPartStateCache.ts", "IChatService@vs/workbench/contrib/chat/common/chatService/chatService.ts", "IChatVariablesService@vs/workbench/contrib/chat/common/attachments/chatVariables.ts", "IChatWidgetHistoryService@vs/workbench/contrib/chat/common/widget/chatWidgetHistoryService.ts", "ICodeCompareModelService@vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTextEditContentPart.ts", "ICodeLensCache@vs/editor/contrib/codelens/browser/codeLensCache.ts", "IContextPickService@vs/workbench/contrib/chat/browser/attachments/chatContextPickService.ts", "ICustomEditorLabelService@vs/workbench/services/editor/common/customEditorLabelService.ts", "IDefaultLogLevelsService@vs/workbench/services/log/common/defaultLogLevels.ts", "IEditSessionsLogService@vs/workbench/contrib/editSessions/common/editSessions.ts", "IEditSessionsStorageService@vs/workbench/contrib/editSessions/common/editSessions.ts", "IEditorBreadcrumbsService@vs/workbench/browser/parts/editor/breadcrumbs.ts", "IEditorCancelService@vs/editor/contrib/editorState/browser/keybindingCancellation.ts", "IExtHostApiDeprecationService@vs/workbench/api/common/extHostApiDeprecationService.ts", "IExtHostAuthentication@vs/workbench/api/common/extHostAuthentication.ts",
@@ -72,6 +73,7 @@ const COLUMN_0:&[&'static str] = &[
 	"workspaceFolderRepositories@vs/workbench/contrib/sessions/browser/workspaceFolderRepositories.ts", "workspacePluginSettingsService@vs/workbench/contrib/chat/common/plugins/workspacePluginSettingsService.ts", "workspaceSandboxPathService@vs/platform/agentHost/node/workspaceSandboxPathService.ts", "workspaceTagsService@vs/workbench/contrib/tags/common/workspaceTags.ts", "workspaceTrustEnablementService@vs/platform/workspace/common/workspaceTrust.ts", "workspaceTrustManagementService@vs/platform/workspace/common/workspaceTrust.ts", "workspaceTrustRequestService@vs/platform/workspace/common/workspaceTrust.ts", "workspacesHistoryMainService@vs/platform/workspaces/electron-main/workspacesHistoryMainService.ts", "workspacesManagementMainService@vs/platform/workspaces/electron-main/workspacesManagementMainService.ts", "workspacesService@vs/platform/workspaces/common/workspaces.ts", "worktreeSendChoiceTargetService@vs/workbench/contrib/chat/browser/agentSessions/worktreeSendChoiceTarget.ts", "worktreeSuggestionService@vs/workbench/contrib/sessions/browser/worktreeSuggestion/worktreeSuggestionService.ts", "wslRelayClientFactory@vs/platform/agentHost/electron-browser/wslRemoteAgentHostServiceImpl.ts", "wslRemoteAgentHostMainService@vs/platform/agentHost/common/wslRemoteAgentHost.ts", "wslRemoteAgentHostService@vs/platform/agentHost/common/wslRemoteAgentHost.ts",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[usize] = &[
 	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
 	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 1, 2, 2,
@@ -126,6 +128,7 @@ const COLUMN_1:&[usize] = &[
 	2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[usize] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -180,6 +183,7 @@ const COLUMN_2:&[usize] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[usize] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -234,6 +238,7 @@ const COLUMN_3:&[usize] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed column COLUMN_4 in row order.
 const COLUMN_4:&[usize] = &[
 	0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0,
 	0, 1, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2,

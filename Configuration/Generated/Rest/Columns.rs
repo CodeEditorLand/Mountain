@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"Boundary",
 	"Command",
@@ -106,6 +107,7 @@ const STRINGS:&[&'static str] = &[
 	"this._onWillCopy.event",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[u16] = &[
 	0, 1, 1, 1, 1, 1, 1, 1, 2, 3, 3, 3, 3, 3, 3, 4,
 	4, 5, 5, 5, 5, 6, 6, 7, 8, 9, 9, 9, 10, 10, 10, 11,
@@ -113,6 +115,7 @@ const COLUMN_0:&[u16] = &[
 	18, 18, 18, 18, 18, 18, 19, 19,
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	20, 21, 22, 23, 24, 25, 26, 27, 20, 28, 29, 30, 31, 20, 32, 33,
 	34, 35, 24, 25, 20, 24, 25, 25, 24, 24, 36, 37, 24, 25, 20, 20,
@@ -120,6 +123,7 @@ const COLUMN_1:&[u16] = &[
 	23, 30, 45, 46, 47, 48, 24, 25,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	49, 50, 51, 51, 52, 51, 51, 51, 53, 49, 54, 51, 51, 55, 51, 56,
 	51, 57, 58, 59, 51, 60, 51, 61, 62, 63, 64, 65, 49, 49, 49, 49,
@@ -127,6 +131,7 @@ const COLUMN_2:&[u16] = &[
 	51, 74, 75, 51, 76, 77, 78, 79,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[u16] = &[
 	80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
 	80, 80, 80, 81, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,

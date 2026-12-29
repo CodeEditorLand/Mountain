@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"0.80.0",
 	"10.0.0",
@@ -30,6 +31,7 @@ const STRINGS:&[&'static str] = &[
 	"vscode",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"GitHub.copilot-chat", "vscode.bat", "vscode.builtin-notebook-renderers", "vscode.clojure", "vscode.coffeescript", "vscode.configuration-editing", "vscode.cpp", "vscode.csharp", "vscode.css", "vscode.css-language-features", "vscode.dart", "vscode.debug-auto-launch", "vscode.debug-server-ready", "vscode.diff", "vscode.docker", "vscode.dotenv",
 	"vscode.emmet", "vscode.extension-editing", "vscode.fsharp", "vscode.git", "vscode.git-base", "vscode.github", "vscode.github-authentication", "vscode.go", "vscode.groovy", "vscode.grunt", "vscode.gulp", "vscode.handlebars", "vscode.hlsl", "vscode.html", "vscode.html-language-features", "vscode.ini",
@@ -39,6 +41,7 @@ const COLUMN_0:&[&'static str] = &[
 	"vscode.theme-red", "vscode.theme-solarized-dark", "vscode.theme-solarized-light", "vscode.theme-tomorrow-night-blue", "vscode.tunnel-forwarding", "vscode.typescript", "vscode.typescript-language-features", "vscode.vb", "vscode.vscode-api-tests", "vscode.vscode-colorize-perf-tests", "vscode.vscode-colorize-tests", "vscode.vscode-modern-icons", "vscode.vscode-test-resolver", "vscode.vscode-theme-seti", "vscode.xml", "vscode.yaml",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[&'static str] = &[
 	"copilot", "bat", "notebook-renderers", "clojure", "coffeescript", "configuration-editing", "cpp", "csharp", "css", "css-language-features", "dart", "debug-auto-launch", "debug-server-ready", "diff", "docker", "dotenv",
 	"emmet", "extension-editing", "fsharp", "git", "git-base", "github", "github-authentication", "go", "groovy", "grunt", "gulp", "handlebars", "hlsl", "html", "html-language-features", "ini",
@@ -48,6 +51,7 @@ const COLUMN_1:&[&'static str] = &[
 	"theme-red", "theme-solarized-dark", "theme-solarized-light", "theme-tomorrow-night-blue", "tunnel-forwarding", "typescript-basics", "typescript-language-features", "vb", "vscode-api-tests", "vscode-colorize-perf-tests", "vscode-colorize-tests", "theme-modern-icons", "vscode-test-resolver", "theme-seti", "xml", "yaml",
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 	1, 1, 1, 1, 1, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -57,6 +61,7 @@ const COLUMN_2:&[u16] = &[
 	1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 6, 2, 1, 1, 1,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[u16] = &[
 	7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
 	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,

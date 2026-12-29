@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"vs/code/browser/workbench/workbench.ts",
 	"vs/workbench/services/policies/common/accountPolicyService.ts",
@@ -270,6 +271,7 @@ const STRINGS:&[&'static str] = &[
 	"vs/platform/agentHost/node/shared/worktreeIsolation.ts",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"AESConstants", "AccountPolicyGateState", "AccountPolicyGateUnsatisfiedReason", "AcknowledgementKind", "ActionListItemKind", "ActivationKind", "AdjustCommandStartMarkerConstants", "AgentFeedbackKind", "AgentFeedbackState", "AgentHostAccessMode", "AgentHostClientConnectionKind", "AgentHostClientState", "AgentHostCompletionReferenceKind", "AgentHostKeepAwakeMode", "AgentHostLaunchKind", "AgentHostLogSourceKind",
 	"AgentHostMcpServerEnablementState", "AgentHostMcpServerSourceKind", "AgentHostMcpSupportReason", "AgentHostPermissionMode", "AgentHostProfileState", "AgentHostResumeSessionsMode", "AgentHostTransportFailureReason", "AgentHostTransportKind", "AgentHostUtilityModelUnavailableReason", "AgentPermissionKind", "AgentPermissionRequestKind", "AgentPluginItemKind", "AgentSessionApprovalKind", "AgentSystemNotificationKind", "AgentSystemNotificationWorkspaceKind", "AhpCommandMarkKind",
@@ -295,6 +297,7 @@ const COLUMN_0:&[&'static str] = &[
 	"VersionKind", "ViewMode", "ViewMode", "ViewState", "VolatileValueKind", "WidthConstants", "WindowKind", "WindowMode", "WorkbenchMode", "WorkbenchPhase", "WorkbenchState", "WorkspaceMcpConfigKind", "WorktreeCreationPhase", "XtermTerminalConstants",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	0, 1, 1, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 11, 8, 12,
 	13, 13, 13, 7, 14, 11, 15, 8, 16, 17, 18, 19, 20, 21, 21, 22,
@@ -320,6 +323,7 @@ const COLUMN_1:&[u16] = &[
 	240, 142, 241, 153, 242, 243, 244, 150, 245, 246, 245, 247, 248, 228,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[usize] = &[
 	3, 3, 5, 2, 3, 2, 3, 3, 4, 2, 10, 5, 2, 3, 3, 5,
 	6, 13, 14, 2, 4, 3, 4, 3, 4, 13, 4, 2, 3, 19, 2, 2,

@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"Capability/CommandRelay",
 	"Capability/DocumentService",
@@ -26,18 +27,22 @@ const STRINGS:&[&'static str] = &[
 	"Projection",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"cfg:CommandRelay", "cfg:DocumentService", "cfg:Window", "projection:Rails",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	0, 1, 2, 0,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	3, 3, 3, 4,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
 	"land_cap_command_relay", "land_cap_document_service", "land_cap_window", "Rails.md",
 ];

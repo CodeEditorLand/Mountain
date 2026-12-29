@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"vs/workbench/services/authentication/browser/authenticationService.ts",
 	"vs/workbench/contrib/debug/common/debugSchemas.ts",
@@ -61,6 +62,7 @@ const STRINGS:&[&'static str] = &[
 	"vs/workbench/contrib/welcomeGettingStarted/browser/gettingStartedExtensionPoint.ts",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"authentication", "breakpoints", "chatAgents", "chatContext", "chatInstructions", "chatOutputRenderers", "chatParticipants", "chatPlugins", "chatPromptFiles", "chatResources", "chatSessions", "chatSkills", "chatViewsWelcome", "colors", "commands", "configuration",
 	"configurationDefaults", "continueEditSession", "css", "customEditors", "debugVisualizers", "debuggers", "grammars", "iconThemes", "icons", "jsonValidation", "jsonValidationRegistry", "keybindings", "languageModelChatProviders", "languageModelToolSets", "languageModelTools", "languages",
@@ -68,6 +70,7 @@ const COLUMN_0:&[&'static str] = &[
 	"speechProviders", "statusBarItems", "submenus", "taskDefinitions", "terminalQuickFixes", "themes", "views", "viewsContainers", "walkthroughs",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	0, 1, 2, 3, 2, 4, 5, 6, 2, 7, 8, 2, 9, 10, 11, 12,
 	12, 13, 14, 15, 16, 1, 17, 18, 19, 20, 20, 21, 22, 23, 23, 24,
@@ -75,6 +78,7 @@ const COLUMN_1:&[u16] = &[
 	34, 35, 11, 36, 37, 18, 38, 38, 39,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	0, 1, 2, 3, 2, 4, 5, 6, 2, 7, 8, 2, 9, 10, 11, 12,
 	12, 13, 14, 15, 16, 1, 17, 18, 19, 20, 20, 21, 22, 23, 23, 24,

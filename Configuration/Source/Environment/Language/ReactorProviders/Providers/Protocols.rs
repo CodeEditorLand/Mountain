@@ -68,6 +68,21 @@ mod Proxies {
 			/// Every generated proxy row.
 			pub const ALL:&[$Tuple] = &[ $( ( $($Cell),+ ) ),* ];
 		};
+
+		(
+			Table = $Table:ident,
+
+			Tuple = $Tuple:ty,
+
+			Digest = $Digest:literal,
+
+			Lookup = $Lookup:ident,
+
+			Rows = $Rows:expr $(,)?
+		) => {
+			/// Every generated proxy row.
+			pub const ALL:&[$Tuple] = &$Rows;
+		};
 	}
 
 	include!("../../../../../Generated/Rest/Proxies.rs");

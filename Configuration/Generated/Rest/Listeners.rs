@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"View/Store/Adapters", "View/Store/Boundaries", "View/Store/Candidates", "View/Store/Capabilities", "View/Store/Changes", "View/Store/Channels", "View/Store/Checks", "View/Store/Columns", "View/Store/Commands", "View/Store/Compositions", "View/Store/Concepts", "View/Store/Conditions", "View/Store/Connections", "View/Store/Constraint", "View/Store/Consumers", "View/Store/ControlFlows",
 	"View/Store/Decisions", "View/Store/Deltas", "View/Store/Dialects", "View/Store/Env", "View/Store/Errors", "View/Store/Events", "View/Store/Exports", "View/Store/ExtensionPoints", "View/Store/Extensions", "View/Store/FactKinds", "View/Store/Features", "View/Store/Filters", "View/Store/FlowProjections", "View/Store/Freezes", "View/Store/Hooks", "View/Store/HostContracts",
@@ -27,6 +28,7 @@ const COLUMN_0:&[&'static str] = &[
 	"View/Store/Subscriptions", "View/Store/Substitutions", "View/Store/Surfaces", "View/Store/Terminals", "View/Store/Tools", "View/Store/Transition", "View/Store/Trees", "View/Store/Turns", "View/Store/Views", "View/Store/Workarounds",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[&'static str] = &[
 	"Adapter", "Boundary", "Candidate", "Capability", "Change", "Channel", "Check", "Column", "Command", "Composition", "Concept", "Condition", "Connection", "Constraint", "Consumer", "ControlFlow",
 	"Decision", "Delta", "Dialect", "Env", "Error", "Event", "Export", "ExtensionPoint", "Extension", "FactKind", "Feature", "Filter", "FlowProjection", "Freeze", "Hook", "Host_Contract",
@@ -36,6 +38,7 @@ const COLUMN_1:&[&'static str] = &[
 	"Subscription", "Substitution", "Surface", "Terminal", "Tool", "Transition", "Tree", "Turn", "View", "Workaround",
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[&'static str] = &[
 	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
 	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
@@ -45,6 +48,7 @@ const COLUMN_2:&[&'static str] = &[
 	"", "", "", "", "", "", "", "", "", "",
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
 	"Adapters.md", "Boundaries.md", "Candidates.md", "Capabilities.md", "Changes.md", "Channels.md", "Checks.md", "Columns.md", "Commands.md", "Compositions.md", "Concepts.md", "Conditions.md", "Connections.md", "Constraint.md", "Consumers.md", "ControlFlows.md",
 	"Decisions.md", "Deltas.md", "Dialects.md", "Env.md", "Errors.md", "Events.md", "Exports.md", "ExtensionPoints.md", "Extensions.md", "FactKinds.md", "Features.md", "Filters.md", "FlowProjections.md", "Freezes.md", "Hooks.md", "HostContracts.md",

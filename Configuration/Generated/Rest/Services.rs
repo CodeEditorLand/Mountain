@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"vs/platform/actions/browser/actionViewItemService.ts",
 	"vs/workbench/services/aiEmbeddingVector/common/aiEmbeddingVectorService.ts",
@@ -759,6 +760,7 @@ const STRINGS:&[&'static str] = &[
 	"unknown",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"IActionViewItemService", "IAiEmbeddingVectorService", "IAiRelatedInformationService", "IAiSettingsSearchService", "IAllowedExtensionsService", "IAllowedMcpServersService", "IAuthenticationAccessService", "IAuthenticationExtensionsService", "IAuthenticationMcpAccessService", "IAuthenticationMcpService", "IAuthenticationMcpUsageService", "IAuthenticationQueryService", "IAuthenticationService", "IAuthenticationUsageService", "IBuiltinExtensionsScannerService", "ICSSDevelopmentService",
 	"IChatAttachmentResolveService", "IChatOutputPartStateCache", "IChatService", "IChatVariablesService", "IChatWidgetHistoryService", "ICodeCompareModelService", "ICodeLensCache", "IContextPickService", "ICustomEditorLabelService", "IDefaultLogLevelsService", "IEditSessionsLogService", "IEditSessionsStorageService", "IEditorBreadcrumbsService", "IEditorCancelService", "IExtHostApiDeprecationService", "IExtHostAuthentication",
@@ -813,6 +815,7 @@ const COLUMN_0:&[&'static str] = &[
 	"workspaceFolderRepositories", "workspacePluginSettingsService", "workspaceSandboxPathService", "workspaceTagsService", "workspaceTrustEnablementService", "workspaceTrustManagementService", "workspaceTrustRequestService", "workspacesHistoryMainService", "workspacesManagementMainService", "workspacesService", "worktreeSendChoiceTargetService", "worktreeSuggestionService", "wslRelayClientFactory", "wslRemoteAgentHostMainService", "wslRemoteAgentHostService",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[&'static str] = &[
 	"IActionViewItemService", "IAiEmbeddingVectorService", "IAiRelatedInformationService", "IAiSettingsSearchService", "IAllowedExtensionsService", "IAllowedMcpServersService", "IAuthenticationAccessService", "IAuthenticationExtensionsService", "IAuthenticationMcpAccessService", "IAuthenticationMcpService", "IAuthenticationMcpUsageService", "IAuthenticationQueryService", "IAuthenticationService", "IAuthenticationUsageService", "IBuiltinExtensionsScannerService", "ICSSDevelopmentService",
 	"IChatAttachmentResolveService", "IChatOutputPartStateCache", "IChatService", "IChatVariablesService", "IChatWidgetHistoryService", "ICodeCompareModelService", "ICodeLensCache", "IChatContextPickService", "ICustomEditorLabelService", "IDefaultLogLevelsService", "IEditSessionsLogService", "IEditSessionsStorageService", "IBreadcrumbsService", "IEditorCancellationTokens", "IExtHostApiDeprecationService", "IExtHostAuthentication",
@@ -867,6 +870,7 @@ const COLUMN_1:&[&'static str] = &[
 	"IWorkspaceFolderRepositories", "IWorkspacePluginSettingsService", "IWorkspaceSandboxPathService", "IWorkspaceTagsService", "IWorkspaceTrustEnablementService", "IWorkspaceTrustManagementService", "IWorkspaceTrustRequestService", "IWorkspacesHistoryMainService", "IWorkspacesManagementMainService", "IWorkspacesService", "IWorktreeSendChoiceTargetService", "IWorktreeSuggestionService", "IWSLRelayClientFactory", "IWSLRemoteAgentHostMainService", "IWSLRemoteAgentHostService",
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 7, 12, 13, 14,
 	15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 25, 26, 27, 28, 29,
@@ -921,6 +925,7 @@ const COLUMN_2:&[u16] = &[
 	722, 723, 724, 725, 726, 726, 726, 727, 728, 729, 730, 731, 732, 733, 733,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[u16] = &[
 	734, 735, 735, 735, 735, 735, 734, 735, 734, 734, 734, 735, 735, 734, 735, 736,
 	734, 734, 735, 735, 735, 734, 734, 734, 735, 735, 735, 735, 734, 734, 735, 735,
@@ -975,6 +980,7 @@ const COLUMN_3:&[u16] = &[
 	734, 735, 736, 735, 735, 735, 735, 737, 737, 735, 734, 734, 737, 735, 735,
 ];
 
+/// Packed column COLUMN_4 in row order.
 const COLUMN_4:&[usize] = &[
 	43, 1, 3, 3, 24, 21, 11, 7, 4, 3, 4, 7, 74, 7, 2, 4,
 	8, 5, 177, 3, 3, 0, 1, 22, 12, 7, 3, 5, 2, 0, 7, 5,

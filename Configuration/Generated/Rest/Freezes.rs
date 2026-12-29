@@ -18,6 +18,7 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"Build",
 	"IWTNMMMMMM",
@@ -53,41 +54,49 @@ const STRINGS:&[&'static str] = &[
 	"Env/ProductVersion",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"Build/Concept/concepts/Set", "IWTNMMMMMM/Platform/vs/base/common/platform/isCI", "IWTNMMMMMM/Platform/vs/base/common/platform/isChromeOS", "IWTNMMMMMM/Platform/vs/base/common/platform/isElectron", "IWTNMMMMMM/Platform/vs/base/common/platform/isIOS", "IWTNMMMMMM/Platform/vs/base/common/platform/isLinux", "IWTNMMMMMM/Platform/vs/base/common/platform/isLinuxSnap", "IWTNMMMMMM/Platform/vs/base/common/platform/isMacintosh", "IWTNMMMMMM/Platform/vs/base/common/platform/isMobile", "IWTNMMMMMM/Platform/vs/base/common/platform/isNative", "IWTNMMMMMM/Platform/vs/base/common/platform/isWeb", "IWTNMMMMMM/Platform/vs/base/common/platform/isWindows", "IWTNMMMMMM/Product/product/applicationName", "IWTNMMMMMM/Product/product/commit", "IWTNMMMMMM/Product/product/dataFolderName", "IWTNMMMMMM/Product/product/embedderIdentifier",
 	"IWTNMMMMMM/Product/product/nameLong", "IWTNMMMMMM/Product/product/nameShort", "IWTNMMMMMM/Product/product/quality", "IWTNMMMMMM/Product/product/serverApplicationName", "IWTNMMMMMM/Product/product/sharedDataFolderName", "IWTNMMMMMM/Product/product/urlProtocol", "IWTNMMMMMM/Product/product/version",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 	1, 1, 1, 1, 1, 1, 1,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
 	2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
 	4, 4, 4, 4, 4, 4, 4,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[u16] = &[
 	5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7,
 	7, 7, 7, 7, 7, 7, 7,
 ];
 
+/// Packed column COLUMN_4 in row order.
 const COLUMN_4:&[&'static str] = &[
 	"Set", "isCI", "isChromeOS", "isElectron", "isIOS", "isLinux", "isLinuxSnap", "isMacintosh", "isMobile", "isNative", "isWeb", "isWindows", "applicationName", "commit", "dataFolderName", "embedderIdentifier",
 	"nameLong", "nameShort", "quality", "serverApplicationName", "sharedDataFolderName", "urlProtocol", "version",
 ];
 
+/// Packed column COLUMN_5 in row order.
 const COLUMN_5:&[u16] = &[
 	8, 9, 9, 9, 9, 9, 9, 9, 9, 10, 9, 10, 11, 12, 13, 14,
 	15, 15, 16, 17, 13, 11, 18,
 ];
 
+/// Packed column COLUMN_6 in row order.
 const COLUMN_6:&[&'static str] = &[
 	"cfc06fab7b280e27aadcdd7ee52485eff4572e260c66b15320f2eaf841f11094", "80bc89ac76c4f71dc556dad20550a3ad9d6359f862c9a6d99cc66d7d754716c2", "848f4a49cd14e7876446cc1ce26ace5ee1b7e22afb47dccfcb68374ca86cc847", "52814299c40cccfb948ed6aec0b7c8e8a4b30db329aadd4185ed8ed5728a58a1", "a8e01711c4686c734183ec0c6f4ff054bd30ade14ac95eb97b36bf36a20d9b52", "a9194d21dc68df24abc1a2e8a5c79ef7819827bf86b84386938542c61588050c", "4d883785918b53a884e36b959075b281f02cd678157e9c119e9e6ec20c73183f", "16300beda8ca0354695cb904be756f162de3de2bab34d55855f059ebfca04d27", "111f9e93c88dd2e6365c5e72710d476597a92bafc12564af04799669e4871f93", "fb5b31b9c997bfcabb0bbee482aa9aef866354ef71383617dfd2c58e31a39ed4", "b6c656be79dfb68827527c190e687e8f8ee48189a6985697a242a5700470b7a2", "6d732e17469ffe45eee953e5bf32cd09513804922ba89d7cdd38a5e1eaa43dce", "6b40d1377e11b59638070328324e09573558485218e3c5a95fb8080ca5faf357", "ca634f60e4f1422bb2f7d730e3d032805a187872e468c35d6b83d80cdfcf9663", "56c6cdaf3d5025a241ea0647a37d1d332116b59aa9da0e075a80ae4251bf6f14", "74c5c0c9b2b9a31341ee33fecd8a6a13c9c26bcab4410a09e76200883829ef60",
 	"d8dcd9b5d3da2e73543c4978a9d95b503c9637f7c4fc498f455b6b511d8d33af", "78ccc7221f56a967d9c063e783fdfd9f321b0f310c9d23123e9791010c0f9e14", "0ec01756815a3ebe47e7ea2b5f028b703f5a459a568e3ab8ce76255b85ab87b6", "779daf1c78668509ad0911718ea327c93b88b393a9fc8379a53c00b67cd37815", "5763c978748d832d002fc0aec81e0eb232a19b28e6d65557434e099193f78201", "519a9f273d0875e28a2bb05a521e9ca028667ac9278906cab6b67dd5544f136b", "2dfd56c55924e1a6d37b3c0e55ff3b4109d6dcdf24c614188a6ecc25286db83a",
 ];
 
+/// Packed column COLUMN_7 in row order.
 const COLUMN_7:&[u16] = &[
 	19, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 21, 22, 23, 24,
 	25, 26, 27, 28, 29, 30, 31,

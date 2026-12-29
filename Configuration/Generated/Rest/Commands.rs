@@ -24,6 +24,7 @@ pub const DIGEST:&str = "79f671adf34b0ec450ac7b7e2fb6a88a90dfbb44d2d96aabfc7f87d
 
 pub const COUNT:usize = 2800usize;
 
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"Report Issue",
 	"Restart",

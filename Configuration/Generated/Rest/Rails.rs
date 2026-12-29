@@ -18,11 +18,13 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
 	"Off",
 	"On",
 ];
 
+/// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"Capability/Accessibility", "Capability/AccessibilitySignal", "Capability/AccessibilitySignals", "Capability/Accounts", "Capability/Action", "Capability/ActionWidget", "Capability/Actions", "Capability/Activity", "Capability/AgentEditorComments", "Capability/AgentHost", "Capability/AgentPlugins", "Capability/AgentsMode", "Capability/AgentsVoice", "Capability/AiEmbeddingVector", "Capability/AiRelatedInformation", "Capability/AiSettingsSearch",
 	"Capability/AiToolUsage", "Capability/Api", "Capability/ArtifactIntegrations", "Capability/Assignment", "Capability/Authentication", "Capability/AuxiliaryWindow", "Capability/Backup", "Capability/Banner", "Capability/BaseBrowser", "Capability/BaseCommon", "Capability/BaseNode", "Capability/BaseParts", "Capability/BracketPairColorizer2Telemetry", "Capability/BrowserView", "Capability/BulkEdit", "Capability/CallHierarchy",
@@ -42,6 +44,7 @@ const COLUMN_0:&[&'static str] = &[
 	"Route/workbench.action.openWalkthrough", "Route/workbench.action.reloadWindow",
 ];
 
+/// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[u16] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -61,6 +64,7 @@ const COLUMN_1:&[u16] = &[
 	1, 1,
 ];
 
+/// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u64] = &[
 	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -80,6 +84,7 @@ const COLUMN_2:&[u64] = &[
 	1, 1,
 ];
 
+/// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
 	"5a5f26ad204a40e10706b9d8e279f69762fdc2b373ffd2c4cd66051487775b6f", "db0f86c56d200406403f980c2da0a0e1f37812248767feb3f43406943c8ff525", "da0b16b7bb3a1f969a04477cbf4c16ab346ec89423e657633c91be004545cf6b", "2cadf55baf42102c808ae5ec3d9609c1fc7768071e448e271dfb53de63257b28", "4bae76774ad5a060f2a892c44ee28bba09887791b5bec803a1c6ded1afb7e628", "90365852779ff99a2f7b0e280f87a28c0d7a1c69655ab78c519d109f436df278", "5f9e46060d4fec06fefe69ba0295131cecc83261e8b1189a2b969e2c3ec5326f", "a11a2043f9c0cf2011b47568483fa9d10238e862b6d635119cf304e16aa6447f", "2db2dbfef55bdc04cd7727fac7382083533c6ac083ce21e577123e1ae034254f", "541acbfc208bfedfab7054cad3d54ed213f6d4cf4ffb84df0c492496fdcd844d", "5b527d7456268d04212c71007fadc3a10c5dc1a61d30f0bc91106ec7b1da771e", "e3b044b49572f30345957e4eb76c572e395ac4d0ae61bdd53f6174ac3550e9fc", "a08f8760536dd0a07518e127f4bc259ab9e6f57e68196e6f29c86ec3fd4a7a4c", "787c4c3e26e782e21dd6d9a732a76eb49f1654b09c96f5e78e6ff1bd569b3f5b", "f92d10cf580b09f9097faee3f915c35ba4dd9c7d3267d5a37c8472a4010372ac", "42fadeb15258c2a55b7e320ca91419295a1813ca2d3de19169b43eac439286d1",
 	"96951e0faadf826e7682eb0f606bb502880b1138a3bdb46b102ecefd95511e6c", "a05554694466fd0c01766b715c6fffa3d044d7e50cd13c10abf23b84eb942d89", "ae1b942805c66078813a2d659af8b8f00f86a0333e8d096319d0276011a657ac", "c9921db16826da585c48727d2cb96183fb9a2c835c1cc74f7495ea7e63603410", "56fdae3a108e15570b1a5c0f76850af59c9746c40dee60afc5f2de41dd4eed22", "c45fb430a1ff1c0ca30b3c7cb52bf318db04b914238a0f6e084415ceef34e6da", "2c819bb75393e64c726088e713cc319a08ad6c840311d80dd8050da89becf5c4", "c2701b9207a7b2e2751dbd0f1549cd88abc6a2e4b89f6ef9a870a7122fbba1a5", "d3e2e9482f8afacbac4bb9442424ce8a4f84cb5d3c5d8f38cf796ba12e56d7b3", "755372e44a544253e4ae85b84b5da568d02f8a092ff8c317fef446b34f8a7215", "4367c8c9c17421040acd9b54c0ac19333e76b49050b84e1b4d42b8302d2405dc", "f617a7efa0bcd7878884a46760eeb4bcf1c86b37e43dc7a0848caad9e4926f30", "d155b85b8d13537111444a2f98a65958d0a32c7c98e31a9402790d0226489182", "0b188e22b018feb9084d6bc69277bcf32c29cf72f80ae237aaa7fd06c141fcda", "5622d7b9fec5732d56b07138c075d337b6fac4f1da9e70b7c8f38545590604a8", "10bad6e5545dfcb7e7770c46c89ab0f840244afc0df9ac71f04669a4a675c2a4",
