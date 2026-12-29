@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `OverrideAndNativeResolution`: asserts `ProviderLookup::Resolution::
-//!   ResolveSurface`/`ResolveFeature` map a `ProviderType` through the
-//!   generated feature map, prefer the authored `Override::Surfaces` row under
+//! - `OverrideAndNativeResolution`: asserts
+//!   `ProviderLookup::Resolution::ResolveSurface`/`ResolveFeature` map a
+//!   `ProviderType` through the generated feature map, prefer the authored
+//!   `Override::Surfaces` row under
 //!   `Surface_Override` (the registration row is `Discard`, so it acknowledges
 //!   without relaying), replay a `Native` row through
 //!   `Generated::Index::Contract::Registry::Native`/`Handle` and the
