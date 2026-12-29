@@ -38,7 +38,9 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 	for Path in Files.iter() {
 		if std::fs::canonicalize(Path).ok().is_some_and(|Item| {
 			Some(&Item) == Own.as_ref()
-				|| Own_Directory.as_ref().is_some_and(|Directory| Item.starts_with(Directory))
+				|| Own_Directory
+					.as_ref()
+					.is_some_and(|Directory| Item.starts_with(Directory))
 		}) {
 			continue;
 		}

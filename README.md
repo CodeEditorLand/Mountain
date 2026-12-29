@@ -315,9 +315,15 @@ writes into `Configuration/Generated/Rest/`.
     `InitializationData`; `TerminalProvider` sends `$acceptDefaultProfile` at
     [Cocoon][Cocoon] 🦋 connect (`SendDefaultProfileAtInit`);
     `Providers::AsExternalUri` returns the shared `Components` reply and opens
-    tunnels on demand; SCM `UpdateSourceControl`/`RegisterInputBox` refuse
-    unknown handles with `InvalidArgument`; and `NativeHost::HostMisc` runs
-    Linux `notify-send` for `nativeHost:showToast`.
+    tunnels on demand; SCM provider, group and resource state is owned by the
+    stock renderer `MainThreadSCM` (Mountain keeps no SCM mirror:
+    `Configuration/Source/Command/SourceControlManagement/Status/GetAllSourceControlManagementState.rs`
+    returns empty maps, and `Configuration/Source/VSCodeAPI/scm/createSourceControl.rs`
+    is the pure `createSourceControl` decision tile), while `UpdateSourceControl`
+    and `RegisterInputBox` exist only as declarations on `Common`'s
+    `SourceControlManagement::Provider` trait with no Mountain implementation;
+    and `NativeHost::HostMisc` runs Linux `notify-send` for
+    `nativeHost:showToast`.
 
 - **Provider and Bridge Limits.**
 
