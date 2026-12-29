@@ -1,0 +1,2252 @@
+{
+  "Schema": "Land.Certificate/1",
+  "Machine": "land-derivation/1",
+  "Domain": "tools.tauri-surface",
+  "Generator": "Maintain Tools TauriSurface",
+  "Version": "2",
+  "Input": "60958fefb160ca8d7527d9a21067636c7ed119e3dffb93566f29e102d06350cc",
+  "Key": "60958fefb160ca8d7527d9a21067636c7ed119e3dffb93566f29e102d06350cc",
+  "Dependencies": [],
+  "Stages": [],
+  "Inputs": [
+    {
+      "Path": ".config/land/generated/Profile_Descriptors.rs",
+      "Kind": "File",
+      "SHA256": "1a60d16b3300037d40e9c96954199cddeda6edab84299f41ab0d318c803c9041",
+      "Bytes": 188755
+    },
+    {
+      "Path": ".config/land/generated/pairings.toml",
+      "Kind": "File",
+      "SHA256": "20a9ebb656276723a97bdc56e02e3d7f078cd317a2fb1dda327ebd87849d0d4e",
+      "Bytes": 33710
+    },
+    {
+      "Path": ".config/land/generated/profiles",
+      "Kind": "Directory",
+      "SHA256": "62bc8e609f078204b1ebd7e94c44421d8842f601c5adc88b5447e5b3fe8482b0",
+      "Bytes": 299894
+    },
+    {
+      "Path": ".config/land/profiles.toml",
+      "Kind": "File",
+      "SHA256": "2c2c31f781caa4adec3d11abcc68a65d6aa96b03c10d3a7cd83938938584b837",
+      "Bytes": 3457
+    },
+    {
+      "Path": "Element/Cocoon/Source",
+      "Kind": "Directory",
+      "SHA256": "8a047037ac4161f39ed0d72cdafa36fc5a018a1bf4a46346662a0d2d46ceb276",
+      "Bytes": 2774658
+    },
+    {
+      "Path": "Element/Common/Configuration/Source",
+      "Kind": "Directory",
+      "SHA256": "7823a2d6f2c61b1a3151967095363b600f220ce6f8225e198c81f073bb159a89",
+      "Bytes": 2915579
+    },
+    {
+      "Path": "Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
+      "Kind": "File",
+      "SHA256": "095c6861fd987905a856f978fc346fddd1908b12aeafa0efc026d2acb7a61206",
+      "Bytes": 1599
+    },
+    {
+      "Path": "Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
+      "Kind": "File",
+      "SHA256": "dc546b5f593ab3120a798d82d4f7dc538fa539d7c65aeac01e9a6b029e7c80d2",
+      "Bytes": 918
+    },
+    {
+      "Path": "Element/Mountain/Cargo.toml",
+      "Kind": "File",
+      "SHA256": "d08b21ca853bd647d25992580c4d92c54249eb5d03b7319cf896bef5c3304f26",
+      "Bytes": 17809
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Source",
+      "Kind": "Directory",
+      "SHA256": "18fad13f0a06e010bb8430ea1e56833137e96a48b05c5734f30f1f0c9abd428b",
+      "Bytes": 15424312
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs",
+      "Kind": "File",
+      "SHA256": "c8953e07372b237655105ac06e4f05e4e09e584777e533d132cf5cd3cd7aef06",
+      "Bytes": 21025
+    },
+    {
+      "Path": "Element/Mountain/Configuration/TauriSecurity.json",
+      "Kind": "File",
+      "SHA256": "13a9411a2ce8fa695ddf4f1d448786d4bfa9a2d745029d0fe5b0ba661a6dc647",
+      "Bytes": 1143
+    },
+    {
+      "Path": "Element/Mountain/tauri.conf.json",
+      "Kind": "File",
+      "SHA256": "03fdce983867dfa915df88e61d0d0374633f18dc479a6854e250e3568f6b21d3",
+      "Bytes": 4043
+    },
+    {
+      "Path": "Element/Mountain/tauri.conf.prod.json",
+      "Kind": "File",
+      "SHA256": "e7cbbe0f5d066a4fbe221570fcf1b624390ecc968b21265a5c43ec9f726df5f7",
+      "Bytes": 4880
+    },
+    {
+      "Path": "Element/Mountain/tauri.microsoftstore.conf.json",
+      "Kind": "File",
+      "SHA256": "a42fc45215375bde0669ada689dbf15444ef3893d87ea1d8270ab1b5df2c1c14",
+      "Bytes": 216
+    },
+    {
+      "Path": "Element/Rest/Configuration/Source",
+      "Kind": "Directory",
+      "SHA256": "7cff07fb61e1b79739f6b2f28f9ee32d417f986d4e6f546e12b818dbcbd53b76",
+      "Bytes": 3484609
+    },
+    {
+      "Path": "Element/Sky/Source",
+      "Kind": "Directory",
+      "SHA256": "62a52bbd878d2e90c22f22c1cd2174b993d4de594e18975d44af6d954926818c",
+      "Bytes": 4636750
+    },
+    {
+      "Path": "Element/Wind/Source",
+      "Kind": "Directory",
+      "SHA256": "34973e7ab7cabcc5785f654324185e45b86ca697d336861b1712e03c45e54b51",
+      "Bytes": 703598
+    },
+    {
+      "Path": "Substrate/Hosted/Source/MIME/FromExtension.rs",
+      "Kind": "File",
+      "SHA256": "a5a4f0233a38dc90ee2008c1443d7f0c8a719d77a6bef232ef29e39656973677",
+      "Bytes": 2121
+    },
+    {
+      "Path": "Target/Knowledge.redb",
+      "Kind": "File",
+      "SHA256": "442c0ff393179629ef0af1d624bdd579155f59b27fa8e770ea43b7b206306802",
+      "Bytes": 759173120
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "Element/Mountain/Configuration/Generated/Tauri/Security.rs",
+      "Kind": "File",
+      "SHA256": "57b9dae25c150d37a679bca033db1a0258b206b0146dd98a148d92bce2a64675",
+      "Bytes": 5709,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs",
+      "Kind": "File",
+      "SHA256": "050c2e8771548017d9c056035eacf1eeb7fcfa6adc7113d96c1d46edf6a95cbb",
+      "Bytes": 31697,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/capabilities/default.json",
+      "Kind": "File",
+      "SHA256": "212489bb726eb5d56266d95992fe38c43e32cf252236f71fb0a333e8a12d1ab8",
+      "Bytes": 554,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/default.toml",
+      "Kind": "File",
+      "SHA256": "945d701538e9eb2b1b988415980a229e69bf3668cd3e965191adc4697dac2159",
+      "Bytes": 4471,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/bundler-preparation-reactor.toml",
+      "Kind": "File",
+      "SHA256": "bf1bc78cef3a9f9aa19600c966115320e28efe200c5f8671137981d2432799da",
+      "Bytes": 3838,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/bundler-preparation.toml",
+      "Kind": "File",
+      "SHA256": "d365bed9eea86c0ac098912b1c38c1b5848de53ba65975d9956fb258cf32d6fd",
+      "Bytes": 3814,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-browser-bundled-reactor.toml",
+      "Kind": "File",
+      "SHA256": "97c50234ab8b8cc2c3cf65ea43f3844cf2e22d88262658ee4f81144f756d57b3",
+      "Bytes": 3844,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-browser-bundled.toml",
+      "Kind": "File",
+      "SHA256": "1b0d2eaeb90edc76752ffabce777e7e3f610f62cda137370970c1393132227df",
+      "Bytes": 3820,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-bundled-all-reactor.toml",
+      "Kind": "File",
+      "SHA256": "42a1a32e760a3cc11c7216ebedbe5ce34ca5432997cf88db3fe0d5dd75c95ce8",
+      "Bytes": 3852,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-bundled-all.toml",
+      "Kind": "File",
+      "SHA256": "429bb2932a4ecb4429c6bddec828a854040a7988e54ee274980d64c13ba726f4",
+      "Bytes": 3828,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-bundled-reactor.toml",
+      "Kind": "File",
+      "SHA256": "ca4af2ff25e142ee55b4b2b4ec04e150746477e6d9e6081cb5d1b819822f0a55",
+      "Bytes": 3840,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-bundled.toml",
+      "Kind": "File",
+      "SHA256": "05ba22a813e800fa8c5ed5438703ae017b7efa1ca68afc049b55d3ca3bc38251",
+      "Bytes": 3816,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-electron-bundled-reactor.toml",
+      "Kind": "File",
+      "SHA256": "5a1f50805edf9106878650d914363c67f6bd35eaf43077739fcb954adc44a8c4",
+      "Bytes": 3867,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-electron-bundled.toml",
+      "Kind": "File",
+      "SHA256": "8db9f0a219423ab686ec54f7d6187c55fb990926ef3f85f92ca878079da0d83a",
+      "Bytes": 3843,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-electron-reactor.toml",
+      "Kind": "File",
+      "SHA256": "f99a8d6174f799533dcb359c92d95db014f5909d964ab707bc7c483b08f51b79",
+      "Bytes": 3843,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-electron.toml",
+      "Kind": "File",
+      "SHA256": "ae4857b33ccc883fc051db71819c46259154c2699eaf440fcd5f29c15d2ca285",
+      "Bytes": 3819,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-embedded-reactor.toml",
+      "Kind": "File",
+      "SHA256": "c790fafbdc330c4ef882414e96ef152bd0816fb0ad151787ded7b321af8cdece",
+      "Bytes": 3843,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-embedded.toml",
+      "Kind": "File",
+      "SHA256": "50e5f84b7759164e00bbf73a6a283d3d20b0b9e1e9842e606f2f627059deec62",
+      "Bytes": 3819,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-grove-reactor.toml",
+      "Kind": "File",
+      "SHA256": "03df79369bcfcc38757659792bc7064c73fa9fce3078a96966e2aa80f4876f07",
+      "Bytes": 3834,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-grove-web-reactor.toml",
+      "Kind": "File",
+      "SHA256": "92b04d04302b1dffde4e6724063e7e78cd300a85b12f5dc054ab3aa997ad94b4",
+      "Bytes": 3826,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-grove-web.toml",
+      "Kind": "File",
+      "SHA256": "8cf841bc3b68c3ae85da66cddfafff6b996023f6c62c576c2d5eeea51a76c564",
+      "Bytes": 3802,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-grove.toml",
+      "Kind": "File",
+      "SHA256": "52e70cfbfbe27341e882a7701ea0282358c2fda2a4d8dc138ccc42de0319ba15",
+      "Bytes": 3810,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-headless-reactor.toml",
+      "Kind": "File",
+      "SHA256": "af1186b0667f9dfe0416b976ba48699bf399c5fefea22c5b28011b4199a26f3e",
+      "Bytes": 3823,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-headless.toml",
+      "Kind": "File",
+      "SHA256": "5f6071cba46415f34af6014f30025aaf8854e643e6b2735c61e022427edaba98",
+      "Bytes": 3799,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-ipc-reactor.toml",
+      "Kind": "File",
+      "SHA256": "32d6f62662a59caf4b1ee764a6532580f91852c709e57abe1d14f40b3f6ea377",
+      "Bytes": 3828,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-ipc.toml",
+      "Kind": "File",
+      "SHA256": "c6454eeca4a2d1ecc99b8efac688b7a5e0dc0e8d4e56e2091e8eab42517e78fb",
+      "Bytes": 3804,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-minimal-reactor.toml",
+      "Kind": "File",
+      "SHA256": "82f94b25e8240af560421513bbb99ba377127f43b7390cfaa1765bd9b6d58b16",
+      "Bytes": 3840,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-minimal.toml",
+      "Kind": "File",
+      "SHA256": "4f7121150230186c6b52c2bf43136cd8a0ddb3ac6b0c942d259606a2d2a7907a",
+      "Bytes": 3816,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-mountain-reactor.toml",
+      "Kind": "File",
+      "SHA256": "095ee8c9695ff59dc3fd1af77aef3a3cc94af71a84791b62c4eb1ff57a7d5c45",
+      "Bytes": 3843,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-mountain.toml",
+      "Kind": "File",
+      "SHA256": "cf2ce0449592bb123383eeaf1116bc5a48179b5fd142ed6e972699a95a413ed4",
+      "Bytes": 3819,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-reactor.toml",
+      "Kind": "File",
+      "SHA256": "ea5d2506c2949a11b927566ecb36b3a7d7cff9d55c52bacf33bd85848096414a",
+      "Bytes": 3816,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-remote-reactor.toml",
+      "Kind": "File",
+      "SHA256": "d31847b18d038b1f9afdd33286562d7fb52176c7599ddacc115d029580e8137f",
+      "Bytes": 3837,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-remote.toml",
+      "Kind": "File",
+      "SHA256": "edbc4939db5596dbbd7d145de21ecd0a92dc3cbd6cb7098a17f602047c7bd3d5",
+      "Bytes": 3813,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-server-node-reactor.toml",
+      "Kind": "File",
+      "SHA256": "554aa0117d01346c5b6a054f767822e02e2b6b277d93a2110e34fe78b92c3a8d",
+      "Bytes": 3832,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-server-node.toml",
+      "Kind": "File",
+      "SHA256": "5c050ab8bb075148b6de75232eba6ffeba6864c4bd6bd22c6414bac4450cac73",
+      "Bytes": 3808,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-server-reactor.toml",
+      "Kind": "File",
+      "SHA256": "e69e3597daf737f81138e09477a300579beb8afbc55c6ba33596bb84799f423a",
+      "Bytes": 3837,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-server.toml",
+      "Kind": "File",
+      "SHA256": "999afca3f6e85ee36d9e4c298bea010284083852b34dd5de258fb5d93c43d312",
+      "Bytes": 3813,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-sessions-bundled-reactor.toml",
+      "Kind": "File",
+      "SHA256": "9cf72f93575a2f93b071743d8bc319bf38178d2dcbb750735b1c4eea085ec5ac",
+      "Bytes": 3867,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-sessions-bundled.toml",
+      "Kind": "File",
+      "SHA256": "f1edfd08dc1fa08c2da2332d910a03630d99f6c12ce0a6bb466123c86ef9324c",
+      "Bytes": 3843,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-sidecar-reactor.toml",
+      "Kind": "File",
+      "SHA256": "4635e3f8441e6931b069000efbe7a37aaa265f750475469c8aa1a1bb67a77a61",
+      "Bytes": 3840,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-sidecar.toml",
+      "Kind": "File",
+      "SHA256": "01f6425ecc335fd0985c88fa6b38cd6fef9ea76ec9bc3736ef8d7477b16eb44a",
+      "Bytes": 3816,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-sky-reactor.toml",
+      "Kind": "File",
+      "SHA256": "d34d377d19feb82686795f2c060635aa8f4a488e0c51d91059b3516c0048bcc2",
+      "Bytes": 3828,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-sky.toml",
+      "Kind": "File",
+      "SHA256": "cbda9e7c6cdded1e7938356fa4a855315c0ba82415e1502307a7017df75b3c3c",
+      "Bytes": 3804,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-static-reactor.toml",
+      "Kind": "File",
+      "SHA256": "b85d594b49f1a215154c45a2d822871d747d701121490dc487ebfe11e415331b",
+      "Bytes": 3837,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-static.toml",
+      "Kind": "File",
+      "SHA256": "112ae268a6af92802d5fcf6da992fab4da50db874c1e18e39c5008127caa6e8a",
+      "Bytes": 3813,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-vine-grpc-reactor.toml",
+      "Kind": "File",
+      "SHA256": "060f4d122dfc98261f8a469836ca3ee9a619f2082d43dbbb9bf6495e2ea3292c",
+      "Bytes": 3846,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-vine-grpc-web-reactor.toml",
+      "Kind": "File",
+      "SHA256": "faa3a5bbb6bd25a2ce7c727ada80e220067e49a2dd3a382433ccc4fef3e47588",
+      "Bytes": 3858,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-vine-grpc-web.toml",
+      "Kind": "File",
+      "SHA256": "d5ac776f54790a8e2eb1167613257095bacad572ba9920c6e5f57c49e55d967d",
+      "Bytes": 3834,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-vine-grpc.toml",
+      "Kind": "File",
+      "SHA256": "52d69a086818d4123bc758a60d45386d030a6bbc693af34f6a19f60c367bca5a",
+      "Bytes": 3822,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-workbench-bundled-reactor.toml",
+      "Kind": "File",
+      "SHA256": "12d375a2d6f20eb080728125b5879c63f009e62dbc9d3bebdad60a928e7bbaca",
+      "Bytes": 3870,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-workbench-bundled.toml",
+      "Kind": "File",
+      "SHA256": "d8a6192b5bba5afabdcf1619ca692fda1227c422d20a0a8cadf5ffc8e473038a",
+      "Bytes": 3846,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-worker-reactor.toml",
+      "Kind": "File",
+      "SHA256": "7aacb1ab28ae257727c623878ee5dc2b5ed03e4311a949d7f0fa1f7256939b1e",
+      "Bytes": 3837,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug-worker.toml",
+      "Kind": "File",
+      "SHA256": "9c7f346ba5f539703e07a9131534094024515fdb621d2d88e7b02d29b6b644fe",
+      "Bytes": 3813,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/debug.toml",
+      "Kind": "File",
+      "SHA256": "ed249c66209c481e400a7c753f5d6e83c2404ff79302c9303b7b64d2f004da4c",
+      "Bytes": 3792,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/oxc-bundle-reactor.toml",
+      "Kind": "File",
+      "SHA256": "f088faa13b292b4657f0e969ba8a27c0eb74b799a53b0447fc23cadfce2b992a",
+      "Bytes": 3811,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/oxc-bundle.toml",
+      "Kind": "File",
+      "SHA256": "32f9911672a8baaaa71111fbc8449ff7ab24f5e1f214ac38be8e62a82a2f7949",
+      "Bytes": 3787,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-bundled-reactor.toml",
+      "Kind": "File",
+      "SHA256": "59b9fdcf6d1d5924d8ac6a8ce041f2eacb38dd3c65c3ed5983b3c83552065a85",
+      "Bytes": 3835,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-bundled.toml",
+      "Kind": "File",
+      "SHA256": "94003bff2cacddb9f14bf89fc2a99991a187d9ba54b528b86aa844c91c491087",
+      "Bytes": 3811,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-embedded-reactor.toml",
+      "Kind": "File",
+      "SHA256": "3a6eb38be0ffce52447614e48951a0b655fdf350ebccca3240ce95df4b445170",
+      "Bytes": 3838,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-embedded.toml",
+      "Kind": "File",
+      "SHA256": "a921bbc2fddfc03c5625dd2e7554b55db9aff39f22017d7c28aa1c777d1f721f",
+      "Bytes": 3814,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-grove-reactor.toml",
+      "Kind": "File",
+      "SHA256": "c9f862c9c2e0850c10d6c88e3b5e3c1380cc73ca4847fe7a90168cf786661fb7",
+      "Bytes": 3829,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-grove-web-reactor.toml",
+      "Kind": "File",
+      "SHA256": "78a9a0b48fd410624fbd7b406fe698d4dfb08f070953dda4ac96f28c81e1e3f5",
+      "Bytes": 3841,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-grove-web.toml",
+      "Kind": "File",
+      "SHA256": "5cdfe9a08bf94e61a13ec7ee213b18f888b76bf2faff55711569b7f8203ceb12",
+      "Bytes": 3817,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-grove.toml",
+      "Kind": "File",
+      "SHA256": "958ef6a320ed47adc362b3fc08fbd588a9e7a2a692502506e5cb60b6d036c0dd",
+      "Bytes": 3805,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-headless-reactor.toml",
+      "Kind": "File",
+      "SHA256": "0f4553a0a1628fbb8795927149e4bd30588587216782947884d01d700466ce6c",
+      "Bytes": 3838,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-headless.toml",
+      "Kind": "File",
+      "SHA256": "50c555f88b420dce7c40f1c2d3080d8cbea2c36105820561bc329a03068f13a7",
+      "Bytes": 3814,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-ipc-reactor.toml",
+      "Kind": "File",
+      "SHA256": "df353075ccb88be2ef114f117895d5af2041ef011039dc4ebb08913a0eb90fd5",
+      "Bytes": 3823,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-ipc.toml",
+      "Kind": "File",
+      "SHA256": "06ae93b499bac9e59fc91794d7529781d63440bddd9cb4021b7a9759ddf95383",
+      "Bytes": 3799,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-minimal-reactor.toml",
+      "Kind": "File",
+      "SHA256": "642b30d55ea53f41bb8e2bfc6fb4d5084528cd79eee3e61c8d4c0c6ae1f878ab",
+      "Bytes": 3835,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-minimal.toml",
+      "Kind": "File",
+      "SHA256": "a537c9479ab53f7d8e1f849cb1d63660cc9d2257b1e325c8b9bc59e9ef0f209c",
+      "Bytes": 3811,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-reactor.toml",
+      "Kind": "File",
+      "SHA256": "07d1eca32fc7c230e46ae3461f29e21e5f7d34c28cc31204fbde7bd96b00ca52",
+      "Bytes": 3811,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-remote-reactor.toml",
+      "Kind": "File",
+      "SHA256": "03d75e043d4336f6163851ddbce1280d39a9dd313f4a7c9115e8a5f48dc2179a",
+      "Bytes": 3832,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-remote.toml",
+      "Kind": "File",
+      "SHA256": "ad3bccf88acf25fef9594a687eefaf72789d467ddf5d0f24545d60a0705e4396",
+      "Bytes": 3808,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-server-node-reactor.toml",
+      "Kind": "File",
+      "SHA256": "c98a33c5cee8464455b9ec34388b431ed32867831aec30901b4393948795a8d4",
+      "Bytes": 3847,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-server-node.toml",
+      "Kind": "File",
+      "SHA256": "cf1b7d8d7e15aee12e531c73fda6c253de1e61cb18f1afd0fecde217ef5a9b48",
+      "Bytes": 3823,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-server-reactor.toml",
+      "Kind": "File",
+      "SHA256": "a686220ba14888b76bc1d3f6dd27e81180b884d043ca39dfce71324388c6f430",
+      "Bytes": 3832,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-server.toml",
+      "Kind": "File",
+      "SHA256": "c430af068a94ea0c6242c5b35fbfa8f0de2c86c56f4cdc05b4bc0b66850eecac",
+      "Bytes": 3808,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-sidecar-reactor.toml",
+      "Kind": "File",
+      "SHA256": "f0905f99efb8fb97a2767c3d1d2e901fb0b0d2d83dfb325d95d4d5213cc3fee2",
+      "Bytes": 3835,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-sidecar.toml",
+      "Kind": "File",
+      "SHA256": "06a4db2679204ecd18799b779f1a6fbb91170059e759601568e59463cad3a8db",
+      "Bytes": 3811,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-sky-reactor.toml",
+      "Kind": "File",
+      "SHA256": "c0cb10d133ee0bed41aad596940d32c11ee96db5a5976f7be454748de58d873b",
+      "Bytes": 3823,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-sky.toml",
+      "Kind": "File",
+      "SHA256": "1706098c523b807e1f75273d24e1b1ebb903dcd294570208d11e7f22e26ff4d9",
+      "Bytes": 3799,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-worker-reactor.toml",
+      "Kind": "File",
+      "SHA256": "77bced30f26202359dfab7dd227cc5e6c4b12545813fb1a1fb35dc58987859ad",
+      "Bytes": 3832,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production-worker.toml",
+      "Kind": "File",
+      "SHA256": "3f440875a990f2c235a8034abaf0d43ac69442d17125adbd354aa9a76e9e306e",
+      "Bytes": 3808,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/production.toml",
+      "Kind": "File",
+      "SHA256": "daecff26a4c2304f95d8cb989fc61839dea38e385b434b7b2f6e6350de05e526",
+      "Bytes": 3787,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-embedded-reactor.toml",
+      "Kind": "File",
+      "SHA256": "91b5dc58829ab3eb0063fe58655d547ce463d04862fd0dba438defaf85fd537a",
+      "Bytes": 3829,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-embedded.toml",
+      "Kind": "File",
+      "SHA256": "7564c63ff35e8e0f9b7f1b765c01bb8d6d1c8355a4c40c11bee643dd97e3c312",
+      "Bytes": 3805,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-ipc-reactor.toml",
+      "Kind": "File",
+      "SHA256": "bd475501c326026815ddb0a40833fd5aa5c590b72921640653fb87746295ac7f",
+      "Bytes": 3814,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-ipc.toml",
+      "Kind": "File",
+      "SHA256": "a3f09011192ae0e647ec4c8bb608e381c8230e676b4b2b13b524d8eee570255b",
+      "Bytes": 3790,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-minimal-reactor.toml",
+      "Kind": "File",
+      "SHA256": "a3b3e7b4a23359975aba12e73525a35d5030581dfbb89af89ab800219d1675bc",
+      "Bytes": 3826,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-minimal.toml",
+      "Kind": "File",
+      "SHA256": "edd6ac23f3a2a91e2b1f172fcccacff976270d612efe16d7975632762cf6cb7b",
+      "Bytes": 3802,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-reactor.toml",
+      "Kind": "File",
+      "SHA256": "85be29423d017d90996271aa9137e80e6d926d32c5f731c66ec1325896679c76",
+      "Bytes": 3802,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-server-reactor.toml",
+      "Kind": "File",
+      "SHA256": "54c8b28e69ef3984f7540afe41cdb970e8b81f812361153b0d993926c850d8f1",
+      "Bytes": 3823,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-server.toml",
+      "Kind": "File",
+      "SHA256": "e82a3ffc48a69eb89ce6586ac4b66afcfab56fc4cf63d3a6211a2507cf9d3cdb",
+      "Bytes": 3799,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-sidecar-reactor.toml",
+      "Kind": "File",
+      "SHA256": "2b23568d5e58fa4cffeb1e5028d9e9bed0274b066e4e1fe49d0eb6173b84a589",
+      "Bytes": 3826,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release-sidecar.toml",
+      "Kind": "File",
+      "SHA256": "205cdded3ba7df41758eeb0eabafc496a8b961e16a41abb77c1e5ec52f169323",
+      "Bytes": 3802,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/release.toml",
+      "Kind": "File",
+      "SHA256": "561ef420e42077c78c5c667000fd90efcab05da6f175ebab24565681184b871a",
+      "Bytes": 3778,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/swc-bundle-reactor.toml",
+      "Kind": "File",
+      "SHA256": "18feaffc5cdcbc66773726c6deab011a667dbfd3601740031aaa7858fd36263a",
+      "Bytes": 3811,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/swc-bundle.toml",
+      "Kind": "File",
+      "SHA256": "2bc95e5ecf45ccf630288bed542dffbcad5d10a21d5d60ece9fa7663d8d0d4d4",
+      "Bytes": 3787,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/web-browser-reactor.toml",
+      "Kind": "File",
+      "SHA256": "a8c1f1a163e490869536ab4f3ce9e07dbf2fed0f771957f7a6b6912754522d94",
+      "Bytes": 3814,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/permissions/profiles/web-browser.toml",
+      "Kind": "File",
+      "SHA256": "2aaa10b0207be1015da3d2d75de7a0209c19072443ed8f54af3bcca40b918795",
+      "Bytes": 3790,
+      "Policy": "CheckedIn"
+    }
+  ],
+  "Findings": [],
+  "Invariants": [],
+  "Regen": "cargo run -q -p Maintain -- Tools TauriSurface Generate",
+  "Policy": "CheckedIn",
+  "Metadata": {
+    "OutputSchema": "Land.TauriSurface/1",
+    "Surface": {
+      "Schema": "land.tauri-surface.manifest/1",
+      "Descriptor": "Element/Mountain/Configuration/TauriSecurity.json",
+      "RegisteredCommands": 111,
+      "UniqueWireNames": 111,
+      "GatedCommands": [
+        "DebugREPLResult",
+        "dns_get_forward_allowlist",
+        "dns_get_health_status",
+        "dns_get_server_info",
+        "dns_get_zone_info",
+        "dns_health_check",
+        "dns_resolve",
+        "dns_test_resolution"
+      ],
+      "RequiredPermissions": [
+        "core:event:allow-emit",
+        "core:event:allow-listen",
+        "core:event:allow-unlisten",
+        "core:window:allow-internal-toggle-maximize",
+        "core:window:allow-start-dragging"
+      ],
+      "Capabilities": [
+        "default"
+      ],
+      "CspDirectives": [
+        "block-all-mixed-content",
+        "connect-src",
+        "default-src",
+        "font-src",
+        "frame-src",
+        "img-src",
+        "manifest-src",
+        "media-src",
+        "script-src",
+        "style-src",
+        "trusted-types"
+      ],
+      "ProfileCount": 96,
+      "ProfileSurfaces": 2,
+      "Profiles": [
+        {
+          "Name": "bundler-preparation",
+          "CapabilityIdentifier": "land-profile-bundler-preparation",
+          "PermissionIdentifier": "allow-mountain-commands-bundler-preparation",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "bundler-preparation-reactor",
+          "CapabilityIdentifier": "land-profile-bundler-preparation-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-bundler-preparation-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug",
+          "CapabilityIdentifier": "land-profile-debug",
+          "PermissionIdentifier": "allow-mountain-commands-debug",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-browser-bundled",
+          "CapabilityIdentifier": "land-profile-debug-browser-bundled",
+          "PermissionIdentifier": "allow-mountain-commands-debug-browser-bundled",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-browser-bundled-reactor",
+          "CapabilityIdentifier": "land-profile-debug-browser-bundled-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-browser-bundled-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-bundled",
+          "CapabilityIdentifier": "land-profile-debug-bundled",
+          "PermissionIdentifier": "allow-mountain-commands-debug-bundled",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-bundled-all",
+          "CapabilityIdentifier": "land-profile-debug-bundled-all",
+          "PermissionIdentifier": "allow-mountain-commands-debug-bundled-all",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-bundled-all-reactor",
+          "CapabilityIdentifier": "land-profile-debug-bundled-all-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-bundled-all-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-bundled-reactor",
+          "CapabilityIdentifier": "land-profile-debug-bundled-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-bundled-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-electron",
+          "CapabilityIdentifier": "land-profile-debug-electron",
+          "PermissionIdentifier": "allow-mountain-commands-debug-electron",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-electron-bundled",
+          "CapabilityIdentifier": "land-profile-debug-electron-bundled",
+          "PermissionIdentifier": "allow-mountain-commands-debug-electron-bundled",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-electron-bundled-reactor",
+          "CapabilityIdentifier": "land-profile-debug-electron-bundled-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-electron-bundled-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-electron-reactor",
+          "CapabilityIdentifier": "land-profile-debug-electron-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-electron-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-embedded",
+          "CapabilityIdentifier": "land-profile-debug-embedded",
+          "PermissionIdentifier": "allow-mountain-commands-debug-embedded",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-embedded-reactor",
+          "CapabilityIdentifier": "land-profile-debug-embedded-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-embedded-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-grove",
+          "CapabilityIdentifier": "land-profile-debug-grove",
+          "PermissionIdentifier": "allow-mountain-commands-debug-grove",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-grove-reactor",
+          "CapabilityIdentifier": "land-profile-debug-grove-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-grove-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-grove-web",
+          "CapabilityIdentifier": "land-profile-debug-grove-web",
+          "PermissionIdentifier": "allow-mountain-commands-debug-grove-web",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-grove-web-reactor",
+          "CapabilityIdentifier": "land-profile-debug-grove-web-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-grove-web-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-headless",
+          "CapabilityIdentifier": "land-profile-debug-headless",
+          "PermissionIdentifier": "allow-mountain-commands-debug-headless",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-headless-reactor",
+          "CapabilityIdentifier": "land-profile-debug-headless-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-headless-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-ipc",
+          "CapabilityIdentifier": "land-profile-debug-ipc",
+          "PermissionIdentifier": "allow-mountain-commands-debug-ipc",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-ipc-reactor",
+          "CapabilityIdentifier": "land-profile-debug-ipc-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-ipc-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-minimal",
+          "CapabilityIdentifier": "land-profile-debug-minimal",
+          "PermissionIdentifier": "allow-mountain-commands-debug-minimal",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-minimal-reactor",
+          "CapabilityIdentifier": "land-profile-debug-minimal-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-minimal-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-mountain",
+          "CapabilityIdentifier": "land-profile-debug-mountain",
+          "PermissionIdentifier": "allow-mountain-commands-debug-mountain",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-mountain-reactor",
+          "CapabilityIdentifier": "land-profile-debug-mountain-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-mountain-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-reactor",
+          "CapabilityIdentifier": "land-profile-debug-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-remote",
+          "CapabilityIdentifier": "land-profile-debug-remote",
+          "PermissionIdentifier": "allow-mountain-commands-debug-remote",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-remote-reactor",
+          "CapabilityIdentifier": "land-profile-debug-remote-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-remote-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-server",
+          "CapabilityIdentifier": "land-profile-debug-server",
+          "PermissionIdentifier": "allow-mountain-commands-debug-server",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-server-node",
+          "CapabilityIdentifier": "land-profile-debug-server-node",
+          "PermissionIdentifier": "allow-mountain-commands-debug-server-node",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-server-node-reactor",
+          "CapabilityIdentifier": "land-profile-debug-server-node-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-server-node-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-server-reactor",
+          "CapabilityIdentifier": "land-profile-debug-server-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-server-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-sessions-bundled",
+          "CapabilityIdentifier": "land-profile-debug-sessions-bundled",
+          "PermissionIdentifier": "allow-mountain-commands-debug-sessions-bundled",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-sessions-bundled-reactor",
+          "CapabilityIdentifier": "land-profile-debug-sessions-bundled-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-sessions-bundled-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-sidecar",
+          "CapabilityIdentifier": "land-profile-debug-sidecar",
+          "PermissionIdentifier": "allow-mountain-commands-debug-sidecar",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-sidecar-reactor",
+          "CapabilityIdentifier": "land-profile-debug-sidecar-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-sidecar-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-sky",
+          "CapabilityIdentifier": "land-profile-debug-sky",
+          "PermissionIdentifier": "allow-mountain-commands-debug-sky",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-sky-reactor",
+          "CapabilityIdentifier": "land-profile-debug-sky-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-sky-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-static",
+          "CapabilityIdentifier": "land-profile-debug-static",
+          "PermissionIdentifier": "allow-mountain-commands-debug-static",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-static-reactor",
+          "CapabilityIdentifier": "land-profile-debug-static-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-static-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-vine-grpc",
+          "CapabilityIdentifier": "land-profile-debug-vine-grpc",
+          "PermissionIdentifier": "allow-mountain-commands-debug-vine-grpc",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-vine-grpc-reactor",
+          "CapabilityIdentifier": "land-profile-debug-vine-grpc-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-vine-grpc-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-vine-grpc-web",
+          "CapabilityIdentifier": "land-profile-debug-vine-grpc-web",
+          "PermissionIdentifier": "allow-mountain-commands-debug-vine-grpc-web",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-vine-grpc-web-reactor",
+          "CapabilityIdentifier": "land-profile-debug-vine-grpc-web-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-vine-grpc-web-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-workbench-bundled",
+          "CapabilityIdentifier": "land-profile-debug-workbench-bundled",
+          "PermissionIdentifier": "allow-mountain-commands-debug-workbench-bundled",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-workbench-bundled-reactor",
+          "CapabilityIdentifier": "land-profile-debug-workbench-bundled-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-workbench-bundled-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-worker",
+          "CapabilityIdentifier": "land-profile-debug-worker",
+          "PermissionIdentifier": "allow-mountain-commands-debug-worker",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "debug-worker-reactor",
+          "CapabilityIdentifier": "land-profile-debug-worker-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-debug-worker-reactor",
+          "Surface": 1,
+          "AllowedCommands": 104,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "oxc-bundle",
+          "CapabilityIdentifier": "land-profile-oxc-bundle",
+          "PermissionIdentifier": "allow-mountain-commands-oxc-bundle",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "oxc-bundle-reactor",
+          "CapabilityIdentifier": "land-profile-oxc-bundle-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-oxc-bundle-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production",
+          "CapabilityIdentifier": "land-profile-production",
+          "PermissionIdentifier": "allow-mountain-commands-production",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-bundled",
+          "CapabilityIdentifier": "land-profile-production-bundled",
+          "PermissionIdentifier": "allow-mountain-commands-production-bundled",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-bundled-reactor",
+          "CapabilityIdentifier": "land-profile-production-bundled-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-bundled-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-embedded",
+          "CapabilityIdentifier": "land-profile-production-embedded",
+          "PermissionIdentifier": "allow-mountain-commands-production-embedded",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-embedded-reactor",
+          "CapabilityIdentifier": "land-profile-production-embedded-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-embedded-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-grove",
+          "CapabilityIdentifier": "land-profile-production-grove",
+          "PermissionIdentifier": "allow-mountain-commands-production-grove",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-grove-reactor",
+          "CapabilityIdentifier": "land-profile-production-grove-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-grove-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-grove-web",
+          "CapabilityIdentifier": "land-profile-production-grove-web",
+          "PermissionIdentifier": "allow-mountain-commands-production-grove-web",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-grove-web-reactor",
+          "CapabilityIdentifier": "land-profile-production-grove-web-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-grove-web-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-headless",
+          "CapabilityIdentifier": "land-profile-production-headless",
+          "PermissionIdentifier": "allow-mountain-commands-production-headless",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-headless-reactor",
+          "CapabilityIdentifier": "land-profile-production-headless-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-headless-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-ipc",
+          "CapabilityIdentifier": "land-profile-production-ipc",
+          "PermissionIdentifier": "allow-mountain-commands-production-ipc",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-ipc-reactor",
+          "CapabilityIdentifier": "land-profile-production-ipc-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-ipc-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-minimal",
+          "CapabilityIdentifier": "land-profile-production-minimal",
+          "PermissionIdentifier": "allow-mountain-commands-production-minimal",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-minimal-reactor",
+          "CapabilityIdentifier": "land-profile-production-minimal-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-minimal-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-reactor",
+          "CapabilityIdentifier": "land-profile-production-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-remote",
+          "CapabilityIdentifier": "land-profile-production-remote",
+          "PermissionIdentifier": "allow-mountain-commands-production-remote",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-remote-reactor",
+          "CapabilityIdentifier": "land-profile-production-remote-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-remote-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-server",
+          "CapabilityIdentifier": "land-profile-production-server",
+          "PermissionIdentifier": "allow-mountain-commands-production-server",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-server-node",
+          "CapabilityIdentifier": "land-profile-production-server-node",
+          "PermissionIdentifier": "allow-mountain-commands-production-server-node",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-server-node-reactor",
+          "CapabilityIdentifier": "land-profile-production-server-node-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-server-node-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-server-reactor",
+          "CapabilityIdentifier": "land-profile-production-server-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-server-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-sidecar",
+          "CapabilityIdentifier": "land-profile-production-sidecar",
+          "PermissionIdentifier": "allow-mountain-commands-production-sidecar",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-sidecar-reactor",
+          "CapabilityIdentifier": "land-profile-production-sidecar-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-sidecar-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-sky",
+          "CapabilityIdentifier": "land-profile-production-sky",
+          "PermissionIdentifier": "allow-mountain-commands-production-sky",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-sky-reactor",
+          "CapabilityIdentifier": "land-profile-production-sky-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-sky-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-worker",
+          "CapabilityIdentifier": "land-profile-production-worker",
+          "PermissionIdentifier": "allow-mountain-commands-production-worker",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "production-worker-reactor",
+          "CapabilityIdentifier": "land-profile-production-worker-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-production-worker-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release",
+          "CapabilityIdentifier": "land-profile-release",
+          "PermissionIdentifier": "allow-mountain-commands-release",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-embedded",
+          "CapabilityIdentifier": "land-profile-release-embedded",
+          "PermissionIdentifier": "allow-mountain-commands-release-embedded",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-embedded-reactor",
+          "CapabilityIdentifier": "land-profile-release-embedded-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-release-embedded-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-ipc",
+          "CapabilityIdentifier": "land-profile-release-ipc",
+          "PermissionIdentifier": "allow-mountain-commands-release-ipc",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-ipc-reactor",
+          "CapabilityIdentifier": "land-profile-release-ipc-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-release-ipc-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-minimal",
+          "CapabilityIdentifier": "land-profile-release-minimal",
+          "PermissionIdentifier": "allow-mountain-commands-release-minimal",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-minimal-reactor",
+          "CapabilityIdentifier": "land-profile-release-minimal-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-release-minimal-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-reactor",
+          "CapabilityIdentifier": "land-profile-release-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-release-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-server",
+          "CapabilityIdentifier": "land-profile-release-server",
+          "PermissionIdentifier": "allow-mountain-commands-release-server",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-server-reactor",
+          "CapabilityIdentifier": "land-profile-release-server-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-release-server-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-sidecar",
+          "CapabilityIdentifier": "land-profile-release-sidecar",
+          "PermissionIdentifier": "allow-mountain-commands-release-sidecar",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "release-sidecar-reactor",
+          "CapabilityIdentifier": "land-profile-release-sidecar-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-release-sidecar-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "swc-bundle",
+          "CapabilityIdentifier": "land-profile-swc-bundle",
+          "PermissionIdentifier": "allow-mountain-commands-swc-bundle",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "swc-bundle-reactor",
+          "CapabilityIdentifier": "land-profile-swc-bundle-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-swc-bundle-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "web-browser",
+          "CapabilityIdentifier": "land-profile-web-browser",
+          "PermissionIdentifier": "allow-mountain-commands-web-browser",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        },
+        {
+          "Name": "web-browser-reactor",
+          "CapabilityIdentifier": "land-profile-web-browser-reactor",
+          "PermissionIdentifier": "allow-mountain-commands-web-browser-reactor",
+          "Surface": 0,
+          "AllowedCommands": 103,
+          "Permissions": 6,
+          "CspDirectives": 11
+        }
+      ],
+      "MIMERows": 24,
+      "Artifacts": [
+        {
+          "Path": "Element/Mountain/permissions/default.toml",
+          "SHA256": "945d701538e9eb2b1b988415980a229e69bf3668cd3e965191adc4697dac2159",
+          "Bytes": 4471
+        },
+        {
+          "Path": "Element/Mountain/capabilities/default.json",
+          "SHA256": "212489bb726eb5d56266d95992fe38c43e32cf252236f71fb0a333e8a12d1ab8",
+          "Bytes": 554
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Generated/Tauri/Security.rs",
+          "SHA256": "57b9dae25c150d37a679bca033db1a0258b206b0146dd98a148d92bce2a64675",
+          "Bytes": 5709
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/bundler-preparation.toml",
+          "SHA256": "d365bed9eea86c0ac098912b1c38c1b5848de53ba65975d9956fb258cf32d6fd",
+          "Bytes": 3814
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/bundler-preparation-reactor.toml",
+          "SHA256": "bf1bc78cef3a9f9aa19600c966115320e28efe200c5f8671137981d2432799da",
+          "Bytes": 3838
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug.toml",
+          "SHA256": "ed249c66209c481e400a7c753f5d6e83c2404ff79302c9303b7b64d2f004da4c",
+          "Bytes": 3792
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-browser-bundled.toml",
+          "SHA256": "1b0d2eaeb90edc76752ffabce777e7e3f610f62cda137370970c1393132227df",
+          "Bytes": 3820
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-browser-bundled-reactor.toml",
+          "SHA256": "97c50234ab8b8cc2c3cf65ea43f3844cf2e22d88262658ee4f81144f756d57b3",
+          "Bytes": 3844
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-bundled.toml",
+          "SHA256": "05ba22a813e800fa8c5ed5438703ae017b7efa1ca68afc049b55d3ca3bc38251",
+          "Bytes": 3816
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-bundled-all.toml",
+          "SHA256": "429bb2932a4ecb4429c6bddec828a854040a7988e54ee274980d64c13ba726f4",
+          "Bytes": 3828
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-bundled-all-reactor.toml",
+          "SHA256": "42a1a32e760a3cc11c7216ebedbe5ce34ca5432997cf88db3fe0d5dd75c95ce8",
+          "Bytes": 3852
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-bundled-reactor.toml",
+          "SHA256": "ca4af2ff25e142ee55b4b2b4ec04e150746477e6d9e6081cb5d1b819822f0a55",
+          "Bytes": 3840
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-electron.toml",
+          "SHA256": "ae4857b33ccc883fc051db71819c46259154c2699eaf440fcd5f29c15d2ca285",
+          "Bytes": 3819
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-electron-bundled.toml",
+          "SHA256": "8db9f0a219423ab686ec54f7d6187c55fb990926ef3f85f92ca878079da0d83a",
+          "Bytes": 3843
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-electron-bundled-reactor.toml",
+          "SHA256": "5a1f50805edf9106878650d914363c67f6bd35eaf43077739fcb954adc44a8c4",
+          "Bytes": 3867
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-electron-reactor.toml",
+          "SHA256": "f99a8d6174f799533dcb359c92d95db014f5909d964ab707bc7c483b08f51b79",
+          "Bytes": 3843
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-embedded.toml",
+          "SHA256": "50e5f84b7759164e00bbf73a6a283d3d20b0b9e1e9842e606f2f627059deec62",
+          "Bytes": 3819
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-embedded-reactor.toml",
+          "SHA256": "c790fafbdc330c4ef882414e96ef152bd0816fb0ad151787ded7b321af8cdece",
+          "Bytes": 3843
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-grove.toml",
+          "SHA256": "52e70cfbfbe27341e882a7701ea0282358c2fda2a4d8dc138ccc42de0319ba15",
+          "Bytes": 3810
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-grove-reactor.toml",
+          "SHA256": "03df79369bcfcc38757659792bc7064c73fa9fce3078a96966e2aa80f4876f07",
+          "Bytes": 3834
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-grove-web.toml",
+          "SHA256": "8cf841bc3b68c3ae85da66cddfafff6b996023f6c62c576c2d5eeea51a76c564",
+          "Bytes": 3802
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-grove-web-reactor.toml",
+          "SHA256": "92b04d04302b1dffde4e6724063e7e78cd300a85b12f5dc054ab3aa997ad94b4",
+          "Bytes": 3826
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-headless.toml",
+          "SHA256": "5f6071cba46415f34af6014f30025aaf8854e643e6b2735c61e022427edaba98",
+          "Bytes": 3799
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-headless-reactor.toml",
+          "SHA256": "af1186b0667f9dfe0416b976ba48699bf399c5fefea22c5b28011b4199a26f3e",
+          "Bytes": 3823
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-ipc.toml",
+          "SHA256": "c6454eeca4a2d1ecc99b8efac688b7a5e0dc0e8d4e56e2091e8eab42517e78fb",
+          "Bytes": 3804
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-ipc-reactor.toml",
+          "SHA256": "32d6f62662a59caf4b1ee764a6532580f91852c709e57abe1d14f40b3f6ea377",
+          "Bytes": 3828
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-minimal.toml",
+          "SHA256": "4f7121150230186c6b52c2bf43136cd8a0ddb3ac6b0c942d259606a2d2a7907a",
+          "Bytes": 3816
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-minimal-reactor.toml",
+          "SHA256": "82f94b25e8240af560421513bbb99ba377127f43b7390cfaa1765bd9b6d58b16",
+          "Bytes": 3840
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-mountain.toml",
+          "SHA256": "cf2ce0449592bb123383eeaf1116bc5a48179b5fd142ed6e972699a95a413ed4",
+          "Bytes": 3819
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-mountain-reactor.toml",
+          "SHA256": "095ee8c9695ff59dc3fd1af77aef3a3cc94af71a84791b62c4eb1ff57a7d5c45",
+          "Bytes": 3843
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-reactor.toml",
+          "SHA256": "ea5d2506c2949a11b927566ecb36b3a7d7cff9d55c52bacf33bd85848096414a",
+          "Bytes": 3816
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-remote.toml",
+          "SHA256": "edbc4939db5596dbbd7d145de21ecd0a92dc3cbd6cb7098a17f602047c7bd3d5",
+          "Bytes": 3813
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-remote-reactor.toml",
+          "SHA256": "d31847b18d038b1f9afdd33286562d7fb52176c7599ddacc115d029580e8137f",
+          "Bytes": 3837
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-server.toml",
+          "SHA256": "999afca3f6e85ee36d9e4c298bea010284083852b34dd5de258fb5d93c43d312",
+          "Bytes": 3813
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-server-node.toml",
+          "SHA256": "5c050ab8bb075148b6de75232eba6ffeba6864c4bd6bd22c6414bac4450cac73",
+          "Bytes": 3808
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-server-node-reactor.toml",
+          "SHA256": "554aa0117d01346c5b6a054f767822e02e2b6b277d93a2110e34fe78b92c3a8d",
+          "Bytes": 3832
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-server-reactor.toml",
+          "SHA256": "e69e3597daf737f81138e09477a300579beb8afbc55c6ba33596bb84799f423a",
+          "Bytes": 3837
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-sessions-bundled.toml",
+          "SHA256": "f1edfd08dc1fa08c2da2332d910a03630d99f6c12ce0a6bb466123c86ef9324c",
+          "Bytes": 3843
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-sessions-bundled-reactor.toml",
+          "SHA256": "9cf72f93575a2f93b071743d8bc319bf38178d2dcbb750735b1c4eea085ec5ac",
+          "Bytes": 3867
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-sidecar.toml",
+          "SHA256": "01f6425ecc335fd0985c88fa6b38cd6fef9ea76ec9bc3736ef8d7477b16eb44a",
+          "Bytes": 3816
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-sidecar-reactor.toml",
+          "SHA256": "4635e3f8441e6931b069000efbe7a37aaa265f750475469c8aa1a1bb67a77a61",
+          "Bytes": 3840
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-sky.toml",
+          "SHA256": "cbda9e7c6cdded1e7938356fa4a855315c0ba82415e1502307a7017df75b3c3c",
+          "Bytes": 3804
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-sky-reactor.toml",
+          "SHA256": "d34d377d19feb82686795f2c060635aa8f4a488e0c51d91059b3516c0048bcc2",
+          "Bytes": 3828
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-static.toml",
+          "SHA256": "112ae268a6af92802d5fcf6da992fab4da50db874c1e18e39c5008127caa6e8a",
+          "Bytes": 3813
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-static-reactor.toml",
+          "SHA256": "b85d594b49f1a215154c45a2d822871d747d701121490dc487ebfe11e415331b",
+          "Bytes": 3837
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-vine-grpc.toml",
+          "SHA256": "52d69a086818d4123bc758a60d45386d030a6bbc693af34f6a19f60c367bca5a",
+          "Bytes": 3822
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-vine-grpc-reactor.toml",
+          "SHA256": "060f4d122dfc98261f8a469836ca3ee9a619f2082d43dbbb9bf6495e2ea3292c",
+          "Bytes": 3846
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-vine-grpc-web.toml",
+          "SHA256": "d5ac776f54790a8e2eb1167613257095bacad572ba9920c6e5f57c49e55d967d",
+          "Bytes": 3834
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-vine-grpc-web-reactor.toml",
+          "SHA256": "faa3a5bbb6bd25a2ce7c727ada80e220067e49a2dd3a382433ccc4fef3e47588",
+          "Bytes": 3858
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-workbench-bundled.toml",
+          "SHA256": "d8a6192b5bba5afabdcf1619ca692fda1227c422d20a0a8cadf5ffc8e473038a",
+          "Bytes": 3846
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-workbench-bundled-reactor.toml",
+          "SHA256": "12d375a2d6f20eb080728125b5879c63f009e62dbc9d3bebdad60a928e7bbaca",
+          "Bytes": 3870
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-worker.toml",
+          "SHA256": "9c7f346ba5f539703e07a9131534094024515fdb621d2d88e7b02d29b6b644fe",
+          "Bytes": 3813
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/debug-worker-reactor.toml",
+          "SHA256": "7aacb1ab28ae257727c623878ee5dc2b5ed03e4311a949d7f0fa1f7256939b1e",
+          "Bytes": 3837
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/oxc-bundle.toml",
+          "SHA256": "32f9911672a8baaaa71111fbc8449ff7ab24f5e1f214ac38be8e62a82a2f7949",
+          "Bytes": 3787
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/oxc-bundle-reactor.toml",
+          "SHA256": "f088faa13b292b4657f0e969ba8a27c0eb74b799a53b0447fc23cadfce2b992a",
+          "Bytes": 3811
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production.toml",
+          "SHA256": "daecff26a4c2304f95d8cb989fc61839dea38e385b434b7b2f6e6350de05e526",
+          "Bytes": 3787
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-bundled.toml",
+          "SHA256": "94003bff2cacddb9f14bf89fc2a99991a187d9ba54b528b86aa844c91c491087",
+          "Bytes": 3811
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-bundled-reactor.toml",
+          "SHA256": "59b9fdcf6d1d5924d8ac6a8ce041f2eacb38dd3c65c3ed5983b3c83552065a85",
+          "Bytes": 3835
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-embedded.toml",
+          "SHA256": "a921bbc2fddfc03c5625dd2e7554b55db9aff39f22017d7c28aa1c777d1f721f",
+          "Bytes": 3814
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-embedded-reactor.toml",
+          "SHA256": "3a6eb38be0ffce52447614e48951a0b655fdf350ebccca3240ce95df4b445170",
+          "Bytes": 3838
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-grove.toml",
+          "SHA256": "958ef6a320ed47adc362b3fc08fbd588a9e7a2a692502506e5cb60b6d036c0dd",
+          "Bytes": 3805
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-grove-reactor.toml",
+          "SHA256": "c9f862c9c2e0850c10d6c88e3b5e3c1380cc73ca4847fe7a90168cf786661fb7",
+          "Bytes": 3829
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-grove-web.toml",
+          "SHA256": "5cdfe9a08bf94e61a13ec7ee213b18f888b76bf2faff55711569b7f8203ceb12",
+          "Bytes": 3817
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-grove-web-reactor.toml",
+          "SHA256": "78a9a0b48fd410624fbd7b406fe698d4dfb08f070953dda4ac96f28c81e1e3f5",
+          "Bytes": 3841
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-headless.toml",
+          "SHA256": "50c555f88b420dce7c40f1c2d3080d8cbea2c36105820561bc329a03068f13a7",
+          "Bytes": 3814
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-headless-reactor.toml",
+          "SHA256": "0f4553a0a1628fbb8795927149e4bd30588587216782947884d01d700466ce6c",
+          "Bytes": 3838
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-ipc.toml",
+          "SHA256": "06ae93b499bac9e59fc91794d7529781d63440bddd9cb4021b7a9759ddf95383",
+          "Bytes": 3799
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-ipc-reactor.toml",
+          "SHA256": "df353075ccb88be2ef114f117895d5af2041ef011039dc4ebb08913a0eb90fd5",
+          "Bytes": 3823
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-minimal.toml",
+          "SHA256": "a537c9479ab53f7d8e1f849cb1d63660cc9d2257b1e325c8b9bc59e9ef0f209c",
+          "Bytes": 3811
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-minimal-reactor.toml",
+          "SHA256": "642b30d55ea53f41bb8e2bfc6fb4d5084528cd79eee3e61c8d4c0c6ae1f878ab",
+          "Bytes": 3835
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-reactor.toml",
+          "SHA256": "07d1eca32fc7c230e46ae3461f29e21e5f7d34c28cc31204fbde7bd96b00ca52",
+          "Bytes": 3811
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-remote.toml",
+          "SHA256": "ad3bccf88acf25fef9594a687eefaf72789d467ddf5d0f24545d60a0705e4396",
+          "Bytes": 3808
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-remote-reactor.toml",
+          "SHA256": "03d75e043d4336f6163851ddbce1280d39a9dd313f4a7c9115e8a5f48dc2179a",
+          "Bytes": 3832
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-server.toml",
+          "SHA256": "c430af068a94ea0c6242c5b35fbfa8f0de2c86c56f4cdc05b4bc0b66850eecac",
+          "Bytes": 3808
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-server-node.toml",
+          "SHA256": "cf1b7d8d7e15aee12e531c73fda6c253de1e61cb18f1afd0fecde217ef5a9b48",
+          "Bytes": 3823
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-server-node-reactor.toml",
+          "SHA256": "c98a33c5cee8464455b9ec34388b431ed32867831aec30901b4393948795a8d4",
+          "Bytes": 3847
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-server-reactor.toml",
+          "SHA256": "a686220ba14888b76bc1d3f6dd27e81180b884d043ca39dfce71324388c6f430",
+          "Bytes": 3832
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-sidecar.toml",
+          "SHA256": "06a4db2679204ecd18799b779f1a6fbb91170059e759601568e59463cad3a8db",
+          "Bytes": 3811
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-sidecar-reactor.toml",
+          "SHA256": "f0905f99efb8fb97a2767c3d1d2e901fb0b0d2d83dfb325d95d4d5213cc3fee2",
+          "Bytes": 3835
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-sky.toml",
+          "SHA256": "1706098c523b807e1f75273d24e1b1ebb903dcd294570208d11e7f22e26ff4d9",
+          "Bytes": 3799
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-sky-reactor.toml",
+          "SHA256": "c0cb10d133ee0bed41aad596940d32c11ee96db5a5976f7be454748de58d873b",
+          "Bytes": 3823
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-worker.toml",
+          "SHA256": "3f440875a990f2c235a8034abaf0d43ac69442d17125adbd354aa9a76e9e306e",
+          "Bytes": 3808
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/production-worker-reactor.toml",
+          "SHA256": "77bced30f26202359dfab7dd227cc5e6c4b12545813fb1a1fb35dc58987859ad",
+          "Bytes": 3832
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release.toml",
+          "SHA256": "561ef420e42077c78c5c667000fd90efcab05da6f175ebab24565681184b871a",
+          "Bytes": 3778
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-embedded.toml",
+          "SHA256": "7564c63ff35e8e0f9b7f1b765c01bb8d6d1c8355a4c40c11bee643dd97e3c312",
+          "Bytes": 3805
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-embedded-reactor.toml",
+          "SHA256": "91b5dc58829ab3eb0063fe58655d547ce463d04862fd0dba438defaf85fd537a",
+          "Bytes": 3829
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-ipc.toml",
+          "SHA256": "a3f09011192ae0e647ec4c8bb608e381c8230e676b4b2b13b524d8eee570255b",
+          "Bytes": 3790
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-ipc-reactor.toml",
+          "SHA256": "bd475501c326026815ddb0a40833fd5aa5c590b72921640653fb87746295ac7f",
+          "Bytes": 3814
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-minimal.toml",
+          "SHA256": "edd6ac23f3a2a91e2b1f172fcccacff976270d612efe16d7975632762cf6cb7b",
+          "Bytes": 3802
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-minimal-reactor.toml",
+          "SHA256": "a3b3e7b4a23359975aba12e73525a35d5030581dfbb89af89ab800219d1675bc",
+          "Bytes": 3826
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-reactor.toml",
+          "SHA256": "85be29423d017d90996271aa9137e80e6d926d32c5f731c66ec1325896679c76",
+          "Bytes": 3802
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-server.toml",
+          "SHA256": "e82a3ffc48a69eb89ce6586ac4b66afcfab56fc4cf63d3a6211a2507cf9d3cdb",
+          "Bytes": 3799
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-server-reactor.toml",
+          "SHA256": "54c8b28e69ef3984f7540afe41cdb970e8b81f812361153b0d993926c850d8f1",
+          "Bytes": 3823
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-sidecar.toml",
+          "SHA256": "205cdded3ba7df41758eeb0eabafc496a8b961e16a41abb77c1e5ec52f169323",
+          "Bytes": 3802
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/release-sidecar-reactor.toml",
+          "SHA256": "2b23568d5e58fa4cffeb1e5028d9e9bed0274b066e4e1fe49d0eb6173b84a589",
+          "Bytes": 3826
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/swc-bundle.toml",
+          "SHA256": "2bc95e5ecf45ccf630288bed542dffbcad5d10a21d5d60ece9fa7663d8d0d4d4",
+          "Bytes": 3787
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/swc-bundle-reactor.toml",
+          "SHA256": "18feaffc5cdcbc66773726c6deab011a667dbfd3601740031aaa7858fd36263a",
+          "Bytes": 3811
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/web-browser.toml",
+          "SHA256": "2aaa10b0207be1015da3d2d75de7a0209c19072443ed8f54af3bcca40b918795",
+          "Bytes": 3790
+        },
+        {
+          "Path": "Element/Mountain/permissions/profiles/web-browser-reactor.toml",
+          "SHA256": "a8c1f1a163e490869536ab4f3ce9e07dbf2fed0f771957f7a6b6912754522d94",
+          "Bytes": 3814
+        },
+        {
+          "Path": "Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs",
+          "SHA256": "050c2e8771548017d9c056035eacf1eeb7fcfa6adc7113d96c1d46edf6a95cbb",
+          "Bytes": 31697
+        }
+      ]
+    }
+  }
+}

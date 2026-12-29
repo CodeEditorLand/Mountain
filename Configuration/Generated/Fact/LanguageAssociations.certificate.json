@@ -1,0 +1,72 @@
+{
+  "Schema": "Land.Certificate/1",
+  "Machine": "land-derivation/1",
+  "Domain": "Maintain.LanguageAssociations",
+  "Generator": "Maintain LanguageAssociations",
+  "Version": "language-associations/1",
+  "Input": "5880e7ae75f6692096933157eed25df695d22534b606f6fb0013761b7dc2a39d",
+  "Key": "5880e7ae75f6692096933157eed25df695d22534b606f6fb0013761b7dc2a39d",
+  "Dependencies": [],
+  "Stages": [],
+  "Inputs": [
+    {
+      "Path": "Element/Mountain/Configuration/LanguageAssociations.json",
+      "Kind": "File",
+      "SHA256": "94fb9384494c374b51d1a6063cd8dda0ccf11db4ee012d77ad74ba06e6c8ae0f",
+      "Bytes": 1327
+    },
+    {
+      "Path": "Target/Knowledge.redb",
+      "Kind": "File",
+      "SHA256": "82f7962db80054b3d5b27ad0b052f50b57c551d4d553f8efd8d71fcd44aabec0",
+      "Bytes": 6886996
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
+      "Kind": "File",
+      "SHA256": "ad04805edb43ecc48e57fc1a459ceb391d4b3cbaaad36d9a71772cfc508e0e2f",
+      "Bytes": 36389,
+      "Policy": "CheckedIn"
+    }
+  ],
+  "Findings": [],
+  "Invariants": [
+    {
+      "ID": "Counts",
+      "Ok": true,
+      "Detail": "extensions=343 filenames=71 patterns=26 aliases=143 languages=76 supplemental=1"
+    },
+    {
+      "ID": "Digest",
+      "Ok": true,
+      "Detail": "e517b9d8b64624d3896eee3e605f5c9b290e4d5cddc87a66794ec32320fc0048"
+    },
+    {
+      "ID": "Schema",
+      "Ok": true,
+      "Detail": "Land.LanguageAssociations/1"
+    },
+    {
+      "ID": "Tables",
+      "Ok": true,
+      "Detail": "extensions=343 filenames=71 patterns=26 aliases=143 languages=76 sorted=true"
+    }
+  ],
+  "Regen": "cargo run -q -p Maintain -- LanguageAssociations",
+  "Policy": "CheckedIn",
+  "Metadata": {
+    "Counts": {
+      "Extensions": 343,
+      "Filenames": 71,
+      "FilenamePatterns": 26,
+      "Aliases": 143,
+      "Languages": 76,
+      "Supplemental": 1
+    },
+    "Digest": "e517b9d8b64624d3896eee3e605f5c9b290e4d5cddc87a66794ec32320fc0048",
+    "Findings": 0,
+    "Schema": "Land.LanguageAssociations/1"
+  }
+}

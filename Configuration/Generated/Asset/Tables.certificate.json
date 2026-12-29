@@ -1,0 +1,161 @@
+{
+  "Schema": "Land.Certificate/1",
+  "Machine": "land-derivation/1",
+  "Domain": "Maintain.AssetTables",
+  "Generator": "Maintain AssetTables",
+  "Version": "asset-tables/2",
+  "Input": "f822dfca991b9dfa2ccb5dd0afdab44cf4284b0cbdff3ec2080a85e8c9779c68",
+  "Key": "f822dfca991b9dfa2ccb5dd0afdab44cf4284b0cbdff3ec2080a85e8c9779c68",
+  "Dependencies": [],
+  "Stages": [],
+  "Inputs": [
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-abyss/package.nls.json",
+      "Kind": "File",
+      "SHA256": "d2877692e1f970d389c50676520f30def7f07a407b9d3580ee7bbc1ed5cbaee4",
+      "Bytes": 117
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/package.nls.json",
+      "Kind": "File",
+      "SHA256": "fd3e8fbf54813ef3a18021e3c16a5490268fdf03d38f4abe4beb0bb56a22f535",
+      "Bytes": 601
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-kimbie-dark/package.nls.json",
+      "Kind": "File",
+      "SHA256": "6ed6f64ba3737df64f63cfc0a629c7396431daeacf7cfe150d4b3d19fa8e154f",
+      "Bytes": 135
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/package.nls.json",
+      "Kind": "File",
+      "SHA256": "446f77e81ed0c289ebfbc38a3ca230cca1acc97257c68dabd5d21aba4ed60989",
+      "Bytes": 230
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai-dimmed/package.nls.json",
+      "Kind": "File",
+      "SHA256": "e86c519159c3e9cbfaefdd6d387ec4ea367611b9f1ff8346745f25db77c35b1e",
+      "Bytes": 144
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai/package.nls.json",
+      "Kind": "File",
+      "SHA256": "3fba8b8f9629124d6341efa4d2400c22fc60768bddeb07bc0929fb56939c5caf",
+      "Bytes": 123
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-quietlight/package.nls.json",
+      "Kind": "File",
+      "SHA256": "21171d1f57f3047bcbba761d0f59afb123e79c5594990bf117abdeb80af5489b",
+      "Bytes": 135
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-red/package.nls.json",
+      "Kind": "File",
+      "SHA256": "90d8dc9f2db92b2643d3557bacaa539435455172414e152a4b40021a544969e1",
+      "Bytes": 111
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-seti/package.nls.json",
+      "Kind": "File",
+      "SHA256": "2885e72b635558bb93211618ba3c2e45a89f2c83dccd69aedd484de4777726b8",
+      "Bytes": 164
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-dark/package.nls.json",
+      "Kind": "File",
+      "SHA256": "ccefc5ac7995661ae09234317062c1675a9a106ab7c07261ab56a3e9b10376c4",
+      "Bytes": 144
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-light/package.nls.json",
+      "Kind": "File",
+      "SHA256": "593ba0665c67f071505bb328378a11e31c3e25499e032847c3e0e17ad9cb287c",
+      "Bytes": 147
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-tomorrow-night-blue/package.nls.json",
+      "Kind": "File",
+      "SHA256": "b5e88bb6ad3be9010c77f1ba0e0e776bbb56775aed05d0d347bd47af9472f0d4",
+      "Bytes": 159
+    },
+    {
+      "Path": "Substrate/Hosted/Source/MIME/FromExtension.rs",
+      "Kind": "File",
+      "SHA256": "a5a4f0233a38dc90ee2008c1443d7f0c8a719d77a6bef232ef29e39656973677",
+      "Bytes": 2121
+    },
+    {
+      "Path": "Target/Knowledge.redb",
+      "Kind": "File",
+      "SHA256": "82f7962db80054b3d5b27ad0b052f50b57c551d4d553f8efd8d71fcd44aabec0",
+      "Bytes": 6886996
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "Element/Mountain/Configuration/Generated/Asset/Tables.rs",
+      "Kind": "File",
+      "SHA256": "6d1ebc7342a6986b6819615b7cfdbe5fac3e88f97d7a9e3498be72691a4377f7",
+      "Bytes": 16139,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/Asset/Themes.ts",
+      "Kind": "File",
+      "SHA256": "0ebafcb981b4acb0e9dc90981dd17c609cf57e79920b80236a80a1926e59b3a1",
+      "Bytes": 8288,
+      "Policy": "CheckedIn"
+    }
+  ],
+  "Findings": [],
+  "Invariants": [
+    {
+      "ID": "Counts",
+      "Ok": true,
+      "Detail": "mime=24 themes=24 themeExtensions=13 cacheable=12 assetRequest=13"
+    },
+    {
+      "ID": "Digest",
+      "Ok": true,
+      "Detail": "c9298d8f481db48a05aec0957c284c9771f6f08d39dda11751b225292803f715"
+    },
+    {
+      "ID": "Graph",
+      "Ok": true,
+      "Detail": "icons=7 assets=29 gallery=3 iconsValid=true assetsValid=true galleryValid=true"
+    },
+    {
+      "ID": "Schema",
+      "Ok": true,
+      "Detail": "Land.AssetTables/1"
+    },
+    {
+      "ID": "Tables",
+      "Ok": true,
+      "Detail": "mime=24 themes=24 themeExtensions=13 mimeValid=true themesValid=true"
+    }
+  ],
+  "Regen": "cargo run -q -p Maintain -- AssetTables",
+  "Policy": "CheckedIn",
+  "Metadata": {
+    "AbsentOptionalInputs": [
+      "Dependency/Microsoft/Dependency/Editor/extensions/vscode-colorize-tests/package.nls.json"
+    ],
+    "Counts": {
+      "MIME": 24,
+      "Themes": 24,
+      "ThemeExtensions": 13,
+      "Cacheable": 12,
+      "AssetRequest": 13,
+      "Icons": 7,
+      "Assets": 29,
+      "Gallery": 3
+    },
+    "Digest": "c9298d8f481db48a05aec0957c284c9771f6f08d39dda11751b225292803f715",
+    "Findings": 0,
+    "Schema": "Land.AssetTables/1"
+  }
+}

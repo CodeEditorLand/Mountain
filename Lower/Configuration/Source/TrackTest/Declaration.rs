@@ -18,4 +18,6 @@ pub mod ReadsTheEffectClaimTable;
 
 pub mod RefusesAnUnreadableClaimRow;
 
+pub mod RefusesMissingEffectClaims;
+
 pub mod ReadsEffectClaimCallsThroughTheTable;
