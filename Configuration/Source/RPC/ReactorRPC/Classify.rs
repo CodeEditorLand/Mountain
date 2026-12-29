@@ -14,12 +14,14 @@
 //! - `Notification(method, handled)` MUST return `Dispatched` with evidence
 //!   `explicit-handler` when `handled` is true, otherwise `Fact(method)`.
 //! - `Fact(method)` MUST apply this precedence: explicit generated gap row
-//!   (`water:gaps`), generated Water dispatch row (`water:dispatch`), generated
-//!   Water method row (`water:dispatch` when a MainThread row has a dispatch
-//!   row, else `water:methods`), generated handler row (`water:handlers`),
-//!   `EffectClaims::Domain` claim (`effect-claims`), canonical schema lookup
-//!   under `ReactorSchema` (`canonical-schema`), otherwise `Unknown`.
-//! - Water matching MUST accept the exact `ExtHostRPC/<Shape>/$method` surface
+//!   (`generated:gaps`), generated RPC dispatch row (`generated:dispatch`),
+//!   generated RPC method row (`generated:dispatch` when a MainThread row has a
+//!   dispatch row, else `generated:methods`), generated handler row
+//!   (`generated:handlers`), `EffectClaims::Domain` claim (`effect-claims`),
+//!   canonical schema lookup under `ReactorSchema` (`canonical-schema`),
+//!   otherwise `Unknown`.
+//! - Generated RPC matching MUST accept the exact `ExtHostRPC/<Shape>/$method`
+//!   surface
 //!   and the existing `<Shape>.$method`, `<Shape>:$method`, `$method` and bare
 //!   method spellings; a gap row for a shape MUST win over handler rows for
 //!   that shape.
