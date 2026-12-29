@@ -5,8 +5,8 @@
 //! - `Kind` names the classification of one inbound method: `Dispatched` (an
 //!   explicit local route or notification handler ran), `Handler` (a generated
 //!   RPC dispatch row or an `EffectClaims` domain owns the method), `Known`
-//!   (compiled generated RPC method/handler rows or the canonical schema know the
-//!   method but no generated/local handler owns it), `Gap` (an explicit
+//!   (compiled generated RPC method/handler rows or the canonical schema know
+//!   the method but no generated/local handler owns it), `Gap` (an explicit
 //!   generated RPC gap row covers the shape) or `Unknown` (no compiled fact
 //!   matches).
 //! - `Request(method, explicit_route)` MUST return `Dispatched` with evidence
