@@ -1,0 +1,45 @@
+{
+  "Schema": "Land.Certificate/1",
+  "Machine": "land-derivation/1",
+  "Domain": "Maintain.FactKeys",
+  "Generator": "Maintain FactKeys",
+  "Version": "1",
+  "Input": "ca2c001367d129263ae882bf9e086b87da8cc9e36ec7d3fca57eed5d5e448d1f",
+  "Key": "ca2c001367d129263ae882bf9e086b87da8cc9e36ec7d3fca57eed5d5e448d1f",
+  "Dependencies": [],
+  "Stages": [],
+  "Inputs": [
+    {
+      "Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs",
+      "Kind": "File",
+      "SHA256": "7119413794a7935e147c74156ad5d09b357e33111ddaa3345c9b3f0ff4d110e1",
+      "Bytes": 32112
+    },
+    {
+      "Path": "Target/Knowledge.redb#Upstream.VSCodeProtocol",
+      "Kind": "File",
+      "SHA256": "3a3cec2344f85d9a1b6c1905339904b00c1fb9ab21b62ae4c2c39abc3752eeba",
+      "Bytes": 643032
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "Element/Mountain/Configuration/Generated/Fact/Keys.rs",
+      "Kind": "File",
+      "SHA256": "8c8a37591c4ac5b05ac1ffd0561ffdd7d2e941048feec098bffc60ff52b91f8a",
+      "Bytes": 4542,
+      "Policy": "CheckedIn"
+    }
+  ],
+  "Findings": [],
+  "Invariants": [],
+  "Regen": "cargo run -q -p Maintain -- FactKeys",
+  "Policy": "CheckedIn",
+  "Metadata": {
+    "Counts": {
+      "LanguageFeatureChannels": 71,
+      "SCMMethods": 21
+    },
+    "OutputSchema": "Land.FactKeys/1"
+  }
+}
