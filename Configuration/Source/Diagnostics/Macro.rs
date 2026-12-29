@@ -22,7 +22,7 @@
 //! - Both macros resolve `Name` against the generated
 //!   `Common::Generated::TelemetrySchema::Event` table through
 //!   `EmitSpan::Checked` / `EmitEvent::Checked`, so an unknown event name is
-//!   refused; call sites pass generated `Event::…Id()` and `OTelAttributes::…`
+//!   refused; call sites pass generated `Event::…ID()` and `OTelAttributes::…`
 //!   constants instead of hand strings.
 //! - `MUST` keep the existing span naming conventions: `lifecycle:*`,
 //!   `extensions:*`, dotted IPC names (`webview.postMessage`), and the

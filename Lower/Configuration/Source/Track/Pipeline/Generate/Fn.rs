@@ -82,15 +82,15 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 		Domain_Column.push(Domain as u8);
 	}
 
-	Push_Strings(&mut Out, "FINDING_KINDS", &Kind_Pool);
+	Push_Strings(&mut Out, "Finding kind names in first-seen order.", "FINDING_KINDS", &Kind_Pool);
 
-	Push_Column_U8(&mut Out, "FINDING_KIND", &Kind_Column);
+	Push_Column_U8(&mut Out, "Row index into FINDING_KINDS.", "FINDING_KIND", &Kind_Column);
 
-	Push_Strings(&mut Out, "FINDING_DOMAINS", &Domain_Pool);
+	Push_Strings(&mut Out, "Finding domain names in first-seen order.", "FINDING_DOMAINS", &Domain_Pool);
 
-	Push_Column_U8(&mut Out, "FINDING_DOMAIN", &Domain_Column);
+	Push_Column_U8(&mut Out, "Row index into FINDING_DOMAINS.", "FINDING_DOMAIN", &Domain_Column);
 
-	Out.push_str("const FINDING_SUBJECTS: &[&str] = &[\n");
+	Out.push_str("/// Finding subjects in derivation order.\nconst FINDING_SUBJECTS: &[&str] = &[\n");
 
 	for Each in &Model.Finding {
 		Out.push_str(&format!("    {:?},\n", Each.Subject));
@@ -102,7 +102,7 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 
 	Out.push_str(&format!("const fn Build_Finding() -> [(&'static str, &'static str, &'static str); {Finding_Count}] {{\n    let mut Out:[(&'static str, &'static str, &'static str); {Finding_Count}] = [(\"\", \"\", \"\"); {Finding_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Finding_Count} {{\n        Out[Index] = (FINDING_KINDS[FINDING_KIND[Index] as usize], FINDING_DOMAINS[FINDING_DOMAIN[Index] as usize], FINDING_SUBJECTS[Index]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"));
 
-	Out.push_str("const FINDING_ROWS: &[(&'static str, &'static str, &'static str)] = &Build_Finding();\n\n");
+	Out.push_str("/// Every finding row as `(kind, domain, subject)`.\nconst FINDING_ROWS: &[(&'static str, &'static str, &'static str)] = &Build_Finding();\n\n");
 
 	Out.push_str("/// The disagreements the derivation could prove, as\n/// `(kind, domain, subject)`.\npub fn Finding() -> &'static [(&'static str, &'static str, &'static str)] {\n    FINDING_ROWS\n}\n\n");
 
@@ -134,15 +134,15 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 }
 
 /// Append one `&[&str]` declaration on one line.
-fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
+fn Push_Strings(Out:&mut String, Doc:&str, Name:&str, Values:&[&str]) {
 	let Joined:Vec<String> = Values.iter().map(|Each| format!("{Each:?}")).collect();
 
-	Out.push_str(&format!("const {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
+	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
 }
 
 /// Append one `&[u8]` column declaration, sixteen values per line.
-fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
-	Out.push_str(&format!("const {Name}: &[u8] = &[\n"));
+fn Push_Column_U8(Out:&mut String, Doc:&str, Name:&str, Values:&[u8]) {
+	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[u8] = &[\n"));
 
 	for Chunk in Values.chunks(16) {
 		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();

@@ -811,13 +811,16 @@ pub const Rows: &[(&str, &str, &str)] = &[
     ("Workspace", "registerEditSessionIdentityProvider", "Exact"),
     ("Workspace", "unregisterEditSessionIdentityProvider", "Exact"),
 ];
+/// Domains that claim at least one exact method.
 const EXACT_DOMAINS: &[&str] = &["Authentication", "Clipboard", "Commands", "Configuration", "Debug", "Diagnostics", "Documents", "FileSystem", "FileWatcher", "Git", "Keybinding", "Languages", "MainThread", "NativeHost", "SCM", "Search", "Secrets", "StatusBar", "Storage", "Task", "Terminal", "TreeView", "UserInterface", "Webview", "WindowUI", "Workspace"];
 
+/// Prefix offsets into EXACT_ROWS per exact domain.
 const EXACT_START: &[u16] = &[
     0, 19, 23, 30, 38, 63, 68, 73, 86, 93, 94, 95, 100, 488, 489, 519,
     529, 536, 547, 553, 565, 638, 664, 678, 742, 769, 801,
 ];
 
+/// Row indices of exact claims grouped by domain.
 const EXACT_ROWS: &[u16] = &[
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
     16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
@@ -886,15 +889,19 @@ const fn Build_Exact() -> [&'static str; 801] {
     Out
 }
 
+/// Exact methods grouped by domain.
 const EXACT_METHODS: &[&'static str] = &Build_Exact();
 
+/// Domains that make at least one claim.
 const KIND_DOMAINS: &[&str] = &["Authentication", "Clipboard", "Commands", "Configuration", "Debug", "Diagnostics", "Documents", "FileSystem", "FileWatcher", "Git", "Grove", "Keybinding", "LanguageFeatures", "Languages", "MainThread", "NativeHost", "SCM", "Search", "Secrets", "Shim", "StatusBar", "Storage", "Task", "Terminal", "TreeView", "UserInterface", "Webview", "WindowUI", "Workspace"];
 
+/// Prefix offsets into KIND_ROWS per claim domain.
 const KIND_START: &[u16] = &[
     0, 19, 23, 30, 38, 63, 68, 73, 86, 93, 94, 95, 96, 98, 103, 491,
     492, 522, 532, 539, 540, 551, 557, 569, 642, 668, 682, 746, 773, 805,
 ];
 
+/// Row indices of all claims grouped by domain.
 const KIND_ROWS: &[u16] = &[
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
     16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
@@ -965,6 +972,7 @@ const fn Build_Kinds() -> [(&'static str, &'static str); 805] {
     Out
 }
 
+/// `(method, kind)` claims grouped by domain.
 const KIND_ITEMS: &[(&'static str, &'static str)] = &Build_Kinds();
 
 /// The exact methods `Domain` claims.
@@ -973,11 +981,7 @@ pub fn Claims(Domain: &str) -> &'static [&'static str] {
 
     while Index < EXACT_DOMAINS.len() {
         if EXACT_DOMAINS[Index] == Domain {
-            let Start = EXACT_START[Index] as usize;
-
-            let End = EXACT_START[Index + 1] as usize;
-
-            return &EXACT_METHODS[Start..End];
+            return &EXACT_METHODS[EXACT_START[Index] as usize..EXACT_START[Index + 1] as usize];
         }
 
         Index += 1;
@@ -991,11 +995,7 @@ pub fn Kinds(Domain: &str) -> &'static [(&'static str, &'static str)] {
 
     while Index < KIND_DOMAINS.len() {
         if KIND_DOMAINS[Index] == Domain {
-            let Start = KIND_START[Index] as usize;
-
-            let End = KIND_START[Index + 1] as usize;
-
-            return &KIND_ITEMS[Start..End];
+            return &KIND_ITEMS[KIND_START[Index] as usize..KIND_START[Index + 1] as usize];
         }
 
         Index += 1;

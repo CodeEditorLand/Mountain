@@ -3,6 +3,7 @@
 // typed Store::Derived::MainThreadProtocol rows.
 // Do not edit by hand.
 
+/// Ownership lookup keys sorted by key.
 const KEYS: &[&str] = &[
     "$acceptChatDebugEvent",
     "$acceptDAError",
@@ -1238,8 +1239,10 @@ const KEYS: &[&str] = &[
     "writeText",
 ];
 
+/// Shared ownership owner names.
 const OWNERS: &[&str] = &["StockRenderer"];
 
+/// Row index into the owner pool.
 const OWNER_INDEX: &[u8] = &[
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -1320,8 +1323,10 @@ const OWNER_INDEX: &[u8] = &[
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Shared side-effect names.
 const SIDE_EFFECTS: &[&str] = &["StockOnly", "None"];
 
+/// Row index into the side-effect pool.
 const SIDE_EFFECT_INDEX: &[u8] = &[
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0,
@@ -1402,6 +1407,7 @@ const SIDE_EFFECT_INDEX: &[u8] = &[
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed raw-relay and mountain-forward flags per row.
 const FLAGS: &[u8] = &[
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,

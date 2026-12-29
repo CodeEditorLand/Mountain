@@ -21,6 +21,7 @@ pub struct Row {
 	pub Derivation:&'static str,
 }
 
+/// Packed vscode API column STRINGS.
 const STRINGS:&[&'static str] = &[
 	"RendererExtHost/vscode-api/authentication.getAccounts",
 	"authentication.getAccounts",
@@ -393,6 +394,7 @@ const STRINGS:&[&'static str] = &[
 	"updateWorkspaceFolders(start: number, deleteCount: number | undefined | null, workspaceFoldersToAdd?: { /** * The uri of a workspace folder that's to be added. */ readonly uri: Uri; /** * The name of a workspace folder that's to be added. */ readonly name?: string; }[]): boolean",
 ];
 
+/// Packed vscode API column ROW_ID.
 const ROW_ID:&[u16] = &[
 	0, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46,
 	49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94,
@@ -404,6 +406,7 @@ const ROW_ID:&[u16] = &[
 	337, 340, 343, 346, 348, 351, 354, 357, 360, 363, 366,
 ];
 
+/// Packed vscode API column ROW_KEY.
 const ROW_KEY:&[u16] = &[
 	1, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47,
 	50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92, 95,
@@ -415,6 +418,7 @@ const ROW_KEY:&[u16] = &[
 	338, 341, 344, 347, 349, 352, 355, 358, 361, 364, 367,
 ];
 
+/// Packed vscode API column ROW_SIGNATURE.
 const ROW_SIGNATURE:&[u16] = &[
 	2, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48,
 	51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96,
@@ -426,6 +430,7 @@ const ROW_SIGNATURE:&[u16] = &[
 	339, 342, 345, 219, 350, 353, 356, 359, 362, 365, 368,
 ];
 
+/// Packed vscode API column ROW_METHOD.
 const ROW_METHOD:&[u16] = &[
 	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
 	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
@@ -437,6 +442,7 @@ const ROW_METHOD:&[u16] = &[
 	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
 ];
 
+/// Packed vscode API column ROW_OWNER.
 const ROW_OWNER:&[u16] = &[
 	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
 	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
@@ -448,10 +454,12 @@ const ROW_OWNER:&[u16] = &[
 	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
 ];
 
+/// Packed vscode API column PLANE_STRINGS.
 const PLANE_STRINGS:&[&'static str] = &[
 	"RendererExtHost",
 ];
 
+/// Packed vscode API column PLANE.
 const PLANE:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -463,10 +471,12 @@ const PLANE:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed vscode API column MECHANISM_STRINGS.
 const MECHANISM_STRINGS:&[&'static str] = &[
 	"vscode-api",
 ];
 
+/// Packed vscode API column MECHANISM.
 const MECHANISM:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -478,10 +488,12 @@ const MECHANISM:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed vscode API column PROVIDER_STRINGS.
 const PROVIDER_STRINGS:&[&'static str] = &[
 	"Unknown",
 ];
 
+/// Packed vscode API column PROVIDER.
 const PROVIDER:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -493,10 +505,12 @@ const PROVIDER:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed vscode API column SOURCE_STRINGS.
 const SOURCE_STRINGS:&[&'static str] = &[
 	"vscode.d.ts",
 ];
 
+/// Packed vscode API column SOURCE.
 const SOURCE:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -508,10 +522,12 @@ const SOURCE:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed vscode API column STATUS_STRINGS.
 const STATUS_STRINGS:&[&'static str] = &[
 	"Derived",
 ];
 
+/// Packed vscode API column STATUS.
 const STATUS:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -523,10 +539,12 @@ const STATUS:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed vscode API column DERIVATION_STRINGS.
 const DERIVATION_STRINGS:&[&'static str] = &[
 	"oxc:vscode-declared",
 ];
 
+/// Packed vscode API column DERIVATION.
 const DERIVATION:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

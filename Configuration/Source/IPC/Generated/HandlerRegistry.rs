@@ -25,6 +25,7 @@ pub struct Handler {
 	pub Module: &'static str,
 }
 
+/// Shared handler string pool.
 const STRINGS: &[&'static str] = &[
 	"Route",
 	"browserViewGroup",
@@ -891,6 +892,7 @@ const STRINGS: &[&'static str] = &[
 	"Editor::UI::Workspaces::WorkSpacesRemoveFolder",
 ];
 
+/// Packed column FUNCTION_NAME in row order.
 const FUNCTION_NAME: &[u16] = &[
 	0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
 	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
@@ -912,6 +914,7 @@ const FUNCTION_NAME: &[u16] = &[
 	0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
 ];
 
+/// Packed column WIRE_NAME in row order.
 const WIRE_NAME: &[u16] = &[
 	1, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47,
 	50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92, 95,
@@ -933,6 +936,7 @@ const WIRE_NAME: &[u16] = &[
 	818, 821, 824, 827, 830, 833, 836, 839, 842, 845, 848, 851, 854, 857, 860,
 ];
 
+/// Packed column FILE in row order.
 const FILE: &[u16] = &[
 	2, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48,
 	51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96,
@@ -954,6 +958,7 @@ const FILE: &[u16] = &[
 	819, 822, 825, 828, 831, 834, 837, 840, 843, 846, 849, 852, 855, 858, 861,
 ];
 
+/// Packed column MODULE in row order.
 const MODULE: &[u16] = &[
 	3, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46, 49,
 	52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94, 97,

@@ -25,6 +25,7 @@ pub const DIGEST:&str = "79f671adf34b0ec450ac7b7e2fb6a88a90dfbb44d2d96aabfc7f87d
 pub const COUNT:usize = 2800usize;
 
 /// Shared string pool for the packed string columns.
+/// Shared command id string pool.
 const STRINGS:&[&'static str] = &[
 	"Report Issue",
 	"Restart",
@@ -2789,12 +2790,14 @@ const STRINGS:&[&'static str] = &[
 	"zenMode.showTabs",
 ];
 
+/// Shared command side string pool.
 const SIDES:&[&'static str] = &[
 	"browser",
 	"both",
 	"unknown",
 ];
 
+/// Row index into the command id pool.
 const ID_INDEX:&[u16] = &[
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
 	16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
@@ -2973,6 +2976,7 @@ const ID_INDEX:&[u16] = &[
 	2745, 2746, 2747, 2748, 2749, 2750, 2751, 2752, 2753, 2754, 2755, 2756, 2757, 2758, 2759, 2760,
 ];
 
+/// Row index into the command side pool.
 const SIDE_INDEX:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

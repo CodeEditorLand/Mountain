@@ -73,7 +73,7 @@ const MakeEnv = (Options = {}) => {
 		__TAURI_INTERNALS__: {
 			convertFileSrc: (Cmd, Protocol) =>
 				`http://${Protocol}.localhost/${encodeURIComponent(Cmd)}`,
-			runCallback: (Id, Data) => Events.push(["callback", Id, Data]),
+			runCallback: (ID, Data) => Events.push(["callback", ID, Data]),
 		},
 		addEventListener: (Name, Fn) => {
 			(Listeners[Name] ||= []).push(Fn);
