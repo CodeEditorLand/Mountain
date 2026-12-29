@@ -10,7 +10,7 @@
 //! - A fresh `GapRing` MUST bound distinct methods, count repeats and count
 //!   evictions.
 //! - `Dispatch::Unavailable::Fn` MUST record a gap and return an error naming
-//!   the method, route, reason, channel, claim, Water gap, priority and gap
+//!   the method, route, reason, channel, claim, generated gap, priority and gap
 //!   total.
 //!
 //! ## Limits
@@ -113,7 +113,7 @@ fn Fn() {
 
 	assert!(text.contains("claim="));
 
-	assert!(text.contains("water_gap="));
+	assert!(text.contains("generated_gap="));
 
 	assert!(text.contains("priority="));
 

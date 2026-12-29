@@ -6,8 +6,8 @@
 //!   `"RPC::InboundSafety"` for family `"RPC"`.
 //! - `RPC::Classification` checks explicit-route/handler precedence and
 //!   fact-based classification (`Dispatched`, `Handler`, `Known`, `Gap`,
-//!   `Unknown`) with the compiled Water and canonical-schema facts when
-//!   available.
+//!   `Unknown`) with the compiled generated RPC and canonical-schema facts
+//!   when available.
 //! - `RPC::Request` checks `Request::Finish`, `Request::FinishResult` and
 //!   `Request::Failure`: unknown null success becomes `-32601`, empty results
 //!   become `-32000`, existing structured errors and non-null/null known
@@ -292,7 +292,7 @@ mod Active {
 								Classify::Fact(Dispatch.Surface),
 								Classification::new(
 									Kind::Handler,
-									"water:dispatch"
+									"generated:dispatch"
 								)
 							);
 
@@ -305,7 +305,7 @@ mod Active {
 								Classify::Fact(Bare),
 								Classification::new(
 									Kind::Handler,
-									"water:dispatch"
+									"generated:dispatch"
 								)
 							);
 
@@ -314,12 +314,12 @@ mod Active {
 
 							assert_eq!(
 								Classify::Fact(Gap_Row.Surface),
-								Classification::new(Kind::Gap, "water:gaps")
+								Classification::new(Kind::Gap, "generated:gaps")
 							);
 
 							assert_eq!(
 								Classify::Fact(Gap_Row.Shape),
-								Classification::new(Kind::Gap, "water:gaps")
+								Classification::new(Kind::Gap, "generated:gaps")
 							);
 
 							assert!(
@@ -339,7 +339,7 @@ mod Active {
 								Classify::Fact(Method_Row.Surface),
 								Classification::new(
 									Kind::Known,
-									"water:methods"
+									"generated:methods"
 								)
 							);
 
@@ -351,7 +351,7 @@ mod Active {
 								Classify::Fact(Handler.Surface),
 								Classification::new(
 									Kind::Known,
-									"water:handlers"
+									"generated:handlers"
 								)
 							);
 
@@ -1056,14 +1056,14 @@ mod Active {
 						);
 
 						let Known =
-							Classification::new(Kind::Known, "water:methods");
+							Classification::new(Kind::Known, "generated:methods");
 
 						let Unknown = Classify::Fact("local.unknown");
 
 						assert_eq!(Unknown.kind, Kind::Unknown);
 
 						let Gap_Class =
-							Classification::new(Kind::Gap, "water:gaps");
+							Classification::new(Kind::Gap, "generated:gaps");
 
 						// Request outcomes.
 						Registry.RecordRequest(

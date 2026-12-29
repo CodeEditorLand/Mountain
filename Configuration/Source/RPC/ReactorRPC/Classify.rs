@@ -199,7 +199,7 @@ fn ClassifyGenerated(method:&str) -> Option<Classification> {
 	}
 
 	if RPC::Find(method).is_some() {
-		return Some(Classification::new(Kind::Known, "water:handlers"));
+		return Some(Classification::new(Kind::Known, "generated:handlers"));
 	}
 
 	for candidate in Candidates(method) {
@@ -216,7 +216,7 @@ fn ClassifyGenerated(method:&str) -> Option<Classification> {
 		}
 
 		if RPC::Find(&candidate).is_some() {
-			return Some(Classification::new(Kind::Known, "water:handlers"));
+			return Some(Classification::new(Kind::Known, "generated:handlers"));
 		}
 	}
 
@@ -257,7 +257,7 @@ fn MethodRow(row:&'static crate::Generated::RPC::Method) -> Classification {
 	{
 		Classification::new(Kind::Handler, "generated:dispatch")
 	} else {
-		Classification::new(Kind::Known, "water:methods")
+		Classification::new(Kind::Known, "generated:methods")
 	}
 }
 

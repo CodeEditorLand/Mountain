@@ -12,13 +12,13 @@
 //!     `Kind::Unknown` contract, candidate `Legacy` / `"effect-claims:track"` /
 //!     `Unverified`.
 //!   - `RPCMethod` provenance: owner = shape, conservative contract; candidate
-//!     `Native` / `"water:dispatch"` / `Unverified` when
+//!     `Native` / `"generated:dispatch"` / `Unverified` when
 //!     `Generated::RPC::Find_Dispatch(surface)` exists, then the side candidate
 //!     from the canonical RPC descriptor (`ExtHost` -> `Delegate` /
-//!     `"water:ext-host"`, `MainThread` -> `Native` / `"water:main-thread"`,
-//!     anything else -> `Generic` / `"water:other"`, all `Unverified`).
+//!     `"generated:ext-host"`, `MainThread` -> `Native` / `"generated:main-thread"`,
+//!     anything else -> `Generic` / `"generated:other"`, all `Unverified`).
 //!   - `RPCDispatch` provenance: owner = shape, candidate `Native` /
-//!     `"water:dispatch"` / `Unverified`.
+//!     `"generated:dispatch"` / `Unverified`.
 //!   - `RPCHandler` provenance: owner = shape, the same side candidate as
 //!     methods.
 //!   - `RPCGap` provenance: owner = shape, no candidates. A gap row always
@@ -299,7 +299,7 @@ fn Candidates_Of(
 				&mut Candidates,
 				Candidate::new(
 					Route::Native,
-					"water:dispatch",
+					"generated:dispatch",
 					Fidelity::Unverified,
 				),
 			);
@@ -316,7 +316,7 @@ fn Candidates_Of(
 			&mut Candidates,
 			Candidate::new(
 				Route::Native,
-				"water:dispatch",
+				"generated:dispatch",
 				Fidelity::Unverified,
 			),
 		);
@@ -380,7 +380,7 @@ fn Side_Candidate(Side:&str) -> Candidate {
 		"ExtHost" => {
 			Candidate::new(
 				Route::Delegate,
-				"water:ext-host",
+				"generated:ext-host",
 				Fidelity::Unverified,
 			)
 		},
@@ -388,13 +388,13 @@ fn Side_Candidate(Side:&str) -> Candidate {
 		"MainThread" => {
 			Candidate::new(
 				Route::Native,
-				"water:main-thread",
+				"generated:main-thread",
 				Fidelity::Unverified,
 			)
 		},
 
 		_ => {
-			Candidate::new(Route::Generic, "water:other", Fidelity::Unverified)
+			Candidate::new(Route::Generic, "generated:other", Fidelity::Unverified)
 		},
 	}
 }

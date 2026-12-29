@@ -72,7 +72,7 @@ fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 		if RPC::Dispatch_Method(Method.Shape, Method.Method).is_some() {
 			Candidates.push(Candidate::new(
 				Route::Native,
-				"water:dispatch",
+				"generated:dispatch",
 				Fidelity::Unverified,
 			));
 		}
@@ -101,7 +101,7 @@ fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 				contract:Unknown_Contract(),
 				candidates:vec![Candidate::new(
 					Route::Native,
-					"water:dispatch",
+					"generated:dispatch",
 					Fidelity::Unverified,
 				)],
 			},

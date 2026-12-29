@@ -186,11 +186,11 @@ fn Fn() {
 			}
 
 			let (Expected_Route, Implementation) = match Method.Side {
-				"ExtHost" => (Route::Delegate, "water:ext-host"),
+				"ExtHost" => (Route::Delegate, "generated:ext-host"),
 
-				"MainThread" => (Route::Native, "water:main-thread"),
+				"MainThread" => (Route::Native, "generated:main-thread"),
 
-				_ => (Route::Generic, "water:other"),
+				_ => (Route::Generic, "generated:other"),
 			};
 
 			assert!(
@@ -212,7 +212,7 @@ fn Fn() {
 			assert_eq!(
 				Entry.candidates.iter().any(|Candidate| {
 					Candidate.route == Route::Native
-						&& Candidate.implementation == "water:dispatch"
+						&& Candidate.implementation == "generated:dispatch"
 						&& Candidate.fidelity == Fidelity::Unverified
 						&& Candidate.capability.is_none()
 				}),
@@ -223,7 +223,7 @@ fn Fn() {
 
 			if Has_Dispatch {
 				assert_eq!(
-					Entry.candidates[0].implementation, "water:dispatch",
+					Entry.candidates[0].implementation, "generated:dispatch",
 					"dispatch candidate must lead for {}",
 					Method.Surface
 				);
@@ -246,7 +246,7 @@ fn Fn() {
 
 			assert!(Entry.candidates.iter().any(|Candidate| {
 				Candidate.route == Route::Native
-					&& Candidate.implementation == "water:dispatch"
+					&& Candidate.implementation == "generated:dispatch"
 					&& Candidate.fidelity == Fidelity::Unverified
 					&& Candidate.capability.is_none()
 			}));
@@ -264,11 +264,11 @@ fn Fn() {
 			}
 
 			let (Expected_Route, Implementation) = match Handler.Side {
-				"ExtHost" => (Route::Delegate, "water:ext-host"),
+				"ExtHost" => (Route::Delegate, "generated:ext-host"),
 
-				"MainThread" => (Route::Native, "water:main-thread"),
+				"MainThread" => (Route::Native, "generated:main-thread"),
 
-				_ => (Route::Generic, "water:other"),
+				_ => (Route::Generic, "generated:other"),
 			};
 
 			assert!(

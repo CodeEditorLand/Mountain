@@ -11,7 +11,7 @@
 //!   classifies as `Handler` with `effect-claims` evidence.
 //! - `UnknownMethodClassifiesAsUnknown` proves an unmatched method is
 //!   `Unknown`.
-//! - `GeneratedWaterRowsClassify` (`Surface_Generated`) proves dispatch, method,
+//! - `GeneratedRPCRowsClassify` (`Surface_Generated`) proves dispatch, method,
 //!   handler and gap rows classify as `Handler`, `Known`, `Known` and `Gap`.
 //! - `CanonicalSchemaClassifiesAsKnown` (`ReactorSchema`) proves a descriptor
 //!   not claimed by higher-precedence facts classifies as `Known` with
@@ -142,7 +142,7 @@ fn UnknownMethodClassifiesAsUnknown() {
 
 #[cfg(feature = "Surface_Generated")]
 #[test]
-fn GeneratedWaterRowsClassify() {
+fn GeneratedRPCRowsClassify() {
 	use crate::Generated::RPC;
 
 	let dispatch = RPC::DISPATCH.first().expect("generated dispatch rows");
@@ -151,7 +151,7 @@ fn GeneratedWaterRowsClassify() {
 
 	assert_eq!(classification.kind, Kind::Handler);
 
-	assert_eq!(classification.evidence, "water:dispatch");
+	assert_eq!(classification.evidence, "generated:dispatch");
 
 	let classification = Classify::Fact(
 		dispatch.Method.strip_prefix('$').unwrap_or(dispatch.Method),
@@ -159,7 +159,7 @@ fn GeneratedWaterRowsClassify() {
 
 	assert_eq!(classification.kind, Kind::Handler);
 
-	assert_eq!(classification.evidence, "water:dispatch");
+	assert_eq!(classification.evidence, "generated:dispatch");
 
 	let gap = RPC::GAPS.first().expect("generated gap rows");
 
@@ -167,7 +167,7 @@ fn GeneratedWaterRowsClassify() {
 
 	assert_eq!(classification.kind, Kind::Gap);
 
-	assert_eq!(classification.evidence, "water:gaps");
+	assert_eq!(classification.evidence, "generated:gaps");
 
 	assert_eq!(Classify::Fact(gap.Shape).kind, Kind::Gap);
 
@@ -182,7 +182,7 @@ fn GeneratedWaterRowsClassify() {
 
 	assert_eq!(classification.kind, Kind::Known);
 
-	assert_eq!(classification.evidence, "water:methods");
+	assert_eq!(classification.evidence, "generated:methods");
 
 	let handler = RPC::HANDLERS.first().expect("generated handler rows");
 
@@ -190,7 +190,7 @@ fn GeneratedWaterRowsClassify() {
 
 	assert_eq!(classification.kind, Kind::Known);
 
-	assert_eq!(classification.evidence, "water:handlers");
+	assert_eq!(classification.evidence, "generated:handlers");
 
 	assert_eq!(
 		Classify::Fact(
