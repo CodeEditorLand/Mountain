@@ -15,8 +15,9 @@
 //!     `Native` / `"generated:dispatch"` / `Unverified` when
 //!     `Generated::RPC::Find_Dispatch(surface)` exists, then the side candidate
 //!     from the canonical RPC descriptor (`ExtHost` -> `Delegate` /
-//!     `"generated:ext-host"`, `MainThread` -> `Native` / `"generated:main-thread"`,
-//!     anything else -> `Generic` / `"generated:other"`, all `Unverified`).
+//!     `"generated:ext-host"`, `MainThread` -> `Native` /
+//!     `"generated:main-thread"`, anything else -> `Generic` /
+//!     `"generated:other"`, all `Unverified`).
 //!   - `RPCDispatch` provenance: owner = shape, candidate `Native` /
 //!     `"generated:dispatch"` / `Unverified`.
 //!   - `RPCHandler` provenance: owner = shape, the same side candidate as
