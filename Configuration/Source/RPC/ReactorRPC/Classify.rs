@@ -4,10 +4,10 @@
 //!
 //! - `Kind` names the classification of one inbound method: `Dispatched` (an
 //!   explicit local route or notification handler ran), `Handler` (a generated
-//!   Water dispatch row or an `EffectClaims` domain owns the method), `Known`
-//!   (compiled Water method/handler rows or the canonical schema know the
+//!   RPC dispatch row or an `EffectClaims` domain owns the method), `Known`
+//!   (compiled generated RPC method/handler rows or the canonical schema know the
 //!   method but no generated/local handler owns it), `Gap` (an explicit
-//!   generated Water gap row covers the shape) or `Unknown` (no compiled fact
+//!   generated RPC gap row covers the shape) or `Unknown` (no compiled fact
 //!   matches).
 //! - `Request(method, explicit_route)` MUST return `Dispatched` with evidence
 //!   `explicit-route` when `explicit_route` is true, otherwise `Fact(method)`.
@@ -21,10 +21,9 @@
 //!   canonical schema lookup under `ReactorSchema` (`canonical-schema`),
 //!   otherwise `Unknown`.
 //! - Generated RPC matching MUST accept the exact `ExtHostRPC/<Shape>/$method`
-//!   surface
-//!   and the existing `<Shape>.$method`, `<Shape>:$method`, `$method` and bare
-//!   method spellings; a gap row for a shape MUST win over handler rows for
-//!   that shape.
+//!   surface and the existing `<Shape>.$method`, `<Shape>:$method`, `$method`
+//!   and bare method spellings; a gap row for a shape MUST win over handler
+//!   rows for that shape.
 //! - `MUST NOT` delegate or bounce any inbound method: classification is pure
 //!   metadata lookup.
 //!
@@ -45,13 +44,13 @@ pub enum Kind {
 	/// An explicit local route or notification handler ran for the method.
 	Dispatched,
 
-	/// A generated Water dispatch row or EffectClaims domain owns the method.
+	/// A generated RPC dispatch row or EffectClaims domain owns the method.
 	Handler,
 
 	/// Compiled facts know the method but no local/generated handler owns it.
 	Known,
 
-	/// A generated Water gap row explicitly declares the shape uncovered.
+	/// A generated RPC gap row explicitly declares the shape uncovered.
 	Gap,
 
 	/// No compiled fact matches the method.
@@ -81,7 +80,7 @@ pub struct Classification {
 	/// The classification kind.
 	pub kind:Kind,
 
-	/// Static evidence label such as `water:dispatch` or `effect-claims`.
+	/// Static evidence label such as `generated:dispatch` or `effect-claims`.
 	pub evidence:&'static str,
 }
 
@@ -118,7 +117,7 @@ pub fn Notification(method:&str, handled:bool) -> Classification {
 /// Classify a method from compiled facts alone.
 pub fn Fact(method:&str) -> Classification {
 	#[cfg(feature = "Surface_Generated")]
-	if let Some(classification) = Water(method) {
+	if let Some(classification) = ClassifyGenerated(method) {
 		return classification;
 	}
 
@@ -182,17 +181,17 @@ fn Schema(method:&str) -> bool {
 
 /// Classify a method against the generated RPC tables.
 #[cfg(feature = "Surface_Generated")]
-fn Water(method:&str) -> Option<Classification> {
+fn ClassifyGenerated(method:&str) -> Option<Classification> {
 	use crate::Generated::RPC;
 
 	// An explicit generated gap row always wins over handler/method rows for
 	// the same shape.
 	if GapRow(method).is_some() {
-		return Some(Classification::new(Kind::Gap, "water:gaps"));
+		return Some(Classification::new(Kind::Gap, "generated:gaps"));
 	}
 
 	if RPC::Find_Dispatch(method).is_some() {
-		return Some(Classification::new(Kind::Handler, "water:dispatch"));
+		return Some(Classification::new(Kind::Handler, "generated:dispatch"));
 	}
 
 	if let Some(row) = RPC::Find_Method(method) {
@@ -205,11 +204,11 @@ fn Water(method:&str) -> Option<Classification> {
 
 	for candidate in Candidates(method) {
 		if RPC::Find_Gap(&candidate).is_some() {
-			return Some(Classification::new(Kind::Gap, "water:gaps"));
+			return Some(Classification::new(Kind::Gap, "generated:gaps"));
 		}
 
 		if RPC::Find_Dispatch(&candidate).is_some() {
-			return Some(Classification::new(Kind::Handler, "water:dispatch"));
+			return Some(Classification::new(Kind::Handler, "generated:dispatch"));
 		}
 
 		if let Some(row) = RPC::Find_Method(&candidate) {
@@ -223,7 +222,7 @@ fn Water(method:&str) -> Option<Classification> {
 
 	if method.starts_with('$') {
 		if RPC::DISPATCH.iter().any(|row| row.Method == method) {
-			return Some(Classification::new(Kind::Handler, "water:dispatch"));
+			return Some(Classification::new(Kind::Handler, "generated:dispatch"));
 		}
 
 		if let Some(row) = RPC::METHODS.iter().find(|row| row.Method == method)
@@ -236,7 +235,7 @@ fn Water(method:&str) -> Option<Classification> {
 		if RPC::DISPATCH.iter().any(|row| {
 			row.Method == method || row.Method.strip_prefix('$') == Some(method)
 		}) {
-			return Some(Classification::new(Kind::Handler, "water:dispatch"));
+			return Some(Classification::new(Kind::Handler, "generated:dispatch"));
 		}
 
 		if let Some(row) = RPC::METHODS.iter().find(|row| {
@@ -249,14 +248,14 @@ fn Water(method:&str) -> Option<Classification> {
 	None
 }
 
-/// Classify a resolved generated Water method row.
+/// Classify a resolved generated RPC method row.
 #[cfg(feature = "Surface_Generated")]
 fn MethodRow(row:&'static crate::Generated::RPC::Method) -> Classification {
 	if row.Side == "MainThread"
 		&& crate::Generated::RPC::Dispatch_Method(row.Shape, row.Method)
 			.is_some()
 	{
-		Classification::new(Kind::Handler, "water:dispatch")
+		Classification::new(Kind::Handler, "generated:dispatch")
 	} else {
 		Classification::new(Kind::Known, "water:methods")
 	}
