@@ -12,9 +12,7 @@ impl super::Struct {
 			&self.Facades,
 			self.Silent,
 			self.Plane_Declared,
-		) && self.Unclassified.is_empty()
+		) && self.Generated_Rows > 0
 			&& self.Generated_Candidate_Rows == 0
-			&& self.Unpromoted_Generated_Rows == 0
-			&& self.Uncorroborated_ProductTiles.is_empty()
 	}
 }

@@ -653,7 +653,8 @@ endpoints, and route policy refuses non-loopback binds on loopback-only routes.
   `Policy`, `Extension`, `Harness`, `Oracle`, `Shock`, `Coverage`, `Parity`,
   `Reverse`, `Flow`, `Addon`, `Script`, `Compile`, `Keys`, `Research`, `Driver`)
 - local classification ledgers and cross-plane `pub use` facades
-- generated candidate rows, unpromoted generated rows and silent nulls
+- Maintain Codegen Surface generated rows non-empty and 0 legacy candidate
+  rows, and silent nulls
 
 `Configuration/Source/Boundary/Check.rs` exposes the hard gate through its `Fn`,
 and `Configuration/Source/Boundary/Report.rs` produces the deterministic summary

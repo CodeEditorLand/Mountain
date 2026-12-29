@@ -199,8 +199,9 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   separate Rust/WASM extension host; [`Air`][Air] 🪁 is the optional background
   daemon.
 - **Product plane.** [`Mountain`][Mountain] ⛰️ is a product-plane owner. It
-  consumes `RouteState` rows and generated contracts, and never reads research
-  keys, driver crates or `Research` artifacts. `Boundary` audits this boundary.
+  consumes Maintain Codegen Surface/Protocol generated tables and typed
+  `Store::Derived` rows, and never reads research keys, driver crates or
+  `Research` artifacts. `Boundary` audits this boundary.
 - **[Vine][Vine] 🌿 transport.** The gRPC contract is loopback-only,
   token-authenticated and optionally TLS-wrapped. [`Mountain`][Mountain] ⛰️
   binds the [Mountain][Mountain] ⛰️ port, [`Cocoon`][Cocoon] 🦋 binds its own

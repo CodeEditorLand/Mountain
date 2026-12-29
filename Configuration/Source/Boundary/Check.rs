@@ -6,8 +6,8 @@
 ///
 /// Returns the `Report` error or the refusal detail with every count.
 #[cfg(feature = "Surface_Generated")]
-pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<String, String> {
-	let Summary = super::Report::Fn(MountainRoot, WaterDir)?;
+pub fn Fn(MountainRoot:&Path) -> Result<String, String> {
+	let Summary = super::Report::Fn(MountainRoot)?;
 
 	if Summary.Passed() {
 		Ok(Summary.Detail())
