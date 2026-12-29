@@ -4,14 +4,15 @@
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`:
 //!   - `v8InspectProfiling:startProfiling()`: records a process-local start
-//!     instant and returns `""` (the empty profile name the workbench expects);
+//!     timestamp (wall-clock epoch milliseconds) and returns `""` (the empty
+//!     profile name the workbench expects);
 //!   - `v8InspectProfiling:stopProfiling()`: returns a profile object `{ nodes:
 //!     [], samples: [], timeDeltas: [], startTime, endTime }` whose `endTime`
 //!     is the elapsed milliseconds since `startProfiling` (0 when profiling was
 //!     not started);
 //!   - unknown `v8InspectProfiling:*` commands return `None`.
-//! - `MUST` keep the start instant process-local only (mechanism:
-//!   `OnceLock<Mutex<Option<Instant>>>`).
+//! - `MUST` keep the start timestamp process-local only (mechanism:
+//!   `OnceLock<Mutex<Option<u64>>>`).
 //!
 //! ## Limits
 //!

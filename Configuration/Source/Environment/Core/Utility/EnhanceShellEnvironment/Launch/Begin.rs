@@ -42,11 +42,9 @@ pub fn Fn() -> Option<Probe> {
 			let Clock:std::sync::Arc<dyn Hosted::Time::Clock> =
 				std::sync::Arc::new(Hosted::Time::System_Clock::New());
 
-			Some(Probe {
-				Child,
-				Clock,
-				Deadline:Clock.Uptime() + Duration::from_millis(800),
-			})
+			let Deadline = Clock.Uptime() + Duration::from_millis(800);
+
+			Some(Probe { Child, Clock, Deadline })
 		},
 
 		Err(_) => None,

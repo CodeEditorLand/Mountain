@@ -12,8 +12,8 @@
 //! - `Unregister(Name) -> Option<ServiceInfo::Struct>`: removes the entry,
 //!   stamps `LastDiscovery` only when a service was removed, and returns it.
 //! - `Get(Name)` / `GetMut(Name)`: look up by name, `None` when absent.
-//! - `ShouldDiscover() -> bool`: `true` once `LastDiscovery.elapsed()` reaches
-//!   `DiscoveryInterval`.
+//! - `ShouldDiscover() -> bool`: `true` once the injected clock's uptime since
+//!   `LastDiscovery` reaches `DiscoveryInterval`.
 //! - `HealthyServices()` / `UnhealthyServices()`: partition values by
 //!   `ServiceInfo::Struct::IsHealthy`.
 //! - `MarkDiscovery()`: resets `LastDiscovery` to now.
