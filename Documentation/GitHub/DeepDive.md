@@ -152,18 +152,34 @@ decorations, keybindings, navigation history and working-copy state.
 
 ### Persistence and Recovery 💾
 
-- `Configuration/Source/ApplicationState/Internal/Persistence/MementoLoader`
-  loads global and workspace mementos, backs up corrupted files and attempts
-  recovery
-- `Configuration/Source/ApplicationState/Internal/Persistence/MementoSaver.rs`
-  writes mementos back to the configured paths
+- `Configuration/Source/ApplicationState/Internal/Persistence/MementoStore.rs`
+  binds the `"memento"` schema over `Hosted::Persistence::Store`, which owns
+  record serialization, legacy migration, corruption backups, atomic writes,
+  per-path ordering and debounced coalescing; exposes `Load`, `Load_Result`,
+  `Save`, `Queue`, `Flush` and `Flush_All`
+- `Configuration/Source/Binary/Main/AppLifecycle/Memento.rs` publishes the
+  global memento path and hydrates the global map at boot, while
+  `Configuration/Source/Binary/Main/AppLifecycle/MementoWorkSpace.rs` resolves,
+  hydrates and reconciles the workspace memento path and snapshot
+- `Configuration/Source/Binary/Main/AppLifecycle/MementoFlush.rs` registers the
+  persistence flush hook;
+  `Configuration/Source/RunTime/Shutdown/PersistMementos.rs` and
+  `Configuration/Source/RunTime/Shutdown/SaveApplicationState.rs` flush pending
+  writes and save both memento scopes through `MementoStore::Save`
+- `Configuration/Source/ApplicationState/State/ConfigurationState` owns the
+  in-memory global and workspace memento maps, change notifications and the
+  flush-hook registry;
+  `Configuration/Source/ApplicationState/State/ConfigurationState/ReactorMemento/MementoReactor.rs`
+  solely owns one scope's map under the `ReactorMementos` feature
 - `Configuration/Source/ApplicationState/Internal/Recovery/RecoverState`
   validates and cleans state with retry and timeout helpers
 - `Configuration/Source/ApplicationState/Internal/ExtensionScanner` loads the
   extension manifest cache and performs the live scan fallback
-- `Configuration/Source/ApplicationState/Internal/PathResolution.rs`,
-  `Serialization` and `TextProcessing` provide shared path, JSON and text
-  helpers
+- `Configuration/Source/ApplicationState/Internal/PathResolution.rs` resolves
+  memento storage paths for global and workspace scope, while
+  `Configuration/Source/ApplicationState/Internal/Serialization.rs` and
+  `Configuration/Source/ApplicationState/Internal/TextProcessing.rs` provide
+  URL serialization and line/EOL helpers
 
 `GetWorkSpaceIdentifier` hashes the configuration path or first workspace folder
 URI to a 16-hex-digit id and returns `"NO_WORKSPACE"` when neither exists. The
