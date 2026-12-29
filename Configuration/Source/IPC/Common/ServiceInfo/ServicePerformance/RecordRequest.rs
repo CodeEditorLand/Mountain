@@ -12,7 +12,7 @@ impl Struct {
 				/ self.RequestCount as f64;
 		}
 
-		self.LastUpdated = Instant::now();
+		self.LastUpdated = Hosted::Time::Now_Millis::Fn();
 	}
 }
 

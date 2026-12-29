@@ -3,8 +3,10 @@ impl Struct {
 	pub fn UpdateState(&mut self, NewState:ServiceState::Enum) {
 		self.State = NewState;
 
-		self.StateSince = Instant::now();
+		self.StateSince = self.Clock.Uptime();
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use super::*;

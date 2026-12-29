@@ -8,7 +8,9 @@ impl Struct {
 
 		match self.LastHeartbeat {
 			Some(Heartbeat) => {
-				if Heartbeat.elapsed() > Duration::from_secs(30) {
+				if self.Clock.Uptime().saturating_sub(Heartbeat)
+					> Duration::from_secs(30)
+				{
 					return false;
 				}
 			},
@@ -23,5 +25,7 @@ impl Struct {
 		true
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use super::*;

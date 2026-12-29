@@ -1,12 +1,16 @@
 impl Struct {
 	/// Record a heartbeat; while `Running`, update `Uptime` from `StateSince`.
 	pub fn RecordHeartbeat(&mut self) {
-		self.LastHeartbeat = Some(Instant::now());
+		let Now = self.Clock.Uptime();
+
+		self.LastHeartbeat = Some(Now);
 
 		if self.State == ServiceState::Enum::Running {
-			self.Uptime = self.StateSince.elapsed();
+			self.Uptime = Now.saturating_sub(self.StateSince);
 		}
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use super::*;

@@ -1,8 +1,10 @@
 impl Struct {
 	/// Get the duration the connection has been in its current state
 	pub fn CurrentStateDuration(&self) -> Duration {
-		self.state_since.elapsed()
+		self.Clock.Uptime().saturating_sub(self.state_since)
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use super::*;

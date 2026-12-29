@@ -17,7 +17,8 @@ impl Struct {
 			if self.state == ConnectionState::Enum::Connected {
 				match self.last_connected {
 					Some(connected_since) => {
-						self.total_uptime += connected_since.elapsed();
+						self.total_uptime +=
+							self.Clock.Uptime().saturating_sub(connected_since);
 					},
 
 					None => {},
@@ -27,14 +28,14 @@ impl Struct {
 			// Update timestamps
 			match new_state {
 				ConnectionState::Enum::Connected => {
-					self.last_connected = Some(Instant::now());
+					self.last_connected = Some(self.Clock.Uptime());
 
 					self.connection_attempts += 1;
 				},
 
 				ConnectionState::Enum::Disconnected
 				| ConnectionState::Enum::Failed => {
-					self.last_disconnected = Some(Instant::now());
+					self.last_disconnected = Some(self.Clock.Uptime());
 				},
 
 				_ => {},
@@ -42,11 +43,13 @@ impl Struct {
 
 			self.state = new_state;
 
-			self.state_since = Instant::now();
+			self.state_since = self.Clock.Uptime();
 
 			self.last_error = error;
 		}
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use super::*;

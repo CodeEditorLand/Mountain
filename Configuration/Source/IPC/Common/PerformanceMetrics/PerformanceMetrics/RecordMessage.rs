@@ -18,7 +18,7 @@ impl Struct {
 
 		self.TotalMessages += 1;
 
-		self.LastUpdated = Instant::now();
+		self.LastUpdated = Hosted::Time::Now_Millis::Fn();
 	}
 }
 

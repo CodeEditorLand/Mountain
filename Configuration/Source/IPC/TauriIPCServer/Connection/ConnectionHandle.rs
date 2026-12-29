@@ -12,11 +12,11 @@ pub struct Struct {
 	/// Unique handle id (UUID v4).
 	pub id:String,
 
-	/// Instant the handle was created.
-	pub created_at:std::time::Instant,
+	/// Wall-clock epoch milliseconds when the handle was created.
+	pub created_at:u64,
 
-	/// Instant of the last health update.
-	pub last_used:std::time::Instant,
+	/// Wall-clock epoch milliseconds of the last health update.
+	pub last_used:u64,
 
 	/// Health score from 0.0 to 100.0.
 	pub health_score:f64,

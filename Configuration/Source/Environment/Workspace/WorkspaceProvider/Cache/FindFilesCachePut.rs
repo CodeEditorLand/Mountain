@@ -10,8 +10,11 @@ pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
 		return;
 	};
 
+	let Now = Hosted::Time::Now_Millis::Fn();
+
 	if Cache.len() >= FindFilesCacheCapacity {
-		let Cutoff = Instant::now() - FindFilesCacheTTL;
+		let Cutoff =
+			Now.saturating_sub(FindFilesCacheTTL.as_millis() as u64);
 
 		Cache.retain(|_, V| V.StoredAt > Cutoff);
 
@@ -28,7 +31,7 @@ pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
 	}
 
 	let _ = Cache
-		.insert(Key, FindFilesCacheEntry { Result, StoredAt:Instant::now() });
+		.insert(Key, FindFilesCacheEntry { Result, StoredAt:Now });
 }
 
 use std::{

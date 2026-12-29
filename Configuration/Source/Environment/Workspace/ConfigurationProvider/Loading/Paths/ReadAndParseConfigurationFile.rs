@@ -14,10 +14,10 @@ pub(crate) async fn Fn(
 			// file was read within the TTL window.
 			if let Ok(Cache) = SettingsFileCache().lock() {
 				if let Some(Entry) = Cache.get(p) {
-					if Entry.StoredAt.elapsed()
-						< Duration::from_millis(
-							SettingsFileCacheTTLMilliseconds,
-						) {
+					if Hosted::Time::Now_Millis::Fn()
+						.saturating_sub(Entry.StoredAt)
+						< SettingsFileCacheTTLMilliseconds
+					{
 						return Ok(Entry.Parsed.clone());
 					}
 				}
@@ -49,7 +49,7 @@ pub(crate) async fn Fn(
 							p.clone(),
 							CachedSettingsValue {
 								Parsed:Parsed.clone(),
-								StoredAt:Instant::now(),
+								StoredAt:Hosted::Time::Now_Millis::Fn(),
 							},
 						);
 					}
@@ -67,7 +67,7 @@ pub(crate) async fn Fn(
 							p.clone(),
 							CachedSettingsValue {
 								Parsed:Value::Object(Map::new()),
-								StoredAt:Instant::now(),
+								StoredAt:Hosted::Time::Now_Millis::Fn(),
 							},
 						);
 					}

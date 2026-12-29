@@ -11,7 +11,7 @@ impl Probe {
 				Ok(Some(_)) => break,
 
 				Ok(None) => {
-					if std::time::Instant::now() >= self.Deadline {
+					if self.Clock.Uptime() >= self.Deadline {
 						self.Child.Terminate();
 
 						let _ = self.Child.Wait_Blocking();
@@ -67,6 +67,8 @@ impl Probe {
 		}
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use std::time::Duration;
 

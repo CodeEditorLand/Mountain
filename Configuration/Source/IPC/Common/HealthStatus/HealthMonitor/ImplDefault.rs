@@ -5,7 +5,7 @@ impl Default for Struct {
 
 			Issues:Vec::new(),
 
-			LastCheck:Instant::now(),
+			LastCheck:Hosted::Time::Now_Millis::Fn(),
 
 			RecoveryAttempts:0,
 		}

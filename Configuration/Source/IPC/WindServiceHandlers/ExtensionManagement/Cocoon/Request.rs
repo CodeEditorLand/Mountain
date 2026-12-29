@@ -201,7 +201,7 @@ mod Test {
 		let _ = Registry.insert(
 			"wind-1".to_string(),
 			crate::IPC::Cancellation::State::InFlight::Struct {
-				AdmittedAt:std::time::Instant::now(),
+				AdmittedAt:Hosted::Time::Now_Millis::Fn(),
 
 				Bound:Arc::new(std::sync::Mutex::new(
 					crate::IPC::Cancellation::State::Target::Enum::Unbound,

@@ -5,14 +5,13 @@ pub(crate) struct Struct {
 	/// Last HTML set for the pair.
 	pub(crate) HTML:String,
 
-	/// Instant the entry was inserted or replaced.
-	pub(crate) StoredAt:Instant,
+	/// Wall-clock epoch milliseconds when the entry was inserted or replaced.
+	pub(crate) StoredAt:u64,
 }
 
 use std::{
 	collections::HashMap,
 	sync::{Mutex, OnceLock},
-	time::Instant,
 };
 
 use super::{

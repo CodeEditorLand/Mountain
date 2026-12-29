@@ -39,11 +39,10 @@ pub struct Struct {
 	/// Running mean response time in milliseconds.
 	pub AverageResponseTimeMs:f64,
 
-	/// Instant the counters last changed (not serialised).
+	/// Wall-clock epoch milliseconds when the counters last changed (not
+	/// serialised).
 	#[serde(skip)]
-	pub LastUpdated:Instant,
+	pub LastUpdated:u64,
 }
-
-use std::time::Instant;
 
 use serde::Serialize;

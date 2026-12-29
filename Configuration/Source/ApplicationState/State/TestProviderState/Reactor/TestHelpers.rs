@@ -3,8 +3,6 @@
 //! Shared constructors for the reactor unit tests. Only compiled in test
 //! builds under `ReactorTestProvider`.
 
-use std::time::Instant;
-
 use bbtree::unsync::BBTreeMap;
 
 use crate::Environment::TestProvider::{
@@ -44,7 +42,7 @@ pub fn Run(RunID:&str, ControllerID:&str) -> TestRun::Struct {
 
 		Status:TestRunStatus::Enum::Queued,
 
-		StartedAt:Instant::now(),
+		StartedAt:Hosted::Time::Now_Millis::Fn(),
 
 		Results:BBTreeMap::new(),
 	}

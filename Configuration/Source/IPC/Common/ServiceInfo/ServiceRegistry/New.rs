@@ -1,14 +1,31 @@
 impl Struct {
 	/// Build an empty registry with the given discovery interval.
 	pub fn new(DiscoveryInterval:Duration) -> Self {
+		Self::With_Clock(
+			DiscoveryInterval,
+			Arc::new(Hosted::Time::System_Clock::New()),
+		)
+	}
+
+	/// Build an empty registry over an injected monotonic clock.
+	pub fn With_Clock(
+		DiscoveryInterval:Duration,
+		Clock:Arc<dyn Hosted::Time::Clock>,
+	) -> Self {
+		let Now = Clock.Uptime();
+
 		Self {
+			Clock,
+
 			DiscoveryInterval,
 
-			LastDiscovery:Instant::now(),
+			LastDiscovery:Now,
 
 			Services:HashMap::new(),
 		}
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use super::*;

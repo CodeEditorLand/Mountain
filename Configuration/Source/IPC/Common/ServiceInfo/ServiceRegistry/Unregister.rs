@@ -2,11 +2,13 @@ impl Struct {
 	/// Remove a service by name; stamps `LastDiscovery` only on removal.
 	pub fn Unregister(&mut self, Name:&str) -> Option<ServiceInfo::Struct> {
 		self.Services.remove(Name).map(|Service| {
-			self.LastDiscovery = Instant::now();
+			self.LastDiscovery = self.Clock.Uptime();
 
 			Service
 		})
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use super::*;

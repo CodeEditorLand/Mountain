@@ -5,14 +5,15 @@
 //! - `ConnectionState::Enum`: `Connected`, `Connecting`, `Disconnected`,
 //!   `Failed`, `Closing`, `Closed`.
 //! - `Struct`: connection state snapshot with `state`, attempt count, uptime,
-//!   last error and `Instant` timestamps skipped by serde.
+//!   last error and monotonic-uptime timestamps skipped by serde; the
+//!   timestamps are uptime readings from the injected `Hosted::Time::Clock`.
 //! - `UpdateState(&mut Self, ConnectionState, Option<String>)`: on a state
 //!   change, accumulates uptime when leaving `Connected`, stamps the matching
 //!   timestamp, resets `state_since` and stores `last_error`.
 //! - `IsConnected() -> bool`: `state == Connected`; `IsHealthy() -> bool`:
 //!   `Connected` or `Connecting`.
 //! - `CurrentStateDuration() -> Duration` and `TimeSinceLastConnection() ->
-//!   Option<Duration>`: elapsed `Instant` reads.
+//!   Option<Duration>`: elapsed uptime reads from the injected clock.
 //! - Refuses a transition to the current state: `UpdateState` leaves the record
 //!   untouched (mechanism: equality guard).
 //!
@@ -38,40 +39,64 @@ pub mod TimeSinceLastConnection;
 
 pub mod ImplDefault;
 
+#[cfg(test)]
+mod Test;
+
 /// Comprehensive connection status tracking
-#[derive(Debug, Clone, Serialize)]
+#[derive(Clone, Serialize)]
 pub struct Struct {
 	/// Current connection state
 	pub state:ConnectionState::Enum,
 
-	/// When the connection entered its current state (skipped for
-	/// serialization as Instant is not serializable)
+	/// Monotonic uptime when the connection entered its current state
+	/// (skipped for serialization as it is a process-local reading)
 	#[serde(skip)]
-	pub state_since:Instant,
+	pub state_since:Duration,
 
 	/// Count of connection attempts
 	pub connection_attempts:u32,
 
-	/// Timestamp of last successful connection (skipped for serialization as
-	/// Instant is not serializable)
+	/// Monotonic uptime of the last successful connection (skipped for
+	/// serialization)
 	#[serde(skip)]
-	pub last_connected:Option<Instant>,
+	pub last_connected:Option<Duration>,
 
-	/// Timestamp of last disconnection (skipped for serialization as Instant
-	/// is not serializable)
+	/// Monotonic uptime of the last disconnection (skipped for serialization)
 	#[serde(skip)]
-	pub last_disconnected:Option<Instant>,
+	pub last_disconnected:Option<Duration>,
 
 	/// Total uptime duration
 	pub total_uptime:Duration,
 
 	/// Reason for last disconnection (if any)
 	pub last_error:Option<String>,
+
+	/// Injected monotonic clock for state and connection timestamps.
+	#[serde(skip)]
+	Clock:Arc<dyn Hosted::Time::Clock>,
+}
+
+impl std::fmt::Debug for Struct {
+	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		Formatter
+			.debug_struct("Struct")
+			.field("state", &self.state)
+			.field("state_since", &self.state_since)
+			.field("connection_attempts", &self.connection_attempts)
+			.field("last_connected", &self.last_connected)
+			.field("last_disconnected", &self.last_disconnected)
+			.field("total_uptime", &self.total_uptime)
+			.field("last_error", &self.last_error)
+			.finish()
+	}
 }
 
 pub mod ConnectionState;
 
-use std::time::{Duration, Instant};
+use std::{
+	sync::Arc,
+	time::Duration,
+};
 
 use serde::{Deserialize, Serialize};
 

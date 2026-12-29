@@ -1,10 +1,27 @@
 impl Struct {
 	/// Build a service in `Starting` state with empty counters and no endpoint.
 	pub fn new(Name:impl Into<String>, Version:impl Into<String>) -> Self {
+		Self::With_Clock(
+			Name,
+			Version,
+			Arc::new(Hosted::Time::System_Clock::New()),
+		)
+	}
+
+	/// Build a service in `Starting` state over an injected monotonic clock.
+	pub fn With_Clock(
+		Name:impl Into<String>,
+		Version:impl Into<String>,
+		Clock:Arc<dyn Hosted::Time::Clock>,
+	) -> Self {
+		let Now = Clock.Uptime();
+
 		Self {
 			Dependencies:Vec::new(),
 
 			Endpoint:None,
+
+			Clock,
 
 			LastHeartbeat:None,
 
@@ -14,7 +31,7 @@ impl Struct {
 
 			State:ServiceState::Enum::Starting,
 
-			StateSince:Instant::now(),
+			StateSince:Now,
 
 			Uptime:Duration::ZERO,
 
@@ -22,5 +39,7 @@ impl Struct {
 		}
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use super::*;

@@ -1,9 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::CachedSettingsValue: leaf
 
-/// One cached parse and the instant it was stored.
+/// One cached parse and the wall-clock time it was stored.
 pub(crate) struct Struct {
-	/// When `Parsed` was read.
-	pub(crate) StoredAt:Instant,
+	/// Wall-clock epoch milliseconds when `Parsed` was read.
+	pub(crate) StoredAt:u64,
 
 	/// Parsed JSON content of the settings file.
 	pub(crate) Parsed:Value,

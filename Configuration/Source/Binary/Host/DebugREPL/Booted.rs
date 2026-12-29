@@ -2,17 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Instant`: process start time, initialized on first use.
+//! - `Fn() -> &'static Hosted::Time::System_Clock`: boot clock, initialized on
+//!   first use; `Uptime()` measures process uptime.
 //!
 //! ## Limits
 //!
 //! - A `OnceLock`: the first caller primes the clock.
 
-/// Process start, for `uptime_ms`.
-pub(in super::super) fn Fn() -> &'static Instant {
-	static Booted:OnceLock<Instant> = OnceLock::new();
+/// Boot clock, for `uptime_ms`.
+pub(in super::super) fn Fn() -> &'static Hosted::Time::System_Clock {
+	static Booted:OnceLock<Hosted::Time::System_Clock> = OnceLock::new();
 
-	Booted.get_or_init(Instant::now)
+	Booted.get_or_init(Hosted::Time::System_Clock::New)
 }
 
-use std::{sync::OnceLock, time::Instant};
+use std::sync::OnceLock;

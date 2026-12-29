@@ -198,7 +198,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 					CacheEntry {
 						body,
 
-						cached_at:std::time::Instant::now(),
+						cached_at:Hosted::Time::Now_Millis::Fn(),
 
 						cache_control:headers
 							.get("cache-control")

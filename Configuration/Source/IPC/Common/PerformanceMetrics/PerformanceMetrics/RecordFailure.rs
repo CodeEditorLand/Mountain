@@ -3,7 +3,7 @@ impl Struct {
 	pub fn RecordFailure(&mut self) {
 		self.FailedMessages += 1;
 
-		self.LastUpdated = Instant::now();
+		self.LastUpdated = Hosted::Time::Now_Millis::Fn();
 	}
 }
 

@@ -10,8 +10,9 @@ pub(crate) struct Struct {
 	/// Raw batches delivered by `$handleFileMatch` or `$handleTextMatch`.
 	pub(crate) Batches:Vec<Value>,
 
-	/// Instant the most recent batch was recorded (for the settle grace).
-	pub(crate) LastBatchAt:Instant,
+	/// Wall-clock epoch milliseconds when the most recent batch was recorded
+	/// (for the settle grace).
+	pub(crate) LastBatchAt:u64,
 }
 
 use std::{

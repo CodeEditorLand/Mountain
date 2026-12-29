@@ -4,6 +4,9 @@
 //!
 //! - `Struct::new(Name, Version) -> Self`: starts `State` at `Starting`, zero
 //!   uptime, empty dependencies, no endpoint and no heartbeat.
+//! - `With_Clock(Name, Version, Clock) -> Self`: the same descriptor over an
+//!   injected `Hosted::Time::Clock`; `StateSince`, `LastHeartbeat` and
+//!   `Uptime` are monotonic uptime readings from that clock.
 //! - `UpdateState(NewState)`: stores `NewState` and resets `StateSince` to now.
 //! - `RecordHeartbeat()`: stamps `LastHeartbeat` with now and, while `Running`,
 //!   refreshes `Uptime` from `StateSince`.
@@ -32,8 +35,11 @@ pub mod IsHealthy;
 
 pub mod AddDependency;
 
+#[cfg(test)]
+mod Test;
+
 /// Live descriptor of one registered service.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Clone, Serialize)]
 pub struct Struct {
 	/// Registered service name; also the registry key.
 	pub Name:String,
@@ -44,16 +50,16 @@ pub struct Struct {
 	/// Current lifecycle state.
 	pub State:ServiceState::Enum,
 
-	/// Instant the current state was entered (not serialised).
+	/// Monotonic uptime when the current state was entered (not serialised).
 	#[serde(skip)]
-	pub StateSince:Instant,
+	pub StateSince:Duration,
 
 	/// Last uptime reading refreshed by a heartbeat.
 	pub Uptime:Duration,
 
-	/// Most recent heartbeat instant, if one was recorded (not serialised).
+	/// Most recent heartbeat uptime, if one was recorded (not serialised).
 	#[serde(skip)]
-	pub LastHeartbeat:Option<Instant>,
+	pub LastHeartbeat:Option<Duration>,
 
 	/// Names of services this service depends on.
 	pub Dependencies:Vec<String>,
@@ -63,9 +69,33 @@ pub struct Struct {
 
 	/// Optional network endpoint.
 	pub Endpoint:Option<ServiceEndpoint::Struct>,
+
+	/// Injected monotonic clock for state, heartbeat and uptime readings.
+	#[serde(skip)]
+	Clock:Arc<dyn Hosted::Time::Clock>,
 }
 
-use std::time::{Duration, Instant};
+impl std::fmt::Debug for Struct {
+	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		Formatter
+			.debug_struct("Struct")
+			.field("Name", &self.Name)
+			.field("Version", &self.Version)
+			.field("State", &self.State)
+			.field("StateSince", &self.StateSince)
+			.field("Uptime", &self.Uptime)
+			.field("LastHeartbeat", &self.LastHeartbeat)
+			.field("Dependencies", &self.Dependencies)
+			.field("Performance", &self.Performance)
+			.field("Endpoint", &self.Endpoint)
+			.finish()
+	}
+}
+
+use std::{
+	sync::Arc,
+	time::Duration,
+};
 
 use serde::Serialize;
 

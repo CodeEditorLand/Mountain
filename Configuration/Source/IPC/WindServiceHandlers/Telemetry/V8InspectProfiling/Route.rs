@@ -6,7 +6,7 @@ pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
 		"v8InspectProfiling:startProfiling" => {
 			match super::Started::Fn().lock() {
 				Ok(mut Slot) => {
-					*Slot = Some(Instant::now());
+					*Slot = Some(Hosted::Time::Now_Millis::Fn());
 
 					Some(Ok(json!("")))
 				},
@@ -26,7 +26,9 @@ pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
 					Some(Ok(json!({
 						"endTime": Slot
 						.take()
-						.map(|Start| Start.elapsed().as_millis() as u64)
+						.map(|Start| {
+							Hosted::Time::Now_Millis::Fn().saturating_sub(Start)
+						})
 						.unwrap_or(0),
 						"nodes": [],
 						"samples": [],
@@ -50,7 +52,6 @@ pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
 
 use std::{
 	sync::{Mutex, OnceLock},
-	time::Instant,
 };
 
 use serde_json::{Value, json};

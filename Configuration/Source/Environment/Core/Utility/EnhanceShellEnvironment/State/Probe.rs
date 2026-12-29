@@ -9,8 +9,11 @@ pub struct Struct {
 	/// Spawned interactive shell process.
 	pub(crate) Child:Hosted::Process::Child,
 
-	/// Instant after which the probe stops waiting for the shell.
-	pub(crate) Deadline:std::time::Instant,
+	/// Monotonic uptime after which the probe stops waiting for the shell.
+	pub(crate) Deadline:Duration,
+
+	/// Injected monotonic clock for the probe deadline.
+	pub(crate) Clock:std::sync::Arc<dyn Hosted::Time::Clock>,
 }
 
 pub mod Finish;

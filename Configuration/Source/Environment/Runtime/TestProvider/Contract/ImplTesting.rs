@@ -259,7 +259,7 @@ impl Testing::Trait for MountainEnvironment {
 
 			RunIdentifier:RunIdentifier.clone(),
 
-			StartedAt:std::time::Instant::now(),
+			StartedAt:NowMillis(),
 
 			Status:TestRunStatus::Enum::Queued,
 		};

@@ -29,7 +29,7 @@ pub fn Fn(Parameters:&Value) {
 			{
 				Invocation.Batches.push(Data);
 
-				Invocation.LastBatchAt = Instant::now();
+				Invocation.LastBatchAt = Hosted::Time::Now_Millis::Fn();
 			}
 		}
 	}

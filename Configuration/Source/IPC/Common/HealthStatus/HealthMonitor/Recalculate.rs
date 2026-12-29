@@ -19,7 +19,7 @@ impl Struct {
 
 		self.HealthScore = Score.max(0).min(100) as u8;
 
-		self.LastCheck = Instant::now();
+		self.LastCheck = Hosted::Time::Now_Millis::Fn();
 	}
 }
 

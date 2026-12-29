@@ -26,10 +26,7 @@
 //! - One process-wide handle exists per process; tests use `With_Emitter` to
 //!   build isolated handles instead of `Global`.
 
-use std::{
-	sync::{Arc, OnceLock},
-	time::Instant,
-};
+use std::sync::{Arc, OnceLock};
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
@@ -60,10 +57,15 @@ pub type Emitter = Arc<dyn Fn(&str, Value) + Send + Sync>;
 
 /// Monotonic milliseconds since the first call in this process.
 fn NowMillis() -> u64 {
-	static Origin:OnceLock<Instant> = OnceLock::new();
+	static Origin:OnceLock<Hosted::Time::System_Clock> = OnceLock::new();
 
-	u64::try_from(Origin.get_or_init(Instant::now).elapsed().as_millis())
-		.unwrap_or(u64::MAX)
+	u64::try_from(
+		Origin
+			.get_or_init(Hosted::Time::System_Clock::New)
+			.Uptime()
+			.as_millis(),
+	)
+	.unwrap_or(u64::MAX)
 }
 
 /// Cheaply cloneable handle to the lazily started notification/progress actor.

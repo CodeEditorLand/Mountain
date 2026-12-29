@@ -11,7 +11,7 @@ impl Struct {
 
 			FailedMessages:0,
 
-			LastUpdated:Instant::now(),
+			LastUpdated:Hosted::Time::Now_Millis::Fn(),
 
 			MemoryUsageBytes:0,
 

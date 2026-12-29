@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `CacheEntry::Struct`: cached response bytes, content type, cache control,
-//!   optional ETag and Last-Modified, and the store instant.
+//!   optional ETag and Last-Modified, and the wall-clock store time in epoch
+//!   milliseconds.
 //! - `Cache::Static`: process-wide `RwLock<Option<HashMap<String,
 //!   CacheEntry>>>`.
 //! - `MaxCacheEntries::Const` caps the entry count at 256; `CacheTTL::Const`

@@ -1,6 +1,10 @@
 impl Struct {
 	/// Reset `LastDiscovery` to now.
-	pub fn MarkDiscovery(&mut self) { self.LastDiscovery = Instant::now(); }
+	pub fn MarkDiscovery(&mut self) {
+		self.LastDiscovery = self.Clock.Uptime();
+	}
 }
+
+use Hosted::Time::Clock as _;
 
 use super::*;

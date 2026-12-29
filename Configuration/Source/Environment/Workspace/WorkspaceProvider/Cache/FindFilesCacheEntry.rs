@@ -5,8 +5,8 @@ pub(crate) struct Struct {
 	/// Returned file URIs.
 	pub(crate) Result:Vec<Url>,
 
-	/// Instant the entry was inserted.
-	pub(crate) StoredAt:Instant,
+	/// Wall-clock epoch milliseconds when the entry was inserted.
+	pub(crate) StoredAt:u64,
 }
 
 use std::{

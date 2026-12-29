@@ -13,7 +13,7 @@ impl Struct {
 			self.error_count += 1;
 		}
 
-		self.last_used = std::time::Instant::now();
+		self.last_used = Hosted::Time::Now_Millis::Fn();
 	}
 }
 

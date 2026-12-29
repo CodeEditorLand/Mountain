@@ -244,7 +244,9 @@ fn Queue() -> &'static Sender<Envelope> {
 					break;
 				};
 
-				let Deadline = tokio::time::Instant::now() + Window;
+				let Sleep = tokio::time::sleep(Window);
+
+				tokio::pin!(Sleep);
 
 				let mut Buffer:Vec<Pending> = Vec::new();
 
@@ -272,10 +274,6 @@ fn Queue() -> &'static Sender<Envelope> {
 					if Items >= MaxItems || Bytes >= MaxBytes {
 						break;
 					}
-
-					let Sleep = tokio::time::sleep_until(Deadline);
-
-					tokio::pin!(Sleep);
 
 					tokio::select! {
 						Next = Rx.recv() => {

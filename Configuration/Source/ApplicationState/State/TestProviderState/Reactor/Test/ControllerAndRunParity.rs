@@ -191,7 +191,7 @@ fn Fn() {
 				RunIdentifier:"run-empty".to_string(),
 				ControllerIdentifier:"alpha".to_string(),
 				Status:TestRunStatus::Enum::Queued,
-				StartedAt:Instant::now(),
+				StartedAt:Hosted::Time::Now_Millis::Fn(),
 				Results:BBTreeMap::new(),
 			}),
 			TestRunStatus::Enum::Passed
@@ -202,7 +202,7 @@ fn Fn() {
 				RunIdentifier:"run-passed".to_string(),
 				ControllerIdentifier:"alpha".to_string(),
 				Status:TestRunStatus::Enum::Queued,
-				StartedAt:Instant::now(),
+				StartedAt:Hosted::Time::Now_Millis::Fn(),
 				Results:BBTreeMap::from([(
 					"test-ok".to_string(),
 					ResultRecord("test-ok", TestRunStatus::Enum::Passed),
@@ -251,7 +251,7 @@ fn DeriveRunStatus(Run:&TestRun::Struct) -> TestRunStatus::Enum {
 	}
 }
 
-use std::{sync::Arc, time::Instant};
+use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
 

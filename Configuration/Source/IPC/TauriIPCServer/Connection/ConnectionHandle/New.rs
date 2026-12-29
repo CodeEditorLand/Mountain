@@ -1,8 +1,10 @@
 impl Struct {
 	/// Creates a handle with score 100.0, zero errors and a new UUID.
 	pub fn new() -> Self {
+		let Now = Hosted::Time::Now_Millis::Fn();
+
 		Self {
-			created_at:std::time::Instant::now(),
+			created_at:Now,
 
 			error_count:0,
 
@@ -10,7 +12,7 @@ impl Struct {
 
 			id:Hosted::Identity::UUID::Mint(),
 
-			last_used:std::time::Instant::now(),
+			last_used:Now,
 		}
 	}
 }

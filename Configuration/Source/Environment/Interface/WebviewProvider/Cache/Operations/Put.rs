@@ -18,14 +18,18 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 		}
 	}
 
-	let _ = Guard
-		.insert(Key, Entry { HTML:HTML.to_string(), StoredAt:Instant::now() });
+	let _ = Guard.insert(
+		Key,
+		Entry {
+			HTML:HTML.to_string(),
+			StoredAt:Hosted::Time::Now_Millis::Fn(),
+		},
+	);
 }
 
 use std::{
 	collections::HashMap,
 	sync::{Mutex, OnceLock},
-	time::Instant,
 };
 
 use super::{

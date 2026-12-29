@@ -17,7 +17,10 @@ pub(crate) fn Fn(path:&str) -> Option<CacheEntry> {
 
 	let expired = entries
 		.get(path)
-		.is_some_and(|entry| entry.cached_at.elapsed() > CacheTTL);
+		.is_some_and(|entry| {
+			Hosted::Time::Now_Millis::Fn().saturating_sub(entry.cached_at)
+				> CacheTTL.as_millis() as u64
+		});
 
 	if expired {
 		entries.remove(path);

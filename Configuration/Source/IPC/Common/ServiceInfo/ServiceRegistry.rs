@@ -4,6 +4,9 @@
 //!
 //! - `Struct::new(DiscoveryInterval) -> Self`: empty map, `LastDiscovery` set
 //!   to now.
+//! - `With_Clock(DiscoveryInterval, Clock) -> Self`: the same registry over an
+//!   injected `Hosted::Time::Clock`; discovery stamps are its monotonic
+//!   uptime readings.
 //! - `Register(Service)`: inserts by `Service.Name` (replacing an existing
 //!   entry) and stamps `LastDiscovery`.
 //! - `Unregister(Name) -> Option<ServiceInfo::Struct>`: removes the entry,
@@ -43,22 +46,40 @@ pub mod MarkDiscovery;
 
 pub mod ImplDefault;
 
+#[cfg(test)]
+mod Test;
+
 /// Registered services keyed by name plus the discovery schedule.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Struct {
 	/// Services keyed by `ServiceInfo::Struct::Name`.
 	pub Services:HashMap<String, ServiceInfo::Struct>,
 
-	/// Instant of the last registration, removal or explicit mark.
-	pub LastDiscovery:Instant,
+	/// Monotonic uptime of the last registration, removal or explicit mark.
+	pub LastDiscovery:Duration,
 
 	/// Minimum time between discovery passes.
 	pub DiscoveryInterval:Duration,
+
+	/// Injected monotonic clock for discovery stamps.
+	Clock:Arc<dyn Hosted::Time::Clock>,
+}
+
+impl std::fmt::Debug for Struct {
+	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		Formatter
+			.debug_struct("Struct")
+			.field("Services", &self.Services)
+			.field("LastDiscovery", &self.LastDiscovery)
+			.field("DiscoveryInterval", &self.DiscoveryInterval)
+			.finish()
+	}
 }
 
 use std::{
 	collections::HashMap,
-	time::{Duration, Instant},
+	sync::Arc,
+	time::Duration,
 };
 
 use crate::IPC::Common::ServiceInfo::ServiceInfo;

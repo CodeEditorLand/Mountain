@@ -5,7 +5,8 @@
 //! - `Begin() -> Option<Probe>`: spawns `$SHELL -ilc env` (when `SHELL` is
 //!   unset or empty, the first existing of `/bin/zsh`, `/bin/bash` and
 //!   `/bin/sh`) with an 800 ms deadline anchored at spawn; returns `None` on a
-//!   TTY launch, when no fallback shell exists, or on spawn failure.
+//!   TTY launch, when no fallback shell exists, or on spawn failure. The
+//!   deadline is a monotonic uptime reading from a `Hosted::Time::Clock`.
 //! - `Probe::Finish(self)`: waits for the shell to exit; on deadline expiry it
 //!   terminates the child tree and returns without merging, otherwise it parses
 //!   `Key=Value` lines and writes novel keys into `std::env`.

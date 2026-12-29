@@ -35,15 +35,13 @@ pub struct Struct {
 	/// `ReactorBestEffort` the oldest live entries are evicted first.
 	pub Sequence:u64,
 
-	/// When the request was admitted; under `ReactorBestEffort` an entry older
-	/// than `InflightLimit::StaleAfter` is reclaimed as a lost settle.
-	pub AdmittedAt:Instant,
+	/// Wall-clock epoch milliseconds when the request was admitted; under
+	/// `ReactorBestEffort` an entry older than `InflightLimit::StaleAfter` is
+	/// reclaimed as a lost settle.
+	pub AdmittedAt:u64,
 }
 
-use std::{
-	sync::{Arc, Mutex},
-	time::Instant,
-};
+use std::sync::{Arc, Mutex};
 
 use Hosted::Time::Cancellation;
 

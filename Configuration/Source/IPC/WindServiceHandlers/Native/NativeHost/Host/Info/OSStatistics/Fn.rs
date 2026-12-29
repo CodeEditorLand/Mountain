@@ -10,7 +10,10 @@ pub async fn Fn() -> Result<Value, String> {
 		Ok(Guard) => {
 			match Guard.as_ref() {
 				Some((ComputedAt, Cached)) => {
-					if ComputedAt.elapsed() < CacheTTL {
+					if Hosted::Time::Now_Millis::Fn()
+						.saturating_sub(*ComputedAt)
+						< CacheTTL.as_millis() as u64
+					{
 						return Ok(Cached.clone());
 					}
 				},
@@ -26,7 +29,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 	match Cache.lock() {
 		Ok(mut Guard) => {
-			*Guard = Some((Instant::now(), Result.clone()));
+			*Guard = Some((Hosted::Time::Now_Millis::Fn(), Result.clone()));
 		},
 
 		Err(_) => {},
@@ -35,7 +38,7 @@ pub async fn Fn() -> Result<Value, String> {
 	Ok(Result)
 }
 
-use std::{sync::Mutex, time::Instant};
+use std::sync::Mutex;
 
 use serde_json::Value;
 

@@ -40,10 +40,7 @@
 //!   entry removed by `Consume`/`Settle` between scan and remove is skipped and
 //!   not counted as evicted.
 
-use std::{
-	sync::atomic::{AtomicUsize, Ordering},
-	time::Instant,
-};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use super::{InflightLimit, Registry};
 
@@ -100,7 +97,7 @@ struct Candidate {
 
 	Sequence:u64,
 
-	AdmittedAt:Instant,
+	AdmittedAt:u64,
 
 	Stale:bool,
 }
@@ -114,14 +111,14 @@ pub(in crate::IPC::Cancellation) fn Evict(
 
 	Limit:usize,
 
-	Now:Instant,
+	Now:u64,
 ) -> Report {
 	let mut Candidates:Vec<Candidate> = Vec::new();
 
 	let _ = Registry.scan::<String, ()>(.., |Key, Entry| {
 		let Cancelled = Entry.Cancelled.Is_Cancelled();
 
-		let Age = Now.saturating_duration_since(Entry.AdmittedAt);
+		let Age = Now.saturating_sub(Entry.AdmittedAt);
 
 		Candidates.push(Candidate {
 			Key:Key.clone(),
@@ -134,7 +131,8 @@ pub(in crate::IPC::Cancellation) fn Evict(
 
 			AdmittedAt:Entry.AdmittedAt,
 
-			Stale:Cancelled || Age >= InflightLimit::StaleAfter,
+			Stale:Cancelled
+				|| Age >= InflightLimit::StaleAfter.as_millis() as u64,
 		});
 
 		std::ops::ControlFlow::Continue(())
@@ -198,7 +196,7 @@ fn RemoveOne(
 
 	Candidate:Candidate,
 
-	Now:Instant,
+	Now:u64,
 ) -> Option<Evicted> {
 	Registry.remove(&Candidate.Key)?;
 
@@ -206,10 +204,7 @@ fn RemoveOne(
 		Some(N.saturating_sub(1))
 	});
 
-	let AgeMillis = u64::try_from(
-		Now.saturating_duration_since(Candidate.AdmittedAt).as_millis(),
-	)
-	.unwrap_or(u64::MAX);
+	let AgeMillis = Now.saturating_sub(Candidate.AdmittedAt);
 
 	Some(Evicted {
 		CorrelationID:Candidate.Key,
@@ -598,7 +593,7 @@ mod Test {
 			Mutex,
 			atomic::{AtomicUsize, Ordering},
 		},
-		time::{Duration, Instant},
+		time::Duration,
 	};
 
 	use bbtree::BBTreeMap;
@@ -615,7 +610,7 @@ mod Test {
 
 		Cancelled:bool,
 
-		AdmittedAt:Instant,
+		AdmittedAt:u64,
 
 		Sequence:u64,
 	) -> InFlight::Struct {
@@ -650,11 +645,12 @@ mod Test {
 	/// its count preserved.
 	#[test]
 	fn stale_entries_are_evicted_first_and_live_tokens_are_preserved() {
-		let Now = Instant::now();
+		let Now = Hosted::Time::Now_Millis::Fn();
 
-		let Old = Now
-			.checked_sub(InflightLimit::StaleAfter + Duration::from_secs(1))
-			.unwrap_or(Now);
+		let Old = Now.saturating_sub(
+			(InflightLimit::StaleAfter + Duration::from_secs(1)).as_millis()
+				as u64,
+		);
 
 		let Registry:Registry::Type = Arc::new(BBTreeMap::new());
 
@@ -731,7 +727,7 @@ mod Test {
 	/// flipped, and the eviction is counted with a `LiveEvicted` gap.
 	#[test]
 	fn oldest_live_entry_is_evicted_only_when_no_stale_and_counted() {
-		let Now = Instant::now();
+		let Now = Hosted::Time::Now_Millis::Fn();
 
 		let Registry:Registry::Type = Arc::new(BBTreeMap::new());
 

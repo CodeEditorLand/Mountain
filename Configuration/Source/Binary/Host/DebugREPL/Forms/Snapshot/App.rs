@@ -99,7 +99,7 @@ pub fn Fn() -> String {
 			"runtime": super::RuntimeReady(),
 		},
 		"route": super::super::Gates::Route(),
-		"uptime_ms": super::super::super::super::Config::Booted::Fn().elapsed().as_millis() as u64,
+		"uptime_ms": super::super::super::super::Config::Booted::Fn().Uptime().as_millis() as u64,
 		"watches": super::super::super::Buffer::Fn()
 		.lock().unwrap_or_else(Hosted::Poison::Recover::Fn)
 		.len(),

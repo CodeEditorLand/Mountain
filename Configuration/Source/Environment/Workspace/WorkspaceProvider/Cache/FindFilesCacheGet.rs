@@ -4,7 +4,8 @@
 /// `FindFilesCacheTTL`.
 pub(crate) fn Fn(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
 	FindFilesCache().lock().ok()?.get(Key).and_then(|Entry| {
-		(Entry.StoredAt.elapsed() <= FindFilesCacheTTL)
+		(Hosted::Time::Now_Millis::Fn().saturating_sub(Entry.StoredAt)
+			<= FindFilesCacheTTL.as_millis() as u64)
 			.then(|| Entry.Result.clone())
 	})
 }

@@ -68,11 +68,11 @@ pub struct Struct {
 	/// Number of failures recorded.
 	pub FailedMessages:u64,
 
-	/// Instant of the last update.
+	/// Wall-clock epoch milliseconds of the last update.
 	#[serde(skip)]
-	pub LastUpdated:Instant,
+	pub LastUpdated:u64,
 }
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use serde::Serialize;

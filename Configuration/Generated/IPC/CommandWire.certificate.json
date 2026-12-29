@@ -56,8 +56,8 @@
     {
       "Path": "Element/Mountain/Configuration/Generated/IPC/CommandWire.rs",
       "Kind": "File",
-      "SHA256": "a4d5320d8873c982c9332ee5da927e8e21d67eb2ca782f20d036d10fe08afeb0",
-      "Bytes": 61311,
+      "SHA256": "28dc125531600b6cf0bd8a9d51092bac1220ea2232666abc52bafc745700953d",
+      "Bytes": 51592,
       "Policy": "CheckedIn"
     }
   ],

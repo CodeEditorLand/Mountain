@@ -11,7 +11,7 @@ pub(crate) fn Fn(Handle:u64) -> u64 {
 			SearchInvocation {
 				Batches:Vec::new(),
 				Handle,
-				LastBatchAt:Instant::now(),
+				LastBatchAt:Hosted::Time::Now_Millis::Fn(),
 			},
 		);
 	}

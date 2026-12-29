@@ -55,12 +55,10 @@ pub struct Struct {
 	/// Number of recovery attempts made so far.
 	pub RecoveryAttempts:u32,
 
-	/// Instant of the last score recalculation.
+	/// Wall-clock epoch milliseconds of the last score recalculation.
 	#[serde(skip)]
-	pub LastCheck:Instant,
+	pub LastCheck:u64,
 }
-
-use std::time::Instant;
 
 use serde::Serialize;
 

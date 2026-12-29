@@ -28,9 +28,7 @@ pub(crate) struct Struct {
 	/// Last-Modified timestamp
 	pub(crate) last_modified:Option<String>,
 
-	/// When this entry was stored, used for TTL expiry and oldest-entry
-	/// eviction.
-	pub(crate) cached_at:Instant,
+	/// Wall-clock epoch milliseconds when this entry was stored, used for TTL
+	/// expiry and oldest-entry eviction.
+	pub(crate) cached_at:u64,
 }
-
-use std::time::Instant;

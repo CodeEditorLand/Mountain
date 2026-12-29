@@ -13,7 +13,7 @@ fn Settings_File_Cache_Accepts_Heap_Keys() {
 			Key.clone(),
 			CachedSettingsValue {
 				Parsed:Value::String("value".to_string()),
-				StoredAt:Instant::now(),
+				StoredAt:Hosted::Time::Now_Millis::Fn(),
 			},
 		);
 

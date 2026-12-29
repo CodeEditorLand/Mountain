@@ -52,7 +52,7 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 				"ok pid={} uptime_ms={} watches={} debugserver={} route={} \
 				 features={} ready={}",
 				std::process::id(),
-				Booted::Fn().elapsed().as_millis(),
+				Booted::Fn().Uptime().as_millis(),
 				Buffer::Fn()
 					.lock()
 					.unwrap_or_else(Hosted::Poison::Recover::Fn)

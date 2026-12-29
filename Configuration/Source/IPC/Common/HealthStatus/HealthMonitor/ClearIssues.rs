@@ -5,7 +5,7 @@ impl Struct {
 
 		self.HealthScore = 100;
 
-		self.LastCheck = Instant::now();
+		self.LastCheck = Hosted::Time::Now_Millis::Fn();
 	}
 }
 

@@ -23,7 +23,7 @@ use super::Unsupported;
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorTestProvider")]
 	{
-		use std::{sync::Arc, time::Instant};
+		use std::sync::Arc;
 
 		use bbtree::unsync::BBTreeMap;
 
@@ -84,7 +84,7 @@ pub fn Fn() -> Suite {
 
 				Status:TestRunStatus::Enum::Queued,
 
-				StartedAt:Instant::now(),
+				StartedAt:Hosted::Time::Now_Millis::Fn(),
 
 				Results:BBTreeMap::new(),
 			}

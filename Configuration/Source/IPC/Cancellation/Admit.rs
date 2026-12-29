@@ -112,7 +112,7 @@ pub fn Fn(
 
 	let Registry = Server.inflight_registry.clone();
 
-	let AdmittedAt = Instant::now();
+	let AdmittedAt = Hosted::Time::Now_Millis::Fn();
 
 	let Sequence = NEXT_SEQUENCE.fetch_add(1, Ordering::Relaxed);
 
@@ -273,7 +273,6 @@ use std::{
 		Mutex,
 		atomic::{AtomicU64, Ordering},
 	},
-	time::Instant,
 };
 
 use Hosted::Time::Cancellation;

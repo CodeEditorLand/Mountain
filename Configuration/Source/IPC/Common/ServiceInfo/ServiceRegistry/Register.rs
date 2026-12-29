@@ -3,8 +3,10 @@ impl Struct {
 	pub fn Register(&mut self, Service:ServiceInfo::Struct) {
 		self.Services.insert(Service.Name.clone(), Service);
 
-		self.LastDiscovery = Instant::now();
+		self.LastDiscovery = self.Clock.Uptime();
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use super::*;

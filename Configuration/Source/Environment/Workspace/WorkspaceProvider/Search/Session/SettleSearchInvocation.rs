@@ -13,9 +13,11 @@ pub(crate) async fn Fn(Session:u64) -> Vec<Value> {
 
 	const MaximumWait:Duration = Duration::from_millis(500);
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let QuietMillis = QuietPeriod.as_millis() as u64;
 
-	let Started = Clock.Uptime();
+	let MaximumMillis = MaximumWait.as_millis() as u64;
+
+	let Started = Hosted::Time::Now_Millis::Fn();
 
 	loop {
 		if ({
@@ -24,12 +26,14 @@ pub(crate) async fn Fn(Session:u64) -> Vec<Value> {
 			};
 
 			match Invocations.get(&Session.to_string()) {
-				Some(Invocation) => Invocation.LastBatchAt.elapsed(),
+				Some(Invocation) => Hosted::Time::Now_Millis::Fn()
+					.saturating_sub(Invocation.LastBatchAt),
 
-				None => QuietPeriod,
+				None => QuietMillis,
 			}
-		}) >= QuietPeriod
-			|| Clock.Uptime().saturating_sub(Started) >= MaximumWait
+		}) >= QuietMillis
+			|| Hosted::Time::Now_Millis::Fn().saturating_sub(Started)
+				>= MaximumMillis
 		{
 			break;
 		}

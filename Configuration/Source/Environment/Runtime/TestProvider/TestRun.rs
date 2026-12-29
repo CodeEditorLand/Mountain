@@ -27,8 +27,8 @@ pub struct Struct {
 	/// Current lifecycle status (Queued, Running, ...).
 	pub Status:TestRunStatus::Enum,
 
-	/// Instant when this run started.
-	pub StartedAt:std::time::Instant,
+	/// Wall-clock epoch milliseconds when this run started.
+	pub StartedAt:u64,
 
 	/// Per-test outcomes keyed by test identifier.
 	pub Results:bbtree::unsync::BBTreeMap<String, TestResult::Struct>,

@@ -18,7 +18,12 @@ pub(crate) fn Fn(path:&str, entry:CacheEntry) {
 	match cache.as_mut() {
 		Some(cache) => {
 			if !cache.contains_key(path) && cache.len() >= MaxCacheEntries {
-				cache.retain(|_, entry| entry.cached_at.elapsed() <= CacheTTL);
+				let Now = Hosted::Time::Now_Millis::Fn();
+
+				cache.retain(|_, entry| {
+					Now.saturating_sub(entry.cached_at)
+						<= CacheTTL.as_millis() as u64
+				});
 
 				if cache.len() >= MaxCacheEntries {
 					if let Some(oldest) = cache
