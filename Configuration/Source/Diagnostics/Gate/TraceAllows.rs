@@ -9,12 +9,12 @@
 	feature = "Telemetry"
 ))]
 pub fn Fn(Tag:&str, DefaultWhenUnset:bool) -> bool {
-	match std::env::var(
+	match Hosted::Environment::Read::String(
 		Common::Probe::Diagnostics::Trace::Variable_Trace::Const,
 	) {
-		Err(_) => DefaultWhenUnset,
+		None => DefaultWhenUnset,
 
-		Ok(Value) => {
+		Some(Value) => {
 			let Trimmed = Value.trim();
 
 			if Trimmed.is_empty() {

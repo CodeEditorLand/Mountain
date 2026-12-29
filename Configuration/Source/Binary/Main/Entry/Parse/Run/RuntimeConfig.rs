@@ -48,9 +48,10 @@ pub struct Config {
 /// clamped to `[1, 512]`; an unset, empty or unparsable value falls back to
 /// the default.
 pub fn FromEnv() -> Config {
-	let Workers = std::env::var("LAND_RUNTIME_WORKERS").ok();
+	let Workers = Hosted::Environment::Read::String("LAND_RUNTIME_WORKERS");
 
-	let MaxBlocking = std::env::var("LAND_RUNTIME_MAX_BLOCKING").ok();
+	let MaxBlocking =
+		Hosted::Environment::Read::String("LAND_RUNTIME_MAX_BLOCKING");
 
 	Resolve(
 		Workers.as_deref(),

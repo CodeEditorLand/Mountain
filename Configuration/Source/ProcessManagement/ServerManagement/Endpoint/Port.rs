@@ -11,7 +11,7 @@
 
 /// Selects the vanilla server port (`LandServerPort` or a free port).
 pub fn Fn() -> u16 {
-	if let Ok(Text) = std::env::var("LandServerPort") {
+	if let Some(Text) = Hosted::Environment::Read::String("LandServerPort") {
 		if let Ok(Parsed) = Text.trim().parse::<u16>() {
 			if Parsed > 0 {
 				return Parsed;

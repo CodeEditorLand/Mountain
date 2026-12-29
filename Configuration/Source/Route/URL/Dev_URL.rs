@@ -8,8 +8,7 @@ pub fn Fn() -> String {
 		return String::new();
 	}
 
-	std::env::var("LandDevURL")
-		.ok()
+	Hosted::Environment::Read::String("LandDevURL")
 		.map(|Value| Value.trim().to_string())
 		.filter(|Value| !Value.is_empty())
 		.or_else(|| super::Dev_URL_Fallback::Const.get().cloned())

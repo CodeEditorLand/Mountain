@@ -22,22 +22,26 @@ invokes them, and they never build, launch, stop or reload the app themselves.
 - **CDP** requires the WebView2 remote-debugging endpoint (`CdpPort`, default
   9229). The functional smoke talks to an app that is already running; it does
   not launch one.
-- The functional smoke does not launch the app. On Windows, a host-local
-  no-focus launcher kept outside Land in the external CodeEditorLand
-  `.notes/machine-specific/` workspace can start it hidden on a secondary
-  display instead of `Start-Process`/foreground activation, so the user's
-  desktop focus is never taken. Close only the process you launched.
+- The functional smoke does not launch the app. The in-repo packaged lifecycle
+  is `Adapter::Packaged::Launch` through `Maintain Test --Scenario` (for example
+  `conformance-terminal`), which leases the CDP and DebugREPL ports, spawns
+  `<package>/app/Mountain.exe` on the scenario workspace, and stops only the
+  process it launched. A host-local no-focus/second-monitor launcher may still
+  start an app hidden for manual attachment without taking desktop focus;
+  close only the process you launched.
 
 ## Running after a package exists
 
 ```powershell
-# 1. Start a packaged debug build with DebugREPL + CDP enabled. The
-#    machine-specific no-focus/second-monitor launchers are not part of Land;
-#    they live in the external CodeEditorLand .notes/machine-specific/ folder.
-#    From a Land checkout next to that folder, for example:
-#    pwsh -NoProfile -File ..\.notes\machine-specific\LaunchOnSecondMonitor.ps1 `
-#      -ExePath <package>\app\Mountain.exe -CdpPort 9229 `
-#      -Environment @{ DebugREPL = '1'; DebugREPLPort = '5052' }
+# 1. Start a packaged debug build with DebugREPL + CDP enabled. The scenario
+#    runner's packaged launch owner (Adapter::Packaged::Launch) leases CdpPort
+#    and DebugREPLPort, launches <package>/app/Mountain.exe on the scenario
+#    workspace and waits for DebugREPL + CDP before running the steps, for
+#    example:
+#    Maintain Test --Scenario conformance-terminal --Scenario-Argument package_directory=<package>
+#    To attach to an app you launched yourself, enable DebugREPL=1 and
+#    DebugREPLPort=5052 plus CdpPort=9229 without focusing the window, and close
+#    only the process you launched.
 
 # 2. Probe the DebugREPL.
 node Element/Mountain/Test/App/ReplClient.mjs --port 5052 ping state
@@ -104,10 +108,10 @@ duplicated lane logic here.
 
 The no-focus/second-monitor launch helpers were briefly folded in the same way,
 but they encode one Windows desktop's monitor layout and personal focus policy.
-They were moved out of Land on 2026-12-27 to the external
-`CodeEditorLand/.notes/machine-specific/` workspace
-(`LaunchOnSecondMonitor.ps1`, `MoveWindowToSecondMonitor.ps1`); the skill
-compatibility copies under `~/.dsh/skills/land-app-testing/scripts/` remain.
+They are not part of Land and live with the host-local tooling; the in-repo
+packaged lifecycle is `Adapter::Packaged::Launch` in Maintain's scenario
+runner, which uses the shared `Hosted::Platform::Process` ownership and port
+lease owners.
 
 The legacy REPL-driven upstream test runner (`run-upstream-tests.mjs` in the
 skill) is superseded by the Rest-owned `Element/Rest/Test/Upstream/Run.mjs`

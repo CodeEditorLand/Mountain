@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorConformance::Test::CertificatesExport: deterministic certificate manifest export
+//! # LibraryMountain::IPC::ReactorConformance::Test::CertificatesExport: deterministic certificate row export
 
 use std::collections::BTreeSet;
 
@@ -16,132 +16,147 @@ fn Fn() {
 	let Expected_Exact:Vec<String> =
 		crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn();
 
-	let JSON = crate::IPC::ReactorConformance::Report::Export::JSON();
+	let Rows = crate::IPC::ReactorConformance::Report::Export::Rows(
+		Current_Report,
+	);
 
-	// Deterministic: repeated calls and fresh reports render identical bytes.
-	assert_eq!(JSON, crate::IPC::ReactorConformance::Report::Export::JSON());
+	// Deterministic: repeated calls and fresh reports build identical rows.
+	assert_eq!(
+		Rows,
+		crate::IPC::ReactorConformance::Report::Export::Rows(Current_Report)
+	);
 
 	assert_eq!(
-		crate::IPC::ReactorConformance::Report::Export::Of(
+		crate::IPC::ReactorConformance::Report::Export::Rows(
 			&crate::IPC::ReactorConformance::Report::Fn()
 		),
-		crate::IPC::ReactorConformance::Report::Export::Of(
+		crate::IPC::ReactorConformance::Report::Export::Rows(
 			&crate::IPC::ReactorConformance::Report::Fn()
 		),
-		"equal reports must render byte-identical manifests"
+		"equal reports must build identical rows"
+	);
+
+	for Row in &Rows {
+		assert_eq!(
+			Row.Kind,
+			Store::Derived::Kind::Enum::ReactorConformanceCertificate
+		);
+
+		assert_eq!(
+			Row.Provenance,
+			crate::IPC::ReactorConformance::Report::Export::Generator
+		);
+
+		assert!(Row.Source_Digest.is_empty());
+	}
+
+	let Summary = Rows
+		.iter()
+		.find(|Row| {
+			Row.Key
+				== crate::IPC::ReactorConformance::Report::Export::Summary_Key
+		})
+		.expect("report summary row");
+
+	let Certificate_Rows:Vec<&Store::Derived::Row::Type> = Rows
+		.iter()
+		.filter(|Row| {
+			Row.Key
+				!= crate::IPC::ReactorConformance::Report::Export::Summary_Key
+		})
+		.collect();
+
+	assert_eq!(Rows.len(), Current_Certificates.len() + 1);
+
+	assert_eq!(Certificate_Rows.len(), Current_Certificates.len());
+
+	assert!(!Certificate_Rows.is_empty());
+
+	assert_eq!(Unsigned_Column(Summary, "SchemaVersion"), 1);
+
+	assert_eq!(
+		Text_Column(Summary, "Generator"),
+		"Mountain::IPC::ReactorConformance::Report::Export"
 	);
 
 	assert_eq!(
-		JSON,
-		crate::IPC::ReactorConformance::Report::Export::Of(Current_Report),
-		"JSON must equal the pure export of the current report"
+		Unsigned_Column(Summary, "Checks"),
+		Current_Report.total_checks() as u64
 	);
 
-	assert!(JSON.ends_with('\n'));
-
-	let Manifest:serde_json::Value =
-		serde_json::from_str(&JSON).expect("valid export JSON");
-
-	assert_eq!(Manifest["schemaVersion"], serde_json::json!(1));
+	assert_eq!(Flag_Column(Summary, "Exact"), Current_Report.is_exact());
 
 	assert_eq!(
-		Manifest["generator"],
-		serde_json::json!("Mountain::IPC::ReactorConformance::Report::Export")
-	);
-
-	let Report_Node = &Manifest["report"];
-
-	assert_eq!(
-		Report_Node["exact"],
-		serde_json::json!(Current_Report.is_exact())
+		Unsigned_Column(Summary, "Failed"),
+		Current_Report.failed() as u64
 	);
 
 	assert_eq!(
-		Report_Node["fidelity"],
-		serde_json::json!(Current_Report.fidelity().as_str())
+		Text_Column(Summary, "Fidelity"),
+		Current_Report.fidelity().as_str()
 	);
 
 	assert_eq!(
-		Report_Node["suites"],
-		serde_json::json!(Current_Report.suites().len())
+		Unsigned_Column(Summary, "Gaps"),
+		Current_Report.gaps() as u64
 	);
 
 	assert_eq!(
-		Report_Node["checks"],
-		serde_json::json!(Current_Report.total_checks())
+		Unsigned_Column(Summary, "Passed"),
+		Current_Report.passed() as u64
 	);
 
 	assert_eq!(
-		Report_Node["passed"],
-		serde_json::json!(Current_Report.passed())
+		Unsigned_Column(Summary, "Suites"),
+		Current_Report.suites().len() as u64
 	);
 
 	assert_eq!(
-		Report_Node["failed"],
-		serde_json::json!(Current_Report.failed())
+		Unsigned_Column(Summary, "Unsupported"),
+		Current_Report.unsupported() as u64
 	);
 
-	assert_eq!(
-		Report_Node["unsupported"],
-		serde_json::json!(Current_Report.unsupported())
-	);
+	let mut Sorted_Certificates = Current_Certificates.clone();
 
-	assert_eq!(Report_Node["gaps"], serde_json::json!(Current_Report.gaps()));
-
-	let Entries =
-		Manifest["certificates"].as_array().expect("certificates array");
-
-	// The manifest carries exactly the actual certificates, no more and no
-	// fewer, in the same sorted order.
-	assert_eq!(Entries.len(), Current_Certificates.len());
-
-	assert!(!Entries.is_empty());
+	Sorted_Certificates.sort_by(|Left, Right| {
+		Left.surface
+			.cmp(&Right.surface)
+			.then_with(|| Left.family.cmp(&Right.family))
+	});
 
 	let mut Pairs:Vec<(String, String)> = Vec::new();
 
 	let mut Exact_Certificates = 0usize;
 
-	for (Entry, Certificate) in Entries.iter().zip(Current_Certificates.iter())
+	for (Row, Certificate) in Certificate_Rows.iter().zip(Sorted_Certificates.iter())
 	{
-		assert_eq!(
-			Entry["surface"],
-			serde_json::json!(Certificate.surface.as_str())
-		);
+		assert_eq!(Text_Column(Row, "Surface"), Certificate.surface);
+
+		assert_eq!(Text_Column(Row, "Family"), Certificate.family);
+
+		assert_eq!(Text_Column(Row, "Suite"), Certificate.suite);
+
+		assert_eq!(Text_Column(Row, "Oracle"), Certificate.oracle.as_str());
 
 		assert_eq!(
-			Entry["family"],
-			serde_json::json!(Certificate.family.as_str())
+			Text_Column(Row, "Fidelity"),
+			Certificate.fidelity().as_str()
 		);
+
+		assert_eq!(Flag_Column(Row, "Exact"), Certificate.is_exact());
+
+		assert_eq!(Unsigned_Column(Row, "Checks"), Certificate.checks as u64);
+
+		assert_eq!(Unsigned_Column(Row, "Passed"), Certificate.passed as u64);
+
+		assert_eq!(Unsigned_Column(Row, "Failed"), Certificate.failed as u64);
 
 		assert_eq!(
-			Entry["suite"],
-			serde_json::json!(Certificate.suite.as_str())
+			Unsigned_Column(Row, "Unsupported"),
+			Certificate.unsupported as u64
 		);
 
-		assert_eq!(
-			Entry["oracle"],
-			serde_json::json!(Certificate.oracle.as_str())
-		);
-
-		assert_eq!(
-			Entry["fidelity"],
-			serde_json::json!(Certificate.fidelity().as_str())
-		);
-
-		assert_eq!(Entry["exact"], serde_json::json!(Certificate.is_exact()));
-
-		assert_eq!(Entry["checks"], serde_json::json!(Certificate.checks));
-
-		assert_eq!(Entry["passed"], serde_json::json!(Certificate.passed));
-
-		assert_eq!(Entry["failed"], serde_json::json!(Certificate.failed));
-
-		assert_eq!(
-			Entry["unsupported"],
-			serde_json::json!(Certificate.unsupported)
-		);
-
-		assert_eq!(Entry["gaps"], serde_json::json!(Certificate.gaps));
+		assert_eq!(Unsigned_Column(Row, "Gaps"), Certificate.gaps as u64);
 
 		if Certificate.is_exact() {
 			Exact_Certificates += 1;
@@ -175,12 +190,7 @@ fn Fn() {
 	);
 
 	// Exact surfaces are exactly the actual Exact surfaces, sorted unique.
-	let Exact_Surfaces:Vec<String> = Manifest["exactSurfaces"]
-		.as_array()
-		.expect("exactSurfaces array")
-		.iter()
-		.map(|Value| Value.as_str().expect("surface string").to_string())
-		.collect();
+	let Exact_Surfaces:Vec<String> = List_Column(Summary, "ExactSurfaces");
 
 	assert_eq!(Exact_Surfaces, Expected_Exact);
 
@@ -196,15 +206,13 @@ fn Fn() {
 
 	Sorted_Surfaces.sort();
 
-	assert_eq!(Exact_Surfaces, Sorted_Surfaces, "exactSurfaces must be sorted");
+	assert_eq!(
+		Exact_Surfaces, Sorted_Surfaces,
+		"exactSurfaces must be sorted"
+	);
 
 	// Families are the sorted unique families of the actual certificates.
-	let Families:Vec<String> = Manifest["families"]
-		.as_array()
-		.expect("families array")
-		.iter()
-		.map(|Value| Value.as_str().expect("family string").to_string())
-		.collect();
+	let Families:Vec<String> = List_Column(Summary, "Families");
 
 	let Expected_Families:Vec<String> = Pairs
 		.iter()
@@ -216,7 +224,7 @@ fn Fn() {
 	assert_eq!(Families, Expected_Families);
 
 	// The extension-state, provider, RPC and wave-6 families are present in
-	// the exported manifest whenever the full backend is compiled.
+	// the exported rows whenever the full backend is compiled.
 	#[cfg(feature = "ReactorBackend")]
 	{
 		for Required in [
@@ -250,25 +258,26 @@ fn Fn() {
 		}
 	}
 
-	// Counts are derived from the exported arrays and actual certificates.
-	let Counts = &Manifest["counts"];
-
+	// Counts are derived from the exported rows and actual certificates.
 	assert_eq!(
-		Counts["certificates"],
-		serde_json::json!(Current_Certificates.len())
+		Unsigned_Column(Summary, "CertificateCount"),
+		Current_Certificates.len() as u64
 	);
 
 	assert_eq!(
-		Counts["exactCertificates"],
-		serde_json::json!(Exact_Certificates)
+		Unsigned_Column(Summary, "ExactCertificateCount"),
+		Exact_Certificates as u64
 	);
 
 	assert_eq!(
-		Counts["exactSurfaces"],
-		serde_json::json!(Expected_Exact.len())
+		Unsigned_Column(Summary, "ExactSurfaceCount"),
+		Expected_Exact.len() as u64
 	);
 
-	assert_eq!(Counts["families"], serde_json::json!(Expected_Families.len()));
+	assert_eq!(
+		Unsigned_Column(Summary, "FamilyCount"),
+		Expected_Families.len() as u64
+	);
 
 	// Every exact surface has at least one exact behavioural certificate.
 	for Surface in &Exact_Surfaces {
@@ -315,67 +324,71 @@ fn Fn() {
 
 		assert_eq!(Certificate.fidelity(), Fidelity::Unverified);
 
-		let Entry = Entries
+		let Row = Certificate_Rows
 			.iter()
-			.find(|Entry| {
-				Entry["surface"]
-					== serde_json::json!(Certificate.surface.as_str())
-					&& Entry["family"]
-						== serde_json::json!(Certificate.family.as_str())
+			.find(|Row| {
+				Text_Column(Row, "Surface") == Certificate.surface
+					&& Text_Column(Row, "Family") == Certificate.family
 			})
-			.expect("structural certificate entry");
+			.expect("structural certificate row");
 
-		assert_eq!(Entry["exact"], serde_json::json!(false));
+		assert_eq!(Flag_Column(Row, "Exact"), false);
 
-		assert_eq!(Entry["fidelity"], serde_json::json!("Unverified"));
+		assert_eq!(Text_Column(Row, "Fidelity"), "Unverified");
 	}
 
 	// Pure export of an empty report certifies nothing.
 	let Empty = Report::default();
 
-	let Empty_JSON = crate::IPC::ReactorConformance::Report::Export::Of(&Empty);
+	let Empty_Rows =
+		crate::IPC::ReactorConformance::Report::Export::Rows(&Empty);
 
-	let Empty_Manifest:serde_json::Value =
-		serde_json::from_str(&Empty_JSON).expect("valid empty export");
+	assert_eq!(Empty_Rows.len(), 1);
 
-	assert_eq!(
-		Empty_Manifest["certificates"].as_array().map(Vec::len),
-		Some(0)
-	);
+	let Empty_Summary = &Empty_Rows[0];
 
 	assert_eq!(
-		Empty_Manifest["exactSurfaces"].as_array().map(Vec::len),
-		Some(0)
+		Empty_Summary.Key,
+		crate::IPC::ReactorConformance::Report::Export::Summary_Key
 	);
 
-	assert_eq!(Empty_Manifest["report"]["exact"], serde_json::json!(false));
+	assert_eq!(Unsigned_Column(Empty_Summary, "CertificateCount"), 0);
 
-	assert_eq!(
-		Empty_Manifest["report"]["fidelity"],
-		serde_json::json!("Unverified")
-	);
+	assert_eq!(Unsigned_Column(Empty_Summary, "ExactSurfaceCount"), 0);
 
-	// Writing to a temporary directory persists exactly the exported bytes.
+	assert_eq!(Unsigned_Column(Empty_Summary, "FamilyCount"), 0);
+
+	assert_eq!(Flag_Column(Empty_Summary, "Exact"), false);
+
+	assert_eq!(Text_Column(Empty_Summary, "Fidelity"), "Unverified");
+
+	assert!(List_Column(Empty_Summary, "ExactSurfaces").is_empty());
+
+	assert!(List_Column(Empty_Summary, "Families").is_empty());
+
+	// Publishing to a temporary store persists exactly the exported rows.
 	let Dir = crate::IPC::ReactorConformance::Runtime::TempDir::Fn(
 		"certificates-export",
 	);
 
-	let Target = Dir.join("nested").join("Certificates.json");
+	let Target = Dir.join("nested").join("Knowledge.redb");
 
-	crate::IPC::ReactorConformance::Report::Export::Write(&Target)
-		.expect("write manifest to temp directory");
+	let Written = crate::IPC::ReactorConformance::Report::Export::Write(
+		&Target,
+	)
+	.expect("publish rows to temp store");
 
-	assert_eq!(
-		std::fs::read_to_string(&Target).expect("read written manifest"),
-		JSON
-	);
+	assert_eq!(Written, Rows.len());
 
-	assert_eq!(
-		std::fs::read(&Target).expect("read manifest bytes"),
-		JSON.as_bytes()
-	);
+	let Stored = Store::Derived::Read::Fn(
+		&Target,
+		Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+	)
+	.expect("read published rows");
 
-	// The env-gated helper writes only when LAND_CONFORMANCE_WRITE=1.
+	assert_eq!(Stored, Rows);
+
+	// The env-gated helper publishes only when LAND_CONFORMANCE_WRITE=1.
 	match std::env::var(
 		crate::IPC::ReactorConformance::Report::Export::Write_Environment,
 	)
@@ -385,18 +398,20 @@ fn Fn() {
 		Some("1") => {
 			let Requested =
 				crate::IPC::ReactorConformance::Report::Export::Write_Requested()
-					.expect("requested committed manifest");
+					.expect("requested committed rows");
 
 			assert_eq!(
 				Requested,
-				crate::IPC::ReactorConformance::Report::Export::Artifact()
+				crate::IPC::ReactorConformance::Report::Export::Store_Path()
 			);
 
-			assert_eq!(
-				std::fs::read_to_string(&Requested)
-					.expect("read refreshed committed manifest"),
-				JSON
-			);
+			let Stored = Store::Derived::Read::Fn(
+				&Requested,
+				Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+			)
+			.expect("read refreshed rows");
+
+			assert_eq!(Stored, Rows);
 		},
 
 		_ => {
@@ -408,24 +423,82 @@ fn Fn() {
 		},
 	}
 
-	// When committed, the generated artifact matches the current report in the
-	// full backend configuration used to refresh it.
+	// When committed, the stored rows match the current report in the full
+	// backend configuration used to refresh them.
 	#[cfg(all(feature = "ReactorBackend", feature = "Water_Generated"))]
 	{
-		let Artifact =
-			crate::IPC::ReactorConformance::Report::Export::Artifact();
+		let Store_Path =
+			crate::IPC::ReactorConformance::Report::Export::Store_Path();
+
+		let Stored = Store::Derived::Read::Fn(
+			&Store_Path,
+			Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+		)
+		.unwrap_or_else(|Error| {
+			panic!(
+				"missing committed ReactorConformanceCertificate rows {}: \
+				 {Error}; run the conformance tests with LAND_CONFORMANCE_WRITE=1",
+				Store_Path.display()
+			)
+		});
 
 		assert_eq!(
-			std::fs::read_to_string(&Artifact).unwrap_or_else(|Error| {
-				panic!(
-					"missing committed certificate manifest {}: {Error}; run the \
-					 conformance tests with LAND_CONFORMANCE_WRITE=1",
-					Artifact.display()
-				)
-			}),
-			JSON,
-			"committed certificate manifest is stale; refresh it with \
+			Stored, Rows,
+			"stored conformance rows are stale; refresh them with \
 			 LAND_CONFORMANCE_WRITE=1"
 		);
+	}
+}
+
+fn Column<'a>(
+	Row:&'a Store::Derived::Row::Type,
+
+	Name:&str,
+) -> &'a Store::Derived::Value::Enum {
+	&Row
+		.Values
+		.iter()
+		.find(|Each| Each.Name == Name)
+		.unwrap_or_else(|| panic!("row {} has no column {Name}", Row.Key))
+		.Value
+}
+
+fn Text_Column(Row:&Store::Derived::Row::Type, Name:&str) -> String {
+	match Column(Row, Name) {
+		Store::Derived::Value::Enum::Text(Value) => Value.clone(),
+
+		Other => {
+			panic!("row {} column {Name} is not Text: {Other:?}", Row.Key)
+		},
+	}
+}
+
+fn Unsigned_Column(Row:&Store::Derived::Row::Type, Name:&str) -> u64 {
+	match Column(Row, Name) {
+		Store::Derived::Value::Enum::Unsigned(Value) => *Value,
+
+		Other => {
+			panic!("row {} column {Name} is not Unsigned: {Other:?}", Row.Key)
+		},
+	}
+}
+
+fn Flag_Column(Row:&Store::Derived::Row::Type, Name:&str) -> bool {
+	match Column(Row, Name) {
+		Store::Derived::Value::Enum::Flag(Value) => *Value,
+
+		Other => {
+			panic!("row {} column {Name} is not Flag: {Other:?}", Row.Key)
+		},
+	}
+}
+
+fn List_Column(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
+	match Column(Row, Name) {
+		Store::Derived::Value::Enum::TextList(Value) => Value.clone(),
+
+		Other => {
+			panic!("row {} column {Name} is not TextList: {Other:?}", Row.Key)
+		},
 	}
 }

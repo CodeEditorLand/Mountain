@@ -377,7 +377,7 @@ the derived tables the build script writes into `Configuration/Generated/Rest/`.
 
     `Water_Generated` compiles the tile tree [**Water**][Water] 💧 emits
     (`Configuration/Generated/Water/`: `Contract.rs`,
-    `ILanguageFeaturesService.rs`, `ILanguageFeaturesService.json`, `Matrix.rs`,
+    `ILanguageFeaturesService.rs`, `Matrix.rs`,
     `Module.rs`, `RPC.rs`, `Route.rs`, `Surfaces.rs`, `ExtHostRPC/`, `Node/`,
     `VSCodeAPI/`). `ProviderLookup` resolves a `ProviderType` through the
     generated `ILanguageFeaturesService` map and `TileSet` precedence
@@ -812,9 +812,8 @@ relative path of a hand-authored file under `Configuration/Source/`, without the
 - Index files sit at the root of the generated and override trees:
   `Configuration/Generated/Water/Module.rs` (modules) and `Matrix.rs` (tile
   rows), and the same two files in `Configuration/Override/Water/`.
-- `Configuration/Generated/Water/ILanguageFeaturesService.rs` (and its `.json`
-  mirror) is [Water][Water] 💧's `ProviderType` → surface-id map: generated, not
-  a tile.
+- `Configuration/Generated/Water/ILanguageFeaturesService.rs` is
+  [Water][Water] 💧's `ProviderType` → surface-id map: generated, not a tile.
 - `Configuration/Generated/Rest/<Name>.rs` is a different thing: a build-derived
   table that is both a store and a walker, included by
   `Configuration/Source/Surface.rs`.

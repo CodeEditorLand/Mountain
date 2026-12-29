@@ -21,8 +21,7 @@ pub fn Fn(VersionString:&str) {
 
 	let Major:u32 = M!(Take_Ok_Or(MajorToken.parse(), Value, _, return));
 
-	let Required:u32 = std::env::var("Require")
-		.ok()
+	let Required:u32 = Hosted::Environment::Read::String("Require")
 		.and_then(|Raw| Raw.parse().ok())
 		.unwrap_or(20);
 

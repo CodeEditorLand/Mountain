@@ -17,11 +17,12 @@
 //! - `Certificates::Fn()` returns `Current().certificates()`;
 //!   `ExactSurfaces::Fn()` returns the sorted unique surfaces whose
 //!   `fidelity_for` is `Fidelity::Exact`.
-//! - `Export::JSON()` renders a deterministic JSON manifest of
-//!   `Current().certificates()` and the exact surfaces; `Export::Write`
-//!   persists it to a chosen path and `Export::Write_Requested()` rewrites the
-//!   committed artifact `ReactorConformance/Generated/Certificates.json` only
-//!   when `LAND_CONFORMANCE_WRITE=1`.
+//! - `Export::Rows()` builds deterministic typed
+//!   `Store::Derived::Kind::ReactorConformanceCertificate` rows of
+//!   `Current().certificates()`, the report summary and the exact surfaces;
+//!   `Export::Write` publishes them to a chosen redb store path and
+//!   `Export::Write_Requested()` publishes them to the build-local
+//!   `Target/Knowledge.redb` only when `LAND_CONFORMANCE_WRITE=1`.
 //!
 //! ## Limits
 //!
@@ -29,8 +30,8 @@
 //!   a fresh observation.
 //! - Only surfaces covered by a passing behavioural suite and with every check
 //!   passing appear in `ExactSurfaces::Fn()`.
-//! - The exported manifest is evidence of the compiled report, not an
-//!   independent oracle, and depends on the compiled feature set.
+//! - The exported rows are evidence of the compiled report, not an independent
+//!   oracle, and depend on the compiled feature set.
 
 use std::sync::OnceLock;
 

@@ -14,7 +14,7 @@ pub fn Fn(Name:&str) -> Option<String> {
 		return if Candidate.is_file() { Some(Name.to_string()) } else { None };
 	}
 
-	let Paths = std::env::var_os("PATH")?;
+	let Paths = Hosted::Environment::Read::Os("PATH")?;
 
 	for Directory in std::env::split_paths(&Paths) {
 		if Hosted::Platform::Is_Windows::Const {

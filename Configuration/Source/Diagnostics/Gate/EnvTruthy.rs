@@ -5,7 +5,7 @@
 #[cfg(any(feature = "Debug", feature = "ResearchPreview"))]
 pub fn Fn(Name:&str) -> bool {
 	matches!(
-		std::env::var(Name).ok().as_deref().map(str::trim),
+		Hosted::Environment::Read::String(Name).as_deref().map(str::trim),
 		Some("1") | Some("on") | Some("true") | Some("yes")
 	)
 }

@@ -82,15 +82,15 @@
 //!   providers and rpc suites; `Report::Current()` caches that report once per
 //!   process; `Report::Certificates::Fn()` and `Report::ExactSurfaces::Fn()`
 //!   expose the aggregated certificates and the surfaces that earned `Exact`.
-//! - `Report::Export::JSON()` renders a deterministic, sorted JSON manifest of
-//!   `Report::Current().certificates()` and the exact surfaces. `Write(Path)`
-//!   persists that manifest to a chosen path; `Write_Committed()` writes the
-//!   generated artifact `ReactorConformance/Generated/Certificates.json` under
-//!   the Mountain crate; `Write_Requested()` does so only when
-//!   `LAND_CONFORMANCE_WRITE=1`. The export test writes to a temporary
-//!   directory, asserts determinism, ordering and that only actual certificates
-//!   are present, and compares the committed artifact with the current report
-//!   in the full `ReactorBackend` configuration.
+//! - `Report::Export::Rows()` builds deterministic, sorted typed
+//!   `Store::Derived::Kind::ReactorConformanceCertificate` rows of
+//!   `Report::Current().certificates()`, the report-level summary row and the
+//!   exact surfaces. `Write(Path)` publishes those rows to a chosen redb store
+//!   path; `Write_Requested()` publishes them to the build-local
+//!   `Target/Knowledge.redb` only when `LAND_CONFORMANCE_WRITE=1`. The export
+//!   test publishes to a temporary store, asserts determinism, ordering and
+//!   that only actual certificates are present, and compares the stored rows
+//!   with the current report in the full `ReactorBackend` configuration.
 //! - Every filesystem case uses a fresh unique temporary directory created
 //!   outside the current working directory and removed when the suite's
 //!   `TempDir` guard drops. The shared multi-thread Tokio runtime is

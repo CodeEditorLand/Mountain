@@ -2,8 +2,8 @@
 
 /// Returns the executable extensions probed on Windows, lower-cased.
 pub(crate) fn Fn() -> Vec<String> {
-	let Raw = std::env::var("PATHEXT")
-		.unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
+	let Raw = Hosted::Environment::Read::String("PATHEXT")
+		.unwrap_or_else(|| ".COM;.EXE;.BAT;.CMD".to_string());
 
 	let Extensions:Vec<String> = Raw
 		.split(';')

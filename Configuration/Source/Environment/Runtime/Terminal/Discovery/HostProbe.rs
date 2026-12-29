@@ -14,7 +14,7 @@ impl Common::Terminal::Resolve::Probe for HostProbe {
 	fn GitBashPath(&self) -> Option<String> { super::GitBashPath::Fn() }
 
 	fn Environment(&self, Key:&str) -> Option<String> {
-		std::env::var(Key).ok()
+		Hosted::Environment::Read::String(Key)
 	}
 
 	fn IsFile(&self, Path:&str) -> bool { std::path::Path::new(Path).is_file() }

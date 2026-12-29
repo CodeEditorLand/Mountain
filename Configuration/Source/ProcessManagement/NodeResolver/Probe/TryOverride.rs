@@ -15,7 +15,7 @@
 
 /// Returns the `Pick` override path when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-	let Raw = std::env::var("Pick").ok()?;
+	let Raw = Hosted::Environment::Read::String("Pick")?;
 
 	let Expanded = ExpandHome::Fn(&Raw);
 

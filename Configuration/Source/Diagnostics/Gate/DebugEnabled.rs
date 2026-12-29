@@ -20,10 +20,9 @@ pub fn Fn(Tag:&str) -> bool {
 		return true;
 	}
 
-	match std::env::var(
+	match Hosted::Environment::Read::String(
 		Common::Probe::Diagnostics::Preview::Variable_RUST_LOG::Const,
 	)
-	.ok()
 	.and_then(|Value| Value.parse::<log::LevelFilter>().ok())
 	{
 		Some(Level) => {

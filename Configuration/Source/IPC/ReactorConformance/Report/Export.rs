@@ -1,44 +1,35 @@
-//! # LibraryMountain::IPC::ReactorConformance::Report::Export: deterministic certificate manifest export
+//! # LibraryMountain::IPC::ReactorConformance::Report::Export: deterministic certificate row export
 //!
 //! ## Contract
 //!
-//! - `Of(Report)` renders a deterministic, pretty-printed JSON manifest from
+//! - `Rows(Report)` builds deterministic typed
+//!   `Store::Derived::Kind::ReactorConformanceCertificate` rows from
 //!   `Report.certificates()` and the exact surfaces derived from that report.
 //!   `Report::certificates()` already yields one canonical group per ASCII
 //!   case-insensitive `(surface, family)` pair, with every spelling's checks
 //!   summed into the group; certificates are sorted by `(surface, family)`;
 //!   exact surfaces and families are sorted unique; equal reports therefore
-//!   render byte-identical text.
-//! - `JSON()` renders `Of(Report::Current())`.
+//!   build identical rows.
+//! - `Rows(Report)` emits one `Report` summary row carrying `SchemaVersion`,
+//!   `Generator`, the report totals (`Checks`, `Exact`, `Failed`, `Fidelity`,
+//!   `Gaps`, `Passed`, `Suites`, `Unsupported`), the recorded counts
+//!   (`CertificateCount`, `ExactCertificateCount`, `ExactSurfaceCount`,
+//!   `FamilyCount`), the sorted unique `ExactSurfaces` and `Families` lists,
+//!   and one row per canonical `(surface, family)` certificate keyed
+//!   `Certificate/<Surface>\u{1f}<Family>` with `Surface`, `Family`, `Suite`,
+//!   `Oracle`, `Fidelity`, `Exact`, `Checks`, `Passed`, `Failed`,
+//!   `Unsupported` and `Gaps`.
 //! - `Exact_Surfaces(Report)` returns the sorted unique surfaces whose fidelity
 //!   in `Report` is `Exact`.
-//! - `Write(Target)` writes `JSON()` to `Target`, creating parent directories.
-//! - `Artifact()` is the committed manifest path
-//!   `Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json`
-//!   under the Mountain crate root; `Write_Committed()` writes `JSON()` there.
-//! - `Write_Requested()` calls `Write_Committed()` only when the environment
+//! - `Write(Target)` publishes `Rows(Report::Current())` into the redb store at
+//!   `Target`, creating parent directories, and returns the published row
+//!   count.
+//! - `Store_Path()` is the build-local `Target/Knowledge.redb` under the Land
+//!   root; `Write_Requested()` publishes there only when the environment
 //!   variable `LAND_CONFORMANCE_WRITE` equals `"1"`; otherwise it writes
 //!   nothing and returns `None`.
 //!
-//! ## Manifest shape
-//!
-//! Schema version `1`:
-//!
-//! - `schemaVersion`: integer schema version.
-//! - `generator`: stable producer name.
-//! - `report`: `exact`, `fidelity`, `suites`, `checks`, `passed`, `failed`,
-//!   `unsupported` and `gaps` for the whole report.
-//! - `counts`: `certificates`, `exactCertificates`, `exactSurfaces` and
-//!   `families`, derived from the arrays below and never hand-maintained.
-//! - `families`: sorted unique certificate families.
-//! - `exactSurfaces`: sorted unique surfaces whose fidelity is `Exact`.
-//! - `certificates`: one object per canonical `(surface, family)` certificate
-//!   (ASCII case-insensitive identity, canonical spelling = smallest raw
-//!   spelling in the group) in ascending `(surface, family)` order with
-//!   `surface`, `family`, `suite`, `oracle`, `fidelity`, `exact`, `checks`,
-//!   `passed`, `failed`, `unsupported` and `gaps`.
-//!
-//! ## Refreshing the committed manifest
+//! ## Refreshing the typed rows
 //!
 //! Run the conformance tests in the full backend configuration with the
 //! environment variable set:
@@ -48,25 +39,25 @@
 //!   --features ReactorBackend ReactorConformance -- IPC::ReactorConformance
 //! ```
 //!
-//! The export test rewrites the committed artifact from `Report::Current()`
-//! and then verifies that the committed bytes equal the current export. No
-//! certificate list is maintained by hand.
+//! The export test publishes the rows into `Target/Knowledge.redb` and then
+//! verifies that the stored rows equal the current export. No certificate list
+//! is maintained by hand and no JSON manifest is written.
 //!
 //! ## Canonical provenance
 //!
-//! The manifest is the recorded evidence of a compiled report; it is not a
-//! `Land.Certificate/1` envelope. The Maintain domain `Maintain.Conformance`
+//! The typed rows are the recorded evidence of a compiled report; they are not
+//! a `Land.Certificate/1` envelope. The Maintain domain `Maintain.Conformance`
 //! (`Element/Maintain/Configuration/Source/Derivation/Conformance.rs`) reads
-//! this deterministic manifest and its conformance sources, validates the
-//! recorded shape, counts and exactness semantics, and emits the canonical
+//! the rows and its conformance sources, validates the recorded shape, counts
+//! and exactness semantics, and emits the canonical
 //! `Certificates.certificate.json` certificate in the same `Generated/`
 //! directory. That certificate records
 //! `Metadata.BehaviouralSuitesExecuted = false` and
-//! `Metadata.Evidence = "RecordedManifestOnly"`: it attests the recorded
-//! manifest bytes and verdicts without running or re-certifying any suite.
+//! `Metadata.Evidence = "RecordedManifestOnly"`: it attests the recorded rows
+//! and verdicts without running or re-certifying any suite.
 //!
-//! After refreshing this manifest with the gated test command above, re-emit
-//! the canonical certificate and the provenance manifest:
+//! After refreshing the rows with the gated test command above, re-emit the
+//! canonical certificate and the provenance manifest:
 //!
 //! ```text
 //! cargo run -q -p Maintain -- Derivations Emit --Only Maintain.Conformance
@@ -74,50 +65,39 @@
 //! ```
 //!
 //! `Maintain Derivations Check` and `Maintain Gate` (`ConformanceGate`)
-//! report the certificate as stale when the manifest or any covered
-//! conformance source changes; the certificate is never refreshed by hand.
+//! report the certificate as stale when the rows or any covered conformance
+//! source changes; the certificate is never refreshed by hand.
 //!
 //! ## Limits
 //!
-//! - The manifest is evidence of the compiled report, not an independent
-//!   oracle: it cannot certify anything the suites did not already earn.
-//! - The canonical certificate beside the manifest attests recorded manifest
-//!   bytes only; refreshing the manifest still requires running the suites in
-//!   the full backend configuration with `LAND_CONFORMANCE_WRITE=1`.
-//! - `JSON()`, `Write_Committed()` and `Write_Requested()` snapshot
-//!   `Report::Current()` for the compiled feature set. A manifest refreshed in
-//!   one feature configuration (for example `ReactorBackend` with default
-//!   features) does not match a report compiled with different features; the
-//!   export test only enforces committed equality in the full backend
-//!   configuration.
-//! - The committed artifact lives under `ReactorConformance/Generated/`, which
-//!   rustfmt ignores as generated output; it is a JSON data file, not Rust
-//!   source.
+//! - The rows are evidence of the compiled report, not an independent oracle:
+//!   they cannot certify anything the suites did not already earn.
+//! - The canonical certificate beside the rows attests recorded evidence only;
+//!   refreshing the rows still requires running the suites in the full backend
+//!   configuration with `LAND_CONFORMANCE_WRITE=1`.
+//! - `Rows()` and `Write_Requested()` snapshot `Report::Current()` for the
+//!   compiled feature set. Rows refreshed in one feature configuration (for
+//!   example `ReactorBackend` with default features) do not match a report
+//!   compiled with different features; the export test only enforces equality
+//!   in the full backend configuration.
+//! - The rows live in build-local `Target/Knowledge.redb`; a fresh checkout
+//!   has no rows until the gated export test runs.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path as FSPath, PathBuf},
-};
-
-use Reactor::{Conformance::Report as Conformance_Report, Routing::Fidelity};
-use serde_json::json;
-
-/// Environment variable that enables rewriting the committed manifest.
+/// Environment variable that enables publishing the committed rows.
 pub const Write_Environment:&str = "LAND_CONFORMANCE_WRITE";
 
-/// Manifest schema version emitted by `Of` and `JSON`.
+/// Manifest schema version recorded in the summary row.
 pub const Schema_Version:u32 = 1;
 
-/// Path of the committed certificate manifest under the crate root.
-pub fn Artifact() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("Configuration")
-		.join("Source")
-		.join("IPC")
-		.join("ReactorConformance")
-		.join("Generated")
-		.join("Certificates.json")
-}
+/// Stable producer name recorded in the summary row and row provenance.
+pub const Generator:&str =
+	"Mountain::IPC::ReactorConformance::Report::Export";
+
+/// Key of the report-level summary row.
+pub const Summary_Key:&str = "Report";
+
+/// Key prefix of one certificate row.
+pub const Certificate_Prefix:&str = "Certificate/";
 
 /// Sorted unique surfaces whose fidelity in `Report` is `Exact`.
 pub fn Exact_Surfaces(Report:&Conformance_Report) -> Vec<String> {
@@ -133,8 +113,8 @@ pub fn Exact_Surfaces(Report:&Conformance_Report) -> Vec<String> {
 		.collect()
 }
 
-/// Renders a deterministic certificate manifest for `Report`.
-pub fn Of(Report:&Conformance_Report) -> String {
+/// Builds deterministic typed certificate rows for `Report`.
+pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::Type> {
 	let mut Certificates = Report.certificates();
 
 	Certificates.sort_by(|Left, Right| {
@@ -145,9 +125,11 @@ pub fn Of(Report:&Conformance_Report) -> String {
 
 	let Exact = Exact_Surfaces(Report);
 
-	let Families:BTreeSet<String> = Certificates
+	let Families:Vec<String> = Certificates
 		.iter()
 		.map(|Certificate| Certificate.family.clone())
+		.collect::<BTreeSet<_>>()
+		.into_iter()
 		.collect();
 
 	let Exact_Certificates = Certificates
@@ -155,110 +137,163 @@ pub fn Of(Report:&Conformance_Report) -> String {
 		.filter(|Certificate| Certificate.is_exact())
 		.count();
 
-	let Manifest = json!({
-		"certificates": Certificates
-			.iter()
-			.map(|Certificate| {
-				json!({
-					"checks": Certificate.checks,
+	let Row = |Key:String,
+	           Values:Vec<Store::Derived::Column::Type>| {
+		Store::Derived::Row::Type {
+			Kind:Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 
-					"exact": Certificate.is_exact(),
+			Key,
 
-					"failed": Certificate.failed,
+			Values,
 
-					"family": Certificate.family.as_str(),
+			Provenance:String::from(Generator),
 
-					"fidelity": Certificate.fidelity().as_str(),
+			Source_Digest:String::new(),
+		}
+	};
 
-					"gaps": Certificate.gaps,
+	let mut Rows:Vec<Store::Derived::Row::Type> =
+		Vec::with_capacity(Certificates.len() + 1);
 
-					"oracle": Certificate.oracle.as_str(),
+	for Certificate in &Certificates {
+		Rows.push(Row(
+			format!(
+				"{Certificate_Prefix}{}\u{1f}{}",
+				Certificate.surface, Certificate.family
+			),
+			vec![
+				Text("Family", &Certificate.family),
 
-					"passed": Certificate.passed,
+				Text("Fidelity", Certificate.fidelity().as_str()),
 
-					"suite": Certificate.suite.as_str(),
+				Text("Oracle", Certificate.oracle.as_str()),
 
-					"surface": Certificate.surface.as_str(),
+				Text("Suite", &Certificate.suite),
 
-					"unsupported": Certificate.unsupported,
-				})
-			})
-			.collect::<Vec<_>>(),
+				Text("Surface", &Certificate.surface),
 
-		"counts": {
-			"certificates": Certificates.len(),
+				Flag("Exact", Certificate.is_exact()),
 
-			"exactCertificates": Exact_Certificates,
+				Unsigned("Checks", Certificate.checks),
 
-			"exactSurfaces": Exact.len(),
+				Unsigned("Passed", Certificate.passed),
 
-			"families": Families.len(),
-		},
+				Unsigned("Failed", Certificate.failed),
 
-		"exactSurfaces": Exact,
+				Unsigned("Unsupported", Certificate.unsupported),
 
-		"families": Families.into_iter().collect::<Vec<_>>(),
-
-		"generator": "Mountain::IPC::ReactorConformance::Report::Export",
-
-		"report": {
-			"checks": Report.total_checks(),
-
-			"exact": Report.is_exact(),
-
-			"failed": Report.failed(),
-
-			"fidelity": Report.fidelity().as_str(),
-
-			"gaps": Report.gaps(),
-
-			"passed": Report.passed(),
-
-			"suites": Report.suites().len(),
-
-			"unsupported": Report.unsupported(),
-		},
-
-		"schemaVersion": Schema_Version,
-	});
-
-	let mut Text = serde_json::to_string_pretty(&Manifest)
-		.expect("serialize ReactorConformance certificate manifest");
-
-	Text.push('\n');
-
-	Text
-}
-
-/// Renders the manifest for `Report::Current()`.
-pub fn JSON() -> String { Of(super::Current()) }
-
-/// Writes the current manifest to `Target`, creating parent directories.
-pub fn Write(Target:&FSPath) -> std::io::Result<()> {
-	if let Some(Parent) = Target.parent() {
-		std::fs::create_dir_all(Parent)?;
+				Unsigned("Gaps", Certificate.gaps),
+			],
+		));
 	}
 
-	std::fs::write(Target, JSON().as_bytes())
+	Rows.push(Row(
+		String::from(Summary_Key),
+		vec![
+			Unsigned("CertificateCount", Certificates.len()),
+
+			Unsigned("Checks", Report.total_checks()),
+
+			Flag("Exact", Report.is_exact()),
+
+			Unsigned("ExactCertificateCount", Exact_Certificates),
+
+			Unsigned("ExactSurfaceCount", Exact.len()),
+
+			List("ExactSurfaces", Exact),
+
+			Unsigned("Failed", Report.failed()),
+
+			List("Families", Families.clone()),
+
+			Unsigned("FamilyCount", Families.len()),
+
+			Text("Fidelity", Report.fidelity().as_str()),
+
+			Unsigned("Gaps", Report.gaps()),
+
+			Text("Generator", Generator),
+
+			Unsigned("Passed", Report.passed()),
+
+			Unsigned("SchemaVersion", Schema_Version as usize),
+
+			Unsigned("Suites", Report.suites().len()),
+
+			Unsigned("Unsupported", Report.unsupported()),
+		],
+	));
+
+	Rows
 }
 
-/// Writes the current manifest to the committed artifact path.
-pub fn Write_Committed() -> std::io::Result<PathBuf> {
-	let Target = Artifact();
+/// Publishes the current rows into the store at `Target`, creating parent
+/// directories.
+pub fn Write(Target:&FSPath) -> Result<usize, String> {
+	if let Some(Parent) = Target.parent() {
+		std::fs::create_dir_all(Parent).map_err(|Why| {
+			format!(
+				"create conformance store directory {}: {Why}",
+				Parent.display()
+			)
+		})?;
+	}
 
-	Write(&Target)?;
-
-	Ok(Target)
+	Store::Derived::Publish::Fn(Target, &Rows(super::Current()))
 }
 
-/// Writes the committed manifest only when `LAND_CONFORMANCE_WRITE=1`.
+/// Build-local `Target/Knowledge.redb` under the Land root.
+pub fn Store_Path() -> PathBuf {
+	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../..")
+		.join(Common::Profile::Layout::Build::StoreFile::Const)
+}
+
+/// Publishes the current rows to the build-local store only when
+/// `LAND_CONFORMANCE_WRITE=1`.
 pub fn Write_Requested() -> Option<PathBuf> {
 	if std::env::var(Write_Environment).ok().as_deref() != Some("1") {
 		return None;
 	}
 
-	Some(
-		Write_Committed()
-			.expect("write ReactorConformance certificate manifest"),
-	)
+	let Target = Store_Path();
+
+	Write(&Target).expect("publish ReactorConformance certificate rows");
+
+	Some(Target)
 }
+
+fn Column(
+	Name:&str,
+
+	Value:Store::Derived::Value::Enum,
+) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type {
+		Name:Name.to_string(),
+
+		Value,
+	}
+}
+
+fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+}
+
+fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
+}
+
+fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Flag(Value))
+}
+
+fn List(Name:&str, Values:Vec<String>) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::TextList(Values))
+}
+
+use std::{
+	collections::BTreeSet,
+	path::{Path as FSPath, PathBuf},
+};
+
+use Reactor::{Conformance::Report as Conformance_Report, Routing::Fidelity};
