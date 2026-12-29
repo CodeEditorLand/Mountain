@@ -45,7 +45,7 @@ pub fn Fn(
 
 	let claim = Shape::Claim::Domain(command).unwrap_or("unclaimed");
 
-	let water_gap = match Protocol::Gap::Fn(command) {
+	let generated_gap = match Protocol::Gap::Fn(command) {
 		Some((shape, reason)) => format!("{}:{}", shape, reason),
 
 		None => "none".to_string(),
@@ -59,7 +59,7 @@ pub fn Fn(
 
 	Err(format!(
 		"IPC coverage unavailable: method='{}' route={} requested={} fell_back={} \
-		 reason='{}' confidence={} channel={} claim={} water_gap={} priority={} \
+		 reason='{}' confidence={} channel={} claim={} generated_gap={} priority={} \
 		 flags=0x{:X} gap_total={}",
 		command,
 		route.as_str(),
@@ -69,7 +69,7 @@ pub fn Fn(
 		classification.confidence().as_str(),
 		channel,
 		claim,
-		water_gap,
+		generated_gap,
 		priority,
 		flags.bits(),
 		gaps.total()
