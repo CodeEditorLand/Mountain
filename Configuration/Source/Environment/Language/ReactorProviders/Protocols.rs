@@ -112,7 +112,7 @@
 //!   `Direct` notification arms).
 //! - `ExtHostAiSettingsSearch` is derived like every other protocol from the
 //!   Rest `Proxies` row, the manifest `Reverse/` request route
-//!   `ExtHostAiSettingsSearch$startSearch` and the Water
+//!   `ExtHostAiSettingsSearch$startSearch` and the generated
 //!   `ExtHostAiSettingsSearchShape/$startSearch` method. Because `$startSearch`
 //!   is not a provider-style callback and no registration API references the
 //!   protocol, `Catalog::Build` retains it through the explicit
@@ -164,8 +164,9 @@ pub fn Is_Protocol_Wire(wire:&str) -> bool {
 }
 
 /// Whether `wire` is a `<protocol>$<method>` pair the derived catalog lists as
-/// a non-request method (a manifest `Notification` route, or a Water-only
-/// method that has no manifest request route and therefore `request == false`).
+/// a non-request method (a manifest `Notification` route, or a method listed
+/// only by the generated RPC table that has no manifest request route and
+/// therefore `request == false`).
 pub fn Is_Protocol_Notification(wire:&str) -> bool {
 	let Some((protocol, method)) = wire.split_once('$') else {
 		return false;

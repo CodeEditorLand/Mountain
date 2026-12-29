@@ -143,7 +143,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(summary.apis_unmapped, 0);
 
-	assert_eq!(summary.apis_with_water_surface, 49);
+	assert_eq!(summary.apis_with_generated_surface, 49);
 
 	assert_eq!(summary.kinds_with_invocation, 36);
 
@@ -151,9 +151,9 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(summary.kinds_in_schema, 33);
 
-	assert_eq!(summary.water_invocations, 42);
+	assert_eq!(summary.generated_invocations, 42);
 
-	assert_eq!(summary.water_registrations, 35);
+	assert_eq!(summary.generated_registrations, 35);
 
 	assert_eq!(
 		summary
@@ -212,7 +212,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 	assert!(hover.registration_wires.iter().any(|wire| {
 		wire.wire == "registerHoverProvider"
 			&& wire.table == "MainThreadLanguageFeaturesShape"
-			&& wire.water_surface.as_deref()
+			&& wire.generated_surface.as_deref()
 				== Some(
 					"ExtHostRPC/MainThreadLanguageFeaturesShape/\
 					 $registerHoverProvider",
@@ -222,11 +222,11 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 	assert!(hover.registration_wires.iter().any(|wire| {
 		wire.wire == "register_hover_provider"
 			&& wire.table == "LegacyNotification"
-			&& wire.water_surface.is_none()
+			&& wire.generated_surface.is_none()
 	}));
 
 	assert_eq!(
-		hover.water_invocations,
+		hover.generated_invocations,
 		vec![
 			"ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover".to_string()
 		]
@@ -365,7 +365,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 /// `FileDecoration` is a relay-derived provider kind: its invocation
 /// `$provideFileDecoration` is declared on `ExtHostDecorations` by the
-/// generated transport manifest rather than on Water's
+/// generated transport manifest rather than on the generated
 /// `ExtHostLanguageFeaturesShape` table, its registration wire is derived
 /// from the generated `window` API surface, and the registration API row maps
 /// to the kind.
@@ -383,7 +383,7 @@ fn catalog_derives_file_decoration_relay_kind() {
 
 	assert_eq!(decoration.invocation_methods, vec!["$provideFileDecoration"]);
 
-	assert!(decoration.water_invocations.is_empty());
+	assert!(decoration.generated_invocations.is_empty());
 
 	assert_eq!(
 		decoration.feature_surface,
@@ -404,7 +404,7 @@ fn catalog_derives_file_decoration_relay_kind() {
 		vec![RegistrationWire {
 			wire:"registerFileDecorationProvider",
 			table:"GeneratedProviderSurface",
-			water_surface:None,
+			generated_surface:None,
 		}]
 	);
 
@@ -443,7 +443,7 @@ fn catalog_derives_file_decoration_relay_kind() {
 /// omitted by `ILanguageFeaturesService` fall back to exact surface
 /// rows.
 #[test]
-fn catalog_maps_range_formatting_and_water_feature_fallback() {
+fn catalog_maps_range_formatting_and_generated_feature_fallback() {
 	let catalog = Catalog::Current();
 
 	let range = catalog
@@ -468,7 +468,7 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 	);
 
 	assert_eq!(
-		range.water_surface,
+		range.generated_surface,
 		Some("VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider")
 	);
 
@@ -500,7 +500,7 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 		.expect("text document content API row");
 
 	assert_eq!(
-		mapped.water_surface,
+		mapped.generated_surface,
 		Some("VSCodeAPI/workspace/registerTextDocumentContentProvider")
 	);
 
@@ -637,7 +637,7 @@ fn catalog_maps_non_provider_apis_to_protocols() {
 /// Protocol descriptors carry the exact manifest/generated methods the hooks
 /// validate against.
 #[test]
-fn catalog_derives_protocol_methods_from_manifest_and_water() {
+fn catalog_derives_protocol_methods_from_manifest_and_generated_rpc() {
 	let catalog = Catalog::Current();
 
 	let authentication = catalog

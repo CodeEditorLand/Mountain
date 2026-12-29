@@ -88,7 +88,7 @@
 //!   `MainThread::Families::MainThreadLanguageModels::CreateEffect::Fn` to
 //!   every registered settings-search provider. The protocol is derived from
 //!   the Rest proxy, the manifest `Reverse/ExtHostAiSettingsSearch$startSearch/
-//!   Request` route and the Water method, and is retained in the provider
+//!   Request` route and the generated RPC method, and is retained in the provider
 //!   catalog through `Provider_Reverse_Request_Wires`; under
 //!   `ReactorProviders` the fan-out routes both its cancellable and
 //!   non-cancellable branches through `Protocols::Settings_Search_Request`.

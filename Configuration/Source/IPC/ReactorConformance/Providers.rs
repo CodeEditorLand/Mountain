@@ -261,7 +261,7 @@ mod Active {
 
 						assert_eq!(Summary.apis_unmapped, 0);
 
-						assert_eq!(Summary.apis_with_water_surface, 49);
+						assert_eq!(Summary.apis_with_generated_surface, 49);
 
 						assert_eq!(Summary.kinds_with_invocation, 36);
 
@@ -269,9 +269,9 @@ mod Active {
 
 						assert_eq!(Summary.kinds_in_schema, 33);
 
-						assert_eq!(Summary.water_invocations, 42);
+						assert_eq!(Summary.generated_invocations, 42);
 
-						assert_eq!(Summary.water_registrations, 35);
+						assert_eq!(Summary.generated_registrations, 35);
 
 						assert_eq!(Summary.gap_count(), 7);
 					}
@@ -343,8 +343,8 @@ mod Active {
 											.push((kind.clone(), surface.clone()));
 									},
 
-									Gap::InvocationNotListedInWater { .. }
-									| Gap::RegistrationWireNotListedInWater {
+									Gap::InvocationNotListedInRPC { .. }
+									| Gap::RegistrationWireNotListedInRPC {
 										..
 									} => {
 										panic!(
@@ -475,7 +475,7 @@ mod Active {
 							);
 
 							assert!(
-								Descriptor.water_invocations.len()
+								Descriptor.generated_invocations.len()
 									<= Descriptor.invocation_methods.len()
 							);
 
@@ -535,7 +535,7 @@ mod Active {
 									Wire.wire == "registerHoverProvider"
 										&& Wire.table
 											== "MainThreadLanguageFeaturesShape"
-										&& Wire.water_surface.as_deref()
+										&& Wire.generated_surface.as_deref()
 											== Some(
 												"ExtHostRPC/\
 											 MainThreadLanguageFeaturesShape/\
@@ -548,12 +548,12 @@ mod Active {
 								|Wire| {
 									Wire.wire == "register_hover_provider"
 										&& Wire.table == "LegacyNotification"
-										&& Wire.water_surface.is_none()
+										&& Wire.generated_surface.is_none()
 								}
 							));
 
 							assert_eq!(
-								Hover.water_invocations,
+								Hover.generated_invocations,
 								vec![
 									"ExtHostRPC/ExtHostLanguageFeaturesShape/\
 									 $provideHover"
@@ -775,7 +775,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Range_Formatting.water_surface,
+								Range_Formatting.generated_surface,
 								Some(
 									"VSCodeAPI/languages/\
 									 registerDocumentRangeFormattingEditProvider"
@@ -811,7 +811,7 @@ mod Active {
 								assert!(API.gaps.is_empty());
 
 								assert!(
-									API.water_surface.is_some(),
+									API.generated_surface.is_some(),
 									"{} must have a surface",
 									API.key
 								);

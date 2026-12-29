@@ -1,4 +1,4 @@
-//! # LibraryMountain::Test::TileSet: generic Water layer tests
+//! # LibraryMountain::Test::TileSet: generic surface layer tests
 //!
 //! ## Contract
 //!
