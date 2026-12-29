@@ -19,7 +19,7 @@ pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartPerformanceMonitori
 				return;
 			};
 
-			StatsGuard.last_update = Hosted::Time::Now_Millis::Fn()
+			StatsGuard.last_update = Hosted::Time::Now_Millis::Fn();
 
 			StatsGuard.connection_uptime += 10;
 

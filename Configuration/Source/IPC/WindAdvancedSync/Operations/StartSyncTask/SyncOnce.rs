@@ -43,7 +43,7 @@ where
 				);
 
 				// Simulate synchronization process
-				Sync.last_sync_time = Hosted::Time::Now_Millis::Fn()
+				Sync.last_sync_time = Hosted::Time::Now_Millis::Fn();
 
 				// Update sync status
 				Sync.sync_status = WindAdvancedSync::CalculateSyncStatus(
