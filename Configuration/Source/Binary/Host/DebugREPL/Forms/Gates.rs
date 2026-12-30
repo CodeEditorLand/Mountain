@@ -71,7 +71,7 @@ pub fn Names() -> Vec<&'static str> {
 
 /// The requested route preset (`LandRoute`), sanitised for the `state` line.
 pub fn Route() -> String {
-	let Raw = std::env::var("LandRoute").unwrap_or_default();
+	let Raw = Hosted::Environment::Read::String("LandRoute").unwrap_or_default();
 
 	let Trimmed = Raw.trim();
 
@@ -102,10 +102,10 @@ pub fn Fn() -> String {
 		.map(|Name| {
 			(
 				Name.to_string(),
-				match std::env::var(Name) {
-					Ok(Value) => Value::String(Value),
+				match Hosted::Environment::Read::String(Name) {
+					Some(Value) => Value::String(Value),
 
-					Err(_) => Value::Null,
+					None => Value::Null,
 				},
 			)
 		})

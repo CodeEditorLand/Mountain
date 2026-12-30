@@ -79,8 +79,7 @@ pub(super) fn Fn() -> bool {
 			return true;
 		}
 
-		if std::env::var("KDE_COLOR_SCHEME")
-			.ok()
+		if Hosted::Environment::Read::String("KDE_COLOR_SCHEME")
 			.map(|V| V.to_lowercase().contains("dark"))
 			.unwrap_or(false)
 		{

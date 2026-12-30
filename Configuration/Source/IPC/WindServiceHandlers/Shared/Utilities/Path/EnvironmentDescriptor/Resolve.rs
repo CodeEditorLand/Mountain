@@ -99,7 +99,7 @@ pub fn Fn(
 	}
 
 	let DevLogEnvironmentValue =
-		std::env::var(Diagnostics::Trace::Variable_Trace::Const)
+		Hosted::Environment::Read::String(Diagnostics::Trace::Variable_Trace::Const)
 			.unwrap_or_default();
 
 	let DevLog = if DevLogEnvironmentValue.is_empty() {

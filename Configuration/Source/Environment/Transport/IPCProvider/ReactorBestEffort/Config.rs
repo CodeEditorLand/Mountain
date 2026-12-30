@@ -84,8 +84,7 @@ impl Config {
 	pub fn from_env() -> Self {
 		let default = Self::default();
 
-		let capacity = std::env::var(Self::ENV_CAPACITY)
-			.ok()
+		let capacity = Hosted::Environment::Read::String(Self::ENV_CAPACITY)
 			.and_then(|value| value.trim().parse::<usize>().ok())
 			.unwrap_or(default.per_sidecar_capacity);
 

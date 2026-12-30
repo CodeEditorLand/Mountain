@@ -13,8 +13,8 @@ pub(super) fn Fn(
 		return *Cached;
 	}
 
-	let Resolved = std::env::var(EnvironmentKey)
-		.unwrap_or_else(|_| BakedConst.to_string());
+	let Resolved = Hosted::Environment::Read::String(EnvironmentKey)
+		.unwrap_or_else(|| BakedConst.to_string());
 
 	let Tier = match Resolved.as_str() {
 		"Node" => RouteTier::Node,

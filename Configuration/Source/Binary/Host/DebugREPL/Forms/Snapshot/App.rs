@@ -84,7 +84,8 @@ pub fn Fn() -> String {
 
 	Reply::Ok(json!({
 		"commands": { "count": Commands.len() },
-		"debugserver": std::env::var("DebugServer").unwrap_or_else(|_| String::from("off")),
+		"debugserver": Hosted::Environment::Read::String("DebugServer")
+			.unwrap_or_else(|| String::from("off")),
 		"documents": {
 			"count": DocumentCount,
 			"live_unavailable": LiveUnavailable,

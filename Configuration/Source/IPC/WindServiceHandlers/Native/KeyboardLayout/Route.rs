@@ -16,7 +16,7 @@ pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
 		return None;
 	}
 
-	let Lang = std::env::var("LANG").unwrap_or_default();
+	let Lang = Hosted::Environment::Read::String("LANG").unwrap_or_default();
 
 	Some(Ok(super::Info_From::Fn(&super::Read_InputSource::Fn(), &Lang)))
 }

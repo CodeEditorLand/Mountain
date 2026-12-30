@@ -42,9 +42,9 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	// both set. `TERM=xterm-256color` alone is unreliable (pipelines
 	// set it too). No-op when skip or the shell probe fails/times out.
 	// -------------------------------------------------------------------------
-	let IsTTYLaunch = std::env::var("TERM_PROGRAM").is_ok()
-		|| std::env::var("TERM")
-			.map_or(false, |V| V != "dumb" && V != "unknown");
+	let IsTTYLaunch = Hosted::Environment::Read::String("TERM_PROGRAM").is_some()
+		|| Hosted::Environment::Read::String("TERM")
+			.is_some_and(|V| V != "dumb" && V != "unknown");
 
 	let PendingShellEnvironment = if IsTTYLaunch {
 		None
@@ -112,7 +112,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 								.trim_matches('"')
 								.trim_matches('\'');
 
-							if std::env::var_os(CleanKey).is_none() {
+							if Hosted::Environment::Read::OS(CleanKey).is_none() {
 								// SAFETY: set_var is called once per key during
 								// bootstrap before any
 								// threads read env (Tokio runtime starts later
@@ -237,12 +237,13 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 			"lifecycle",
 			"[LandFix:Profile] Active profile={} workbench={} bundle={} \
 			 compiler={}",
-			std::env::var("Profile")
-				.unwrap_or_else(|_| String::from("unknown")),
-			std::env::var("Pack").unwrap_or_else(|_| String::from("Unknown")),
-			std::env::var("Bundle").unwrap_or_default(),
-			std::env::var("Compiler")
-				.unwrap_or_else(|_| String::from("default"))
+			Hosted::Environment::Read::String("Profile")
+				.unwrap_or_else(|| String::from("unknown")),
+			Hosted::Environment::Read::String("Pack")
+				.unwrap_or_else(|| String::from("Unknown")),
+			Hosted::Environment::Read::String("Bundle").unwrap_or_default(),
+			Hosted::Environment::Read::String("Compiler")
+				.unwrap_or_else(|| String::from("default"))
 		);
 	}
 

@@ -3,7 +3,7 @@ impl Struct {
 	///
 	/// # Errors
 	///
-	/// Returns the `std::env::var` error stringified when `USER_DATA_PATH` is
+	/// Returns the `std::env::VarError` text when `USER_DATA_PATH` is
 	/// missing or not valid Unicode.
 	pub async fn GetUserDataPath(&self) -> Result<String, String> {
 		if let Some(Directory) =
@@ -12,7 +12,12 @@ impl Struct {
 			return Ok(Directory.to_string_lossy().into_owned());
 		}
 
-		M!(std::env::var("USER_DATA_PATH") |> Text)
+		Hosted::Environment::Read::OS("USER_DATA_PATH")
+			.ok_or(std::env::VarError::NotPresent)
+			.and_then(|Each| {
+				Each.into_string().map_err(std::env::VarError::NotUnicode)
+			})
+			.map_err(|Error| Error.to_string())
 	}
 }
 

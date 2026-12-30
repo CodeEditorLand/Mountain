@@ -334,7 +334,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// launch overrides, in that order.
 		let Merged = Common::Terminal::Environment::Merge(
 			Common::Terminal::Platform::Current(),
-			std::env::vars(),
+			Hosted::Environment::Read::Vars().into_iter(),
 			|Environment| {
 				super::super::super::super::TerminalEnvironmentCollection::Apply::ApplyToEnvironment::Fn(
 					Environment,

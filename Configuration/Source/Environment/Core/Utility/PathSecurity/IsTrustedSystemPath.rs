@@ -42,8 +42,8 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 	let Candidate = Cache::PathCanon::Canonicalize::Fn(PathToCheck)
 		.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
-	match std::env::var("Lodge") {
-		Ok(Override) => {
+	match Hosted::Environment::Read::String("Lodge") {
+		Some(Override) => {
 			if !Override.is_empty() {
 				let OverridePath = PathBuf::from(&Override);
 
@@ -55,7 +55,7 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 			}
 		},
 
-		Err(_) => {},
+		None => {},
 	}
 
 	// Primary user-scope root post-rename. Resolved through the `FiddeeRoot`
@@ -146,8 +146,8 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 		}
 	}
 
-	match std::env::var("TMPDIR") {
-		Ok(TempDir) => {
+	match Hosted::Environment::Read::String("TMPDIR") {
+		Some(TempDir) => {
 			let TempPath = PathBuf::from(&TempDir);
 
 			if !TempPath.as_os_str().is_empty()
@@ -158,7 +158,7 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 			}
 		},
 
-		Err(_) => {},
+		None => {},
 	}
 
 	// `TMPDIR` is a POSIX convention; on Windows the temp root comes from

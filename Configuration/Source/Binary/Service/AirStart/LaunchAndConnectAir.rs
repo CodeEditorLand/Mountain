@@ -63,10 +63,10 @@ pub(super) async fn Fn(
 				.filter(|P| P.exists())
 		})
 		.or_else(|| {
-			let Candidate = std::env::var("CARGO_TARGET_DIR")
-				.map(PathBuf::from)
-				.ok()?
-				.join(AirName);
+			let Candidate = PathBuf::from(Hosted::Environment::Read::String(
+				"CARGO_TARGET_DIR",
+			)?)
+			.join(AirName);
 
 			Candidate.exists().then_some(Candidate)
 		})
@@ -148,7 +148,7 @@ pub(super) async fn Fn(
 		),
 		(
 			"AIR_LOG_DIR".to_string(),
-			std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| {
+			Hosted::Environment::Read::String("AIR_LOG_DIR").unwrap_or_else(|| {
 				format!("{}/air-log", Common::Probe::Scratch::Tmp::Const)
 			}),
 		),

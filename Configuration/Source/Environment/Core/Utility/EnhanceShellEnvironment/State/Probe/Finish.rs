@@ -56,7 +56,7 @@ impl Probe {
 			// replace it so git, node, language servers, etc. are all found.
 			// For every other var, preserve any explicit value the user set
 			// (e.g. `FOO=bar open /Applications/X.app`).
-			if Key != "PATH" && std::env::var_os(Key).is_some() {
+			if Key != "PATH" && Hosted::Environment::Read::OS(Key).is_some() {
 				continue;
 			}
 

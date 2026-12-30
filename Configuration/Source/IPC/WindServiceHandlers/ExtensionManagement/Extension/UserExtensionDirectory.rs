@@ -26,7 +26,9 @@ pub fn Fn() -> PathBuf {
 		.as_ref()
 		.map(|Path| Path.to_string_lossy().into_owned())
 		.or_else(|| {
-			std::env::var(ExtensionScan::Environment::LodgeEnvKey::Const).ok()
+			Hosted::Environment::Read::String(
+				ExtensionScan::Environment::LodgeEnvKey::Const,
+			)
 		});
 
 	match Override {

@@ -778,8 +778,8 @@ pub async fn Fn(
 			// (homedir/platform/config dirs). Returning a partial object made
 			// `URI.revive(undefined)` throw in `getFilePath`.
 			"NativeMcpDiscoveryHelper:load" => {
-				let Home = std::env::var("HOME")
-					.or_else(|_| std::env::var("USERPROFILE"))
+				let Home = Hosted::Environment::Read::String("HOME")
+					.or_else(|| Hosted::Environment::Read::String("USERPROFILE"))
 					.unwrap_or_default();
 
 				let Platform = if Hosted::Platform::Is_MacOS::Const {

@@ -13,7 +13,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 		"LandShellIntegrationGate",
 	)?;
 
-	if std::env::var(Gate.Key).as_deref() == Ok(Gate.Value) {
+	if Hosted::Environment::Read::String(Gate.Key).as_deref() == Some(Gate.Value) {
 		dev_log!("terminal", "[ShellIntegration] disabled via {}=0", Gate.Key);
 
 		return None;
@@ -127,7 +127,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 				format!(
 					include_str!("../ZSHrc.sh"),
 
-				M!(std::env::var("ZDOTDIR") |> Or(M!(std::env::var("HOME") |> Default))).replace('"', "\\\""),
+				M!(Hosted::Environment::Read::String("ZDOTDIR") |> Or(M!(Hosted::Environment::Read::String("HOME") |> Default))).replace('"', "\\\""),
 
 				Script.to_string_lossy().replace('"', "\\\""),
 			)).is_err() {

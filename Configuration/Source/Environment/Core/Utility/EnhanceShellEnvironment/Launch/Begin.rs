@@ -11,8 +11,7 @@ pub fn Fn() -> Option<Probe> {
 		return None;
 	}
 
-	let Some(Shell) = std::env::var("SHELL")
-		.ok()
+	let Some(Shell) = Hosted::Environment::Read::String("SHELL")
 		.filter(|Value| !Value.trim().is_empty())
 		.or_else(DefaultShell)
 	else {

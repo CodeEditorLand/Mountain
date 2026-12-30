@@ -23,11 +23,11 @@ use std::path::{Path, PathBuf};
 
 /// Per-user directory that holds the `land.cmd` shim.
 pub(super) fn Target_Dir() -> PathBuf {
-	if let Some(Base) = std::env::var_os("LOCALAPPDATA") {
+	if let Some(Base) = Hosted::Environment::Read::OS("LOCALAPPDATA") {
 		return PathBuf::from(Base).join("Programs").join("Land").join("bin");
 	}
 
-	if let Some(Home) = std::env::var_os("USERPROFILE") {
+	if let Some(Home) = Hosted::Environment::Read::OS("USERPROFILE") {
 		return PathBuf::from(Home)
 			.join("AppData")
 			.join("Local")

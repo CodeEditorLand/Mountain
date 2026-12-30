@@ -460,9 +460,13 @@ pub async fn Fn(
 
 				None => {
 
-					Ok(json!(std::env::var(&key).map_err(|Error| {
-						format!("Failed to get environment variable: {}", Error)
-					})?))
+					Ok(json!(Hosted::Environment::Read::String(&key)
+						.ok_or_else(|| {
+							format!(
+								"Failed to get environment variable: {}",
+								std::env::VarError::NotPresent
+							)
+						})?))
 				},
 			}
 		},

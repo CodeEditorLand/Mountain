@@ -28,8 +28,8 @@ pub async fn Fn() -> Result<Value, String> {
 	#[cfg(unix)]
 	{
 		let DefaultShell =
-			std::env::var(Terminal::Command::ShellVariable::Const)
-				.unwrap_or_else(|_| {
+			Hosted::Environment::Read::String(Terminal::Command::ShellVariable::Const)
+				.unwrap_or_else(|| {
 					Terminal::Unix::UnixShellFallback::Const.to_string()
 				});
 

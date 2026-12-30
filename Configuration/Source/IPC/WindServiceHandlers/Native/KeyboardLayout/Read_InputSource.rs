@@ -22,7 +22,7 @@ pub fn Fn() -> String {
 		}
 	}
 
-	std::env::var("XKB_DEFAULT_LAYOUT").unwrap_or_default()
+	Hosted::Environment::Read::String("XKB_DEFAULT_LAYOUT").unwrap_or_default()
 }
 
 use serde_json::{Value, json};

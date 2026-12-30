@@ -34,7 +34,8 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 		let Settings = super::Windows_Proxy_Settings::Settings_From_Rows(&Rows);
 
-		let Env:BTreeMap<String, String> = std::env::vars().collect();
+		let Env:BTreeMap<String, String> =
+			Hosted::Environment::Read::Vars().into_iter().collect();
 
 		Ok(json!(super::Windows_Proxy_Settings::Entries(
 			&Settings,

@@ -12,8 +12,7 @@
 
 /// The port to listen on.
 pub(in super::super) fn Fn() -> u16 {
-	std::env::var("DebugREPLPort")
-		.ok()
+	Hosted::Environment::Read::String("DebugREPLPort")
 		.and_then(|Each| Each.parse().ok())
 		.unwrap_or(Common::Generated::Endpoint::MountainDebugREPL_DefaultPort)
 }

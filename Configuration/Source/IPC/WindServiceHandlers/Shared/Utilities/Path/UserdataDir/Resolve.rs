@@ -34,7 +34,7 @@ pub fn Fn(
 		return Ok(Directory.clone());
 	}
 
-	if let Ok(Value) = std::env::var("USER_DATA_PATH") {
+	if let Some(Value) = Hosted::Environment::Read::String("USER_DATA_PATH") {
 		if !Value.trim().is_empty() {
 			return Ok(std::path::PathBuf::from(Value));
 		}

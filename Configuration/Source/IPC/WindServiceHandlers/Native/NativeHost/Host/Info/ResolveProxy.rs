@@ -29,7 +29,7 @@ pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let URL = M!(Arguments |> Key(0) |> Texted |> Or(""));
 
 	let Env:std::collections::BTreeMap<String, String> =
-		std::env::vars().collect();
+		Hosted::Environment::Read::Vars().into_iter().collect();
 
 	Ok(json!(crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Env_Proxy::Fn(&URL, &Env)))
 }

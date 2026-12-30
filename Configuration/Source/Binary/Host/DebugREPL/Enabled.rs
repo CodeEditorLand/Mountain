@@ -12,7 +12,7 @@
 /// Whether the research-preview flag is on.
 pub(in super::super) fn Fn() -> bool {
 	matches!(
-		std::env::var("DebugREPL").ok().as_deref().map(str::trim),
+		Hosted::Environment::Read::String("DebugREPL").as_deref().map(str::trim),
 		Some("1") | Some("on") | Some("true") | Some("yes")
 	)
 }

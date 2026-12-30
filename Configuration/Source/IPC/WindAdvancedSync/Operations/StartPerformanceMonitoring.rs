@@ -46,7 +46,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 			// `mountain_sync_status_update`: no Sky subscriber, every emit cost
 			// shared channel bandwidth. Set `LAND_PERF_EMIT=1` to opt in.
 			RefreshPerformance::Fn(&performance_stats, |Event, Payload| {
-				if std::env::var("LAND_PERF_EMIT").is_ok() {
+				if Hosted::Environment::Read::String("LAND_PERF_EMIT").is_some() {
 					runtime
 						.Environment
 						.ApplicationHandle
@@ -70,7 +70,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 	let runtime = Sync.runtime.clone();
 
-	let EmitEnabled = std::env::var("LAND_PERF_EMIT").is_ok();
+	let EmitEnabled = Hosted::Environment::Read::String("LAND_PERF_EMIT").is_some();
 
 	tokio::spawn(async move {
 		let mut interval = interval(Duration::from_secs(10));

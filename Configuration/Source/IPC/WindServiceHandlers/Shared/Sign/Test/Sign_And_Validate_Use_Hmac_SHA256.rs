@@ -1,7 +1,7 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Test::Sign_And_Validate_Use_Hmac_SHA256: HMAC signing test
+//! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Test::Sign_And_Validate_Use_HMAC_SHA256: HMAC signing test
 
 #[test]
-fn Sign_And_Validate_Use_Hmac_SHA256() {
+fn Sign_And_Validate_Use_HMAC_SHA256() {
 	let Key = b"test-signing-key";
 
 	let Signature = Sign_With(Key, "hello");

@@ -17,7 +17,7 @@ pub fn Fn() -> Result<Struct, String> {
 		"LandTransport",
 		"LandCompile",
 	] {
-		if let Ok(Value) = std::env::var(Key) {
+		if let Some(Value) = Hosted::Environment::Read::String(Key) {
 			if !Value.is_empty() {
 				Owned.insert(Key, Value);
 			}

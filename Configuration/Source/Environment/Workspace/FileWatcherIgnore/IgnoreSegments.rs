@@ -8,7 +8,7 @@
 /// observed raw value, so a `WatchIgnore` change made after the first event is
 /// observed on the next event without rebuilding the list on every event.
 pub(crate) fn Fn() -> Arc<Vec<String>> {
-	let Raw = std::env::var("WatchIgnore").ok();
+	let Raw = Hosted::Environment::Read::String("WatchIgnore");
 
 	let mut Guard = match Cache().lock() {
 		Ok(Guard) => Guard,

@@ -156,7 +156,7 @@ pub fn Fn(
 		} else {
 			// The library checks the runtime environment too; make the baked
 			// setting visible to it when the shell did not export it.
-			if std::env::var_os("MistDNS").is_none() {
+			if Hosted::Environment::Read::OS("MistDNS").is_none() {
 				unsafe {
 					std::env::set_var("MistDNS", &MistDNSSetting);
 				}

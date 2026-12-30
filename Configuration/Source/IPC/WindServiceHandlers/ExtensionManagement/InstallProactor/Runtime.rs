@@ -183,8 +183,7 @@ impl Runtime {
 	/// Whether the runtime activation gate is enabled. Unset or any value
 	/// other than `1`, `true`, `on` or `yes` keeps the legacy direct handlers.
 	pub fn Enabled() -> bool {
-		std::env::var("LAND_EXTENSION_INSTALL_PROACTOR")
-			.ok()
+		Hosted::Environment::Read::String("LAND_EXTENSION_INSTALL_PROACTOR")
 			.map(|value| {
 				matches!(
 					value.trim().to_ascii_lowercase().as_str(),

@@ -40,10 +40,10 @@ pub fn Fn() -> String {
 
 	#[cfg(any(target_os = "macos", target_os = "linux"))]
 	{
-		match std::env::var(
+		match Hosted::Environment::Read::String(
 			Common::Probe::ToolInstall::Environment::HomeEnv::Const,
 		) {
-			Ok(Home) => {
+			Some(Home) => {
 				let HomePath = std::path::Path::new(&Home);
 
 				#[cfg(target_os = "macos")]
@@ -65,7 +65,7 @@ pub fn Fn() -> String {
 				.into_owned();
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 	}
 

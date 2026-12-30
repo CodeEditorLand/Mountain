@@ -3,12 +3,14 @@ pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
 	static Enabled:OnceLock<bool> = OnceLock::new();
 
 	*Enabled.get_or_init(|| {
-		match std::env::var(Diagnostics::Trace::Variable_Record::Const) {
-			Ok(Value) => Hosted::Text::Truthy::Fn(&Value),
-			Err(_) => {
+		match Hosted::Environment::Read::String(Diagnostics::Trace::Variable_Record::Const) {
+			Some(Value) => Hosted::Text::Truthy::Fn(&Value),
+			None => {
 				cfg!(debug_assertions)
-					&& std::env::var(Diagnostics::Trace::Variable_Trace::Const)
-						.is_ok()
+					&& Hosted::Environment::Read::String(
+						Diagnostics::Trace::Variable_Trace::Const,
+					)
+					.is_some()
 			},
 		}
 	})

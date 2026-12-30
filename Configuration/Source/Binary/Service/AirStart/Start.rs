@@ -22,7 +22,10 @@ pub async fn Fn(
 ) -> Result<(), String> {
 	// `Spawn=0|false` disables sidecar spawn for tests and the
 	// smallest-shippable-surface Mountain-only profile.
-	if matches!(std::env::var("Spawn").as_deref(), Ok("0") | Ok("false")) {
+	if matches!(
+		Hosted::Environment::Read::String("Spawn").as_deref(),
+		Some("0") | Some("false")
+	) {
 		dev_log!("grpc", "[AirStart] Skipping Air spawn (Spawn=false)");
 
 		return Ok(());

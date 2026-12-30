@@ -34,8 +34,11 @@ pub async fn Fn(
 
 	dev_log!("config", "env_get: {}", key);
 
-	Ok(json!(std::env::var(key).map_err(|Error| {
-		format!("Failed to get environment variable: {}", Error)
+	Ok(json!(Hosted::Environment::Read::String(key).ok_or_else(|| {
+		format!(
+			"Failed to get environment variable: {}",
+			std::env::VarError::NotPresent
+		)
 	})?))
 }
 

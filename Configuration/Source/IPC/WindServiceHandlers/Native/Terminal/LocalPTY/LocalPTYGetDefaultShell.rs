@@ -23,8 +23,8 @@ pub async fn Fn() -> Result<Value, String> {
 	#[cfg(unix)]
 	{
 		Ok(json!(
-			std::env::var(Terminal::Command::ShellVariable::Const)
-				.unwrap_or_else(|_| {
+			Hosted::Environment::Read::String(Terminal::Command::ShellVariable::Const)
+				.unwrap_or_else(|| {
 					for Path in Terminal::Unix::UnixFallbackShells::Const {
 						if std::path::Path::new(Path).exists() {
 							return Path.to_string();

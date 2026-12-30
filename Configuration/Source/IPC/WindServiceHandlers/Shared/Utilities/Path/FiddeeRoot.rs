@@ -42,12 +42,14 @@ pub fn Fn() -> PathBuf {
 		None => {},
 	}
 
-	match std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")) {
-		Ok(Home) => {
+	match Hosted::Environment::Read::String("HOME")
+		.or_else(|| Hosted::Environment::Read::String("USERPROFILE"))
+	{
+		Some(Home) => {
 			return PathBuf::from(Home).join(Name::Const);
 		},
 
-		Err(_) => {},
+		None => {},
 	}
 
 	PathBuf::from(Name::Const)

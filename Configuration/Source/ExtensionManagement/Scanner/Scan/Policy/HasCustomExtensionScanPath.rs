@@ -31,23 +31,28 @@ pub(crate) fn Fn() -> bool {
 	let Overrides = crate::CLI::LaunchOverrides::Get();
 
 	let HasExtend =
-		match std::env::var(ExtensionScan::Environment::ExtendEnvKey::Const) {
-			Ok(Extras) => {
+		match Hosted::Environment::Read::String(
+			ExtensionScan::Environment::ExtendEnvKey::Const,
+		) {
+			Some(Extras) => {
 				Extras
 					.split(Hosted::Platform::Path_List_Separator::Const)
 					.any(|Candidate| !Candidate.trim().is_empty())
 			},
 
-			Err(_) => false,
+			None => false,
 		};
 
 	Detect(
 		Overrides.ExtensionsDir.is_some(),
 		Overrides.ExtensionDevelopmentPath.is_some(),
-		std::env::var(ExtensionScan::Environment::LodgeEnvKey::Const).is_ok(),
-		std::env::var(ExtensionScan::Environment::ProbeEnvKey::Const).is_ok(),
+		Hosted::Environment::Read::String(ExtensionScan::Environment::LodgeEnvKey::Const)
+			.is_some(),
+		Hosted::Environment::Read::String(ExtensionScan::Environment::ProbeEnvKey::Const)
+			.is_some(),
 		HasExtend,
-		std::env::var(ExtensionScan::Environment::ShipEnvKey::Const).is_ok(),
+		Hosted::Environment::Read::String(ExtensionScan::Environment::ShipEnvKey::Const)
+			.is_some(),
 		ExtensionScan::Policy::IsEnabled::Fn(
 			ExtensionScan::Environment::SkipEnvKey::Const,
 		),

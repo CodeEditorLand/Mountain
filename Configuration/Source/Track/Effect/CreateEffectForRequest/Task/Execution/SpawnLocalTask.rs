@@ -216,8 +216,8 @@ pub(super) async fn Fn(
 		#[cfg(not(windows))]
 		{
 			(
-				std::env::var("SHELL")
-					.unwrap_or_else(|_| "/bin/sh".to_string()),
+				Hosted::Environment::Read::String("SHELL")
+					.unwrap_or_else(|| "/bin/sh".to_string()),
 				vec![String::from("-c"), Line],
 			)
 		}

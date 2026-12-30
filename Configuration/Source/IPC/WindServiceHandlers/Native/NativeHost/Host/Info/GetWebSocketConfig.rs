@@ -26,11 +26,10 @@ pub async fn Fn() -> Result<Value, String> {
 	};
 
 	Ok(json!({
-		"mountainPort": std::env::var("MountainWebSocketPort")
-		.ok()
+		"mountainPort": Hosted::Environment::Read::String("MountainWebSocketPort")
 		.and_then(|P| P.parse::<u16>().ok())
 		.unwrap_or(0),
-		"mountainSecret": M!(std::env::var("MountainWebSocketSecret").ok() |> Default),
+		"mountainSecret": M!(Hosted::Environment::Read::String("MountainWebSocketSecret") |> Default),
 		"port": WSPort(),
 		"secret": WSSecretHex(),
 	}))

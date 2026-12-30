@@ -14,7 +14,7 @@ pub fn Fn() -> PathBuf {
 
 	#[cfg(target_os = "windows")]
 	{
-		std::env::var_os("ProgramFiles")
+		Hosted::Environment::Read::OS("ProgramFiles")
 			.map(PathBuf::from)
 			.unwrap_or_else(|| {
 				PathBuf::from(

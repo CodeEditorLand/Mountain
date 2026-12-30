@@ -90,9 +90,7 @@ pub(crate) fn Fn(
 	})
 }
 
-use ring::{
-	aead::{self, AES_256_GCM},
-};
+use ring::aead::{self, AES_256_GCM};
 use serde::Deserialize;
 
 use super::super::{

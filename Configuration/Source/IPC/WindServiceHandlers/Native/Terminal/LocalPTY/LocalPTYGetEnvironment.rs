@@ -15,7 +15,8 @@
 
 /// Returns the Mountain process environment as a JSON object.
 pub async fn Fn() -> Result<Value, String> {
-	let Environment:HashMap<String, String> = std::env::vars().collect();
+	let Environment:HashMap<String, String> =
+		Hosted::Environment::Read::Vars().into_iter().collect();
 
 	Ok(json!(Environment))
 }

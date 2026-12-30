@@ -188,8 +188,7 @@ impl Config {
 /// Read one positive `usize` environment variable; absent, non-numeric and
 /// zero values are ignored.
 fn Env_Positive(name:&str) -> Option<usize> {
-	std::env::var(name)
-		.ok()
+	Hosted::Environment::Read::String(name)
 		.and_then(|value| value.trim().parse::<usize>().ok())
 		.filter(|value| *value > 0)
 }

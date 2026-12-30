@@ -57,8 +57,8 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 					.lock()
 					.unwrap_or_else(Hosted::Poison::Recover::Fn)
 					.len(),
-				std::env::var("DebugServer")
-					.unwrap_or_else(|_| String::from("off")),
+				Hosted::Environment::Read::String("DebugServer")
+					.unwrap_or_else(|| String::from("off")),
 				Forms::Gates::Route(),
 				Forms::Gates::Names().join(","),
 				(Handles::Get::Fn().is_some()

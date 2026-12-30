@@ -56,7 +56,7 @@ pub(crate) fn Parse(Text:&str) -> Vec<String> {
 pub(crate) fn Collect() -> Vec<String> {
 	let mut Anchors:Vec<String> = Vec::new();
 
-	if let Ok(Text) = std::env::var(ENVIRONMENT_KEY) {
+	if let Some(Text) = Hosted::Environment::Read::String(ENVIRONMENT_KEY) {
 		Anchors.extend(Parse(&Text));
 	}
 
