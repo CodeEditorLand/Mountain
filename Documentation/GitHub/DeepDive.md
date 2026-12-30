@@ -727,7 +727,7 @@ Rust handlers for redirected methods.
 1. Add the hand-authored file under `Configuration/Source/<Surface>.rs` or
    `Configuration/Source/<Surface>/...` for a manual tile
 2. Or add the authored override row to the typed policy
-   `Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs`;
+   `Element/Maintain/CodegenSurface/Source/Surface/Policy.rs`;
    `Maintain Codegen Surface` emits it into
    `Configuration/Override/Surface/Surfaces.rs`
 3. Let `Maintain Codegen Surface` emit the generated row into the fixed

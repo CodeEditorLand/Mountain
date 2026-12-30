@@ -327,7 +327,7 @@ pub(super) async fn Copy_Cases(
 
 		Detached::Expect_Null(&Outcome, "copies-file-bytes", &mut Problems);
 
-		if std::fs::read(&Source).ok().as_deref() != Some(Payload.as_slice()) {
+		if !Hosted::File::Same::Fn(&Source, Payload.as_slice()) {
 			Problems.push("copies-file-bytes: source changed".to_string());
 		}
 
