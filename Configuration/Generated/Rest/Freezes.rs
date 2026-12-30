@@ -20,6 +20,7 @@
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
 /// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
+	"IWTNMMMMMM",
 	"Platform",
 	"Product",
 	"vs/base/common/platform",
@@ -32,8 +33,9 @@ const STRINGS:&[&'static str] = &[
 	"\"fiddee.editor\"",
 	"\".fiddee\"",
 	"\"fiddee-desktop\"",
-	"{\"vscode.configuration-editing\":[\"profileContentHandlers\"],\"vscode.debug-server-ready\":[\"terminalDataWriteEvent\"],\"vscode.git\":[\"agentsWindowConfiguration\",\"canonicalUriProvider\",\"contribDiffEditorGutterToolBarMenus\",\"contribEditSessions\",\"contribEditorContentMenu\",\"contribMergeEditorMenus\",\"contribMultiDiffEditorMenus\",\"contribSourceControlArtifactGroupMenu\",\"contribSourceControlArtifactMenu\",\"contribSourceControlHistoryItemMenu\",\"contribSourceControlHistoryTitleMenu\",\"contribSourceControlInputBoxMenu\",\"contribSourceControlTitleMenu\",\"contribViewsWelcome\",\"editSessionIdentityProvider\",\"envIsConnectionMetered\",\"notificationTelemetry\",\"quickDiffProvider\",\"quickPickSortByLabel\",\"scmActionButton\",\"scmArtifactProvider\",\"scmHistoryProvider\",\"scmMultiDiffEditor\",\"scmProviderOptions\",\"scmSelectedProvider\",\"scmTextDocument\",\"scmValidation\",\"statusBarItemTooltip\",\"tabInputMultiDiff\",\"tabInputTextMerge\",\"taskRunOptions\",\"textEditorDiffInformation\",\"workspaceFolderLocations\",\"workspaceTrust\"],\"vscode.github\":[\"canonicalUriProvider\",\"chatSessionsProvider\",\"contribEditSessions\",\"contribShareMenu\",\"contribSourceControlHistoryItemMenu\",\"scmHistoryProvider\",\"shareProvider\"],\"vscode.github-authentication\":[\"authIssuers\",\"authProviderSpecific\",\"authSessionAccountIcon\",\"authSessionExpiration\",\"notificationTelemetry\"],\"vscode.html-language-features\":[\"extensionsAny\"],\"vscode.ipynb\":[\"diffContentOptions\"],\"vscode.json-language-features\":[\"extensionsAny\"],\"vscode.markdown-language-features\":[\"commentThreadsView\",\"customEditorDiffs\",\"customEditorInitialMode\",\"customTextEditorNavigation\",\"documentDiff\",\"documentSyntaxHighlighting\",\"externalUriOpener\",\"linkPresentation\",\"textDocumentReadonly\",\"textEditorDiffInformation\",\"workspaceEditUndoStops\"],\"vscode.mermaid-markdown-features\":[\"chatOutputRenderer\",\"chatParticipantPrivate\"],\"ms-vscode.js-debug\":[\"browser\",\"portsAttributes\",\"tunnels\",\"workspaceTrust\"],\"vscode.npm\":[\"terminalQuickFixProvider\"],\"vscode.pdf-preview\":[\"contribAccessibilityHelpContent\",\"customEditorOutline\"],\"vscode.search-result\":[\"documentFiltersExclusive\"],\"vscode.simple-browser\":[\"externalUriOpener\"],\"vscode.terminal-suggest\":[\"terminalCompletionProvider\",\"terminalShellEnv\"],\"vscode.tunnel-forwarding\":[\"resolvers\",\"tunnelFactory\"],\"vscode.typescript-language-features\":[\"codeActionAI\",\"codeActionRanges\",\"editorHoverVerbosityLevel\",\"multiDocumentHighlightProvider\",\"notificationTelemetry\",\"workspaceTrust\"],\"vscode.vscode-test-resolver\":[\"resolvers\",\"tunnels\"]}",
-	"{\"serviceUrl\":\"https://open-vsx.org/api\",\"itemUrl\":\"https://open-vsx.org/extension/{publisher}/{name}\",\"resourceUrlTemplate\":\"https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}\",\"trustedSignerSHA256\":[]}",
+	"{\"vscode.configuration-editing\":[\"profileContentHandlers\"],\"vscode.debug-server-ready\":[\"terminalDataWriteEvent\"],\"vscode.git\":[\"agentsWindowConfiguration\",\"canonicalUriProvider\",\"contribDiffEditorGutterToolBarMenus\",\"contribEditSessions\",\"contribEditorContentMenu\",\"contribMergeEditorMenus\",\"contribMultiDiffEditorMenus\",\"contribSourceControlArtifactGroupMenu\",\"contribSourceControlArtifactMenu\",\"contribSourceControlHistoryItemMenu\",\"contribSourceControlHistoryTitleMenu\",\"contribSourceControlInputBoxMenu\",\"contribSourceControlTitleMenu\",\"contribViewsWelcome\",\"editSessionIdentityProvider\",\"envIsConnectionMetered\",\"notificationTelemetry\",\"quickDiffProvider\",\"quickPickSortByLabel\",\"scmActionButton\",\"scmArtifactProvider\",\"scmHistoryProvider\",\"scmMultiDiffEditor\",\"scmProviderOptions\",\"scmSelectedProvider\",\"scmTextDocument\",\"scmValidation\",\"statusBarItemTooltip\",\"tabInputMultiDiff\",\"tabInputTextMerge\",\"taskRunOptions\",\"textEditorDiffInformation\",\"workspaceFolderLocations\",\"workspaceTrust\"],\"vscode.github\":[\"canonicalUriProvider\",\"chatSessionsProvider\",\"contribEditSessions\",\"contribShareMenu\",\"contribSourceControlHistoryItemMenu\",\"scmHistoryProvider\",\"shareProvider\"],\"vscode.github-authentication\":[\"authIssuers\",\"authProviderSpecific\",\"authSessionAccountIcon\",\"authSessionExpiration\",\"notificationTelemetry\"],\"vscode.html-language-features\":[\"extensionsAny\"],\"vscode.ipynb\":[\"diffContentOptions\"],\"vscode.json-language-features\":[\"extensionsAny\"],\"vscode.markdown-language-features\":[\"commentThreadsView\",\"customEditorDiffs\",\"customEditorInitialMode\",\"customTextEditorNavigation\",\"documentDiff\",\"documentSyntaxHighlighting\",\"externalUriOpener\",\"linkPresentation\",\"textDocumentReadonly\",\"textEditorDiffInformation\",\"workspaceEditUndoStops\"],\"vscode.mermaid-markdown-features\":[\"chatOutputRenderer\",\"chatParticipantPrivate\"],\"ms-vscode.js-d... (line truncated to 2000 chars)
+	",
+	"serviceUrl\":\"https://open-vsx.org/api\",\"itemUrl\":\"https://open-vsx.org/extension/{publisher}/{name}\",\"resourceUrlTemplate\":\"https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}\",\"trustedSignerSHA256\":[]}",
 	"\"FIDDEE\"",
 	"\"development\"",
 	"\"fiddee-server\"",
@@ -61,24 +63,24 @@ const COLUMN_0:&[&'static str] = &[
 ];
 
 /// Packed column COLUMN_1 in row order.
-const COLUMN_1:&[&'static str] = &[
-	"IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM",
-	"IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM",
-	"IWTNMMMMMM", "IWTNMMMMMM",
+const COLUMN_1:&[u16] = &[
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0,
 ];
 
 /// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-	1, 1,
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+	2, 2,
 ];
 
 /// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[u16] = &[
-	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-	2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-	3, 3,
+	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+	3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+	4, 4,
 ];
 
 /// Packed column COLUMN_4 in row order.
@@ -90,9 +92,9 @@ const COLUMN_4:&[&'static str] = &[
 
 /// Packed column COLUMN_5 in row order.
 const COLUMN_5:&[u16] = &[
-	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 4, 4,
-	4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14, 15, 16, 17, 10,
-	6, 18,
+	5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 5,
+	5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15, 16, 17, 18, 11,
+	7, 19,
 ];
 
 /// Packed column COLUMN_6 in row order.
@@ -104,9 +106,9 @@ const COLUMN_6:&[&'static str] = &[
 
 /// Packed column COLUMN_7 in row order.
 const COLUMN_7:&[u16] = &[
-	19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19,
-	19, 19, 20, 21, 22, 21, 23, 24, 21, 21, 25, 26, 27, 28, 21, 21,
-	29, 30,
+	20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+	20, 20, 21, 22, 23, 22, 24, 25, 22, 22, 26, 27, 28, 29, 22, 22,
+	30, 31,
 ];
 
 const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
@@ -119,7 +121,7 @@ const fn Build_All() -> [(&'static str, &'static str, &'static str, &'static str
 	let mut Index = 0usize;
 
 	while Index < 34 {
-		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index), COLUMN_4[Index], Text(STRINGS, COLUMN_5, Index), COLUMN_6[Index], Text(STRINGS, COLUMN_7, Index));
+		Out[Index] = (COLUMN_0[Index], Text(STRINGS, COLUMN_1, Index), Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index), COLUMN_4[Index], Text(STRINGS, COLUMN_5, Index), COLUMN_6[Index], Text(STRINGS, COLUMN_7, Index));
 
 		Index += 1;
 	}

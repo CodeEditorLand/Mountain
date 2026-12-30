@@ -19,7 +19,7 @@ pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
 		return;
 	}
 
-	tauri::async_runtime::spawn(async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 		loop {
 			let FocusRequested = FocusPending.swap(false, Ordering::SeqCst);
 

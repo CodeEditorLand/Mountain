@@ -185,9 +185,9 @@ pub async fn Fn(
 	// Clone what the spawned task needs before moving into the closure.
 	let Environment = RunTime.Environment.clone();
 
-	let Handle = tokio::task::spawn(async move {
+	let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		Environment.TextSearch(QueryValue, OptionsValue).await
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	#[cfg(not(feature = "ReactorSearch"))]
 	// swallow-policy: justified: active-search map insert returns the replaced

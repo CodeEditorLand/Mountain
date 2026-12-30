@@ -1667,7 +1667,7 @@ mod Active {
 
 							let Handle = Handle.clone();
 
-							Tasks.push(tokio::spawn(async move {
+							Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 								let (Reply, Response) =
 									oneshot::channel::<Result<Value, String>>();
 
@@ -1690,7 +1690,7 @@ mod Active {
 								);
 
 								(Wire, Expected.is_ok())
-							}));
+							}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 						}
 
 						drop(Handle);
@@ -1765,12 +1765,12 @@ mod Active {
 						for Index in 0..8usize {
 							let Wire = Acks[Index % Acks.len()];
 
-							Tasks.push(tokio::spawn(async move {
+							Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 								let Outcome =
 									Command_Dispatch::Try::Fn(Wire, &[]).await;
 
 								(Wire, Outcome)
-							}));
+							}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 						}
 
 						for (Index, Task) in Tasks.into_iter().enumerate() {

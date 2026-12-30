@@ -97,7 +97,7 @@ pub(crate) async fn Fn(
 
 	let PipeWriterSessionID = SessionID.to_string();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut Pipe = WriteHalf;
 
 		use tokio::io::AsyncWriteExt;
@@ -121,7 +121,7 @@ pub(crate) async fn Fn(
 
 			let _ = Pipe.flush().await;
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	let PipeReaderSessionID = SessionID.to_string();
 
@@ -136,7 +136,7 @@ pub(crate) async fn Fn(
 	let PipeReaderIPC:Arc<dyn Common::IPC::Provider::Trait> =
 		Environment.Require();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut Reader = BufReader::new(ReadHalf);
 
 		let mut Header = String::new();
@@ -276,7 +276,7 @@ pub(crate) async fn Fn(
 		.await;
 
 		use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	dev_log!(
 		"exthost",

@@ -19,254 +19,7 @@
 //   the first; no ordering is guaranteed.
 //
 
-pub const TERMINALS: &[(&str, &str, &str, &str, &str, &[&str], &str)] = &[
-    (
-        "CLIErrorExit",
-        "Mountain",
-        "ExitCode",
-        "Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs:431",
-        "1",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "CLIRunErrorExit",
-        "Mountain",
-        "ExitCode",
-        "Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs:487",
-        "2",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonListenExitInterrupt",
-        "Cocoon",
-        "Signal",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:1087",
-        "0",
-        &["CocoonCleanup"],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonListenExitTerminate",
-        "Cocoon",
-        "Signal",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:1081",
-        "0",
-        &["CocoonCleanup"],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonSocketExitInterrupt",
-        "Cocoon",
-        "Signal",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:1109",
-        "0",
-        &["CocoonCleanup"],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonSocketExitTerminate",
-        "Cocoon",
-        "Signal",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:1103",
-        "0",
-        &["CocoonCleanup"],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonSocketExitTimeout",
-        "Cocoon",
-        "Timeout",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:1127",
-        "0",
-        &["CocoonCleanup"],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonStdioParentGone",
-        "Cocoon",
-        "Shutdown",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Stdio/Entry/StdioChildEntry.ts:95",
-        "0",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonStdioStdinEnd",
-        "Cocoon",
-        "Close",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Stdio/Entry/StdioChildEntry.ts:81",
-        "0",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonWatchParentExit",
-        "Cocoon",
-        "Shutdown",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Lifecycle/Function/WatchParent.ts:29",
-        "0",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonWireExitInterrupt",
-        "Cocoon",
-        "Signal",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:820",
-        "0",
-        &["CocoonCleanup"],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonWireExitTerminate",
-        "Cocoon",
-        "Signal",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:814",
-        "0",
-        &["CocoonCleanup"],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonWireExitTimeout",
-        "Cocoon",
-        "Timeout",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:831",
-        "0",
-        &["CocoonCleanup"],
-        "cargo test -p Build",
-    ),
-    (
-        "CocoonWorkerClose",
-        "Cocoon",
-        "Close",
-        "Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Worker/Entry/BrowserWorkerEntry.ts:64",
-        "0",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "ExitRequestedClose",
-        "Mountain",
-        "Close",
-        "Element/Mountain/Configuration/Source/Binary/Main/Entry/Run.rs:117",
-        "0",
-        &[
-            "RuntimeShutdown",
-            "SchedulerShutdown",
-            "SaveApplicationState",
-            "DisposeTerminalsSafely",
-            "FlushPendingOperations",
-        ],
-        "cargo test -p Build",
-    ),
-    (
-        "HardKillCocoon",
-        "Mountain",
-        "Signal",
-        "Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle/HardKillCocoon.rs:17",
-        "SIGKILL",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "IPCNativeHostExit",
-        "Mountain",
-        "ExitCode",
-        "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Exit.rs:34",
-        "n",
-        &[
-            "RuntimeShutdown",
-            "SchedulerShutdown",
-            "SaveApplicationState",
-            "DisposeTerminalsSafely",
-            "FlushPendingOperations",
-        ],
-        "cargo test -p Build",
-    ),
-    (
-        "IPCQuit",
-        "Mountain",
-        "Quit",
-        "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Quit.rs:26",
-        "0",
-        &[
-            "RuntimeShutdown",
-            "SchedulerShutdown",
-            "SaveApplicationState",
-            "DisposeTerminalsSafely",
-            "FlushPendingOperations",
-        ],
-        "cargo test -p Build",
-    ),
-    (
-        "LifecycleShutdown",
-        "Mountain",
-        "Shutdown",
-        "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Lifecycle/LifecycleRequestShutdown.rs:25",
-        "0",
-        &[
-            "RuntimeShutdown",
-            "SchedulerShutdown",
-            "SaveApplicationState",
-            "DisposeTerminalsSafely",
-            "FlushPendingOperations",
-        ],
-        "cargo test -p Build",
-    ),
-    (
-        "ServeRunStatusExit",
-        "SideCar",
-        "ExitCode",
-        "Element/SideCar/Configuration/Source/CLI/Serve/Run.rs:83",
-        "n",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "ShutdownExit",
-        "Mountain",
-        "Shutdown",
-        "Element/Mountain/Configuration/Source/Binary/Main/Entry/Run.rs:209",
-        "0",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "SidecarDownloadFatal",
-        "SideCar",
-        "ExitCode",
-        "Element/SideCar/Configuration/Source/Bin/Download.rs:46",
-        "1",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "SidecarServeFatal",
-        "SideCar",
-        "ExitCode",
-        "Element/SideCar/Configuration/Source/Serve.rs:46",
-        "1",
-        &[],
-        "cargo test -p Build",
-    ),
-    (
-        "UpdateQuitAndInstall",
-        "Mountain",
-        "Quit",
-        "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/Update/QuitAndInstall.rs:35",
-        "0",
-        &[
-            "RuntimeShutdown",
-            "SchedulerShutdown",
-            "SaveApplicationState",
-            "DisposeTerminalsSafely",
-            "FlushPendingOperations",
-        ],
-        "cargo test -p Build",
-    ),
-];
+pub const TERMINALS: &[(&str, &str, &str, &str, &str, &[&str], &str)] = &Build_All();
 pub fn Terminal(
     ID: &str,
 ) -> Option<
@@ -281,4 +34,161 @@ pub fn Terminal(
     ),
 > {
     TERMINALS.iter().find(|Each| Each.0 == ID)
+}
+
+/// Shared terminal registry string pool.
+const STRINGS: &[&str] = &[
+	"CLIErrorExit",
+	"Mountain",
+	"ExitCode",
+	"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs:431",
+	"1",
+	"cargo test -p Build",
+	"CLIRunErrorExit",
+	"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs:487",
+	"2",
+	"CocoonListenExitInterrupt",
+	"Cocoon",
+	"Signal",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:1087",
+	"0",
+	"CocoonListenExitTerminate",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:1081",
+	"CocoonSocketExitInterrupt",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:1109",
+	"CocoonSocketExitTerminate",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:1103",
+	"CocoonSocketExitTimeout",
+	"Timeout",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:1127",
+	"CocoonStdioParentGone",
+	"Shutdown",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Stdio/Entry/StdioChildEntry.ts:95",
+	"CocoonStdioStdinEnd",
+	"Close",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Stdio/Entry/StdioChildEntry.ts:81",
+	"CocoonWatchParentExit",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Lifecycle/Function/WatchParent.ts:29",
+	"CocoonWireExitInterrupt",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:820",
+	"CocoonWireExitTerminate",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:814",
+	"CocoonWireExitTimeout",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts:831",
+	"CocoonWorkerClose",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Worker/Entry/BrowserWorkerEntry.ts:64",
+	"ExitRequestedClose",
+	"Element/Mountain/Configuration/Source/Binary/Main/Entry/Run.rs:117",
+	"HardKillCocoon",
+	"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle/HardKillCocoon.rs:17",
+	"SIGKILL",
+	"IPCNativeHostExit",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Exit.rs:34",
+	"n",
+	"IPCQuit",
+	"Quit",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Quit.rs:26",
+	"LifecycleShutdown",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Lifecycle/LifecycleRequestShutdown.rs:25",
+	"ServeRunStatusExit",
+	"SideCar",
+	"Element/SideCar/Configuration/Source/CLI/Serve/Run.rs:83",
+	"ShutdownExit",
+	"Element/Mountain/Configuration/Source/Binary/Main/Entry/Run.rs:209",
+	"SidecarDownloadFatal",
+	"Element/SideCar/Configuration/Source/Bin/Download.rs:46",
+	"SidecarServeFatal",
+	"Element/SideCar/Configuration/Source/Serve.rs:46",
+	"UpdateQuitAndInstall",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/Update/QuitAndInstall.rs:35",
+];
+
+/// Packed column TERMINAL_ID in row order.
+const TERMINAL_ID: &[u16] = &[
+	0, 6, 9, 14, 16, 18, 20, 23, 26, 29, 31, 33, 35, 37, 39, 41,
+	44, 47, 50, 52, 55, 57, 59, 61,
+];
+
+/// Packed column TERMINAL_OWNER in row order.
+const TERMINAL_OWNER: &[u16] = &[
+	1, 1, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 1, 1,
+	1, 1, 1, 53, 1, 53, 53, 1,
+];
+
+/// Packed column TERMINAL_KIND in row order.
+const TERMINAL_KIND: &[u16] = &[
+	2, 2, 11, 11, 11, 11, 21, 24, 27, 24, 11, 11, 21, 27, 27, 11,
+	2, 48, 24, 2, 24, 2, 2, 48,
+];
+
+/// Packed column TERMINAL_TRIGGER in row order.
+const TERMINAL_TRIGGER: &[u16] = &[
+	3, 7, 12, 15, 17, 19, 22, 25, 28, 30, 32, 34, 36, 38, 40, 42,
+	45, 49, 51, 54, 56, 58, 60, 62,
+];
+
+/// Packed column TERMINAL_CODE in row order.
+const TERMINAL_CODE: &[u16] = &[
+	4, 8, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 43,
+	46, 13, 13, 46, 13, 4, 4, 13,
+];
+
+/// Packed column TERMINAL_GATE in row order.
+const TERMINAL_GATE: &[u16] = &[
+	5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
+	5, 5, 5, 5, 5, 5, 5, 5,
+];
+
+/// Per-row cleanup steps in row order.
+const TERMINAL_CLEANUP: &[&[&str]] = &[
+	&[],
+	&[],
+	&["CocoonCleanup"],
+	&["CocoonCleanup"],
+	&["CocoonCleanup"],
+	&["CocoonCleanup"],
+	&["CocoonCleanup"],
+	&[],
+	&[],
+	&[],
+	&["CocoonCleanup"],
+	&["CocoonCleanup"],
+	&["CocoonCleanup"],
+	&[],
+	&["RuntimeShutdown", "SchedulerShutdown", "SaveApplicationState", "DisposeTerminalsSafely", "FlushPendingOperations"],
+	&[],
+	&["RuntimeShutdown", "SchedulerShutdown", "SaveApplicationState", "DisposeTerminalsSafely", "FlushPendingOperations"],
+	&["RuntimeShutdown", "SchedulerShutdown", "SaveApplicationState", "DisposeTerminalsSafely", "FlushPendingOperations"],
+	&["RuntimeShutdown", "SchedulerShutdown", "SaveApplicationState", "DisposeTerminalsSafely", "FlushPendingOperations"],
+	&[],
+	&[],
+	&[],
+	&[],
+	&["RuntimeShutdown", "SchedulerShutdown", "SaveApplicationState", "DisposeTerminalsSafely", "FlushPendingOperations"],
+];
+
+const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&'static str, &'static str, &'static str, &'static str, &'static str, &'static [&'static str], &'static str); 24] {
+	let mut Rows: [(&'static str, &'static str, &'static str, &'static str, &'static str, &'static [&'static str], &'static str); 24] = [("", "", "", "", "", &[], ""); 24];
+
+	let mut Index = 0usize;
+
+	while Index < 24 {
+		Rows[Index] = (
+			Text(STRINGS, TERMINAL_ID, Index),
+			Text(STRINGS, TERMINAL_OWNER, Index),
+			Text(STRINGS, TERMINAL_KIND, Index),
+			Text(STRINGS, TERMINAL_TRIGGER, Index),
+			Text(STRINGS, TERMINAL_CODE, Index),
+			TERMINAL_CLEANUP[Index],
+			Text(STRINGS, TERMINAL_GATE, Index),
+		);
+
+		Index += 1;
+	}
+
+	Rows
 }

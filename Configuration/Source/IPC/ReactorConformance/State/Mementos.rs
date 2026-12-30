@@ -754,14 +754,14 @@ pub fn Fn() -> Suite {
 							for Index in 0..16u32 {
 								let Shared = Handle.clone();
 
-								Tasks.push(tokio::spawn(async move {
+								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 									Shared
 										.SetValue(
 											format!("key{Index}"),
 											json!(Index),
 										)
 										.await;
-								}));
+								}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 							}
 
 							for Task in Tasks {

@@ -208,7 +208,7 @@ impl Search::Trait for MountainEnvironment {
 
 				let Handle = self.ApplicationHandle.clone();
 
-				Some(tokio::spawn(async move {
+				Some(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					loop {
 						tokio::time::sleep(Duration::from_millis(200)).await;
 
@@ -236,7 +236,7 @@ impl Search::Trait for MountainEnvironment {
 
 						Guard.TakeProgress()
 					});
-				}))
+				}).expect("Hosted::Execution spawn requires a Tokio runtime"))
 			},
 
 			_ => None,
@@ -256,7 +256,7 @@ impl Search::Trait for MountainEnvironment {
 		#[cfg(feature = "ReactorBestEffort")]
 		let PatternForWalker = Query.pattern.clone();
 
-		match tokio::task::spawn_blocking(move || {
+		match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 			for FolderPath in Folders {
 				if CancelFlag.as_ref().is_some_and(|F| F.Is_Cancelled()) {
 					break;
@@ -446,7 +446,7 @@ impl Search::Trait for MountainEnvironment {
 					}
 				}
 			}
-		})
+		}).await
 		.await
 		{
 			Err(Error) => {

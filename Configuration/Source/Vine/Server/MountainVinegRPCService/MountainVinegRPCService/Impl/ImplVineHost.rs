@@ -79,7 +79,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 			let SideCarIdentifier = SideCarIdentifier.to_string();
 
-			tauri::async_runtime::spawn(async move {
+			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 				use tauri::Wry;
 
 				use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
@@ -131,7 +131,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 			let CommandID = CommandID.to_string();
 
-			tauri::async_runtime::spawn(async move {
+			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 				RunTime
 					.Environment
 					.ApplicationState
@@ -157,7 +157,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 	fn SpawnSendTextToTerminal(&self, TerminalID:u64, Text:String) {
 		let RunTime = self.RunTime.clone();
 
-		tauri::async_runtime::spawn(async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 			M!(crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn(
 				RunTime,
 
@@ -178,7 +178,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 	fn SpawnDisposeTerminal(&self, TerminalID:u64) {
 		let RunTime = self.RunTime.clone();
 
-		tauri::async_runtime::spawn(async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 			M!(crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn(
 				RunTime,
 

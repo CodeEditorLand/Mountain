@@ -10,17 +10,17 @@ impl Struct {
 
 		let features3 = self.CloneFeatures();
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			features1.MonitorPerformance().await;
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			features2.CleanupCache().await;
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			features3.MonitorCollaborationSessions().await;
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		Ok(())
 	}

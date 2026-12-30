@@ -74,7 +74,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		)
 	});
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		match crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelSaved".to_string(),
@@ -101,7 +101,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 			Ok(_) => {},
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	// Return mtime/size so VS Code's DiskFileSystemProvider can update its
 	// FileStatWithMetadata cache - prevents a spurious "file changed on disk"

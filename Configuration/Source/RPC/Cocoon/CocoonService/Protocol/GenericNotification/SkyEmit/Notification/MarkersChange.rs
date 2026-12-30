@@ -25,7 +25,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Environment = Environment.clone();
 
-	tauri::async_runtime::spawn(async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 		M!(Environment.SetDiagnostics(Owner, Entries).await |> Best_Effort(|Error| dev_log!(
 			"cocoon",
 

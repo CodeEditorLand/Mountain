@@ -2,5 +2,5 @@
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const Const:[&str; 1] = [
-	"Configuration/Source/Environment/WorkspaceProvider.rs:280 GetWorkSpaceName returns the current workspace name",
+	"Configuration/Source/Environment/Workspace/WorkspaceProvider/Contract/ImplWorkspaceProvider.rs:59 GetWorkSpaceName returns the current workspace name",
 ];

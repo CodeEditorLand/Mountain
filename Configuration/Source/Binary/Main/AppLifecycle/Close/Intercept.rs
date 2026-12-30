@@ -141,7 +141,7 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 
 					// -> Notified: push focus/active (when they changed) and
 					// the native handle to the ext host.
-					tauri::async_runtime::spawn(async move {
+					Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 
@@ -205,7 +205,7 @@ fn ApplyWindowFocused(
 
 	let Workspace = State.Workspace.clone();
 
-	tauri::async_runtime::spawn(async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 		let _ = Sender.send(Workspace.SetWindowFocused(Focused).await);
 	});
 

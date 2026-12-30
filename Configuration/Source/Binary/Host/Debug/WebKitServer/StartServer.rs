@@ -37,7 +37,7 @@ pub(super) fn Fn() {
 			Ok(mut stream) => {
 				let window_opt = M!(Locked(Window)).clone();
 
-				std::thread::spawn(move || {
+				Hosted::Execution::Spawn::Thread("land-thread", 0, move || {
 					match HandleConnection::Fn(&window_opt, &mut stream) {
 						Err(e) => {
 							Hosted::BestEffort_Stderr!(
@@ -48,7 +48,7 @@ pub(super) fn Fn() {
 
 						Ok(_) => {},
 					}
-				});
+				}).expect("Hosted thread spawn");
 			},
 
 			Err(e) => {

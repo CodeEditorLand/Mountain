@@ -326,9 +326,9 @@ pub async fn Concurrent(Registry:&Registry, Label:&str) {
 	for Index in 0..16u32 {
 		let Shared = (*Registry).clone();
 
-		Writers.push(tokio::spawn(async move {
+		Writers.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			Shared.Insert(format!("key{Index}"), json!(Index)).await;
-		}));
+		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
 
 	for Task in Writers {
@@ -356,9 +356,9 @@ pub async fn Concurrent(Registry:&Registry, Label:&str) {
 	for _ in 0..32 {
 		let Shared = (*Registry).clone();
 
-		Increments.push(tokio::spawn(async move {
+		Increments.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			Shared.Increment("shared").await
-		}));
+		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
 
 	let mut Returned = Vec::new();
@@ -388,7 +388,7 @@ pub async fn Concurrent(Registry:&Registry, Label:&str) {
 	for _ in 0..16 {
 		let Shared = (*Registry).clone();
 
-		Updates.push(tokio::spawn(async move {
+		Updates.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			Shared
 				.UpdateEntry("counter", |Object| {
 					let Current = Object
@@ -399,7 +399,7 @@ pub async fn Concurrent(Registry:&Registry, Label:&str) {
 					Object.insert("n".to_string(), json!(Current + 1));
 				})
 				.await
-		}));
+		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
 
 	for Task in Updates {
@@ -420,9 +420,9 @@ pub async fn Concurrent(Registry:&Registry, Label:&str) {
 	for Index in 0..16u32 {
 		let Shared = (*Registry).clone();
 
-		Appends.push(tokio::spawn(async move {
+		Appends.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			Shared.Append("log", json!(Index)).await
-		}));
+		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
 
 	for Task in Appends {
@@ -456,7 +456,7 @@ pub async fn ConcurrentCounter(Counter:&IDCounter, Label:&str) {
 	for _ in 0..32 {
 		let Shared = (*Counter).clone();
 
-		Tasks.push(tokio::spawn(async move { Shared.Next().await }));
+		Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move { Shared.Next().await }).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
 
 	let mut Minted = Vec::new();

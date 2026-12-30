@@ -45,7 +45,7 @@ fn InitializedRouter() -> Option<&'static ReactorHandle<RouterCommand>> {
 /// Returns the process-wide router handle, spawning it on the current Tokio
 /// runtime on first use.
 fn CurrentRouter() -> Result<&'static ReactorHandle<RouterCommand>, String> {
-	if Router.get().is_none() && tokio::runtime::Handle::try_current().is_err()
+	if Router.get().is_none() && !Hosted::Execution::Runtime::Available()
 	{
 		return Err(
 			"extension lock reactor requires a Tokio runtime".to_string()
@@ -111,10 +111,13 @@ pub(crate) fn SendSync<C:Send + 'static>(Handle:&ReactorHandle<C>, Command:C) {
 		Err(tokio::sync::mpsc::error::TrySendError::Full(Command)) => {
 			let Handle = Handle.clone();
 
-			if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-				Runtime.spawn(async move {
-					let _ = Handle.send(Command).await;
-				});
+			if Hosted::Execution::Runtime::Available() {
+				let _ = Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::Enum::Background,
+					async move {
+						let _ = Handle.send(Command).await;
+					},
+				);
 			} else {
 				let _ = futures::executor::block_on(Handle.send(Command));
 			}

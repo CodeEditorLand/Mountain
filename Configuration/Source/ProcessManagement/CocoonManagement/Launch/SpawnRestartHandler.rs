@@ -15,7 +15,8 @@
 //!   restart worker is launching) all skip the stale respawn; only `Started`
 //!   proceeds.
 //! - `MUST` run `LaunchAndManageCocoonSideCar::Fn` inside a current-thread
-//!   runtime with a `LocalSet` because it is `!Send`.
+//!   runtime through `Hosted::Execution::Runtime::Block_On_Owned` because it
+//!   is `!Send`.
 //! - `MUST` call `Supervisor::End_Restart("cocoon", true)` after a successful
 //!   restart (resetting the budget) and `End_Restart("cocoon", false)` on
 //!   failure (leaving the budget unchanged and clearing the in-progress guard).
@@ -44,17 +45,18 @@ pub(crate) async fn Fn(
 	let RestartEnvironment = Environment.clone();
 
 	// `LaunchAndManageCocoonSideCar` is `!Send` (parking_lot guards held
-	// across .await). We give it a dedicated current-thread runtime
-	// wrapped in a `LocalSet` so `spawn_local` works and no cross-thread
+	// across .await). We give it a dedicated current-thread runtime driven
+	// through `Hosted::Execution::Runtime::Block_On_Owned`, so no cross-thread
 	// move is required. `RestartRx`, `AppHandle`, and
 	// `Arc<MountainEnvironment>` are all `Send`, so they cross the thread
 	// boundary without issue.
-	match std::thread::Builder::new().name("cocoon-restart".into()).spawn(
+	match Hosted::Execution::Spawn::Thread(
+		"cocoon-restart",
+
+		0,
+
 		move || {
-			let Ok(rt) = tokio::runtime::Builder::new_current_thread()
-				.enable_all()
-				.build()
-			else {
+			let Ok(rt) = Hosted::Execution::Runtime::Current_Thread() else {
 				dev_log!(
 					"cocoon",
 					"error: [CocoonRestart] runtime build failed"
@@ -63,7 +65,7 @@ pub(crate) async fn Fn(
 				return;
 			};
 
-			tokio::task::LocalSet::new().block_on(&rt, async move {
+			Hosted::Execution::Runtime::Block_On_Owned(&rt, async move {
 				while let Some(BackoffSecs) = RestartRx.recv().await {
 					tokio::time::sleep(tokio::time::Duration::from_secs(
 						BackoffSecs,

@@ -2,6 +2,7 @@
 // Agent and prompt directories derived by Maintain Build Mountain from Rest's
 // promptLocations fact and Common::Agent::Directory policy.
 
+#[derive(Clone, Copy, Debug)]
 pub struct Row {
     pub Path: &'static str,
     pub Create: bool,
@@ -9,232 +10,7 @@ pub struct Row {
     pub Toggle: &'static str,
     pub Origin: &'static str,
 }
-pub const Rows: &[Row] = &[
-    Row {
-        Path: ".github/agents",
-        Create: false,
-        Benign: ".github/agents",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:112",
-    },
-    Row {
-        Path: ".claude/agents",
-        Create: false,
-        Benign: ".claude/agents",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:117",
-    },
-    Row {
-        Path: ".claude",
-        Create: false,
-        Benign: ".claude",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:67",
-    },
-    Row {
-        Path: ".claude/rules",
-        Create: false,
-        Benign: ".claude/rules",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:127",
-    },
-    Row {
-        Path: ".copilot",
-        Create: false,
-        Benign: ".copilot",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:72",
-    },
-    Row {
-        Path: ".copilot/agents",
-        Create: false,
-        Benign: ".copilot/agents",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:122",
-    },
-    Row {
-        Path: ".github/agents",
-        Create: false,
-        Benign: ".github/agents",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:202",
-    },
-    Row {
-        Path: ".claude/agents",
-        Create: false,
-        Benign: ".claude/agents",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:203",
-    },
-    Row {
-        Path: ".copilot/agents",
-        Create: true,
-        Benign: ".copilot/agents",
-        Toggle: "AgentCopilot",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:204",
-    },
-    Row {
-        Path: ".claude/agents",
-        Create: true,
-        Benign: ".claude/agents",
-        Toggle: "AgentClaude",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:205",
-    },
-    Row {
-        Path: ".github/hooks",
-        Create: false,
-        Benign: ".github/hooks",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:213",
-    },
-    Row {
-        Path: ".claude/settings.local.json",
-        Create: false,
-        Benign: ".claude/settings.local.json",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:214",
-    },
-    Row {
-        Path: ".claude/settings.json",
-        Create: false,
-        Benign: ".claude/settings.json",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:215",
-    },
-    Row {
-        Path: ".copilot/hooks",
-        Create: false,
-        Benign: ".copilot/hooks",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:216",
-    },
-    Row {
-        Path: ".claude/settings.json",
-        Create: false,
-        Benign: ".claude/settings.json",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:217",
-    },
-    Row {
-        Path: ".github/instructions",
-        Create: false,
-        Benign: ".github/instructions",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:185",
-    },
-    Row {
-        Path: ".claude/rules",
-        Create: false,
-        Benign: ".claude/rules",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:186",
-    },
-    Row {
-        Path: ".copilot/instructions",
-        Create: false,
-        Benign: ".copilot/instructions",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:187",
-    },
-    Row {
-        Path: ".claude/rules",
-        Create: false,
-        Benign: ".claude/rules",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:188",
-    },
-    Row {
-        Path: ".github/prompts",
-        Create: false,
-        Benign: ".github/prompts",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:195",
-    },
-    Row {
-        Path: ".agents/skills",
-        Create: false,
-        Benign: ".agents/skills",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:173",
-    },
-    Row {
-        Path: ".github/skills",
-        Create: false,
-        Benign: ".github/skills",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:174",
-    },
-    Row {
-        Path: ".claude/skills",
-        Create: false,
-        Benign: ".claude/skills",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:175",
-    },
-    Row {
-        Path: ".agents/skills",
-        Create: false,
-        Benign: ".agents/skills",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:176",
-    },
-    Row {
-        Path: ".copilot/skills",
-        Create: false,
-        Benign: ".copilot/skills",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:177",
-    },
-    Row {
-        Path: ".claude/skills",
-        Create: false,
-        Benign: ".claude/skills",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:178",
-    },
-    Row {
-        Path: ".github",
-        Create: false,
-        Benign: ".github",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:92",
-    },
-    Row {
-        Path: ".github/hooks",
-        Create: false,
-        Benign: ".github/hooks",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:132",
-    },
-    Row {
-        Path: ".github/instructions",
-        Create: false,
-        Benign: ".github/instructions",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:102",
-    },
-    Row {
-        Path: ".github/chatmodes",
-        Create: false,
-        Benign: ".github/chatmodes",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:107",
-    },
-    Row {
-        Path: ".github/prompts",
-        Create: false,
-        Benign: ".github/prompts",
-        Toggle: "",
-        Origin: "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:97",
-    },
-    Row {
-        Path: ".mcp.json",
-        Create: false,
-        Benign: ".mcp.json",
-        Toggle: "AgentMCP",
-        Origin: "Common::Agent::Directory::Extras",
-    },
-];
+pub const Rows: &[Row] = &Build_Rows();
 /// Whether one row is switched on (the one toggle parser).
 pub fn Enabled(Row: &Row) -> bool {
     Common::Agent::Directory::Policy::Enabled::Fn(Row.Toggle)
@@ -246,4 +22,124 @@ pub fn Creatable() -> Vec<&'static Row> {
 /// The benign-`ENOENT` substrings of the agent family.
 pub fn Benign() -> impl Iterator<Item = &'static str> {
     Rows.iter().map(|Row| Row.Benign).filter(|Each| !Each.is_empty())
+}
+
+/// Shared agent directory string pool.
+const STRINGS: &[&str] = &[
+	".github/agents",
+	"",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:112",
+	".claude/agents",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:117",
+	".claude",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:67",
+	".claude/rules",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:127",
+	".copilot",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:72",
+	".copilot/agents",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:122",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:202",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:203",
+	"AgentCopilot",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:204",
+	"AgentClaude",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:205",
+	".github/hooks",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:213",
+	".claude/settings.local.json",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:214",
+	".claude/settings.json",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:215",
+	".copilot/hooks",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:216",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:217",
+	".github/instructions",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:185",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:186",
+	".copilot/instructions",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:187",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:188",
+	".github/prompts",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:195",
+	".agents/skills",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:173",
+	".github/skills",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:174",
+	".claude/skills",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:175",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:176",
+	".copilot/skills",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:177",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:178",
+	".github",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:92",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:132",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:102",
+	".github/chatmodes",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:107",
+	"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:97",
+	".mcp.json",
+	"AgentMCP",
+	"Common::Agent::Directory::Extras",
+];
+
+/// Packed column ROW_PATH in row order.
+const ROW_PATH: &[u16] = &[
+	0, 3, 5, 7, 9, 11, 0, 3, 11, 3, 19, 21, 23, 25, 23, 28,
+	7, 31, 7, 34, 36, 38, 40, 36, 43, 40, 46, 19, 28, 50, 34, 53,
+];
+
+/// Packed column ROW_BENIGN in row order.
+const ROW_BENIGN: &[u16] = &[
+	0, 3, 5, 7, 9, 11, 0, 3, 11, 3, 19, 21, 23, 25, 23, 28,
+	7, 31, 7, 34, 36, 38, 40, 36, 43, 40, 46, 19, 28, 50, 34, 53,
+];
+
+/// Packed column ROW_TOGGLE in row order.
+const ROW_TOGGLE: &[u16] = &[
+	1, 1, 1, 1, 1, 1, 1, 1, 15, 17, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 54,
+];
+
+/// Packed column ROW_ORIGIN in row order.
+const ROW_ORIGIN: &[u16] = &[
+	2, 4, 6, 8, 10, 12, 13, 14, 16, 18, 20, 22, 24, 26, 27, 29,
+	30, 32, 33, 35, 37, 39, 41, 42, 44, 45, 47, 48, 49, 51, 52, 55,
+];
+
+/// Packed column ROW_CREATE in row order.
+const ROW_CREATE: &[bool] = &[
+	false, false, false, false, false, false, false, false, true, true, false, false, false, false, false, false,
+	false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+];
+
+const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_Rows() -> [Row; 32] {
+	let mut Rows: [Row; 32] = [Row {
+		Path: "",
+		Create: false,
+		Benign: "",
+		Toggle: "",
+		Origin: "",
+	}; 32];
+
+	let mut Index = 0usize;
+
+	while Index < 32 {
+		Rows[Index] = Row {
+			Path: Text(STRINGS, ROW_PATH, Index),
+			Create: ROW_CREATE[Index],
+			Benign: Text(STRINGS, ROW_BENIGN, Index),
+			Toggle: Text(STRINGS, ROW_TOGGLE, Index),
+			Origin: Text(STRINGS, ROW_ORIGIN, Index),
+		};
+
+		Index += 1;
+	}
+
+	Rows
 }

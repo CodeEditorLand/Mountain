@@ -191,7 +191,7 @@ pub async fn Fn(
 									let ScannedExtensions =
 										_State.ScannedExtensions.clone();
 
-									tauri::async_runtime::spawn(async move {
+									Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 										// One metadata snapshot for every
 										// user-writable root scanned in this
 										// pass; each directory scan overlays

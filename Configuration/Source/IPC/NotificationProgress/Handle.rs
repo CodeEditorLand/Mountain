@@ -240,7 +240,7 @@ impl Handle {
 								Event::ArmFlush { ID, Generation, After } => {
 									let ActorRef = Arc::clone(&ActorRef);
 
-									tokio::spawn(async move {
+									Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 										tokio::time::sleep(After).await;
 
 										if let Some(Actor) = ActorRef.get() {
@@ -255,7 +255,7 @@ impl Handle {
 												})
 												.await;
 										}
-									});
+									}).expect("Hosted::Execution spawn requires a Tokio runtime");
 								},
 
 								Event::Shutdown { .. } => {},

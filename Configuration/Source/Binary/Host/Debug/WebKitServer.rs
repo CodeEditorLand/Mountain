@@ -65,7 +65,7 @@ pub fn Fn(window:&WebviewWindow<Wry>) {
 	let mode = DebugServer::Mode();
 
 	if DebugServer::MountainEnabled(mode) {
-		std::thread::spawn(|| StartServer::Fn());
+		Hosted::Execution::Spawn::Thread("land-thread", 0, || StartServer::Fn()).expect("Hosted thread spawn");
 	}
 
 	if DebugServer::CocoonEnabled(mode) {

@@ -30,7 +30,7 @@ pub fn Fn<R:Runtime>(
 	match MethodName {
 		"Clipboard.Read" | "readText" => {
 			effect!(_run_time, {
-				let result = M!(tokio::task::spawn_blocking(
+				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background,
 					|| -> Result<String, String> {
 						let mut Clipboard =
 							M!(arboard::Clipboard::new() |> Text)?;
@@ -38,6 +38,7 @@ pub fn Fn<R:Runtime>(
 						M!(Clipboard.get_text() |> Text)
 					},
 				)
+				.await
 				.await
 				|> Context("Clipboard.Read join error"))?;
 
@@ -62,7 +63,7 @@ pub fn Fn<R:Runtime>(
 
 				let text_len = text.len();
 
-				let result = M!(tokio::task::spawn_blocking(
+				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background,
 					move || -> Result<(), String> {
 						let mut Clipboard =
 							M!(arboard::Clipboard::new() |> Text)?;
@@ -70,6 +71,7 @@ pub fn Fn<R:Runtime>(
 						M!(Clipboard.set_text(text) |> Text)
 					},
 				)
+				.await
 				.await
 				|> Context("Clipboard.Write join error"))?;
 

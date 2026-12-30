@@ -363,7 +363,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	}
 
 	let (InitialFolders, WorkSpaceConfigurationPath, Route) =
-		Runtime.block_on(async {
+		Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 			// ---------------------------------------------------------------------
 			// [Boot] [Args] Parse the PascalCase verb surface: `CLI::Root` owns
 			// the parser and answers `--help` and `--version` itself.

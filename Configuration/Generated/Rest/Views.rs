@@ -18,6 +18,11 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
+const STRINGS:&[&'static str] = &[
+	"Store",
+];
+
 /// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"Store/Adapters", "Store/Boundaries", "Store/Candidates", "Store/Capabilities", "Store/Changes", "Store/Channels", "Store/Checks", "Store/Columns", "Store/Commands", "Store/Compositions", "Store/Concepts", "Store/Conditions", "Store/Connections", "Store/Constants", "Store/Constraint", "Store/Consumers",
@@ -31,15 +36,15 @@ const COLUMN_0:&[&'static str] = &[
 ];
 
 /// Packed column COLUMN_1 in row order.
-const COLUMN_1:&[&'static str] = &[
-	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
-	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
-	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
-	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
-	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
-	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
-	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
-	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
+const COLUMN_1:&[u16] = &[
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
 /// Packed column COLUMN_2 in row order.
@@ -76,7 +81,7 @@ const fn Build_All() -> [(&'static str, &'static str, &'static str, usize); 123]
 	let mut Index = 0usize;
 
 	while Index < 123 {
-		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index], COLUMN_3[Index]);
+		Out[Index] = (COLUMN_0[Index], Text(STRINGS, COLUMN_1, Index), COLUMN_2[Index], COLUMN_3[Index]);
 
 		Index += 1;
 	}

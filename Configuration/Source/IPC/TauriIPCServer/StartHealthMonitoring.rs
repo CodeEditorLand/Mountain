@@ -28,7 +28,7 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 
 	let connection_id = connection_id.to_string();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut interval = tokio::time::interval(Duration::from_secs(30));
 
 		loop {
@@ -67,7 +67,7 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 				break;
 			}
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 use std::time::Duration;

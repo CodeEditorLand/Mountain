@@ -17,7 +17,7 @@ fn Fn() {
 
 	assert_eq!(Value["Input"].as_array().unwrap().len(), Model.Input.len());
 
-	assert_eq!(Value["Domain"].as_array().unwrap().len(), 29);
+	assert_eq!(Value["Domain"].as_array().unwrap().len(), 28);
 
 	assert_eq!(Value["Binding"].as_array().unwrap().len(), 37 + 4);
 

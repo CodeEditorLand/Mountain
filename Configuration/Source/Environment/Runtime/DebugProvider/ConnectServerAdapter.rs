@@ -78,7 +78,7 @@ pub(crate) async fn Fn(
 	// Writer task: drain mpsc into the TCP write half.
 	let WriterSessionID = SessionID.to_string();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut Pipe = WriteHalf;
 
 		use tokio::io::AsyncWriteExt;
@@ -102,7 +102,7 @@ pub(crate) async fn Fn(
 
 			let _ = Pipe.flush().await;
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	// Reader task: parse DAP frames from the TCP read half and
 	// re-emit each JSON message to Sky.
@@ -118,7 +118,7 @@ pub(crate) async fn Fn(
 
 	let ReaderIPC:Arc<dyn Common::IPC::Provider::Trait> = Environment.Require();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut Reader = BufReader::new(ReadHalf);
 
 		let mut Header = String::new();
@@ -254,7 +254,7 @@ pub(crate) async fn Fn(
 		.await;
 
 		use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	dev_log!(
 		"exthost",

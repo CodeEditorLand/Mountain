@@ -153,7 +153,7 @@ impl Search::Trait for MountainEnvironment {
 
 				let Handle = self.ApplicationHandle.clone();
 
-				Some(tokio::spawn(async move {
+				Some(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					let mut Emitted = 0usize;
 
 					loop {
@@ -214,7 +214,7 @@ impl Search::Trait for MountainEnvironment {
 							json!({ "clientID": ClientID, "files": Batch }),
 						);
 					}
-				}))
+				}).expect("Hosted::Execution spawn requires a Tokio runtime"))
 			},
 
 			_ => None,
@@ -225,7 +225,7 @@ impl Search::Trait for MountainEnvironment {
 		// whole search AND make the task abort in `search:cancel`
 		// meaningless. `spawn_blocking` moves it to the blocking pool.
 
-		match tokio::task::spawn_blocking(move || {
+		match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 			for FolderPath in Folders {
 				if CancelFlag.as_ref().is_some_and(|F| F.Is_Cancelled()) {
 					break;
@@ -381,7 +381,7 @@ impl Search::Trait for MountainEnvironment {
 					}
 				}
 			}
-		})
+		}).await
 		.await
 		{
 			Err(Error) => {

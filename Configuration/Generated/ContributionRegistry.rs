@@ -47,45 +47,134 @@ pub struct ContributionCommand {
 	pub State:&'static str,
 }
 
-/// Runtime command gateway rows (routed, relay or argument-bearing commands) sorted by ID; the full registry rows live in Target/Knowledge.redb as Derived::ContributionRegistry rows.
-pub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &[
-	ContributionCommand { ID:"_workbench.action.chat.localModel.noticeAction", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.action.chat.localModel.readyOfferLoad", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.action.chat.localModel.readyOfferNotNow", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.action.openCopilotSurvey", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.action.openFolderSettings", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.addToRecentlyOpened", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.captureSyntaxTokens", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.captureTreeSitterSyntaxTokens", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.changes", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.colorizeTextMateTokens", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.diff", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.editSessions.actions.continueEditSession", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.editSessions.actions.continueEditSession.openLocalFolder", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.editor.configureDefaultEditor", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.extensions.action.cleanUpExtensionsFolder", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.fetchJSON", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.getRecentlyOpened", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.getUntitledDocumentId", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.open", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.openMultiDiffEditor", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.openScmMultiDiffEditor", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.openUserSettingsEditor", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.openWith", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.pickWorkspaceFolder", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.removeFromRecentlyOpened", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.revertAllDirty", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"_workbench.whenAccountPolicySettled", Handler_Key:"Relay", Arguments:"", Routed:false, Capability:"", State:"" },
-	ContributionCommand { ID:"editor.action.formatDocument", Handler_Key:"FormatDocument", Arguments:"FormatDocument", Routed:true, Capability:"", State:"Routed" },
-	ContributionCommand { ID:"setContext", Handler_Key:"SetContext", Arguments:"SetContext", Routed:true, Capability:"", State:"Routed" },
-	ContributionCommand { ID:"vscode.open", Handler_Key:"VSCodeOpen", Arguments:"VSCodeOpen", Routed:true, Capability:"", State:"Routed" },
-	ContributionCommand { ID:"vscode.openFolder", Handler_Key:"VSCodeOpen", Arguments:"VSCodeOpen", Routed:true, Capability:"", State:"Routed" },
-	ContributionCommand { ID:"workbench.action.closeActiveEditor", Handler_Key:"CloseDocument", Arguments:"CloseDocument", Routed:true, Capability:"CommandRelay", State:"Routed" },
-	ContributionCommand { ID:"workbench.action.files.openFile", Handler_Key:"OpenFile", Arguments:"OpenFile", Routed:true, Capability:"", State:"Routed" },
-	ContributionCommand { ID:"workbench.action.files.save", Handler_Key:"SaveDocument", Arguments:"SaveDocument", Routed:true, Capability:"", State:"Routed" },
-	ContributionCommand { ID:"workbench.action.openWalkthrough", Handler_Key:"OpenWalkthrough", Arguments:"OpenWalkthrough", Routed:true, Capability:"CommandRelay", State:"Routed" },
-	ContributionCommand { ID:"workbench.action.reloadWindow", Handler_Key:"ReloadWindow", Arguments:"ReloadWindow", Routed:true, Capability:"", State:"Routed" },
+/// Shared string pool for the runtime command gateway rows.
+const STRINGS:&[&'static str] = &[
+	"_workbench.action.chat.localModel.noticeAction",
+	"Relay",
+	"",
+	"_workbench.action.chat.localModel.readyOfferLoad",
+	"_workbench.action.chat.localModel.readyOfferNotNow",
+	"_workbench.action.openCopilotSurvey",
+	"_workbench.action.openFolderSettings",
+	"_workbench.addToRecentlyOpened",
+	"_workbench.captureSyntaxTokens",
+	"_workbench.captureTreeSitterSyntaxTokens",
+	"_workbench.changes",
+	"_workbench.colorizeTextMateTokens",
+	"_workbench.diff",
+	"_workbench.editSessions.actions.continueEditSession",
+	"_workbench.editSessions.actions.continueEditSession.openLocalFolder",
+	"_workbench.editor.configureDefaultEditor",
+	"_workbench.extensions.action.cleanUpExtensionsFolder",
+	"_workbench.fetchJSON",
+	"_workbench.getRecentlyOpened",
+	"_workbench.getUntitledDocumentId",
+	"_workbench.open",
+	"_workbench.openMultiDiffEditor",
+	"_workbench.openScmMultiDiffEditor",
+	"_workbench.openUserSettingsEditor",
+	"_workbench.openWith",
+	"_workbench.pickWorkspaceFolder",
+	"_workbench.removeFromRecentlyOpened",
+	"_workbench.revertAllDirty",
+	"_workbench.whenAccountPolicySettled",
+	"editor.action.formatDocument",
+	"FormatDocument",
+	"Routed",
+	"setContext",
+	"SetContext",
+	"vscode.open",
+	"VSCodeOpen",
+	"vscode.openFolder",
+	"workbench.action.closeActiveEditor",
+	"CloseDocument",
+	"CommandRelay",
+	"workbench.action.files.openFile",
+	"OpenFile",
+	"workbench.action.files.save",
+	"SaveDocument",
+	"workbench.action.openWalkthrough",
+	"OpenWalkthrough",
+	"workbench.action.reloadWindow",
+	"ReloadWindow",
 ];
+
+/// Packed command ID column.
+const COMMAND_ID:&[u16] = &[
+	0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+	18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 32, 34, 36, 37,
+	40, 42, 44, 46,
+];
+
+/// Packed command handler-key column.
+const COMMAND_HANDLER_KEY:&[u16] = &[
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 30, 33, 35, 35, 38,
+	41, 43, 45, 47,
+];
+
+/// Packed command argument-contract column.
+const COMMAND_ARGUMENTS:&[u16] = &[
+	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 30, 33, 35, 35, 38,
+	41, 43, 45, 47,
+];
+
+/// Packed command routed column (1 = routed, 0 = relay or argument-bearing only).
+const COMMAND_ROUTED:&[u8] = &[
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1,
+	1, 1, 1, 1,
+];
+
+/// Packed command capability column.
+const COMMAND_CAPABILITY:&[u16] = &[
+	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 39,
+	2, 2, 39, 2,
+];
+
+/// Packed command state column.
+const COMMAND_STATE:&[u16] = &[
+	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 31, 31, 31, 31, 31,
+	31, 31, 31, 31,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_Commands() -> [ContributionCommand; 36] {
+	let mut Out:[ContributionCommand; 36] = [ContributionCommand {
+		ID:"",
+		Handler_Key:"",
+		Arguments:"",
+		Routed:false,
+		Capability:"",
+		State:"",
+	}; 36];
+
+	let mut Index = 0usize;
+
+	while Index < 36 {
+		Out[Index] = ContributionCommand {
+			ID:Text(STRINGS, COMMAND_ID, Index),
+			Handler_Key:Text(STRINGS, COMMAND_HANDLER_KEY, Index),
+			Arguments:Text(STRINGS, COMMAND_ARGUMENTS, Index),
+			Routed:COMMAND_ROUTED[Index] != 0,
+			Capability:Text(STRINGS, COMMAND_CAPABILITY, Index),
+			State:Text(STRINGS, COMMAND_STATE, Index),
+		};
+
+		Index += 1;
+	}
+
+	Out
+}
+
+/// Runtime command gateway rows (routed, relay or argument-bearing commands) sorted by ID; the full registry rows live in Target/Knowledge.redb as Derived::ContributionRegistry rows.
+pub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &Build_Commands();
 
 /// Find one runtime command gateway row by its ID (binary search over the sorted rows).
 pub fn Contribution_Command_Of(ID:&str) -> Option<&'static ContributionCommand> {

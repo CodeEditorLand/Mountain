@@ -51,6 +51,12 @@
 //! - `Run_With_Flagged` appends an optional extra input fingerprint to the key;
 //!   Model stages use it for generator and source inputs outside the registry
 //!   source set. The default-off path still calls `Execute` directly.
+//! - Cache decisions record into the shared process-local
+//!   `Hosted::Cache::Metrics::Shared()` (`Hit`, `Miss`, `Repair` on verified
+//!   output repair, `Skip` when disabled, `Write` on a recorded miss,
+//!   `Observe_Corrupt` on corrupt reads/payloads and `Pruned` from the
+//!   collection pass), so `Performance::Metrics` observes registry cache
+//!   behavior without a second counter set.
 //!
 //! ## Limits
 //!
@@ -268,6 +274,8 @@ pub(crate) fn Run(
 	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
 	if !Enabled() {
+		Hosted::Cache::Metrics::Shared().Skip();
+
 		return Execute(Directives);
 	}
 
@@ -329,6 +337,8 @@ pub(crate) fn Run_With_Flagged(
 	let Some(Key) =
 		Key_Of_Extra(Stage, Knowledge, &Context.Workspace, &Slots, Extra)
 	else {
+		Hosted::Cache::Metrics::Shared().Miss();
+
 		return Execute(Directives).map(|(Answer, _)| Answer);
 	};
 
@@ -341,29 +351,47 @@ pub(crate) fn Run_With_Flagged(
 		// concurrent collection never evicts the slot or its objects under us.
 		let _Lease = Manager.Lease(Manager_Key);
 
-		if let Hosted::Cache::Manager::Read::Hit(Envelope) =
-			Manager.Read_Entry(Manager_Key)
-		{
-			if let Some(Record) =
-				Decode_Record(&Envelope).filter(|Record| Record.Key == Key)
-			{
-				if let Some((Answer, Repaired)) =
-					Try_Hit(Context, &Record, &Slots, Directives)
-				{
-					if Repaired == 0 {
-						Trace(Stage, "hit");
-					} else {
-						Trace(
-							Stage,
-							&format!("hit (repaired {Repaired} output(s))"),
-						);
-					}
+		match Manager.Read_Entry(Manager_Key) {
+			Hosted::Cache::Manager::Read::Hit(Envelope) => {
+				match Decode_Record(&Envelope) {
+					Some(Record) if Record.Key == Key => {
+						if let Some((Answer, Repaired)) =
+							Try_Hit(Context, &Record, &Slots, Directives)
+						{
+							if Repaired == 0 {
+								Hosted::Cache::Metrics::Shared().Hit();
 
-					return Ok(Answer);
+								Trace(Stage, "hit");
+							} else {
+								Hosted::Cache::Metrics::Shared().Repair();
+
+								Trace(
+									Stage,
+									&format!("hit (repaired {Repaired} output(s))"),
+								);
+							}
+
+							return Ok(Answer);
+						}
+					},
+
+					Some(_) => {},
+
+					None => {
+						Hosted::Cache::Metrics::Shared().Observe_Corrupt();
+					},
 				}
-			}
+			},
+
+			Hosted::Cache::Manager::Read::Corrupt => {
+				Hosted::Cache::Metrics::Shared().Observe_Corrupt();
+			},
+
+			_ => {},
 		}
 	}
+
+	Hosted::Cache::Metrics::Shared().Miss();
 
 	let Before = Directives.clone();
 
@@ -400,6 +428,8 @@ pub(crate) fn Run_With_Flagged(
 
 				&Delta,
 			) {
+				Hosted::Cache::Metrics::Shared().Write();
+
 				Collect(Context, &Manager, Manager_Key);
 
 				Trace(Stage, "miss (recorded)");
@@ -836,7 +866,7 @@ fn Collect(
 		&[Hosted::Cache::Entry::Entry],
 	) -> Hosted::Cache::Collect::Content = &Content;
 
-	let _ = Hosted::Cache::Collect::Run(
+	let Report = Hosted::Cache::Collect::Run(
 		Manager,
 
 		Hosted::Cache::Collect::Options {
@@ -852,6 +882,12 @@ fn Collect(
 
 			Sweep_Trees:false,
 		},
+	);
+
+	Hosted::Cache::Metrics::Shared().Pruned(
+		Report.Evicted,
+		Report.Temps_Removed,
+		Report.Objects_Removed,
 	);
 }
 

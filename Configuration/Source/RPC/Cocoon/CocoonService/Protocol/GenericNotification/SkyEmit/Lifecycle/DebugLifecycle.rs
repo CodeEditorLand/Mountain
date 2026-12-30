@@ -91,7 +91,7 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 
 		let Environment = Environment.clone();
 
-		tauri::async_runtime::spawn(async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 			M!(Environment
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),

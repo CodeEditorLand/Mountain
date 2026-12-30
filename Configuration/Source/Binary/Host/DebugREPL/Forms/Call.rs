@@ -140,7 +140,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 
 	let TaskMethod = Method.clone();
 
-	tauri::async_runtime::spawn(async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 		let _ = Sender.send(
 			DispatchRendererMethod::Fn(
 				&Transport,

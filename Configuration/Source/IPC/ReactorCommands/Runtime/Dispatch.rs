@@ -32,7 +32,7 @@ pub async fn Fn(
 
 	let (Reply, Response) = oneshot::channel::<Result<Value, String>>();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		if let Err(Error) = handle
 			.send(Completion::Struct {
 				wire,
@@ -45,7 +45,7 @@ pub async fn Fn(
 
 			let _ = reply.send(outcome);
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Response
 		.await

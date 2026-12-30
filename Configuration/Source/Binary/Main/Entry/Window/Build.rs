@@ -83,7 +83,7 @@ pub fn Fn(
 			// miss would stall the event loop for the whole upstream round-trip.
 			// Tauri's bounded blocking pool answers through the responder and
 			// re-posts to the UI thread, like the vscode-* schemes below.
-			tauri::async_runtime::spawn_blocking(move || {
+			Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 				responder.respond(crate::Binary::Build::Builder::Scheme::Entry::LandSchemeHandler::Fn(&request));
 			});
 		})
@@ -97,7 +97,7 @@ pub fn Fn(
 			// falls back to blocking disk IO on a cache miss, so the
 			// dedicated blocking pool is the right home. Saves the
 			// ~100µs thread-spawn cost x 800+ requests at boot.
-			tauri::async_runtime::spawn_blocking(move || {
+			Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 
 				responder.respond(crate::Binary::Build::Builder::Scheme::Entry::VSCodeFileSchemeHandler::Fn(&AppHandle, &request));
 			});
@@ -117,7 +117,7 @@ pub fn Fn(
 
 			// Blocking pool (sync body, disk IO on miss) - see the
 			// vscode-file handler above.
-			tauri::async_runtime::spawn_blocking(move || {
+			Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 
 				responder.respond(crate::Binary::Build::Builder::Scheme::Entry::VSCodeWebviewSchemeHandler::Fn(&AppHandle, &request));
 			});
@@ -138,7 +138,7 @@ pub fn Fn(
 
 			// Blocking pool (sync body, disk IO on miss) - see the
 			// vscode-file handler above.
-			tauri::async_runtime::spawn_blocking(move || {
+			Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 				let Original = request.uri().to_string();
 
 				let RewrittenURI = match Original.strip_prefix("vscode-webview-resource://") {
@@ -181,7 +181,7 @@ pub fn Fn(
 
 			// Blocking pool (sync body, disk IO on miss) - see the
 			// vscode-file handler above.
-			tauri::async_runtime::spawn_blocking(move || {
+			Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 				let Original = request.uri().to_string();
 
 				let RewrittenURI = match Original.strip_prefix("vscode-resource://") {

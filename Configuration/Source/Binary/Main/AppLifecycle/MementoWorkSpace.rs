@@ -360,21 +360,20 @@ fn InstallSync(app_state:&ApplicationState, Loaded:BBTreeMap<String, Value>) {
 		{
 			let Configuration = app_state.Configuration.clone();
 
-			match tokio::runtime::Handle::try_current() {
-				Ok(Runtime) => {
-					let _ = Runtime.spawn(async move {
+			if Hosted::Execution::Runtime::Available() {
+				let _ = Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::Enum::Background,
+					async move {
 						Configuration.SetWorkSpaceMemento(Loaded).await;
-					});
-				},
-
-				Err(_) => {
-					dev_log!(
-						"lifecycle",
-						"warn: [Lifecycle] [Memento] Workspace memento reactor \
-						 already started and no Tokio runtime is current; \
-						 synchronous workspace hydration skipped"
-					);
-				},
+					},
+				);
+			} else {
+				dev_log!(
+					"lifecycle",
+					"warn: [Lifecycle] [Memento] Workspace memento reactor \
+					 already started and no Tokio runtime is current; \
+					 synchronous workspace hydration skipped"
+				);
 			}
 		}
 	}

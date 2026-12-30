@@ -663,7 +663,7 @@ pub fn Fn() -> Suite {
 							for Index in 0..12usize {
 								let Handle = State.ScannedExtensions.clone();
 
-								Tasks.push(tokio::spawn(async move {
+								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 									let Identifier = format!(
 										"scanned.concurrent.{Index:02}"
 									);
@@ -682,7 +682,7 @@ pub fn Fn() -> Suite {
 									Handle
 										.AddOrUpdate(Identifier, Extension)
 										.await;
-								}));
+								}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 							}
 
 							for Task in Tasks {

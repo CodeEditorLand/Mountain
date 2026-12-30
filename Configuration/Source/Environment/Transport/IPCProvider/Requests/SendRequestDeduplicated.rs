@@ -46,7 +46,7 @@ pub(crate) async fn Fn(
 
 		let SideCarForTask = SideCarIdentifier.clone();
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			let Outcome = SendRequestRaw(
 				&SideCarForTask,
 				Method,
@@ -68,7 +68,7 @@ pub(crate) async fn Fn(
 					let _ = Waiter.send(Outcome.clone());
 				}
 			}
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 	}
 
 	Receiver.await.unwrap_or_else(|_| {

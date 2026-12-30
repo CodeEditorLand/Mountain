@@ -36,7 +36,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 	let runtime = Sync.runtime.clone();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut interval = interval(Duration::from_secs(10));
 
 		loop {
@@ -58,7 +58,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 				}
 			});
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 /// Reactor mode: spawns the same 10 s timer task, but each tick sends the typed
@@ -74,7 +74,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let EmitEnabled =
 		Hosted::Environment::Read::String("LAND_PERF_EMIT").is_some();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut interval = interval(Duration::from_secs(10));
 
 		loop {
@@ -93,7 +93,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 			})
 			.await;
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 /// Proves a performance tick completes while its `Emit` listener re-locks the
@@ -129,7 +129,7 @@ mod Test {
 
 		let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
-		std::thread::spawn(move || {
+		Hosted::Execution::Spawn::Thread("land-thread", 0, move || {
 			let ListenerStats = Arc::clone(&Stats);
 
 			RefreshPerformance(&Stats, |_Event, Payload:Value| {
@@ -144,7 +144,7 @@ mod Test {
 			});
 
 			let _ = Sender.send(());
-		});
+		}).expect("Hosted thread spawn");
 
 		tokio::time::timeout(Bound, Receiver)
 			.await

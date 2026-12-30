@@ -5,17 +5,21 @@
 //! - `Fn(At:&Path) -> Result<String, String>`: render
 //!   `Configuration/Generated/Rest/AgentDirectories.rs` from the typed
 //!   `Store::Upstream::PromptLocation` rows of `At` (`Target/Knowledge.redb`)
-//!   as `quote!` tokens printed through `Hosted::Code::Pretty`.
+//!   as one shared `STRINGS` pool plus packed `u16`/`bool` columns and a
+//!   `const fn Build_Rows` builder; the public `Row`, `Rows`, `Enabled`,
+//!   `Creatable` and `Benign` declarations are pretty-printed through
+//!   `Hosted::Code::Pretty`.
 //! - `MUST` keep the fact rows followed by
 //!   `Common::Agent::Directory::Table::Extras`, deriving `Create`, `Toggle` and
 //!   `Benign` through the shared `Common::Agent::Directory` policy.
-//! - `MUST NOT` splice the Rust text by hand: every item is a token tree built
-//!   with `quote!` and formatted by `prettyplease`.
 //!
 //! ## Limits
 //!
 //! - Does not write the file; `EmitAgentDirectories` owns the path and write.
 //! - The leading file comments are passed as the header string, not as tokens.
+//! - The public declarations are pretty-printed; the compact table text is
+//!   emitted deterministically after them so the row pool never depends on
+//!   prettyplease reflow.
 
 /// Render the generated module from the typed store rows.
 ///
@@ -50,7 +54,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		})
 		.collect();
 
-	let mut Rows:Vec<TokenStream> = Vec::new();
+	let mut Entries:Vec<(String, bool, String, String, String)> = Vec::new();
 
 	for Each in &Parsed {
 		let (Create, Toggle) = Common::Agent::Directory::Policy::Create::Fn(
@@ -60,39 +64,60 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 		let Path = Each.Path.strip_prefix("~/").unwrap_or(&Each.Path);
 
-		let Origin = Each.Origin.as_str();
+		Entries.push((
+			Path.to_string(),
 
-		Rows.push(quote! {
-			Row {
-				Path: #Path,
-				Create: #Create,
-				Benign: #Path,
-				Toggle: #Toggle,
-				Origin: #Origin,
-			}
-		});
+			Create,
+
+			Path.to_string(),
+
+			Toggle.to_string(),
+
+			Each.Origin.clone(),
+		));
 	}
 
 	for Each in Common::Agent::Directory::Table::Extras::Const {
-		let Path = Each.Path;
+		Entries.push((
+			Each.Path.to_string(),
 
-		let Toggle = Each.Toggle;
+			false,
 
-		let Origin = Common::Agent::Directory::Table::Origin_Extras::Const;
+			Each.Path.to_string(),
 
-		Rows.push(quote! {
-			Row {
-				Path: #Path,
-				Create: false,
-				Benign: #Path,
-				Toggle: #Toggle,
-				Origin: #Origin,
-			}
-		});
+			Each.Toggle.to_string(),
+
+			Common::Agent::Directory::Table::Origin_Extras::Const.to_string(),
+		));
 	}
 
-	Ok(Hosted::Code::Pretty::Fn(
+	let mut Pool:Vec<String> = Vec::new();
+
+	let mut Paths:Vec<u16> = Vec::with_capacity(Entries.len());
+
+	let mut Benign:Vec<u16> = Vec::with_capacity(Entries.len());
+
+	let mut Toggle:Vec<u16> = Vec::with_capacity(Entries.len());
+
+	let mut Origin:Vec<u16> = Vec::with_capacity(Entries.len());
+
+	let mut Create:Vec<bool> = Vec::with_capacity(Entries.len());
+
+	for Each in &Entries {
+		Paths.push(Intern(&mut Pool, &Each.0));
+
+		Benign.push(Intern(&mut Pool, &Each.2));
+
+		Toggle.push(Intern(&mut Pool, &Each.3));
+
+		Origin.push(Intern(&mut Pool, &Each.4));
+
+		Create.push(Each.1);
+	}
+
+	let mut Text = Hosted::Code::Pretty::Fn(
 		quote! {
+			#[derive(Clone, Copy, Debug)]
 			pub struct Row {
 				pub Path: &'static str,
 				pub Create: bool,
@@ -101,7 +126,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 				pub Origin: &'static str,
 			}
 
-			pub const Rows: &[Row] = &[#(#Rows),*];
+			pub const Rows:&[Row] = &Build_Rows();
 
 			/// Whether one row is switched on (the one toggle parser).
 			pub fn Enabled(Row: &Row) -> bool {
@@ -120,7 +145,74 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		},
 		"// Agent and prompt directories derived by Maintain Build Mountain from \
 		 Rest's\n// promptLocations fact and Common::Agent::Directory policy.\n",
-	))
+	);
+
+	let Count = Entries.len();
+
+	let _ = write!(
+		Text,
+		"\n/// Shared agent directory string pool.\nconst STRINGS: &[&str] = &[\n"
+	);
+
+	for Value in &Pool {
+		let _ = writeln!(Text, "\t{},", Quote(Value));
+	}
+
+	Text.push_str("];\n\n");
+
+	for (Name, Values) in [
+		("ROW_PATH", &Paths),
+		("ROW_BENIGN", &Benign),
+		("ROW_TOGGLE", &Toggle),
+		("ROW_ORIGIN", &Origin),
+	] {
+		let _ = write!(
+			Text,
+			"/// Packed column {Name} in row order.\nconst {Name}: &[u16] = &[\n"
+		);
+
+		Push_Column(&mut Text, Values);
+
+		Text.push_str("];\n\n");
+	}
+
+	Text.push_str("/// Packed column ROW_CREATE in row order.\nconst ROW_CREATE: &[bool] = &[\n");
+
+	Push_Column(&mut Text, &Create);
+
+	Text.push_str("];\n\n");
+
+	Text.push_str("const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
+
+	let _ = write!(
+		Text,
+		"const fn Build_Rows() -> [Row; {Count}] {{\n\tlet mut Rows: [Row; {Count}] = [Row {{\n\t\tPath: \"\",\n\t\tCreate: false,\n\t\tBenign: \"\",\n\t\tToggle: \"\",\n\t\tOrigin: \"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = Row {{\n\t\t\tPath: Text(STRINGS, ROW_PATH, Index),\n\t\t\tCreate: ROW_CREATE[Index],\n\t\t\tBenign: Text(STRINGS, ROW_BENIGN, Index),\n\t\t\tToggle: Text(STRINGS, ROW_TOGGLE, Index),\n\t\t\tOrigin: Text(STRINGS, ROW_ORIGIN, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n"
+	);
+
+	Ok(Text)
+}
+
+/// Quote one string as a Rust string literal.
+fn Quote(Text:&str) -> String { format!("{Text:?}") }
+
+/// Intern one string into the shared pool and return its `u16` index.
+fn Intern(Pool:&mut Vec<String>, Text:&str) -> u16 {
+	if let Some(Index) = Pool.iter().position(|Each| Each == Text) {
+		return Index as u16;
+	}
+
+	Pool.push(Text.to_string());
+
+	(Pool.len() - 1) as u16
+}
+
+/// Append one packed column, sixteen values per line.
+fn Push_Column<T:std::fmt::Display>(Text:&mut String, Values:&[T]) {
+	for Chunk in Values.chunks(16) {
+		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+
+		let _ = writeln!(Text, "\t{},", Line.join(", "));
+	}
 }
 
 use std::{
@@ -129,7 +221,6 @@ use std::{
 };
 
 use Compositional::Build::Build::Struct as Build;
-use proc_macro2::TokenStream;
 use quote::quote;
 
 use crate::{

@@ -47,7 +47,7 @@ pub(crate) async fn Fn(
 
 					let HandleForUpdate = H2.clone();
 
-					tokio::spawn(async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						let _ = WebviewsForUpdate
 							.UpdateRuntime(&HandleForUpdate, move |State| {
 								State.Performance.MessagesReceived = State
@@ -62,7 +62,7 @@ pub(crate) async fn Fn(
 								State.Performance.LastActivityAtMs = Now;
 							})
 							.await;
-					});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
 				}
 
 				let RawPayload = Event.payload();
@@ -104,7 +104,7 @@ pub(crate) async fn Fn(
 					_ => (Parsed.clone(), Value::Array(Vec::new())),
 				};
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					match crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"webview.message".to_string(),
@@ -128,7 +128,7 @@ pub(crate) async fn Fn(
 
 						Ok(_) => {},
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 			});
 
 			dev_log!(

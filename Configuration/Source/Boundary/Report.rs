@@ -113,10 +113,25 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 		Configuration.join("Generated").join("Surface").join("Surfaces.rs"),
 	)) |> Context("boundary: Surfaces.rs"))?;
 
-	Summary.Generated_Rows = Surfaces.matches("Provider: \"").count();
+	let Count = |Name:&str| -> Option<usize> {
+		let Marker = format!("const {Name}: usize = ");
 
-	Summary.Generated_Candidate_Rows =
-		Surfaces.matches("State: \"Generated\"").count();
+		let Start = Surfaces.find(&Marker)? + Marker.len();
+
+		let End = Surfaces[Start..].find(';')? + Start;
+
+		Surfaces[Start..End]
+			.trim()
+			.trim_end_matches("usize")
+			.parse::<usize>()
+			.ok()
+	};
+
+	Summary.Generated_Rows = Count("SURFACE_COUNT")
+		.unwrap_or_else(|| Surfaces.matches("Provider: \"").count());
+
+	Summary.Generated_Candidate_Rows = Count("SURFACE_CANDIDATE_COUNT")
+		.unwrap_or_else(|| Surfaces.matches("State: \"Generated\"").count());
 
 	Summary.Plane_Declared =
 		M!((std::fs::read_to_string(MountainRoot.join("README.md"))) |> Context("boundary: README.md"))?

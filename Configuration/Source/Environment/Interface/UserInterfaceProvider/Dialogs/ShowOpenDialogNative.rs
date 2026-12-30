@@ -67,7 +67,7 @@ pub(crate) async fn Fn(
 	};
 
 	let PickedPaths:Option<Vec<FilePath>> =
-		tokio::task::spawn_blocking(move || {
+		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 			if CanSelectFolders {
 				if CanSelectMany {
 					Builder.blocking_pick_folders()
@@ -83,7 +83,7 @@ pub(crate) async fn Fn(
 			} else {
 				None
 			}
-		})
+		}).await
 		.await
 		.map_err(|Error| {
 			Error_Common::Enum::UserInterfaceInteraction {

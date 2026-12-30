@@ -13,7 +13,7 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	let _ = tauri::async_runtime::spawn(MonitorPowerEvents(State));
+	let _ = Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, MonitorPowerEvents(State));
 }
 
 use std::sync::Arc;

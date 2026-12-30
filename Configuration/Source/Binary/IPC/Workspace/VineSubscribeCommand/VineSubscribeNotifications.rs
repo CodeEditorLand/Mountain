@@ -39,7 +39,7 @@ pub async fn vine_subscribe_notifications(
 		SubscriberCount
 	);
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		loop {
 			match Receiver.recv().await {
 				Ok(Frame) => {
@@ -80,7 +80,7 @@ pub async fn vine_subscribe_notifications(
 				},
 			}
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Ok(SubscriberCount)
 }

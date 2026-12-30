@@ -141,8 +141,8 @@
     {
       "Path": "Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs",
       "Kind": "File",
-      "SHA256": "050c2e8771548017d9c056035eacf1eeb7fcfa6adc7113d96c1d46edf6a95cbb",
-      "Bytes": 31697,
+      "SHA256": "c6435e428ade67538aed39576f3eab886a914c682d7f50716a19ad7269f75bf9",
+      "Bytes": 12387,
       "Policy": "CheckedIn"
     },
     {
@@ -2243,8 +2243,8 @@
         },
         {
           "Path": "Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs",
-          "SHA256": "050c2e8771548017d9c056035eacf1eeb7fcfa6adc7113d96c1d46edf6a95cbb",
-          "Bytes": 31697
+          "SHA256": "c6435e428ade67538aed39576f3eab886a914c682d7f50716a19ad7269f75bf9",
+          "Bytes": 12387
         }
       ]
     }

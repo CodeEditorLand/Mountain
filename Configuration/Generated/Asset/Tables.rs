@@ -33,6 +33,189 @@ pub const COUNTS:Counts = Counts {
 	Gallery:3,
 };
 
+/// Shared string pool for every generated asset table.
+const STRINGS:&[&str] = &[
+	"cjs",
+	"application/javascript; charset=utf-8",
+	"application/javascript",
+	"css",
+	"text/css; charset=utf-8",
+	"text/css",
+	"eot",
+	"application/vnd.ms-fontobject",
+	"gif",
+	"image/gif",
+	"htm",
+	"text/html; charset=utf-8",
+	"text/html",
+	"html",
+	"ico",
+	"image/x-icon",
+	"jpeg",
+	"image/jpeg",
+	"jpg",
+	"js",
+	"json",
+	"application/json; charset=utf-8",
+	"application/json",
+	"map",
+	"md",
+	"text/markdown; charset=utf-8",
+	"text/markdown",
+	"mjs",
+	"otf",
+	"font/otf",
+	"png",
+	"image/png",
+	"svg",
+	"image/svg+xml",
+	"ttf",
+	"font/ttf",
+	"txt",
+	"text/plain; charset=utf-8",
+	"text/plain",
+	"wasm",
+	"application/wasm",
+	"webp",
+	"image/webp",
+	"woff",
+	"font/woff",
+	"woff2",
+	"font/woff2",
+	"xml",
+	"application/xml",
+	"default",
+	"Default",
+	"Element/Mountain/app-icon.svg",
+	"#151515",
+	"0.21",
+	"code-icon.svg",
+	"titlebar-application-icon-dark.svg",
+	"titlebar-application-icon-light.svg",
+	"rustonly",
+	"RustOnly",
+	"#CE422B",
+	"nodefirst",
+	"NodeFirst",
+	"#68A063",
+	"full",
+	"Full",
+	"#3178C6",
+	"bundled",
+	"Bundled",
+	"#8B5CF6",
+	"embedded",
+	"Embedded",
+	"#111111",
+	"1",
+	"reactor",
+	"Reactor",
+	"Element/Mountain/app-icon-reactor.svg",
+	"#06B6D4",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-abyss/themes/abyss-color-theme.json",
+	"theme-file",
+	"695445b5df1e8773c89ff14faf23f5934c665ad0da90bb6a54b3413285ba6830",
+	"Sky::Bridge::InstallIconThemes",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/fileicons/vs_minimal-icon-theme.json",
+	"559b7368e7bd7d55db34383b6f91aaf65857b2263588a97d652f4ba5fed920d2",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/2026-dark.json",
+	"3e193b60aec498d730892421c0eb636bed706ddd1619e297ea3e49f88e34d2f5",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/2026-light.json",
+	"ab7e3d788d268bf791593fe61148e88d298b4967abb32b7d5c42490547abd214",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/dark_modern.json",
+	"de1d7013150b19e7ac5c97844da58ce3b4da58b2bdac26fa6c32d65ae9c28bfb",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/dark_plus.json",
+	"b773e9c9ce74782e935753b3a747009a2e76b402fba614798c2d1644b39925bb",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/dark_vs.json",
+	"00fbb87e035e746ddc22030593034b2a8d98ab18024cc4f3125b507cfe5c281d",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/hc_black.json",
+	"3cb44508dca692e6c36193a04005695fe2cbf15714c3a408dc230938ff1c9ca2",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/hc_light.json",
+	"f30f70a4a3847dbdde2f8b4c75633c7ccde51d857347b6375710b618aa1590bf",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/light_modern.json",
+	"91b37511350811becf1d21dc10dff8546777fb90bfcda3d880cffa9c307c55b4",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/light_plus.json",
+	"84612dc413573e13ec0cd00d33b659715628d879db4e129a1dbe87607e5a40df",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/light_vs.json",
+	"d96016e3927f2a43a8fe31f73399c1549b256fc6cfec595319eb34ccae9c415f",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-kimbie-dark/themes/kimbie-dark-color-theme.json",
+	"b260946d92f0ddb04ec8c96997168a950f92c3b793b7a6dd4188256bf2aa97a6",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/fileicons/vscode-modern-color-icons-icon-theme.json",
+	"81f2eed7b05cf490889cb785e9acd9ce49a89c2d58bcb138294b095c1e5cf8f5",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/fileicons/vscode-modern-icons-icon-theme.json",
+	"443e216b2af1d02c4e26acbf0c4064fc7d56d26af589bbcc6d5f2531c8ae3de1",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai-dimmed/themes/dimmed-monokai-color-theme.json",
+	"a00d6beb3a542adc5fcfe300773f972d0642e636c75353ee4837fb2f9390878b",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai/themes/monokai-color-theme.json",
+	"bcc798910b8faf51707fcfefcccbcf6291ff07d9561f91044885cf0cab8b87b4",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-quietlight/themes/quietlight-color-theme.json",
+	"4320cd63d0a76d1fb3c41c554e7cad25d273513fae63aca49a19c4b1e81e922b",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-red/themes/Red-color-theme.json",
+	"0fb2f790203bda796c635e6dfbee3190a19ac1af030b48957847e7285f27b73d",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-seti/icons/vs-seti-icon-theme.json",
+	"089f60a7517aed1d3988052b0794ee16d51d7ebfa4712d607b9b39609b3df8c2",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json",
+	"c6483205462c9683828b2064d7cdd646e95da0f4bf253ef3cc051df841778dc2",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-light/themes/solarized-light-color-theme.json",
+	"fcfc1188a3670d590433b988a7f06c7b3d6aabc4b795ae25385a54f5506901a6",
+	"Dependency/Microsoft/Dependency/Editor/extensions/theme-tomorrow-night-blue/themes/tomorrow-night-blue-color-theme.json",
+	"1ec3ffa862360d71284607176de6fe0cf832162c576af2b232aaa94f52b3231d",
+	"Dependency/Microsoft/Dependency/Editor/extensions/vscode-colorize-tests/producticons/test-product-icon-theme.json",
+	"0c39ce2e97056aa213a81cb6a2a89ade85d6108ecda3c8cb55b1bf9494575262",
+	"Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsLibrary.ts",
+	"codicon-definition",
+	"8ee4797055e24189bb27ece996abc0201ee8967c17f517fdf7984a3324b8cca2",
+	"Sky::Bridge::InstallUIRequests",
+	"Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsMetadata.ts",
+	"a6fd0e628261c93fcc8b1619ece3771a84e2a1f0a48733e744bd1b34ffedbea9",
+	"Mountain::DebugREPL::Snapshot::Icons",
+	"icon-source",
+	"64cb5733cf32d8056d7104cea70dc140776bf8f4e1f377bbf66b3a96aa7ab6b5",
+	"Icon::Variant::Source_File",
+	"Icon::Workbench::Render",
+	"e19ba244f04ffe77d28b1118afeb0e11e37439574038731075306fde0e2aac99",
+	"Element/Sky/Public/product.json",
+	"gallery-product",
+	"a5c0f3aeafbc238c8d68801d5f4d56045d77175de9879d861093143d1ae0597b",
+	"Rest::Extension::Builtin::Gallery::Configured",
+	"Rest::Build::Emit_Gallery_Program",
+	"Sky::Generated::ProductIdentity",
+	"serviceUrl",
+	"https://open-vsx.org/api",
+	"itemUrl",
+	"https://open-vsx.org/extension/{publisher}/{name}",
+	"resourceUrlTemplate",
+	"https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
+];
+
+/// MIME row columns: STRINGS indices of Extension, MediaType and Bare, then Cacheable and AssetRequest.
+const MIME_COLUMNS:&[(u16, u16, u16, bool, bool)] = &[
+	(0, 1, 2, false, true),
+	(3, 4, 5, true, true),
+	(6, 7, 7, true, false),
+	(8, 9, 9, true, false),
+	(10, 11, 12, false, false),
+	(13, 11, 12, false, false),
+	(14, 15, 15, true, false),
+	(16, 17, 17, true, false),
+	(18, 17, 17, true, false),
+	(19, 1, 2, true, true),
+	(20, 21, 22, false, true),
+	(23, 21, 22, false, true),
+	(24, 25, 26, false, false),
+	(27, 1, 2, false, true),
+	(28, 29, 29, false, true),
+	(30, 31, 31, true, true),
+	(32, 33, 33, true, true),
+	(34, 35, 35, true, true),
+	(36, 37, 38, false, false),
+	(39, 40, 40, false, true),
+	(41, 42, 42, false, false),
+	(43, 44, 44, true, true),
+	(45, 46, 46, true, true),
+	(47, 48, 48, false, false),
+];
+
 /// One extension-to-media-type row derived from `Hosted::MIME::FromExtension::ROWS`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MIMERow {
@@ -43,32 +226,38 @@ pub struct MIMERow {
 	pub AssetRequest:bool,
 }
 
+const fn Build_MIME_Rows() -> [MIMERow; 24] {
+	let mut Rows = [MIMERow { Extension:"", MediaType:"", Bare:"", Cacheable:false, AssetRequest:false }; 24];
+
+	let mut Index = 0usize;
+
+	while Index < MIME_COLUMNS.len() {
+		Rows[Index] = MIMERow {
+			Extension:STRINGS[MIME_COLUMNS[Index].0 as usize],
+			MediaType:STRINGS[MIME_COLUMNS[Index].1 as usize],
+			Bare:STRINGS[MIME_COLUMNS[Index].2 as usize],
+			Cacheable:MIME_COLUMNS[Index].3,
+			AssetRequest:MIME_COLUMNS[Index].4,
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Extension rows in canonical `Hosted::MIME` order.
-pub const MIME_ROWS:&[MIMERow] = &[
-	MIMERow { Extension:"cjs", MediaType:"application/javascript; charset=utf-8", Bare:"application/javascript", Cacheable:false, AssetRequest:true },
-	MIMERow { Extension:"css", MediaType:"text/css; charset=utf-8", Bare:"text/css", Cacheable:true, AssetRequest:true },
-	MIMERow { Extension:"eot", MediaType:"application/vnd.ms-fontobject", Bare:"application/vnd.ms-fontobject", Cacheable:true, AssetRequest:false },
-	MIMERow { Extension:"gif", MediaType:"image/gif", Bare:"image/gif", Cacheable:true, AssetRequest:false },
-	MIMERow { Extension:"htm", MediaType:"text/html; charset=utf-8", Bare:"text/html", Cacheable:false, AssetRequest:false },
-	MIMERow { Extension:"html", MediaType:"text/html; charset=utf-8", Bare:"text/html", Cacheable:false, AssetRequest:false },
-	MIMERow { Extension:"ico", MediaType:"image/x-icon", Bare:"image/x-icon", Cacheable:true, AssetRequest:false },
-	MIMERow { Extension:"jpeg", MediaType:"image/jpeg", Bare:"image/jpeg", Cacheable:true, AssetRequest:false },
-	MIMERow { Extension:"jpg", MediaType:"image/jpeg", Bare:"image/jpeg", Cacheable:true, AssetRequest:false },
-	MIMERow { Extension:"js", MediaType:"application/javascript; charset=utf-8", Bare:"application/javascript", Cacheable:true, AssetRequest:true },
-	MIMERow { Extension:"json", MediaType:"application/json; charset=utf-8", Bare:"application/json", Cacheable:false, AssetRequest:true },
-	MIMERow { Extension:"map", MediaType:"application/json; charset=utf-8", Bare:"application/json", Cacheable:false, AssetRequest:true },
-	MIMERow { Extension:"md", MediaType:"text/markdown; charset=utf-8", Bare:"text/markdown", Cacheable:false, AssetRequest:false },
-	MIMERow { Extension:"mjs", MediaType:"application/javascript; charset=utf-8", Bare:"application/javascript", Cacheable:false, AssetRequest:true },
-	MIMERow { Extension:"otf", MediaType:"font/otf", Bare:"font/otf", Cacheable:false, AssetRequest:true },
-	MIMERow { Extension:"png", MediaType:"image/png", Bare:"image/png", Cacheable:true, AssetRequest:true },
-	MIMERow { Extension:"svg", MediaType:"image/svg+xml", Bare:"image/svg+xml", Cacheable:true, AssetRequest:true },
-	MIMERow { Extension:"ttf", MediaType:"font/ttf", Bare:"font/ttf", Cacheable:true, AssetRequest:true },
-	MIMERow { Extension:"txt", MediaType:"text/plain; charset=utf-8", Bare:"text/plain", Cacheable:false, AssetRequest:false },
-	MIMERow { Extension:"wasm", MediaType:"application/wasm", Bare:"application/wasm", Cacheable:false, AssetRequest:true },
-	MIMERow { Extension:"webp", MediaType:"image/webp", Bare:"image/webp", Cacheable:false, AssetRequest:false },
-	MIMERow { Extension:"woff", MediaType:"font/woff", Bare:"font/woff", Cacheable:true, AssetRequest:true },
-	MIMERow { Extension:"woff2", MediaType:"font/woff2", Bare:"font/woff2", Cacheable:true, AssetRequest:true },
-	MIMERow { Extension:"xml", MediaType:"application/xml", Bare:"application/xml", Cacheable:false, AssetRequest:false },
+pub const MIME_ROWS:&[MIMERow] = &Build_MIME_Rows();
+
+/// Icon variant row columns: STRINGS indices of Key, Label, Source, Accent, MarkFill, MarkOpacity, CodeIcon, TitlebarDark and TitlebarLight.
+const ICON_COLUMNS:&[(u16, u16, u16, u16, u16, u16, u16, u16, u16)] = &[
+	(49, 50, 51, 52, 52, 53, 54, 55, 56),
+	(57, 58, 51, 59, 52, 53, 54, 55, 56),
+	(60, 61, 51, 62, 52, 53, 54, 55, 56),
+	(63, 64, 51, 65, 52, 53, 54, 55, 56),
+	(66, 67, 51, 68, 52, 53, 54, 55, 56),
+	(69, 70, 51, 68, 71, 72, 54, 55, 56),
+	(73, 74, 75, 76, 52, 53, 54, 55, 56),
 ];
 
 /// One icon variant row derived from `Icon::Variant::Enum::All`.
@@ -85,15 +274,73 @@ pub struct IconRow {
 	pub TitlebarLight:&'static str,
 }
 
+const fn Build_Icon_Rows() -> [IconRow; 7] {
+	let mut Rows = [IconRow { Key:"", Label:"", Source:"", Accent:"", MarkFill:"", MarkOpacity:"", CodeIcon:"", TitlebarDark:"", TitlebarLight:"" }; 7];
+
+	let mut Index = 0usize;
+
+	while Index < ICON_COLUMNS.len() {
+		Rows[Index] = IconRow {
+			Key:STRINGS[ICON_COLUMNS[Index].0 as usize],
+			Label:STRINGS[ICON_COLUMNS[Index].1 as usize],
+			Source:STRINGS[ICON_COLUMNS[Index].2 as usize],
+			Accent:STRINGS[ICON_COLUMNS[Index].3 as usize],
+			MarkFill:STRINGS[ICON_COLUMNS[Index].4 as usize],
+			MarkOpacity:STRINGS[ICON_COLUMNS[Index].5 as usize],
+			CodeIcon:STRINGS[ICON_COLUMNS[Index].6 as usize],
+			TitlebarDark:STRINGS[ICON_COLUMNS[Index].7 as usize],
+			TitlebarLight:STRINGS[ICON_COLUMNS[Index].8 as usize],
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Icon variant rows in report order.
-pub const ICON_ROWS:&[IconRow] = &[
-	IconRow { Key:"default", Label:"Default", Source:"Element/Mountain/app-icon.svg", Accent:"#151515", MarkFill:"#151515", MarkOpacity:"0.21", CodeIcon:"code-icon.svg", TitlebarDark:"titlebar-application-icon-dark.svg", TitlebarLight:"titlebar-application-icon-light.svg" },
-	IconRow { Key:"rustonly", Label:"RustOnly", Source:"Element/Mountain/app-icon.svg", Accent:"#CE422B", MarkFill:"#151515", MarkOpacity:"0.21", CodeIcon:"code-icon.svg", TitlebarDark:"titlebar-application-icon-dark.svg", TitlebarLight:"titlebar-application-icon-light.svg" },
-	IconRow { Key:"nodefirst", Label:"NodeFirst", Source:"Element/Mountain/app-icon.svg", Accent:"#68A063", MarkFill:"#151515", MarkOpacity:"0.21", CodeIcon:"code-icon.svg", TitlebarDark:"titlebar-application-icon-dark.svg", TitlebarLight:"titlebar-application-icon-light.svg" },
-	IconRow { Key:"full", Label:"Full", Source:"Element/Mountain/app-icon.svg", Accent:"#3178C6", MarkFill:"#151515", MarkOpacity:"0.21", CodeIcon:"code-icon.svg", TitlebarDark:"titlebar-application-icon-dark.svg", TitlebarLight:"titlebar-application-icon-light.svg" },
-	IconRow { Key:"bundled", Label:"Bundled", Source:"Element/Mountain/app-icon.svg", Accent:"#8B5CF6", MarkFill:"#151515", MarkOpacity:"0.21", CodeIcon:"code-icon.svg", TitlebarDark:"titlebar-application-icon-dark.svg", TitlebarLight:"titlebar-application-icon-light.svg" },
-	IconRow { Key:"embedded", Label:"Embedded", Source:"Element/Mountain/app-icon.svg", Accent:"#8B5CF6", MarkFill:"#111111", MarkOpacity:"1", CodeIcon:"code-icon.svg", TitlebarDark:"titlebar-application-icon-dark.svg", TitlebarLight:"titlebar-application-icon-light.svg" },
-	IconRow { Key:"reactor", Label:"Reactor", Source:"Element/Mountain/app-icon-reactor.svg", Accent:"#06B6D4", MarkFill:"#151515", MarkOpacity:"0.21", CodeIcon:"code-icon.svg", TitlebarDark:"titlebar-application-icon-dark.svg", TitlebarLight:"titlebar-application-icon-light.svg" },
+pub const ICON_ROWS:&[IconRow] = &Build_Icon_Rows();
+
+/// Shared consumer sets referenced by `ASSET_COLUMNS`.
+const ASSET_CONSUMER_SETS:&[&[&str]] = &[
+	&[STRINGS[80]],
+	&[STRINGS[130]],
+	&[STRINGS[133]],
+	&[STRINGS[136], STRINGS[137]],
+	&[STRINGS[142], STRINGS[143], STRINGS[144]],
+];
+
+/// Asset row columns: STRINGS indices of Path, Kind and SHA256, byte length, Present and the consumer-set index.
+const ASSET_COLUMNS:&[(u16, u16, u64, u16, bool, u16)] = &[
+	(77, 78, 11904, 79, true, 0),
+	(81, 78, 1563, 82, true, 0),
+	(83, 78, 20470, 84, true, 0),
+	(85, 78, 20376, 86, true, 0),
+	(87, 78, 5544, 88, true, 0),
+	(89, 78, 4905, 90, true, 0),
+	(91, 78, 8965, 92, true, 0),
+	(93, 78, 9744, 94, true, 0),
+	(95, 78, 12055, 96, true, 0),
+	(97, 78, 6791, 98, true, 0),
+	(99, 78, 4990, 100, true, 0),
+	(101, 78, 10090, 102, true, 0),
+	(103, 78, 9057, 104, true, 0),
+	(105, 78, 25501, 106, true, 0),
+	(107, 78, 22130, 108, true, 0),
+	(109, 78, 15177, 110, true, 0),
+	(111, 78, 12532, 112, true, 0),
+	(113, 78, 12407, 114, true, 0),
+	(115, 78, 9841, 116, true, 0),
+	(117, 78, 57146, 118, true, 0),
+	(119, 78, 13151, 120, true, 0),
+	(121, 78, 13330, 122, true, 0),
+	(123, 78, 8128, 124, true, 0),
+	(125, 78, 735, 126, true, 0),
+	(127, 128, 38730, 129, true, 1),
+	(131, 128, 77217, 132, true, 2),
+	(75, 134, 1732, 135, true, 3),
+	(51, 134, 814, 138, true, 3),
+	(139, 140, 3723, 141, true, 4),
 ];
 
 /// One declared asset file with its consumer edges.
@@ -107,37 +354,35 @@ pub struct AssetRow {
 	pub Consumers:&'static [&'static str],
 }
 
+const fn Build_Asset_Rows() -> [AssetRow; 29] {
+	let mut Rows = [AssetRow { Path:"", Kind:"", Bytes:0, SHA256:"", Present:false, Consumers:&[] }; 29];
+
+	let mut Index = 0usize;
+
+	while Index < ASSET_COLUMNS.len() {
+		Rows[Index] = AssetRow {
+			Path:STRINGS[ASSET_COLUMNS[Index].0 as usize],
+			Kind:STRINGS[ASSET_COLUMNS[Index].1 as usize],
+			Bytes:ASSET_COLUMNS[Index].2,
+			SHA256:STRINGS[ASSET_COLUMNS[Index].3 as usize],
+			Present:ASSET_COLUMNS[Index].4,
+			Consumers:ASSET_CONSUMER_SETS[ASSET_COLUMNS[Index].5 as usize],
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Declared asset files sorted by Land-root-relative path.
-pub const ASSET_ROWS:&[AssetRow] = &[
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-abyss/themes/abyss-color-theme.json", Kind:"theme-file", Bytes:11904, SHA256:"695445b5df1e8773c89ff14faf23f5934c665ad0da90bb6a54b3413285ba6830", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/fileicons/vs_minimal-icon-theme.json", Kind:"theme-file", Bytes:1563, SHA256:"559b7368e7bd7d55db34383b6f91aaf65857b2263588a97d652f4ba5fed920d2", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/2026-dark.json", Kind:"theme-file", Bytes:20470, SHA256:"3e193b60aec498d730892421c0eb636bed706ddd1619e297ea3e49f88e34d2f5", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/2026-light.json", Kind:"theme-file", Bytes:20376, SHA256:"ab7e3d788d268bf791593fe61148e88d298b4967abb32b7d5c42490547abd214", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/dark_modern.json", Kind:"theme-file", Bytes:5544, SHA256:"de1d7013150b19e7ac5c97844da58ce3b4da58b2bdac26fa6c32d65ae9c28bfb", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/dark_plus.json", Kind:"theme-file", Bytes:4905, SHA256:"b773e9c9ce74782e935753b3a747009a2e76b402fba614798c2d1644b39925bb", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/dark_vs.json", Kind:"theme-file", Bytes:8965, SHA256:"00fbb87e035e746ddc22030593034b2a8d98ab18024cc4f3125b507cfe5c281d", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/hc_black.json", Kind:"theme-file", Bytes:9744, SHA256:"3cb44508dca692e6c36193a04005695fe2cbf15714c3a408dc230938ff1c9ca2", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/hc_light.json", Kind:"theme-file", Bytes:12055, SHA256:"f30f70a4a3847dbdde2f8b4c75633c7ccde51d857347b6375710b618aa1590bf", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/light_modern.json", Kind:"theme-file", Bytes:6791, SHA256:"91b37511350811becf1d21dc10dff8546777fb90bfcda3d880cffa9c307c55b4", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/light_plus.json", Kind:"theme-file", Bytes:4990, SHA256:"84612dc413573e13ec0cd00d33b659715628d879db4e129a1dbe87607e5a40df", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-defaults/themes/light_vs.json", Kind:"theme-file", Bytes:10090, SHA256:"d96016e3927f2a43a8fe31f73399c1549b256fc6cfec595319eb34ccae9c415f", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-kimbie-dark/themes/kimbie-dark-color-theme.json", Kind:"theme-file", Bytes:9057, SHA256:"b260946d92f0ddb04ec8c96997168a950f92c3b793b7a6dd4188256bf2aa97a6", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/fileicons/vscode-modern-color-icons-icon-theme.json", Kind:"theme-file", Bytes:25501, SHA256:"81f2eed7b05cf490889cb785e9acd9ce49a89c2d58bcb138294b095c1e5cf8f5", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/fileicons/vscode-modern-icons-icon-theme.json", Kind:"theme-file", Bytes:22130, SHA256:"443e216b2af1d02c4e26acbf0c4064fc7d56d26af589bbcc6d5f2531c8ae3de1", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai-dimmed/themes/dimmed-monokai-color-theme.json", Kind:"theme-file", Bytes:15177, SHA256:"a00d6beb3a542adc5fcfe300773f972d0642e636c75353ee4837fb2f9390878b", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-monokai/themes/monokai-color-theme.json", Kind:"theme-file", Bytes:12532, SHA256:"bcc798910b8faf51707fcfefcccbcf6291ff07d9561f91044885cf0cab8b87b4", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-quietlight/themes/quietlight-color-theme.json", Kind:"theme-file", Bytes:12407, SHA256:"4320cd63d0a76d1fb3c41c554e7cad25d273513fae63aca49a19c4b1e81e922b", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-red/themes/Red-color-theme.json", Kind:"theme-file", Bytes:9841, SHA256:"0fb2f790203bda796c635e6dfbee3190a19ac1af030b48957847e7285f27b73d", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-seti/icons/vs-seti-icon-theme.json", Kind:"theme-file", Bytes:57146, SHA256:"089f60a7517aed1d3988052b0794ee16d51d7ebfa4712d607b9b39609b3df8c2", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json", Kind:"theme-file", Bytes:13151, SHA256:"c6483205462c9683828b2064d7cdd646e95da0f4bf253ef3cc051df841778dc2", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-solarized-light/themes/solarized-light-color-theme.json", Kind:"theme-file", Bytes:13330, SHA256:"fcfc1188a3670d590433b988a7f06c7b3d6aabc4b795ae25385a54f5506901a6", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/theme-tomorrow-night-blue/themes/tomorrow-night-blue-color-theme.json", Kind:"theme-file", Bytes:8128, SHA256:"1ec3ffa862360d71284607176de6fe0cf832162c576af2b232aaa94f52b3231d", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/extensions/vscode-colorize-tests/producticons/test-product-icon-theme.json", Kind:"theme-file", Bytes:735, SHA256:"0c39ce2e97056aa213a81cb6a2a89ade85d6108ecda3c8cb55b1bf9494575262", Present:true, Consumers:&["Sky::Bridge::InstallIconThemes"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsLibrary.ts", Kind:"codicon-definition", Bytes:38730, SHA256:"8ee4797055e24189bb27ece996abc0201ee8967c17f517fdf7984a3324b8cca2", Present:true, Consumers:&["Sky::Bridge::InstallUIRequests"] },
-	AssetRow { Path:"Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsMetadata.ts", Kind:"codicon-definition", Bytes:77217, SHA256:"a6fd0e628261c93fcc8b1619ece3771a84e2a1f0a48733e744bd1b34ffedbea9", Present:true, Consumers:&["Mountain::DebugREPL::Snapshot::Icons"] },
-	AssetRow { Path:"Element/Mountain/app-icon-reactor.svg", Kind:"icon-source", Bytes:1732, SHA256:"64cb5733cf32d8056d7104cea70dc140776bf8f4e1f377bbf66b3a96aa7ab6b5", Present:true, Consumers:&["Icon::Variant::Source_File", "Icon::Workbench::Render"] },
-	AssetRow { Path:"Element/Mountain/app-icon.svg", Kind:"icon-source", Bytes:814, SHA256:"e19ba244f04ffe77d28b1118afeb0e11e37439574038731075306fde0e2aac99", Present:true, Consumers:&["Icon::Variant::Source_File", "Icon::Workbench::Render"] },
-	AssetRow { Path:"Element/Sky/Public/product.json", Kind:"gallery-product", Bytes:3723, SHA256:"a5c0f3aeafbc238c8d68801d5f4d56045d77175de9879d861093143d1ae0597b", Present:true, Consumers:&["Rest::Extension::Builtin::Gallery::Configured", "Rest::Build::Emit_Gallery_Program", "Sky::Generated::ProductIdentity"] },
+pub const ASSET_ROWS:&[AssetRow] = &Build_Asset_Rows();
+
+/// Gallery row columns: STRINGS indices of Key, Value and Consumer.
+const GALLERY_COLUMNS:&[(u16, u16, u16)] = &[
+	(145, 146, 142),
+	(147, 148, 142),
+	(149, 150, 142),
 ];
 
 /// One extension gallery configuration row from the product document.
@@ -148,9 +393,23 @@ pub struct GalleryRow {
 	pub Consumer:&'static str,
 }
 
+const fn Build_Gallery_Rows() -> [GalleryRow; 3] {
+	let mut Rows = [GalleryRow { Key:"", Value:"", Consumer:"" }; 3];
+
+	let mut Index = 0usize;
+
+	while Index < GALLERY_COLUMNS.len() {
+		Rows[Index] = GalleryRow {
+			Key:STRINGS[GALLERY_COLUMNS[Index].0 as usize],
+			Value:STRINGS[GALLERY_COLUMNS[Index].1 as usize],
+			Consumer:STRINGS[GALLERY_COLUMNS[Index].2 as usize],
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Gallery configuration rows from `Element/Sky/Public/product.json`.
-pub const GALLERY_ROWS:&[GalleryRow] = &[
-	GalleryRow { Key:"serviceUrl", Value:"https://open-vsx.org/api", Consumer:"Rest::Extension::Builtin::Gallery::Configured" },
-	GalleryRow { Key:"itemUrl", Value:"https://open-vsx.org/extension/{publisher}/{name}", Consumer:"Rest::Extension::Builtin::Gallery::Configured" },
-	GalleryRow { Key:"resourceUrlTemplate", Value:"https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}", Consumer:"Rest::Extension::Builtin::Gallery::Configured" },
-];
+pub const GALLERY_ROWS:&[GalleryRow] = &Build_Gallery_Rows();

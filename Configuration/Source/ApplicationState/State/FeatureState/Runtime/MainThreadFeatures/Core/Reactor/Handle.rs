@@ -430,7 +430,7 @@ impl Handle {
 				Err(tokio::sync::mpsc::error::TrySendError::Full(Command)) => {
 					let Actor = Actor.clone();
 
-					tauri::async_runtime::spawn(async move {
+					Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 						let _ = Actor.send(Command).await;
 					});
 				},
@@ -449,7 +449,7 @@ impl Handle {
 
 		let Handle = self.clone();
 
-		tauri::async_runtime::spawn(async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 			Handle.SendDetached(Command).await;
 		});
 	}

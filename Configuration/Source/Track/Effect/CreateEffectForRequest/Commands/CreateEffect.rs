@@ -261,7 +261,7 @@ pub fn Fn<R:Runtime>(
 				// `initializeExtensionStorage` behind it and failed TS/JS
 				// activation at the 5 s relay timeout. Spawn the activation
 				// request and answer immediately.
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					match crate::Vine::Client::Dispatch::SendRequest::Fn(
 						"cocoon-main",
 						"$activateByEvent".to_string(),
@@ -284,7 +284,7 @@ pub fn Fn<R:Runtime>(
 
 						Ok(_) => {},
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Store::Foundation::Discard::Ack::Fn(
 					Store::Foundation::Discard::Reason::Struct::New(

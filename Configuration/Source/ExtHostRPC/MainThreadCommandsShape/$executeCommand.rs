@@ -28,9 +28,10 @@
 //!
 //! Because: borrowed from
 //! `Configuration/Source/RPC/Generated/Dispatch/Resolve_Method.rs:8`
-//! (`Resolve_Method`) and the generated dispatch row
-//! `Configuration/Generated/Surface/RPC.rs:8408`
-//! (`ExtHostRPC/MainThreadCommandsShape/$executeCommand`).
+//! (`Resolve_Method`) and the generated compact dispatch table
+//! `Configuration/Generated/Surface/RPC.rs:3078`
+//! (`DISPATCH_SURFACE` column entry for
+//! `ExtHostRPC/MainThreadCommandsShape/$executeCommand`).
 
 /// Tile implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]

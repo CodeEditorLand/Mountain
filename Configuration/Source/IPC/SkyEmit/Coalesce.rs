@@ -239,7 +239,7 @@ fn Queue() -> &'static Sender<Envelope> {
 	QueueSender.get_or_init(|| {
 		let (Tx, mut Rx) = channel::<Envelope>(Capacity);
 
-		tauri::async_runtime::spawn(async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 			loop {
 				let Some(First) = Rx.recv().await else {
 					break;

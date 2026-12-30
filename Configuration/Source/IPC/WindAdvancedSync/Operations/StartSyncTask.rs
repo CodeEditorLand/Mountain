@@ -36,7 +36,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 	let runtime = Sync.runtime.clone();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut interval = interval(Duration::from_secs(5));
 
 		loop {
@@ -61,7 +61,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 				}
 			});
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 /// Reactor mode: spawns the same 5 s timer task, but each tick sends the typed
@@ -77,7 +77,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let EmitEnabled =
 		Hosted::Environment::Read::String("LAND_SYNC_STATUS_EMIT").is_some();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut interval = interval(Duration::from_secs(5));
 
 		loop {
@@ -96,7 +96,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 			})
 			.await;
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 #[cfg(all(test, not(feature = "ReactorWindSync")))]
@@ -144,7 +144,7 @@ mod Test {
 
 		let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
-		std::thread::spawn(move || {
+		Hosted::Execution::Spawn::Thread("land-thread", 0, move || {
 			let ListenerDocuments = Arc::clone(&Documents);
 
 			let _ =
@@ -158,7 +158,7 @@ mod Test {
 
 					true
 				}));
-		});
+		}).expect("Hosted thread spawn");
 
 		assert_eq!(
 			tokio::time::timeout(Bound, Receiver)

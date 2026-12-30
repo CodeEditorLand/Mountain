@@ -31,7 +31,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	let Reporter = Clone::Fn(Reporter);
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut Interval =
 			tokio::time::interval(Duration::from_millis(Interval));
 
@@ -51,7 +51,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 				},
 			}
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Ok(())
 }

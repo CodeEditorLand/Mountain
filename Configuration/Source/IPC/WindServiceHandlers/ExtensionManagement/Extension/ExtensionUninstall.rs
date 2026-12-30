@@ -93,11 +93,11 @@ pub async fn Fn(
 		Some(Directory) => {
 			let DirectoryForBlocking = Directory.clone();
 
-			tokio::task::spawn_blocking(move || {
+			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 				VSIXInstaller::Install::UninstallExtension::Fn(
 					&DirectoryForBlocking,
 				)
-			})
+			}).await
 			.await
 			.map_err(|Error| {
 				format!("extensions:uninstall join error: {}", Error)

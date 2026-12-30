@@ -306,14 +306,14 @@ pub fn Fn<R:Runtime>(
 
 					let ID = ID.clone();
 
-					tokio::spawn(async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						tokio::time::sleep(std::time::Duration::from_millis(
 							Timeout,
 						))
 						.await;
 
 						let _ = provider.DisposeStatusBarMessage(ID).await;
-					});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
 				}
 
 				Ok(json!(ID))

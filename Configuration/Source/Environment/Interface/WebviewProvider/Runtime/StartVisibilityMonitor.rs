@@ -16,7 +16,7 @@ pub(crate) fn Fn(
 
 	let HandleForTask = Handle.clone();
 
-	let Task = tokio::spawn(async move {
+	let Task = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut Interval =
 			tokio::time::interval(std::time::Duration::from_millis(500));
 
@@ -71,7 +71,7 @@ pub(crate) fn Fn(
 					Error
 				)));
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	let Abort = Task.abort_handle();
 
@@ -101,7 +101,7 @@ pub(crate) async fn Fn(
 
 	let HandleForTask = Handle.clone();
 
-	let Task = tokio::spawn(async move {
+	let Task = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut Interval =
 			tokio::time::interval(std::time::Duration::from_millis(500));
 
@@ -160,7 +160,7 @@ pub(crate) async fn Fn(
 					Error
 				)));
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	let Abort = Task.abort_handle();
 

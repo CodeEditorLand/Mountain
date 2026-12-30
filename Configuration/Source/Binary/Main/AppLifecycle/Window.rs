@@ -64,25 +64,31 @@ pub fn Fn(
 			// own current-thread runtime and join the result.
 			let AppForServer = app_handle.clone();
 
-			let Started =
-				std::thread::spawn(move || -> Result<String, String> {
-					tokio::runtime::Builder::new_current_thread()
-						.enable_all()
-						.build()
+			let Started = Hosted::Execution::Spawn::Thread(
+				"mountain-server-management",
+
+				0,
+
+				move || -> Result<String, String> {
+					let Runtime = Hosted::Execution::Runtime::Current_Thread()
 						.map_err(|Error| {
 							format!("ServerManagement runtime: {Error}")
-						})?
-						.block_on(
-							crate::ProcessManagement::ServerManagement::Lifecycle::Fn::Fn(
-								&AppForServer,
-							),
-						)
-						.map_err(|Error| Error.to_string())
-				})
-				.join()
-				.map_err(|_| {
-					String::from("ServerManagement thread panicked")
-				})??;
+						})?;
+
+					Hosted::Execution::Runtime::Block_On_Owned(
+						&Runtime,
+						crate::ProcessManagement::ServerManagement::Lifecycle::Fn::Fn(
+							&AppForServer,
+						),
+					)
+					.map_err(|Error| Error.to_string())
+				},
+			)
+			.expect("ServerManagement thread")
+			.join()
+			.map_err(|_| {
+				String::from("ServerManagement thread panicked")
+			})??;
 
 			dev_log!(
 				"lifecycle",
@@ -181,7 +187,7 @@ pub fn Fn(
 			false => 3_000u64,
 		};
 
-		tauri::async_runtime::spawn(async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 			tokio::time::sleep(tokio::time::Duration::from_millis(Delay)).await;
 
 			match EmergencyWindow.is_visible() {

@@ -7,7 +7,7 @@ pub(super) fn Fn(Handle:&AppHandle) -> &'static TreeViewChannel::Struct {
 
 		let Event_Name = SkyEvent::Enum::TreeViewCreate.AsStr().to_string();
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			let mut Buffer:Vec<(AppHandle, Value)> = Vec::with_capacity(64);
 
 			loop {
@@ -54,7 +54,7 @@ pub(super) fn Fn(Handle:&AppHandle) -> &'static TreeViewChannel::Struct {
 					},
 				}
 			}
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		TreeViewChannel::Struct { Sender:Tx }
 	})

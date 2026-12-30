@@ -18,6 +18,11 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
+const STRINGS:&[&'static str] = &[
+	"",
+];
+
 /// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"View/Store/Adapters", "View/Store/Boundaries", "View/Store/Candidates", "View/Store/Capabilities", "View/Store/Changes", "View/Store/Channels", "View/Store/Checks", "View/Store/Columns", "View/Store/Commands", "View/Store/Compositions", "View/Store/Concepts", "View/Store/Conditions", "View/Store/Connections", "View/Store/Constants", "View/Store/Constraint", "View/Store/Consumers",
@@ -43,15 +48,15 @@ const COLUMN_1:&[&'static str] = &[
 ];
 
 /// Packed column COLUMN_2 in row order.
-const COLUMN_2:&[&'static str] = &[
-	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-	"", "", "", "", "", "", "", "", "", "", "",
+const COLUMN_2:&[u16] = &[
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
 /// Packed column COLUMN_3 in row order.
@@ -76,7 +81,7 @@ const fn Build_All() -> [(&'static str, &'static str, &'static str, &'static str
 	let mut Index = 0usize;
 
 	while Index < 123 {
-		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index], COLUMN_3[Index]);
+		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], Text(STRINGS, COLUMN_2, Index), COLUMN_3[Index]);
 
 		Index += 1;
 	}

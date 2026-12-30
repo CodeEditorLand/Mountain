@@ -20,7 +20,7 @@ pub fn Fn(
 	app:&tauri::App,
 
 	app_state:&Arc<ApplicationState>,
-) -> tauri::async_runtime::JoinHandle<()> {
+) -> tokio::task::JoinHandle<()> {
 	// -------------------------------------------------------------------------
 	// Unified core: every flavor compiles the window, server and embedded
 	// capabilities, so the runtime route adapter decides which userdata
@@ -143,7 +143,7 @@ pub fn Fn(
 		&AppDataDir,
 	);
 
-	tauri::async_runtime::spawn_blocking(move || {
+	Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 		// Every directory VS Code may stat or readdir during startup.
 		// The app-data layout is owned by `Common::Profile::Layout`;
 		// route-specific directories are feature-gated so a Server-only

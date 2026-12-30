@@ -34,9 +34,9 @@ where
 	T: Send + 'static, {
 	let (Sender, Receiver) = std::sync::mpsc::channel();
 
-	std::thread::spawn(move || {
+	Hosted::Execution::Spawn::Thread("land-thread", 0, move || {
 		let _ = Sender.send(Operation());
-	});
+	}).expect("Hosted thread spawn");
 
 	M!(Take_Ok_Or(
 		Receiver.recv_timeout(std::time::Duration::from_millis(TimeoutMs)),

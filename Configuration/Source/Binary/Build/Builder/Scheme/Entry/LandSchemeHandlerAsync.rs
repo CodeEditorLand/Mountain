@@ -38,7 +38,7 @@ pub fn Fn<R:tauri::Runtime>(
 	// every asset; the shared blocking pool reuses workers and is bounded.
 	// The handler does synchronous (possibly loopback HTTP) work, so it must
 	// not run on the UI thread that invokes this callback.
-	tauri::async_runtime::spawn_blocking(move || {
+	Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 		responder.respond(super::LandSchemeHandler::Fn(&request));
 	});
 }

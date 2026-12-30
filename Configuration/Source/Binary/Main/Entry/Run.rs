@@ -156,7 +156,7 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 						== crate::Route::Dimension::Workbench::Enum::Enum::RemoteWeb
 				};
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					dev_log!("lifecycle", "[Lifecycle] [Shutdown] Stopping vanilla server...");
 
 					#[cfg(feature = "RouteServer")]
@@ -207,7 +207,7 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 					dev_log!("lifecycle", "[Lifecycle] [Shutdown] Done. Exiting process.");
 
 					crate::Binary::Shutdown::Exit::Fn(&app_handle_clone, "ShutdownExit", 0);
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	},
 

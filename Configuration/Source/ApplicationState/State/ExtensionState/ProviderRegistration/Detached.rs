@@ -35,7 +35,7 @@ impl Struct {
 
 		let Handle = self.LanguageProviders.clone();
 
-		tauri::async_runtime::spawn(async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 			Handle.RegisterProvider(handle, provider).await;
 		});
 	}
@@ -51,7 +51,7 @@ impl Struct {
 
 		let Handle = self.LanguageProviders.clone();
 
-		tauri::async_runtime::spawn(async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 			let _ = Handle.UnregisterProvider(handle).await;
 		});
 	}
@@ -67,7 +67,7 @@ impl Struct {
 
 		let Handle = self.LanguageProviders.clone();
 
-		tauri::async_runtime::spawn(async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 			let _ = Handle.Clear().await;
 		});
 	}

@@ -8,15 +8,15 @@ impl Struct {
 
 		let Documents = self.clone();
 
-		tokio::spawn(async move { Documents.SynchronizeDocuments().await });
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move { Documents.SynchronizeDocuments().await }).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		let UI = self.clone();
 
-		tokio::spawn(async move { UI.SynchronizeUIState().await });
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move { UI.SynchronizeUIState().await }).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		let Updates = self.clone();
 
-		tokio::spawn(async move { Updates.BroadcastRealTimeUpdates().await });
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move { Updates.BroadcastRealTimeUpdates().await }).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		Ok(())
 	}

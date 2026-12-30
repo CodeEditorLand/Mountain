@@ -74,7 +74,7 @@ pub async fn Fn(
 	// Notify Cocoon so `onDidCreateFiles` fires for the newly copied file.
 	dev_log!("vfs", "file:clone ok {} -> {}", Source, Target);
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		match crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidCreateFiles".to_string(),
@@ -93,7 +93,7 @@ pub async fn Fn(
 
 			Ok(_) => {},
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(

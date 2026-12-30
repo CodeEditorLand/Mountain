@@ -50,7 +50,7 @@ pub(crate) async fn Fn(
 
 	let mut Guard = CancelOnDrop { Armed:true, Sender:CancelSender };
 
-	let Outcome = tokio::spawn(async move {
+	let Outcome = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		Cancellable::Fn(
 			&SideCarIdentifier,
 			Method,
@@ -59,7 +59,7 @@ pub(crate) async fn Fn(
 			CancelReceiver,
 		)
 		.await
-	})
+	}).expect("Hosted::Execution spawn requires a Tokio runtime")
 	.await;
 
 	Guard.Armed = false;

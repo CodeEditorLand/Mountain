@@ -515,7 +515,7 @@ pub(crate) async fn Fn(
 	// Start background health monitoring. Exit detection, crash recording and
 	// restart scheduling are owned by the supervisor actor and the event sink
 	// installed above.
-	tokio::spawn(super::super::Health::MonitorCocoonHealthTask::Fn::Fn());
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, super::super::Health::MonitorCocoonHealthTask::Fn::Fn()).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	dev_log!(
 		"cocoon",
@@ -544,7 +544,7 @@ pub(crate) async fn Fn(
 
 	let StatusBarEnvironment = Arc::clone(&Environment);
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		match crate::Vine::Client::Connection::ConnectToSideCar::Fn(
 			"cocoon-main".to_string(),
 			CocoonAddress.clone(),
@@ -578,7 +578,7 @@ pub(crate) async fn Fn(
 				// `ExtHostTelemetry` at `TelemetryLevel.NONE`.
 				let RetryTelemetry = TelemetryInit;
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
 						tokio::time::sleep(tokio::time::Duration::from_millis(
 							Delay,
@@ -601,7 +601,7 @@ pub(crate) async fn Fn(
 							Error
 						)));
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				// The gRPC listener accepts the connection before the vanilla
 				// ext host handshake installs the reverse bridge, so an early
@@ -611,7 +611,7 @@ pub(crate) async fn Fn(
 
 				let RetryEnvironment = Arc::clone(&LanguageEnvironment);
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
 						tokio::time::sleep(tokio::time::Duration::from_millis(
 							Delay,
@@ -620,7 +620,7 @@ pub(crate) async fn Fn(
 
 						RetryEnvironment.NotifyLanguageIDs().await;
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				// The ext host's default terminal profile is normally pushed by
 				// the workbench's
@@ -647,7 +647,7 @@ pub(crate) async fn Fn(
 
 				let RetryProfileEnvironment = Arc::clone(&ProfileEnvironment);
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
 						tokio::time::sleep(tokio::time::Duration::from_millis(
 							Delay,
@@ -668,7 +668,7 @@ pub(crate) async fn Fn(
 							);
 						}
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				// The ext host's static status-bar map starts empty; upstream
 				// `mainThreadStatusBar.ts` replays every existing entry once at
@@ -682,7 +682,7 @@ pub(crate) async fn Fn(
 
 				let RetryStatusBar = Arc::clone(&StatusBarEnvironment);
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
 						tokio::time::sleep(tokio::time::Duration::from_millis(
 							Delay,
@@ -694,7 +694,7 @@ pub(crate) async fn Fn(
 						)
 						.await;
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 			},
 
 			Err(Error) => {
@@ -706,7 +706,7 @@ pub(crate) async fn Fn(
 				);
 			},
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Ok(())
 }

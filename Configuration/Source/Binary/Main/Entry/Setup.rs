@@ -178,7 +178,7 @@ pub fn Fn(
 
 			let DNSAppHandle = app.handle().clone();
 
-			tauri::async_runtime::spawn_blocking(move || {
+			Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 				let BoundPort =
 					Mist::Function::Start::Fn(5380).unwrap_or_else(|e| {
 						dev_log!(
@@ -289,7 +289,7 @@ pub fn Fn(
 
 			let MistAppHandle = app.handle().clone();
 
-			tokio::spawn(async move {
+			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 				MistRegistry
 					.RegisterDefault(std::sync::Arc::new(
 						move |Method:String, Params:serde_json::Value| {

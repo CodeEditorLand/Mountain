@@ -81,7 +81,7 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 
 			let Method = Method.to_string();
 
-			tauri::async_runtime::spawn(async move {
+			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					Channel, Method, Payload,
 				)

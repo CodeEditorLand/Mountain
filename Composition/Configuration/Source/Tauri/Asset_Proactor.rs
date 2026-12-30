@@ -1445,7 +1445,7 @@ impl Owner {
 			let Task_Target = Target.clone();
 
 			let Future = async move {
-				tokio::task::spawn_blocking(
+				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, 
 					move || -> Result<Task_Result, String> {
 						match super::Asset_Plan::Copy_File(
 							&Task_Source,
@@ -1494,7 +1494,7 @@ impl Owner {
 							},
 						}
 					},
-				)
+				).await
 				.await
 				.map_err(|Why| format!("asset copy worker failed: {Why}"))?
 			};
@@ -1600,7 +1600,7 @@ impl Owner {
 			};
 
 			let Future = async move {
-				tokio::task::spawn_blocking(
+				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, 
 					move || -> Result<Task_Result, String> {
 						match super::Embedded_Assets::Run(&Base) {
 							Ok(Summary) => Ok(Task_Result::Embedded(Summary)),
@@ -1608,7 +1608,7 @@ impl Owner {
 							Err(Why) => Err(format!("embedded assets: {Why}")),
 						}
 					},
-				)
+				).await
 				.await
 				.map_err(|Why| format!("asset stage worker failed: {Why}"))?
 			};
@@ -1738,11 +1738,11 @@ impl Owner {
 		let Task_Base = Base.clone();
 
 		let Future = async move {
-			tokio::task::spawn_blocking(
+			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, 
 				move || -> Result<Task_Result, String> {
 					Plan::Of(&Task_Base).map(Task_Result::Planned)
 				},
-			)
+			).await
 			.await
 			.map_err(|Why| format!("asset plan worker failed: {Why}"))?
 		};
@@ -1898,11 +1898,11 @@ impl Owner {
 		let Task_Base = Base.clone();
 
 		let Future = async move {
-			tokio::task::spawn_blocking(
+			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, 
 				move || -> Result<Task_Result, String> {
 					Plan::Of(&Task_Base).map(Task_Result::Planned)
 				},
-			)
+			).await
 			.await
 			.map_err(|Why| format!("asset plan worker failed: {Why}"))?
 		};
@@ -2075,20 +2075,23 @@ impl Owner {
 
 		self.Publish();
 
-		match (self.Operations.clone(), tokio::runtime::Handle::try_current()) {
-			(Some(Operations), Ok(Runtime)) => {
-				Runtime.spawn(async move {
-					for Key in Keys {
-						let _ = Operations.cancel(Key).await;
-					}
+		if Hosted::Execution::Runtime::Available() {
+			if let Some(Operations) = self.Operations.clone() {
+				let _ = Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::Enum::Background,
+					async move {
+						for Key in Keys {
+							let _ = Operations.cancel(Key).await;
+						}
 
-					let _ = Reply.send(true);
-				});
-			},
-
-			_ => {
+						let _ = Reply.send(true);
+					},
+				);
+			} else {
 				let _ = Reply.send(false);
-			},
+			}
+		} else {
+			let _ = Reply.send(false);
 		}
 	}
 
@@ -2203,11 +2206,12 @@ impl Owner {
 			}
 
 			if let Some(Operations) = self.Operations.clone() {
-				if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-					Runtime.spawn(async move {
+				let _ = Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::Enum::Background,
+					async move {
 						let _ = Operations.cancel(Key).await;
-					});
-				}
+					},
+				);
 			}
 		}
 
@@ -2835,18 +2839,17 @@ impl Drop for Handle_Inner {
 			return;
 		}
 
-		match tokio::runtime::Handle::try_current() {
-			Ok(Runtime) => {
-				let Actor = self.Actor.clone();
+		if Hosted::Execution::Runtime::Available() {
+			let Actor = self.Actor.clone();
 
-				Runtime.spawn(async move {
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::Enum::Background,
+				async move {
 					let _ = Actor.send(Command::Shutdown).await;
-				});
-			},
-
-			Err(_) => {
-				let _ = self.Actor.try_send(Command::Shutdown);
-			},
+				},
+			);
+		} else {
+			let _ = self.Actor.try_send(Command::Shutdown);
 		}
 	}
 }
@@ -3127,11 +3130,12 @@ pub fn Start(
 					// At most `Copy_Workers + Stage_Workers` completions
 					// can need this bounded fallback: each in-flight
 					// operation settles exactly once.
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-						Runtime.spawn(async move {
+					let _ = Hosted::Execution::Spawn::Owned(
+						Hosted::Execution::Lane::Enum::Background,
+						async move {
 							let _ = Retry.send(Pending).await;
-						});
-					}
+						},
+					);
 				},
 
 				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {},
@@ -3200,20 +3204,17 @@ pub fn Requested() -> bool {
 pub fn Materialize_Sync(
 	Base:&Path,
 ) -> Option<Result<(), Box<dyn std::error::Error>>> {
-	if tokio::runtime::Handle::try_current().is_ok() {
+	if Hosted::Execution::Runtime::Available() {
 		return None;
 	}
 
-	let Runtime = match tokio::runtime::Builder::new_current_thread()
-		.enable_all()
-		.build()
-	{
+	let Runtime = match Hosted::Execution::Runtime::Current_Thread() {
 		Ok(Runtime) => Runtime,
 
 		Err(_) => return None,
 	};
 
-	Some(Runtime.block_on(async {
+	Some(Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 		let Handle = Start(Options::From_Env(), |_| {});
 
 		match Handle.Materialize(Base).await {

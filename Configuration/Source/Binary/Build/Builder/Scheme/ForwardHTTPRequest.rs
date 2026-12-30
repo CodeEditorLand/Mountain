@@ -86,11 +86,13 @@ pub(crate) fn Fn(
 
 	// Use tokio runtime to make the request
 
-	std::thread::spawn(move || {
-		let rt = M!(tokio::runtime::Runtime::new()
+	Hosted::Execution::Spawn::Thread("mountain-forward-http", 0, move || {
+		let rt = M!(Hosted::Execution::Runtime::Build(
+			Hosted::Execution::Topology::Topology::Maintain().Tokio
+		)
 			|> Context("Failed to create runtime"))?;
 
-		rt.block_on(async {
+		Hosted::Execution::Runtime::Block_On_Owned(&rt, async {
 			// Connect to the service
 			let mut stream = M!(TcpStream::connect(&addr).await
 				|> Context("Failed to connect"))?;
@@ -210,7 +212,7 @@ pub(crate) fn Fn(
 			// are never corrupted by UTF-8 lossy conversion.
 			ParseHTTPResponse::Fn(&buffer)
 		})
-	})
+	}).expect("Hosted thread spawn")
 	.join()
 	.map_err(|e| format!("Thread panicked: {:?}", e))?
 }

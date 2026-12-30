@@ -29,7 +29,7 @@ pub fn InitializeAdvancedFeatures(
 
 	let features_clone = features.clone();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		match features_clone.StartMonitoring().await {
 			Err(e) => {
 				dev_log!(
@@ -41,7 +41,7 @@ pub fn InitializeAdvancedFeatures(
 
 			Ok(_) => {},
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Ok(())
 }

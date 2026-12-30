@@ -22,10 +22,13 @@ pub fn Fn() -> bool {
 		return false;
 	};
 
-	match std::thread::Builder::new()
-		.name("MountainSingleInstance".to_string())
-		.spawn(move || AcceptLoop::Fn(ListenerValue, TokenValue))
-	{
+	match Hosted::Execution::Spawn::Thread(
+		"MountainSingleInstance",
+
+		0,
+
+		move || AcceptLoop::Fn(ListenerValue, TokenValue),
+	) {
 		Ok(_) => {
 			dev_log!(
 				"lifecycle",

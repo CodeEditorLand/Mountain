@@ -191,7 +191,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			let CreateExtHostID = ExtHostTerminalID.clone();
 
-			tokio::spawn(async move {
+			Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 				tokio::time::sleep(std::time::Duration::from_millis(20)).await;
 
 				let CreatePayload = json!({
@@ -219,7 +219,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 					Ok(_) => {},
 				}
-			});
+			}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 			dev_log!(
 				"terminal",
@@ -427,7 +427,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		TerminalState.PTYInputTransmitter = Some(InputTransmitter);
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			while let Some(Data) = InputReceiver.recv().await {
 				match PTYWriter.write_all(Data.as_bytes()) {
 					Err(Error) => {
@@ -445,7 +445,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					Ok(_) => {},
 				}
 			}
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		let mut PTYReader =
 			PtyPair.master.try_clone_reader().map_err(|Error| {
@@ -540,7 +540,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		let (ChunkSender, mut ChunkReceiver) =
 			TokioMPSC::channel::<Vec<u8>>(64);
 
-		tokio::task::spawn_blocking(move || {
+		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 			let mut Buffer = [0u8; 8192];
 
 			loop {
@@ -558,9 +558,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					_ => break,
 				}
 			}
-		});
+		}).await;
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			while let Some(First) = ChunkReceiver.recv().await {
 				// Coalesce chunks already queued: a burst (build output,
 				// `yes`) arrives as several reads, and one fan-out per burst
@@ -807,7 +807,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					}
 				}
 			}
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		let TermIDForExit = TerminalIdentifier;
 
@@ -823,7 +823,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let EnvironmentClone = self.clone();
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			let ExitStatus = ChildProcess.wait();
 
 			// portable-pty's `Child::wait()` returns `io::Result<ExitStatus>`.
@@ -992,7 +992,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					Error
 				)));
 			}
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		// Let Sky render the new terminal panel without waiting for Cocoon
 		// to round-trip a notification. The `sky://` event channel is already
@@ -1033,7 +1033,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let CreateNonce = ShellIntegrationNonce.clone();
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			// 20 ms: enough for the Tauri invoke round-trip +
 			// `_ptys.set(id,pty)` to complete before
 			// `onProcessReady` fires. The original 120 ms was
@@ -1086,7 +1086,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 				Ok(_) => {},
 			}
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		dev_log!(
 			"terminal",
@@ -1413,9 +1413,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// the call inside `spawn_blocking` even though portable-pty's resize
 		// is nominally fast - SIGWINCH delivery can stall briefly when the
 		// child shell is ptrace-frozen or mid-syscall.
-		tokio::task::spawn_blocking(move || {
+		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 			Master.lock().resize(Size).map_err(|Error| Error.to_string())
-		})
+		}).await
 		.await
 		.map_err(|Error| {
 			Error_Common::Enum::IPCError {

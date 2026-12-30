@@ -3293,7 +3293,7 @@ pub async fn Fn(
 					_ => {},
 				}
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					match crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 
@@ -3316,7 +3316,7 @@ pub async fn Fn(
 							)
 						},
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Discard::Ack::Fn(Reason::New("Tree:EventForwarded"))
 			},
@@ -3648,8 +3648,8 @@ pub async fn Fn(
 				// pane number in split-editor layouts.
 				let Payload = json!({ "uri": URI, "selections": Selections, "viewColumn": ViewColumn });
 
-				tokio::spawn(async move {
-					tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -3657,8 +3657,8 @@ pub async fn Fn(
 
 							Payload
 						);
-					});
-				});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Discard::Ack::Fn(Reason::New("Sky:SelectionForwarded"))
 			},
@@ -3792,7 +3792,7 @@ pub async fn Fn(
 											})
 											.collect();
 
-										tokio::spawn(async move {
+										Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 											// Send in order: later batches'
 											// ranges assume earlier ones
 											// applied to Cocoon's model.
@@ -3805,7 +3805,7 @@ pub async fn Fn(
 													Event
 												);
 											}
-										});
+										}).expect("Hosted::Execution spawn requires a Tokio runtime");
 									}
 
 									false => {
@@ -3888,7 +3888,7 @@ pub async fn Fn(
 									)
 								]);
 
-								tokio::spawn(async move {
+								Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 									NotifyCocoon!(
 										"cocoon-main".to_string(),
 
@@ -3896,7 +3896,7 @@ pub async fn Fn(
 
 										Payload2
 									);
-								});
+								}).expect("Hosted::Execution spawn requires a Tokio runtime");
 							},
 						}
 					},
@@ -3945,8 +3945,8 @@ pub async fn Fn(
 				let _ = ApplicationHandle
 					.emit("sky://editor/active-changed", Payload.clone());
 
-				tokio::spawn(async move {
-					tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -3954,8 +3954,8 @@ pub async fn Fn(
 
 							Payload
 						);
-					});
-				});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				// Fire onLanguage:<id> activation event for the newly
 				// active editor so extensions that gate on the language
@@ -4026,8 +4026,8 @@ pub async fn Fn(
 			"sky:editor:visibleChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				tokio::spawn(async move {
-					tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4035,8 +4035,8 @@ pub async fn Fn(
 
 							Payload
 						);
-					});
-				});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Discard::Ack::Fn(Reason::New("Sky:VisibleEditorsForwarded"))
 			},
@@ -4073,8 +4073,8 @@ pub async fn Fn(
 
 				let Notifications = ApplySkyTabSnapshot(State, &Groups);
 
-				tokio::spawn(async move {
-					tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						for (Method, Body) in Notifications {
 							NotifyCocoon!(
 								"cocoon-main".to_string(),
@@ -4084,8 +4084,8 @@ pub async fn Fn(
 								Body
 							);
 						}
-					});
-				});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Discard::Ack::Fn(Reason::New("Sky:TabsForwarded"))
 			},
@@ -4101,8 +4101,8 @@ pub async fn Fn(
 			"sky:editor:visibleRangesChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				tokio::spawn(async move {
-					tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4110,8 +4110,8 @@ pub async fn Fn(
 
 							Payload
 						);
-					});
-				});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Discard::Ack::Fn(Reason::New("Sky:VisibleRangesForwarded"))
 			},
@@ -4127,8 +4127,8 @@ pub async fn Fn(
 			"sky:editor:optionsChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				tokio::spawn(async move {
-					tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4136,8 +4136,8 @@ pub async fn Fn(
 
 							Payload
 						);
-					});
-				});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Discard::Ack::Fn(Reason::New("Sky:OptionsForwarded"))
 			},
@@ -4299,8 +4299,8 @@ pub async fn Fn(
 					}
 				}
 
-				tokio::spawn(async move {
-					tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4319,8 +4319,8 @@ pub async fn Fn(
 								Params
 							);
 						}
-					});
-				});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Discard::Ack::Fn(Reason::New("Sky:DiffInformationForwarded"))
 			},
@@ -4335,8 +4335,8 @@ pub async fn Fn(
 			"sky:editor:viewColumnChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				tokio::spawn(async move {
-					tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4344,8 +4344,8 @@ pub async fn Fn(
 
 							Payload
 						);
-					});
-				});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Discard::Ack::Fn(Reason::New("Sky:ViewColumnForwarded"))
 			},

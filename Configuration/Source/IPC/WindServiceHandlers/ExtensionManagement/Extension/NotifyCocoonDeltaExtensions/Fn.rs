@@ -3,7 +3,7 @@
 /// Notifies Cocoon of added/removed extensions, pushes the refreshed language
 /// registry and activates `onStartupFinished` without blocking the caller.
 pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIDs:Vec<String>) {
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		match crate::Vine::Client::Dispatch::SendRequest::Fn(
 			&crate::Relay::Target::Const.to_string(),
 			"$deltaExtensions".to_string(),
@@ -84,7 +84,7 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIDs:Vec<String>) {
 				},
 			}
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 use serde_json::{Value, json};

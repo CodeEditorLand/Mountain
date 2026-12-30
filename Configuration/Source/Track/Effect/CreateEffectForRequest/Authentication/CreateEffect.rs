@@ -1179,7 +1179,7 @@ pub fn Fn<R:Runtime>(
 
 				let Code = UserCode.clone();
 
-				let Copied = match tokio::task::spawn_blocking(
+				let Copied = match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background,
 					move || -> Result<(), String> {
 						let mut Clipboard = arboard::Clipboard::new()
 							.map_err(|Error| Error.to_string())?;
@@ -1189,6 +1189,7 @@ pub fn Fn<R:Runtime>(
 							.map_err(|Error| Error.to_string())
 					},
 				)
+				.await
 				.await
 				{
 					Ok(Ok(())) => true,

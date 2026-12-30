@@ -1,4 +1,8 @@
 //! # Track::Pipeline::Generate::Fn: lower one record into Rust source.
+//!
+//! - Exact-only `Any` predicates share the `PREDICATE_STRINGS` pool and
+//!   `PREDICATE_START` offsets through the generated `Predicate_Any` builder;
+//!   every other predicate form is rendered by `Form` unchanged.
 
 /// Lower one record into Rust source.
 pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
@@ -26,14 +30,63 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 
 	Out.push_str("        _ => None,\n    }\n}\n\n");
 
-	Out.push_str("/// The predicate one domain's `Matches` states.\npub fn Predicate(Name:&str) -> Option<crate::Track::Predicate::Enum> {\n    match Name {\n");
+	let mut Predicate_Strings:Vec<&str> = Vec::new();
+
+	let mut Predicate_Start:Vec<u16> = vec![0];
+
+	let mut Predicate_Slice:Vec<Option<usize>> = Vec::new();
 
 	for Each in &Model.Domain {
+		if let Predicate::Any(Items) = &Each.Predicate {
+			if Items.iter().all(|Item| matches!(Item, Predicate::Exact(_))) {
+				for Item in Items {
+					if let Predicate::Exact(Text) = Item {
+						Predicate_Strings.push(Text.as_str());
+					}
+				}
+
+				Predicate_Start.push(Predicate_Strings.len() as u16);
+
+				Predicate_Slice.push(Some(Predicate_Start.len() - 2));
+
+				continue;
+			}
+		}
+
+		Predicate_Slice.push(None);
+	}
+
+	if !Predicate_Strings.is_empty() {
+		Push_Strings(
+			&mut Out,
+			"Exact methods of the `Any` predicates in first-seen order.",
+			"PREDICATE_STRINGS",
+			&Predicate_Strings,
+		);
+
+		Push_Column_U16(
+			&mut Out,
+			"Prefix offsets into PREDICATE_STRINGS per `Any` predicate.",
+			"PREDICATE_START",
+			&Predicate_Start,
+		);
+
+		Out.push_str("/// Build one `Any` predicate from the pooled exact methods.\nfn Predicate_Any(Index:usize) -> crate::Track::Predicate::Enum {\n    crate::Track::Predicate::Enum::Any(\n        PREDICATE_STRINGS[PREDICATE_START[Index] as usize..PREDICATE_START[Index + 1] as usize]\n            .iter()\n            .map(|Each| crate::Track::Predicate::Enum::Exact(String::from(*Each)))\n            .collect(),\n    )\n}\n\n");
+	}
+
+	Out.push_str("/// The predicate one domain's `Matches` states.\npub fn Predicate(Name:&str) -> Option<crate::Track::Predicate::Enum> {\n    match Name {\n");
+
+	for (Index, Each) in Model.Domain.iter().enumerate() {
+		let Value = match Predicate_Slice[Index] {
+			Some(Slice) => format!("Predicate_Any({Slice})"),
+
+			None => Form(&Each.Predicate),
+		};
+
 		let _ = write!(
 			Out,
 			"        {:?} => Some({}),\n",
-			Each.Name,
-			Form(&Each.Predicate)
+			Each.Name, Value
 		);
 	}
 
@@ -177,6 +230,27 @@ fn Push_Strings(Out:&mut String, Doc:&str, Name:&str, Values:&[&str]) {
 	let _ = write!(Out, "];\n\n");
 }
 
+/// Append one `&[u16]` column declaration, sixteen values per line.
+fn Push_Column_U16(Out:&mut String, Doc:&str, Name:&str, Values:&[u16]) {
+	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[u16] = &[\n");
+
+	for Chunk in Values.chunks(16) {
+		let _ = write!(Out, "    ");
+
+		for (Index, Each) in Chunk.iter().enumerate() {
+			if Index > 0 {
+				let _ = write!(Out, ", ");
+			}
+
+			let _ = write!(Out, "{}", Each);
+		}
+
+		Out.push_str(",\n");
+	}
+
+	Out.push_str("];\n\n");
+}
+
 /// Append one `&[u8]` column declaration, sixteen values per line.
 fn Push_Column_U8(Out:&mut String, Doc:&str, Name:&str, Values:&[u8]) {
 	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[u8] = &[\n");
@@ -202,3 +276,4 @@ use std::fmt::Write as _;
 
 use super::Form::Fn as Form;
 use crate::Track::Model::Record;
+use crate::Track::Predicate::Enum::Type as Predicate;

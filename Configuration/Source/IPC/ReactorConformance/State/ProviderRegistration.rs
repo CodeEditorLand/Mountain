@@ -558,7 +558,7 @@ pub fn Fn() -> Suite {
 							for Index in 0..12u32 {
 								let Handle = State.LanguageProviders.clone();
 
-								Tasks.push(tokio::spawn(async move {
+								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 									let Handle_Number = 100 + Index;
 
 									let Language = if Index % 2 == 0 {
@@ -573,7 +573,7 @@ pub fn Fn() -> Suite {
 											Provider(Handle_Number, Language),
 										)
 										.await;
-								}));
+								}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 							}
 
 							for Task in Tasks {

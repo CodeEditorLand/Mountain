@@ -98,7 +98,7 @@ pub async fn Fn(
 	);
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelChanged".to_string(),
@@ -109,7 +109,7 @@ pub async fn Fn(
 			]),
 		)
 		.await;
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Ok(json!({
 		"content": NewContent,

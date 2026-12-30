@@ -440,7 +440,7 @@ pub(crate) async fn Commit_Install(
 
 	let InstallRoot = UserExtensionDirectory();
 
-	let Joined = M!(tokio::task::spawn_blocking(move || {
+	let Joined = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 		VSIXInstaller::Install::InstallVSIX_WithPlatform::Fn(
 			&VSIXPath,
 
@@ -448,7 +448,7 @@ pub(crate) async fn Commit_Install(
 
 			RequestedPlatform.as_deref(),
 		)
-	})
+	}).await
 	.await
 	|> Context("extensions:install join error"))?;
 
@@ -573,11 +573,11 @@ pub(crate) async fn Commit_Install(
 				let Previous_Path_For_Blocking = Previous_Path.clone();
 
 				// swallow-policy: justified: cleanup of the replaced extension path is best-effort; join result is informational
-				let _ = tokio::task::spawn_blocking(move || {
+				let _ = Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 					VSIXInstaller::Install::UninstallExtension::Fn(
 						&Previous_Path_For_Blocking,
 					)
-				})
+				}).await
 				.await;
 			}
 		}

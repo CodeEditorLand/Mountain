@@ -39,7 +39,7 @@ pub(crate) fn Fn(
 
 	let State = State.clone();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		loop {
 			tokio::time::sleep(DeferredPollInterval).await;
 
@@ -85,7 +85,7 @@ pub(crate) fn Fn(
 
 			return;
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};

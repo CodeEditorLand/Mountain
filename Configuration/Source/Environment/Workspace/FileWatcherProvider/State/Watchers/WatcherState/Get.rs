@@ -35,7 +35,7 @@ impl WatcherState {
 
 				let state_clone = state.clone();
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					use tauri::Emitter;
 
 					while let Some(
@@ -271,7 +271,7 @@ impl WatcherState {
 
 						futures::future::join_all(Sends).await;
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				state
 			})

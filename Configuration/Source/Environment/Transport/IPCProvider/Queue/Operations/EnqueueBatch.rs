@@ -39,9 +39,9 @@ pub fn Fn(SideCarIdentifier:&str, Notifications:Vec<(String, Value)>) -> usize {
 	if ShouldFlush {
 		let SideCarForTask = SideCarIdentifier.to_string();
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			Flush(SideCarForTask).await;
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 	}
 
 	Depth

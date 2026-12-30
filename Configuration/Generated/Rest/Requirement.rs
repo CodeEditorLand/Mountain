@@ -18,24 +18,31 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+/// Shared string pool for the packed string columns.
+const STRINGS:&[&'static str] = &[
+	"Rest",
+	"Model::Gate",
+	"Satisfied",
+];
+
 /// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
 	"Channels.Projection_Current", "Commands.Projection_Current", "Conditions.Projection_Current", "Extensions.Projection_Current", "Proxies.Projection_Current", "Schemas.Projection_Current", "Services.Projection_Current", "Workarounds.Projection_Current",
 ];
 
 /// Packed column COLUMN_1 in row order.
-const COLUMN_1:&[&'static str] = &[
-	"Rest", "Rest", "Rest", "Rest", "Rest", "Rest", "Rest", "Rest",
+const COLUMN_1:&[u16] = &[
+	0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
 /// Packed column COLUMN_2 in row order.
-const COLUMN_2:&[&'static str] = &[
-	"Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate",
+const COLUMN_2:&[u16] = &[
+	1, 1, 1, 1, 1, 1, 1, 1,
 ];
 
 /// Packed column COLUMN_3 in row order.
-const COLUMN_3:&[&'static str] = &[
-	"Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied",
+const COLUMN_3:&[u16] = &[
+	2, 2, 2, 2, 2, 2, 2, 2,
 ];
 
 const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
@@ -48,7 +55,7 @@ const fn Build_All() -> [(&'static str, &'static str, &'static str, &'static str
 	let mut Index = 0usize;
 
 	while Index < 8 {
-		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index], COLUMN_3[Index]);
+		Out[Index] = (COLUMN_0[Index], Text(STRINGS, COLUMN_1, Index), Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index));
 
 		Index += 1;
 	}

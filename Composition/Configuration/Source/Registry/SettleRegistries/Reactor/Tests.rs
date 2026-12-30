@@ -1066,3 +1066,80 @@ fn Layout_Mismatch_In_Record_Falls_Back() {
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 2, "layout mismatch must miss");
 }
+
+#[test]
+fn Cache_Decisions_Record_Shared_Metrics() {
+	let Temp = Temp::New("shared-metrics");
+
+	let (Context, Knowledge) = Fixture(&Temp);
+
+	let Slots = Slots();
+
+	let Calls = AtomicUsize::new(0);
+
+	let Before = Hosted::Cache::Metrics::Shared().Snapshot();
+
+	let (First, _) = Once(
+		&Context,
+		&Knowledge,
+		&Slots,
+		Execute(&Calls, &Context.Generated, &Context.Expanded, "v1"),
+	);
+
+	assert_eq!(First, Ok(2));
+
+	let After_Miss = Hosted::Cache::Metrics::Shared().Snapshot();
+
+	assert!(After_Miss.Misses >= Before.Misses + 1);
+
+	assert!(After_Miss.Writes >= Before.Writes + 1);
+
+	let (Second, _) = Once(
+		&Context,
+		&Knowledge,
+		&Slots,
+		Execute(&Calls, &Context.Generated, &Context.Expanded, "SHOULD-NOT-RUN"),
+	);
+
+	assert_eq!(Second, Ok(2));
+
+	let After_Hit = Hosted::Cache::Metrics::Shared().Snapshot();
+
+	assert!(After_Hit.Hits >= Before.Hits + 1);
+
+	std::fs::remove_file(Context.Generated.join("A.rs")).expect("remove output");
+
+	let (Third, _) = Once(
+		&Context,
+		&Knowledge,
+		&Slots,
+		Execute(&Calls, &Context.Generated, &Context.Expanded, "SHOULD-NOT-RUN"),
+	);
+
+	assert_eq!(Third, Ok(2));
+
+	let After_Repair = Hosted::Cache::Metrics::Shared().Snapshot();
+
+	assert!(After_Repair.Repairs >= Before.Repairs + 1);
+
+	let At = Record_Path(&Context, "settle");
+
+	std::fs::write(&At, b"corrupt record").expect("corrupt record");
+
+	let Before_Corrupt = Hosted::Cache::Metrics::Shared().Snapshot();
+
+	let (Fourth, _) = Once(
+		&Context,
+		&Knowledge,
+		&Slots,
+		Execute(&Calls, &Context.Generated, &Context.Expanded, "v2"),
+	);
+
+	assert_eq!(Fourth, Ok(2));
+
+	let After_Corrupt = Hosted::Cache::Metrics::Shared().Snapshot();
+
+	assert!(After_Corrupt.Corrupt >= Before_Corrupt.Corrupt + 1);
+
+	assert!(After_Corrupt.Misses >= Before_Corrupt.Misses + 1);
+}

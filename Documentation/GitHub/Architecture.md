@@ -469,7 +469,7 @@ lifecycle:
    `Network*` variables and the diagnostics allowlist
 4. **Process spawn**: `tokio::process::Command` spawns the resolved Node binary
    with the [Cocoon][Cocoon] 🦋 entry script, a cleared environment, the built
-   environment map and piped stdin/stdout/stderr; `SpawnCocoonIOForwarders`
+   environment map and piped stdin/stdout/stderr; `ForwardCocoonLogs`
    forwards output to the dev log
 5. **Handshake**: the sidecar hosts the vanilla VS Code extension host and
    self-handshakes over `RPCProtocol` (`Ready` -> `IExtensionHostInitData` ->

@@ -5,13 +5,15 @@
 //! - `Table::Type`: domain name to the ordered `(method, kind)` rows that
 //!   domain claims.
 //! - `Fn::Fn(Source) -> Result<Table::Type, String>`: finds the `Rows` const,
-//!   requires a reference to (or a bare) array of `(domain, method, kind)`
-//!   string triples, and returns the rows grouped by domain in source order.
+//!   requires a literal array or the compact `STRINGS` +
+//!   `ROW_DOMAIN`/`ROW_METHOD`/`ROW_KIND` columns decoded by `Build_Rows`,
+//!   and returns the rows grouped by domain in source order.
 //! - `MUST` keep only the kinds `Exact`, `Prefix`, `Suffix` and `Gate`, and
 //!   refuse any other kind naming the domain and method (mechanism: `match`).
-//! - Refuses a missing `Rows` const, a value that is not an array, a row that
-//!   is not a string triple and a duplicate `(domain, method, kind)` row by
-//!   returning `Err` (mechanism: `Result` and `match`).
+//! - Refuses a missing `Rows` const, a value that is not an array or compact
+//!   table, a row that is not a string triple and a duplicate
+//!   `(domain, method, kind)` row by returning `Err` (mechanism: `Result` and
+//!   `match`).
 //!
 //! ## Limits
 //!

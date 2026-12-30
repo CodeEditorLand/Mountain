@@ -5,10 +5,12 @@
 //! - `Fn(At:&Path) -> Result<String, String>`: render
 //!   `Configuration/Generated/Rest/EffectClaims.rs` from the typed
 //!   `Store::Upstream::EffectClaim` rows of `At` (`Target/Knowledge.redb`).
-//! - `MUST` emit every fact row in fact order as `(domain, method, kind)` in
-//!   the literal `Rows` table, and derive the `Claims` and `Kinds` slices from
-//!   `Rows` through packed domain/index columns and const builders, keeping the
-//!   `Matches`, `Claimed` and `Domain` lookups.
+//! - `MUST` emit every fact row in fact order as `(domain, method, kind)`
+//!   through one shared `STRINGS` pool plus numeric `ROW_DOMAIN`/`ROW_METHOD`/
+//!   `ROW_KIND` columns decoded by the const `Build_Rows` builder into `Rows`,
+//!   and derive the `Claims` and `Kinds` slices from `Rows` through packed
+//!   domain/index columns and const builders, keeping the `Matches`, `Claimed`
+//!   and `Domain` lookups.
 //! - Deterministic: the same rows yield identical text; no timestamps.
 //!
 //! ## Limits
@@ -44,21 +46,76 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 			.push((Each.Method.as_str(), Each.Kind.as_str()));
 	}
 
+	let mut Strings:Vec<&str> = Vec::new();
+
+	let mut String_Index:BBTreeMap<&str, u16> = BBTreeMap::new();
+
+	let mut Domain_Column:Vec<u16> = Vec::new();
+
+	let mut Method_Column:Vec<u16> = Vec::new();
+
+	let mut Kind_Column:Vec<u16> = Vec::new();
+
+	for Each in &Parsed {
+		Domain_Column.push(Intern(
+			Each.Domain.as_str(),
+			&mut Strings,
+			&mut String_Index,
+		));
+
+		Method_Column.push(Intern(
+			Each.Method.as_str(),
+			&mut Strings,
+			&mut String_Index,
+		));
+
+		Kind_Column.push(Intern(
+			Each.Kind.as_str(),
+			&mut Strings,
+			&mut String_Index,
+		));
+	}
+
 	let mut Out = String::new();
 
 	Out.push_str("// Effect claims derived by Maintain Build Mountain from Rest's effectClaims fact.\n// Do not edit by hand.\n\n");
 
-	Out.push_str("/// Every claim row: `(domain, method, kind)` with `kind` one of\n/// `Exact`, `Prefix`, `Suffix` or `Gate`.\npub const Rows: &[(&str, &str, &str)] = &[\n");
+	Push_Strings(
+		&mut Out,
+		"Shared string pool for `Rows`, in first-occurrence order.",
+		"STRINGS",
+		&Strings,
+	);
 
-	for Each in &Parsed {
-		let _ = write!(
-			Out,
-			"    ({:?}, {:?}, {:?}),\n",
-			Each.Domain, Each.Method, Each.Kind
-		);
-	}
+	Push_Column(
+		&mut Out,
+		"Row domain index into STRINGS.",
+		"ROW_DOMAIN",
+		&Domain_Column,
+	);
 
-	Out.push_str("];\n");
+	Push_Column(
+		&mut Out,
+		"Row method index into STRINGS.",
+		"ROW_METHOD",
+		&Method_Column,
+	);
+
+	Push_Column(
+		&mut Out,
+		"Row kind index into STRINGS.",
+		"ROW_KIND",
+		&Kind_Column,
+	);
+
+	let Row_Count = Parsed.len();
+
+	let _ = write!(
+		Out,
+		"const fn Build_Rows() -> [(&'static str, &'static str, &'static str); {Row_Count}] {{\n    let mut Out:[(&'static str, &'static str, &'static str); {Row_Count}] = [(\"\", \"\", \"\"); {Row_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Row_Count} {{\n        Out[Index] = (STRINGS[ROW_DOMAIN[Index] as usize], STRINGS[ROW_METHOD[Index] as usize], STRINGS[ROW_KIND[Index] as usize]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"
+	);
+
+	Out.push_str("/// Every claim row: `(domain, method, kind)` with `kind` one of\n/// `Exact`, `Prefix`, `Suffix` or `Gate`.\npub const Rows: &[(&str, &str, &str)] = &Build_Rows();\n\n");
 
 	let Exact_Domains:Vec<&str> = Exact.keys().copied().collect();
 
@@ -159,6 +216,25 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 	Out.push_str(Tail);
 
 	Ok(Out)
+}
+
+/// Intern one string into the shared pool, returning its `u16` index.
+fn Intern<'a>(
+	Value:&'a str,
+	Pool:&mut Vec<&'a str>,
+	Index:&mut BBTreeMap<&'a str, u16>,
+) -> u16 {
+	if let Some(Existing) = Index.get(&Value) {
+		return *Existing;
+	}
+
+	let At = Pool.len() as u16;
+
+	Pool.push(Value);
+
+	let _ = Index.insert(Value, At);
+
+	At
 }
 
 /// Append one `&[&str]` declaration on one line.

@@ -99,7 +99,7 @@ pub fn Fn() {
 
 	let Runtime = Boot.Runtime;
 
-	Runtime.block_on(async move {
+	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
 		let Some(Prepared) = super::State::Prepare::Fn(
 			Boot.InitialFolders,
 			Boot.WorkSpaceConfigurationPath,

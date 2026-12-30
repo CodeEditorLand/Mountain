@@ -172,7 +172,7 @@ fn RegisterCommands(
 
 	let (Done, Wait) = std::sync::mpsc::sync_channel::<Result<(), String>>(1);
 
-	tauri::async_runtime::spawn(async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 		let _ = Done.send(CommandRegister(&Handle, &State, Relay).await);
 	});
 

@@ -68,7 +68,7 @@ fn CancelSignal(Token:Cancellation) -> watch::Receiver<bool> {
 		return Receiver;
 	}
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		tokio::select! {
 			biased;
 
@@ -78,7 +78,7 @@ fn CancelSignal(Token:Cancellation) -> watch::Receiver<bool> {
 
 			() = Sender.closed() => {},
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Receiver
 }

@@ -2,7 +2,7 @@
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const Const:[&str; 3] = [
-	"Configuration/Source/RPC/CocoonService/Workspace/SaveAll.rs:28 Fn emits sky://editor/saveAll with {includeUntitled}",
-	"Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/SaveAll.rs:27 Fn emits sky://editor/saveAll with {includeUntitled}",
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace/CreateEffect.rs:532 saveAll routes through sky://workspace/saveAll",
+	"Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/Workspace/SaveAll.rs:44 Fn emits sky://editor/saveAll with {includeUntitled}",
+	"Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Document/SaveAll.rs:33 Fn emits sky://editor/saveAll with {includeUntitled}",
+	"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace/CreateEffect.rs:614 saveAll routes through sky://workspace/saveAll",
 ];

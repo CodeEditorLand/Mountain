@@ -46,11 +46,11 @@ pub fn Fn() {
 
 	Watch::Fn(format!("debugrepl listening on 127.0.0.1:{Port}"));
 
-	std::thread::spawn(move || {
+	Hosted::Execution::Spawn::Thread("land-thread", 0, move || {
 		for Stream in Listener.incoming().flatten() {
-			std::thread::spawn(move || Serve::Fn(Stream));
+			Hosted::Execution::Spawn::Thread("land-thread", 0, move || Serve::Fn(Stream)).expect("Hosted thread spawn");
 		}
-	});
+	}).expect("Hosted thread spawn");
 }
 
 use std::net::TcpListener;

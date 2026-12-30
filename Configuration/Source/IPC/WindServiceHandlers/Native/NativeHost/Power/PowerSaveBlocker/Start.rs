@@ -96,9 +96,12 @@ pub fn Fn() -> Result<Value, String> {
 
 		let (StopSender, StopReceiver) = std::sync::mpsc::channel::<()>();
 
-		let Thread = std::thread::Builder::new()
-			.name(String::from("land-power-save-blocker"))
-			.spawn(move || {
+		let Thread = Hosted::Execution::Spawn::Thread(
+			"land-power-save-blocker",
+
+			0,
+
+			move || {
 				unsafe {
 					SetThreadExecutionState(
 						ES_CONTINUOUS

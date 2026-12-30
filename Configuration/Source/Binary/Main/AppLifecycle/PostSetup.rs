@@ -35,12 +35,12 @@ pub fn Fn(
 
 	PostSetupRoute:crate::Route::Record::Struct,
 
-	DirsReady:tauri::async_runtime::JoinHandle<()>,
+	DirsReady:tokio::task::JoinHandle<()>,
 ) {
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [PostSetup] Async initialization work
 	// -------------------------------------------------------------------------
-	tauri::async_runtime::spawn(async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 		dev_log!("lifecycle", "[Lifecycle] [PostSetup] Starting...");
 
 		// Unified core: `RouteCocoon` is compiled in every flavor, so the
@@ -199,7 +199,7 @@ pub fn Fn(
 
 			let AirEnvironment = PostSetupEnvironment.clone();
 
-			tauri::async_runtime::spawn(async move {
+			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
 				#[cfg(feature = "Telemetry")]
 				let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
 

@@ -40,7 +40,7 @@ pub(crate) async fn Fn(
 			true
 		}
 	} {
-		tokio::spawn(RunPriorityDispatcher(SideCarIdentifier.to_string()));
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, RunPriorityDispatcher(SideCarIdentifier.to_string())).expect("Hosted::Execution spawn requires a Tokio runtime");
 	}
 
 	Receiver.await.map_err(|_| {

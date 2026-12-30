@@ -14,7 +14,7 @@ pub fn Fn(
 	// Start synchronization
 	let sync_clone = sync.clone();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		match sync_clone.StartSynchronization().await {
 			Err(e) => {
 				dev_log!(
@@ -27,7 +27,7 @@ pub fn Fn(
 
 			Ok(_) => {},
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Ok(())
 }

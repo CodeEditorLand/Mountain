@@ -30,8 +30,6 @@ impl Struct {
 	}
 }
 
-#[cfg(not(feature = "ReactorTestProvider"))]
-
 use crate::ApplicationState::State::TestProviderState::Struct;
 #[cfg(not(feature = "ReactorTestProvider"))]
 use crate::Environment::TestProvider::{TestControllerState, TestRun};

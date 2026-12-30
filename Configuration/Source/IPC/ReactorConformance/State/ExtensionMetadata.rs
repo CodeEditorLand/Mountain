@@ -801,7 +801,7 @@ pub fn Fn() -> Suite {
 							for Index in 0..16u32 {
 								let State = State.clone();
 
-								Tasks.push(tokio::spawn(async move {
+								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 									let ID = format!("publisher.ext-{Index}");
 
 									let Merged = State
@@ -824,7 +824,7 @@ pub fn Fn() -> Suite {
 										Some(Merged),
 										"the reply is sent after the snapshot is published"
 									);
-								}));
+								}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 							}
 
 							for Task in Tasks {
@@ -847,7 +847,7 @@ pub fn Fn() -> Suite {
 							for Index in 0..16u32 {
 								let State = State.clone();
 
-								Tasks.push(tokio::spawn(async move {
+								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 									let mut Metadata = Map::new();
 
 									Metadata.insert(
@@ -859,7 +859,7 @@ pub fn Fn() -> Suite {
 										.Merge("publisher.shared", &Metadata)
 										.await
 										.expect("shared merge");
-								}));
+								}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 							}
 
 							for Task in Tasks {
@@ -896,9 +896,9 @@ pub fn Fn() -> Suite {
 							for _ in 0..8u32 {
 								let State = State.clone();
 
-								Clears.push(tokio::spawn(async move {
+								Clears.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 									State.Clear().await.expect("clear")
-								}));
+								}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 							}
 
 							let mut Removed = 0usize;

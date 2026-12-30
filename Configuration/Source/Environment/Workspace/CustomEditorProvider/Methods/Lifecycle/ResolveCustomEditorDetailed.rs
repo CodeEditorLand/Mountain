@@ -103,7 +103,7 @@ impl MountainEnvironment {
 
 			let OutlineHandle = WebviewPanelHandle.clone();
 
-			let _ = tokio::spawn(async move {
+			let _ = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 				M!(Environment
 				.ResolveCustomEditorOutline(
 					OutlineViewType,
@@ -123,7 +123,7 @@ impl MountainEnvironment {
 
 					Error
 				)));
-			});
+			}).expect("Hosted::Execution spawn requires a Tokio runtime");
 		}
 
 		Ok(())

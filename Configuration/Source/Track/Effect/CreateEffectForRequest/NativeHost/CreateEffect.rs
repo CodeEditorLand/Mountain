@@ -65,9 +65,10 @@ pub fn Fn<R:Runtime>(
 
 				let uri_owned = uri.clone();
 
-				let result = M!(tokio::task::spawn_blocking(move || {
+				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
 					open::that_detached(uri_owned)
 				})
+				.await
 				.await
 				|> Context("NativeHost.OpenExternal join error"))?;
 
