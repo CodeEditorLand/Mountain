@@ -2,7 +2,7 @@
 
 #[test]
 fn Fn() {
-	let Rows = OverrideSurfaces::SURFACES;
+	let Rows = OverrideSurfaces::Rows();
 
 	assert_eq!(Rows.len(), 195, "override row count");
 

@@ -5,7 +5,7 @@
 pub fn Fn(Surface:&str, Generated:&'static str) -> &'static str {
 	#[cfg(feature = "Surface_Override")]
 	if let Some(Row) =
-		OverrideSurfaces::SURFACES.iter().find(|Row| Row.Surface == Surface)
+		OverrideSurfaces::Rows().iter().find(|Row| Row.Surface == Surface)
 	{
 		return Row.Provider;
 	}

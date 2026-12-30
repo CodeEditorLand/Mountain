@@ -5391,7 +5391,7 @@ enum DomainFamilyTier {
 	Git,
 }
 
-/// Resolved `TierRoutesToNode` flags the domain fast path mirrors from the
+/// Resolved `FamilyRoutesToNode` flags the domain fast path mirrors from the
 /// Echo dispatcher: `true` when the named family's tier routes to Node and
 /// its Echo arm forwards the whole family to Cocoon.
 #[cfg(feature = "ReactorDomainCommands")]

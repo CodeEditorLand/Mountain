@@ -222,7 +222,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		"Configuration/Source/VSCodeAPI",
 		"Configuration/Source/ExtHostRPC",
 		"Configuration/Source/VSCode",
-		"Configuration/Generated/Surface/Surfaces.rs",
 	] {
 		Watch_If_Exists(&Root.join(Each));
 	}

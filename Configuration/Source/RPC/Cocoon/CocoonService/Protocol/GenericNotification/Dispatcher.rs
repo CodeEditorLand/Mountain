@@ -265,7 +265,7 @@ pub async fn Fn(
 				);
 
 			let Outcome = crate::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run(
-				Service.Environment.as_ref(),
+				&*Service.Environment,
 				vec![
 					serde_json::json!("set"),
 					serde_json::json!(FullKey),
@@ -306,7 +306,7 @@ pub async fn Fn(
 				);
 
 			let Outcome = crate::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run(
-				Service.Environment.as_ref(),
+				&*Service.Environment,
 				vec![serde_json::json!("delete"), serde_json::json!(FullKey)],
 			)
 			.await

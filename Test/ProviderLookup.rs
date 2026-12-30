@@ -47,5 +47,8 @@ pub mod Resolution;
 #[path = "ProviderLookup/Support.rs"]
 mod Support;
 
-#[path = "../Configuration/Override/Surface/Surfaces.rs"]
-mod OverrideSurfaces;
+mod OverrideSurfaces {
+	pub fn Rows() -> &'static [LibraryMountain::Surface::Projection::Surfaces::Row] {
+		LibraryMountain::Surface::Projection::Surfaces::Override_Rows()
+	}
+}

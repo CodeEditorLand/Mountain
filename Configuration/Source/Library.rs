@@ -234,7 +234,7 @@ Grammar::ModuleTree! {
 
 	Family: "VSCodeAPI",
 
-	Surfaces: "Configuration/Generated/Surface/Surfaces.rs",
+	Surfaces: "Configuration/Generated/Transport/SurfaceDescriptor.rs",
 }
 
 // Manual `ExtHostRPC` tiles: one file per shape/method surface under
@@ -249,7 +249,7 @@ Grammar::ModuleTree! {
 
 	Family: "ExtHostRPC",
 
-	Surfaces: "Configuration/Generated/Surface/Surfaces.rs",
+	Surfaces: "Configuration/Generated/Transport/SurfaceDescriptor.rs",
 }
 
 /// Rest-fact tables compiled into the binary (each one `include!`d from

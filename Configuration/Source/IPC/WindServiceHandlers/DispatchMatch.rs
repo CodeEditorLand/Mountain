@@ -81,7 +81,7 @@
 //! `Invoke::ForwardToCocoon`'s `forward_to_cocoon!` macro (imported with
 //! `#[macro_use]`), the tier consts, `Tier::Routing::RouteTier::Enum`,
 //! `Tier::Routing::RouteTiers::Const`, `Tier::Routing::ResolveRouteTier::Fn`,
-//! `Tier::Routing::TierRoutesToNode::Fn`, the Sky model-change parsers, the Sky
+//! `Tier::Routing::FamilyRoutesToNode::Fn`, the Sky model-change parsers, the Sky
 //! tab mirror helpers, `Invoke::LoggerMessage::Fn` and
 //! `Invoke::RegisterWindIPCHandlers::Fn`. The `call!` macro is defined inside
 //! `Invoke::MountainIPCInvoke::Fn` and expands against the function's local

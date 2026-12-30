@@ -56,7 +56,7 @@ fn Fn() {
 		);
 
 		#[cfg(feature = "Surface_Override")]
-		let ExpectedState = if OverrideSurfaces::SURFACES
+		let ExpectedState = if OverrideSurfaces::Rows()
 			.iter()
 			.any(|Override| Override.Surface == Row.Surface)
 		{
@@ -251,7 +251,7 @@ fn Fn() {
 
 	// Authored overrides reuse the generated identity and win under
 	// Surface_Override.
-	let OverrideRows = OverrideSurfaces::SURFACES;
+	let OverrideRows = OverrideSurfaces::Rows();
 
 	assert_eq!(OverrideRows.len(), 195, "override row count");
 

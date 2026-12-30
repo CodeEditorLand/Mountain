@@ -109,29 +109,14 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 		}
 	}
 
-	let Surfaces = M!((std::fs::read_to_string(
-		Configuration.join("Generated").join("Surface").join("Surfaces.rs"),
-	)) |> Context("boundary: Surfaces.rs"))?;
+	let Surfaces = crate::Generated_Transport_SurfaceDescriptor::By_Family("Surface");
 
-	let Count = |Name:&str| -> Option<usize> {
-		let Marker = format!("const {Name}: usize = ");
+	Summary.Generated_Rows = Surfaces.len();
 
-		let Start = Surfaces.find(&Marker)? + Marker.len();
-
-		let End = Surfaces[Start..].find(';')? + Start;
-
-		Surfaces[Start..End]
-			.trim()
-			.trim_end_matches("usize")
-			.parse::<usize>()
-			.ok()
-	};
-
-	Summary.Generated_Rows = Count("SURFACE_COUNT")
-		.unwrap_or_else(|| Surfaces.matches("Provider: \"").count());
-
-	Summary.Generated_Candidate_Rows = Count("SURFACE_CANDIDATE_COUNT")
-		.unwrap_or_else(|| Surfaces.matches("State: \"Generated\"").count());
+	Summary.Generated_Candidate_Rows = Surfaces
+		.iter()
+		.filter(|Each| Each.RowState == "Generated")
+		.count();
 
 	Summary.Plane_Declared =
 		M!((std::fs::read_to_string(MountainRoot.join("README.md"))) |> Context("boundary: README.md"))?
