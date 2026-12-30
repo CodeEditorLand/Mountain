@@ -13,7 +13,8 @@
 //!     `(signature, value)` order;
 //!   - unknown `sign:*` commands return `None`.
 //! - `Sign_With(Key, Value) -> String` and `Validate_With(Key, Value,
-//!   Signature) -> bool`: pure HMAC helpers (inline-tested).
+//!   Signature) -> bool`: pure HMAC-SHA256 helpers over the one
+//!   `Hosted::Digest::HMAC` owner (inline-tested).
 //! - `Key() -> Vec<u8>`: reads or creates a 32-byte key at
 //!   `<data_dir>/Land/signing.key` (cached for the process; generated with
 //!   `rand` when absent).
@@ -26,9 +27,6 @@
 //! - When the key file cannot be read or created, falls back to an ephemeral
 //!   random key (signatures do not survive a restart).
 //! - Does not expire messages or track used signatures.
-
-#[path = "Sign/Hmac_SHA256.rs"]
-mod Hmac_SHA256;
 
 #[path = "Sign/Constant_Time_Equal.rs"]
 mod Constant_Time_Equal;

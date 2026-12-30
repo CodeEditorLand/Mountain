@@ -429,6 +429,9 @@ selected by the `VinegRPC`/`VinegRPCWeb` routes through [Wind][Wind] 🍃's
 router accepts HTTP/1.1 and installs `gRPCWebLayer` so the renderer's
 `ConnectWeb` transport can reach the same loopback port; the Tauri window
 injects the endpoint, session token and shell into `window.__LAND_GRPC_*`.
+Those `__LAND_GRPC_*` names are frozen `__LAND_*` SCREAMING_SNAKE_CASE
+renderer wire globals (`GRPC` uppercase by convention), preserved verbatim
+across Mountain/Sky/Wind.
 
 ### Port Map 🔌
 

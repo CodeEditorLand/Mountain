@@ -994,6 +994,9 @@ Route branches in the boot path:
   `gRPCWebLayer` (binary gRPC-Web + CORS preflight/headers + trailer frame;
   `application/grpc-web-text` is 415), and the Tauri window injects the
   endpoint/session token/shell into the renderer globals (`__LAND_GRPC_*`).
+  Those globals are frozen `__LAND_*` SCREAMING_SNAKE_CASE renderer wire
+  names (`GRPC` uppercase by convention), preserved verbatim across
+  Mountain/Sky/Wind.
   Every gRPC route requires `RouteCocoon` (including
   `ExtensionHost=None`/`GroveWASM`/`WebWorker`), because the renderer client
   still needs the [Vine][Vine] 🌿 server compiled. Limits: binary gRPC-Web only;

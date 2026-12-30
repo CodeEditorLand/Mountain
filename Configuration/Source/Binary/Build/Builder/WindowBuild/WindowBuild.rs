@@ -58,6 +58,11 @@
 //!   `window.__LAND_GRPC_SHELL__` before any page script runs, so Sky's
 //!   `LoadgRPCRendererClient` can construct `CreategRPCChannelClient({
 //!   Endpoint, Token, Shell })`.
+//!   The `window.__LAND_GRPC_*` property names are frozen renderer wire
+//!   globals (`__LAND_*` SCREAMING_SNAKE_CASE preserved verbatim; `GRPC` is
+//!   uppercase by convention like `MOUNTAIN_GRPC_*`), shared with Sky's
+//!   `InstallHost`/`CreategRPCBridge` and Wind's `gRPCChannelClient`; rename
+//!   only with a coordinated producer/consumer compatibility migration.
 //! - `FolderQuery::Fn() -> String`: returns `workspace=<encoded file: URI>` for
 //!   a boot-resolved `.code-workspace` file, else `folder=<encoded>` for the
 //!   boot-resolved initial folder (CLI `--Folder` / `Open` env / recent list /
@@ -439,7 +444,9 @@ pub fn Fn(
 		// OXC parse/bind/emit pipeline (`Script::Bind`) into the runtime link.
 		// The `*_VALUE__` placeholders appear only in expression position in
 		// gRPCConfig.ts; the `window.__LAND_GRPC_*__` property names are
-		// distinct and stay untouched.
+		// distinct, stay untouched and are frozen renderer wire globals
+		// (`__LAND_*` SCREAMING_SNAKE_CASE, preserved verbatim; `GRPC` is
+		// uppercase by convention like `MOUNTAIN_GRPC_*`).
 		let gRPCEndpoint = format!(
 			"{}://127.0.0.1:{}",
 			if Vine::Security::TLS::TLSEnabled::Fn() {

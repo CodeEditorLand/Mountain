@@ -31,14 +31,12 @@ impl Struct {
 		)
 		|> Context("Encryption failed"))?;
 
-		// Create HMAC
-		let hmac_key = hmac::Key::new(hmac::HMAC_SHA256, &self.hmac_key);
-
-		let hmac_tag = hmac::sign(&hmac_key, &in_out);
+		// Create HMAC through the shared Hosted::Digest::HMAC owner
+		let hmac_tag = Hosted::Digest::HMAC::Sign(&self.hmac_key, &in_out);
 
 		Ok(EncryptedMessage {
 			ciphertext:in_out,
-			hmac_tag:hmac_tag.as_ref().to_vec(),
+			hmac_tag:hmac_tag.to_vec(),
 			nonce:nonce.to_vec(),
 		})
 	}

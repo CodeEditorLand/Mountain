@@ -8,6 +8,11 @@
 //!   loop. The keyring default store is selected on first secret use, not at
 //!   boot; the feature availability summary and Tauri security drift check
 //!   run once on `RunEvent::Ready` (`Entry::Run::Fn`).
+//! - Under the `Telemetry` feature, emits the existing
+//!   `mountain:lifecycle:phase` event once at the top of `Fn` with
+//!   `lifecycle.phase=boot` / `lifecycle.transition=process->boot` so the
+//!   startup phase trace (prelude, setup, post-setup) has a process boot
+//!   timestamp; no new telemetry schema row is introduced.
 //! - MUST install the panic hook before building the Tokio runtime.
 //! - MUST run Host::SingleInstance::Startup::Claim::Fn before Parse::Run::Fn.
 //! - Under `ReactorRuntime`, `Parse::Run::Fn` registers Mountain's Tokio handle
@@ -42,6 +47,28 @@ pub fn Fn() {
 		super::StartupTime::Const
 			.store(Hosted::Time::Now_Millis::Fn(), Ordering::Relaxed);
 	}
+
+	// Emit the existing lifecycle phase event at the process boot instant so
+	// the startup phase trace can measure the prelude from boot to session
+	// start and setup entry. Compiled out unless the Telemetry feature and
+	// debug assertions are on; no new schema row is added.
+	crate::otel_event!(
+		Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
+
+		&[
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+
+				"boot"
+			),
+
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,
+
+				"process->boot"
+			)
+		]
+	);
 
 	// Single-instance gate: claim the per-user lockfile as primary, or hand
 	// the raw argv to the running primary and exit cleanly before any runtime,

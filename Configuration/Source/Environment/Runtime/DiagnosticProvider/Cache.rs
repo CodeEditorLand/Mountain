@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `KeyOf(Snapshot, Filter, RegistryRevision, Generation) -> u64`: hashes the
-//!   diagnostics snapshot (owners in ascending order, URIs sorted within each
-//!   owner, every marker field), the canonical filter value (object keys hashed
-//!   in sorted order) and the suppression-registry revision and cache
-//!   generation. Any change to stored markers, query filter or suppression
-//!   rules therefore yields a different key, so the cache is self-invalidating
-//!   even for state written outside the provider.
+//! - `KeyOf(Snapshot, Filter, RegistryRevision, Generation) -> u64`: computes
+//!   the FNV-1a 64-bit value (`Hosted::Digest::Fnv64::Value`) over a canonical
+//!   length-prefixed encoding of the diagnostics snapshot (owners in ascending
+//!   order, URIs sorted within each owner, every marker field), the canonical
+//!   filter value (object keys encoded in sorted order) and the
+//!   suppression-registry revision and cache generation. Any change to stored
+//!   markers, query filter or suppression rules therefore yields a different
+//!   key, so the cache is self-invalidating even for state written outside the
+//!   provider.
 //! - `Get(Key) -> Option<Value>` / `Put(Key, Value)`: process-wide bounded
 //!   cache (`Capacity` entries, oldest evicted first).
 //! - `Generation() -> u64` / `Invalidate()`: `Invalidate` bumps the generation
@@ -18,7 +20,7 @@
 //!
 //! ## Limits
 //!
-//! - 64-bit `DefaultHasher` fingerprints are best-effort; `Generation` guards
+//! - 64-bit FNV-1a fingerprints are best-effort; `Generation` guards
 //!   provider-driven mutations, and a collision after an out-of-band direct
 //!   state write is theoretically possible but negligible in practice.
 //! - History queries bypass the cache because history changes independently of
@@ -84,94 +86,140 @@ pub(crate) fn Invalidate() {
 	Guard.Generation = Guard.Generation.wrapping_add(1);
 }
 
-fn HashOptionalValue(State:&mut DefaultHasher, Raw:&Option<Value>) {
-	match Raw {
-		Some(Value) => {
-			1u8.hash(State);
+fn Push_U64(Material:&mut Vec<u8>, Value:u64) {
+	Material.extend_from_slice(&Value.to_be_bytes());
+}
 
-			HashValue(State, Value);
+fn Push_Length(Material:&mut Vec<u8>, Length:usize) {
+	Push_U64(Material, Length as u64);
+}
+
+fn Push_Text(Material:&mut Vec<u8>, Text:&str) {
+	Push_Length(Material, Text.len());
+
+	Material.extend_from_slice(Text.as_bytes());
+}
+
+fn HashOptionalText(Material:&mut Vec<u8>, Raw:&Option<String>) {
+	match Raw {
+		Some(Text) => {
+			Material.push(1);
+
+			Push_Text(Material, Text);
 		},
 
-		None => 0u8.hash(State),
+		None => Material.push(0),
 	}
 }
 
-fn HashValue(State:&mut DefaultHasher, Raw:&Value) {
+fn HashOptionalValue(Material:&mut Vec<u8>, Raw:&Option<Value>) {
 	match Raw {
-		Value::Null => 0u8.hash(State),
+		Some(Value) => {
+			Material.push(1);
+
+			HashValue(Material, Value);
+		},
+
+		None => Material.push(0),
+	}
+}
+
+fn HashValue(Material:&mut Vec<u8>, Raw:&Value) {
+	match Raw {
+		Value::Null => Material.push(0),
 
 		Value::Bool(Flag) => {
-			1u8.hash(State);
+			Material.push(1);
 
-			Flag.hash(State);
+			Material.push(u8::from(*Flag));
 		},
 
 		Value::Number(Number) => {
-			2u8.hash(State);
+			Material.push(2);
 
-			Number.to_string().hash(State);
+			Push_Text(Material, &Number.to_string());
 		},
 
 		Value::String(Text) => {
-			3u8.hash(State);
+			Material.push(3);
 
-			Text.hash(State);
+			Push_Text(Material, Text);
 		},
 
 		Value::Array(Items) => {
-			4u8.hash(State);
+			Material.push(4);
 
-			Items.len().hash(State);
+			Push_Length(Material, Items.len());
 
 			for Item in Items {
-				HashValue(State, Item);
+				HashValue(Material, Item);
 			}
 		},
 
 		Value::Object(Map) => {
-			5u8.hash(State);
+			Material.push(5);
 
-			Map.len().hash(State);
+			Push_Length(Material, Map.len());
 
 			let mut Keys:Vec<&String> = Map.keys().collect();
 
 			Keys.sort();
 
 			for Key in Keys {
-				Key.hash(State);
+				Push_Text(Material, Key);
 
 				if let Some(Item) = Map.get(Key) {
-					HashValue(State, Item);
+					HashValue(Material, Item);
 				}
 			}
 		},
 	}
 }
 
-fn HashMarker(State:&mut DefaultHasher, Marker:&MarkerDataDTO) {
-	Marker.Severity.hash(State);
+fn HashMarker(Material:&mut Vec<u8>, Marker:&MarkerDataDTO) {
+	Push_U64(Material, u64::from(Marker.Severity));
 
-	Marker.Message.hash(State);
+	Push_Text(Material, &Marker.Message);
 
-	Marker.StartLineNumber.hash(State);
+	Push_U64(Material, u64::from(Marker.StartLineNumber));
 
-	Marker.StartColumn.hash(State);
+	Push_U64(Material, u64::from(Marker.StartColumn));
 
-	Marker.EndLineNumber.hash(State);
+	Push_U64(Material, u64::from(Marker.EndLineNumber));
 
-	Marker.EndColumn.hash(State);
+	Push_U64(Material, u64::from(Marker.EndColumn));
 
-	Marker.Source.hash(State);
+	HashOptionalText(Material, &Marker.Source);
 
-	HashOptionalValue(State, &Marker.Code);
+	HashOptionalValue(Material, &Marker.Code);
 
-	Marker.ModelVersionID.hash(State);
+	match Marker.ModelVersionID {
+		Some(Version) => {
+			Material.push(1);
 
-	HashOptionalValue(State, &Marker.RelatedInformation);
+			Push_U64(Material, Version);
+		},
 
-	Marker.Tags.hash(State);
+		None => Material.push(0),
+	}
 
-	Marker.Origin.hash(State);
+	HashOptionalValue(Material, &Marker.RelatedInformation);
+
+	match &Marker.Tags {
+		Some(Tags) => {
+			Material.push(1);
+
+			Push_Length(Material, Tags.len());
+
+			for Tag in Tags {
+				Push_U64(Material, u64::from(*Tag));
+			}
+		},
+
+		None => Material.push(0),
+	}
+
+	HashOptionalText(Material, &Marker.Origin);
 }
 
 /// Computes the cache key for a snapshot and query filter.
@@ -184,52 +232,51 @@ pub(crate) fn KeyOf(
 
 	Generation:u64,
 ) -> u64 {
-	let mut Hasher = DefaultHasher::new();
+	let mut Material:Vec<u8> = Vec::new();
 
-	Generation.hash(&mut Hasher);
+	Push_U64(&mut Material, Generation);
 
-	RegistryRevision.hash(&mut Hasher);
+	Push_U64(&mut Material, RegistryRevision);
 
 	match Filter {
 		Some(FilterValue) => {
-			1u8.hash(&mut Hasher);
+			Material.push(1);
 
-			HashValue(&mut Hasher, FilterValue);
+			HashValue(&mut Material, FilterValue);
 		},
 
-		None => 0u8.hash(&mut Hasher),
+		None => Material.push(0),
 	}
 
-	Snapshot.len().hash(&mut Hasher);
+	Push_Length(&mut Material, Snapshot.len());
 
 	for (Owner, OwnerMap) in Snapshot {
-		Owner.hash(&mut Hasher);
+		Push_Text(&mut Material, Owner);
 
-		OwnerMap.len().hash(&mut Hasher);
+		Push_Length(&mut Material, OwnerMap.len());
 
 		let mut URIs:Vec<&String> = OwnerMap.keys().collect();
 
 		URIs.sort();
 
 		for URI in URIs {
-			URI.hash(&mut Hasher);
+			Push_Text(&mut Material, URI);
 
 			if let Some(Markers) = OwnerMap.get(URI) {
-				Markers.len().hash(&mut Hasher);
+				Push_Length(&mut Material, Markers.len());
 
 				for Marker in Markers {
-					HashMarker(&mut Hasher, Marker);
+					HashMarker(&mut Material, Marker);
 				}
 			}
 		}
 	}
 
-	Hasher.finish()
+	Hosted::Digest::Fnv64::Value::Fn(&Material)
 }
 
 use std::{
-	collections::{HashMap, hash_map::DefaultHasher},
-	hash::{Hash, Hasher},
+	collections::HashMap,
 	sync::{Mutex, OnceLock},
 };
 

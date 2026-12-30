@@ -9,7 +9,7 @@
 //!   `encrypted.nonce`, truncates the authentication tag and deserialises the
 //!   JSON payload.
 //! - `MUST NOT` accept a ciphertext whose HMAC tag does not match (mechanism:
-//!   `hmac::verify`).
+//!   `Hosted::Digest::HMAC::Verify`).
 //! - Refuses a tag mismatch (`"HMAC verification failed"`), a non-12-byte nonce
 //!   (`"Invalid nonce length"`), an AEAD failure (`"Decryption failed:
 //!   <cause>"`) or a non-JSON payload (`"Failed to deserialize Message:
@@ -37,12 +37,13 @@ pub(crate) fn Fn(
 
 	encrypted:&EncryptedMessage,
 ) -> Result<TauriIPCMessage, String> {
-	hmac::verify(
-		&hmac::Key::new(hmac::HMAC_SHA256, &Channel.hmac_key),
+	if !Hosted::Digest::HMAC::Verify(
+		&Channel.hmac_key,
 		&encrypted.ciphertext,
 		&encrypted.hmac_tag,
-	)
-	.map_err(|_| "HMAC verification failed".to_string())?;
+	) {
+		return Err(String::from("HMAC verification failed"));
+	}
 
 	let mut in_out = encrypted.ciphertext.clone();
 
@@ -91,7 +92,6 @@ pub(crate) fn Fn(
 
 use ring::{
 	aead::{self, AES_256_GCM},
-	hmac,
 };
 use serde::Deserialize;
 

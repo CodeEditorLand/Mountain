@@ -16,7 +16,7 @@
 //! ## Limits
 //!
 //! - The whole package is held in memory once by the caller; entry contents are
-//!   streamed in 64 KiB chunks.
+//!   streamed in 64 KiB chunks through `Hosted::Digest::Stream`.
 //! - Directory entries in the zip are ignored for coverage (the official
 //!   manifest generator records files only). Zip entries are compared by exact
 //!   name; duplicate zip entry names resolve to the first match, while coverage
@@ -27,7 +27,6 @@ use std::{
 	io::{self, Read},
 };
 
-use sha2::{Digest as _, Sha256};
 use zip::ZipArchive;
 
 use crate::ExtensionManagement::VSIXInstaller::{
@@ -92,7 +91,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 			)));
 		}
 
-		let mut Hasher = Sha256::new();
+		let mut Hasher = Hosted::Digest::Stream::Struct::New();
 
 		let mut Total:u64 = 0;
 
@@ -112,10 +111,10 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 			Total += Read as u64;
 
-			Hasher.update(&Buffer[..Read]);
+			Hasher.Update(&Buffer[..Read]);
 		}
 
-		let ActualSHA256 = Hosted::Hex::Fn(&Hasher.finalize());
+		let ActualSHA256 = Hasher.Finish();
 
 		if Total != Entry.Size
 			|| !ActualSHA256.eq_ignore_ascii_case(&Entry.SHA256)

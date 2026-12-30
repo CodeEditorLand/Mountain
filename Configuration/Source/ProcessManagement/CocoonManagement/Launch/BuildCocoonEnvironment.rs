@@ -14,7 +14,8 @@
 //!   `Disabled`, `PATH`/`HOME`, `Product*`/`Tier*`/`Network*` and allowlisted
 //!   variables (including the locale chain
 //!   `VSCODE_NLS_CONFIG`/`VSLANG`/`LC_ALL`/`LANG` so Cocoon's init-data
-//!   fallback resolves the same language as Mountain), plus
+//!   fallback resolves the same language as Mountain, and the documented
+//!   `LAND_DRIVE_DELAY_MS` Cocoon Drive settle override), plus
 //!   `NODE_ENV`/`TAURI_ENV_DEBUG`.
 //! - `MUST` set `LAND_VSCODE_OUT` to the first candidate holding
 //!   `vs/workbench/api/node/extensionHostProcess.js`: an explicit
@@ -100,6 +101,7 @@ pub(crate) fn Fn(
 		"VSLANG",
 		"LC_ALL",
 		"LANG",
+		"LAND_DRIVE_DELAY_MS",
 	];
 
 	let mut Environment = HashMap::new();

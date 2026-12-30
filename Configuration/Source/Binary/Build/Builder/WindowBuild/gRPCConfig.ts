@@ -19,6 +19,12 @@
  * - Sets the loopback endpoint, the per-session auth token and the route shell
  *   before any page script runs, so Sky's `LoadgRPCRendererClient` can build
  *   `CreategRPCChannelClient({ Endpoint, Token, Shell })`.
+ * - `window.__LAND_GRPC_*` are frozen renderer wire globals (`__LAND_*`
+ *   SCREAMING_SNAKE_CASE preserved verbatim; `GRPC` is uppercase by convention
+ *   like `MOUNTAIN_GRPC_*`). They are shared with Sky's
+ *   `InstallHost`/`CreategRPCBridge` and Wind's `InjectedValue`/
+ *   `gRPCChannelClient`; rename only with a coordinated producer/consumer
+ *   compatibility migration.
  *
  * ## Limits
  *

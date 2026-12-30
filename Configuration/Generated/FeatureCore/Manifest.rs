@@ -2932,7 +2932,7 @@ pub fn Profile(Name:&str) -> Option<&'static ProfileSnapshot> {
 }
 
 pub fn Current() -> Option<&'static ProfileSnapshot> {
-	let Name = ["LAND_PROFILE", "LandProfile", "Profile"].iter().find_map(|Key| std::env::var(*Key).ok().filter(|Each| !Each.is_empty()))?;
+	let Name = ["LAND_PROFILE", "LandProfile", "Profile"].iter().find_map(|Key| Hosted::Environment::Read::String(*Key).filter(|Each| !Each.is_empty()))?;
 	Profile(&Name)
 }
 
@@ -3327,7 +3327,7 @@ pub mod Runtime {
 		pub fn Resolve(Name:&str) -> Option<String> {
 			let Row = Find(Name)?;
 			let Key = format!("Tier{}", Row.Name);
-			if let Ok(Value) = std::env::var(&Key) {
+			if let Some(Value) = Hosted::Environment::Read::String(&Key) {
 				if !Value.is_empty() {
 					return Some(Value);
 				}
@@ -3384,7 +3384,7 @@ pub mod Runtime {
 
 		/// Select the generated profile for the running build using the `ProductFlavor` environment override as the tie-breaking flavor hint.
 		pub fn Selected() -> Option<Selection> {
-			let Flavor = std::env::var("ProductFlavor").ok();
+			let Flavor = Hosted::Environment::Read::String("ProductFlavor");
 			Select(Flavor.as_deref())
 		}
 
@@ -3461,8 +3461,8 @@ pub mod Runtime {
 
 		/// The running build's product flavor: the `ProductFlavor` environment override, else the selected profile's flavor.
 		pub fn Current() -> Option<String> {
-			match std::env::var("ProductFlavor") {
-				Ok(Value) if !Value.is_empty() => Some(Value),
+			match Hosted::Environment::Read::String("ProductFlavor") {
+				Some(Value) if !Value.is_empty() => Some(Value),
 				_ => super::Profile::Selected().map(|Each| Each.Profile.Flavor.to_string()),
 			}
 		}

@@ -134,6 +134,14 @@ fn Zip_Bytes(Entries:&[(&str, &[u8])]) -> Vec<u8> {
 	Writer.finish().expect("finish zip").into_inner()
 }
 
+/// Standard base64 of the SHA-256 of `Bytes`, through the Hosted digest owner.
+fn Digest_Base64(Bytes:&[u8]) -> String {
+	STANDARD.encode(
+		Hosted::Hex::Decode::Fn(&Hosted::Digest::Bytes::Fn(Bytes))
+			.expect("digest hex decodes"),
+	)
+}
+
 /// Builds a manifest whose package size/SHA-256 describe `Package` exactly and
 /// whose entries record `Listed` (path + content the manifest claims).
 fn Manifest_For(
@@ -147,7 +155,7 @@ fn Manifest_For(
 		Entries.insert(
 			STANDARD.encode(Path.as_bytes()),
 			json!({
-				"digests": {"sha256": STANDARD.encode(Sha256::digest(Content))},
+				"digests": {"sha256": Digest_Base64(Content)},
 				"size": Content.len(),
 			}),
 		);
@@ -156,7 +164,7 @@ fn Manifest_For(
 	let Document = json!({
 		"entries": serde_json::Value::Object(Entries),
 		"package": {
-			"digests": {"sha256": STANDARD.encode(Sha256::digest(Package))},
+			"digests": {"sha256": Digest_Base64(Package)},
 			"size": Package.len(),
 		},
 	});
@@ -170,7 +178,6 @@ use std::io::Write;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::json;
-use sha2::{Digest as _, Sha256};
 
 use crate::ExtensionManagement::VSIXInstaller::{
 	Contract::InstallError,

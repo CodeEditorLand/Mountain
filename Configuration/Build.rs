@@ -71,9 +71,9 @@
 //!
 //! - Does not emit generated files or Tauri config itself; `Maintain` owns the
 //!   composition (mechanism: `Maintain::Build::Transaction::Mountain::Fn`).
-//! - The config hash uses `std::collections::hash_map::DefaultHasher` (fixed
-//!   keys, deterministic within one toolchain) as a change detector, not a
-//!   cryptographic digest.
+//! - The config hash uses `Hosted::Digest::Fnv64::Fn` (fixed FNV-1a 64-bit,
+//!   stable across toolchains) as a change detector, not a cryptographic
+//!   digest.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(non_snake_case)]
@@ -241,13 +241,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let Tauri_Config = Root.join("tauri.conf.json");
 
 	if let Ok(Bytes) = std::fs::read(&Tauri_Config) {
-		let mut Hasher = std::collections::hash_map::DefaultHasher::new();
-
-		Bytes.hash(&mut Hasher);
-
 		println!(
-			"cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH={:016x}",
-			Hasher.finish()
+			"cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH={}",
+			Hosted::Digest::Fnv64::Fn(&Bytes)
 		);
 	}
 
@@ -262,10 +258,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-use std::{
-	hash::{Hash as _, Hasher as _},
-	path::Path,
-};
+use std::path::Path;
 
 /// Every `option_env!("<Key>")` key read by a Rust source under `At`, sorted
 /// and deduplicated. A plain scan keeps the build script free of a regex

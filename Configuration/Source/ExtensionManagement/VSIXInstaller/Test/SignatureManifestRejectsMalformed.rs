@@ -95,7 +95,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad["entries"]["!!! not base64 !!!"] = json!({
 				"size": 1,
-				"digests": {"sha256": STANDARD.encode(Sha256::digest(b"x"))},
+				"digests": {"sha256": Digest_Base64(b"x")},
 			});
 
 			Bad
@@ -105,7 +105,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad["entries"][STANDARD.encode([0xFFu8, 0xFE]).as_str()] = json!({
 				"size": 1,
-				"digests": {"sha256": STANDARD.encode(Sha256::digest(b"x"))},
+				"digests": {"sha256": Digest_Base64(b"x")},
 			});
 
 			Bad
@@ -162,7 +162,15 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 }
 
 fn Digest(Text:&str) -> String {
-	STANDARD.encode(Sha256::digest(Text.as_bytes()))
+	Digest_Base64(Text.as_bytes())
+}
+
+/// Standard base64 of the SHA-256 of `Bytes`, through the Hosted digest owner.
+fn Digest_Base64(Bytes:&[u8]) -> String {
+	STANDARD.encode(
+		Hosted::Hex::Decode::Fn(&Hosted::Digest::Bytes::Fn(Bytes))
+			.expect("digest hex decodes"),
+	)
 }
 
 fn Base_Manifest() -> serde_json::Value {
@@ -189,7 +197,6 @@ fn Valid_Bytes() -> Vec<u8> {
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::json;
-use sha2::{Digest as _, Sha256};
 
 use crate::ExtensionManagement::VSIXInstaller::{
 	Contract::InstallError,
