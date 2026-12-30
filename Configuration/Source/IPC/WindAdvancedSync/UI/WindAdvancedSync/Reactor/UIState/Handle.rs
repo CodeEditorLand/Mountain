@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UIState::Handle: Handle
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
@@ -50,7 +50,7 @@ impl Handle {
 		Self::WithState(UIStateSynchronization {
 			active_editor:None,
 
-			cursor_positions:HashMap::new(),
+			cursor_positions:BBTreeMap::new(),
 
 			layout:LayoutState {
 				active_group:0,
@@ -68,7 +68,7 @@ impl Handle {
 				},
 			},
 
-			selection_ranges:HashMap::new(),
+			selection_ranges:BBTreeMap::new(),
 
 			theme:"default".to_string(),
 
@@ -177,3 +177,5 @@ impl Handle {
 			.await
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

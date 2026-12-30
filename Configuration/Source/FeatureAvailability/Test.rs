@@ -168,7 +168,9 @@ static PROFILE:ProfileSnapshot = ProfileSnapshot {
 	CargoFeatures:&["RouteWindow", "ReactorConfiguration"],
 };
 
-fn Compiled(Name:&str) -> bool { matches!(Name, "ReactorConfiguration" | "RouteWindow") }
+fn Compiled(Name:&str) -> bool {
+	matches!(Name, "ReactorConfiguration" | "RouteWindow")
+}
 
 #[test]
 fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {

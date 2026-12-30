@@ -10,12 +10,10 @@ pub(crate) struct Struct {
 	pub(crate) Flushing:bool,
 }
 
-use std::{
-	collections::{HashMap, VecDeque},
-	sync::{Mutex, OnceLock},
-};
+use std::{collections::VecDeque, sync::{Mutex, OnceLock}};
 
 use serde_json::Value;
 use Vine::Client;
 
 use crate::dev_log;
+

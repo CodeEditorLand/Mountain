@@ -75,13 +75,10 @@ pub struct Struct {
 	pub(super) service_registry:Arc<RwLock<ServiceRegistry>>,
 
 	/// Names of services found by discovery.
-	pub(super) discovered_services:Arc<RwLock<HashSet<String>>>,
+	pub(super) discovered_services:Arc<RwLock<BBTreeSet<String>>>,
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	sync::{Arc, Mutex, atomic::AtomicU32},
-};
+use std::sync::{Arc, Mutex, atomic::AtomicU32};
 
 use tokio::sync::RwLock;
 
@@ -95,3 +92,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

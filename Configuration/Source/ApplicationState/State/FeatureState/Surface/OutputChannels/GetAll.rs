@@ -3,13 +3,13 @@
 impl Struct {
 	/// Gets all output channels.
 	#[cfg(not(feature = "ReactorOutput"))]
-	pub fn GetAll(&self) -> HashMap<String, OutputChannelStateDTO> {
+	pub fn GetAll(&self) -> BBTreeMap<String, OutputChannelStateDTO> {
 		self.OutputChannels.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Gets all output channels from the latest immutable snapshot.
 	#[cfg(feature = "ReactorOutput")]
-	pub fn GetAll(&self) -> HashMap<String, OutputChannelStateDTO> {
+	pub fn GetAll(&self) -> BBTreeMap<String, OutputChannelStateDTO> {
 		self.OutputChannels.Read(|Channels| {
 			Channels
 				.iter()
@@ -21,7 +21,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 

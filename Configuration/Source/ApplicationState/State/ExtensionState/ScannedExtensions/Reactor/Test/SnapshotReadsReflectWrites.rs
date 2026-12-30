@@ -88,7 +88,7 @@ fn Fn() {
 		assert_eq!(State.Count(), 1);
 
 		// `SetAll` publishes the replacement snapshot.
-		let mut Replacement = std::collections::HashMap::new();
+		let mut Replacement = BBTreeMap::new();
 
 		Replacement.insert("acme.c".to_string(), Extension("acme.c", "Sea"));
 
@@ -142,3 +142,5 @@ fn Extension(Identifier:&str, Name:&str) -> ExtensionDescriptionStateDTO {
 	)
 	.expect("minimal extension")
 }
+
+use bbtree::unsync::BBTreeMap;

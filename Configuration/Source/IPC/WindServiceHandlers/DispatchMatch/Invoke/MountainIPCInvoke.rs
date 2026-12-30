@@ -4560,7 +4560,7 @@ pub async fn Fn(
 					.ScannedExtensions
 					.ScannedExtensions
 					.range_cloned::<String, _>(..)
-					.collect::<HashMap<_, _>>();
+					.collect::<BBTreeMap<_, _>>();
 
 				for Extension in Extensions.values() {
 					match Extension
@@ -5061,7 +5061,7 @@ pub async fn Fn(
 	Result
 }
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{path::PathBuf, sync::Arc};
 
 use Common::{
 	Command::{Executor, Executor::Trait as _},

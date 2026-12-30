@@ -166,7 +166,7 @@ fn Fn() {
 
 	// One canonical group per (surface, family), ASCII case-insensitive: no
 	// two certificate rows may differ only in surface or family letter case.
-	let Folded_Pairs:BTreeSet<(String, String)> = Pairs
+	let Folded_Pairs:BBTreeSet<(String, String)> = Pairs
 		.iter()
 		.map(|(Surface, Family)| {
 			(Surface.to_ascii_lowercase(), Family.to_ascii_lowercase())
@@ -184,7 +184,7 @@ fn Fn() {
 
 	assert_eq!(Exact_Surfaces, Expected_Exact);
 
-	let Unique_Surfaces:BTreeSet<&String> = Exact_Surfaces.iter().collect();
+	let Unique_Surfaces:BBTreeSet<&String> = Exact_Surfaces.iter().collect();
 
 	assert_eq!(
 		Unique_Surfaces.len(),
@@ -204,7 +204,7 @@ fn Fn() {
 	let Expected_Families:Vec<String> = Pairs
 		.iter()
 		.map(|(_, Family)| Family.clone())
-		.collect::<BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect();
 
@@ -489,9 +489,10 @@ fn List_Column(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
 	}
 }
 
-use std::collections::BTreeSet;
 
 use Reactor::{
 	Conformance::{Certificate, OracleKind, Report},
 	Routing::Fidelity,
 };
+
+use bbtree::unsync::BBTreeSet;

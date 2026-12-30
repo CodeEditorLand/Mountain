@@ -17,7 +17,6 @@ fn test_creation_success() {
 	assert_eq!(dto.unwrap().ViewType, "markdown.editor");
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

@@ -26,7 +26,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

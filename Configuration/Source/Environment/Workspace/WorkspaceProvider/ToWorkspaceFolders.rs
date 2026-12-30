@@ -41,7 +41,7 @@ pub fn Fn(
 
 	let mut Result:Vec<Folder::Struct> = Vec::new();
 
-	let mut Seen:HashSet<String> = HashSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for ConfiguredFolder in ConfiguredFolders {
 		let Some(Object) = ConfiguredFolder.as_object() else {
@@ -357,7 +357,8 @@ fn BasenameOrAuthority(URI:&Url) -> String {
 #[cfg(test)]
 mod Test;
 
-use std::collections::HashSet;
 
 use serde_json::Value;
 use url::Url;
+
+use bbtree::unsync::BBTreeSet;

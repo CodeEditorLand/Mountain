@@ -2,7 +2,7 @@
 
 /// Returns the encoded size of one owner's entries in a plain map, excluding
 /// reserved metadata.
-pub(crate) fn Fn(Map:&HashMap<String, Value>, Owner:&str) -> usize {
+pub(crate) fn Fn(Map:&BBTreeMap<String, Value>, Owner:&str) -> usize {
 	Map.iter()
 		.filter(|(Key, _)| {
 			!IsReservedKey(Key.as_str()) && OwnerOfKey(Key.as_str()) == Owner
@@ -12,18 +12,12 @@ pub(crate) fn Fn(Map:&HashMap<String, Value>, Owner:&str) -> usize {
 		})
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	io::{Read, Write},
-	path::PathBuf,
-	sync::{
+use std::{io::{Read, Write}, path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
+	}, time::{SystemTime, UNIX_EPOCH}};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use bbtree::BBTreeMap;
@@ -48,3 +42,4 @@ use super::super::{
 	},
 };
 use crate::dev_log;
+

@@ -17,21 +17,21 @@
 //!   launchConfig]` array (from
 //!   `MainThreadTerminalServiceShape.$createTerminal` via Relay) and a bare
 //!   options object, then injects `extHostTerminalId` into the options passed
-//!   to `Common::Services::Surface::Terminal::Provider::Trait::CreateTerminal`, so the provider can emit
-//!   `$acceptTerminalOpened` with the ext host id and reuse the host id on the
-//!   workbench's `localPty:createProcess` follow-up.
+//!   to `Common::Services::Surface::Terminal::Provider::Trait::CreateTerminal`,
+//!   so the provider can emit `$acceptTerminalOpened` with the ext host id and
+//!   reuse the host id on the workbench's `localPty:createProcess` follow-up.
 //! - `sendProcessExit` (the ext host's `$sendProcessExit`) retires the Mountain
 //!   extension-pseudoterminal registry entry and, when it existed, sends
 //!   `$acceptTerminalClosed({ id })` and `$closeTerminal([id])` to Cocoon so
 //!   `vscode.window.terminals` and shell integration clean up.
 //! - The provider-registration arms call the matching
-//!   `Common::Services::Surface::Terminal::Provider::Trait` defaults: `registerProfileProvider` /
-//!   `registerCompletionProvider` / `registerQuickFixProvider` store the
-//!   provider handle in `ApplicationState` and return `null`;
-//!   `unregister*Provider` remove it; `startLinkProvider` registers a link
-//!   provider handle and `stopLinkProvider` removes every terminal-link
-//!   registration. String wire ids are hashed into the high handle range so
-//!   they never collide with sequentially minted handles.
+//!   `Common::Services::Surface::Terminal::Provider::Trait` defaults:
+//!   `registerProfileProvider` / `registerCompletionProvider` /
+//!   `registerQuickFixProvider` store the provider handle in `ApplicationState`
+//!   and return `null`; `unregister*Provider` remove it; `startLinkProvider`
+//!   registers a link provider handle and `stopLinkProvider` removes every
+//!   terminal-link registration. String wire ids are hashed into the high
+//!   handle range so they never collide with sequentially minted handles.
 //! - `Terminal.GetProviders` publishes the registered profile/link/completion/
 //!   quick-fix providers plus their tracked callback phases (`phases`) so Sky's
 //!   terminal bridge can register matching workbench providers. The profile
@@ -83,13 +83,13 @@
 //!   callbacks already routed by Cocoon's reverse terminal table
 //!   (`Protocol/Reverse/Terminal/Route/TerminalNotifications.ts` and
 //!   `TerminalRequests.ts` forward them to `ExtHostTerminalService`), and
-//!   Mountain's `Common::Services::Surface::Terminal::Provider::Trait` exposes no ack or latency method to
-//!   back them. The compiled workbench has no caller for
-//!   `$acceptProcessRequestLatency`, and the Sky terminal bridge sends
-//!   `$acceptProcessAckDataEvent` directly to Cocoon for custom-PTY extension
-//!   terminals; adding an effect arm here would have no caller or provider
-//!   contract. Completion and quick-fix phases stop at `Reply`; only link
-//!   activation and profile creation record `Activated`.
+//!   Mountain's `Common::Services::Surface::Terminal::Provider::Trait` exposes
+//!   no ack or latency method to back them. The compiled workbench has no
+//!   caller for `$acceptProcessRequestLatency`, and the Sky terminal bridge
+//!   sends `$acceptProcessAckDataEvent` directly to Cocoon for custom-PTY
+//!   extension terminals; adding an effect arm here would have no caller or
+//!   provider contract. Completion and quick-fix phases stop at `Reply`; only
+//!   link activation and profile creation record `Activated`.
 //! - Legacy snake_case `register_terminal_profile_provider` registrations store
 //!   no provider id, so `Terminal.GetProviders` omits those profiles; the
 //!   camelCase `Terminal.RegisterProfileProvider` arm records the id in

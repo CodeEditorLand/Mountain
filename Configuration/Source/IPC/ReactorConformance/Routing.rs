@@ -65,7 +65,6 @@ pub fn Fn() -> Suite {
 /// Builds every structural routing check from the live generated tables.
 #[cfg(feature = "ReactorParity")]
 fn Build_Checks() -> Vec<Check> {
-	use std::collections::BTreeSet;
 
 	use Reactor::Routing::{Fidelity, Policy, Route};
 
@@ -194,7 +193,7 @@ fn Build_Checks() -> Vec<Check> {
 		}
 	}
 
-	let Surfaces:BTreeSet<&'static str> =
+	let Surfaces:BBTreeSet<&'static str> =
 		Cases::Fn().into_iter().map(|Case| Case.surface).collect();
 
 	for Surface in Surfaces {
@@ -303,3 +302,5 @@ fn Build_Checks() -> Vec<Check> {
 
 	Checks
 }
+
+use bbtree::unsync::BBTreeSet;

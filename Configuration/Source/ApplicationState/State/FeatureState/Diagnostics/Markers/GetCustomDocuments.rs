@@ -5,7 +5,7 @@ impl MarkerState {
 	/// Gets all active custom documents.
 	pub fn GetCustomDocuments(
 		&self,
-	) -> HashMap<String, CustomDocumentStateDTO> {
+	) -> BBTreeMap<String, CustomDocumentStateDTO> {
 		self.ActiveCustomDocuments.range_cloned::<String, _>(..).collect()
 	}
 }
@@ -15,7 +15,7 @@ impl MarkerState {
 	/// Gets all active custom documents.
 	pub fn GetCustomDocuments(
 		&self,
-	) -> HashMap<String, CustomDocumentStateDTO> {
+	) -> BBTreeMap<String, CustomDocumentStateDTO> {
 		self.Handle.Read(|Snapshot| {
 			Snapshot
 				.ActiveCustomDocuments
@@ -26,13 +26,10 @@ impl MarkerState {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	},
-};
+	};
 
 use bbtree::BBTreeMap;
 

@@ -87,7 +87,7 @@ pub fn Fn() -> Suite {
 
 #[cfg(feature = "ReactorDomainCommands")]
 mod Active {
-	use std::{collections::BTreeSet, str::FromStr};
+	use std::str::FromStr;
 
 	use Common::IPC::Channel::Enum as Channel;
 	use Reactor::{
@@ -414,7 +414,7 @@ mod Active {
 
 					let Available = CommandPlan::Available::Fn();
 
-					let mut Distinct:BTreeSet<Capability> = BTreeSet::new();
+					let mut Distinct:BBTreeSet<Capability> = BBTreeSet::new();
 
 					for Descriptor in Descriptors {
 						assert!(
@@ -1790,3 +1790,5 @@ mod Active {
 		]
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

@@ -77,7 +77,7 @@ impl Synchronization::Trait for MountainEnvironment {
 
 		let UpdatedAt = Hosted::Time::Now_Seconds::Fn();
 
-		let mut Entries = BTreeMap::new();
+		let mut Entries = BBTreeMap::new();
 
 		Entries.insert("data".to_string(), UserData);
 
@@ -209,8 +209,9 @@ pub mod MaxSnapshotBytes;
 /// SnapshotPath.
 pub mod SnapshotPath;
 
-use std::{collections::BTreeMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use Common::{
 	Error::Common as Error_Common,
 	Synchronization,

@@ -15,7 +15,7 @@
 //!
 //! - The claim `Known` column is routing evidence, not schema metadata.
 
-use std::collections::{BTreeMap, BTreeSet};
+
 
 use Reactor::Schema::{Mechanism, Plane};
 
@@ -51,7 +51,7 @@ fn Generated_Rows_Match_Embedded_Fact() {
 fn Fn() {
 	let Current = Canonical::Current();
 
-	let mut First_Domain:BTreeMap<String, String> = BTreeMap::new();
+	let mut First_Domain:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for &(Domain, Method, _) in crate::EffectClaims::Rows {
 		First_Domain
@@ -106,7 +106,7 @@ fn Fn() {
 		assert!(Descriptor.fallback.is_none());
 	}
 
-	let Expected_Methods:BTreeSet<&String> = First_Domain
+	let Expected_Methods:BBTreeSet<&String> = First_Domain
 		.keys()
 		.filter(|Method| !Earlier.contains(*Method))
 		.collect();
@@ -115,3 +115,5 @@ fn Fn() {
 
 	assert_eq!(Current.by_mechanism(Mechanism::EffectClaim).count(), New);
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

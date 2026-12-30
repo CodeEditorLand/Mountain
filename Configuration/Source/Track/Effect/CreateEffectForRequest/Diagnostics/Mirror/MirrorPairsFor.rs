@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[String], &HashMap<String, HashMap<String, Vec<MarkerDataDTO>>>) ->
+//! - `Fn(&[String], &BBTreeMap<String, BBTreeMap<String, Vec<MarkerDataDTO>>>) ->
 //!   Vec<Value>`: builds `[[uriComponents, markers], ...]` for `URIs` from
 //!   every owner's post-update state, omitting markers whose origin is the
 //!   reporting ext host.
@@ -17,7 +17,7 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) fn Fn(
 	URIs:&[String],
 
-	AllOwners:&HashMap<String, HashMap<String, Vec<MarkerDataDTO>>>,
+	AllOwners:&BBTreeMap<String, BBTreeMap<String, Vec<MarkerDataDTO>>>,
 ) -> Vec<Value> {
 	let mut Owners:Vec<&String> = AllOwners.keys().collect();
 
@@ -51,9 +51,10 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 		.collect()
 }
 
-use std::collections::HashMap;
 
 use serde_json::{Value, json};
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 use super::super::{Origin::ExtHostOrigin, URI::URIComponentsOf};
+
+use bbtree::unsync::BBTreeMap;

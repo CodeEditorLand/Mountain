@@ -5,7 +5,7 @@ impl Struct {
 	/// Gets all registered debug configuration providers.
 	pub fn GetAllDebugConfigurationProviders(
 		&self,
-	) -> HashMap<String, DebugConfigurationProviderRegistration> {
+	) -> BBTreeMap<String, DebugConfigurationProviderRegistration> {
 		self.DebugConfigurationProviders.range_cloned::<String, _>(..).collect()
 	}
 }
@@ -15,7 +15,7 @@ impl Struct {
 	/// Gets all registered debug configuration providers.
 	pub fn GetAllDebugConfigurationProviders(
 		&self,
-	) -> HashMap<String, DebugConfigurationProviderRegistration> {
+	) -> BBTreeMap<String, DebugConfigurationProviderRegistration> {
 		self.Registry.Read(|Snapshot| {
 			Snapshot
 				.DebugConfigurationProviders
@@ -28,13 +28,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-};
+	};
 
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;

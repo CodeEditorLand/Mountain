@@ -498,7 +498,7 @@ pub async fn Fn(
 	})
 	.await;
 
-	let mut All:HashMap<String, ExtensionDescriptionStateDTO> = HashMap::new();
+	let mut All:BBTreeMap<String, ExtensionDescriptionStateDTO> = BBTreeMap::new();
 
 	let mut SuccessfulScans = 0usize;
 
@@ -572,7 +572,7 @@ pub async fn Fn(
 async fn InstallScanned(
 	State:&crate::ApplicationState::State::ExtensionState::State::Struct,
 
-	Extensions:HashMap<String, ExtensionDescriptionStateDTO>,
+	Extensions:BBTreeMap<String, ExtensionDescriptionStateDTO>,
 ) -> (usize, usize) {
 	let Installed = Extensions.len();
 
@@ -590,7 +590,7 @@ mod Test;
 
 pub(crate) mod ScanExtensionsWithRecovery;
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
@@ -605,3 +605,4 @@ use crate::{
 	},
 	dev_log,
 };
+

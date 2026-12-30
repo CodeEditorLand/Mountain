@@ -35,7 +35,7 @@ pub(crate) async fn Fn(
 	Outcome
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
@@ -54,3 +54,4 @@ use super::{
 	SetWebviewOptionsInner,
 };
 use crate::dev_log;
+

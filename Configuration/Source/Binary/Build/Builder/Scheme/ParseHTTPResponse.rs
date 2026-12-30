@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Response>) -> Result<(u16, Vec<u8>, HashMap<String, String>),
+//! - `Fn(<Response>) -> Result<(u16, Vec<u8>, BBTreeMap<String, String>),
 //!   String>`: splits raw HTTP bytes at `\r\n\r\n`, parses the status code,
 //!   decodes headers as UTF-8 with lowercased names and trimmed values, and
 //!   keeps the body as raw bytes.
@@ -27,7 +27,7 @@
 /// code is not numeric.
 pub(crate) fn Fn(
 	response:&[u8],
-) -> Result<(u16, Vec<u8>, HashMap<String, String>), String> {
+) -> Result<(u16, Vec<u8>, BBTreeMap<String, String>), String> {
 	let headers_end = response
 		.windows(4)
 		.position(|w| w == b"\r\n\r\n")
@@ -52,7 +52,7 @@ pub(crate) fn Fn(
 		.ok_or_else(|| format!("Invalid status line: {}", status_line))?;
 
 	// Parse headers
-	let mut headers = HashMap::new();
+	let mut headers = BBTreeMap::new();
 
 	for line in lines {
 		match line.split_once(':') {
@@ -70,4 +70,4 @@ pub(crate) fn Fn(
 	Ok((status, body, headers))
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;

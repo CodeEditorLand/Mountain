@@ -14,14 +14,11 @@
 //!
 //! - Test support only; no network, no timing and no Tokio runtime of its own.
 
-use std::{
-	collections::VecDeque,
-	sync::{
+use std::{collections::VecDeque, sync::{
 		Arc,
 		Mutex,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
-};
+	}};
 
 use ::Hosted::Execution::BestEffort::RetryPolicy;
 use serde_json::json;

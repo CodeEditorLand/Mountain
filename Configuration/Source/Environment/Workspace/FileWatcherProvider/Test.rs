@@ -43,12 +43,7 @@ fn Watcher_Maps_Accept_Heap_Keys() {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
+use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use bbtree::unsync::BBTreeMap;
 use Common::{

@@ -4,7 +4,7 @@
 pub(crate) static Const:OnceLock<BBTreeMap<String, ExtensionCollection>> =
 	OnceLock::new();
 
-use std::{collections::HashMap, sync::OnceLock};
+use std::sync::OnceLock;
 
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};

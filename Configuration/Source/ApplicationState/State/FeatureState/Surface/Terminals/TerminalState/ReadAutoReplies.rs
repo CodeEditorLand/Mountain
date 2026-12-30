@@ -29,10 +29,9 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorTerminalState"))]
-use bbtree::BBTreeMap;
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

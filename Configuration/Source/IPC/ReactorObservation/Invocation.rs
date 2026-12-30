@@ -36,17 +36,13 @@
 //! - Outside a Tokio task `try_id()` is `None`; receipts still match on command
 //!   for the same non-task caller.
 
-use std::{
-	collections::VecDeque,
-	future::Future,
-	sync::{
+use std::{collections::VecDeque, future::Future, sync::{
 		Arc,
 		Mutex,
 		MutexGuard,
 		OnceLock,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use super::SpanAttributes::SpanAttributes;
 

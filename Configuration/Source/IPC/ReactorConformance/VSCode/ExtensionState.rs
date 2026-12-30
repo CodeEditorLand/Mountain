@@ -50,7 +50,6 @@ pub fn Fn() -> Suite {
 
 	#[cfg(feature = "ReactorRegistry")]
 	{
-		use std::collections::HashMap;
 
 		use tauri::Wry;
 
@@ -328,7 +327,7 @@ pub fn Fn() -> Suite {
 						.await;
 
 					State
-						.SetEnabledProposedAPIs(HashMap::from([
+						.SetEnabledProposedAPIs(BBTreeMap::from([
 							(
 								"pub.ext".to_string(),
 								vec!["externalUriOpener".to_string()],
@@ -364,7 +363,7 @@ pub fn Fn() -> Suite {
 
 					// Setting a new map replaces the previous entries rather
 					// than merging with them.
-					let Next = HashMap::from([(
+					let Next = BBTreeMap::from([(
 						"pub.ext".to_string(),
 						vec!["terminalShellEnv".to_string()],
 					)]);
@@ -404,3 +403,5 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

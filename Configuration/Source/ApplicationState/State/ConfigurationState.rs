@@ -331,7 +331,7 @@ pub mod Reactor;
 #[cfg(feature = "ReactorMementos")]
 pub mod ReactorMemento;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorMementos"))]
 use bbtree::BBTreeMap;

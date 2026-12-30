@@ -23,7 +23,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 ) -> Vec<String> {
 	let mut Keys = Vec::new();
 
-	let mut Seen = std::collections::HashSet::new();
+	let mut Seen = BBTreeSet::new();
 
 	let Some(Items) = Entries.as_array() else {
 		return Keys;
@@ -75,3 +75,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 }
 
 use serde_json::Value;
+
+use bbtree::unsync::BBTreeSet;

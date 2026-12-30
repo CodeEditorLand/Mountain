@@ -6,7 +6,6 @@ pub fn Fn(Text:&str) -> Option<String> {
 	Hosted::URL::Scheme::Fn(Text).filter(|Scheme| Scheme != "file")
 }
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

@@ -14,7 +14,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
 	/// Cached entries keyed by message id.
-	pub cached_messages:HashMap<String, CachedMessage::Struct>,
+	pub cached_messages:BBTreeMap<String, CachedMessage::Struct>,
 
 	/// Number of lookups that found an entry.
 	pub cache_hits:u64,
@@ -26,8 +26,9 @@ pub struct Struct {
 	pub cache_size:usize,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::IPC::AdvancedFeatures::CachedMessage;
+
+use bbtree::unsync::BBTreeMap;

@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::Test: replay and layout helper tests
 
-use std::collections::HashMap;
 
 use serde_json::json;
 
@@ -92,7 +91,7 @@ fn ExpandLayoutMapsRevivedIDsAndDropsMissingTerminals() {
 
 	Revived.RestoredFromID = 7;
 
-	let Terminals = HashMap::from([(9, Revived)]);
+	let Terminals = BBTreeMap::from([(9, Revived)]);
 
 	let Layout = json!({
 		"background": [7],
@@ -134,7 +133,7 @@ fn ExpandLayoutMapsRevivedIDsAndDropsMissingTerminals() {
 
 #[test]
 fn ExpandLayoutDropsEmptyTabsAndExpandsLiveIDs() {
-	let Terminals = HashMap::from([(4, Terminal(4))]);
+	let Terminals = BBTreeMap::from([(4, Terminal(4))]);
 
 	let Layout = json!({
 		"background": null,
@@ -211,3 +210,5 @@ fn ReplayEventStripsCapturedConPTYRepaintBeforeRestoring() {
 }
 
 use std::fmt::Write as _;
+
+use bbtree::unsync::BBTreeMap;

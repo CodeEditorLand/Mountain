@@ -39,7 +39,7 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 	WindAdvancedSync {
 		document_sync:Arc::new(Mutex::new(DocumentSynchronization {
 			last_sync_time:0,
-			pending_changes:HashMap::new(),
+			pending_changes:BBTreeMap::new(),
 			sync_status:SyncStatus {
 				conflicted_documents:0,
 				last_sync_duration_ms:0,
@@ -47,7 +47,7 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 				synced_documents:0,
 				total_documents:0,
 			},
-			synchronized_documents:HashMap::new(),
+			synchronized_documents:BBTreeMap::new(),
 		})),
 
 		performance_stats:Arc::new(Mutex::new(PerformanceStats {
@@ -62,7 +62,7 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 
 		real_time_updates:Arc::new(Mutex::new(RealTimeUpdateManager {
 			LastBroadcast:0,
-			Subscribers:HashMap::new(),
+			Subscribers:BBTreeMap::new(),
 			UpdateQueue:Vec::new(),
 			Updates:Vec::new(),
 		})),
@@ -71,7 +71,7 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 
 		ui_state_sync:Arc::new(Mutex::new(UIStateSynchronization {
 			active_editor:None,
-			cursor_positions:HashMap::new(),
+			cursor_positions:BBTreeMap::new(),
 			layout:LayoutState {
 				active_group:0,
 				editor_groups:Vec::new(),
@@ -82,7 +82,7 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 					rows:1,
 				},
 			},
-			selection_ranges:HashMap::new(),
+			selection_ranges:BBTreeMap::new(),
 			theme:"default".to_string(),
 			view_state:ViewState {
 				panel_visible:true,
@@ -94,10 +94,7 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-};
+use std::sync::{Arc, Mutex};
 
 use crate::{
 	IPC::{
@@ -121,3 +118,5 @@ use crate::{
 };
 #[cfg(feature = "ReactorWindSync")]
 use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor;
+
+use bbtree::unsync::BBTreeMap;

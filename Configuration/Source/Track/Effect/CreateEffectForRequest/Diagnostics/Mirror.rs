@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `MirrorPairsFor::Fn(&[String], &HashMap<String, HashMap<String,
+//! - `MirrorPairsFor::Fn(&[String], &BBTreeMap<String, BBTreeMap<String,
 //!   Vec<MarkerDataDTO>>>) -> Vec<Value>`: builds `[[uriComponents, markers],
 //!   ...]` for `URIs` from every owner's post-update state, omitting markers
 //!   whose origin is the reporting ext host.

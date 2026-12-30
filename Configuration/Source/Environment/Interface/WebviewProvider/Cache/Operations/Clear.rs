@@ -8,11 +8,7 @@ pub(crate) fn Fn() {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-	time::Instant,
-};
+use std::{sync::{Mutex, OnceLock}, time::Instant};
 
 use super::{
 	super::State::{
@@ -25,3 +21,4 @@ use super::{
 	Put::Fn as Put,
 };
 use self::Fn as Clear;
+

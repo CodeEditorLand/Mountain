@@ -9,7 +9,7 @@ fn Fn() {
 		);
 	};
 
-	let mut Requested = std::collections::BTreeSet::new();
+	let mut Requested = BBTreeSet::new();
 
 	for Sub in ["workbench", "platform", "code", "sessions"] {
 		Collect_Requested_Channels(&Out_Vs.join(Sub), &mut Requested);

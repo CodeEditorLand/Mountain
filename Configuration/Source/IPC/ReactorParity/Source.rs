@@ -20,7 +20,7 @@
 //!   bit.
 
 /// Bit flags recording which generated fact tables contributed a surface.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Source(u16);
 
 impl Source {

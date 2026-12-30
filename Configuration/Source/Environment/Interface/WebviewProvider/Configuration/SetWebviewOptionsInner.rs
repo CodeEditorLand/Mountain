@@ -16,7 +16,7 @@ pub(crate) async fn Fn(
 
 	match env.ApplicationHandle.get_webview_window(&handle) {
 		Some(webview_window) => {
-			let options_map:HashMap<String, Value> = serde_json::from_value(
+			let options_map:BBTreeMap<String, Value> = serde_json::from_value(
 				options_value.clone(),
 			)
 			.map_err(|error| {
@@ -86,7 +86,7 @@ pub(crate) async fn Fn(
 	Ok(())
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
@@ -102,3 +102,5 @@ use super::super::super::super::super::{
 	Utility,
 };
 use crate::dev_log;
+
+use bbtree::unsync::BBTreeMap;

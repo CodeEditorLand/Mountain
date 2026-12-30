@@ -4,7 +4,7 @@
 pub(crate) fn Fn(
 	Path:&syn::Path,
 
-	Vocabulary:&BTreeMap<String, String>,
+	Vocabulary:&BBTreeMap<String, String>,
 ) -> Option<String> {
 	let Segments:Vec<String> =
 		Path.segments.iter().map(|Each| Each.ident.to_string()).collect();
@@ -27,4 +27,4 @@ pub(crate) fn Fn(
 		.cloned()
 }
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;

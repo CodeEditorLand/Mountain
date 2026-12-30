@@ -14,9 +14,9 @@ pub async fn Fn(
 
 	WorkSpacePath:Option<std::path::PathBuf>,
 
-	GlobalData:HashMap<String, Value>,
+	GlobalData:BBTreeMap<String, Value>,
 
-	WorkSpaceData:HashMap<String, Value>,
+	WorkSpaceData:BBTreeMap<String, Value>,
 ) {
 	FlushAllPendingWrites::Fn().await;
 
@@ -57,9 +57,10 @@ pub async fn Fn(
 	}
 }
 
-use std::collections::HashMap;
 
 use serde_json::Value;
 
 use super::FlushAllPendingWrites;
 use crate::{ApplicationState::Internal::Persistence::MementoStore, dev_log};
+
+use bbtree::unsync::BBTreeMap;

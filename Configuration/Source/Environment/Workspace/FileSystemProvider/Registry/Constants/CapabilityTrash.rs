@@ -3,7 +3,6 @@
 /// `FileSystemProviderCapabilities.Trash`: the provider supports `useTrash`.
 pub const Const:u64 = 4096;
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

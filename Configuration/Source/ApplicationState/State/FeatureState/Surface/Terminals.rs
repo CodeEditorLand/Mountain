@@ -22,7 +22,7 @@
 //!   relevant field while `Inner` is locked.
 //! - `GetNextTerminalIdentifier() -> u64`: returns the current counter value
 //!   and increments it under the lock.
-//! - `GetAll() -> HashMap<u64, TerminalStateDTO>` and `Get(<ID>) ->
+//! - `GetAll() -> BBTreeMap<u64, TerminalStateDTO>` and `Get(<ID>) ->
 //!   Option<TerminalStateDTO>`: clones taken under each terminal's mutex;
 //!   `GetArc(<ID>) -> Option<Arc<Mutex<TerminalStateDTO>>>` returns the shared
 //!   handle itself. Under `ReactorTerminalState`, `GetArc` returns the shared
@@ -44,7 +44,7 @@
 //!   carry no cross-thread ordering guarantee.
 //! - `AddOrUpdate` and `Clear` ignore the `Result` from `BBTreeMap::insert` and
 //!   the return of `remove`, so a failed mutation is not reported.
-//! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
+//! - `GetAll` collects into a `BBTreeMap`, so its iteration order is unspecified.
 //! - `AutoReplyRule::UseCustomAnswer` is consulted: a user-custom rule (`true`)
 //!   replaces a default rule (`false`) with the same `Match` at install time,
 //!   and the PTY reader sends only matching custom rules when any custom rule
@@ -56,9 +56,8 @@ pub mod Terminals;
 
 pub mod TerminalState;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 
 use crate::{

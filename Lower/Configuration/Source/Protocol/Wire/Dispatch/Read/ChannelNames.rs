@@ -7,7 +7,7 @@ pub(crate) fn Fn(
 
 	Names:&mut BBTreeSet<String>,
 
-	Vocabulary:&BTreeMap<String, String>,
+	Vocabulary:&BBTreeMap<String, String>,
 ) {
 	for Each in crate::Track::Syntax::Patterns::Fn(Pattern) {
 		match Each.contains(':') && !Each.contains(' ') {
@@ -22,8 +22,9 @@ pub(crate) fn Fn(
 	ConstantNames(Pattern, Names, Vocabulary);
 }
 
-use std::collections::BTreeMap;
 
 use bbtree::unsync::BBTreeSet;
 
 use super::ConstantNames::Fn as ConstantNames;
+
+use bbtree::unsync::BBTreeMap;

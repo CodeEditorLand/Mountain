@@ -16,7 +16,7 @@ impl Struct {
 		let HadEntries = self.MementoChangeRegistry.Serialize(|| {
 			let HadEntries = !Map.is_empty();
 
-			ReplaceMemento::Fn(Map, HashMap::new());
+			ReplaceMemento::Fn(Map, BBTreeMap::new());
 
 			HadEntries
 		});
@@ -60,7 +60,6 @@ impl Struct {
 }
 
 #[cfg(not(feature = "ReactorMementos"))]
-use std::collections::HashMap;
 
 #[cfg(not(feature = "ReactorMementos"))]
 use crate::ApplicationState::State::ConfigurationState::ReplaceMemento;
@@ -68,3 +67,5 @@ use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::Scope::Enum as MementoScope,
 	Struct,
 };
+
+use bbtree::unsync::BBTreeMap;

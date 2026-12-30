@@ -10,11 +10,10 @@ pub fn Fn(Channel:&str) -> Vec<u32> {
 		.unwrap_or_default()
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	sync::OnceLock,
-};
+use std::sync::OnceLock;
 
 use parking_lot::Mutex;
 
 use super::Registry;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

@@ -49,7 +49,7 @@ pub struct Struct {
 
 	/// Admitted requests keyed by wire `RequestIdentifier`.
 	InFlight:
-		std::collections::HashMap<u64, tokio_util::sync::CancellationToken>,
+		BBTreeMap<u64, tokio_util::sync::CancellationToken>,
 }
 
 impl Struct {
@@ -61,7 +61,7 @@ impl Struct {
 
 			Closed:false,
 
-			InFlight:std::collections::HashMap::new(),
+			InFlight:BBTreeMap::new(),
 		}
 	}
 
@@ -145,3 +145,5 @@ impl Struct {
 		Count
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

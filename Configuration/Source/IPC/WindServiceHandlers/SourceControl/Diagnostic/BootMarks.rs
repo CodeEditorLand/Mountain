@@ -11,7 +11,7 @@
 //! - `MUST` drop the pending entry and answer an empty array when the wait
 //!   times out, the emit fails or the response channel closes.
 //! - Refuses a response with no matching request id by logging and resolving
-//!   nothing (mechanism: `Option` from `HashMap::remove`).
+//!   nothing (mechanism: `Option` from `BBTreeMap::remove`).
 //!
 //! ## Limits
 //!

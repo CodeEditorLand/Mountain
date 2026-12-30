@@ -7,7 +7,7 @@ impl Struct {
 		&self,
 
 		owner:&str,
-	) -> HashMap<String, Vec<MarkerDataDTO>> {
+	) -> BBTreeMap<String, Vec<MarkerDataDTO>> {
 		self.DiagnosticsMap
 			.read(owner, |_, Resources| {
 				Resources
@@ -28,7 +28,7 @@ impl Struct {
 		&self,
 
 		owner:&str,
-	) -> HashMap<String, Vec<MarkerDataDTO>> {
+	) -> BBTreeMap<String, Vec<MarkerDataDTO>> {
 		self.DiagnosticsMap.Read(|Owners| {
 			Owners
 				.get(owner)
@@ -45,7 +45,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

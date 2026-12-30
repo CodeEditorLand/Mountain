@@ -1,6 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ReactorMemento::Command: Command
 
-use std::collections::HashMap;
 
 use serde_json::Value;
 use tokio::sync::oneshot;
@@ -19,7 +18,7 @@ pub enum Command {
 	/// Reads a detached copy of the whole memento map.
 	GetAll {
 		/// Completes with every entry in ascending key order.
-		reply:oneshot::Sender<HashMap<String, Value>>,
+		reply:oneshot::Sender<BBTreeMap<String, Value>>,
 	},
 
 	/// Inserts or overwrites the value stored under `key`.
@@ -49,17 +48,19 @@ pub enum Command {
 	/// Replaces every entry of the map with `storage`.
 	ReplaceAll {
 		/// Complete replacement map for the scope.
-		storage:HashMap<String, Value>,
+		storage:BBTreeMap<String, Value>,
 
 		/// Completes after the new snapshot has been published with a
 		/// detached copy of the map that was replaced.
-		reply:oneshot::Sender<HashMap<String, Value>>,
+		reply:oneshot::Sender<BBTreeMap<String, Value>>,
 	},
 
 	/// Removes every entry from the map.
 	ClearAll {
 		/// Completes after the empty snapshot has been published with a
 		/// detached copy of the map that was removed.
-		reply:oneshot::Sender<HashMap<String, Value>>,
+		reply:oneshot::Sender<BBTreeMap<String, Value>>,
 	},
 }
+
+use bbtree::unsync::BBTreeMap;

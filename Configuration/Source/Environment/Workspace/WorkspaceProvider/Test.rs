@@ -44,19 +44,13 @@ fn FindFiles_Cache_Accepts_Heap_Keys() {
 	assert!(FindFilesCacheGet(&Key).is_none());
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{Duration, Instant},
-};
+	}, time::{Duration, Instant}};
 
-use bbtree::unsync::BBTreeMap;
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
@@ -102,3 +96,4 @@ use super::Cache::ClearFindFilesCache::Fn as ClearFindFilesCache;
 use super::Cache::FindFilesInFlight::Fn as FindFilesInFlight;
 
 	use super::*;
+

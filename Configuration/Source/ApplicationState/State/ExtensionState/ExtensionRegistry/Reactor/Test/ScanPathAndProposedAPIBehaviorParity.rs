@@ -52,7 +52,7 @@ fn Fn() {
 		);
 
 		// `SetEnabledProposedAPIs` replaces the whole map, dropping old keys.
-		let mut Replacement = std::collections::HashMap::new();
+		let mut Replacement = BBTreeMap::new();
 
 		Replacement.insert("ext.c".to_string(), vec!["api.four".to_string()]);
 
@@ -76,3 +76,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use crate::ApplicationState::State::ExtensionState::ExtensionRegistry::Struct as ExtensionRegistry;
+
+use bbtree::unsync::BBTreeMap;

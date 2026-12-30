@@ -11,16 +11,17 @@
 #[derive(Clone)]
 pub struct Snapshot {
 	/// Active text-search task abort handles, keyed by search id.
-	pub ActiveSearches:BTreeMap<u64, AbortHandle>,
+	pub ActiveSearches:BBTreeMap<u64, AbortHandle>,
 
 	/// Cooperative cancellation scopes, keyed by search id.
-	pub SearchCancellationFlags:BTreeMap<u64, Cancellation>,
+	pub SearchCancellationFlags:BBTreeMap<u64, Cancellation>,
 
 	/// Next search identifier to mint (starts at 1).
 	pub SearchIDCounter:u64,
 }
 
-use std::collections::BTreeMap;
 
 use tokio::task::AbortHandle;
 use Hosted::Time::Cancellation;
+
+use bbtree::unsync::BBTreeMap;

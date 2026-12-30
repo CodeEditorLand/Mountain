@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::CatalogCoversGeneratedRows: every generated row is a catalog surface with its provenance
 
-use std::collections::{BTreeMap, BTreeSet};
+
 
 use Reactor::Routing::{Contract, Fidelity, Kind, Route};
 
@@ -16,7 +16,7 @@ fn Fn() {
 	// Every raw generated row is a case carrying its own provenance bit.
 	let Cases = Cases::Fn();
 
-	let mut Expected_Surfaces:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Expected_Surfaces:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Case in &Cases {
 		let Entry = Catalog.find(Case.surface).unwrap_or_else(|| {
@@ -145,7 +145,7 @@ fn Fn() {
 	}
 
 	// Rest effect claims: one legacy track candidate, owner = first domain.
-	let mut Claim_Owners:BTreeMap<&'static str, &'static str> = BTreeMap::new();
+	let mut Claim_Owners:BBTreeMap<&'static str, &'static str> = BBTreeMap::new();
 
 	for &(Domain, Method, _) in crate::EffectClaims::Rows {
 		Claim_Owners.entry(Method).or_insert(Domain);
@@ -367,3 +367,5 @@ fn Fn() {
 		}
 	}
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

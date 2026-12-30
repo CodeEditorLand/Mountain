@@ -17,7 +17,7 @@ fn Fn() {
 				SideCarIdentifier:"cocoa".to_string(),
 				IsEditable:true,
 				BackupIdentifier:None,
-				Edits:HashMap::new(),
+				Edits:BBTreeMap::new(),
 			}
 		};
 
@@ -123,7 +123,6 @@ fn Fn() {
 	});
 }
 
-use std::collections::HashMap;
 
 use url::Url;
 use Common::StatusBar::DTO::Struct as StatusBarDTO;

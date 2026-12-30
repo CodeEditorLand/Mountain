@@ -15,7 +15,6 @@
 //! - Members without an overload signature in `VSCodeAPI` stay signature-less
 //!   here.
 
-use std::collections::BTreeMap;
 
 use Reactor::{
 	Routing::Contract,
@@ -25,7 +24,7 @@ use Reactor::{
 use super::Merge::{Merge, Unknown_Contract};
 
 /// Register every typed d.ts surface pair into `Into` (first id wins).
-pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
+pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 	for Entry in crate::Generated_Fact_VSCodeDts::Surface {
 		let Contract = if Entry.Name.starts_with("onDid") {
 			Contract::Event()
@@ -51,3 +50,5 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 		);
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

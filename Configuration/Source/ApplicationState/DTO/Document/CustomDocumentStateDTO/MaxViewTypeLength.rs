@@ -3,7 +3,6 @@
 /// Maximum length for ViewType string to prevent allocation attacks
 pub(crate) const Const:usize = 256;
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

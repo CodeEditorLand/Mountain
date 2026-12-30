@@ -5,7 +5,7 @@ impl Struct {
 	///
 	/// Synchronous in both modes. Default mode reads the shared map; reactor
 	/// mode clones out of the latest immutable registry snapshot.
-	pub fn GetEnabledProposedAPIs(&self) -> HashMap<String, Vec<String>> {
+	pub fn GetEnabledProposedAPIs(&self) -> BBTreeMap<String, Vec<String>> {
 		#[cfg(feature = "ReactorRegistry")]
 		{
 			self.State.Read(|Snapshot| Snapshot.EnabledProposedAPIs.clone())
@@ -18,14 +18,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	},
-};
+	}};
 
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;

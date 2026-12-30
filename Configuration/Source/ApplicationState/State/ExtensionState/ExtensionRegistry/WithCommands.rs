@@ -21,14 +21,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	},
-};
+	}};
 
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;

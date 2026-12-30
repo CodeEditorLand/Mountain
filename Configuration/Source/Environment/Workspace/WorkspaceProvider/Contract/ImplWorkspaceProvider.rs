@@ -671,7 +671,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		// the TTL window. The workbench fires findFiles repeatedly during
 		// Cmd+P typing - serving the second-and-later calls from cache
 		// drops the per-keystroke latency from "walk the tree" to a
-		// HashMap lookup.
+		// BBTreeMap lookup.
 		let CacheKey = FindFilesCacheKey {
 			Cap,
 
@@ -1941,7 +1941,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let mut Results:Vec<Url> = Vec::new();
 
-		let mut Seen = std::collections::HashSet::new();
+		let mut Seen = BBTreeSet::new();
 
 		for Pattern in Patterns {
 			let PatternValue = match Pattern {
@@ -2421,19 +2421,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	}
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{Duration, Instant},
-};
+	}, time::{Duration, Instant}};
 
-use bbtree::unsync::BBTreeMap;
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
@@ -2511,3 +2505,4 @@ use super::super::Documents::TextDiffChanges::Fn as TextDiffChanges;
 use super::super::Documents::DecodeContentBytes::Fn as DecodeContentBytes;
 
 use super::super::Documents::DecodeWithEncoding::Fn as DecodeWithEncoding;
+

@@ -13,7 +13,6 @@
 //!
 //! - Internal state only; all access is serialized by the proactor's mutex.
 
-use std::collections::HashMap;
 
 use ::Reactor::Ring;
 
@@ -22,7 +21,7 @@ use super::{Config, Gap, GapKind, Lane::Lane};
 /// The proactor state protected by one mutex.
 pub(super) struct State {
 	/// Per-sidecar lanes keyed by sidecar identifier.
-	pub lanes:HashMap<String, Lane>,
+	pub lanes:BBTreeMap<String, Lane>,
 
 	/// Bounded ring of recent gaps, oldest-first.
 	pub gaps:Ring<Gap>,
@@ -56,7 +55,7 @@ impl State {
 	/// Build empty state for `config`.
 	pub(super) fn new(config:Config) -> Self {
 		Self {
-			lanes:HashMap::new(),
+			lanes:BBTreeMap::new(),
 
 			gaps:Ring::new(config.gap_capacity),
 
@@ -113,3 +112,5 @@ impl State {
 		self.lanes.values().map(|lane| lane.queue.len()).sum()
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

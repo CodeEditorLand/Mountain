@@ -19,7 +19,6 @@ use super::Unsupported;
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorDiagnostics")]
 	{
-		use std::collections::HashMap;
 
 		use url::Url;
 		use Common::StatusBar::DTO::Struct as StatusBarDTO;
@@ -47,7 +46,7 @@ pub fn Fn() -> Suite {
 
 				BackupIdentifier:None,
 
-				Edits:HashMap::new(),
+				Edits:BBTreeMap::new(),
 			}
 		};
 

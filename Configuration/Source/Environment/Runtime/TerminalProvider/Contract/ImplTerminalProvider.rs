@@ -1237,10 +1237,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				// killer handle as the fallback for every platform.
 				#[cfg(target_os = "windows")]
 				if let Some(PID) = ProcessID {
-					use std::{
-						os::windows::process::CommandExt,
-						process::{Command as ProcessCommand, Stdio},
-					};
+					use std::{os::windows::process::CommandExt, process::{Command as ProcessCommand, Stdio}};
 
 					let PIDText = PID.to_string();
 
@@ -1725,20 +1722,15 @@ fn TerminalProcessDataPayload(ID:u64, Data:std::borrow::Cow<'_, str>) -> Value {
 	Value::Array(vec![Value::from(ID), Value::String(Data.into_owned())])
 }
 
-use std::{
-	io::Write,
-	sync::{Arc, OnceLock},
-};
+use std::{io::Write, sync::{Arc, OnceLock}};
 
-use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
-	Services::Surface::Terminal,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Services::Surface::{Terminal, Terminal::Provider::Trait as _},
 };
 use async_trait::async_trait;
 use parking_lot::Mutex;
@@ -1854,7 +1846,7 @@ mod EnvironmentMergeTests {
 
 	#[test]
 	fn SetEnvironmentVariableCollapsesCaseVariantsOnWindows() {
-		let mut Environment = std::collections::HashMap::new();
+		let mut Environment = bbtree::unsync::BBTreeMap::new();
 
 		SetEnvironmentVariable(
 			Common::Terminal::Platform::Current(),
@@ -1886,7 +1878,7 @@ mod EnvironmentMergeTests {
 
 	#[test]
 	fn RemoveEnvironmentVariableMatchesEveryCaseVariantOnWindows() {
-		let mut Environment = std::collections::HashMap::new();
+		let mut Environment = bbtree::unsync::BBTreeMap::new();
 
 		Environment.insert("Path".to_string(), "full".to_string());
 

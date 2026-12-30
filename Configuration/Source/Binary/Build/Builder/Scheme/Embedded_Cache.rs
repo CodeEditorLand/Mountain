@@ -67,14 +67,16 @@ pub(crate) fn Insert(Path:&str, Bytes:std::sync::Arc<[u8]>) {
 
 /// The process-wide decompressed-asset map.
 fn Store() -> &'static std::sync::Mutex<
-	std::collections::HashMap<String, std::sync::Arc<[u8]>>,
+	BBTreeMap<String, std::sync::Arc<[u8]>>,
 > {
 	static STORE:std::sync::OnceLock<
 		std::sync::Mutex<
-			std::collections::HashMap<String, std::sync::Arc<[u8]>>,
+			BBTreeMap<String, std::sync::Arc<[u8]>>,
 		>,
 	> = std::sync::OnceLock::new();
 
 	STORE
-		.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
+		.get_or_init(|| std::sync::Mutex::new(BBTreeMap::new()))
 }
+
+use bbtree::unsync::BBTreeMap;

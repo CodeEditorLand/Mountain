@@ -18,7 +18,8 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 		}
 	}
 
-	// swallow-policy: justified: bounded webview HTML cache insert replaces an older entry; the cache is best-effort
+	// swallow-policy: justified: bounded webview HTML cache insert replaces an
+	// older entry; the cache is best-effort
 	let _ = Guard.insert(
 		Key,
 		Entry {
@@ -28,10 +29,7 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 	);
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use super::{
 	super::State::{
@@ -44,3 +42,4 @@ use super::{
 	KeyOf::Fn as KeyOf,
 };
 use self::Fn as Put;
+

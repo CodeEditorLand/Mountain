@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::FilesystemCertifies: every descriptor wire passes real filesystem checks
 
-use std::collections::BTreeSet;
 
 use Reactor::Conformance::{Check, OracleKind, Suite};
 
@@ -48,12 +47,12 @@ fn Fn() {
 
 		assert!(Filesystem.certifies());
 
-		let Descriptor_Surfaces:BTreeSet<&str> =
+		let Descriptor_Surfaces:BBTreeSet<&str> =
 			Descriptors.iter().map(|Descriptor| Descriptor.wire).collect();
 
 		assert_eq!(Descriptor_Surfaces.len(), Descriptors.len());
 
-		let Covered_Surfaces:BTreeSet<&str> = Filesystem
+		let Covered_Surfaces:BBTreeSet<&str> = Filesystem
 			.checks()
 			.iter()
 			.map(|Check| Check.surface.as_str())
@@ -96,7 +95,7 @@ fn Fn() {
 				"{Wire} has a non-passing check"
 			);
 
-			let Names:BTreeSet<&str> =
+			let Names:BBTreeSet<&str> =
 				Wire_Checks.iter().map(|Check| Check.name.as_str()).collect();
 
 			assert_eq!(
@@ -242,3 +241,5 @@ fn Fn() {
 		assert!(!Filesystem.certifies());
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

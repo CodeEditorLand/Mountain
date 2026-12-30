@@ -53,7 +53,7 @@ mod Test;
 #[derive(Clone)]
 pub struct Struct {
 	/// Services keyed by `ServiceInfo::Struct::Name`.
-	pub Services:HashMap<String, ServiceInfo::Struct>,
+	pub Services:BBTreeMap<String, ServiceInfo::Struct>,
 
 	/// Monotonic uptime of the last registration, removal or explicit mark.
 	pub LastDiscovery:Duration,
@@ -76,6 +76,8 @@ impl std::fmt::Debug for Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{sync::Arc, time::Duration};
 
 use crate::IPC::Common::ServiceInfo::ServiceInfo;
+
+use bbtree::unsync::BBTreeMap;

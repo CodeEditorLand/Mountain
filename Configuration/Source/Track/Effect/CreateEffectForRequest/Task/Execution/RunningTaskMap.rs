@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Mutex<HashMap<u64, u32>>`: returns the process-wide
+//! - `Fn() -> &'static Mutex<BBTreeMap<u64, u32>>`: returns the process-wide
 //!   running-task map, creating it on first use.
 //!
 //! ## Limits
@@ -16,3 +16,4 @@ pub(super) fn Fn() -> &'static Mutex<bbtree::unsync::BBTreeMap<u64, u32>> {
 }
 
 use std::sync::Mutex;
+

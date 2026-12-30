@@ -3,7 +3,7 @@
 /// Maximum number of shell arguments
 pub(crate) const Const:usize = 100;
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{path::PathBuf, sync::Arc};
 
 use parking_lot::Mutex;
 use portable_pty::MasterPty;
@@ -13,3 +13,4 @@ use tokio::{
 	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
 	task::JoinHandle,
 };
+

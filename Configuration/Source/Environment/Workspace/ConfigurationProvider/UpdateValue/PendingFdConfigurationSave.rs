@@ -31,19 +31,16 @@
 //! - Records only paths for which `CaptureSavedConfiguration` returned `Some`
 //!   (the user `settings.json`); every other open is ignored.
 
-use std::{
-	collections::BTreeMap,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;
 
 type PendingEntry = (String, Value);
 
-static Pending:OnceLock<Mutex<BTreeMap<u64, PendingEntry>>> = OnceLock::new();
+static Pending:OnceLock<Mutex<BBTreeMap<u64, PendingEntry>>> = OnceLock::new();
 
-fn Table() -> &'static Mutex<BTreeMap<u64, PendingEntry>> {
-	Pending.get_or_init(|| Mutex::new(BTreeMap::new()))
+fn Table() -> &'static Mutex<BBTreeMap<u64, PendingEntry>> {
+	Pending.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
 /// Records the previous user settings text for an open descriptor.
@@ -133,3 +130,5 @@ mod Test {
 		assert!(Take(0).is_none());
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

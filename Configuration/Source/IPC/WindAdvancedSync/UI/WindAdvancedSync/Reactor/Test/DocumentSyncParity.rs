@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::DocumentSyncParity: test_document_sync_parity
 
-use std::{
-	collections::HashMap,
-	sync::Mutex,
-	time::{SystemTime, UNIX_EPOCH},
-};
+use std::{sync::Mutex, time::{SystemTime, UNIX_EPOCH}};
 
 use serde_json::Value;
 
@@ -139,7 +135,7 @@ fn test_document_sync_parity() {
 		let Seeded = DocumentSyncHandle::WithState(DocumentSynchronization {
 			last_sync_time:0,
 
-			pending_changes:HashMap::from([
+			pending_changes:BBTreeMap::from([
 				(
 					"old".to_string(),
 					vec![
@@ -152,7 +148,7 @@ fn test_document_sync_parity() {
 
 			sync_status:SyncStatus { last_sync_duration_ms:7, ..ZeroStatus() },
 
-			synchronized_documents:HashMap::from([
+			synchronized_documents:BBTreeMap::from([
 				(
 					"recent".to_string(),
 					Tracked(
@@ -343,14 +339,14 @@ fn test_document_sync_parity() {
 			DocumentSyncHandle::WithState(DocumentSynchronization {
 				last_sync_time:0,
 
-				pending_changes:HashMap::new(),
+				pending_changes:BBTreeMap::new(),
 
 				sync_status:SyncStatus {
 					last_sync_duration_ms:99,
 					..ZeroStatus()
 				},
 
-				synchronized_documents:HashMap::from([
+				synchronized_documents:BBTreeMap::from([
 					("m".to_string(), Tracked("m", SyncState::Modified, 1)),
 					("s".to_string(), Tracked("s", SyncState::Synced, 1)),
 					("c".to_string(), Tracked("c", SyncState::Conflicted, 1)),
@@ -470,3 +466,5 @@ fn test_document_sync_parity() {
 		assert_eq!(Rejected, 0);
 	});
 }
+
+use bbtree::unsync::BBTreeMap;

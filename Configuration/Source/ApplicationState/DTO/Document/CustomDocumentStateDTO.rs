@@ -47,8 +47,8 @@ pub struct Struct {
 
 	/// A map to store edit history or other versioning information.
 	/// In a real implementation, this might hold a more structured edit type.
-	#[serde(skip_serializing_if = "HashMap::is_empty")]
-	pub Edits:HashMap<u32, serde_json::Value>,
+	#[serde(skip_serializing_if = "BBTreeMap::is_empty")]
+	pub Edits:BBTreeMap<u32, serde_json::Value>,
 }
 
 mod MaxViewTypeLength;
@@ -68,8 +68,9 @@ pub mod GetEditCount;
 #[cfg(test)]
 mod Test;
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;
+
+use bbtree::unsync::BBTreeMap;

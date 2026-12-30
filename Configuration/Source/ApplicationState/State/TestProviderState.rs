@@ -52,7 +52,6 @@ pub mod ImplDefault;
 pub mod Reactor;
 
 #[cfg(not(feature = "ReactorTestProvider"))]
-use bbtree::unsync::BBTreeMap;
 
 #[cfg(not(feature = "ReactorTestProvider"))]
 use crate::Environment::TestProvider::{TestControllerState, TestRun};

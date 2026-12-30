@@ -13,11 +13,10 @@ pub fn Fn(Channel:&str, ListenerHandle:u32) {
 	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	sync::OnceLock,
-};
+use std::sync::OnceLock;
 
 use parking_lot::Mutex;
 
 use super::Registry;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

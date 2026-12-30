@@ -30,7 +30,7 @@ pub struct Struct {
 
 	/// Per-connection state keyed by `ChannelID`; `0` is always the unary
 	/// connection.
-	Connections:Arc<RwLock<HashMap<u64, Arc<RendererConnection::Struct>>>>,
+	Connections:Arc<RwLock<BBTreeMap<u64, Arc<RendererConnection::Struct>>>>,
 
 	/// Next stream channel id; `0` is reserved for the unary connection.
 	NextChannelID:Arc<AtomicU64>,
@@ -44,16 +44,15 @@ pub struct Struct {
 	TransportLock:Arc<Mutex<()>>,
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU64, AtomicUsize},
-	},
-};
+	};
 
 use parking_lot::{Mutex, RwLock};
 use tauri::AppHandle;
 
 use super::super::Contract::RendererConnection;
 use crate::Transport::RendererAdapter::Transport::gRPCRendererTransport;
+
+use bbtree::unsync::BBTreeMap;

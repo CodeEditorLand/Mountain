@@ -20,7 +20,7 @@ impl Struct {
 }
 
 #[cfg(not(feature = "ReactorUIState"))]
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
@@ -30,3 +30,4 @@ use Common::Error::Common as Error_Common;
 use crate::ApplicationState::State::UIState::Struct;
 #[cfg(not(feature = "ReactorUIState"))]
 use crate::dev_log;
+

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Registry` (default build): mutex-guarded `BTreeMap<String, Value>` with
+//! - `Registry` (default build): mutex-guarded `BBTreeMap<String, Value>` with
 //!   `Insert`, `Get`, `Remove`, `Contains`, `Keys`, `Values`, `Len`, `IsEmpty`,
 //!   `Update`, `UpdateEntry`, `Merge`, `Append`, `AppendField`, `SetField`,
 //!   `Increment`, `Clear` and `Take` operations; every read clones the stored
@@ -262,10 +262,8 @@ macro_rules! MainThreadNext {
 	}};
 }
 
-use std::{
-	collections::BTreeMap,
-	sync::atomic::{AtomicU64, Ordering as AtomicOrdering},
-};
+use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use parking_lot::Mutex;
 use serde_json::{Value, json};
+

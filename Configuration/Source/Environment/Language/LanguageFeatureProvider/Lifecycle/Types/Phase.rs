@@ -19,10 +19,7 @@ pub(crate) enum Enum {
 	Released,
 }
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
+use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
@@ -36,3 +33,4 @@ use super::super::Registry::{
 		Resolved::Fn as Resolved,
 	},
 };
+

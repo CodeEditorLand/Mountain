@@ -379,7 +379,7 @@ fn Fn() {
 			State
 				.ReplaceMementoValues(
 					CurrentScope,
-					HashMap::from([("fresh".to_string(), json!(1))]),
+					BBTreeMap::from([("fresh".to_string(), json!(1))]),
 					false,
 				)
 				.await;
@@ -410,7 +410,7 @@ fn Fn() {
 		// Unfiltered keys include records whose target metadata has not
 		// propagated; filtered keys exclude them
 		// (storageService.test.ts:57-64).
-		State.ReplaceMementoValues(Scope::Global, HashMap::new(), false).await;
+		State.ReplaceMementoValues(Scope::Global, BBTreeMap::new(), false).await;
 
 		let MarkerEvents:Arc<Mutex<Vec<Event>>> =
 			Arc::new(Mutex::new(Vec::new()));
@@ -550,10 +550,7 @@ fn Fn() {
 	});
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-};
+use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 
@@ -567,3 +564,5 @@ use crate::ApplicationState::State::ConfigurationState::{
 	},
 	Struct as ConfigurationState,
 };
+
+use bbtree::unsync::BBTreeMap;

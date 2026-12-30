@@ -215,7 +215,7 @@ fn Fn() {
 		State
 			.ReplaceMementoValues(
 				Scope::WorkSpace,
-				HashMap::from([("synced".to_string(), json!(1))]),
+				BBTreeMap::from([("synced".to_string(), json!(1))]),
 				true,
 			)
 			.await;
@@ -367,10 +367,7 @@ fn Fn() {
 	});
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-};
+use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 
@@ -383,3 +380,5 @@ use crate::ApplicationState::State::ConfigurationState::{
 	},
 	Struct as ConfigurationState,
 };
+
+use bbtree::unsync::BBTreeMap;

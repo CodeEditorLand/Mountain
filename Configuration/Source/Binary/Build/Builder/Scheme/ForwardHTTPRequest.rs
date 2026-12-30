@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<URL>, <Request>, <Method>) -> Result<(u16, Vec<u8>, HashMap<String,
+//! - `Fn(<URL>, <Request>, <Method>) -> Result<(u16, Vec<u8>, BBTreeMap<String,
 //!   String>), String>`: parses host, port and path, drops hop-by-hop headers,
 //!   connects over raw TCP on a spawned thread with its own Tokio runtime,
 //!   writes the request and body, reads the response, and parses it through
@@ -34,7 +34,7 @@ pub(crate) fn Fn(
 	request:&Request<Vec<u8>>,
 
 	method:Method,
-) -> Result<(u16, Vec<u8>, HashMap<String, String>), String> {
+) -> Result<(u16, Vec<u8>, BBTreeMap<String, String>), String> {
 	// Parse URL to get host and path
 	let parsed_url = M!(url.parse::<http::uri::Uri>()
 		|> Context("Invalid URL"))?;
@@ -215,9 +215,10 @@ pub(crate) fn Fn(
 	.map_err(|e| format!("Thread panicked: {:?}", e))?
 }
 
-use std::collections::HashMap;
 
 use tauri::http::{Method, request::Request};
 
 use super::ParseHTTPResponse;
 use crate::dev_log;
+
+use bbtree::unsync::BBTreeMap;

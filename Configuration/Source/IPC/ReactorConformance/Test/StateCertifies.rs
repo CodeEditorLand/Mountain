@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::StateCertifies: state-reactor behavioural suites certify their surfaces
 
-use std::collections::BTreeSet;
 
 use Reactor::{
 	Conformance::{OracleKind, Suite},
@@ -17,7 +16,7 @@ fn Fn() {
 
 	assert!(Families.len() >= 6, "expected at least six state families");
 
-	let mut All_Surfaces:BTreeSet<String> = BTreeSet::new();
+	let mut All_Surfaces:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Total_Checks = 0usize;
 
@@ -71,7 +70,7 @@ fn Fn() {
 				Suite.len()
 			);
 
-			let Surfaces:BTreeSet<&str> = Suite
+			let Surfaces:BBTreeSet<&str> = Suite
 				.checks()
 				.iter()
 				.map(|Check| Check.surface.as_str())
@@ -103,7 +102,7 @@ fn Fn() {
 				);
 			}
 
-			let Names:BTreeSet<&str> = Suite
+			let Names:BBTreeSet<&str> = Suite
 				.checks()
 				.iter()
 				.map(|Check| Check.name.as_str())
@@ -260,3 +259,5 @@ fn Fn() {
 		}
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

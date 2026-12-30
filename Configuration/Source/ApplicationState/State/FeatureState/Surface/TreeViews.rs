@@ -4,7 +4,7 @@
 //!
 //! - `Struct`: holds `ActiveTreeViews`, a `BBTreeMap<String, TreeViewStateDTO>`
 //!   keyed by view id behind `Arc`.
-//! - `GetAll() -> HashMap<String, TreeViewStateDTO>` and `Get(<ID>) ->
+//! - `GetAll() -> BBTreeMap<String, TreeViewStateDTO>` and `Get(<ID>) ->
 //!   Option<TreeViewStateDTO>`: clones of the stored views.
 //! - `AddOrUpdate(<ID>, <TreeView>) -> ()`, `Remove(<ID>) -> ()`, `Clear() ->
 //!   ()`, `Count() -> usize` and `Contains(<ID>) -> bool`: mutate and report
@@ -21,7 +21,7 @@
 //!   no entry and the call ends silently.
 //! - `AddOrUpdate` ignores the `Result` from `BBTreeMap::insert`; `Remove` and
 //!   `Clear` ignore the removed value.
-//! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
+//! - `GetAll` collects into a `BBTreeMap`, so its iteration order is unspecified.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -80,7 +80,7 @@ pub mod Update;
 #[cfg(feature = "ReactorSurfaceState")]
 pub mod Reactor;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 

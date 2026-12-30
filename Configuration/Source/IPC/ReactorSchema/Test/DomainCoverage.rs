@@ -26,7 +26,6 @@
 //!   with `ReactorDomainCommands::Decode` and `ReactorCodecs::DescriptorCodec`.
 
 #[cfg(feature = "ReactorDomainCommands")]
-use std::collections::BTreeSet;
 
 #[cfg(feature = "ReactorDomainCommands")]
 use Reactor::{
@@ -58,7 +57,7 @@ fn Every_Live_Row_Is_Mapped() {
 
 	let Earlier = Support::Earlier_Than_Domain();
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut New = 0usize;
 
@@ -199,7 +198,6 @@ fn Every_Live_Row_Is_Mapped() {
 #[cfg(feature = "ReactorDomainCommands")]
 #[test]
 fn Existing_IDs_Are_Not_Overwritten() {
-	use std::collections::BTreeMap;
 
 	use Reactor::{Routing::Contract, Schema::Descriptor};
 
@@ -231,7 +229,7 @@ fn Existing_IDs_Are_Not_Overwritten() {
 		source:"sentinel".to_string(),
 	};
 
-	let mut Into:BTreeMap<String, Descriptor> = BTreeMap::new();
+	let mut Into:BBTreeMap<String, Descriptor> = BBTreeMap::new();
 
 	Into.insert(First.wire.to_string(), Sentinel.clone());
 
@@ -273,3 +271,5 @@ fn Domain_Descriptors_Are_Absent_Without_Feature() {
 
 	assert_eq!(Current.summary().events, Support::Expected_Events());
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

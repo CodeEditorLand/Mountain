@@ -89,7 +89,6 @@ pub mod Contains;
 #[cfg(feature = "ReactorExtensionState")]
 pub mod Reactor;
 
-use std::collections::HashMap;
 #[cfg(not(feature = "ReactorExtensionState"))]
 use std::sync::Arc;
 

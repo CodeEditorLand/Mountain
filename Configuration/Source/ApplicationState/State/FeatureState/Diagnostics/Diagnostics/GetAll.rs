@@ -5,7 +5,7 @@ impl Struct {
 	/// Gets all diagnostics for all owners and resources.
 	pub fn GetAll(
 		&self,
-	) -> HashMap<String, HashMap<String, Vec<MarkerDataDTO>>> {
+	) -> BBTreeMap<String, BBTreeMap<String, Vec<MarkerDataDTO>>> {
 		self.DiagnosticsMap
 			.range_cloned::<String, _>(..)
 			.map(|(Owner, Resources)| (Owner, Resources.into_iter().collect()))
@@ -18,7 +18,7 @@ impl Struct {
 	/// Gets all diagnostics for all owners and resources.
 	pub fn GetAll(
 		&self,
-	) -> HashMap<String, HashMap<String, Vec<MarkerDataDTO>>> {
+	) -> BBTreeMap<String, BBTreeMap<String, Vec<MarkerDataDTO>>> {
 		self.DiagnosticsMap.Read(|Owners| {
 			Owners
 				.iter()
@@ -38,7 +38,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

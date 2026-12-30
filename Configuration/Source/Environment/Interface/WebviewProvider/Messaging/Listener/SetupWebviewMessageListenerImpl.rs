@@ -27,9 +27,7 @@ pub(crate) async fn Fn(
 			WebviewWin.listen("webview-message", move |Event| {
 				let H2 = H.clone();
 
-				let Now =
-					Hosted::Time::Now_Millis::Fn(
-					);
+				let Now = Hosted::Time::Now_Millis::Fn();
 
 				#[cfg(not(feature = "ReactorSurfaceState"))]
 				let _ = Webviews.UpdateRuntime(&H2, |State| {
@@ -153,14 +151,12 @@ pub(crate) async fn Fn(
 	Ok(())
 }
 
-use std::collections::HashMap;
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{Emitter, Listener, Manager};
-use uuid::Uuid;
 
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;

@@ -27,7 +27,7 @@ impl Struct {
 			WatchFilter:None,
 		});
 
-		let mut Connections = HashMap::new();
+		let mut Connections = BBTreeMap::new();
 
 		Connections.insert(0, Unary);
 
@@ -47,13 +47,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU64, AtomicUsize},
-	},
-};
+	};
 
 use bbtree::BBTreeMap;
 use parking_lot::{Mutex, RwLock};

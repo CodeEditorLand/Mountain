@@ -20,10 +20,7 @@
 //! - The ledger keeps notices, not counts: repeated identical notices are
 //!   retained as separate entries up to the bound.
 
-use std::{
-	collections::VecDeque,
-	sync::{LazyLock, Mutex},
-};
+use std::{collections::VecDeque, sync::{LazyLock, Mutex}};
 
 use Common::Domain::FeatureAvailability::Availability::Availability;
 

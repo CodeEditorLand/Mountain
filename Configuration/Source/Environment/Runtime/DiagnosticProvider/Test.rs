@@ -762,10 +762,10 @@ fn export_builds_json_summary_and_sarif() {
 
 #[test]
 fn cache_keys_are_deterministic_and_content_sensitive() {
-	let Snapshot = || -> Vec<(String, HashMap<String, Vec<MarkerDataDTO>>)> {
+	let Snapshot = || -> Vec<(String, BBTreeMap<String, Vec<MarkerDataDTO>>)> {
 		vec![(
 			"eslint".to_string(),
-			HashMap::from([
+			BBTreeMap::from([
 				(
 					"file:///b.ts".to_string(),
 					vec![Marker(
@@ -843,7 +843,6 @@ fn cache_stores_gets_and_invalidates() {
 	assert_eq!(Cache::Generation(), GenerationBefore.wrapping_add(1));
 }
 
-use std::collections::HashMap;
 
 use serde_json::{Value, json};
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

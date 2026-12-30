@@ -28,8 +28,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Ok(State::Policy::Managed::Fn());
 	};
 
-	let mut Collected:HashMap<String, State::Policy::Kind::Enum> =
-		HashMap::new();
+	let mut Collected:BBTreeMap<String, State::Policy::Kind::Enum> =
+		BBTreeMap::new();
 
 	for Policy in Policies.values() {
 		let Some(ManagedSettings) =
@@ -69,8 +69,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	Ok(State::Policy::Managed::Fn())
 }
 
-use std::collections::HashMap;
 
 use serde_json::Value;
 
 use super::State;
+
+use bbtree::unsync::BBTreeMap;

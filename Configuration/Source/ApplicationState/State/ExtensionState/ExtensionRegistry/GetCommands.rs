@@ -2,21 +2,17 @@
 
 impl Struct {
 	/// Gets all registered commands.
-	pub fn GetCommands(&self) -> HashMap<String, CommandHandler<Wry>> {
+	pub fn GetCommands(&self) -> BBTreeMap<String, CommandHandler<Wry>> {
 		self.WithCommands(|commands| {
 			commands.range_cloned::<String, _>(..).collect()
 		})
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	},
-};
+	}};
 
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;

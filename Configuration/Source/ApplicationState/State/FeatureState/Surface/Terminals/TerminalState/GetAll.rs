@@ -3,8 +3,8 @@
 impl Struct {
 	/// Gets all active terminals.
 	#[cfg(not(feature = "ReactorTerminalState"))]
-	pub fn GetAll(&self) -> HashMap<u64, TerminalStateDTO> {
-		let mut Result = HashMap::new();
+	pub fn GetAll(&self) -> BBTreeMap<u64, TerminalStateDTO> {
+		let mut Result = BBTreeMap::new();
 
 		let Guard = self.Inner.lock();
 
@@ -19,7 +19,7 @@ impl Struct {
 
 	/// Gets all active terminals from the latest immutable snapshot.
 	#[cfg(feature = "ReactorTerminalState")]
-	pub fn GetAll(&self) -> HashMap<u64, TerminalStateDTO> {
+	pub fn GetAll(&self) -> BBTreeMap<u64, TerminalStateDTO> {
 		self.Reactor.Read(|Snapshot| {
 			Snapshot
 				.ActiveTerminals
@@ -30,7 +30,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Mutex<BTreeMap<String, Registered::Struct>>`:
+//! - `Fn() -> &'static Mutex<BBTreeMap<String, Registered::Struct>>`:
 //!   process-wide Grove service registry keyed by `service_id`.
 //!
 //! ## Limits
@@ -11,16 +11,15 @@
 
 /// Process-wide Grove service registry keyed by `service_id`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn()
--> &'static Mutex<BTreeMap<String, Registered::Struct>> {
-	static Services:OnceLock<Mutex<BTreeMap<String, Registered::Struct>>> =
+-> &'static Mutex<BBTreeMap<String, Registered::Struct>> {
+	static Services:OnceLock<Mutex<BBTreeMap<String, Registered::Struct>>> =
 		OnceLock::new();
 
-	Services.get_or_init(|| Mutex::new(BTreeMap::new()))
+	Services.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
-use std::{
-	collections::BTreeMap,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Registered;
+
+use bbtree::unsync::BBTreeMap;

@@ -10,9 +10,11 @@
 //!   with previous snapshots.
 
 /// Immutable scanned extensions snapshot keyed by identifier.
-pub type Type = std::collections::BTreeMap<
+pub type Type = BBTreeMap<
 	String,
 	std::sync::Arc<ExtensionDescriptionStateDTO>,
 >;
 
 use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+
+use bbtree::unsync::BBTreeMap;

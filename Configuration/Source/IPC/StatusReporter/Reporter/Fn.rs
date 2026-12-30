@@ -6,7 +6,7 @@ impl Struct {
 		dev_log!("lifecycle", "Creating IPC status reporter");
 
 		Self {
-			discovered_services:Arc::new(RwLock::new(HashSet::new())),
+			discovered_services:Arc::new(RwLock::new(BBTreeSet::new())),
 
 			error_count:Arc::new(AtomicU32::new(0)),
 
@@ -35,7 +35,7 @@ impl Struct {
 			service_registry:Arc::new(RwLock::new(ServiceRegistry {
 				discovery_interval:30000,
 				last_discovery:Hosted::Time::Now_Millis::Fn(),
-				services:HashMap::new(),
+				services:BBTreeMap::new(),
 			})),
 
 			start_time:Hosted::Time::Now_Millis::Fn(),
@@ -46,3 +46,5 @@ impl Struct {
 }
 
 use super::*;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

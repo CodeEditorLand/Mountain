@@ -17,7 +17,7 @@
 //!   several tables keep the first table's namespace, name, provider and
 //!   source.
 
-use std::collections::{BTreeMap, BTreeSet};
+
 
 use Reactor::Schema::{Mechanism, Plane};
 
@@ -39,7 +39,7 @@ fn Fn() {
 
 	// First table to list a surface owns its descriptor; later tables keep the
 	// earlier row unchanged.
-	let mut First:BTreeMap<String, &'static str> = BTreeMap::new();
+	let mut First:BBTreeMap<String, &'static str> = BBTreeMap::new();
 
 	for Method in RPC::METHODS {
 		First.entry(Method.Surface.to_string()).or_insert("METHODS");
@@ -58,7 +58,7 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		First.keys().cloned().collect::<BTreeSet<String>>(),
+		First.keys().cloned().collect::<BBTreeSet<String>>(),
 		Support::RPC_Surfaces()
 	);
 
@@ -175,3 +175,5 @@ fn Fn() {
 		New + Reverse_New
 	);
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

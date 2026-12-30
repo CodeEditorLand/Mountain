@@ -15,9 +15,8 @@ pub struct Struct {
 	pub Kind:MutatorType,
 }
 
-use std::{collections::HashMap, sync::OnceLock};
+use std::sync::OnceLock;
 
-use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
 use super::MutatorType::Enum as MutatorType;

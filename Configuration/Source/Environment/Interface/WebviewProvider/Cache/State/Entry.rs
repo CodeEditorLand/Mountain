@@ -9,10 +9,7 @@ pub(crate) struct Struct {
 	pub(crate) StoredAt:u64,
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use super::{
 	super::Operations::{
@@ -25,3 +22,4 @@ use super::{
 	CacheCapacity::Const as CacheCapacity,
 };
 use self::Struct as Entry;
+

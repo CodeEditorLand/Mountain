@@ -5,7 +5,6 @@ impl Struct {
 	pub fn GetEditCount(&self) -> usize { self.Edits.len() }
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

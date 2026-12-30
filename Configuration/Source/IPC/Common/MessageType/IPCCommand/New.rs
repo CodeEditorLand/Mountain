@@ -8,7 +8,7 @@ impl Struct {
 
 			Kind:Enum::Enum::Request,
 
-			Params:HashMap::new(),
+			Params:BBTreeMap::new(),
 
 			Priority:MessagePriority::Enum::Normal,
 		}
@@ -16,3 +16,5 @@ impl Struct {
 }
 
 use super::*;
+
+use bbtree::unsync::BBTreeMap;

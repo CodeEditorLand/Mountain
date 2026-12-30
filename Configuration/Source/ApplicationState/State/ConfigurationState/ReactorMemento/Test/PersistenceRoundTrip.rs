@@ -21,7 +21,7 @@ fn Fn() {
 
 		let Path = Directory.join("global.json");
 
-		let Original = HashMap::from([
+		let Original = BBTreeMap::from([
 			("alpha".to_string(), json!({"n": 1})),
 			("beta".to_string(), json!([1, 2, 3])),
 			("gamma".to_string(), json!("text")),
@@ -64,7 +64,7 @@ fn Fn() {
 			Some(u64::from(Hosted::Persistence::Record::CurrentVersion))
 		);
 
-		let Parsed:HashMap<String, Value> = Raw
+		let Parsed:BBTreeMap<String, Value> = Raw
 			.get("entries")
 			.and_then(Value::as_object)
 			.expect("envelope entries")
@@ -121,7 +121,6 @@ fn Fn() {
 	});
 }
 
-use std::collections::HashMap;
 
 use serde_json::{Value, json};
 
@@ -130,3 +129,5 @@ use crate::ApplicationState::{
 	Internal::Persistence::MementoStore,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
+
+use bbtree::unsync::BBTreeMap;

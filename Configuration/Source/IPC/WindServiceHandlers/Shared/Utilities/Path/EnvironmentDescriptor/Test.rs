@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - `SerializesTypedWireKeys`: the typed descriptor serializes the exact
-//!   `Common::EnvironmentDescriptor::Schema::Fields` wire keys with
-//!   `camelCase` spelling and `devLog` as `null` when unset, and `Some` text
-//!   when set.
+//!   `Common::EnvironmentDescriptor::Schema::Fields` wire keys with `camelCase`
+//!   spelling and `devLog` as `null` when unset, and `Some` text when set.
 //! - `MUST` fail on any wire-key or nullability drift; no silent skip.
 //! - The checked-in TypeScript projection drift test lives with the Common
 //!   owner (`Common::EnvironmentDescriptor::Test`).

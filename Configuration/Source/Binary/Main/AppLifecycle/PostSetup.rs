@@ -327,26 +327,30 @@ pub fn Fn(
 
 		let AppHandleForPhase = PostSetupAppHandle.clone();
 
-		let _ = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-			tokio::time::sleep(tokio::time::Duration::from_millis(8_000)).await;
-
-			if LifecycleStateClone.GetPhase() < 3 {
-				dev_log!(
-					"lifecycle",
-					"[Lifecycle] [Fallback] Sky did not advance to Restored \
-					 within 8s; Mountain auto-advancing (current phase={})",
-					LifecycleStateClone.GetPhase()
-				);
-
-				#[cfg(not(feature = "ReactorLifecycle"))]
-				LifecycleStateClone.AdvanceAndBroadcast(3, &AppHandleForPhase);
-
-				#[cfg(feature = "ReactorLifecycle")]
-				LifecycleStateClone
-					.AdvanceAndBroadcast(3, &AppHandleForPhase)
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
+				tokio::time::sleep(tokio::time::Duration::from_millis(8_000))
 					.await;
 
-				crate::otel_event!(
+				if LifecycleStateClone.GetPhase() < 3 {
+					dev_log!(
+						"lifecycle",
+						"[Lifecycle] [Fallback] Sky did not advance to Restored \
+					 within 8s; Mountain auto-advancing (current phase={})",
+						LifecycleStateClone.GetPhase()
+					);
+
+					#[cfg(not(feature = "ReactorLifecycle"))]
+					LifecycleStateClone
+						.AdvanceAndBroadcast(3, &AppHandleForPhase);
+
+					#[cfg(feature = "ReactorLifecycle")]
+					LifecycleStateClone
+						.AdvanceAndBroadcast(3, &AppHandleForPhase)
+						.await;
+
+					crate::otel_event!(
 					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
 
 					&[
@@ -363,29 +367,30 @@ pub fn Fn(
 						)
 					]
 				);
-			}
+				}
 
-			tokio::time::sleep(tokio::time::Duration::from_millis(15_000))
-				.await;
-
-			if LifecycleStateClone.GetPhase() < 4 {
-				dev_log!(
-					"lifecycle",
-					"[Lifecycle] [Fallback] Sky did not advance to Eventually \
-					 within 23s total; Mountain auto-advancing (current \
-					 phase={})",
-					LifecycleStateClone.GetPhase()
-				);
-
-				#[cfg(not(feature = "ReactorLifecycle"))]
-				LifecycleStateClone.AdvanceAndBroadcast(4, &AppHandleForPhase);
-
-				#[cfg(feature = "ReactorLifecycle")]
-				LifecycleStateClone
-					.AdvanceAndBroadcast(4, &AppHandleForPhase)
+				tokio::time::sleep(tokio::time::Duration::from_millis(15_000))
 					.await;
 
-				crate::otel_event!(
+				if LifecycleStateClone.GetPhase() < 4 {
+					dev_log!(
+						"lifecycle",
+						"[Lifecycle] [Fallback] Sky did not advance to Eventually \
+					 within 23s total; Mountain auto-advancing (current \
+					 phase={})",
+						LifecycleStateClone.GetPhase()
+					);
+
+					#[cfg(not(feature = "ReactorLifecycle"))]
+					LifecycleStateClone
+						.AdvanceAndBroadcast(4, &AppHandleForPhase);
+
+					#[cfg(feature = "ReactorLifecycle")]
+					LifecycleStateClone
+						.AdvanceAndBroadcast(4, &AppHandleForPhase)
+						.await;
+
+					crate::otel_event!(
 					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
 
 					&[
@@ -402,8 +407,9 @@ pub fn Fn(
 						)
 					]
 				);
-			}
-		});
+				}
+			},
+		);
 
 		// Hidden-until-ready safety reveal lives in `Window` right after
 		// `WindowBuild` (scheduled before post-setup), so a slow

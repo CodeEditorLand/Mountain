@@ -15,9 +15,8 @@ pub fn Fn(ExtensionID:&str, Variable:String, Value:String) {
 	);
 }
 
-use std::{collections::HashMap, sync::OnceLock};
+use std::sync::OnceLock;
 
-use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
 use super::super::{

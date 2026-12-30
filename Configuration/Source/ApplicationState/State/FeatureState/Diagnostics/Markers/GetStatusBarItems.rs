@@ -3,7 +3,7 @@
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
 	/// Gets all active status bar items.
-	pub fn GetStatusBarItems(&self) -> HashMap<String, Struct> {
+	pub fn GetStatusBarItems(&self) -> BBTreeMap<String, Struct> {
 		self.ActiveStatusBarItems.range_cloned::<String, _>(..).collect()
 	}
 }
@@ -11,7 +11,7 @@ impl MarkerState {
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
 	/// Gets all active status bar items.
-	pub fn GetStatusBarItems(&self) -> HashMap<String, Struct> {
+	pub fn GetStatusBarItems(&self) -> BBTreeMap<String, Struct> {
 		self.Handle.Read(|Snapshot| {
 			Snapshot
 				.ActiveStatusBarItems
@@ -22,13 +22,10 @@ impl MarkerState {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	},
-};
+	};
 
 use bbtree::BBTreeMap;
 use Common::StatusBar::DTO::Struct;

@@ -59,7 +59,7 @@ pub fn Fn<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 			// Pre-set the correct `Content-Type` for known asset extensions.
 			// The upstream plugin sets `Content-Type` from `asset.mime_type`
 			// before invoking the on_request callback, but the user-set
-			// value via `add_header` overrides it (HashMap insert).
+			// value via `add_header` overrides it (BBTreeMap insert).
 			match MIMEFromURL::Fn(Request.url()) {
 				Some(MIME) => {
 					Response.add_header("Content-Type", MIME);

@@ -9,10 +9,10 @@
 //!   are owned by `Hosted::Persistence::Store`; this module only binds the
 //!   Mountain schema and maps `Hosted::Persistence::Error` to
 //!   `Error_Common::Enum`.
-//! - `Load(<StorageFilePath>) -> HashMap<String, Value>`: best-effort boot
+//! - `Load(<StorageFilePath>) -> BBTreeMap<String, Value>`: best-effort boot
 //!   load; a missing, unreadable, corrupt or unsupported record yields an empty
 //!   map after the owner has written its corruption backup.
-//! - `Load_Result(<StorageFilePath>) -> Result<HashMap<String, Value>,
+//! - `Load_Result(<StorageFilePath>) -> Result<BBTreeMap<String, Value>,
 //!   Error_Common::Enum>`: fallible load; a missing file yields an empty map.
 //! - `Save(<StorageFilePath>, <MementoData>) -> Result<(),
 //!   Error_Common::Enum>`: converts the map to a deterministically ordered
@@ -35,7 +35,7 @@
 pub const Schema:&str = "memento";
 
 /// Best-effort memento load returning the entry map.
-pub fn Load(StorageFilePath:&Path) -> HashMap<String, Value> {
+pub fn Load(StorageFilePath:&Path) -> BBTreeMap<String, Value> {
 	let Store = match Store_Of(StorageFilePath) {
 		Ok(Store) => Store,
 
@@ -47,7 +47,7 @@ pub fn Load(StorageFilePath:&Path) -> HashMap<String, Value> {
 				Cause
 			);
 
-			return HashMap::new();
+			return BBTreeMap::new();
 		},
 	};
 
@@ -74,7 +74,7 @@ pub fn Load(StorageFilePath:&Path) -> HashMap<String, Value> {
 				}
 			}
 
-			HashMap::new()
+			BBTreeMap::new()
 		},
 	}
 }
@@ -82,7 +82,7 @@ pub fn Load(StorageFilePath:&Path) -> HashMap<String, Value> {
 /// Fallible memento load returning the entry map.
 pub fn Load_Result(
 	StorageFilePath:&Path,
-) -> Result<HashMap<String, Value>, Error_Common::Enum> {
+) -> Result<BBTreeMap<String, Value>, Error_Common::Enum> {
 	let Store = Store_Of(StorageFilePath)?;
 
 	let Loaded =
@@ -95,13 +95,13 @@ pub fn Load_Result(
 pub fn Save(
 	StorageFilePath:&Path,
 
-	Data:&HashMap<String, Value>,
+	Data:&BBTreeMap<String, Value>,
 ) -> Result<(), Error_Common::Enum> {
 	let Store = Store_Of(StorageFilePath)?;
 
 	Store
 		.Save(&{
-			let Eliminated:BTreeMap<String, Value> = Data
+			let Eliminated:bbtree::unsync::BBTreeMap<String, Value> = Data
 				.iter()
 				.map(|(Key, Value)| (Key.clone(), Value.clone()))
 				.collect();
@@ -128,9 +128,11 @@ pub fn Save(
 pub fn Queue(StorageFilePath:&Path, Map:Arc<BBTreeMap<String, Value>>) {
 	match Store_Of(StorageFilePath) {
 		Ok(Store) => {
-			Store.Queue_Lazy(move || -> BTreeMap<String, Value> {
-				Map.range_cloned::<String, _>(..).collect()
-			})
+			Store.Queue_Lazy(
+				move || -> bbtree::unsync::BBTreeMap<String, Value> {
+					Map.range_cloned::<String, _>(..).collect()
+				},
+			)
 		},
 
 		Err(Cause) => {
@@ -183,11 +185,7 @@ fn Map_Error(Cause:HostedError, Path:&Path) -> Error_Common::Enum {
 	}
 }
 
-use std::{
-	collections::{BTreeMap, HashMap},
-	path::Path,
-	sync::Arc,
-};
+use std::{path::Path, sync::Arc};
 
 use bbtree::BBTreeMap;
 use serde_json::Value;

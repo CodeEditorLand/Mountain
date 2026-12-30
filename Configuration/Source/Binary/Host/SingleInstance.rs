@@ -7,7 +7,7 @@
 //!   `Forward` (loopback hand-off to the primary), `Listen` (accept loop for
 //!   the primary) and `Deliver` (readiness-gated target delivery).
 //! - `MUST` use only `std` transport (loopback TCP on `127.0.0.1`) plus the
-//!   already-locked `serde_json` and `uuid` crates: no dependency is added.
+//!   already-locked `serde_json` crate: no dependency is added.
 //! - `MUST NOT` re-export child items: callers use full paths.
 //!
 //! ## Limits

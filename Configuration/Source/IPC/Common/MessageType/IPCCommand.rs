@@ -42,7 +42,7 @@ pub struct Struct {
 	pub Args:Vec<String>,
 
 	/// Named parameters.
-	pub Params:HashMap<String, serde_json::Value>,
+	pub Params:BBTreeMap<String, serde_json::Value>,
 
 	/// Request priority.
 	pub Priority:MessagePriority::Enum,
@@ -56,8 +56,9 @@ pub struct Struct {
 
 pub mod Enum;
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::IPC::Common::MessageType::MessagePriority;
+
+use bbtree::unsync::BBTreeMap;

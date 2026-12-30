@@ -98,7 +98,7 @@ fn boot_hydrates_seeded_workspace_and_leaves_empty_window_unset() {
 
 	WriteMap(
 		&ExpectedPath,
-		&HashMap::from([("boot.key".to_string(), json!("booted"))]),
+		&BBTreeMap::from([("boot.key".to_string(), json!("booted"))]),
 	);
 
 	assert_eq!(Boot(&State, &Directory), Some(ExpectedPath.clone()));
@@ -135,7 +135,7 @@ fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
 
 			WriteMap(
 				&FirstPath,
-				&HashMap::from([
+				&BBTreeMap::from([
 					("workbench.panel".to_string(), json!({ "hidden":false })),
 					("editor.tabs".to_string(), json!(["a.rs", "b.rs"])),
 				]),
@@ -170,7 +170,7 @@ fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
 
 			WriteMap(
 				&SecondPath,
-				&HashMap::from([(
+				&BBTreeMap::from([(
 					"workbench.panel".to_string(),
 					json!({ "hidden":true }),
 				)]),
@@ -254,7 +254,7 @@ fn enter_replaces_snapshot_when_workspace_actor_already_started() {
 
 		WriteMap(
 			&Path,
-			&HashMap::from([("persisted.key".to_string(), json!("from-disk"))]),
+			&BBTreeMap::from([("persisted.key".to_string(), json!("from-disk"))]),
 		);
 
 		assert_eq!(
@@ -316,7 +316,7 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 
 		WriteMap(
 			&PathA,
-			&HashMap::from([("folder.a".to_string(), json!("from-a"))]),
+			&BBTreeMap::from([("folder.a".to_string(), json!("from-a"))]),
 		);
 
 		assert_eq!(
@@ -346,7 +346,7 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 
 		WriteMap(
 			&PathA,
-			&HashMap::from([("disk.stale".to_string(), json!(true))]),
+			&BBTreeMap::from([("disk.stale".to_string(), json!(true))]),
 		);
 
 		let Previous = State.GetWorkSpaceIdentifier().expect("identifier A");
@@ -393,7 +393,7 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 
 		WriteMap(
 			&PathB,
-			&HashMap::from([("folder.b".to_string(), json!("from-b"))]),
+			&BBTreeMap::from([("folder.b".to_string(), json!("from-b"))]),
 		);
 
 		assert_eq!(
@@ -463,7 +463,7 @@ fn sync_reconcile_hydrates_folder_only_open_and_clears_to_empty() {
 
 	WriteMap(
 		&Path,
-		&HashMap::from([("sync.key".to_string(), json!("from-disk"))]),
+		&BBTreeMap::from([("sync.key".to_string(), json!("from-disk"))]),
 	);
 
 	assert_eq!(
@@ -527,7 +527,7 @@ fn reconcile_switches_from_configuration_workspace_to_folder_only() {
 
 		WriteMap(
 			&ConfigStorage,
-			&HashMap::from([("config.key".to_string(), json!("config"))]),
+			&BBTreeMap::from([("config.key".to_string(), json!("config"))]),
 		);
 
 		// Hydrate the configuration-backed workspace first.
@@ -565,7 +565,7 @@ fn reconcile_switches_from_configuration_workspace_to_folder_only() {
 
 		WriteMap(
 			&FolderStorage,
-			&HashMap::from([("folder.key".to_string(), json!("folder"))]),
+			&BBTreeMap::from([("folder.key".to_string(), json!("folder"))]),
 		);
 
 		assert_eq!(
@@ -631,7 +631,7 @@ fn TempDirectory(Prefix:&str) -> std::path::PathBuf {
 }
 
 /// Writes a memento map to `Path`, creating its parent directory.
-fn WriteMap(Path:&std::path::Path, Map:&HashMap<String, Value>) {
+fn WriteMap(Path:&std::path::Path, Map:&BBTreeMap<String, Value>) {
 	if let Some(Parent) = Path.parent() {
 		std::fs::create_dir_all(Parent).expect("create memento dir");
 	}
@@ -643,10 +643,7 @@ fn WriteMap(Path:&std::path::Path, Map:&HashMap<String, Value>) {
 	.expect("write memento");
 }
 
-use std::{
-	collections::HashMap,
-	sync::atomic::{AtomicU64, Ordering},
-};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Value, json};
 
@@ -655,3 +652,5 @@ use crate::ApplicationState::{
 	DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	State::ApplicationState::Struct as ApplicationState,
 };
+
+use bbtree::unsync::BBTreeMap;

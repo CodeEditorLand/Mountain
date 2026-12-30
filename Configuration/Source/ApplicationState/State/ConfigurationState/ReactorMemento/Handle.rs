@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ReactorMemento::Handle: Handle
 
-use std::{collections::HashMap, ops::ControlFlow, sync::Arc};
+use std::{ops::ControlFlow, sync::Arc};
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
@@ -84,7 +84,7 @@ impl Handle {
 	/// it. Returns `true` when the snapshot was published. Returns `false`
 	/// and leaves the handle unchanged when the actor has already started, in
 	/// which case callers must use `ReplaceAll`.
-	pub fn SeedInitial(&self, Storage:HashMap<String, Value>) -> bool {
+	pub fn SeedInitial(&self, Storage:BBTreeMap<String, Value>) -> bool {
 		if self.Actor.get().is_some() {
 			return false;
 		}
@@ -126,7 +126,7 @@ impl Handle {
 
 	/// Returns a detached copy of the whole latest snapshot in ascending key
 	/// order.
-	pub fn GetAll(&self) -> HashMap<String, Value> {
+	pub fn GetAll(&self) -> BBTreeMap<String, Value> {
 		self.Read(|Map| Map.range_cloned::<String, _>(..).collect())
 	}
 
@@ -195,7 +195,7 @@ impl Handle {
 
 	/// Replaces every entry with `Storage` through the owning actor and awaits
 	/// the reply sent after the new snapshot is published.
-	pub async fn ReplaceAll(&self, Storage:HashMap<String, Value>) {
+	pub async fn ReplaceAll(&self, Storage:BBTreeMap<String, Value>) {
 		let _ = self.ReplaceAllReturningOld(Storage).await;
 	}
 
@@ -208,8 +208,8 @@ impl Handle {
 	pub async fn ReplaceAllReturningOld(
 		&self,
 
-		Storage:HashMap<String, Value>,
-	) -> Option<HashMap<String, Value>> {
+		Storage:BBTreeMap<String, Value>,
+	) -> Option<BBTreeMap<String, Value>> {
 		self.Dispatch(|reply| Command::ReplaceAll { storage:Storage, reply })
 			.await
 	}
@@ -217,7 +217,7 @@ impl Handle {
 	/// Replaces every entry with the entries of `Storage` through the owning
 	/// actor and awaits the reply sent after the new snapshot is published.
 	pub async fn ReplaceSnapshot(&self, Storage:&SnapshotMap) {
-		let All:HashMap<String, Value> =
+		let All:BBTreeMap<String, Value> =
 			Storage.range_cloned::<String, _>(..).collect();
 
 		self.ReplaceAll(All).await;
@@ -233,7 +233,7 @@ impl Handle {
 	/// Returns `None` only when the actor is not accepting commands (closed).
 	/// Change-event publishers use the returned map to decide whether the
 	/// scope had entries and therefore whether a clear-all event is due.
-	pub async fn ClearAllReturningOld(&self) -> Option<HashMap<String, Value>> {
+	pub async fn ClearAllReturningOld(&self) -> Option<BBTreeMap<String, Value>> {
 		self.Dispatch(|reply| Command::ClearAll { reply }).await
 	}
 
@@ -248,7 +248,7 @@ impl Handle {
 
 	/// Reads a detached copy of the whole map through the owning actor (typed
 	/// `GetAll` command), linearized with writes.
-	pub async fn GetAllAsync(&self) -> Option<HashMap<String, Value>> {
+	pub async fn GetAllAsync(&self) -> Option<BBTreeMap<String, Value>> {
 		self.Dispatch(|reply| Command::GetAll { reply }).await
 	}
 

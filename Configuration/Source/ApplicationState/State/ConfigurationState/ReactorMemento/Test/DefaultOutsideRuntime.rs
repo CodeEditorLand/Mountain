@@ -32,7 +32,7 @@ fn Fn() {
 	// synchronous snapshot reads observe it immediately.
 	let Seeded = Handle::new();
 
-	assert!(Seeded.SeedInitial(HashMap::from([(
+	assert!(Seeded.SeedInitial(BBTreeMap::from([(
 		"seeded".to_string(),
 		json!({"value": 1}),
 	)])));
@@ -59,7 +59,7 @@ fn Fn() {
 
 		// Once the actor has started, seeding is refused and leaves the state
 		// unchanged; callers must use `ReplaceAll`.
-		assert!(!Seeded.SeedInitial(HashMap::new()));
+		assert!(!Seeded.SeedInitial(BBTreeMap::new()));
 
 		assert_eq!(Seeded.GetValue("later"), Some(json!(2)));
 
@@ -86,9 +86,10 @@ fn Fn() {
 	});
 }
 
-use std::collections::HashMap;
 
 use serde_json::json;
 
 use super::super::Handle::Handle;
 use crate::ApplicationState::State::ConfigurationState::Struct as ConfigurationState;
+
+use bbtree::unsync::BBTreeMap;

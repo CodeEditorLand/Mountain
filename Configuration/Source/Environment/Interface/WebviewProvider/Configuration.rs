@@ -52,7 +52,7 @@ pub mod SetWebviewHTMLImpl;
 #[path = "Configuration/SetWebviewHTMLInner.rs"]
 pub mod SetWebviewHTMLInner;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
@@ -68,3 +68,4 @@ use super::super::super::super::{
 	Utility,
 };
 use crate::dev_log;
+

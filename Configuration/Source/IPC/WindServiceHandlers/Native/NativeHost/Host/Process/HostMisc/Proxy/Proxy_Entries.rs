@@ -3,7 +3,7 @@
 /// The Chromium-style proxy list for `URL` from parsed `scutil --proxy`
 /// fields: `[{ kind: "PROXY", host: "host:port" }]` or `[{ kind: "DIRECT" }]`.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
-	Fields:&std::collections::BTreeMap<String, String>,
+	Fields:&BBTreeMap<String, String>,
 
 	URL:&str,
 ) -> Vec<Value> {
@@ -44,15 +44,12 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	}
 }
 
-use std::{
-	collections::BTreeMap,
-	io::Write,
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
+use std::{io::Write, path::PathBuf, sync::{Mutex, OnceLock}};
 
 use serde_json::{Value, json};
 
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
+
+use bbtree::unsync::BBTreeMap;

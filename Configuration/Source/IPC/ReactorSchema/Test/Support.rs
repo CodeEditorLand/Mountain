@@ -19,7 +19,6 @@
 //! - These helpers re-read the facts; they never call the collector functions
 //!   they check against.
 
-use std::collections::BTreeSet;
 
 use Reactor::Schema::{ReturnKind, Signature};
 
@@ -31,7 +30,7 @@ pub fn API_Rows() -> &'static [crate::Generated_Fact_VSCodeAPI::Row] {
 }
 
 /// The non-empty `Key` values of the typed API rows.
-pub fn API_Keys() -> BTreeSet<String> {
+pub fn API_Keys() -> BBTreeSet<String> {
 	API_Rows()
 		.iter()
 		.map(|Row| Row.Key.to_string())
@@ -43,7 +42,7 @@ pub fn API_Keys() -> BTreeSet<String> {
 pub fn API_Name(Key:&str) -> &str { Key.rsplit('.').next().unwrap_or(Key) }
 
 /// API keys whose descriptor contract must be `Event`.
-pub fn API_Event_IDs() -> BTreeSet<String> {
+pub fn API_Event_IDs() -> BBTreeSet<String> {
 	API_Rows()
 		.iter()
 		.filter_map(|Row| {
@@ -75,7 +74,7 @@ pub fn Dts_Pairs() -> Vec<(String, String)> {
 }
 
 /// Unique ids of the typed d.ts surface pairs.
-pub fn Dts_IDs() -> BTreeSet<String> {
+pub fn Dts_IDs() -> BBTreeSet<String> {
 	Dts_Pairs()
 		.iter()
 		.map(|(Namespace, Name)| format!("{Namespace}.{Name}"))
@@ -83,14 +82,14 @@ pub fn Dts_IDs() -> BTreeSet<String> {
 }
 
 /// d.ts ids not already declared by the typed API rows.
-pub fn Dts_Only_IDs() -> BTreeSet<String> {
+pub fn Dts_Only_IDs() -> BBTreeSet<String> {
 	let API = API_Keys();
 
 	Dts_IDs().into_iter().filter(|ID| !API.contains(ID)).collect()
 }
 
 /// Unique method ids of the generated effect claim table.
-pub fn Effect_Methods() -> BTreeSet<String> {
+pub fn Effect_Methods() -> BBTreeSet<String> {
 	crate::EffectClaims::Rows
 		.iter()
 		.map(|&(_, Method, _)| Method.to_string())
@@ -98,7 +97,7 @@ pub fn Effect_Methods() -> BTreeSet<String> {
 }
 
 /// IDs registered before the effect claim source: API rows and dts pairs.
-pub fn Earlier_Than_Effect() -> BTreeSet<String> {
+pub fn Earlier_Than_Effect() -> BBTreeSet<String> {
 	let mut IDs = API_Keys();
 
 	IDs.extend(Dts_IDs());
@@ -107,7 +106,7 @@ pub fn Earlier_Than_Effect() -> BTreeSet<String> {
 }
 
 /// IDs registered before the Generated RPC source.
-pub fn Earlier_Than_RPC() -> BTreeSet<String> {
+pub fn Earlier_Than_RPC() -> BBTreeSet<String> {
 	let mut IDs = Earlier_Than_Effect();
 
 	IDs.extend(Effect_Methods());
@@ -117,10 +116,10 @@ pub fn Earlier_Than_RPC() -> BTreeSet<String> {
 
 /// Every `Surface` of the generated RPC tables.
 #[cfg(feature = "Surface_Generated")]
-pub fn RPC_Surfaces() -> BTreeSet<String> {
+pub fn RPC_Surfaces() -> BBTreeSet<String> {
 	use crate::Generated::RPC;
 
-	let mut Surfaces:BTreeSet<String> = BTreeSet::new();
+	let mut Surfaces:BBTreeSet<String> = BBTreeSet::new();
 
 	for Method in RPC::METHODS {
 		Surfaces.insert(Method.Surface.to_string());
@@ -143,7 +142,7 @@ pub fn RPC_Surfaces() -> BTreeSet<String> {
 
 /// Every compiled command descriptor wire.
 #[cfg(feature = "ReactorCommands")]
-pub fn Descriptor_Wires() -> BTreeSet<String> {
+pub fn Descriptor_Wires() -> BBTreeSet<String> {
 	crate::IPC::ReactorCommands::Descriptor::All::Fn()
 		.iter()
 		.map(|Command| Command.wire.to_string())
@@ -152,7 +151,7 @@ pub fn Descriptor_Wires() -> BTreeSet<String> {
 
 /// Every compiled domain command descriptor wire, or the empty set when
 /// `ReactorDomainCommands` is disabled.
-pub fn Domain_Wires() -> BTreeSet<String> {
+pub fn Domain_Wires() -> BBTreeSet<String> {
 	#[cfg(feature = "ReactorDomainCommands")]
 	{
 		crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
@@ -163,12 +162,12 @@ pub fn Domain_Wires() -> BTreeSet<String> {
 
 	#[cfg(not(feature = "ReactorDomainCommands"))]
 	{
-		BTreeSet::new()
+		BBTreeSet::new()
 	}
 }
 
 /// IDs registered before the descriptor source.
-pub fn Earlier_Than_Descriptors() -> BTreeSet<String> {
+pub fn Earlier_Than_Descriptors() -> BBTreeSet<String> {
 	let mut IDs = Earlier_Than_RPC();
 
 	#[cfg(feature = "Surface_Generated")]
@@ -179,7 +178,7 @@ pub fn Earlier_Than_Descriptors() -> BTreeSet<String> {
 
 /// IDs registered before the domain descriptor source: every earlier source,
 /// including compiled file command descriptors.
-pub fn Earlier_Than_Domain() -> BTreeSet<String> {
+pub fn Earlier_Than_Domain() -> BBTreeSet<String> {
 	let mut IDs = Earlier_Than_Descriptors();
 
 	#[cfg(feature = "ReactorCommands")]
@@ -189,14 +188,14 @@ pub fn Earlier_Than_Domain() -> BTreeSet<String> {
 }
 
 /// Domain command descriptor wires not claimed by an earlier source.
-pub fn New_Domain_Wires() -> BTreeSet<String> {
+pub fn New_Domain_Wires() -> BBTreeSet<String> {
 	let Earlier = Earlier_Than_Domain();
 
 	Domain_Wires().into_iter().filter(|Wire| !Earlier.contains(Wire)).collect()
 }
 
 /// File and domain command descriptor wires not claimed by an earlier source.
-pub fn New_Descriptor_Wires() -> BTreeSet<String> {
+pub fn New_Descriptor_Wires() -> BBTreeSet<String> {
 	let mut IDs = New_Domain_Wires();
 
 	#[cfg(feature = "ReactorCommands")]
@@ -214,7 +213,7 @@ pub fn New_Descriptor_Wires() -> BTreeSet<String> {
 }
 
 /// Every manifest row id of a generated reverse transport route.
-pub fn Reverse_IDs() -> BTreeSet<String> {
+pub fn Reverse_IDs() -> BBTreeSet<String> {
 	crate::Generated_Transport::Entries()
 		.into_iter()
 		.filter(|Entry| Entry.ID.starts_with("Reverse/"))
@@ -224,7 +223,7 @@ pub fn Reverse_IDs() -> BTreeSet<String> {
 
 /// IDs registered before the reverse transport source: every earlier source,
 /// including compiled file and domain command descriptors.
-pub fn Earlier_Than_Reverse() -> BTreeSet<String> {
+pub fn Earlier_Than_Reverse() -> BBTreeSet<String> {
 	let mut IDs = Earlier_Than_Domain();
 
 	IDs.extend(Domain_Wires());
@@ -312,3 +311,5 @@ pub fn Assert_Unknown_Contract(Contract:Reactor::Routing::Contract) {
 
 	assert_eq!(Contract, Unknown_Contract());
 }
+
+use bbtree::unsync::BBTreeSet;

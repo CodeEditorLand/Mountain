@@ -120,7 +120,7 @@ fn Fn() {
 		let StateB = State.clone();
 
 		let First = tokio::spawn(async move {
-			let mut Map = std::collections::HashMap::new();
+			let mut Map = BBTreeMap::new();
 
 			Map.insert(
 				"acme.only-a".to_string(),
@@ -131,7 +131,7 @@ fn Fn() {
 		});
 
 		let Second = tokio::spawn(async move {
-			let mut Map = std::collections::HashMap::new();
+			let mut Map = BBTreeMap::new();
 
 			Map.insert(
 				"acme.only-b".to_string(),
@@ -175,3 +175,5 @@ fn Extension(Identifier:&str, Name:&str) -> ExtensionDescriptionStateDTO {
 	)
 	.expect("minimal extension")
 }
+
+use bbtree::unsync::BBTreeMap;

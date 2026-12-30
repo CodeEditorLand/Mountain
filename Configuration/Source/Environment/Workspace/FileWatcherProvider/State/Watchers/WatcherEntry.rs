@@ -8,19 +8,14 @@ pub struct Struct {
 	pub(crate) Watcher:RecommendedWatcher,
 
 	/// Last event time per `(path, kind)` for debouncing.
-	pub(crate) LastSeen:HashMap<(PathBuf, &'static str), Duration>,
+	pub(crate) LastSeen:BBTreeMap<(PathBuf, &'static str), Duration>,
 
 	/// Base root this watcher was registered for. Events outside this root are
 	/// rejected by the forwarder as a defense-in-depth base-URI check.
 	pub(crate) Root:PathBuf,
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::Duration,
-};
+use std::{path::PathBuf, sync::{Arc, Mutex}, time::Duration};
 
 use bbtree::unsync::BBTreeMap;
 use Common::{

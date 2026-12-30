@@ -26,7 +26,7 @@
 //! - Without the optional features the corresponding sources contribute zero
 //!   descriptors and zero provenance records; `Build` still succeeds.
 
-use std::{collections::BTreeMap, sync::OnceLock};
+use std::sync::OnceLock;
 
 use Reactor::Schema::{Descriptor, Schema, SchemaSummary};
 
@@ -49,7 +49,7 @@ impl Canonical {
 	/// Compile the canonical schema and routing provenance in one pass over
 	/// every compiled fact source.
 	fn Compile() -> (Schema, ProvenanceMap) {
-		let mut Entries:BTreeMap<String, Descriptor> = BTreeMap::new();
+		let mut Entries:BBTreeMap<String, Descriptor> = BBTreeMap::new();
 
 		let mut Provenance = ProvenanceMap::new();
 
@@ -103,3 +103,5 @@ impl Canonical {
 		Self::Current().find(ID)
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

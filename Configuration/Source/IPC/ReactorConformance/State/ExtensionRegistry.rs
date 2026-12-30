@@ -21,7 +21,7 @@ use super::Unsupported;
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorRegistry")]
 	{
-		use std::{collections::HashMap, path::PathBuf};
+		use std::path::PathBuf;
 
 		use tauri::Wry;
 
@@ -139,7 +139,7 @@ pub fn Fn() -> Suite {
 								)
 								.await;
 
-							let mut Replacement = HashMap::new();
+							let mut Replacement = BBTreeMap::new();
 
 							Replacement.insert(
 								"ext.c".to_string(),
@@ -303,3 +303,5 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

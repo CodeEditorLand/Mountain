@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::Reactor::StateReactor: StateReactor
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{path::PathBuf, sync::Arc};
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
@@ -22,7 +22,7 @@ pub struct StateReactor {
 	ExtensionScanPaths:Vec<PathBuf>,
 
 	/// Enabled proposed APIs owned by this actor.
-	EnabledProposedAPIs:HashMap<String, Vec<String>>,
+	EnabledProposedAPIs:BBTreeMap<String, Vec<String>>,
 
 	/// Next provider-handle value owned by this actor.
 	NextProviderHandle:u32,
@@ -128,3 +128,5 @@ impl Reactor for StateReactor {
 		}
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

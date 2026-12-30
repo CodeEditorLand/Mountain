@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `main()`: run the Maintain-owned Mountain build composition
-//!   (`Maintain::Build::Transaction::Mountain::Fn`) and then
-//!   `tauri_build::build()` unless this is a doc build or a Tauri dev run.
+//! - `main()`: run the MountainComposition leaf's Mountain build composition
+//!   (`MountainComposition::Fn`) and then `tauri_build::build()` unless this is a
+//!   doc build or a Tauri dev run.
 //! - `Build/Scripts.rs` (`Scripts::Fn() -> Result<(), Box<dyn Error>>`):
 //!   compiles every `.ts`/`.cts` under `Configuration/Source` with the OXC
 //!   pipeline into `OUT_DIR/<relative>.js`, watching each source, so the crate
@@ -33,17 +33,20 @@
 //!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
 //!   `Configuration/Source/ExtHostRPC`, `Configuration/Source/VSCode`,
 //!   `Configuration/Generated/Surface/Surfaces.rs`), because a proc macro's
-//!   directory reads are invisible to Cargo.
+//!   directory reads are invisible to Cargo. Only existing paths are watched:
+//!   Cargo treats a watched missing path as stale on every build.
 //! - `MUST` keep only the Tauri build hook here; generation and Tauri config
-//!   composition live in `Maintain::Build::Transaction::Mountain` (mechanism:
-//!   one call).
-//! - `MUST` emit `cargo:rerun-if-changed=tauri.conf.json` and a
-//!   `cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH=<hash>` of the rewritten
-//!   config: `Configure_Tauri` rewrites `tauri.conf.json` during this build
-//!   script, and `tauri::generate_context!` reads it at compile time without
-//!   Cargo tracking that read. The hash changes whenever the effective config
-//!   changes, forcing Cargo to recompile Mountain instead of copying a binary
-//!   that embedded the previous `tauri.conf.json` (R24 ordering).
+//!   composition live in `MountainComposition` (mechanism: one call).
+//! - `MUST` emit `cargo:rerun-if-changed=tauri.conf.json` when the file
+//!   exists, and a `cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH=<hash>` of the
+//!   authored
+//!   config: `tauri::generate_context!` reads it at compile time without Cargo
+//!   tracking that read, and the build script never rewrites it (its `version`
+//!   is owned by `Maintain.Codegen.Identity` from the product version and the
+//!   build shape by the CLI `--config` override). The hash changes whenever the
+//!   effective config changes, forcing Cargo to recompile Mountain instead of
+//!   copying a binary that embedded the previous `tauri.conf.json` (R24
+//!   ordering).
 //! - `MUST` emit `cargo:rustc-env=<Key>=<value>` and
 //!   `cargo:rerun-if-env-changed=<Key>` for the compile-time constants the
 //!   runtime reads through `option_env!`: `TierShim` (default `None`), `Trace`
@@ -69,14 +72,30 @@
 //!
 //! ## Limits
 //!
-//! - Does not emit generated files or Tauri config itself; `Maintain` owns the
-//!   composition (mechanism: `Maintain::Build::Transaction::Mountain::Fn`).
+//! - Does not emit generated files or Tauri config itself; `MountainComposition`
+//!   owns the composition (mechanism: `MountainComposition::Fn`).
 //! - The config hash uses `Hosted::Digest::Fnv64::Fn` (fixed FNV-1a 64-bit,
 //!   stable across toolchains) as a change detector, not a cryptographic
 //!   digest.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-#![allow(non_snake_case)]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
 
 #[path = "Build/Discover.rs"]
 mod Discover;
@@ -95,7 +114,7 @@ mod Transpile;
 #[path = "Build/Walk.rs"]
 mod Walk;
 
-/// Run the Maintain-owned Mountain composition, then Tauri's build hook.
+/// Run the MountainComposition leaf's Mountain composition, then Tauri's build hook.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
@@ -207,18 +226,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		"Configuration/Source/VSCode",
 		"Configuration/Generated/Surface/Surfaces.rs",
 	] {
-		println!("cargo:rerun-if-changed={}", Root.join(Each).display());
+		Watch_If_Exists(&Root.join(Each));
 	}
 
-	Maintain::Build::Transaction::Mountain::Fn(Root, IsDev)
+	MountainComposition::Fn(Root, IsDev)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	// The runtime resource-path constants come from the one typed resource
-	// table (`Rest::Bundle::ResourceTable`): the host placements, the derived
+	// table (`Common::Bundle::ResourceTable`): the host placements, the derived
 	// Cocoon entry and the fixed frontend roots, rendered as Rust constants in
 	// OUT_DIR and included by `Source/ResourcePath.rs`. A new host entry or
 	// frontend root therefore reaches the runtime without a hand-copied path.
-	let Resource_Constants = Rest::Bundle::ResourceTable::Render::Runtime::Fn();
+	let Resource_Constants = MountainComposition::Resource_Path_Constants();
 
 	std::fs::write(
 		std::path::PathBuf::from(
@@ -229,15 +248,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		Resource_Constants,
 	)?;
 
-	println!(
-		"cargo:rerun-if-changed={}",
-		Root.join("../Rest/Configuration/Source/Bundle/ResourceTable")
-			.display()
+	Watch_If_Exists(
+		&Root.join("../Common/Configuration/Source/Bundle/ResourceTable"),
 	);
 
-	// `Configure_Tauri` rewrote `tauri.conf.json` above; make Cargo watch it
-	// and recompile Mountain whenever its content changes (proc-macro reads
-	// are invisible to Cargo otherwise).
+	// The authored `tauri.conf.json` is embedded by `generate_context!` at
+	// compile time; watch it and recompile Mountain whenever its content
+	// changes (proc-macro reads are invisible to Cargo otherwise). The build
+	// script never rewrites it.
 	let Tauri_Config = Root.join("tauri.conf.json");
 
 	if let Ok(Bytes) = std::fs::read(&Tauri_Config) {
@@ -247,7 +265,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		);
 	}
 
-	println!("cargo:rerun-if-changed={}", Tauri_Config.display());
+	Watch_If_Exists(&Tauri_Config);
 
 	if Hosted::Environment::Read::String("CARGO_BUILDING_DOCS").is_none()
 		&& !IsDev
@@ -260,12 +278,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 use std::path::Path;
 
+/// Emit a `rerun-if-changed` directive only for an existing path: Cargo treats
+/// a watched missing path as stale on every build.
+fn Watch_If_Exists(At:&Path) {
+	if At.exists() {
+		println!("cargo:rerun-if-changed={}", At.display());
+	}
+}
+
 /// Every `option_env!("<Key>")` key read by a Rust source under `At`, sorted
 /// and deduplicated. A plain scan keeps the build script free of a regex
 /// dependency; a `option_env!` mentioned in a doc comment is harmless because
 /// a key is only baked when the build environment actually sets it.
 fn Option_Env_Keys(At:&Path) -> Vec<String> {
-	let mut Out = std::collections::BTreeSet::new();
+	let mut Out = BBTreeSet::new();
 
 	let mut Pending = vec![At.to_path_buf()];
 

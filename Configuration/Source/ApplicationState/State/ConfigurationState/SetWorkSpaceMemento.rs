@@ -12,7 +12,7 @@ impl Struct {
 	pub fn SetWorkSpaceMemento(
 		&self,
 
-		storage:HashMap<String, serde_json::Value>,
+		storage:BBTreeMap<String, serde_json::Value>,
 	) {
 		let Count = storage.len();
 
@@ -31,7 +31,7 @@ impl Struct {
 	pub async fn SetWorkSpaceMemento(
 		&self,
 
-		storage:HashMap<String, serde_json::Value>,
+		storage:BBTreeMap<String, serde_json::Value>,
 	) {
 		let Count = storage.len();
 
@@ -46,7 +46,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::{
 	ApplicationState::State::ConfigurationState::{
@@ -55,3 +54,5 @@ use crate::{
 	},
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

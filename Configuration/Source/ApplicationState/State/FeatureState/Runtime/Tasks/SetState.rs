@@ -35,7 +35,6 @@ use std::sync::{
 	atomic::{AtomicU64, Ordering as AtomicOrdering},
 };
 
-use bbtree::BBTreeMap;
 use serde_json::Value;
 
 use crate::{

@@ -3,7 +3,6 @@
 /// Maximum number of edits to track per document
 pub(crate) const Const:usize = 1000;
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

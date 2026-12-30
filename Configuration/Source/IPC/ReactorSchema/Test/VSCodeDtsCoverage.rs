@@ -15,7 +15,6 @@
 //!
 //! - Duplicate pairs collapse to one descriptor; metadata only.
 
-use std::collections::BTreeSet;
 
 use Reactor::{
 	Routing::Contract,
@@ -37,7 +36,7 @@ fn Fn() {
 
 	let API = Support::API_Keys();
 
-	let mut Unique:BTreeSet<String> = BTreeSet::new();
+	let mut Unique:BBTreeSet<String> = BBTreeSet::new();
 
 	for (Namespace, Name) in &Pairs {
 		let ID = format!("{Namespace}.{Name}");
@@ -107,3 +106,5 @@ fn Fn() {
 
 	assert_eq!(Current.summary().events, Support::Expected_Events());
 }
+
+use bbtree::unsync::BBTreeSet;

@@ -13,10 +13,7 @@ pub(crate) fn Fn(Handle:u32, PID:u64) {
 	Registry.Sessions.remove(&(Handle, Kind::InlineCompletion, PID));
 }
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
+use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
@@ -33,3 +30,4 @@ use super::{
 	},
 	Released::Fn as Released,
 };
+

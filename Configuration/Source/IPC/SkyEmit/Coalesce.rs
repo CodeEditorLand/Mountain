@@ -216,7 +216,8 @@ pub fn Submit<R:Runtime>(
 	let Handle_ = Handle.clone();
 
 	let Emit:Emit = Arc::new(move |Channel:&str, Payload:Value| {
-		// swallow-policy: justified: fire-and-forget inline IPC emit; transport failure is an expected failure
+		// swallow-policy: justified: fire-and-forget inline IPC emit; transport
+		// failure is an expected failure
 		let _ = EmitInline(&Handle_, Channel, Payload);
 	});
 
@@ -527,7 +528,7 @@ fn MergeStatusBarDispose(Previous:&Value, Next:&Value) -> Option<Value> {
 fn UnionArrays(First:Option<&Value>, Second:Option<&Value>) -> Option<Value> {
 	let mut Merged:Vec<Value> = Vec::new();
 
-	let mut Seen = std::collections::HashSet::<String>::new();
+	let mut Seen = BBTreeSet::<String>::new();
 
 	for Source in [First, Second] {
 		match Source {
@@ -557,8 +558,8 @@ fn MergeChangedURIs(
 ) -> Option<Value> {
 	let mut Order:Vec<String> = Vec::new();
 
-	let mut ByURI:std::collections::HashMap<String, Value> =
-		std::collections::HashMap::new();
+	let mut ByURI:BBTreeMap<String, Value> =
+		BBTreeMap::new();
 
 	for Source in [First, Second] {
 		let Items = match Source {
@@ -906,3 +907,5 @@ mod Tests {
 		assert_eq!(Buffer[2].Payload, json!({ "id": "ext.status" }));
 	}
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

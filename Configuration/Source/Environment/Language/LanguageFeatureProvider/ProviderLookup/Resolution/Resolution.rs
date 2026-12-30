@@ -20,7 +20,6 @@ pub struct Struct {
 	pub State:&'static str,
 }
 
-use std::collections::BTreeSet;
 
 use Common::{
 	Error::Common as Error_Common,

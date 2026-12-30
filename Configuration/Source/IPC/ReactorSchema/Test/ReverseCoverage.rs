@@ -20,7 +20,6 @@
 //! - Manifest metadata only; no reverse dispatch is executed and payload
 //!   shapes/signatures are not parsed.
 
-use std::collections::BTreeSet;
 
 use Reactor::{
 	Routing::Contract,
@@ -41,7 +40,7 @@ fn Fn() {
 
 	let Earlier = Support::Earlier_Than_Reverse();
 
-	let mut Manifest_IDs:BTreeSet<String> = BTreeSet::new();
+	let mut Manifest_IDs:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Requests = 0usize;
 
@@ -167,3 +166,5 @@ fn Fn() {
 
 	assert_eq!(Reverse_Descriptors, New);
 }
+
+use bbtree::unsync::BBTreeSet;

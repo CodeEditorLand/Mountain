@@ -7,7 +7,7 @@ impl Struct {
 	/// Default mode only: synchronous in-place map replacement. Under
 	/// `ReactorRegistry` this is the `async fn` below, which awaits the state
 	/// actor's reply sent after the new snapshot is published.
-	pub fn SetEnabledProposedAPIs(&self, apis:HashMap<String, Vec<String>>) {
+	pub fn SetEnabledProposedAPIs(&self, apis:BBTreeMap<String, Vec<String>>) {
 		let mut Keys = Vec::new();
 
 		let _ = self.EnabledProposedAPIs.scan::<String, ()>(.., |Key, _| {
@@ -53,7 +53,7 @@ impl Struct {
 	pub async fn SetEnabledProposedAPIs(
 		&self,
 
-		apis:HashMap<String, Vec<String>>,
+		apis:BBTreeMap<String, Vec<String>>,
 	) {
 		let Count = apis.len();
 
@@ -68,16 +68,11 @@ impl Struct {
 }
 
 #[cfg(not(feature = "ReactorRegistry"))]
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	},
-};
+	}};
 #[cfg(feature = "ReactorRegistry")]
-use std::collections::HashMap;
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;

@@ -77,7 +77,7 @@ pub(super) fn Fn(
 
 	let Write_Started = Clock.Uptime();
 
-	let mut Next:BTreeMap<String, Manifest::Entry> = BTreeMap::new();
+	let mut Next:BBTreeMap<String, Manifest::Entry> = BBTreeMap::new();
 
 	let mut Written = 0usize;
 
@@ -116,7 +116,7 @@ pub(super) fn Fn(
 	// A rename that keeps the `.js` path (e.g. `C.ts` -> `C.cts`) leaves a
 	// stale manifest key pointing at an output the current units still
 	// produce. Never remove a path that is still produced.
-	let Produced:BTreeSet<PathBuf> =
+	let Produced:BBTreeSet<PathBuf> =
 		Units.iter().map(|Each| Each.Out.clone()).collect();
 
 	for Rel in Previous.keys() {
@@ -251,7 +251,6 @@ mod Manifest;
 #[path = "Reactor/Output.rs"]
 mod Output;
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

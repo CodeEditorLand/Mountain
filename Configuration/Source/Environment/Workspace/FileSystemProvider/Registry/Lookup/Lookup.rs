@@ -7,7 +7,6 @@ pub fn Fn(Scheme:&str) -> Option<Registration> {
 	Registry.read().ByScheme.get(&Normalized).cloned()
 }
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

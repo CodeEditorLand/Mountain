@@ -30,12 +30,12 @@ pub(crate) fn Fn(
 ) -> Vec<String> {
 	const MaxEntriesPerRoot:usize = 4096;
 
-	// Keep the caller's pattern order (a `HashSet` returned the patterns in
+	// Keep the caller's pattern order (a `BBTreeSet` returned the patterns in
 	// random hash order, so the activation events fired in a different order
 	// on every boot). `Seen` still collapses duplicates.
 	let mut Matched:Vec<String> = Vec::new();
 
-	let mut Seen:HashSet<String> = HashSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Folder in Folders {
 		if !Folder.is_dir() {
@@ -99,7 +99,8 @@ pub(crate) fn Fn(
 		}
 	}
 
-	use std::collections::HashSet;
 
 	Matched
 }
+
+use bbtree::unsync::BBTreeSet;

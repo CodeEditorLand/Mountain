@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::Reactor::StateHandle: StateHandle
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{path::PathBuf, sync::Arc};
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
@@ -111,7 +111,7 @@ impl StateHandle {
 	pub async fn SetEnabledProposedAPIs(
 		&self,
 
-		apis:HashMap<String, Vec<String>>,
+		apis:BBTreeMap<String, Vec<String>>,
 	) {
 		let _ = self
 			.Send(|reply| StateCommand::SetEnabledProposedAPIs { apis, reply })
@@ -186,3 +186,5 @@ impl StateHandle {
 }
 
 use crate::dev_log;
+
+use bbtree::unsync::BBTreeMap;

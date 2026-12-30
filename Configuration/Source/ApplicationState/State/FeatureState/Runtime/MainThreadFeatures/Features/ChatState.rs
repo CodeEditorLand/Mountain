@@ -98,7 +98,6 @@ pub mod ImplDefault;
 #[cfg(feature = "ReactorMainThread")]
 pub mod Reactor;
 
-use std::collections::BTreeMap;
 
 use std::sync::atomic::AtomicU64;
 

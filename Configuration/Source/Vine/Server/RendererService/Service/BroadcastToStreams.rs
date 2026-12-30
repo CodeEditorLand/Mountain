@@ -19,7 +19,7 @@
 /// Returns an error when no attached stream is eligible for `Channel` or when
 /// none of the eligible streams accepts the frame.
 pub(in super::super) fn Fn(
-	Connections:&Arc<RwLock<HashMap<u64, Arc<RendererConnection::Struct>>>>,
+	Connections:&Arc<RwLock<BBTreeMap<u64, Arc<RendererConnection::Struct>>>>,
 
 	Channel:&str,
 
@@ -86,7 +86,7 @@ pub(in super::super) fn Fn(
 	Ok(())
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use parking_lot::RwLock;
 use serde_json::Value;
@@ -97,3 +97,5 @@ use Vine::Generated::{
 };
 
 use super::super::{Contract::RendererConnection, Protocol::FilterMatches};
+
+use bbtree::unsync::BBTreeMap;

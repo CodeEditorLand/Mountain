@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ReactorMemento::MementoReactor: MementoReactor
 
-use std::{collections::HashMap, ops::ControlFlow, sync::Arc};
+use std::{ops::ControlFlow, sync::Arc};
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
@@ -74,7 +74,7 @@ impl Reactor for MementoReactor {
 
 			Command::GetAll { reply } => {
 				let _ = reply.send({
-					let Eliminated:HashMap<String, Value> =
+					let Eliminated:BBTreeMap<String, Value> =
 						self.Map.range_cloned::<String, _>(..).collect();
 
 					Eliminated
@@ -104,7 +104,7 @@ impl Reactor for MementoReactor {
 			},
 
 			Command::ReplaceAll { storage, reply } => {
-				let Old:HashMap<String, Value> =
+				let Old:BBTreeMap<String, Value> =
 					self.Map.range_cloned::<String, _>(..).collect();
 
 				let mut Next:SnapshotMap = BBTreeMap::new();
@@ -121,7 +121,7 @@ impl Reactor for MementoReactor {
 			},
 
 			Command::ClearAll { reply } => {
-				let Old:HashMap<String, Value> =
+				let Old:BBTreeMap<String, Value> =
 					self.Map.range_cloned::<String, _>(..).collect();
 
 				self.Map = BBTreeMap::new();

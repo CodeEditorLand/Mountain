@@ -18,7 +18,8 @@
 
 /// Emits `sky://statusbar/dispose` with the item id to the main window.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	// swallow-policy: justified: best-effort status-bar telemetry emit; failure must not affect the caller
+	// swallow-policy: justified: best-effort status-bar telemetry emit; failure
+	// must not affect the caller
 	let _ = LogSkyEmit(
 		&Environment.ApplicationHandle,
 		"sky://statusbar/dispose",

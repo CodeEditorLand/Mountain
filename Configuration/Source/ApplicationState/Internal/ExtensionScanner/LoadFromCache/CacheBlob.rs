@@ -13,7 +13,7 @@ pub(crate) struct Struct {
 	pub(crate) extensions:Vec<CachedEntry>,
 }
 
-use std::{collections::HashMap, path::PathBuf, time::Duration};
+use std::{path::PathBuf, time::Duration};
 
 use Common::Error::Common as Error_Common;
 use serde::Deserialize;
@@ -26,3 +26,4 @@ use crate::{
 	},
 	dev_log,
 };
+

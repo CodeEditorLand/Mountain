@@ -24,7 +24,7 @@ use super::Unsupported;
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorMementos")]
 	{
-		use std::{collections::HashMap, sync::Arc};
+		use std::sync::Arc;
 
 		use serde_json::{Value, json};
 
@@ -142,7 +142,7 @@ pub fn Fn() -> Suite {
 								.await;
 
 							State
-								.SetWorkSpaceMemento(HashMap::from([
+								.SetWorkSpaceMemento(BBTreeMap::from([
 									("k".to_string(), json!(1)),
 									("other".to_string(), json!(2)),
 								]))
@@ -179,7 +179,7 @@ pub fn Fn() -> Suite {
 							// Replacing the global map whole leaves the
 							// workspace scope untouched.
 							State
-								.SetGlobalMemento(HashMap::from([(
+								.SetGlobalMemento(BBTreeMap::from([(
 									"g".to_string(),
 									json!(true),
 								)]))
@@ -329,7 +329,7 @@ pub fn Fn() -> Suite {
 
 							// Whole-map replacement drops every old key and
 							// installs the new map.
-							let Replacement = HashMap::from([
+							let Replacement = BBTreeMap::from([
 								("gamma".to_string(), json!(true)),
 								("delta".to_string(), Value::Null),
 								(
@@ -475,7 +475,7 @@ pub fn Fn() -> Suite {
 								None
 							);
 
-							let Replacement = HashMap::from([
+							let Replacement = BBTreeMap::from([
 								("only".to_string(), json!(true)),
 								("other".to_string(), json!({ "k":1 })),
 							]);
@@ -661,7 +661,7 @@ pub fn Fn() -> Suite {
 
 							assert!(Handle.IsEmpty());
 
-							let Initial = HashMap::from([
+							let Initial = BBTreeMap::from([
 								("alpha".to_string(), json!({ "n":1 })),
 								("beta".to_string(), json!([1, 2])),
 							]);
@@ -704,7 +704,7 @@ pub fn Fn() -> Suite {
 							// Once started, seeding is refused and leaves the
 							// snapshot unchanged.
 							assert!(
-								!Handle.SeedInitial(HashMap::from([(
+								!Handle.SeedInitial(BBTreeMap::from([(
 									"other".to_string(),
 									json!(0),
 								)])),
@@ -717,7 +717,7 @@ pub fn Fn() -> Suite {
 
 							// Typed whole-map replacement installs the
 							// persisted map on a running handle.
-							let Replacement = HashMap::from([(
+							let Replacement = BBTreeMap::from([(
 								"only".to_string(),
 								json!("replaced"),
 							)]);
@@ -801,7 +801,7 @@ pub fn Fn() -> Suite {
 						Run(async move {
 							let Path = Dir.join("global.json");
 
-							let Original = HashMap::from([
+							let Original = BBTreeMap::from([
 								("alpha".to_string(), json!({ "n":1 })),
 								("beta".to_string(), json!([1, 2, 3])),
 								("gamma".to_string(), json!("text")),
@@ -840,7 +840,7 @@ pub fn Fn() -> Suite {
 								Some(MementoStore::Schema)
 							);
 
-							let Parsed:HashMap<String, Value> = Raw
+							let Parsed:BBTreeMap<String, Value> = Raw
 								.get("entries")
 								.and_then(Value::as_object)
 								.expect("envelope entries")
@@ -917,3 +917,5 @@ pub fn Fn() -> Suite {
 		Unsupported("State::Mementos", "Mementos", "ReactorMementos")
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -18,7 +18,7 @@ fn Fn() {
 			}
 		};
 
-		let mut OwnerMap = HashMap::new();
+		let mut OwnerMap = BBTreeMap::new();
 
 		OwnerMap.insert("file:///a.rs".to_string(), vec![Marker("a")]);
 
@@ -105,8 +105,9 @@ fn Fn() {
 	});
 }
 
-use std::collections::HashMap;
 
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 use crate::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct as DiagnosticsState;
+
+use bbtree::unsync::BBTreeMap;

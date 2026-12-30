@@ -7,7 +7,6 @@ pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
 	)
 }
 
-use std::collections::HashSet;
 
 use tauri::Manager;
 

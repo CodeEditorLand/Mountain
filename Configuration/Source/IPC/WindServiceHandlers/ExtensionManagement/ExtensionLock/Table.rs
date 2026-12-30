@@ -3,15 +3,15 @@
 //!
 //! ## Contract
 //!
-//! - `Query::Map::Fn() -> &'static Mutex<HashMap<String, ExtensionState>>`:
+//! - `Query::Map::Fn() -> &'static Mutex<BBTreeMap<String, ExtensionState>>`:
 //!   returns the process-wide table, creating it on first call.
 //! - `Lifecycle::GrantNext::Fn(State:&mut ExtensionState)`: pops waiters until
 //!   one receives the wake-up, sets `Held`/`HeldWindow` to that waiter's
 //!   `RequestID`/`WindowID` and returns; with no live waiter it clears both.
-//! - `Lifecycle::DropState::Fn(Entries:&mut HashMap<String, ExtensionState>,
+//! - `Lifecycle::DropState::Fn(Entries:&mut BBTreeMap<String, ExtensionState>,
 //!   ExtensionID:&str)`: removes `ExtensionID`'s entry when `Held` is `None`
 //!   and `Waiters` is empty.
-//! - `Lifecycle::Release_Window::Fn(Entries:&mut HashMap<String,
+//! - `Lifecycle::Release_Window::Fn(Entries:&mut BBTreeMap<String,
 //!   ExtensionState>, WindowID:&str)`: drops every waiter owned by the window,
 //!   clears a lock held by the window and hands it to the next waiter, then
 //!   removes empty entries. The window-close lifecycle hook in Binary calls

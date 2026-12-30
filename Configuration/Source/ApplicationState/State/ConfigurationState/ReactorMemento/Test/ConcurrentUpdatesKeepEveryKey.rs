@@ -83,7 +83,7 @@ fn Fn() {
 			let Handle = Handle.clone();
 
 			Replacers.push(tokio::spawn(async move {
-				let Map:HashMap<String, Value> = (0..4u32)
+				let Map:BBTreeMap<String, Value> = (0..4u32)
 					.map(|Index| {
 						(format!("round-{Round}-{Index}"), json!(Round))
 					})
@@ -101,7 +101,7 @@ fn Fn() {
 
 		assert_eq!(All.len(), 4);
 
-		let Rounds:HashSet<u32> = All
+		let Rounds:BBTreeSet<u32> = All
 			.values()
 			.map(|Value| Value.as_u64().expect("round number") as u32)
 			.collect();
@@ -119,8 +119,10 @@ fn Fn() {
 	});
 }
 
-use std::collections::{HashMap, HashSet};
+
 
 use serde_json::{Value, json};
 
 use super::super::Handle::Handle;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

@@ -1,9 +1,9 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericNotification::Dispatcher::SkyEmitHandlers: notification method table
 
 /// Maps notification method names to their Sky-emit handler functions.
-pub(super) static Const:Lazy<HashMap<&'static str, SkyEmitHandler::Type>> =
+pub(super) static Const:Lazy<BBTreeMap<&'static str, SkyEmitHandler::Type>> =
 	Lazy::new(|| {
-		HashMap::from([
+		BBTreeMap::from([
 			(
 				"onDidReceiveMessage",
 				SkyEmit::OnDidReceiveMessage::Fn as SkyEmitHandler::Type,
@@ -216,7 +216,6 @@ pub(super) async fn DispatchOutputAsync(
 	true
 }
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 #[cfg(feature = "ReactorOutput")]
@@ -225,3 +224,5 @@ use serde_json::Value;
 #[cfg(feature = "ReactorOutput")]
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 use super::{super::SkyEmit, SkyEmitHandler};
+
+use bbtree::unsync::BBTreeMap;

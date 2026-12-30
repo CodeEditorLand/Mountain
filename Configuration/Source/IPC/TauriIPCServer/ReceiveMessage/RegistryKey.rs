@@ -22,7 +22,6 @@ pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
 	Some((Channel.to_string(), ID.to_string()))
 }
 
-use std::collections::HashSet;
 
 use tauri::Manager;
 

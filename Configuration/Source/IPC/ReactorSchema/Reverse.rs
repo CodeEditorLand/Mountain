@@ -32,7 +32,6 @@
 //! - The manifest is always compiled, so this source needs no feature gate
 //!   beyond `ReactorSchema` itself.
 
-use std::collections::BTreeMap;
 
 use Reactor::{
 	Routing::Contract,
@@ -42,7 +41,7 @@ use Reactor::{
 use super::Merge::{Merge, Unknown_Contract};
 
 /// Register every generated reverse transport row into `Into` (first id wins).
-pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
+pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 	for Entry in crate::Generated_Transport::Entries() {
 		if !Entry.ID.starts_with("Reverse/") {
 			continue;
@@ -85,3 +84,5 @@ pub fn Contract_Of(ID:&str) -> Contract {
 		Unknown_Contract()
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -109,7 +109,7 @@ mod Test {
 	fn Documents() -> Arc<Mutex<DocumentSynchronization>> {
 		Arc::new(Mutex::new(DocumentSynchronization {
 			last_sync_time:0,
-			pending_changes:HashMap::new(),
+			pending_changes:BBTreeMap::new(),
 			sync_status:SyncStatus {
 				conflicted_documents:0,
 				last_sync_duration_ms:0,
@@ -117,7 +117,7 @@ mod Test {
 				synced_documents:0,
 				total_documents:0,
 			},
-			synchronized_documents:HashMap::from([(
+			synchronized_documents:BBTreeMap::from([(
 				"a.rs".to_string(),
 				SynchronizedDocument {
 					content_hash:"0".to_string(),
@@ -169,11 +169,7 @@ mod Test {
 		);
 	}
 
-	use std::{
-		collections::HashMap,
-		sync::{Arc, Mutex},
-		time::Duration,
-	};
+	use std::{sync::{Arc, Mutex}, time::Duration};
 
 	use serde_json::Value;
 
@@ -186,10 +182,7 @@ mod Test {
 	};
 }
 
-use std::{
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
+use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use serde_json::Value;
 use tauri::Emitter;
@@ -205,3 +198,5 @@ use crate::{
 	},
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

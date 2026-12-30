@@ -23,7 +23,6 @@ fn stale_change_is_stale_and_not_notified() {
 	assert_eq!(Document.Version, 1);
 }
 
-use bbtree::unsync::BBTreeMap;
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

@@ -132,7 +132,7 @@ pub fn Fn(Bytes:&[u8]) -> Result<Struct, InstallError::Enum> {
 
 	let mut Entries = Vec::with_capacity(Recorded.len());
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for (Key, Value) in Recorded {
 		let Path =
@@ -180,9 +180,10 @@ pub fn Fn(Bytes:&[u8]) -> Result<Struct, InstallError::Enum> {
 	Ok(Struct { PackageSize, PackageSHA256, Entries })
 }
 
-use std::collections::BTreeSet;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::Value;
 
 use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
+
+use bbtree::unsync::BBTreeSet;

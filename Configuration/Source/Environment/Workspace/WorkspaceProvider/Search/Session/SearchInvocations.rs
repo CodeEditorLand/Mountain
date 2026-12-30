@@ -9,17 +9,12 @@ pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, SearchInvocation>> {
 	Invocations.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
-use std::{
-	collections::HashSet,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{Duration, Instant},
-};
+	}, time::{Duration, Instant}};
 
 use bbtree::unsync::BBTreeMap;
 
@@ -57,3 +52,4 @@ use crate::{
 };
 
 use super::SearchInvocation::Struct as SearchInvocation;
+

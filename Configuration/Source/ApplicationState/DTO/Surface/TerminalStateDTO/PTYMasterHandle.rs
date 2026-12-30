@@ -5,7 +5,7 @@
 /// Clone / Serialize; the surrounding struct marks it `#[serde(skip)]`.
 pub type Type = Arc<parking_lot::Mutex<Box<dyn MasterPty + Send>>>;
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{path::PathBuf, sync::Arc};
 
 use parking_lot::Mutex;
 use portable_pty::MasterPty;
@@ -15,3 +15,4 @@ use tokio::{
 	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
 	task::JoinHandle,
 };
+

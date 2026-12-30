@@ -10,14 +10,16 @@
 #[derive(Clone)]
 pub struct Snapshot {
 	/// Active custom documents organized by ID.
-	pub ActiveCustomDocuments:BTreeMap<String, Arc<CustomDocumentStateDTO>>,
+	pub ActiveCustomDocuments:BBTreeMap<String, Arc<CustomDocumentStateDTO>>,
 
 	/// Active status bar items organized by ID.
-	pub ActiveStatusBarItems:BTreeMap<String, Arc<StatusBarDTO>>,
+	pub ActiveStatusBarItems:BBTreeMap<String, Arc<StatusBarDTO>>,
 }
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::sync::Arc;
 
 use Common::StatusBar::DTO::Struct as StatusBarDTO;
 
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
+
+use bbtree::unsync::BBTreeMap;

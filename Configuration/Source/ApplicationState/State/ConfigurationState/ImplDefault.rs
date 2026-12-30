@@ -80,7 +80,7 @@ impl Default for Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorMementos"))]
 use bbtree::BBTreeMap;

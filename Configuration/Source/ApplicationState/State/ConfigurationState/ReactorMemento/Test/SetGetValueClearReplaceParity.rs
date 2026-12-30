@@ -1,13 +1,13 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ReactorMemento::Test::SetGetValueClearReplaceParity: SetGetValueClearReplaceParity
 
-/// Mirrors the default `BBTreeMap` map semantics with a `BTreeMap` so every
+/// Mirrors the default `BBTreeMap` map semantics with a `BBTreeMap` so every
 /// reactor operation can be compared against the default implementation.
 struct Reference {
-	Map:BTreeMap<String, Value>,
+	Map:BBTreeMap<String, Value>,
 }
 
 impl Reference {
-	fn new() -> Self { Self { Map:BTreeMap::new() } }
+	fn new() -> Self { Self { Map:BBTreeMap::new() } }
 
 	fn Set(&mut self, Key:&str, Value:Value) {
 		self.Map.insert(Key.to_string(), Value);
@@ -15,7 +15,7 @@ impl Reference {
 
 	fn Clear(&mut self, Key:&str) { self.Map.remove(Key); }
 
-	fn Replace(&mut self, Storage:HashMap<String, Value>) {
+	fn Replace(&mut self, Storage:BBTreeMap<String, Value>) {
 		self.Map = Storage.into_iter().collect();
 	}
 
@@ -108,7 +108,7 @@ fn Fn() {
 
 		// Whole-map replacement clears old keys (including `null` and `flag`
 		// that are absent from the replacement) and installs every new entry.
-		let Replacement = HashMap::from([
+		let Replacement = BBTreeMap::from([
 			("gamma".to_string(), json!(true)),
 			("delta".to_string(), Value::Null),
 			("alpha".to_string(), json!({"replaced": true})),
@@ -155,9 +155,9 @@ fn Fn() {
 		assert_eq!(AsyncAll.len(), Reference.Map.len());
 
 		// Replacing with an empty map clears every entry.
-		Handle.ReplaceAll(HashMap::new()).await;
+		Handle.ReplaceAll(BBTreeMap::new()).await;
 
-		Reference.Replace(HashMap::new());
+		Reference.Replace(BBTreeMap::new());
 
 		AssertParity(&Handle, &Reference);
 
@@ -180,8 +180,10 @@ fn Fn() {
 	});
 }
 
-use std::collections::{BTreeMap, HashMap};
+
 
 use serde_json::{Value, json};
 
 use super::super::Handle::Handle;
+
+use bbtree::unsync::BBTreeMap;

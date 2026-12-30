@@ -16,10 +16,11 @@ pub(crate) fn Fn() {
 	};
 
 	if cache.is_none() {
-		*cache = Some(HashMap::new());
+		*cache = Some(BBTreeMap::new());
 	}
 }
 
-use std::collections::HashMap;
 
 use super::Cache::Static as Cache;
+
+use bbtree::unsync::BBTreeMap;

@@ -1,15 +1,15 @@
 //! # LibraryMountain::Test::FeatureGates::Support::Features: shared test helper
 
 /// Reads `Cargo.toml` `[features]` keys plus `default` members.
-pub fn Fn() -> (BTreeSet<String>, BTreeSet<String>) {
+pub fn Fn() -> (BBTreeSet<String>, BBTreeSet<String>) {
 	let Text = fs::read_to_string(
 		Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"),
 	)
 	.expect("Cargo.toml");
 
-	let mut Declared = BTreeSet::new();
+	let mut Declared = BBTreeSet::new();
 
-	let mut Default = BTreeSet::new();
+	let mut Default = BBTreeSet::new();
 
 	let mut In_Features = false;
 
@@ -68,11 +68,7 @@ pub fn Fn() -> (BTreeSet<String>, BTreeSet<String>) {
 	(Declared, Default)
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	fs,
-	path::{Path, PathBuf},
-};
+use std::{fs, path::{Path, PathBuf}};
 
 use LibraryMountain::Generated_Transport;
 
@@ -83,3 +79,5 @@ use crate::Support::{
 	Rust_Files::Fn as Rust_Files,
 	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
 };
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

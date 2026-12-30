@@ -27,13 +27,10 @@
 //! - Events are delivered synchronously on the mutating thread; a slow callback
 //!   delays the writer.
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-};
+	};
 
 use parking_lot::{Mutex, RwLock};
 use serde_json::Value;
@@ -444,9 +441,9 @@ impl Struct {
 
 		Scope:Scope,
 
-		Old:&HashMap<String, Value>,
+		Old:&BBTreeMap<String, Value>,
 
-		New:&HashMap<String, Value>,
+		New:&BBTreeMap<String, Value>,
 
 		External:bool,
 	) {

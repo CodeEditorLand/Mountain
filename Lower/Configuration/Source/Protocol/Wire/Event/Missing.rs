@@ -19,6 +19,5 @@ pub fn Fn(Root:&Path) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeSet;
 
 use super::{Declared::Fn as Declared, Emitted::Fn as Emitted};

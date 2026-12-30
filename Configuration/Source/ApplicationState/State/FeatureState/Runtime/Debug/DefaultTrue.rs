@@ -3,15 +3,11 @@
 /// Serde default for `BreakpointEntry::enabled`.
 pub(crate) fn Fn() -> bool { true }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-};
+	};
 
-use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 
 use crate::dev_log;

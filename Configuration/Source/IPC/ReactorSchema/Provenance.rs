@@ -31,7 +31,6 @@
 //! - The map is declared metadata compiled from the generated tables, not
 //!   behavioural proof.
 
-use std::collections::BTreeMap;
 
 use Reactor::{Capability::Capability, Routing::Contract};
 
@@ -111,7 +110,7 @@ pub struct Record {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Provenance {
 	/// Records sorted by id.
-	entries:BTreeMap<String, Record>,
+	entries:BBTreeMap<String, Record>,
 }
 
 impl Provenance {
@@ -183,3 +182,5 @@ impl Provenance {
 	/// Whether no routing fact table contributed.
 	pub fn is_empty(&self) -> bool { self.entries.is_empty() }
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::RoutingIsStructural: routing invariants pass but never certify Exact on their own
 
-use std::collections::BTreeSet;
 
 use Reactor::{
 	Conformance::{OracleKind, Report, Suite},
@@ -57,7 +56,7 @@ fn Fn() {
 
 		assert!(Routing.checks().iter().all(|Check| Check.family == "Routing"));
 
-		let Names:BTreeSet<&str> =
+		let Names:BBTreeSet<&str> =
 			Routing.checks().iter().map(|Check| Check.name.as_str()).collect();
 
 		assert_eq!(
@@ -95,7 +94,7 @@ fn Fn() {
 		}
 
 		// Every generated case surface resolves deterministically.
-		let Case_Surfaces:BTreeSet<&'static str> =
+		let Case_Surfaces:BBTreeSet<&'static str> =
 			Cases::Fn().into_iter().map(|Case| Case.surface).collect();
 
 		assert!(!Case_Surfaces.is_empty());
@@ -130,7 +129,7 @@ fn Fn() {
 
 		let Certificates = Structural_Only.certificates();
 
-		let Folded_Surfaces:BTreeSet<String> = Case_Surfaces
+		let Folded_Surfaces:BBTreeSet<String> = Case_Surfaces
 			.iter()
 			.map(|Surface| Surface.to_ascii_lowercase())
 			.collect();
@@ -141,7 +140,7 @@ fn Fn() {
 			"one canonical certificate per ASCII case-insensitive (surface, family) group"
 		);
 
-		let Folded_Certificates:BTreeSet<(String, String)> = Certificates
+		let Folded_Certificates:BBTreeSet<(String, String)> = Certificates
 			.iter()
 			.map(|Certificate| {
 				(
@@ -187,7 +186,7 @@ fn Fn() {
 
 		#[cfg(feature = "ReactorCommands")]
 		{
-			let Descriptor_Surfaces:BTreeSet<&'static str> =
+			let Descriptor_Surfaces:BBTreeSet<&'static str> =
 				crate::IPC::ReactorCommands::Descriptor::All::Fn()
 					.iter()
 					.map(|Descriptor| Descriptor.wire)
@@ -226,3 +225,5 @@ fn Fn() {
 		assert!(!Routing.certifies());
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

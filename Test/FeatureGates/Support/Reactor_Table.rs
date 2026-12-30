@@ -5,7 +5,7 @@
 pub struct Table {
 	pub Keys:Vec<String>,
 
-	pub Values:BTreeMap<String, Vec<String>>,
+	pub Values:BBTreeMap<String, Vec<String>>,
 }
 
 /// Reads `Cargo.toml` `[features]` line-wise, tolerating multi-line arrays and
@@ -18,7 +18,7 @@ pub fn Fn() -> Table {
 
 	let mut Keys:Vec<String> = Vec::new();
 
-	let mut Values:BTreeMap<String, Vec<String>> = BTreeMap::new();
+	let mut Values:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	let mut In_Features = false;
 
@@ -122,11 +122,7 @@ fn Bracket_Depth(Text:&str) -> i32 {
 	Depth
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	fs,
-	path::{Path, PathBuf},
-};
+use std::{fs, path::{Path, PathBuf}};
 
 use LibraryMountain::Generated_Transport;
 
@@ -138,3 +134,5 @@ use crate::Support::{
 	Rust_Files::Fn as Rust_Files,
 	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
 };
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

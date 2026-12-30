@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Key) -> Result<BTreeMap<String, (Type, Data)>, String>`: runs `reg
+//! - `Fn(Key) -> Result<BBTreeMap<String, (Type, Data)>, String>`: runs `reg
 //!   query <Key>` and parses its stdout through `Reg_Query_Rows::Fn`.
 //!
 //! ## Limits
@@ -13,7 +13,7 @@
 #[cfg(windows)]
 pub(crate) fn Fn(
 	Key:&str,
-) -> Result<std::collections::BTreeMap<String, (String, String)>, String> {
+) -> Result<BBTreeMap<String, (String, String)>, String> {
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("reg")
 			.With_Arguments(["query", Key]),
@@ -32,3 +32,5 @@ pub(crate) fn Fn(
 
 	Ok(super::Reg_Query_Rows::Fn(&Output.Stdout.Text()))
 }
+
+use bbtree::unsync::BBTreeMap;

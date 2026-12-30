@@ -4,7 +4,6 @@
 /// ordinary whole-file reads and writes.
 pub const Const:u64 = 2;
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

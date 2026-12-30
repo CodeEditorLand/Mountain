@@ -109,7 +109,6 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tokio::time::{Duration, timeout};
-use uuid::Uuid;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,

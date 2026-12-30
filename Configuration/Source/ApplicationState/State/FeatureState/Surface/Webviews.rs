@@ -6,7 +6,7 @@
 //!   WebviewStateDTO>` keyed by view id behind `Arc`, plus the `ViewProviders`
 //!   and `Serializers` registration tables keyed by view id and view type, and
 //!   the `Runtime` table keyed by handle.
-//! - `GetAll() -> HashMap<String, WebviewStateDTO>` and `Get(<ID>) ->
+//! - `GetAll() -> BBTreeMap<String, WebviewStateDTO>` and `Get(<ID>) ->
 //!   Option<WebviewStateDTO>`: clones of the stored panels.
 //! - `AddOrUpdate(<ID>, <Webview>) -> ()`, `Remove(<ID>) -> ()`, `Clear() ->
 //!   ()`, `Count() -> usize` and `Contains(<ID>) -> bool`: mutate and report
@@ -45,7 +45,7 @@
 //!   `BBTreeMap::update` yields no entry for an unknown id.
 //! - `AddOrUpdate` ignores the `Result` from `BBTreeMap::insert`; `Remove` and
 //!   `Clear` ignore the removed value.
-//! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
+//! - `GetAll` collects into a `BBTreeMap`, so its iteration order is unspecified.
 //! - View-provider and serializer registrations are process-local and are not
 //!   persisted; a restart loses them until the extension host re-registers.
 //! - Runtime entries are process-local and are not persisted; `GetClusters`
@@ -59,9 +59,8 @@ pub mod WebviewPerformance;
 
 pub mod WebviewState;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use bbtree::BBTreeMap;
 use serde_json::Value;
 
 use crate::{

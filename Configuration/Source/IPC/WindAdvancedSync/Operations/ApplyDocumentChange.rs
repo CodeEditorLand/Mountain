@@ -378,12 +378,7 @@ pub(crate) async fn Fn(
 	Ok(())
 }
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	path::PathBuf,
-	time::SystemTime,
-};
+use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, path::PathBuf, time::SystemTime};
 
 use Common::{
 	Environment::Requires::Trait as _,

@@ -7,8 +7,8 @@
 //!   and carries a one-shot reply that completes after the new snapshot has
 //!   been published.
 //! - `WorkingCopyReactor::WorkingCopyReactor`: typed `Reactor::Actor::Reactor`
-//!   that solely owns the dirty `HashSet<String>` after start. Every command
-//!   mutates the owned set, publishes a new immutable `Arc<HashSet<String>>`
+//!   that solely owns the dirty `BBTreeSet<String>` after start. Every command
+//!   mutates the owned set, publishes a new immutable `Arc<BBTreeSet<String>>`
 //!   snapshot and then replies.
 //! - `Handle::Handle`: cheaply cloneable handle. Reads (`contains`, `len`,
 //!   `Snapshot`) borrow the latest immutable snapshot from `Reactor::Latest`
@@ -23,7 +23,7 @@
 //! - One actor task per state; dropping every handle closes the mailbox and
 //!   ends that task.
 //! - Snapshots are whole-set immutable values: a write publishes a new set
-//!   rather than mutating readers' snapshot. Iteration order remains `HashSet`
+//!   rather than mutating readers' snapshot. Iteration order remains `BBTreeSet`
 //!   iteration order.
 
 pub mod Command;

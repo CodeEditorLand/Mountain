@@ -54,7 +54,6 @@ fn delta_changes_apply_line_local_and_multiline() {
 	assert_eq!(Document.Lines, vec!["alpha", "X", "gamma"]);
 }
 
-use bbtree::unsync::BBTreeMap;
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

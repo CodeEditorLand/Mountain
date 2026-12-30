@@ -2,12 +2,12 @@
 
 impl Struct {
 	/// Gets all scanned extensions.
-	pub fn GetAll(&self) -> HashMap<String, ExtensionDescriptionStateDTO> {
+	pub fn GetAll(&self) -> BBTreeMap<String, ExtensionDescriptionStateDTO> {
 		self.ScannedExtensions.range_cloned::<String, _>(..).collect()
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 

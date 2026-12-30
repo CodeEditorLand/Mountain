@@ -626,7 +626,6 @@ pub mod Degradation {
 	};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
-
 	use ::Reactor::Ring;
 
 	/// Maximum gap entries retained by the bounded ring.

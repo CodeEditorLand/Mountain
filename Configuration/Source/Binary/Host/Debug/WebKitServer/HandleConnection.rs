@@ -55,7 +55,7 @@ pub(super) fn Fn(
 		let path_and_query = parts[1].to_string();
 
 		// Read headers
-		let mut headers = HashMap::new();
+		let mut headers = BBTreeMap::new();
 
 		loop {
 			let mut line = String::new();
@@ -308,11 +308,7 @@ pub(super) fn Fn(
 	SendJSON::Fn(stream, status, &response_json)
 }
 
-use std::{
-	collections::HashMap,
-	io::{self, BufRead, BufReader, Read},
-	sync::Arc,
-};
+use std::{io::{self, BufRead, BufReader, Read}, sync::Arc};
 
 use serde_json::{Value, json};
 use tauri::{WebviewWindow, Wry};
@@ -320,3 +316,5 @@ use url::Url;
 use Common::Probe::DebugServer;
 
 use super::{EvalJS, ProxyToCocoon, SendJSON};
+
+use bbtree::unsync::BBTreeMap;

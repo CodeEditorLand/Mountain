@@ -17,7 +17,6 @@
 //! - Mutability is not inferred from the method name, so non-event rows keep
 //!   the conservative request contract.
 
-use std::collections::BTreeMap;
 
 use Reactor::{
 	Routing::Contract,
@@ -27,7 +26,7 @@ use Reactor::{
 use super::Merge::Merge;
 
 /// Register every typed API row into `Into` (first id wins).
-pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
+pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 	for Row in crate::Generated_Fact_VSCodeAPI::Rows {
 		let Key = Row.Key;
 
@@ -84,3 +83,5 @@ pub fn Split_Key(Key:&str) -> (String, String) {
 		},
 	)
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -13,10 +13,10 @@ pub struct Struct {
 	pub Description:Option<String>,
 
 	/// Per-variable mutations registered by this extension.
-	pub Mutators:HashMap<String, Mutator>,
+	pub Mutators:BBTreeMap<String, Mutator>,
 }
 
-use std::{collections::HashMap, sync::OnceLock};
+use std::sync::OnceLock;
 
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};

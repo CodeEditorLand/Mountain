@@ -11,10 +11,9 @@ pub(crate) struct Struct {
 
 	/// Pending response senders keyed by message identifier.
 	pub(crate) PendingResponses:
-		HashMap<String, tokio::sync::oneshot::Sender<Value>>,
+		BBTreeMap<String, tokio::sync::oneshot::Sender<Value>>,
 }
 
-use std::collections::HashMap;
 
 use Common::{
 	Error::Common as Error_Common,
@@ -32,3 +31,5 @@ use tauri::{Emitter, Manager};
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewProviderRegistration::Struct as WebviewProviderRegistration;
+
+use bbtree::unsync::BBTreeMap;

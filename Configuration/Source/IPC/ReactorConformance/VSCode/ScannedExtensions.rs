@@ -41,7 +41,6 @@ pub fn Fn() -> Suite {
 
 	#[cfg(feature = "ReactorExtensionState")]
 	{
-		use std::collections::HashMap;
 
 		use serde_json::json;
 
@@ -282,7 +281,7 @@ pub fn Fn() -> Suite {
 					assert_eq!(State.Count(), 2);
 
 					State
-						.SetAll(HashMap::from([
+						.SetAll(BBTreeMap::from([
 							(
 								"new.x".to_string(),
 								Description("new.x", "2.0.0"),
@@ -314,7 +313,7 @@ pub fn Fn() -> Suite {
 						Some("3.0.0".to_string())
 					);
 
-					State.SetAll(HashMap::new()).await;
+					State.SetAll(BBTreeMap::new()).await;
 
 					assert_eq!(State.Count(), 0);
 
@@ -412,3 +411,5 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

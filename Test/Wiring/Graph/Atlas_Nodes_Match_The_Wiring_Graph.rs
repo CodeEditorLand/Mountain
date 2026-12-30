@@ -5,7 +5,7 @@ fn Fn() {
 	let Nodes =
 		Atlas::Parse_Nodes(AtlasNodes::NODES, None).expect("Atlas nodes");
 
-	let Manifest_Nodes:std::collections::BTreeSet<String> = Nodes
+	let Manifest_Nodes:BBTreeSet<String> = Nodes
 		.iter()
 		.filter(|Each| Each.Kind != "GraphEdge" && Each.ID != "Mountain.Wiring")
 		.map(|Each| {
@@ -17,7 +17,7 @@ fn Fn() {
 		})
 		.collect();
 
-	let Wiring_Nodes:std::collections::BTreeSet<String> =
+	let Wiring_Nodes:BBTreeSet<String> =
 		Wiring::Topology::Nodes::Fn().iter().map(Node::Key).collect();
 
 	assert_eq!(
@@ -61,3 +61,5 @@ use crate::Support::{
 	Assert_Edge::Fn as Assert_Edge,
 	Attribute::Fn as Attribute,
 };
+
+use bbtree::unsync::BBTreeSet;

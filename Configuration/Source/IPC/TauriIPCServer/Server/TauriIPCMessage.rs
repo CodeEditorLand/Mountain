@@ -14,19 +14,13 @@ pub struct Struct {
 	pub timestamp:u64,
 }
 
-use std::{
-	collections::HashSet,
-	io::{Read, Write},
-	sync::{
+use std::{io::{Read, Write}, sync::{
 		Arc,
 		Mutex,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
-	time::Duration,
-};
+	}, time::Duration};
 
 use base64::{Engine, engine::general_purpose};
-use bbtree::BBTreeMap;
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
@@ -44,3 +38,4 @@ use crate::{
 	IPC::TauriIPCServer::Server::TauriIPCMessage::Struct as TauriIPCMessage,
 	dev_log,
 };
+

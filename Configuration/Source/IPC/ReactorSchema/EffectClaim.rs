@@ -18,7 +18,6 @@
 //! - The claim `Kind` and `Known` columns are routing evidence handled by
 //!   `ReactorParity`; the schema plane only records surface identity here.
 
-use std::collections::BTreeMap;
 
 use Reactor::Schema::{Descriptor, Mechanism, Plane};
 
@@ -30,7 +29,7 @@ use super::{
 /// Register every generated effect claim row into `Into` (first id wins) and
 /// record its routing provenance.
 pub fn Collect(
-	Into:&mut BTreeMap<String, Descriptor>,
+	Into:&mut BBTreeMap<String, Descriptor>,
 
 	Provenance:&mut ProvenanceMap,
 ) {
@@ -62,3 +61,5 @@ pub fn Collect(
 		);
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

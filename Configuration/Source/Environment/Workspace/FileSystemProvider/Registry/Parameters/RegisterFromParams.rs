@@ -48,7 +48,6 @@ pub fn Fn(Params:&Value) -> Result<Registration, String> {
 	)
 }
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

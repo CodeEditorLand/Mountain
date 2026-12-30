@@ -61,10 +61,7 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionID:Option<u64>) -> bool {
 	true
 }
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
+use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
@@ -84,3 +81,4 @@ use super::{
 	Resolved::Fn as Resolved,
 };
 use self::Fn as ResolveRequested;
+

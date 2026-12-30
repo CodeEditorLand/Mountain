@@ -15,7 +15,6 @@ pub fn Fn(Handle:&str) -> Option<CustomEditorDocumentState> {
 
 use std::sync::{Arc, Mutex, OnceLock};
 
-use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,

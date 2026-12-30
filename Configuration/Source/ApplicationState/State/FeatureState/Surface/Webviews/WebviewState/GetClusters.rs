@@ -4,8 +4,8 @@ impl Struct {
 	/// Groups active panels by explicit cluster name or by
 	/// `ExtensionIdentifier::ViewType` when no cluster is assigned.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub fn GetClusters(&self) -> HashMap<String, Vec<String>> {
-		let mut Clusters:HashMap<String, Vec<String>> = HashMap::new();
+	pub fn GetClusters(&self) -> BBTreeMap<String, Vec<String>> {
+		let mut Clusters:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 		let _ =
 			self.ActiveWebviews.scan::<String, ()>(.., |Handle, Webview| {
@@ -37,9 +37,9 @@ impl Struct {
 	/// `ExtensionIdentifier::ViewType` when no cluster is assigned, from the
 	/// latest immutable snapshot.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub fn GetClusters(&self) -> HashMap<String, Vec<String>> {
+	pub fn GetClusters(&self) -> BBTreeMap<String, Vec<String>> {
 		self.Webviews.Read(|Tables| {
-			let mut Clusters:HashMap<String, Vec<String>> = HashMap::new();
+			let mut Clusters:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 			for (Handle, Webview) in &Tables.ActiveWebviews {
 				Clusters
@@ -65,7 +65,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use serde_json::Value;

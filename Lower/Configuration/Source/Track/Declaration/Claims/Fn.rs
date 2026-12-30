@@ -21,9 +21,9 @@ pub fn Fn(Source:&syn::File) -> Result<Table, String> {
 		_ => return Err("`Rows` is not an array".to_string()),
 	};
 
-	let mut Table:Table = std::collections::BTreeMap::new();
+	let mut Table:Table = BBTreeMap::new();
 
-	let mut Seen:BTreeSet<(String, String, String)> = BTreeSet::new();
+	let mut Seen:BBTreeSet<(String, String, String)> = BBTreeSet::new();
 
 	for Each in &Array.elems {
 		let Tuple = match Each {
@@ -72,6 +72,8 @@ pub fn Fn(Source:&syn::File) -> Result<Table, String> {
 	Ok(Table)
 }
 
-use std::collections::{BTreeMap, BTreeSet};
+
 
 use super::{Constant::Fn as Constant, Table::Type as Table, Text::Fn as Text};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

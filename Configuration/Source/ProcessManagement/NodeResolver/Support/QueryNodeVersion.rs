@@ -23,7 +23,7 @@ pub fn Fn(NodePath:&Path) -> Option<String> {
 	// One cell per path: concurrent first callers block on the same
 	// `OnceLock::get_or_init` and only one of them spawns `node --version`.
 	static Versions:OnceLock<
-		Mutex<HashMap<PathBuf, Arc<OnceLock<Option<String>>>>>,
+		Mutex<BBTreeMap<PathBuf, Arc<OnceLock<Option<String>>>>>,
 	> = OnceLock::new();
 
 	let Query = || -> Option<String> {
@@ -46,7 +46,7 @@ pub fn Fn(NodePath:&Path) -> Option<String> {
 
 	let Key = NodePath.to_path_buf();
 
-	(match Versions.get_or_init(|| Mutex::new(HashMap::new())).lock() {
+	(match Versions.get_or_init(|| Mutex::new(BBTreeMap::new())).lock() {
 		Ok(mut Guard) => {
 			Arc::clone(
 				Guard.entry(Key).or_insert_with(|| Arc::new(OnceLock::new())),
@@ -59,8 +59,6 @@ pub fn Fn(NodePath:&Path) -> Option<String> {
 	.clone()
 }
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{Arc, Mutex, OnceLock},
-};
+use std::{path::{Path, PathBuf}, sync::{Arc, Mutex, OnceLock}};
+
+use bbtree::unsync::BBTreeMap;

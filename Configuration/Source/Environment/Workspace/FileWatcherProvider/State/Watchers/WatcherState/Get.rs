@@ -279,12 +279,7 @@ impl WatcherState {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
+use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use bbtree::unsync::BBTreeMap;
 use Common::{

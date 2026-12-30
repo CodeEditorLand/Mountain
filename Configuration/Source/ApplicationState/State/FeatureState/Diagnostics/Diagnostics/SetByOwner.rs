@@ -8,7 +8,7 @@ impl Struct {
 
 		owner:String,
 
-		diagnostics:HashMap<String, Vec<MarkerDataDTO>>,
+		diagnostics:BBTreeMap<String, Vec<MarkerDataDTO>>,
 	) {
 		let _ = self.Registrations.Replace_Diagnostic(&owner, &owner);
 
@@ -36,7 +36,7 @@ impl Struct {
 
 		owner:String,
 
-		diagnostics:HashMap<String, Vec<MarkerDataDTO>>,
+		diagnostics:BBTreeMap<String, Vec<MarkerDataDTO>>,
 	) {
 		let _ = self.Registrations.Replace_Diagnostic(&owner, &owner);
 
@@ -49,7 +49,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

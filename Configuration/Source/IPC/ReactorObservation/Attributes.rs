@@ -24,10 +24,7 @@
 //! - The latest observation wins per command; history beyond the single latest
 //!   entry is not retained (the routing ledger keeps cumulative counters).
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, MutexGuard, OnceLock},
-};
+use std::sync::{Mutex, MutexGuard, OnceLock};
 
 use Reactor::Ring;
 
@@ -42,7 +39,7 @@ struct State {
 	order:Ring<String>,
 
 	/// Latest attributes per retained command.
-	entries:HashMap<String, SpanAttributes>,
+	entries:BBTreeMap<String, SpanAttributes>,
 
 	/// Cumulative observations recorded.
 	total:u64,
@@ -57,7 +54,7 @@ impl State {
 		Self {
 			order:Ring::new(CAPACITY),
 
-			entries:HashMap::new(),
+			entries:BBTreeMap::new(),
 
 			total:0,
 
@@ -150,3 +147,5 @@ pub fn Snapshot() -> AttributesReport {
 
 /// Replace the table, clearing retained entries and cumulative counters.
 pub(super) fn Reset() { *Lock() = State::New(); }
+
+use bbtree::unsync::BBTreeMap;

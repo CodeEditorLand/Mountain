@@ -3,7 +3,6 @@
 /// Maximum length for SideCarIdentifier string
 pub(crate) const Const:usize = 128;
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

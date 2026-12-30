@@ -22,10 +22,7 @@
 //!   name; duplicate zip entry names resolve to the first match, while coverage
 //!   sees each duplicate and still requires it to be listed.
 
-use std::{
-	collections::BTreeSet,
-	io::{self, Read},
-};
+use std::io::{self, Read};
 
 use zip::ZipArchive;
 
@@ -73,7 +70,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 			))
 		})?;
 
-	let mut Listed:BTreeSet<&str> = BTreeSet::new();
+	let mut Listed:BBTreeSet<&str> = BBTreeSet::new();
 
 	let mut Verified = 0usize;
 
@@ -155,3 +152,5 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 	Ok(Verified)
 }
+
+use bbtree::unsync::BBTreeSet;

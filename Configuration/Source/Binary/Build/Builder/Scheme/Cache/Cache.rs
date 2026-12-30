@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Static`: process-wide `RwLock<Option<HashMap<String, CacheEntry>>>`;
+//! - `Static`: process-wide `RwLock<Option<BBTreeMap<String, CacheEntry>>>`;
 //!   `None` until `InitCache::Fn` runs.
 //!
 //! ## Limits
@@ -11,12 +11,14 @@
 
 /// Simple in-memory cache for static assets
 ///
-/// Uses a HashMap to store cached responses by URL path with a TTL and a
+/// Uses a BBTreeMap to store cached responses by URL path with a TTL and a
 /// maximum entry count; entries older than `CacheTTL` are ignored and removed,
 /// and the oldest entry is evicted when the cache is full.
-pub(super) static Static:RwLock<Option<HashMap<String, CacheEntry>>> =
+pub(super) static Static:RwLock<Option<BBTreeMap<String, CacheEntry>>> =
 	RwLock::new(None);
 
-use std::{collections::HashMap, sync::RwLock};
+use std::sync::RwLock;
 
 use super::CacheEntry::Struct as CacheEntry;
+
+use bbtree::unsync::BBTreeMap;

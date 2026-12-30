@@ -16,7 +16,6 @@
 //!   the state-reactor surfaces of every passing state suite. Structural
 //!   routing-only surfaces and unsupported state suites never appear.
 
-use std::collections::BTreeSet;
 
 use Reactor::Routing::Fidelity;
 
@@ -25,7 +24,7 @@ pub fn Fn() -> Vec<String> {
 	let Report = super::Current();
 
 	{
-		let Eliminated:BTreeSet<String> = Report
+		let Eliminated:BBTreeSet<String> = Report
 			.certificates()
 			.into_iter()
 			.map(|Certificate| Certificate.surface)
@@ -37,3 +36,5 @@ pub fn Fn() -> Vec<String> {
 	.filter(|Surface| Report.fidelity_for(Surface) == Fidelity::Exact)
 	.collect()
 }
+
+use bbtree::unsync::BBTreeSet;

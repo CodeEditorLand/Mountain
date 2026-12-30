@@ -15,14 +15,14 @@
 pub(crate) fn Fn(
 	Layout:&Value,
 
-	Terminals:&HashMap<u64, TerminalStateDTO>,
+	Terminals:&BBTreeMap<u64, TerminalStateDTO>,
 
 	WorkspaceID:&str,
 
 	WorkspaceName:&str,
 ) -> Value {
-	let mut ByLayoutID:HashMap<u64, &TerminalStateDTO> =
-		HashMap::with_capacity(Terminals.len());
+	let mut ByLayoutID:BBTreeMap<u64, &TerminalStateDTO> =
+		BBTreeMap::with_capacity(Terminals.len());
 
 	for Terminal in Terminals.values() {
 		ByLayoutID.insert(Terminal.Identifier, Terminal);
@@ -121,9 +121,10 @@ pub(crate) fn Fn(
 	})
 }
 
-use std::collections::HashMap;
 
 use serde_json::{Value, json};
 
 use super::TerminalProcessDetails::Fn as TerminalProcessDetails;
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
+
+use bbtree::unsync::BBTreeMap;

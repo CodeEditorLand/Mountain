@@ -32,19 +32,13 @@ pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
 	let _ = Cache.insert(Key, FindFilesCacheEntry { Result, StoredAt:Now });
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{Duration, Instant},
-};
+	}, time::{Duration, Instant}};
 
-use bbtree::unsync::BBTreeMap;
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
@@ -88,3 +82,4 @@ use super::super::State::FindFilesCacheKey::Struct as FindFilesCacheKey;
 use super::super::State::FindFilesCacheEntry::Struct as FindFilesCacheEntry;
 
 use super::super::State::FindFilesCache::Fn as FindFilesCache;
+

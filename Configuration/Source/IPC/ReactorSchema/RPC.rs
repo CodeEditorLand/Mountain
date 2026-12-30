@@ -30,7 +30,6 @@
 //! - The side of a `DISPATCH` or `GAPS` row is inferred from its shape prefix
 //!   because those generated row structs carry no `Side` field.
 
-use std::collections::BTreeMap;
 
 use Reactor::Schema::{Descriptor, Mechanism, Plane};
 
@@ -42,7 +41,7 @@ use super::{
 /// Register every generated RPC row into `Into` (first id wins) and record
 /// its routing provenance.
 pub fn Collect(
-	Into:&mut BTreeMap<String, Descriptor>,
+	Into:&mut BBTreeMap<String, Descriptor>,
 
 	Provenance:&mut ProvenanceMap,
 ) {
@@ -182,3 +181,5 @@ pub fn Shape_Side(Shape:&str) -> &'static str {
 		""
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

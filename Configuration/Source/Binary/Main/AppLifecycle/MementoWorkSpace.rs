@@ -109,7 +109,7 @@ pub async fn Fn(
 			*app_state.WorkSpaceMementoPath.lock() = None;
 		}
 
-		Install(app_state, HashMap::new()).await;
+		Install(app_state, BBTreeMap::new()).await;
 
 		dev_log!(
 			"lifecycle",
@@ -166,7 +166,7 @@ pub fn Sync(
 			*app_state.WorkSpaceMementoPath.lock() = None;
 		}
 
-		InstallSync(app_state, HashMap::new());
+		InstallSync(app_state, BBTreeMap::new());
 
 		dev_log!(
 			"lifecycle",
@@ -328,7 +328,7 @@ pub fn Boot(
 
 /// Installs `Loaded` into the workspace memento scope, seeding the reactor
 /// handle when its actor has not started yet.
-async fn Install(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
+async fn Install(app_state:&ApplicationState, Loaded:BBTreeMap<String, Value>) {
 	#[cfg(not(feature = "ReactorMementos"))]
 	{
 		app_state.Configuration.SetWorkSpaceMemento(Loaded);
@@ -347,7 +347,7 @@ async fn Install(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
 /// Synchronous install used by `Sync`: default mode replaces the map in place,
 /// `ReactorMementos` seeds the not-yet-started actor or schedules `ReplaceAll`
 /// on the current runtime when the actor is already running.
-fn InstallSync(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
+fn InstallSync(app_state:&ApplicationState, Loaded:BBTreeMap<String, Value>) {
 	#[cfg(not(feature = "ReactorMementos"))]
 	{
 		app_state.Configuration.SetWorkSpaceMemento(Loaded);
@@ -384,7 +384,6 @@ fn InstallSync(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
 #[path = "MementoWorkSpace/Test.rs"]
 mod Test;
 
-use std::collections::HashMap;
 
 use serde_json::Value;
 
@@ -395,3 +394,5 @@ use crate::{
 	},
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

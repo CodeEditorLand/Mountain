@@ -2,7 +2,7 @@
 
 /// Counts `feature = "..."` references per feature across
 /// `Configuration/Source`.
-pub fn Fn() -> BTreeMap<String, usize> {
+pub fn Fn() -> BBTreeMap<String, usize> {
 	let mut Files = Vec::new();
 
 	Rust_Files(
@@ -10,7 +10,7 @@ pub fn Fn() -> BTreeMap<String, usize> {
 		&mut Files,
 	);
 
-	let mut Counts = BTreeMap::new();
+	let mut Counts = BBTreeMap::new();
 
 	for File in Files {
 		let Ok(Text) = fs::read_to_string(&File) else {
@@ -46,11 +46,7 @@ pub fn Fn() -> BTreeMap<String, usize> {
 	Counts
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	fs,
-	path::{Path, PathBuf},
-};
+use std::{fs, path::{Path, PathBuf}};
 
 use LibraryMountain::Generated_Transport;
 
@@ -61,3 +57,5 @@ use crate::Support::{
 	Rust_Files::Fn as Rust_Files,
 	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
 };
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

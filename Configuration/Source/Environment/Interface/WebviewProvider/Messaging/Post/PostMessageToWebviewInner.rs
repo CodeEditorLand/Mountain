@@ -62,8 +62,7 @@ pub(crate) async fn Fn(
 				handle
 			);
 
-			let Now =
-				Hosted::Time::Now_Millis::Fn();
+			let Now = Hosted::Time::Now_Millis::Fn();
 
 			#[cfg(not(feature = "ReactorSurfaceState"))]
 			let _ = env.ApplicationState.Feature.Webviews.UpdateRuntime(
@@ -104,7 +103,6 @@ pub(crate) async fn Fn(
 	}
 }
 
-use std::collections::HashMap;
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use base64::{Engine as _, engine::general_purpose::STANDARD};

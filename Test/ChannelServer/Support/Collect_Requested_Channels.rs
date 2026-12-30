@@ -1,7 +1,7 @@
 //! # LibraryMountain::Test::ChannelServer::Support::Collect_Requested_Channels: shared test helper
 
 /// Recursively collects every `getChannel("<name>")` channel name under `Dir`.
-pub fn Fn(Dir:&std::path::Path, Names:&mut std::collections::BTreeSet<String>) {
+pub fn Fn(Dir:&std::path::Path, Names:&mut BBTreeSet<String>) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -86,3 +86,5 @@ use crate::Support::{
 	Rest_IPC_Paths::Fn as Rest_IPC_Paths,
 	Rest_Vs_Out::Fn as Rest_Vs_Out,
 };
+
+use bbtree::unsync::BBTreeSet;

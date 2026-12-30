@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::Reactor::WorkspaceStateReactor: WorkspaceStateReactor
 
-use std::{collections::HashSet, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
@@ -58,10 +58,10 @@ impl Reactor for WorkspaceStateReactor {
 			Command::ReplaceFolders { folders, reply } => {
 				let Old = self.State.WorkSpaceFolders.clone();
 
-				let OldURIs:HashSet<String> =
+				let OldURIs:BBTreeSet<String> =
 					Old.iter().map(|Folder| Folder.URI.to_string()).collect();
 
-				let NewURIs:HashSet<String> = folders
+				let NewURIs:BBTreeSet<String> = folders
 					.iter()
 					.map(|Folder| Folder.URI.to_string())
 					.collect();
@@ -159,3 +159,5 @@ impl Reactor for WorkspaceStateReactor {
 		}
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

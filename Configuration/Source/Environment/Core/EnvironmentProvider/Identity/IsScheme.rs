@@ -6,11 +6,7 @@ pub(crate) fn Fn(Value:&str) -> bool {
 	Common::URI::Scheme::Validate::SchemeSyntax(Value)
 }
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	sync::OnceLock,
-};
+use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, sync::OnceLock};
 
 use Common::{
 	Environment::Values::DTO::{

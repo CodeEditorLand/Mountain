@@ -37,10 +37,7 @@
 //! - The actor does not send the extension-host `progress.cancel` notification;
 //!   Sky owns that gesture. `Cancel` only settles Mountain's own state.
 
-use std::{
-	collections::{BTreeMap, VecDeque},
-	sync::Arc,
-};
+use std::{collections::VecDeque, sync::Arc};
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
@@ -100,7 +97,7 @@ struct ActiveItem {
 /// Single-owner actor for notification progress state.
 pub struct NotificationProgressActor {
 	/// Active items keyed by progress id.
-	Active:BTreeMap<String, ActiveItem>,
+	Active:BBTreeMap<String, ActiveItem>,
 
 	/// Next generation minted for an active item.
 	NextGeneration:u64,
@@ -129,7 +126,7 @@ impl NotificationProgressActor {
 	/// least one) publishing status to `Status`.
 	pub fn new(Settings:Config, Status:Latest<Arc<Status>>) -> Self {
 		Self {
-			Active:BTreeMap::new(),
+			Active:BBTreeMap::new(),
 
 			NextGeneration:1,
 
@@ -708,3 +705,5 @@ impl Reactor for NotificationProgressActor {
 		}
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

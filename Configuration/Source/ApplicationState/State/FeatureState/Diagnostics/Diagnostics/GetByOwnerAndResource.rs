@@ -34,9 +34,8 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use bbtree::BBTreeMap;
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 use crate::{

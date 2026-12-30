@@ -56,8 +56,8 @@ impl MountainEnvironment {
 		// Per-task coverage: `$appendCoverage(runId, taskId, coverage)` stores
 		// `{ coverage, taskId }` entries; a task has coverage when at least one
 		// stored entry names it (vanilla `hasCoverage: !!t.coverage.get()`).
-		let mut CoveredTasks:std::collections::HashSet<String> =
-			std::collections::HashSet::new();
+		let mut CoveredTasks:BBTreeSet<String> =
+			BBTreeSet::new();
 
 		if let Some(Entries) = State
 			.Coverage
@@ -77,8 +77,8 @@ impl MountainEnvironment {
 
 		// Real output buffers per task from `$appendOutputToRun` /
 		// `applyTestRunUpdates` output entries.
-		let mut OutputIndex:std::collections::HashMap<String, Vec<Value>> =
-			std::collections::HashMap::new();
+		let mut OutputIndex:BBTreeMap<String, Vec<Value>> =
+			BBTreeMap::new();
 
 		if let Some(Entries) = State
 			.Outputs
@@ -106,10 +106,10 @@ impl MountainEnvironment {
 
 		// Real per-test messages per task from `$appendTestMessagesInRun` /
 		// `applyTestRunUpdates` message entries, keyed by `(taskId, testID)`.
-		let mut MessageIndex:std::collections::HashMap<
+		let mut MessageIndex:BBTreeMap<
 			(String, String),
 			Vec<Value>,
-		> = std::collections::HashMap::new();
+		> = BBTreeMap::new();
 
 		if let Some(Entries) = State
 			.Messages
@@ -373,3 +373,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

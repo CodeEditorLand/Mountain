@@ -17,9 +17,8 @@ pub struct Struct {
 	pub Propagate:Option<bool>,
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use serde_json::Value;
 

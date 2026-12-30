@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>, <ScanPaths>) -> HashMap<String, String>`: builds
+//! - `Fn(<ApplicationHandle>, <ScanPaths>) -> BBTreeMap<String, String>`: builds
 //!   the Cocoon child environment: pipe/verbose logging, `VSCODE_PARENT_PID`,
 //!   `CocoonSessionID`, gRPC ports, the serialized typed
 //!   `LAND_ENVIRONMENT_DESCRIPTOR` (`EnvironmentDescriptor::Resolve`, so
@@ -51,7 +51,7 @@ pub(crate) fn Fn(
 	ApplicationHandle:&AppHandle,
 
 	ScanPaths:&[PathBuf],
-) -> HashMap<String, String> {
+) -> BBTreeMap<String, String> {
 	// Exact-name environment variables forwarded to Cocoon besides prefix
 	// matches.
 	const LandEnvironmentAllowList:&[&str] = &[
@@ -104,7 +104,7 @@ pub(crate) fn Fn(
 		"LAND_DRIVE_DELAY_MS",
 	];
 
-	let mut Environment = HashMap::new();
+	let mut Environment = BBTreeMap::new();
 
 	Environment.insert("VSCODE_PIPE_LOGGING".into(), "true".into());
 
@@ -339,7 +339,6 @@ pub(crate) fn Fn(
 	Environment
 }
 
-use std::collections::HashMap;
 
 /// Returns the first Rest output directory holding the vanilla extension-host
 /// entry: an explicit `LAND_VSCODE_OUT`, the Tauri resource
@@ -468,3 +467,5 @@ use std::path::PathBuf;
 
 use Common::Probe::Diagnostics::Trace::{Variable_Record, Variable_Trace};
 use tauri::{AppHandle, Manager, path::BaseDirectory};
+
+use bbtree::unsync::BBTreeMap;

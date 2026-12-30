@@ -19,19 +19,13 @@ pub(crate) fn Fn(Handle:u64) -> u64 {
 	Session
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{Duration, Instant},
-};
+	}, time::{Duration, Instant}};
 
-use bbtree::unsync::BBTreeMap;
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
@@ -71,3 +65,4 @@ use super::NextSearchSession::Const as NextSearchSession;
 use super::SearchInvocation::Struct as SearchInvocation;
 
 use super::SearchInvocations::Fn as SearchInvocations;
+

@@ -123,14 +123,10 @@ pub mod EnableProposedAPI;
 pub mod Reactor;
 
 #[cfg(not(feature = "ReactorRegistry"))]
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	},
-};
+	}};
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;

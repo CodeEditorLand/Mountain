@@ -32,7 +32,6 @@ pub fn Fn(Surface:&str) -> Option<Resolution> {
 	})
 }
 
-use std::collections::BTreeSet;
 
 use Common::{
 	Error::Common as Error_Common,

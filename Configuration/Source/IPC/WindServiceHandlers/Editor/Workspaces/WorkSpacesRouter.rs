@@ -269,10 +269,7 @@ pub(crate) async fn route(
 
 				match Folders.first() {
 					Some(First) => {
-						use std::{
-							collections::hash_map::DefaultHasher,
-							hash::{Hash, Hasher},
-						};
+						use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}};
 
 						let mut Hasher = DefaultHasher::new();
 

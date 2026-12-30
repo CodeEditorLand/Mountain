@@ -189,14 +189,11 @@ fn Store() -> &'static (Mutex<VecDeque<Record>>, Condvar) {
 	Store.get_or_init(|| (Mutex::new(VecDeque::new()), Condvar::new()))
 }
 
-use std::{
-	collections::VecDeque,
-	sync::{
+use std::{collections::VecDeque, sync::{
 		Condvar,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicU64, Ordering},
-	},
-};
+	}};
 
 use serde_json::{Value, json};

@@ -22,7 +22,7 @@ impl Struct {
 
 			LastDiscovery:Now,
 
-			Services:HashMap::new(),
+			Services:BBTreeMap::new(),
 		}
 	}
 }
@@ -30,3 +30,5 @@ impl Struct {
 use Hosted::Time::Clock as _;
 
 use super::*;
+
+use bbtree::unsync::BBTreeMap;

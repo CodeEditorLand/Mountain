@@ -256,7 +256,7 @@ pub async fn Fn(
 
 	let mut UserEnvironment = Hosted::Environment::Read::Vars()
 		.into_iter()
-		.collect::<HashMap<_, _>>();
+		.collect::<BBTreeMap<_, _>>();
 
 	if crate::CLI::LaunchOverrides::Get().DisableExtensions {
 		UserEnvironment
@@ -385,7 +385,7 @@ pub async fn Fn(
 	}))
 }
 
-use std::{collections::HashMap, env, sync::Arc};
+use std::{env, sync::Arc};
 
 use Common::{
 	Error::Common as Error_Common,
@@ -398,3 +398,5 @@ use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

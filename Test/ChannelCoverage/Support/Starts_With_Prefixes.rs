@@ -2,8 +2,8 @@
 
 /// Every prefix with a `starts_with("prefix:")` guard in `Text`.
 #[allow(dead_code)]
-pub fn Fn(Text:&str) -> BTreeSet<String> {
-	let mut Out = BTreeSet::new();
+pub fn Fn(Text:&str) -> BBTreeSet<String> {
+	let mut Out = BBTreeSet::new();
 
 	let Marker = "starts_with(\"";
 
@@ -28,7 +28,7 @@ pub fn Fn(Text:&str) -> BTreeSet<String> {
 	Out
 }
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
 
 use LibraryMountain::IPC::ChannelServer::Registry;
 
@@ -37,3 +37,5 @@ use crate::Support::{
 	Handler_Sources::Fn as Handler_Sources,
 	Vocabulary::Fn as Vocabulary,
 };
+
+use bbtree::unsync::BBTreeSet;

@@ -28,10 +28,7 @@ impl Struct {
 
 		key.hash(&mut Hasher);
 
-		use std::{
-			collections::hash_map::DefaultHasher,
-			hash::{Hash, Hasher},
-		};
+		use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}};
 
 		Ok(format!("{:016x}", Hasher.finish()))
 	}

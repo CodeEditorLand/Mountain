@@ -115,7 +115,6 @@ use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
 	Error::VineError::Enum as VineError,
 };
-use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

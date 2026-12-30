@@ -67,7 +67,7 @@ fn Fn() {
 			.await;
 
 		State
-			.SetWorkSpaceMemento(HashMap::from([
+			.SetWorkSpaceMemento(BBTreeMap::from([
 				("k".to_string(), json!(1)),
 				("other".to_string(), json!(2)),
 			]))
@@ -96,7 +96,7 @@ fn Fn() {
 
 		// Replacing the global map whole leaves the workspace scope untouched.
 		State
-			.SetGlobalMemento(HashMap::from([("g".to_string(), json!(true))]))
+			.SetGlobalMemento(BBTreeMap::from([("g".to_string(), json!(true))]))
 			.await;
 
 		assert_eq!(State.GetGlobalMemento().len(), 1);
@@ -118,8 +118,9 @@ fn Fn() {
 	});
 }
 
-use std::collections::HashMap;
 
 use serde_json::json;
 
 use crate::ApplicationState::State::ConfigurationState::Struct as ConfigurationState;
+
+use bbtree::unsync::BBTreeMap;

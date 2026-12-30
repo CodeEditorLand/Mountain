@@ -16,7 +16,7 @@
 //! - Default (`not(feature = "ReactorDecorations")`): decoration entries are an
 //!   `Arc<BBTreeMap<String, Value>>` mutated in place through `BBTreeMap`'s
 //!   interior mutability and known type keys are an
-//!   `Arc<parking_lot::Mutex<HashSet<String>>>`; every writer is synchronous.
+//!   `Arc<parking_lot::Mutex<BBTreeSet<String>>>`; every writer is synchronous.
 //! - `ReactorDecorations`: decoration entries are owned by their own typed
 //!   entries reactor (`DecorationsState::Reactor::EntryReactor::EntryReactor`)
 //!   and known type keys by their own typed type-key reactor
@@ -52,9 +52,8 @@ pub mod DecorationData;
 
 pub mod DecorationsState;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use serde_json::Value;
 

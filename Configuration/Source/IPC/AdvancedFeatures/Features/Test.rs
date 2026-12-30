@@ -82,11 +82,7 @@ mod Test {
 	};
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
+use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use bbtree::BBTreeMap;
 use tauri::Emitter;

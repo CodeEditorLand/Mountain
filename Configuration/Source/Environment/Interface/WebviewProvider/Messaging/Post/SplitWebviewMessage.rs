@@ -42,14 +42,12 @@ pub(crate) fn Fn(Message:Value) -> (Value, Value) {
 	(Message, Value::Array(Vec::new()))
 }
 
-use std::collections::HashMap;
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{Emitter, Listener, Manager};
-use uuid::Uuid;
 
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;

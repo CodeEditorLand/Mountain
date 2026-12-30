@@ -14,7 +14,6 @@ pub(crate) const Const:&[&str] = &[
 	"defaultLibrary",
 ];
 
-use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;

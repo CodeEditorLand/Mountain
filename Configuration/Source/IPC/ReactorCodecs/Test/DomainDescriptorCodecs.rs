@@ -25,7 +25,6 @@
 //!
 //! - No handler is executed and no production decoder is invoked.
 
-use std::collections::BTreeSet;
 
 use Reactor::Codec::Shape;
 use serde_json::{Map, Value, json};
@@ -172,7 +171,7 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 
 	assert_eq!(Wires, Expected);
 
-	let Unique:BTreeSet<&str> = Wires.iter().copied().collect();
+	let Unique:BBTreeSet<&str> = Wires.iter().copied().collect();
 
 	assert_eq!(Unique.len(), Wires.len());
 
@@ -548,3 +547,5 @@ fn Decode_Mode_Validation_Matches_Runtime_Coercion_For_Domain_Bool() {
 			.is_err()
 	);
 }
+
+use bbtree::unsync::BBTreeSet;

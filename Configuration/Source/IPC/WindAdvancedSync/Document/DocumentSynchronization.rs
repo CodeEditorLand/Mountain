@@ -2,10 +2,10 @@
 #[derive(Clone)]
 pub struct Struct {
 	/// Tracked documents keyed by document id.
-	pub synchronized_documents:HashMap<String, SynchronizedDocument>,
+	pub synchronized_documents:BBTreeMap<String, SynchronizedDocument>,
 
 	/// Queued changes per document id.
-	pub pending_changes:HashMap<String, Vec<DocumentChange>>,
+	pub pending_changes:BBTreeMap<String, Vec<DocumentChange>>,
 
 	/// Unix timestamp in seconds of the last sync tick.
 	pub last_sync_time:u64,
@@ -14,11 +14,7 @@ pub struct Struct {
 	pub sync_status:SyncStatus,
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
+use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use serde::{Deserialize, Serialize};
 use tokio::time::interval;
@@ -37,3 +33,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

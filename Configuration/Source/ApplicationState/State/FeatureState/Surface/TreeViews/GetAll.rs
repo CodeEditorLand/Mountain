@@ -3,13 +3,13 @@
 impl Struct {
 	/// Gets all active tree views.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub fn GetAll(&self) -> HashMap<String, TreeViewStateDTO> {
+	pub fn GetAll(&self) -> BBTreeMap<String, TreeViewStateDTO> {
 		self.ActiveTreeViews.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Gets all active tree views from the latest immutable snapshot.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub fn GetAll(&self) -> HashMap<String, TreeViewStateDTO> {
+	pub fn GetAll(&self) -> BBTreeMap<String, TreeViewStateDTO> {
 		self.ActiveTreeViews.Read(|Views| {
 			Views
 				.iter()
@@ -21,7 +21,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 

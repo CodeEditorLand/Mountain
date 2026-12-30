@@ -4,7 +4,6 @@ impl Default for Struct {
 	fn default() -> Self { Self::new() }
 }
 
-use std::collections::HashMap;
 
 use crate::{
 	ApplicationState::State::TestProviderState::Struct,

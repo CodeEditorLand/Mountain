@@ -18,7 +18,9 @@ pub(crate) async fn Fn(
 	let Memory =
 		Environment.ApplicationState.Configuration.GetMemoryConfiguration();
 
-	Ok(super::super::super::Runtime::Layers::Layers::Overlay(&Global, &Folder, &Memory))
+	Ok(super::super::super::Runtime::Layers::Layers::Overlay(
+		&Global, &Folder, &Memory,
+	))
 }
 
 use Common::Error::Common as Error_Common;

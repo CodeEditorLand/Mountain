@@ -32,11 +32,9 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
 
 use parking_lot::Mutex;
 

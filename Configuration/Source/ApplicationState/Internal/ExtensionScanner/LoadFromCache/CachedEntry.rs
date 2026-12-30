@@ -26,7 +26,7 @@ pub(crate) struct Struct {
 	pub(crate) manifest:Option<Value>,
 }
 
-use std::{collections::HashMap, path::PathBuf, time::Duration};
+use std::{path::PathBuf, time::Duration};
 
 use Common::Error::Common as Error_Common;
 use serde::Deserialize;
@@ -36,3 +36,4 @@ use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
 	dev_log,
 };
+

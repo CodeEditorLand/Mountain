@@ -16,7 +16,4 @@ pub(in super::super) fn Fn() -> &'static Mutex<VecDeque<String>> {
 	Buffer.get_or_init(|| Mutex::new(VecDeque::new()))
 }
 
-use std::{
-	collections::VecDeque,
-	sync::{Mutex, OnceLock},
-};
+use std::{collections::VecDeque, sync::{Mutex, OnceLock}};

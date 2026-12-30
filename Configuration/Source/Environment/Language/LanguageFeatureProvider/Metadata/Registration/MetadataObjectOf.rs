@@ -14,7 +14,6 @@ pub(crate) fn Fn(Options:&Value) -> Option<&serde_json::Map<String, Value>> {
 		})
 }
 
-use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;

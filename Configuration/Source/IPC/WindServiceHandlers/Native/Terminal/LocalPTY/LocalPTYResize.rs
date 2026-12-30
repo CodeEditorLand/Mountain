@@ -92,8 +92,7 @@ use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Services::Surface::Terminal,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Services::Surface::{Terminal, Terminal::Provider::Trait as _},
 };
 use serde_json::Value;
 

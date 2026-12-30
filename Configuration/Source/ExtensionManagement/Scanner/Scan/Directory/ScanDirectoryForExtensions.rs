@@ -303,10 +303,10 @@ pub async fn Fn(
 	// highest version winning, sorted by identifier. `read_dir` order is
 	// filesystem-dependent and two installed versions of one extension would
 	// otherwise overwrite each other in an arbitrary order.
-	let mut By_Identifier:std::collections::BTreeMap<
+	let mut By_Identifier:BBTreeMap<
 		String,
 		ExtensionDescriptionStateDTO,
-	> = std::collections::BTreeMap::new();
+	> = BBTreeMap::new();
 
 	let mut duplicate_versions = 0usize;
 

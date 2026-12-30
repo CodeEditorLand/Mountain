@@ -40,10 +40,8 @@ pub mod Next;
 
 pub mod Peek;
 
-use std::{
-	collections::BTreeMap,
-	sync::atomic::{AtomicU64, Ordering as AtomicOrdering},
-};
+use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use parking_lot::Mutex;
 use serde_json::{Value, json};
+

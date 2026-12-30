@@ -21,14 +21,8 @@ pub(crate) fn Fn(Path:&std::path::Path) -> String {
 	Text
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
+use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
-use bbtree::unsync::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,

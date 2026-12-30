@@ -26,7 +26,7 @@ use super::Unsupported;
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorExtensionState")]
 	{
-		use std::{collections::HashMap, ops::ControlFlow, sync::Arc};
+		use std::{ops::ControlFlow, sync::Arc};
 
 		use serde_json::json;
 
@@ -423,10 +423,10 @@ pub fn Fn() -> Suite {
 							)
 							.await;
 
-						let mut Replacement:HashMap<
+						let mut Replacement:BBTreeMap<
 							String,
 							ExtensionDescriptionStateDTO,
-						> = HashMap::new();
+						> = BBTreeMap::new();
 
 						Replacement.insert(
 							"scanned.setall.z".to_string(),
@@ -485,7 +485,7 @@ pub fn Fn() -> Suite {
 						// published snapshot.
 						let Before_Empty = State.ScannedExtensions.Snapshot();
 
-						State.SetAll(HashMap::new()).await;
+						State.SetAll(BBTreeMap::new()).await;
 
 						let After_Empty = State.ScannedExtensions.Snapshot();
 
@@ -766,3 +766,5 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

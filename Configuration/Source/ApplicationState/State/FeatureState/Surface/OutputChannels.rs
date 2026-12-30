@@ -10,7 +10,7 @@
 //!     owns the table once started and publishes an immutable snapshot through
 //!     `Reactor::Latest`. Reads borrow the latest snapshot with no mutex; each
 //!     mutation is a typed command sent through the handle's async write gate.
-//! - `GetAll() -> HashMap<String, OutputChannelStateDTO>`: clones every stored
+//! - `GetAll() -> BBTreeMap<String, OutputChannelStateDTO>`: clones every stored
 //!   channel.
 //! - `Get(<ID>) -> Option<OutputChannelStateDTO>`: clones the channel under
 //!   `<ID>`, or `None` when absent.
@@ -37,7 +37,7 @@
 //!
 //! ## Limits
 //!
-//! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
+//! - `GetAll` collects into a `BBTreeMap`, so its iteration order is unspecified.
 //! - Does not validate `<Channel>` or cap the number of channels.
 //! - Reactor mode snapshots share unchanged channels through `Arc`; a mutation
 //!   publishes a new snapshot and clones only the touched channel DTO (its
@@ -81,7 +81,7 @@ pub mod Contains;
 #[cfg(feature = "ReactorOutput")]
 pub mod Reactor;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 

@@ -11,7 +11,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{path::PathBuf, sync::Arc};
 
 use parking_lot::Mutex;
 use portable_pty::MasterPty;
@@ -23,3 +23,4 @@ use tokio::{
 };
 
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct;
+

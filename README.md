@@ -126,8 +126,8 @@ and typed `Store::Derived` rows; never reads `Research/Keys`, driver crates or
 (`Configuration/Source/Boundary/`).
 
 The whole crate lives under `Configuration/`: `Configuration/Source/` is the
-crate root, `Maintain::Build::Transaction::Mountain`
-(`Element/Maintain/Configuration/Source/Build/Transaction/Mountain.rs`) is the
+crate root, `MountainComposition`
+(`Element/Mountain/Composition/Configuration/Source/Library.rs`) is the
 ordered build pipeline, `Configuration/Build.rs` is the thin Tauri hook,
 `Configuration/Generated/Surface/` holds the surface tables
 [Maintain][Maintain] 💪🏻's
@@ -224,8 +224,9 @@ writes into `Configuration/Generated/Rest/`.
     Implements a full-featured integrated terminal service by spawning and
     managing native pseudo-terminals (`PTY`) using the `portable-pty` crate. It
     includes shell integration scripts under `scripts/shell-integration/`
-    (`bash.rc`, `zsh.zsh`, `fish.fish`, `powershell.ps1`) and the `ZSHrc.template`
-    helper at `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template`, a
+    (`bash.rc`, `zsh.zsh`, `fish.fish`, `powershell.ps1`) and the
+    `ZSHrc.template` helper at
+    `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template`, a
     per-terminal `VSCODE_NONCE` for trusted OSC 633 env reports, environment
     collection, and terminal state serialization for hot reload.
 
@@ -465,21 +466,21 @@ writes into `Configuration/Generated/Rest/`.
 
 - **Build-Time Generation.**
 
-    `Maintain::Build::Transaction::Mountain` is one ordered pipeline
-    (`Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Pipeline/Run.rs`):
+    `MountainComposition` is one ordered pipeline
+    (`Element/Mountain/Composition/Configuration/Source/Pipeline/Run.rs`):
     prewarm the environment from every `.env.Land*` overlay, emit the editor
     model, track model, cfg flags, agent directories, constants, Tauri config,
     lifecycle and effect claims, settle registries, verify protocol authority,
     channel mirror and claims, configure Tauri, emit tier defaults/features,
     profile and telemetry, emit the directives, then ensure the extension
     manifest. The emitters live under
-    `Element/Maintain/Configuration/Source/Build/Transaction/Mountain/`
+    `Element/Mountain/Composition/Configuration/Source/`
     (`Config/`, `Fact/`, `Model/`, `Registry/`, `Tauri/`, `Pipeline/`). Tables
     are written to `Configuration/Generated/Rest/` - the generated tree under
     `Configuration/` - never to Cargo's `OUT_DIR`. `Configuration/Build.rs`
     compiles the `.ts`/`.cts` sources through OXC into `OUT_DIR`, runs the
-    [Maintain][Maintain] 💪🏻 composition, and calls `tauri_build::build()` unless
-    building docs or a Tauri dev run.
+    `MountainComposition` build-script leaf composition, and calls
+    `tauri_build::build()` unless building docs or a Tauri dev run.
 
 - **Tauri Configuration and Permissions.**
 
@@ -509,7 +510,7 @@ writes into `Configuration/Generated/Rest/`.
     `Shim` layer (`Gate`, `NativeBus`, `SwallowMap`) is gated behind the
     `TierShim` environment variable (default `None`, zero overhead). Tier
     features are declared in `Cargo.toml` and emitted by the build pipeline
-    (`Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Pipeline/Run.rs`).
+    (`Element/Mountain/Composition/Configuration/Source/Pipeline/Run.rs`).
 
 ---
 
@@ -525,7 +526,7 @@ writes into `Configuration/Generated/Rest/`.
 | **UI-Backend Decoupling**       | Interact with [`Wind`][Wind] 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                                                                                                                                                                                                                      | `Configuration/Source/Binary/*`, `Configuration/Source/IPC/*`                                                                              |
 | **Source Over Generated**       | A surface resolves manual tile → `RPC::Family` → override row → generated row → `Relay` Passthrough fallback: manual tiles under `Configuration/Source/` win over the override rows in `Configuration/Override/Surface/Surfaces.rs`, which win over the generated rows in Maintain Codegen Surface's `Configuration/Generated/Surface/Surfaces.rs`. | `Configuration/Source/Path.rs`, `Configuration/Source/Surface.rs`, `Configuration/Generated/Surface/*`, `Configuration/Override/Surface/*` |
 | **Product-Plane Boundary**      | Keep research keys, driver crates and local classification ledgers out of the product build; scan generated row counts and silent nulls.                                                                                                                                                                                                            | `Configuration/Source/Boundary/*`                                                                                                          |
-| **Build Is the Authority**      | One build script runs one ordered pipeline; every generated table lands in `Configuration/Generated/Rest/` beside the code that walks it, and every input is declared with `rerun-if-changed`.                                                                                                                                                      | `Configuration/Build.rs`, `Element/Maintain/Configuration/Source/Build/Transaction/Mountain/*`                                             |
+| **Build Is the Authority**      | One build script runs one ordered pipeline; every generated table lands in `Configuration/Generated/Rest/` beside the code that walks it, and every input is declared with `rerun-if-changed`.                                                                                                                                                      | `Configuration/Build.rs`, `Element/Mountain/Composition/Configuration/Source/*`                                             |
 
 ---
 
@@ -565,8 +566,8 @@ graph LR
         subgraph RPC_LAYER["RPC/ - gRPC Handlers"]
             CocoonRPC["CocoonService generic RPCs"]:::mountain
         end
-        subgraph BUILD["Maintain::Build::Transaction::Mountain - Build Pipeline"]
-            Emitters["Element/Maintain/.../Transaction/Mountain/ - Config \ Fact \ Model \ Registry \ Tauri \ Pipeline"]:::generated
+        subgraph BUILD["MountainComposition - Build Pipeline"]
+            Emitters["Element/Mountain/Composition/Configuration/Source/ - Config \ Fact \ Model \ Registry \ Tauri \ Pipeline"]:::generated
         end
         CommonCrate["Common 🧑🏻‍🏭 - Traits & DTOs 📐"]:::common
 
@@ -634,7 +635,7 @@ graph LR
 | Boundary                    | `Configuration/Source/Boundary.rs`                                 | Product-plane boundary gate: forbidden research keys/deps/files/ledgers, silent nulls, Maintain Codegen Surface generated rows non-empty and 0 legacy candidate rows, Product plane declared.                                                                                                                                                                                                                                                                                                         |
 | Editor                      | `Configuration/Source/Editor.rs`                                   | Native editor primitives realised from the generated `Configuration/Generated/Rest/EditorModel.rs`.                                                                                                                                                                                                                                                                                                                                                                                                   |
 | LandFixTier                 | `Configuration/Source/LandFixTier.rs`                              | Boot tier banner listing every tier key the build discovered (`Configuration/Generated/Rest/Environment.rs`).                                                                                                                                                                                                                                                                                                                                                                                         |
-| Build Pipeline              | `Maintain::Build::Transaction::Mountain`, `Configuration/Build.rs` | Ordered pipeline in [Maintain][Maintain] 💪🏻 (`Element/Maintain/Configuration/Source/Build/Transaction/Mountain/{Config,Fact,Model,Registry,Tauri,Pipeline}`); [Mountain][Mountain] ⛰️'s `Configuration/Build.rs` is the thin Tauri hook.                                                                                                                                                                                                                                                              |
+| Build Pipeline              | `MountainComposition`, `Configuration/Build.rs` | Ordered pipeline in the `MountainComposition` leaf (`Element/Mountain/Composition/Configuration/Source/{Config,Fact,Model,Registry,Tauri,Pipeline}`); [Mountain][Mountain] ⛰️'s `Configuration/Build.rs` is the thin Tauri hook.                                                                                                                                                                                                                                                              |
 | Generated (Maintain)        | `Configuration/Generated/Surface/`                                 | `Contract.rs`, `ILanguageFeaturesService.rs`, `Module.rs`, `RPC.rs`, `Surfaces.rs` - emitted by Maintain Codegen Surface/Protocol/LanguageFeatureSurface, never edited by hand.                                                                                                                                                                                                                                                                                                                       |
 | Override                    | `Configuration/Override/Surface/`                                  | Authored override table `Surfaces.rs` emitted from the typed Maintain surface policy; wins over Generated.                                                                                                                                                                                                                                                                                                                                                                                            |
 | Generated ([Rest][Rest] ⛱️) | `Configuration/Generated/Rest/`                                    | Build-derived tables (`Boundaries` ... `Views`, `Environment`, `Commands`, `Routes`, `Terminals`, `EditorModel`); store + walker per file.                                                                                                                                                                                                                                                                                                                                                            |
@@ -704,7 +705,7 @@ Element/Mountain/
 │   │   ├── VSCodeAPI/              # Manual VSCodeAPI tiles
 │   │   ├── ExtHostRPC/             # Manual ExtHostRPC tiles
 │   │   └── Workspace.rs
-│   ├── Build.rs                    # Thin Tauri hook: OXC scripts + Maintain composition + tauri_build::build()
+│   ├── Build.rs                    # Thin Tauri hook: OXC scripts + MountainComposition + tauri_build::build()
 │   ├── Build/                      # Scripts.rs, Transpile.rs, Walk.rs
 │   ├── Generated/
 │   │   ├── DTO/                    # Generated DTO aliases
@@ -781,8 +782,8 @@ crate and a key component in the [`Land`][Land] 🏞️ monorepo. It depends o
 | [**Cache**][Cache] 📦                                                                          | Memory-mapped asset and path caches                                                                                    |
 | **Composite**, **Compositional**, **Connective**, **Console**, **Lexeme**, **Rail**, **Store** | Workspace substrates: composition, environment resolution, logging, lexeme shapes and the btree-backed knowledge store |
 | **Grammar**, **Hosted**                                                                        | Derived module trees (`Grammar::ModuleTree!`) and hosted runtime support                                               |
-| [**Maintain**][Maintain] 💪🏻 (build-dependency)                                                 | The build pipeline (`Maintain::Build::Transaction::Mountain`)                                                          |
-| **Syntactic**, **`oxc_*`** (build-dependencies)                                                | TypeScript script compilation for `Configuration/Build.rs`                                                             |
+| **MountainComposition** (build-dependency)                                                     | The Mountain build-script composition leaf (`Element/Mountain/Composition`): ordered fact, model, registry and Tauri emitters; no Maintain/Rest dependency |
+| **Hosted**, **Syntactic**, **serde**, **serde_json**, **`oxc_*`** (build-dependencies)          | Build-script support: script compilation, environment/hash and cache helpers                                             |
 
 [**Mountain**][Mountain] ⛰️ connects to:
 
@@ -805,7 +806,7 @@ crate and a key component in the [`Land`][Land] 🏞️ monorepo. It depends o
 | [**Cocoon**][Cocoon] 🦋     | Launched as the extension host sidecar (`Binary/node` as `externalBin`), hosting the vanilla extension host compiled by [`Rest`][Rest] ⛱️ and talking `gRPC` on loopback (`127.0.0.1:50051` [Mountain][Mountain] ⛰️ / `127.0.0.1:50052` [Cocoon][Cocoon]).                                                                                                   |
 | [**Rest**][Rest] ⛱️         | [`Rest`][Rest] compiles the pinned `VS Code` source into `Target/Microsoft/VSCode` (workbench tree, `out/vs/workbench/api/node/extensionHostProcess.js` and `extensions/`); [Maintain][Maintain] 💪🏻 materializes `Element/Sky/Target/Static/Application/{vs,extensions,extensions.manifest.json,node_modules.asar,product.json}` from the [Rest][Rest] tree. |
 | [**Air**][Air] 🪁           | `AirClient` gRPC for update checks and file operations, only when `AirIntegration` is enabled.                                                                                                                                                                                                                                                               |
-| [**Maintain**][Maintain] 💪🏻 | `Maintain Build --Profile <name>` / `--Variant <name>` drives the build; `Maintain::Build::Transaction::Mountain` emits derived tables; `Maintain Icon` renders icon variants.                                                                                                                                                                               |
+| [**Maintain**][Maintain] 💪🏻 | `Maintain Build --Profile <name>` / `--Variant <name>` drives the build; `MountainComposition` emits derived tables; `Maintain Icon` renders icon variants.                                                                                                                                                                               |
 | [**Echo**][Echo] 📣         | Shares the work-stealing scheduler the runtime and request path execute on.                                                                                                                                                                                                                                                                                  |
 
 ### Naming Authority 🧭
@@ -836,16 +837,18 @@ relative path of a hand-authored file under `Configuration/Source/`, without the
 
 ### The Build Rule 📏
 
-`Maintain::Build::Transaction::Mountain` is the only writer of derived tables.
+`MountainComposition` is the only writer of derived tables.
 It declares every input with `rerun-if-changed` (`Knowledge.redb`, `Cargo.toml`,
-`tauri.conf.json`, `tauri.conf.json5`, `Proto/Vine.proto`), prewarms the
-environment from every `.env.Land*` overlay, emits the tier defaults and tier
-features gated on the features the crate actually declares, ensures the
-extension manifest exists, and writes the tables to
-`Configuration/Generated/Rest/` - not to Cargo's `OUT_DIR` - so a reader finds
-the data in the same `Configuration/` tree as the code that walks it.
-`Configuration/Build.rs` owns the OXC script pass and the final
-`tauri_build::build()` call.
+`tauri.conf.json`, `Proto/Vine.proto`), prewarms the environment from every
+`.env.Land*` overlay, emits the tier defaults and tier features gated on the
+features the crate actually declares, ensures the extension manifest exists, and
+writes the tables to `Configuration/Generated/Rest/` - not to Cargo's
+`OUT_DIR` - so a reader finds the data in the same `Configuration/` tree as the
+code that walks it. `Configuration/Build.rs` owns the OXC script pass and the
+final `tauri_build::build()` call. The build never rewrites the authored
+`tauri.conf.json`: `Maintain.Codegen.Identity` owns its `version` splice from
+`Element/Sky/Public/product.json`, and the CLI `--config` override carries the
+effective build shape and product version.
 
 ---
 

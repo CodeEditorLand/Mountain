@@ -11,7 +11,6 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeSet;
 
 use super::super::Read::{
 	Declared::Fn as Declared,

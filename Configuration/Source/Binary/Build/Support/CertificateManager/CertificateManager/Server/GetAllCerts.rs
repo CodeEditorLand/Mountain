@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetAllCerts() -> HashMap<String, CertificateInfo>`: maps every cached
+//! - `GetAllCerts() -> BBTreeMap<String, CertificateInfo>`: maps every cached
 //!   hostname to its certificate metadata.
 //!
 //! ## Limits
@@ -14,7 +14,7 @@ impl Struct {
 	///
 	/// # Returns
 	///
-	/// A HashMap mapping hostnames to certificate info
+	/// A BBTreeMap mapping hostnames to certificate info
 	///
 	/// # Examples
 	///
@@ -32,7 +32,7 @@ impl Struct {
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub fn GetAllCerts(&self) -> HashMap<String, CertificateInfo> {
+	pub fn GetAllCerts(&self) -> BBTreeMap<String, CertificateInfo> {
 		self.server_certs
 			.range_cloned::<String, _>(..)
 			.map(|(K, V)| (K, V.info))
@@ -40,7 +40,8 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use super::super::Struct;
 use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;
+
+use bbtree::unsync::BBTreeMap;

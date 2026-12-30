@@ -49,9 +49,7 @@ pub mod DebugOnceCache;
 #[path = "DebugOnce/DebugOnceKeys.rs"]
 pub mod DebugOnceKeys;
 
-use std::{
-	collections::HashSet,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use crate::IPC::DevLog::{IsEnabled, Sink::WriteToFile};
+

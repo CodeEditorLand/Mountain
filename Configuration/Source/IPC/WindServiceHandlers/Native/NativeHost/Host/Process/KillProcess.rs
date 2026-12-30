@@ -35,7 +35,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	#[cfg(unix)]
 	{
-		// swallow-policy: justified: teardown kill of a child process; a failed kill is an expected failure when it already exited
+		// swallow-policy: justified: teardown kill of a child process; a failed
+		// kill is an expected failure when it already exited
 		let _ = Hosted::Process::Run::Await(
 			&Hosted::Process::Specification::New("kill")
 				.With_Arguments([String::from("-9"), PID.to_string()]),
@@ -46,7 +47,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	#[cfg(windows)]
 	{
-		// swallow-policy: justified: teardown taskkill of a child process; a failed kill is an expected failure when it already exited
+		// swallow-policy: justified: teardown taskkill of a child process; a
+		// failed kill is an expected failure when it already exited
 		let _ = Hosted::Process::Run::Await(
 			&Hosted::Process::Specification::New("taskkill").With_Arguments([
 				String::from("/F"),

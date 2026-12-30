@@ -9,15 +9,15 @@ impl Struct {
 
 		Scope:MementoScope,
 
-		Storage:HashMap<String, Value>,
+		Storage:BBTreeMap<String, Value>,
 
 		External:bool,
 	) {
 		let Map = self.MementoMap(Scope);
 
-		let Old:HashMap<String, Value> =
+		let Old:BBTreeMap<String, Value> =
 			self.MementoChangeRegistry.Serialize(|| {
-				let Old:HashMap<String, Value> =
+				let Old:BBTreeMap<String, Value> =
 					Map.range_cloned::<String, _>(..).collect();
 
 				ReplaceMemento::Fn(Map, Storage.clone());
@@ -40,7 +40,7 @@ impl Struct {
 
 		Scope:MementoScope,
 
-		Storage:HashMap<String, Value>,
+		Storage:BBTreeMap<String, Value>,
 
 		External:bool,
 	) {
@@ -66,7 +66,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use serde_json::Value;
 
@@ -76,3 +75,5 @@ use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::Scope::Enum as MementoScope,
 	Struct,
 };
+
+use bbtree::unsync::BBTreeMap;

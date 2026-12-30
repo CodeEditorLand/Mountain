@@ -4,7 +4,6 @@
 pub(crate) static Const:Lazy<RwLock<State>> =
 	Lazy::new(|| RwLock::new(State::default()));
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

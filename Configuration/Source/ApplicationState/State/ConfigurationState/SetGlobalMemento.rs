@@ -9,7 +9,7 @@ impl Struct {
 	/// is `async fn` under that feature. Both modes publish per-key change
 	/// events through `ReplaceMementoValues`.
 	#[cfg(not(feature = "ReactorMementos"))]
-	pub fn SetGlobalMemento(&self, storage:HashMap<String, serde_json::Value>) {
+	pub fn SetGlobalMemento(&self, storage:BBTreeMap<String, serde_json::Value>) {
 		let Count = storage.len();
 
 		self.ApplyReplaceMementoValues(MementoScope::Global, storage, false);
@@ -26,7 +26,7 @@ impl Struct {
 	pub async fn SetGlobalMemento(
 		&self,
 
-		storage:HashMap<String, serde_json::Value>,
+		storage:BBTreeMap<String, serde_json::Value>,
 	) {
 		let Count = storage.len();
 
@@ -40,7 +40,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::{
 	ApplicationState::State::ConfigurationState::{
@@ -49,3 +48,5 @@ use crate::{
 	},
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

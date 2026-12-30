@@ -6,7 +6,6 @@ pub fn Fn(feature_type:ProviderType::Enum) -> Option<Resolution> {
 	ResolveRow(ResolveSurface(feature_type)?)
 }
 
-use std::collections::BTreeSet;
 
 use Common::{
 	Error::Common as Error_Common,

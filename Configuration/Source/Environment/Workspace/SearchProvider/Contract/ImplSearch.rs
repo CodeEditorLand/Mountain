@@ -435,7 +435,6 @@ use std::{
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
 use Hosted::Time::Cancellation;
 use async_trait::async_trait;
-use bbtree::unsync::BBTreeMap;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::{Captures as _, Matcher};
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};

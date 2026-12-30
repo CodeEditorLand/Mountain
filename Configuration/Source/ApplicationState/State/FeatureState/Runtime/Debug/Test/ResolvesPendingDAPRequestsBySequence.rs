@@ -66,15 +66,11 @@ async fn resolves_pending_dap_requests_by_sequence() {
 	assert!(Cancelled.await.is_err());
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-};
+	};
 
-use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 
 use crate::{

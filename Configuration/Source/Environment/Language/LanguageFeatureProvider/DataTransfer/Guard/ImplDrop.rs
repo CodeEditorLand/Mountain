@@ -4,10 +4,7 @@ impl Drop for RequestGuard {
 	fn drop(&mut self) { Release(self.RequestID); }
 }
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
+use std::sync::{LazyLock, Mutex};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::Value;
@@ -16,3 +13,4 @@ use super::{
 	super::Data::Release::Fn as Release,
 	RequestGuard::Struct as RequestGuard,
 };
+

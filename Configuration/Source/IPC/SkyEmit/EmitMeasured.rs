@@ -84,13 +84,9 @@ use crate::IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes;
 /// ring and the per-channel failure map are both bounded.
 #[cfg(feature = "ReactorBestEffort")]
 pub mod Diagnostics {
-	use std::{
-		collections::BTreeMap,
-		sync::{Mutex, MutexGuard, OnceLock},
-	};
+	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
-
 	use ::Reactor::Ring;
 
 	/// Maximum failed-emit gap entries retained by the bounded ring.
@@ -130,7 +126,7 @@ pub mod Diagnostics {
 
 		/// Failed emit count per channel, bounded to `CHANNEL_CAPACITY`
 		/// distinct channels.
-		pub per_channel_failed:BTreeMap<String, u64>,
+		pub per_channel_failed:BBTreeMap<String, u64>,
 
 		/// Failures on channels that could not be added to the per-channel map
 		/// because it was already at `CHANNEL_CAPACITY`.
@@ -145,7 +141,7 @@ pub mod Diagnostics {
 
 		gap_sequence:u64,
 
-		per_channel_failed:BTreeMap<String, u64>,
+		per_channel_failed:BBTreeMap<String, u64>,
 
 		channels_omitted:u64,
 	}
@@ -166,7 +162,7 @@ pub mod Diagnostics {
 
 					gap_sequence:0,
 
-					per_channel_failed:BTreeMap::new(),
+					per_channel_failed:BBTreeMap::new(),
 
 					channels_omitted:0,
 				}),
@@ -281,3 +277,5 @@ pub mod Diagnostics {
 		format!("{}…", &Value[..End])
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

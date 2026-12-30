@@ -14,7 +14,7 @@
 
 #[test]
 fn Fn() {
-	use std::{collections::BTreeSet, str::FromStr};
+	use std::str::FromStr;
 
 	use Common::IPC::Channel::Enum as Channel;
 
@@ -54,9 +54,9 @@ fn Fn() {
 		);
 	}
 
-	let mut Seen_Wires = BTreeSet::new();
+	let mut Seen_Wires = BBTreeSet::new();
 
-	let mut Seen_Channels = BTreeSet::new();
+	let mut Seen_Channels = BBTreeSet::new();
 
 	for (Descriptor, Source) in Descriptors.iter().zip(Rows::ROWS.iter()) {
 		// The expansion is a pure projection of the authored row.
@@ -290,3 +290,5 @@ fn Capability_Policy_Matches_File_Wires() {
 
 	assert!(!Expand::Capability_Valid(Channel::FileDelete, "file.remove"));
 }
+
+use bbtree::unsync::BBTreeSet;

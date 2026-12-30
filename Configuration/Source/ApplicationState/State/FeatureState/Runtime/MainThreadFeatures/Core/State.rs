@@ -23,7 +23,6 @@ pub struct Struct {
 
 pub mod ImplDefault;
 
-use std::collections::BTreeMap;
 
 use std::sync::atomic::AtomicU64;
 

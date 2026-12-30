@@ -6,12 +6,11 @@ pub(in crate::IPC::WindServiceHandlers::SourceControl::Diagnostic::BootMarks) fn
 -> &'static Pending::Type {
 	static PendingTable:OnceLock<Pending::Type> = OnceLock::new();
 
-	PendingTable.get_or_init(|| Mutex::new(HashMap::new()))
+	PendingTable.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use super::super::Contract::Pending;
+
+use bbtree::unsync::BBTreeMap;

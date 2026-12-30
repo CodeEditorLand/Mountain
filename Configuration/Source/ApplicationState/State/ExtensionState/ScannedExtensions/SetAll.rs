@@ -9,7 +9,7 @@ impl Struct {
 	pub fn SetAll(
 		&self,
 
-		extensions:HashMap<String, ExtensionDescriptionStateDTO>,
+		extensions:BBTreeMap<String, ExtensionDescriptionStateDTO>,
 	) {
 		let mut Keys = Vec::new();
 
@@ -56,7 +56,7 @@ impl Struct {
 	pub async fn SetAll(
 		&self,
 
-		extensions:HashMap<String, ExtensionDescriptionStateDTO>,
+		extensions:BBTreeMap<String, ExtensionDescriptionStateDTO>,
 	) {
 		let Count = extensions.len();
 
@@ -70,7 +70,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 

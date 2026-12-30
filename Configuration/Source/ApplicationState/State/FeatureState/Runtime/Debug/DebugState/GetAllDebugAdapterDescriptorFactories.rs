@@ -5,7 +5,7 @@ impl Struct {
 	/// Gets all registered debug adapter descriptor factories.
 	pub fn GetAllDebugAdapterDescriptorFactories(
 		&self,
-	) -> HashMap<String, DebugAdapterDescriptorFactoryRegistration> {
+	) -> BBTreeMap<String, DebugAdapterDescriptorFactoryRegistration> {
 		self.DebugAdapterDescriptorFactories
 			.range_cloned::<String, _>(..)
 			.collect()
@@ -17,7 +17,7 @@ impl Struct {
 	/// Gets all registered debug adapter descriptor factories.
 	pub fn GetAllDebugAdapterDescriptorFactories(
 		&self,
-	) -> HashMap<String, DebugAdapterDescriptorFactoryRegistration> {
+	) -> BBTreeMap<String, DebugAdapterDescriptorFactoryRegistration> {
 		self.Registry.Read(|Snapshot| {
 			Snapshot
 				.DebugAdapterDescriptorFactories
@@ -30,13 +30,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-};
+	};
 
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;

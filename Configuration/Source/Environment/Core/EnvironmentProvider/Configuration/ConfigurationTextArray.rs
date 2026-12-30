@@ -13,11 +13,7 @@ pub(crate) async fn Fn(
 	})
 }
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	sync::OnceLock,
-};
+use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, sync::OnceLock};
 
 use Common::{
 	Environment::Values::DTO::{

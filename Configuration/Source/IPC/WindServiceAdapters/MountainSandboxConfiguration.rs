@@ -34,7 +34,7 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 	pub log_level:i32,
 
 	/// User environment variables.
-	pub user_env:HashMap<String, String>,
+	pub user_env:BBTreeMap<String, String>,
 
 	/// Application root directory.
 	pub app_root:String,
@@ -97,6 +97,7 @@ pub mod NLSConfiguration;
 
 pub mod ProductConfiguration;
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+
+use bbtree::unsync::BBTreeMap;

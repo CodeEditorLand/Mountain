@@ -13,10 +13,7 @@ pub(crate) fn Fn(IsRegistered:impl Fn(u32) -> bool) {
 	Registry.InlineLists.retain(|(Handle, _), _| IsRegistered(*Handle));
 }
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
+use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
@@ -26,3 +23,4 @@ use super::{
 	super::super::Types::Registry::Struct as Registry,
 	LifecycleRegistry::Const as LifecycleRegistry,
 };
+

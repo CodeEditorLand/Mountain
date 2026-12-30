@@ -73,7 +73,7 @@ fn Fn() {
 		assert_eq!(State.Count(), 2);
 
 		// SetAll through the clone replaces the table seen by the original.
-		let mut Replacement = std::collections::HashMap::new();
+		let mut Replacement = BBTreeMap::new();
 
 		Replacement
 			.insert("acme.only".to_string(), Extension("acme.only", "Only"));
@@ -122,3 +122,5 @@ fn Extension(Identifier:&str, Name:&str) -> ExtensionDescriptionStateDTO {
 	)
 	.expect("minimal extension")
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -112,7 +112,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 fn KillPID(PID:u32) {
 	#[cfg(unix)]
 	{
-		// swallow-policy: justified: cancel teardown terminates the git worker process; cleanup only
+		// swallow-policy: justified: cancel teardown terminates the git worker
+		// process; cleanup only
 		let _ = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("kill")
 				.With_Arguments([String::from("-TERM"), PID.to_string()]),
@@ -122,7 +123,8 @@ fn KillPID(PID:u32) {
 
 	#[cfg(windows)]
 	{
-		// swallow-policy: justified: cancel teardown terminates the git worker process tree; cleanup only
+		// swallow-policy: justified: cancel teardown terminates the git worker
+		// process tree; cleanup only
 		let _ = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("taskkill").With_Arguments([
 				String::from("/PID"),

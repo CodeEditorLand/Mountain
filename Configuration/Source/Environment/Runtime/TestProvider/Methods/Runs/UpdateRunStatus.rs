@@ -52,12 +52,8 @@ impl MountainEnvironment {
 
 		#[cfg(feature = "ReactorTestProvider")]
 		let Outcome = {
-			let Handle = self
-				.ApplicationState
-				.TestProviderState
-				.read()
-				.Handle
-				.clone();
+			let Handle =
+				self.ApplicationState.TestProviderState.read().Handle.clone();
 
 			if !Handle.UpdateRunStatus(RunIdentifier, Status).await {
 				return Err(Error_Common::Enum::TestRunNotFound {

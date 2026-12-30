@@ -318,7 +318,7 @@ async-trait = { workspace = true }
 base64 = { workspace = true }
 bbtree = { workspace = true }
 bytes = { workspace = true }
-chrono = { workspace = true }
+chrono = { workspace = true, features = ["clock"] }
 clap = { workspace = true }
 crc32fast = { workspace = true }
 dirs = { workspace = true }
@@ -347,7 +347,7 @@ portpicker = { workspace = true }
 rand = { workspace = true }
 rcgen = { workspace = true }
 regex = { workspace = true }
-reqwest = { workspace = true }
+reqwest = { workspace = true, features = ["json"] }
 ring = { workspace = true }
 rustls = { workspace = true }  # TODO: Added for TLS configuration in CertificateManager
 rustls-pki-types = { workspace = true }
@@ -403,8 +403,6 @@ tokio = { workspace = true, features = [
 	"io-util",
 	"macros",
 	"net",
-	"process",
-	"rt",
 	"rt-multi-thread",
 	"sync",
 	"time"
@@ -416,17 +414,15 @@ tokio-util = { workspace = true }
 tonic = { workspace = true, features = ["_tls-any"] }
 tower = { workspace = true }
 url = { workspace = true, features = ["serde"] }
-uuid = { workspace = true, features = ["v4", "serde"] }
 x509-parser = { workspace = true }
 zip = { workspace = true }
 
 [build-dependencies]
 Hosted = { workspace = true }
-Maintain = { workspace = true }
-Rest = { workspace = true }
+MountainComposition = { workspace = true }
+Syntactic = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-Syntactic = { workspace = true }
 tauri-build = { workspace = true, features = [] }
 
 # Windows: `SystemParametersInfoW(SPI_GETSCREENREADER)` is the screen-reader

@@ -11,6 +11,8 @@
 
 /// Immutable provider registration snapshot keyed by handle.
 pub type Type =
-	std::collections::BTreeMap<u64, std::sync::Arc<ProviderRegistrationDTO>>;
+	BBTreeMap<u64, std::sync::Arc<ProviderRegistrationDTO>>;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+
+use bbtree::unsync::BBTreeMap;

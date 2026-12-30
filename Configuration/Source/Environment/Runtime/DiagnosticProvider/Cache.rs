@@ -224,7 +224,7 @@ fn HashMarker(Material:&mut Vec<u8>, Marker:&MarkerDataDTO) {
 
 /// Computes the cache key for a snapshot and query filter.
 pub(crate) fn KeyOf(
-	Snapshot:&[(String, HashMap<String, Vec<MarkerDataDTO>>)],
+	Snapshot:&[(String, BBTreeMap<String, Vec<MarkerDataDTO>>)],
 
 	Filter:Option<&Value>,
 
@@ -275,10 +275,9 @@ pub(crate) fn KeyOf(
 	Hosted::Digest::Fnv64::Value::Fn(&Material)
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+
+use bbtree::unsync::BBTreeMap;

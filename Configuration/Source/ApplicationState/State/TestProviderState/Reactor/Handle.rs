@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::TestProviderState::Reactor::Handle: Handle
 
-use std::{collections::HashMap, fmt, sync::Arc};
+use std::{fmt, sync::Arc};
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
@@ -110,7 +110,7 @@ impl Handle {
 	}
 
 	/// Returns a cloned map of every registered controller.
-	pub fn Controllers(&self) -> HashMap<String, TestControllerState::Struct> {
+	pub fn Controllers(&self) -> BBTreeMap<String, TestControllerState::Struct> {
 		self.Snapshot.borrow().Controllers.clone().into_iter().collect()
 	}
 
@@ -120,7 +120,7 @@ impl Handle {
 	}
 
 	/// Returns a cloned map of every active run.
-	pub fn ActiveRuns(&self) -> HashMap<String, TestRun::Struct> {
+	pub fn ActiveRuns(&self) -> BBTreeMap<String, TestRun::Struct> {
 		self.Snapshot.borrow().ActiveRuns.clone().into_iter().collect()
 	}
 

@@ -3,7 +3,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(documents:&HashMap<String, SynchronizedDocument>) -> SyncStatus`: sets
+//! - `Fn(documents:&BBTreeMap<String, SynchronizedDocument>) -> SyncStatus`: sets
 //!   `total_documents` to the map length and counts the `Synced`, `Conflicted`
 //!   and `Offline` entries.
 //! - `MUST` leave `last_sync_duration_ms` at `0` (mechanism: the field is
@@ -17,7 +17,7 @@
 
 /// Derives a `SyncStatus` snapshot from `documents`.
 pub(crate) fn Fn(
-	documents:&HashMap<String, SynchronizedDocument>,
+	documents:&BBTreeMap<String, SynchronizedDocument>,
 ) -> SyncStatus {
 	let total = documents.len() as u32;
 
@@ -45,10 +45,11 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::IPC::WindAdvancedSync::Document::{
 	SyncState::Enum as SyncState,
 	SyncStatus::Struct as SyncStatus,
 	SynchronizedDocument::Struct as SynchronizedDocument,
 };
+
+use bbtree::unsync::BBTreeMap;

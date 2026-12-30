@@ -108,7 +108,7 @@ pub fn Exact_Surfaces(Report:&Conformance_Report) -> Vec<String> {
 			Report.fidelity_for(&Certificate.surface) == Fidelity::Exact
 		})
 		.map(|Certificate| Certificate.surface)
-		.collect::<BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect()
 }
@@ -128,7 +128,7 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::Type> {
 	let Families:Vec<String> = Certificates
 		.iter()
 		.map(|Certificate| Certificate.family.clone())
-		.collect::<BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect();
 
@@ -261,9 +261,8 @@ fn List(Name:&str, Values:Vec<String>) -> Store::Derived::Column::Type {
 	Column(Name, Store::Derived::Value::Enum::TextList(Values))
 }
 
-use std::{
-	collections::BTreeSet,
-	path::{Path as FSPath, PathBuf},
-};
+use std::path::{Path as FSPath, PathBuf};
 
 use Reactor::{Conformance::Report as Conformance_Report, Routing::Fidelity};
+
+use bbtree::unsync::BBTreeSet;

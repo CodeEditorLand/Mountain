@@ -31,7 +31,7 @@ pub(crate) async fn Fn(
 		format!("open dynamic keybindings '{}': {Error}", Path.display())
 	})?;
 
-	let mut Record = std::collections::BTreeMap::new();
+	let mut Record = BBTreeMap::new();
 
 	Record.insert("bindings".to_string(), Bindings);
 

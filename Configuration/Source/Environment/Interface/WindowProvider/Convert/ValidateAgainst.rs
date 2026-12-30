@@ -48,7 +48,6 @@ pub(crate) fn Fn(Validator:&Value, Input:&str) -> Option<(String, u8)> {
 	None
 }
 
-use std::collections::BTreeMap;
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},

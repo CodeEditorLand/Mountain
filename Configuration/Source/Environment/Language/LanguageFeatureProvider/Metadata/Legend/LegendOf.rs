@@ -26,7 +26,6 @@ pub(crate) fn Fn(Options:&Value) -> Option<Value> {
 	Some(Candidate.clone())
 }
 
-use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;

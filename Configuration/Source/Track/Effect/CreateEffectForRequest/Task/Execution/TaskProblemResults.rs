@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Mutex<HashMap<u64, Value>>`: returns the process-wide
+//! - `Fn() -> &'static Mutex<BBTreeMap<u64, Value>>`: returns the process-wide
 //!   per-run problem-matcher results map, creating it on first use. Each entry
 //!   is `{ state, matchers, problems, hasErrors, exitCode }`: the resolved
 //!   matcher definitions are stored at spawn (`state: "running"`, `problems:
@@ -25,3 +25,4 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 use std::sync::Mutex;
 
 use serde_json::Value;
+

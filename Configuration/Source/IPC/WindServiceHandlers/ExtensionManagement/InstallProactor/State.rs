@@ -55,10 +55,7 @@
 //! - The snapshot published by `Publish` is a point-in-time copy; the ledger
 //!   and counters are the cumulative evidence.
 
-use std::{
-	collections::{BTreeMap, VecDeque},
-	sync::{Arc, Mutex, OnceLock},
-};
+use std::{collections::VecDeque, sync::{Arc, Mutex, OnceLock}};
 
 use Reactor::{
 	Actor::{Outbox, Proactor},
@@ -185,10 +182,10 @@ enum Decision {
 /// The one mutable state owner of the extension install/download proactor.
 pub(crate) struct Coordinator {
 	/// Active (preparing or committing) flights keyed by logical key.
-	pub(crate) active:BTreeMap<FlightKey, Flight>,
+	pub(crate) active:BBTreeMap<FlightKey, Flight>,
 
 	/// Current generational request key to logical flight key index.
-	pub(crate) request_index:BTreeMap<RequestKey, FlightKey>,
+	pub(crate) request_index:BBTreeMap<RequestKey, FlightKey>,
 
 	/// Queued flights in FIFO admission order.
 	pub(crate) queue:VecDeque<Flight>,
@@ -219,9 +216,9 @@ impl Coordinator {
 	/// Build an empty coordinator with a zeroed ledger ring.
 	pub(crate) fn New(config:&Config) -> Self {
 		Self {
-			active:BTreeMap::new(),
+			active:BBTreeMap::new(),
 
-			request_index:BTreeMap::new(),
+			request_index:BBTreeMap::new(),
 
 			queue:VecDeque::new(),
 
@@ -1004,3 +1001,5 @@ impl Proactor for InstallProactor {
 		);
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

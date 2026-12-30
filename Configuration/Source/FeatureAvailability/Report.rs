@@ -35,7 +35,6 @@
 //! - Builds an owned report from `'static` generated rows; no I/O and no
 //!   telemetry emission (callers record the returned `Fallbacks`).
 
-use std::collections::BTreeSet;
 
 use Common::Domain::FeatureAvailability::{
 	Availability::Availability,
@@ -269,7 +268,7 @@ pub fn Build_With(
 
 	let mut Warnings:Vec<String> = Vec::new();
 
-	let mut Seen:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	if Ambiguous {
 		Warnings.push(format!(

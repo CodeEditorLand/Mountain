@@ -43,11 +43,7 @@ fn put_get_replace_clear_and_evict() {
 	Clear();
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-	time::{Duration, Instant},
-};
+use std::{sync::{Mutex, OnceLock}, time::{Duration, Instant}};
 
 use super::{
 	Operations::{
@@ -63,3 +59,4 @@ use super::{
 	},
 	*,
 };
+

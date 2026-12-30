@@ -227,7 +227,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if !Sessions.is_empty() {
 			let mut Accounts = Vec::new();
 
-			let mut Seen = std::collections::BTreeSet::new();
+			let mut Seen = BBTreeSet::new();
 
 			for Session in Sessions {
 				if Seen.insert(Session.Account.ID.clone()) {

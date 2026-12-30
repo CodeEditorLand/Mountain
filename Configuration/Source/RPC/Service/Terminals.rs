@@ -4,7 +4,8 @@
 //!
 //! - `New::Fn() -> Self` (`new`): constructs the terminal service handle with
 //!   no provider attached; `ImplDefault` delegates to `Struct::new`.
-//! - `Attach::Fn(Arc<dyn Common::Services::Surface::Terminal::Provider::Trait>)`: binds the real
+//! - `Attach::Fn(Arc<dyn
+//!   Common::Services::Surface::Terminal::Provider::Trait>)`: binds the real
 //!   PTY provider; `IsAttached::Fn() -> bool` reports whether one is bound.
 //! - `CreateTerminal`, `SendTextToTerminal`, `DisposeTerminal`, `ShowTerminal`,
 //!   `HideTerminal`, `GetTerminalProcessID` and `ResizeTerminal` (one module
@@ -30,7 +31,8 @@
 #[derive(Clone)]
 pub struct Struct {
 	/// Attached PTY provider, if any.
-	Provider:Option<Arc<dyn Common::Services::Surface::Terminal::Provider::Trait>>,
+	Provider:
+		Option<Arc<dyn Common::Services::Surface::Terminal::Provider::Trait>>,
 }
 
 #[cfg(feature = "terminals")]

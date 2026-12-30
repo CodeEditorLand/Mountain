@@ -750,7 +750,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 	}
 }
 
-use std::collections::HashMap;
 
 use Common::{
 	Error::Common as Error_Common,

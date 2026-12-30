@@ -54,7 +54,6 @@ pub(crate) async fn Fn(
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
-use uuid::Uuid;
 
 use super::{
 	super::super::super::super::{

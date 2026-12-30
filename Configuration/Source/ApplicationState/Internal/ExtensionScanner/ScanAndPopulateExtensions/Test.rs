@@ -28,7 +28,7 @@ fn install_scanned_populates_state_without_logging() {
 	)
 	.unwrap();
 
-	let mut Map = std::collections::HashMap::new();
+	let mut Map = BBTreeMap::new();
 
 	Map.insert("vscode.bat".to_string(), Description);
 
@@ -61,3 +61,5 @@ fn Supplement_Does_Not_Load_Configuration() {
 		"extension scan must not trigger a configuration re-merge"
 	);
 }
+
+use bbtree::unsync::BBTreeMap;

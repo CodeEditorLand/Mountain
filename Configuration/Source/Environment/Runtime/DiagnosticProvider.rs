@@ -572,7 +572,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		// owner order the state map uses) so marker aggregation is
 		// deterministic and no state lock is held during filtering or
 		// serialization.
-		let mut Snapshot:Vec<(String, HashMap<String, Vec<MarkerDataDTO>>)> =
+		let mut Snapshot:Vec<(String, BBTreeMap<String, Vec<MarkerDataDTO>>)> =
 			self.ApplicationState
 				.Feature
 				.Diagnostics
@@ -902,7 +902,6 @@ pub mod Cache;
 #[cfg(test)]
 mod Test;
 
-use std::collections::HashMap;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Common::{

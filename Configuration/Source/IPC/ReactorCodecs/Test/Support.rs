@@ -16,7 +16,6 @@
 //! - Test-only helper: samples are minimal values, not a proof of shape
 //!   inhabitation. Opaque permissive shapes sample as `null`.
 
-use std::collections::BTreeMap;
 
 use Reactor::Codec::Shape;
 use serde_json::{Map, Number, Value, json};
@@ -185,7 +184,7 @@ pub fn Valid_Named_Args(Method:&MethodCodec) -> Option<Map<String, Value>> {
 }
 
 /// Sorted `(name, optional, rest)` summary of a method's parameters.
-pub fn Param_Names(Method:&MethodCodec) -> BTreeMap<String, (bool, bool)> {
+pub fn Param_Names(Method:&MethodCodec) -> BBTreeMap<String, (bool, bool)> {
 	Method
 		.params
 		.iter()
@@ -203,3 +202,5 @@ pub fn Named_Args(Pairs:&[(&str, Value)]) -> Map<String, Value> {
 
 	Map
 }
+
+use bbtree::unsync::BBTreeMap;

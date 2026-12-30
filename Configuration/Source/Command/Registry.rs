@@ -6,9 +6,9 @@
 //!   `Known(ID)` and the `ID::*` constants derived from `Store::Command` in
 //!   `Knowledge.redb`.
 //! - Includes Mountain's generated `Generated/ContributionRegistry.rs` (written
-//!   by `Rest Fact` into Mountain's generated tree): the folded runtime
-//!   command gateway rows (`CONTRIBUTION_COMMANDS`: id, handler key, argument
-//!   contract key, routed flag, capability and state) for routed, relay and
+//!   by `Rest Fact` into Mountain's generated tree): the folded runtime command
+//!   gateway rows (`CONTRIBUTION_COMMANDS`: id, handler key, argument contract
+//!   key, routed flag, capability and state) for routed, relay and
 //!   argument-bearing commands. The full command, menu, keybinding,
 //!   when-clause, configuration, view and activation rows live in
 //!   `Target/Knowledge.redb` as `Derived::ContributionRegistry` rows. The

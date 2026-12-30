@@ -1,8 +1,8 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Dispatcher::Routes: method-name route table
 
 /// Lazy method-name and alias table mapping wire names to `Route` variants.
-pub(super) static Const:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
-	HashMap::from([
+pub(super) static Const:Lazy<BBTreeMap<&'static str, Route>> = Lazy::new(|| {
+	BBTreeMap::from([
 		// ---- File System ---- (Cocoon FileSystemService uses these paths)
 		("fs.readFile", Route::FSReadFile),
 		(Store::Foundation::Vocabulary::IPC::File_Read, Route::FSReadFile),
@@ -167,8 +167,9 @@ pub(super) static Const:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 	])
 });
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 
 use super::Route::Enum as Route;
+
+use bbtree::unsync::BBTreeMap;

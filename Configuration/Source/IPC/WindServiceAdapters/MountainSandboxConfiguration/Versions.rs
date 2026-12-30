@@ -14,7 +14,6 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 	pub node:String,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 

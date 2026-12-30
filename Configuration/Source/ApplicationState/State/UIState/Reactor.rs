@@ -8,7 +8,7 @@
 //!   solely owns the pending request map (and therefore every oneshot sender)
 //!   after start.
 //! - `Handle::Handle`: cheaply cloneable handle. `Count`, `Contains` and
-//!   `GetPendingRequests` borrow the latest immutable `Arc<HashSet<String>>`
+//!   `GetPendingRequests` borrow the latest immutable `Arc<BBTreeSet<String>>`
 //!   snapshot of pending ids from `Reactor::Latest` with no mutex; the async
 //!   writers send typed commands to the owning actor.
 //! - `Handle::Handle::new` constructs an empty snapshot without spawning a

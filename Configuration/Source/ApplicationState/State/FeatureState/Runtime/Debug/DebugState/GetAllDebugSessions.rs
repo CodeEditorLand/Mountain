@@ -4,7 +4,7 @@
 impl Struct {
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
 	/// and the reverse-RPC dispatch when no session-id is supplied.
-	pub fn GetAllDebugSessions(&self) -> HashMap<String, DebugSessionEntry> {
+	pub fn GetAllDebugSessions(&self) -> BBTreeMap<String, DebugSessionEntry> {
 		self.DebugSessions.range_cloned::<String, _>(..).collect()
 	}
 }
@@ -13,7 +13,7 @@ impl Struct {
 impl Struct {
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
 	/// and the reverse-RPC dispatch when no session-id is supplied.
-	pub fn GetAllDebugSessions(&self) -> HashMap<String, DebugSessionEntry> {
+	pub fn GetAllDebugSessions(&self) -> BBTreeMap<String, DebugSessionEntry> {
 		self.Sessions.Read(|Snapshot| {
 			Snapshot
 				.DebugSessions
@@ -26,13 +26,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-};
+	};
 
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;

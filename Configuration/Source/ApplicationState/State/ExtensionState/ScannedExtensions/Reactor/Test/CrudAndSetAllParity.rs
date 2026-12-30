@@ -89,7 +89,7 @@ fn Fn() {
 
 		// `SetAll` replaces the whole table: old keys disappear, new keys are
 		// exactly the supplied map.
-		let mut Replacement = std::collections::HashMap::new();
+		let mut Replacement = BBTreeMap::new();
 
 		Replacement.insert("acme.z".to_string(), Extension("acme.z", "Zee"));
 
@@ -130,7 +130,7 @@ fn Fn() {
 		);
 
 		// `SetAll` with an empty map clears the table.
-		State.SetAll(std::collections::HashMap::new()).await;
+		State.SetAll(BBTreeMap::new()).await;
 
 		assert_eq!(State.Count(), 0);
 
@@ -180,3 +180,5 @@ fn Extension(Identifier:&str, Name:&str) -> ExtensionDescriptionStateDTO {
 	)
 	.expect("minimal extension")
 }
+
+use bbtree::unsync::BBTreeMap;

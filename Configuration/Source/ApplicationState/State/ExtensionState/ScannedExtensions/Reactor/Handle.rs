@@ -1,11 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Reactor::Handle: Handle
 
-use std::{
-	borrow::Borrow,
-	collections::HashMap,
-	ops::{ControlFlow, RangeBounds},
-	sync::Arc,
-};
+use std::{borrow::Borrow, ops::{ControlFlow, RangeBounds}, sync::Arc};
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
@@ -200,7 +195,7 @@ impl Handle {
 	pub async fn SetAll(
 		&self,
 
-		extensions:HashMap<String, ExtensionDescriptionStateDTO>,
+		extensions:BBTreeMap<String, ExtensionDescriptionStateDTO>,
 	) {
 		let _ =
 			self.Dispatch(|reply| Command::SetAll { extensions, reply }).await;
@@ -267,3 +262,5 @@ use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

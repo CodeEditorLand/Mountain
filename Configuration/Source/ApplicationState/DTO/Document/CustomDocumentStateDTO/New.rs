@@ -39,7 +39,7 @@ impl Struct {
 
 		Ok(Self {
 			BackupIdentifier:None,
-			Edits:HashMap::new(),
+			Edits:BBTreeMap::new(),
 			IsEditable,
 			SideCarIdentifier,
 			URI,
@@ -48,7 +48,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;
@@ -59,3 +58,5 @@ use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::{
 	MaxViewTypeLength::Const as MaxViewTypeLength,
 	Struct,
 };
+
+use bbtree::unsync::BBTreeMap;

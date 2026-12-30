@@ -27,7 +27,6 @@
 //! - Argument source positions are not encoded in the signature parameters,
 //!   which follow `args` declaration order.
 
-use std::collections::BTreeMap;
 
 use Reactor::{
 	Routing::Contract,
@@ -42,7 +41,7 @@ use super::{
 /// Register every compiled command descriptor into `Into` (first id wins) and
 /// record its routing provenance.
 pub fn Collect(
-	Into:&mut BTreeMap<String, Descriptor>,
+	Into:&mut BBTreeMap<String, Descriptor>,
 
 	Provenance:&mut ProvenanceMap,
 ) {
@@ -173,3 +172,5 @@ pub fn Signature_Of(
 		raw:Raw,
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

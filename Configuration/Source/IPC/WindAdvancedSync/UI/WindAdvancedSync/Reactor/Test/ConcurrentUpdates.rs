@@ -1,9 +1,6 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::ConcurrentUpdates: test_concurrent_updates
 
-use std::{
-	collections::HashMap,
-	time::{SystemTime, UNIX_EPOCH},
-};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::IPC::WindAdvancedSync::{
 	Document::{
@@ -147,7 +144,7 @@ fn test_concurrent_updates() {
 		let Shared = DocumentSyncHandle::WithState(DocumentSynchronization {
 			last_sync_time:0,
 
-			pending_changes:HashMap::from([(
+			pending_changes:BBTreeMap::from([(
 				"shared.rs".to_string(),
 				(0..32)
 					.map(|Index| {
@@ -178,7 +175,7 @@ fn test_concurrent_updates() {
 				total_documents:0,
 			},
 
-			synchronized_documents:HashMap::from([(
+			synchronized_documents:BBTreeMap::from([(
 				"shared.rs".to_string(),
 				SynchronizedDocument {
 					content_hash:"old".to_string(),
@@ -392,3 +389,5 @@ fn test_concurrent_updates() {
 		assert!(Stats.Read(|Snapshot| Snapshot.last_update) > 0);
 	});
 }
+
+use bbtree::unsync::BBTreeMap;

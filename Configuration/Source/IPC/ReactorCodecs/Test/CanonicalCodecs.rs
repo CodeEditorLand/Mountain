@@ -19,7 +19,6 @@
 //!
 //! - Metadata and generated samples only; no handler is executed.
 
-use std::collections::BTreeSet;
 
 use Reactor::{
 	Codec::Shape,
@@ -121,13 +120,13 @@ fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
 
 	// Every canonical descriptor with a signature is represented, including
 	// synthesized command descriptors when `ReactorCommands` is enabled.
-	let Signed_IDs:BTreeSet<&str> = Schema
+	let Signed_IDs:BBTreeSet<&str> = Schema
 		.iter()
 		.filter(|Descriptor| Descriptor.signature.is_some())
 		.map(|Descriptor| Descriptor.id.as_str())
 		.collect();
 
-	let Codec_IDs:BTreeSet<&str> =
+	let Codec_IDs:BBTreeSet<&str> =
 		Codecs.iter().map(|Method| Method.id.as_str()).collect();
 
 	assert_eq!(Signed_IDs, Codec_IDs);
@@ -533,3 +532,5 @@ fn VSCode_API_Examples_Found_At_Runtime() {
 		assert!(Error.expected.ends_with("[]"), "expected: {}", Error.expected);
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

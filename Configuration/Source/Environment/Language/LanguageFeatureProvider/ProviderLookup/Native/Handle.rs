@@ -58,7 +58,6 @@ pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 	}
 }
 
-use std::collections::BTreeSet;
 
 use Common::{
 	Error::Common as Error_Common,

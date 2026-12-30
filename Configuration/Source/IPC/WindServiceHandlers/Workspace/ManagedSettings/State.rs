@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Definitions::Fn() -> &'static Mutex<HashMap<String, Kind::Enum>>`:
+//! - `Definitions::Fn() -> &'static Mutex<BBTreeMap<String, Kind::Enum>>`:
 //!   returns the watched definition table, seeded with `Controls::Fn()`.
 //! - `Controls::Fn() -> &'static [(&'static str, Kind::Enum)]`: returns the
 //!   transport/control definitions that are always watched.

@@ -4,17 +4,17 @@
 //!
 //! - `Fn(ApplicationHandle: AppHandle, RunTime: Arc<ApplicationRunTime>) ->
 //!   Result<Value, String>`: resolves the one typed
-//!   `Common::EnvironmentDescriptor::Schema::Struct` (`LandEnvironmentDescriptor`)
-//!   through `EnvironmentDescriptor::Resolve::Fn` with the runtime extension
-//!   scan paths and serializes it: `schema` (`Land.EnvironmentDescriptor/1`),
-//!   `userDataDir`, `logsPath` (`<userDataDir>/logs/<SessionTimestamp>`),
-//!   `homeDir`, `tmpDir`, `builtinExtensionsPath` (first existing non-user
-//!   extension scan path, lossy string), `extensionsPath` (effective user
-//!   extension root resolved by `UserExtensionDirectory`: CLI
-//!   `--extensions-dir` > `Lodge` > `<FiddeeRoot>/extensions`, lossy string)
-//!   and `devLog` (`Trace` env value, owned by
-//!   `Common::Probe::Diagnostics::Trace::Variable_Trace::Const`, or `null`).
-//!   `<logsPath>/window1` is created by the resolver before returning.
+//!   `Common::EnvironmentDescriptor::Schema::Struct`
+//!   (`LandEnvironmentDescriptor`) through `EnvironmentDescriptor::Resolve::Fn`
+//!   with the runtime extension scan paths and serializes it: `schema`
+//!   (`Land.EnvironmentDescriptor/1`), `userDataDir`, `logsPath`
+//!   (`<userDataDir>/logs/<SessionTimestamp>`), `homeDir`, `tmpDir`,
+//!   `builtinExtensionsPath` (first existing non-user extension scan path,
+//!   lossy string), `extensionsPath` (effective user extension root resolved by
+//!   `UserExtensionDirectory`: CLI `--extensions-dir` > `Lodge` >
+//!   `<FiddeeRoot>/extensions`, lossy string) and `devLog` (`Trace` env value,
+//!   owned by `Common::Probe::Diagnostics::Trace::Variable_Trace::Const`, or
+//!   `null`). `<logsPath>/window1` is created by the resolver before returning.
 //! - `MUST` propagate `app_data_dir` and `home_dir` resolver failures as `Err`
 //!   rather than returning empty paths (mechanism: `Result` via `?`).
 //! - `MUST` derive `logsPath` from `DevLog::SessionTimestamp` so

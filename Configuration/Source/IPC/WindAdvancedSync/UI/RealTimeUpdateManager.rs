@@ -5,7 +5,7 @@ pub struct Struct {
 	pub Updates:Vec<RealTimeUpdate>,
 
 	/// Target name to subscriber names.
-	pub Subscribers:HashMap<String, Vec<String>>,
+	pub Subscribers:BBTreeMap<String, Vec<String>>,
 
 	/// Updates waiting to be broadcast.
 	pub UpdateQueue:Vec<RealTimeUpdate>,
@@ -14,11 +14,7 @@ pub struct Struct {
 	pub LastBroadcast:u64,
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
+use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use serde::{Deserialize, Serialize};
 use tokio::time::interval;
@@ -35,3 +31,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

@@ -28,28 +28,30 @@ fn Fn() {
 
 	let Build = fs::read_to_string(
 		Path::new(env!("CARGO_MANIFEST_DIR"))
-			.join("../Maintain/Configuration/Source/Build/Transaction/Mountain/Pipeline/Emit_Route_Features.rs"),
+			.join("Composition/Configuration/Source/Pipeline/Emit_Route_Features.rs"),
 	)
-	.expect("the Maintain Mountain build script source is readable");
+	.expect("the MountainComposition route feature source is readable");
 
 	assert!(
-		Build.contains("Emit_Route_Features"),
-		"the build script must emit the Route* cfg features"
+		Build.contains("Common::Domain::Route::Gate::Features_Of_Preset"),
+		"the build script must emit the Route* cfg features through the one route gate owner"
 	);
+
+	let Gate = fs::read_to_string(
+		Path::new(env!("CARGO_MANIFEST_DIR"))
+			.join("../Common/Configuration/Source/Domain/Route/Gate.rs"),
+	)
+	.expect("the Common route gate source is readable");
 
 	for Feature in ROUTE_FEATURES {
 		assert!(
-			Build.contains(&format!("\"{Feature}\"")),
-			"the build script must know the route feature {Feature}"
+			Gate.contains(&format!("\"{Feature}\"")),
+			"the route gate owner must know the route feature {Feature}"
 		);
 	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	fs,
-	path::{Path, PathBuf},
-};
+use std::{fs, path::{Path, PathBuf}};
 
 use LibraryMountain::Generated_Transport;
 
@@ -61,3 +63,5 @@ use crate::Support::{
 	Rust_Files::Fn as Rust_Files,
 	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
 };
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

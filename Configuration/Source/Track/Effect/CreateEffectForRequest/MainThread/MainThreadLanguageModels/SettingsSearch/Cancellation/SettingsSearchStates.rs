@@ -5,14 +5,13 @@ pub(in super::super::super) fn Fn()
 -> &'static Mutex<super::SettingsSearchState::Struct> {
 	super::CancelledSettingsSearches::Static.get_or_init(|| {
 		Mutex::new(super::SettingsSearchState::Struct {
-			Cancelled:HashSet::new(),
+			Cancelled:BBTreeSet::new(),
 
-			Signals:HashMap::new(),
+			Signals:BBTreeMap::new(),
 		})
 	})
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	sync::Mutex,
-};
+use std::sync::Mutex;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

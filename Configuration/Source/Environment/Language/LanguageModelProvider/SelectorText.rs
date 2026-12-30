@@ -15,7 +15,6 @@ use tauri::Manager;
 
 use url::Url;
 
-use uuid::Uuid;
 
 use Common::{
 	Error::Common as Error_Common,

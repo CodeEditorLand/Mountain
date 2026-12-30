@@ -30,7 +30,6 @@ pub fn Fn(ViewType:&str) -> Vec<CustomEditorDocumentState> {
 
 use std::sync::{Arc, Mutex, OnceLock};
 
-use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,

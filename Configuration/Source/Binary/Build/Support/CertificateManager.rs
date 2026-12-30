@@ -20,7 +20,7 @@
 //!   `InitializeCA`.
 //! - `CertificateManager::Server::GetServerCertInfo::Fn(<Hostname>) ->
 //!   Option<CertificateInfo>` and
-//!   `CertificateManager::Server::GetAllCerts::Fn() -> HashMap<String,
+//!   `CertificateManager::Server::GetAllCerts::Fn() -> BBTreeMap<String,
 //!   CertificateInfo>`: expose cached certificate metadata.
 //! - `MUST NOT` log or expose private keys.
 //! - Refuses keyring, key-generation and parsing failures as `anyhow::Error`

@@ -29,10 +29,7 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind) {
 	});
 }
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
+use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
@@ -48,3 +45,4 @@ use super::{
 	LifecycleRegistry::Const as LifecycleRegistry,
 	ProviderRegistered::Fn as ProviderRegistered,
 };
+

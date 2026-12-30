@@ -119,7 +119,7 @@ pub mod SetVisible;
 #[cfg(feature = "ReactorSurfaceState")]
 pub mod Reactor;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use serde_json::Value;

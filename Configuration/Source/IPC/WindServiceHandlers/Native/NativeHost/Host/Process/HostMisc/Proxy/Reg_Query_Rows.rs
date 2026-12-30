@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text) -> BTreeMap<String, (Type, Data)>`: parses the stdout of `reg
+//! - `Fn(Text) -> BBTreeMap<String, (Type, Data)>`: parses the stdout of `reg
 //!   query <key>` into `value name -> (REG_* type suffix, data)` rows.
 //! - Keeps `SZ`, `EXPAND_SZ` and `DWORD` rows (data kept verbatim, e.g. `0x1`);
 //!   other value types are skipped.
@@ -16,8 +16,8 @@
 /// Parses `reg query` output into `name -> (type, data)` rows.
 pub(crate) fn Fn(
 	Text:&str,
-) -> std::collections::BTreeMap<String, (String, String)> {
-	let mut Rows = std::collections::BTreeMap::new();
+) -> BBTreeMap<String, (String, String)> {
+	let mut Rows = BBTreeMap::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
@@ -101,3 +101,5 @@ HKEY_CURRENT_USER\\Environment
 		);
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

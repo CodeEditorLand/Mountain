@@ -43,7 +43,6 @@
 //!   Credential Manager); they are returned to the native-host caller in
 //!   `platform` config and never in `Entries`.
 
-use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
 
@@ -68,7 +67,7 @@ pub(crate) struct Settings {
 
 /// Builds `Settings` from parsed registry rows.
 pub(crate) fn Settings_From_Rows(
-	Rows:&BTreeMap<String, (String, String)>,
+	Rows:&BBTreeMap<String, (String, String)>,
 ) -> Settings {
 	let Text = |Name:&str| {
 		Rows.get(Name)
@@ -282,10 +281,10 @@ fn Normalize_Endpoint(Endpoint:&str) -> String { Endpoint_Parts(Endpoint).1 }
 /// Parses a `ProxyServer` value into endpoints and embedded credentials.
 fn Parse_Server_Parts(
 	Server:&str,
-) -> (BTreeMap<String, String>, BTreeMap<String, Credentials>) {
-	let mut Map = BTreeMap::new();
+) -> (BBTreeMap<String, String>, BBTreeMap<String, Credentials>) {
+	let mut Map = BBTreeMap::new();
 
-	let mut Credentials = BTreeMap::new();
+	let mut Credentials = BBTreeMap::new();
 
 	let Trimmed = Server.trim();
 
@@ -336,20 +335,20 @@ fn Parse_Server_Parts(
 
 /// Parses a `ProxyServer` value into a scheme -> endpoint map (credentials
 /// stripped).
-pub(crate) fn Parse_Proxy_Server(Server:&str) -> BTreeMap<String, String> {
+pub(crate) fn Parse_Proxy_Server(Server:&str) -> BBTreeMap<String, String> {
 	Parse_Server_Parts(Server).0
 }
 
 /// Parses the credentials embedded in a `ProxyServer` value per scheme key.
 pub(crate) fn Parse_Proxy_Credentials(
 	Server:&str,
-) -> BTreeMap<String, Credentials> {
+) -> BBTreeMap<String, Credentials> {
 	Parse_Server_Parts(Server).1
 }
 
 /// Chooses the endpoint for `Scheme` from a parsed `ProxyServer` map.
 fn Select_Endpoint(
-	Map:&BTreeMap<String, String>,
+	Map:&BBTreeMap<String, String>,
 
 	Scheme:&str,
 ) -> Option<(&'static str, String)> {
@@ -413,7 +412,7 @@ fn Split_Host_Port(Endpoint:&str) -> (String, u16) {
 pub(crate) fn Entries(
 	Settings:&Settings,
 
-	Env:&BTreeMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
 	Url:&str,
 ) -> Vec<Value> {
@@ -544,7 +543,6 @@ pub(crate) fn Config(Settings:&Settings) -> Value {
 
 #[cfg(test)]
 mod Test {
-	use std::collections::BTreeMap;
 
 	use super::{
 		Config,
@@ -556,7 +554,7 @@ mod Test {
 		Settings_From_Rows,
 	};
 
-	fn Rows(Pairs:&[(&str, &str, &str)]) -> BTreeMap<String, (String, String)> {
+	fn Rows(Pairs:&[(&str, &str, &str)]) -> BBTreeMap<String, (String, String)> {
 		Pairs
 			.iter()
 			.map(|(Name, Type, Data)| {
@@ -609,7 +607,7 @@ mod Test {
 					ProxyEnable:false,
 					..Settings_Of("10.0.0.1:3128", "")
 				},
-				&BTreeMap::new(),
+				&BBTreeMap::new(),
 				"https://example.com"
 			),
 			vec![serde_json::json!({ "kind": "DIRECT" })]
@@ -622,14 +620,14 @@ mod Test {
 			Settings_Of("http=10.0.0.1:3128;https=10.0.0.2:8443", "");
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "http://example.com"),
+			Entries(&Settings, &BBTreeMap::new(), "http://example.com"),
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
 		);
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "https://example.com"),
+			Entries(&Settings, &BBTreeMap::new(), "https://example.com"),
 			vec!(
 				serde_json::json!({ "host": "10.0.0.2:8443", "kind": "PROXY" })
 			)
@@ -641,14 +639,14 @@ mod Test {
 		let Settings = Settings_Of("10.0.0.1:3128", "");
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "https://example.com"),
+			Entries(&Settings, &BBTreeMap::new(), "https://example.com"),
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
 		);
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "http://example.com"),
+			Entries(&Settings, &BBTreeMap::new(), "http://example.com"),
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
@@ -661,22 +659,22 @@ mod Test {
 			Settings_Of("10.0.0.1:3128", "<local>;*.internal;example.org");
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "http://intranet/"),
+			Entries(&Settings, &BBTreeMap::new(), "http://intranet/"),
 			vec!(serde_json::json!({ "kind": "DIRECT" }))
 		);
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "https://api.internal"),
+			Entries(&Settings, &BBTreeMap::new(), "https://api.internal"),
 			vec!(serde_json::json!({ "kind": "DIRECT" }))
 		);
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "https://example.org"),
+			Entries(&Settings, &BBTreeMap::new(), "https://example.org"),
 			vec!(serde_json::json!({ "kind": "DIRECT" }))
 		);
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "https://public.example.com"),
+			Entries(&Settings, &BBTreeMap::new(), "https://public.example.com"),
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
@@ -685,7 +683,7 @@ mod Test {
 
 	#[test]
 	fn Environment_Proxy_Takes_Precedence_Over_Registry() {
-		let Env:BTreeMap<String, String> =
+		let Env:BBTreeMap<String, String> =
 			[("HTTPS_PROXY".to_string(), "http://env.proxy:8888".to_string())]
 				.into_iter()
 				.collect();
@@ -707,7 +705,7 @@ mod Test {
 		assert_eq!(
 			Entries(
 				&Settings_Of("socks=127.0.0.1:1080", ""),
-				&BTreeMap::new(),
+				&BBTreeMap::new(),
 				"https://example.com"
 			),
 			vec!(
@@ -773,14 +771,14 @@ mod Test {
 		);
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "http://example.com"),
+			Entries(&Settings, &BBTreeMap::new(), "http://example.com"),
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
 		);
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "https://example.com"),
+			Entries(&Settings, &BBTreeMap::new(), "https://example.com"),
 			vec!(
 				serde_json::json!({ "host": "10.0.0.2:8443", "kind": "PROXY" })
 			)
@@ -807,7 +805,7 @@ mod Test {
 		let Settings = Settings_Of("user:secret@10.0.0.1:3128", "");
 
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "https://example.com"),
+			Entries(&Settings, &BBTreeMap::new(), "https://example.com"),
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
@@ -828,7 +826,7 @@ mod Test {
 	fn No_Proxy_Environment_Bypasses_Registry_Proxy() {
 		let Settings = Settings_Of("10.0.0.1:3128", "");
 
-		let Env:BTreeMap<String, String> = [
+		let Env:BBTreeMap<String, String> = [
 			("HTTPS_PROXY".to_string(), "http://env.proxy:8888".to_string()),
 			("NO_PROXY".to_string(), "internal.example".to_string()),
 		]
@@ -905,3 +903,5 @@ mod Test {
 		);
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

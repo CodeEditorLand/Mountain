@@ -12,12 +12,7 @@ pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<PathBuf, CachedSettingsValue>> {
 	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex, OnceLock},
-	time::{Duration, Instant},
-};
+use std::{path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::{Duration, Instant}};
 
 use bbtree::unsync::BBTreeMap;
 use Common::{

@@ -1,16 +1,16 @@
 //! # Protocol::Wire::Dispatch::Read::VocabularyAt: read the IPC module's string constants.
 
 /// Read the `IPC` module's string constants from `Vocabulary.rs`.
-pub(crate) fn Fn(Path:&Path) -> BTreeMap<String, String> {
+pub(crate) fn Fn(Path:&Path) -> BBTreeMap<String, String> {
 	let Ok(Source) = std::fs::read_to_string(Path) else {
-		return BTreeMap::new();
+		return BBTreeMap::new();
 	};
 
 	let Ok(File) = syn::parse_file(&Source) else {
-		return BTreeMap::new();
+		return BBTreeMap::new();
 	};
 
-	let mut Map = BTreeMap::new();
+	let mut Map = BBTreeMap::new();
 
 	for Item in &File.items {
 		let syn::Item::Mod(Module) = Item else {
@@ -45,4 +45,6 @@ pub(crate) fn Fn(Path:&Path) -> BTreeMap<String, String> {
 	Map
 }
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;

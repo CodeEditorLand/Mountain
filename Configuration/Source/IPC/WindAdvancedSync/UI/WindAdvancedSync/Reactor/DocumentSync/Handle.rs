@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::DocumentSync::Handle: Handle
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
@@ -50,7 +50,7 @@ impl Handle {
 		Self::WithState(DocumentSynchronization {
 			last_sync_time:0,
 
-			pending_changes:HashMap::new(),
+			pending_changes:BBTreeMap::new(),
 
 			sync_status:SyncStatus {
 				conflicted_documents:0,
@@ -64,7 +64,7 @@ impl Handle {
 				total_documents:0,
 			},
 
-			synchronized_documents:HashMap::new(),
+			synchronized_documents:BBTreeMap::new(),
 		})
 	}
 
@@ -267,3 +267,5 @@ impl Handle {
 			.await
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

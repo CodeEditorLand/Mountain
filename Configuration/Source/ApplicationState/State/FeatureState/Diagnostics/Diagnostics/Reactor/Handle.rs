@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Reactor::Handle: Handle
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
@@ -81,7 +81,7 @@ impl Handle {
 
 		owner:String,
 
-		diagnostics:HashMap<String, Vec<MarkerDataDTO>>,
+		diagnostics:BBTreeMap<String, Vec<MarkerDataDTO>>,
 	) {
 		let _ = self
 			.Dispatch(|reply| Command::SetByOwner { owner, diagnostics, reply })
@@ -201,3 +201,5 @@ impl Handle {
 }
 
 use crate::dev_log;
+
+use bbtree::unsync::BBTreeMap;

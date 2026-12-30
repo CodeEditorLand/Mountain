@@ -14,7 +14,6 @@ fn test_invalid_view_type_length() {
 	);
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

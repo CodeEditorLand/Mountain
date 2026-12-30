@@ -35,12 +35,7 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	Ok(json!({ "failed": Failed }))
 }
 
-use std::{
-	collections::BTreeMap,
-	io::Write,
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
+use std::{io::Write, path::PathBuf, sync::{Mutex, OnceLock}};
 
 use serde_json::{Value, json};
 
@@ -78,3 +73,4 @@ mod Test {
 		assert_eq!(Sync(&[json!({})]).unwrap(), json!({ "failed": [] }));
 	}
 }
+

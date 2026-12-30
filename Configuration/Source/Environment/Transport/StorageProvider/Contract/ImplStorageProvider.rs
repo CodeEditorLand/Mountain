@@ -282,7 +282,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			(if IsGlobalScope { "Global" } else { "Workspace" })
 		);
 
-		let mut DeserializedState:HashMap<String, Value> =
+		let mut DeserializedState:BBTreeMap<String, Value> =
 			serde_json::from_value(FullState)?;
 
 		// Reserved metadata supplied by the caller is dropped: the provider
@@ -768,7 +768,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		// Stage every operation into a plain snapshot first. Any validation or
 		// quota failure returns before the live map is touched, so the
 		// rollback is simply "never mutate".
-		let mut Staged:HashMap<String, Value> = StorageMap
+		let mut Staged:BBTreeMap<String, Value> = StorageMap
 			.range_cloned::<String, _>(..)
 			.filter(|(Key, _)| !IsReservedKey(Key))
 			.collect();
@@ -855,7 +855,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			});
 		}
 
-		let mut Seen = HashSet::new();
+		let mut Seen = BBTreeSet::new();
 
 		let mut Validated = Vec::new();
 
@@ -1033,21 +1033,14 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	}
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	io::{Read, Write},
-	path::PathBuf,
-	sync::{
+use std::{io::{Read, Write}, path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
+	}, time::{SystemTime, UNIX_EPOCH}};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use bbtree::BBTreeMap;
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
@@ -1107,3 +1100,4 @@ use super::super::{
 	},
 };
 use crate::dev_log;
+

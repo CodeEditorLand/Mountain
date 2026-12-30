@@ -5,7 +5,6 @@ impl Struct {
 	pub fn ClearEdits(&mut self) { self.Edits.clear(); }
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

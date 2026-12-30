@@ -15,7 +15,6 @@
 //!
 //! - Helpers read the live generated tables; nothing is hardcoded per method.
 
-use std::collections::BTreeSet;
 
 use Reactor::Routing::Candidate;
 
@@ -23,7 +22,7 @@ use super::super::Catalog::Catalog;
 
 /// Sorted gap set expected under `Policy::Compatible()`.
 pub fn Expected_Gaps(Catalog:&Catalog) -> Vec<&'static str> {
-	let mut Gaps:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Gaps:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	#[cfg(feature = "Surface_Generated")]
 	for Gap in crate::Generated::RPC::GAPS {
@@ -77,3 +76,5 @@ pub fn Assert_Sorted(Surfaces:&[&'static str]) {
 		);
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

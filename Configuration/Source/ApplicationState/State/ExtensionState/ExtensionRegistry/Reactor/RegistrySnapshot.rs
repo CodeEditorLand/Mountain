@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::Reactor::RegistrySnapshot: RegistrySnapshot
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 /// Immutable snapshot of the extension registry's read-visible state.
 ///
@@ -13,5 +13,7 @@ pub struct RegistrySnapshot {
 	pub ExtensionScanPaths:Vec<PathBuf>,
 
 	/// Enabled proposed APIs keyed by extension id.
-	pub EnabledProposedAPIs:HashMap<String, Vec<String>>,
+	pub EnabledProposedAPIs:BBTreeMap<String, Vec<String>>,
 }
+
+use bbtree::unsync::BBTreeMap;

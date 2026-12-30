@@ -3,11 +3,7 @@
 /// Maximum number of cached `(extension, view type)` payloads.
 pub(crate) const Const:usize = 64;
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-	time::Instant,
-};
+use std::{sync::{Mutex, OnceLock}, time::Instant};
 
 use self::Const as CacheCapacity;
 use super::{
@@ -20,3 +16,4 @@ use super::{
 	Cache::Fn as Cache,
 	Entry::Struct as Entry,
 };
+

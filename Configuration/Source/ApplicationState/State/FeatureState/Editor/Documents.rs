@@ -88,7 +88,7 @@ pub mod Reactor;
 #[cfg(test)]
 mod Test;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 

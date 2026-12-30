@@ -78,8 +78,8 @@ impl Struct {
 		// numeric values from contributed profiles still reach the shell.
 		let EnvironmentVariables = match OptionsValue.get("env") {
 			Some(Value::Object(Map)) => {
-				let mut Variables:HashMap<String, Option<String>> =
-					HashMap::new();
+				let mut Variables:BBTreeMap<String, Option<String>> =
+					BBTreeMap::new();
 
 				for (Key, Raw) in Map {
 					Variables.insert(
@@ -130,8 +130,9 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{path::PathBuf, sync::Arc};
 
+use bbtree::unsync::BBTreeMap;
 use parking_lot::Mutex;
 use portable_pty::MasterPty;
 use serde::{Deserialize, Serialize};

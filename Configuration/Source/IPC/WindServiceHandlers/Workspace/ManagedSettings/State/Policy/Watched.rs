@@ -10,11 +10,13 @@
 //! - Private to `State`; `Definitions::Fn` initializes it.
 
 /// Process-wide watched definition table, initialized on first access.
-pub(super) static Const:OnceLock<Mutex<HashMap<String, Kind::Enum>>> =
+pub(super) static Const:OnceLock<Mutex<BBTreeMap<String, Kind::Enum>>> =
 	OnceLock::new();
 
-use std::{collections::HashMap, sync::OnceLock};
+use std::sync::OnceLock;
 
 use parking_lot::Mutex;
 
 use super::Kind;
+
+use bbtree::unsync::BBTreeMap;

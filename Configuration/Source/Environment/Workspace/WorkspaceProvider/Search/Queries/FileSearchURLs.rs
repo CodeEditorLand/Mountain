@@ -3,7 +3,7 @@
 /// Flattens the streamed `$handleFileMatch` batches into deduplicated file
 /// URIs.
 pub(crate) fn Fn(Batches:&[Value]) -> Vec<Url> {
-	let mut Seen = HashSet::new();
+	let mut Seen = BBTreeSet::new();
 
 	let mut URLs = Vec::new();
 
@@ -28,19 +28,13 @@ pub(crate) fn Fn(Batches:&[Value]) -> Vec<Url> {
 	URLs
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{Duration, Instant},
-};
+	}, time::{Duration, Instant}};
 
-use bbtree::unsync::BBTreeMap;
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
@@ -76,3 +70,5 @@ use crate::{
 };
 
 use super::URLFromSearchResource::Fn as URLFromSearchResource;
+
+use bbtree::unsync::BBTreeSet;

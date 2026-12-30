@@ -11,9 +11,10 @@
 #[derive(Clone)]
 pub struct Snapshot {
 	/// Legacy opener registrations keyed by URI scheme.
-	pub ExternalURIOpeners:BTreeMap<String, ExternalURIOpenerRegistration>,
+	pub ExternalURIOpeners:BBTreeMap<String, ExternalURIOpenerRegistration>,
 }
 
-use std::collections::BTreeMap;
 
 use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
+
+use bbtree::unsync::BBTreeMap;

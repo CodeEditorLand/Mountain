@@ -29,7 +29,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		.then_with(|| Left_Platform.cmp(Right_Platform))
 	});
 
-	let mut Seen = std::collections::HashSet::new();
+	let mut Seen = BBTreeSet::new();
 
 	Rows.retain(|Row| {
 		Seen.insert(format!(
@@ -51,3 +51,5 @@ use std::{
 };
 
 use serde_json::{Map, Value, json};
+
+use bbtree::unsync::BBTreeSet;

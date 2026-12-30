@@ -8,7 +8,7 @@ pub(crate) fn Fn(
 
 	Names:&mut BBTreeSet<String>,
 
-	Vocabulary:&BTreeMap<String, String>,
+	Vocabulary:&BBTreeMap<String, String>,
 ) {
 	match Pattern {
 		syn::Pat::Path(Value) => {
@@ -31,8 +31,9 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::collections::BTreeMap;
 
 use bbtree::unsync::BBTreeSet;
 
 use super::VocabularyConstant::Fn as Vocabulary_Constant;
+
+use bbtree::unsync::BBTreeMap;

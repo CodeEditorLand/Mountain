@@ -19,7 +19,7 @@
 //!   builds); a standalone `ReactorParity` build uses the gated table-direct
 //!   fallback and does not compile this test.
 
-use std::collections::{BTreeSet, HashSet};
+
 
 use Reactor::Schema::Mechanism;
 
@@ -63,10 +63,10 @@ fn Fn() {
 
 	assert_eq!(Catalog.plan().len(), Provenance.len());
 
-	let Entry_Surfaces:BTreeSet<&str> =
+	let Entry_Surfaces:BBTreeSet<&str> =
 		Catalog.entries().iter().map(|Entry| Entry.surface).collect();
 
-	let Provenance_IDs:BTreeSet<&str> =
+	let Provenance_IDs:BBTreeSet<&str> =
 		Provenance.iter().map(|(ID, _)| ID).collect();
 
 	assert_eq!(Entry_Surfaces, Provenance_IDs);
@@ -137,7 +137,7 @@ fn Fn() {
 	}
 
 	// No fact table contributes a surface outside the schema or catalog.
-	let mut Fact_Rows:HashSet<(&'static str, Source)> = HashSet::new();
+	let mut Fact_Rows:BBTreeSet<(&'static str, Source)> = BBTreeSet::new();
 
 	for &(_, Method, _) in crate::EffectClaims::Rows {
 		Fact_Rows.insert((Method, Source::EffectClaim));
@@ -169,7 +169,7 @@ fn Fn() {
 		Fact_Rows.insert((Descriptor.wire, Source::Descriptor));
 	}
 
-	let Fact_Surfaces:BTreeSet<&str> =
+	let Fact_Surfaces:BBTreeSet<&str> =
 		Fact_Rows.iter().map(|(Surface, _)| *Surface).collect();
 
 	assert_eq!(Fact_Surfaces, Entry_Surfaces);
@@ -207,3 +207,5 @@ fn Fn() {
 	// A fresh build projects the same entries as the process singleton.
 	assert_eq!(Catalog::Build().entries(), Catalog.entries());
 }
+
+use bbtree::unsync::BBTreeSet;

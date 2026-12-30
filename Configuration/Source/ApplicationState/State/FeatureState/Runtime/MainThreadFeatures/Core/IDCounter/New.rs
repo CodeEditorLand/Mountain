@@ -5,7 +5,6 @@ impl Legacy {
 	pub fn new(Start:u64) -> Self { Self { Value:AtomicU64::new(Start) } }
 }
 
-use std::collections::BTreeMap;
 
 use std::sync::atomic::AtomicU64;
 

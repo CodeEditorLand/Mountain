@@ -31,7 +31,6 @@ impl Struct {
 }
 
 #[cfg(not(feature = "ReactorTestProvider"))]
-use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::TestProviderState::Struct;
 #[cfg(not(feature = "ReactorTestProvider"))]

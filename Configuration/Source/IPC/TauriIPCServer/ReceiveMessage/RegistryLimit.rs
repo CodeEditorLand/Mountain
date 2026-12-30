@@ -5,7 +5,6 @@
 /// detection degrades instead of the IPC server.
 pub(in crate::IPC::TauriIPCServer::ReceiveMessage) const Const:usize = 4096;
 
-use std::collections::HashSet;
 
 use tauri::Manager;
 

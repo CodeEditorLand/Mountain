@@ -5,7 +5,6 @@ impl Legacy {
 	pub fn Clear(&self) { self.Entries.lock().clear(); }
 }
 
-use std::collections::BTreeMap;
 
 use std::sync::atomic::AtomicU64;
 

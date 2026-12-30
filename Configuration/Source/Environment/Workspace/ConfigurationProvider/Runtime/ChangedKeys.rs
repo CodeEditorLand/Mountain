@@ -28,8 +28,8 @@ pub(crate) fn Fn(Previous:&Value, Current:&Value) -> Vec<String> {
 
 /// Flattens one parsed settings object into dotted leaf key -> serialized
 /// value.
-fn Flatten(Value_:&Value) -> BTreeMap<String, String> {
-	let mut Out = BTreeMap::new();
+fn Flatten(Value_:&Value) -> BBTreeMap<String, String> {
+	let mut Out = BBTreeMap::new();
 
 	if Value_.is_object() {
 		FlattenInto(Value_, "", &mut Out);
@@ -39,7 +39,7 @@ fn Flatten(Value_:&Value) -> BTreeMap<String, String> {
 }
 
 /// Inserts every leaf of `Value_` under its dotted path.
-fn FlattenInto(Value_:&Value, Prefix:&str, Out:&mut BTreeMap<String, String>) {
+fn FlattenInto(Value_:&Value, Prefix:&str, Out:&mut BBTreeMap<String, String>) {
 	match Value_ {
 		Value::Object(Map) => {
 			if Map.is_empty() && !Prefix.is_empty() {
@@ -69,6 +69,7 @@ fn FlattenInto(Value_:&Value, Prefix:&str, Out:&mut BTreeMap<String, String>) {
 	}
 }
 
-use std::collections::BTreeMap;
 
 use serde_json::Value;
+
+use bbtree::unsync::BBTreeMap;

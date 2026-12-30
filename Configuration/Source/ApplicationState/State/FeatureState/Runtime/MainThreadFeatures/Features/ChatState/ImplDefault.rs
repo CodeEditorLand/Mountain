@@ -64,7 +64,6 @@ impl Default for Struct {
 	}
 }
 
-use std::collections::BTreeMap;
 
 use std::sync::atomic::AtomicU64;
 

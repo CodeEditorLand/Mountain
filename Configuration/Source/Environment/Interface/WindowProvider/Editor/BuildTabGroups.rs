@@ -12,8 +12,8 @@ pub(crate) fn Fn(
 
 	let EditorList = StoredEditors::Fn(Environment, ActiveURI.as_deref());
 
-	let mut TabsByID:BTreeMap<String, Window::DTO::Tab::Tab::Struct> =
-		BTreeMap::new();
+	let mut TabsByID:BBTreeMap<String, Window::DTO::Tab::Tab::Struct> =
+		BBTreeMap::new();
 
 	for Key in Editors.Tabs.Keys() {
 		if let Some(Stored) = Editors.Tabs.Get(&Key) {
@@ -131,7 +131,6 @@ pub(crate) fn Fn(
 	Window::DTO::Tab::TabGroups::Struct { All:Groups, ActiveTabGroup }
 }
 
-use std::collections::BTreeMap;
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
@@ -153,3 +152,5 @@ use super::super::{
 	TabFromEditor,
 	TabFromStored,
 };
+
+use bbtree::unsync::BBTreeMap;

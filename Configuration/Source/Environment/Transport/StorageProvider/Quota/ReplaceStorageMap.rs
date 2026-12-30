@@ -2,7 +2,7 @@
 
 /// Replaces every entry of `Map` with the non-reserved entries of `Data` and
 /// writes the current schema marker.
-pub(crate) fn Fn(Map:&BBTreeMap<String, Value>, Data:&HashMap<String, Value>) {
+pub(crate) fn Fn(Map:&BBTreeMap<String, Value>, Data:&BBTreeMap<String, Value>) {
 	let mut Keys = Vec::new();
 
 	let _ = Map.scan::<String, ()>(.., |Key, _| {
@@ -25,18 +25,12 @@ pub(crate) fn Fn(Map:&BBTreeMap<String, Value>, Data:&HashMap<String, Value>) {
 		Map.insert(SchemaVersionField.to_string(), json!(CurrentSchemaVersion));
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	io::{Read, Write},
-	path::PathBuf,
-	sync::{
+use std::{io::{Read, Write}, path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
+	}, time::{SystemTime, UNIX_EPOCH}};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use bbtree::BBTreeMap;
@@ -61,3 +55,4 @@ use super::super::{
 	Validation::IsReservedKey::Fn as IsReservedKey,
 };
 use crate::dev_log;
+

@@ -35,7 +35,6 @@ pub fn Fn() -> Suite {
 
 	#[cfg(feature = "ReactorDiagnostics")]
 	{
-		use std::collections::HashMap;
 
 		use Common::Contract::Diagnostic::DTO::{
 			MarkerData::Struct as MarkerDataDTO,
@@ -69,13 +68,13 @@ pub fn Fn() -> Suite {
 		};
 
 		let Owner_Count =
-			|Resources:&HashMap<String, Vec<MarkerDataDTO>>| -> usize {
+			|Resources:&BBTreeMap<String, Vec<MarkerDataDTO>>| -> usize {
 				Resources.values().map(|Markers| Markers.len()).sum()
 			};
 
-		let Total_Count = |Owners:&HashMap<
+		let Total_Count = |Owners:&BBTreeMap<
 			String,
-			HashMap<String, Vec<MarkerDataDTO>>,
+			BBTreeMap<String, Vec<MarkerDataDTO>>,
 		>|
 		 -> usize {
 			Owners.values().map(Owner_Count).sum()
@@ -101,7 +100,7 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"far".to_string(),
-							HashMap::from([(
+							BBTreeMap::from([(
 								Resource.to_string(),
 								vec![Marker(8, "far-error")],
 							)]),
@@ -120,7 +119,7 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"boo".to_string(),
-							HashMap::from([(
+							BBTreeMap::from([(
 								Resource.to_string(),
 								vec![Marker(4, "boo-warning")],
 							)]),
@@ -411,7 +410,7 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"far".to_string(),
-							HashMap::from([(
+							BBTreeMap::from([(
 								Resource.to_string(),
 								vec![Marker(8, "one"), Marker(8, "two")],
 							)]),
@@ -450,7 +449,7 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"far".to_string(),
-							HashMap::from([
+							BBTreeMap::from([
 								(Path1.to_string(), vec![Marker(8, "far-1")]),
 								(Path2.to_string(), vec![Marker(8, "far-2")]),
 							]),
@@ -460,7 +459,7 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"boo".to_string(),
-							HashMap::from([(
+							BBTreeMap::from([(
 								Path1.to_string(),
 								vec![Marker(8, "boo-1")],
 							)]),
@@ -470,7 +469,7 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"far".to_string(),
-							HashMap::from([
+							BBTreeMap::from([
 								(Path1.to_string(), vec![Marker(8, "far-1b")]),
 								(Path2.to_string(), vec![Marker(8, "far-2b")]),
 							]),
@@ -577,3 +576,5 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

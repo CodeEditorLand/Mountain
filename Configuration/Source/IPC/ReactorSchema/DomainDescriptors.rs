@@ -38,7 +38,6 @@
 //!   rule as `Reverse` transport rows).
 //! - Declared metadata is not behavioural proof.
 
-use std::collections::BTreeMap;
 
 use Reactor::Schema::{
 	Descriptor,
@@ -53,7 +52,7 @@ use super::Merge::Merge;
 
 /// Register every compiled domain command descriptor into `Into` (first id
 /// wins). Records no routing provenance.
-pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
+pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 	for Command in crate::IPC::ReactorDomainCommands::Descriptor::All::Fn() {
 		let (Namespace, Name) = Split_Wire(Command.wire);
 
@@ -155,3 +154,5 @@ pub fn Signature_Of(
 		raw:Raw,
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -43,7 +43,6 @@ pub mod Clear;
 
 use std::sync::OnceLock;
 
-use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use serde_json::{Map, Value, json};
 pub(crate) use Clear::Fn as Clear;

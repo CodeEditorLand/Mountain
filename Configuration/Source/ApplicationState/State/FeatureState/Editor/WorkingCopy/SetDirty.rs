@@ -46,7 +46,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashSet, sync::Arc};
+use std::sync::Arc;
 
 use parking_lot::Mutex;
 
@@ -54,3 +54,4 @@ use crate::{
 	ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct,
 	dev_log,
 };
+

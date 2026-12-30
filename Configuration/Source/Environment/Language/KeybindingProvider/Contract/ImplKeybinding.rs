@@ -51,7 +51,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		let DynamicKey = DynamicKeybindingsPath.to_string_lossy().to_string();
 
 		let HydratedSet = HydratedDynamicFiles.get_or_init(|| {
-			std::sync::Mutex::new(std::collections::HashSet::new())
+			std::sync::Mutex::new(BBTreeSet::new())
 		});
 
 		let AlreadyHydrated = HydratedSet
@@ -64,7 +64,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		if !AlreadyHydrated {
 			match LoadDynamicKeybindings(&DynamicKeybindingsPath).await {
 				Some(Persisted) => {
-					let StateUserCommands:std::collections::HashSet<String> =
+					let StateUserCommands:BBTreeSet<String> =
 						Keybindings
 							.GetAllKeybindings()
 							.into_iter()
@@ -197,7 +197,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		let InMemoryEntries =
 			self.ApplicationState.Feature.Keybindings.GetAllKeybindings();
 
-		let LiveUserCommands:std::collections::HashSet<String> =
+		let LiveUserCommands:BBTreeSet<String> =
 			InMemoryEntries
 				.iter()
 				.filter(|Entry| Entry.Source.is_none())
@@ -682,3 +682,5 @@ use crate::{
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeSet;

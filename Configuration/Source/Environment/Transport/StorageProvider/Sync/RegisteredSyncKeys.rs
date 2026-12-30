@@ -5,7 +5,7 @@ pub(crate) fn Fn(IsGlobalScope:bool) -> Vec<String> {
 	let Prefix =
 		format!("{}\u{1f}", if IsGlobalScope { "global" } else { "workspace" });
 
-	let mut Seen = HashSet::new();
+	let mut Seen = BBTreeSet::new();
 
 	let mut Keys = Vec::new();
 
@@ -24,21 +24,14 @@ pub(crate) fn Fn(IsGlobalScope:bool) -> Vec<String> {
 	Keys
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	io::{Read, Write},
-	path::PathBuf,
-	sync::{
+use std::{io::{Read, Write}, path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
+	}, time::{SystemTime, UNIX_EPOCH}};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use bbtree::BBTreeMap;
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
@@ -56,3 +49,5 @@ use super::{
 	SyncKeys::Fn as SyncKeys,
 };
 use crate::dev_log;
+
+use bbtree::unsync::BBTreeSet;

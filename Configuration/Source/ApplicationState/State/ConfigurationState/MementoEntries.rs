@@ -6,7 +6,7 @@ impl Struct {
 		&self,
 
 		Scope:MementoScope,
-	) -> HashMap<String, Value> {
+	) -> BBTreeMap<String, Value> {
 		#[cfg(not(feature = "ReactorMementos"))]
 		{
 			self.MementoMap(Scope).range_cloned::<String, _>(..).collect()
@@ -19,7 +19,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use serde_json::Value;
 
@@ -27,3 +26,5 @@ use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::Scope::Enum as MementoScope,
 	Struct,
 };
+
+use bbtree::unsync::BBTreeMap;

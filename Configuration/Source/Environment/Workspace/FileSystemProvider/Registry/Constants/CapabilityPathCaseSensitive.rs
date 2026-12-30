@@ -4,7 +4,6 @@
 /// paths case-sensitively.
 pub const Const:u64 = 1024;
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

@@ -27,7 +27,7 @@
 //!   supports multi-source descriptors and log levels. Mountain's table holds
 //!   only the channel DTO and has no change events, sources or log-level
 //!   filtering; those behaviours live outside this suite.
-//! - `GetAll` collects into a `HashMap`, so checks assert membership and
+//! - `GetAll` collects into a `BBTreeMap`, so checks assert membership and
 //!   counts, not iteration order.
 //! - Each check uses a fresh `OutputChannels::default()` and synthetic ids.
 

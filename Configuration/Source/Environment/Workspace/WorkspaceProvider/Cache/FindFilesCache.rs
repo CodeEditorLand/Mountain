@@ -15,17 +15,12 @@ pub(crate) fn Fn()
 	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{Duration, Instant},
-};
+	}, time::{Duration, Instant}};
 
 use bbtree::unsync::BBTreeMap;
 
@@ -65,3 +60,4 @@ use crate::{
 use super::FindFilesCacheKey::Struct as FindFilesCacheKey;
 
 use super::FindFilesCacheEntry::Struct as FindFilesCacheEntry;
+

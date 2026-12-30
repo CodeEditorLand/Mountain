@@ -5,15 +5,14 @@
 /// currently fanning out, so a cancel dispatch can abort the in-flight
 /// `$startSearch` request.
 pub(in super::super::super) struct Struct {
-	pub(in super::super::super) Cancelled:HashSet<String>,
+	pub(in super::super::super) Cancelled:BBTreeSet<String>,
 
 	pub(in super::super::super) Signals:
-		HashMap<String, Arc<watch::Sender<bool>>>,
+		BBTreeMap<String, Arc<watch::Sender<bool>>>,
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	sync::Arc,
-};
+use std::sync::Arc;
 
 use tokio::sync::watch;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

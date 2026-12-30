@@ -63,7 +63,7 @@ struct Struct {
 	Permits:Arc<tokio::sync::Semaphore>,
 
 	/// Tracked in-flight request ids (executing plus queued).
-	InFlight:Arc<parking_lot::Mutex<HashSet<u64>>>,
+	InFlight:Arc<parking_lot::Mutex<BBTreeSet<u64>>>,
 
 	/// Pending notification tasks, capped by `MaxPendingNotifications`.
 	PendingNotifications:Arc<std::sync::atomic::AtomicUsize>,
@@ -77,7 +77,7 @@ struct Struct {
 
 /// Removes a request id from the tracked in-flight set when its task exits.
 struct RequestGuard {
-	InFlight:Arc<parking_lot::Mutex<HashSet<u64>>>,
+	InFlight:Arc<parking_lot::Mutex<BBTreeSet<u64>>>,
 
 	RequestID:u64,
 }
@@ -107,7 +107,7 @@ impl Struct {
 
 			Permits:Arc::new(tokio::sync::Semaphore::new(MaxConcurrent)),
 
-			InFlight:Arc::new(parking_lot::Mutex::new(HashSet::new())),
+			InFlight:Arc::new(parking_lot::Mutex::new(BBTreeSet::new())),
 
 			PendingNotifications:Arc::new(std::sync::atomic::AtomicUsize::new(
 				0,
@@ -540,7 +540,7 @@ pub(super) async fn Run(
 	);
 }
 
-use std::{collections::HashSet, sync::Arc};
+use std::sync::Arc;
 
 use futures_util::StreamExt;
 use tonic::Request;
@@ -557,3 +557,5 @@ use Vine::Generated::{
 
 use super::MountainVinegRPCService::Struct as MountainVinegRPCService;
 use crate::dev_log;
+
+use bbtree::unsync::BBTreeSet;

@@ -91,7 +91,6 @@ use Common::{
 	Keybinding::Trait as _,
 };
 use async_trait::async_trait;
-use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 

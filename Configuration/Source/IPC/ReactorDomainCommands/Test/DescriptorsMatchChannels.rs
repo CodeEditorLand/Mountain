@@ -17,7 +17,7 @@
 
 #[test]
 fn Fn() {
-	use std::{collections::BTreeSet, str::FromStr};
+	use std::str::FromStr;
 
 	use Common::IPC::Channel::Enum as Channel;
 	use Reactor::Routing::Contract;
@@ -59,11 +59,11 @@ fn Fn() {
 		);
 	}
 
-	let mut Seen_Wires = BTreeSet::new();
+	let mut Seen_Wires = BBTreeSet::new();
 
-	let mut Seen_Channels = BTreeSet::new();
+	let mut Seen_Channels = BBTreeSet::new();
 
-	let mut Seen_Capabilities = BTreeSet::new();
+	let mut Seen_Capabilities = BBTreeSet::new();
 
 	for (Descriptor, Source) in Descriptors.iter().zip(Rows::ROWS.iter()) {
 		// The expansion is a pure projection of the authored row.
@@ -951,3 +951,5 @@ fn Fn() {
 		);
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

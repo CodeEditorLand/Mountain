@@ -77,7 +77,7 @@ fn Fn() {
 			Some(vec!["api.one".to_string(), "api.two".to_string()])
 		);
 
-		let mut Replacement = std::collections::HashMap::new();
+		let mut Replacement = BBTreeMap::new();
 
 		Replacement.insert("ext.b".to_string(), vec!["api.three".to_string()]);
 
@@ -108,3 +108,5 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct as ExtensionRegistry,
 	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
 };
+
+use bbtree::unsync::BBTreeMap;

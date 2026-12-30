@@ -32,7 +32,6 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeSet;
 
 use super::super::{
 	Contract::{Source::Const as SOURCE, Struct::Struct},

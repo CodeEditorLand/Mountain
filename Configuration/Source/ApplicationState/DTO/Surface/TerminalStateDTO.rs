@@ -56,7 +56,7 @@ pub struct Struct {
 
 	/// Environment variables map
 	#[serde(skip_serializing_if = "Option::is_none")]
-	pub EnvironmentVariables:Option<HashMap<String, Option<String>>>,
+	pub EnvironmentVariables:Option<BBTreeMap<String, Option<String>>>,
 
 	/// Whether this is a PTY terminal
 	pub IsPTY:bool,
@@ -160,8 +160,9 @@ pub mod ClearHandles;
 
 pub mod ImplDebug;
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{path::PathBuf, sync::Arc};
 
+use bbtree::unsync::BBTreeMap;
 use parking_lot::Mutex;
 use portable_pty::MasterPty;
 use serde::{Deserialize, Serialize};

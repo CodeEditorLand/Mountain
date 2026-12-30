@@ -409,7 +409,8 @@ impl Handle {
 
 		let (DoneTx, DoneRx) = oneshot::channel();
 
-		// swallow-policy: justified: detached teardown task spawn; failure to spawn is safe to ignore during cleanup
+		// swallow-policy: justified: detached teardown task spawn; failure to
+		// spawn is safe to ignore during cleanup
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::Enum::Background,
 			Worker {
@@ -686,7 +687,8 @@ impl Worker {
 				Some(Ok(Err(Error))) => {
 					Child.Terminate();
 
-					// swallow-policy: justified: oneshot result send; a dropped receiver is an expected failure
+					// swallow-policy: justified: oneshot result send; a dropped
+					// receiver is an expected failure
 					let _ =
 						Done.send(Err(format!("git wait failed: {}", Error)));
 

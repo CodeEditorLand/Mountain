@@ -14,13 +14,13 @@
 //! - Not persisted to disk: a new Mountain process starts empty and the
 //!   extension host repopulates keys on activation.
 
-use std::{collections::BTreeMap, sync::Mutex};
+use std::sync::Mutex;
 
 use once_cell::sync::Lazy;
 use serde_json::Value;
 
-static Retained:Lazy<Mutex<BTreeMap<String, Value>>> =
-	Lazy::new(|| Mutex::new(BTreeMap::new()));
+static Retained:Lazy<Mutex<BBTreeMap<String, Value>>> =
+	Lazy::new(|| Mutex::new(BBTreeMap::new()));
 
 /// Record the latest value of one context key.
 pub fn Record(Key:&str, Value:&Value) {
@@ -46,3 +46,5 @@ pub fn Snapshot() -> Vec<(String, Value)> {
 		Err(_) => Vec::new(),
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -3,11 +3,7 @@
 /// Process-lifetime session identifier.
 pub(crate) static Const:OnceLock<String> = OnceLock::new();
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	sync::OnceLock,
-};
+use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, sync::OnceLock};
 
 use Common::{
 	Environment::Values::DTO::{

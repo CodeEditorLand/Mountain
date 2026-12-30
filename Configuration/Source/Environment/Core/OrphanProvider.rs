@@ -25,14 +25,15 @@
 //!   Sky as `sky://progress/start`, `sky://notification/progress-update` and
 //!   `sky://notification/progress-end`; report/end for an unknown handle is an
 //!   idempotent `Ok(())`.
-//! - `Common::Services::Surface::Terminal::ShellIntegration::Trait`: shell-integration registrations live
-//!   in `ApplicationState.Feature.MainThread.Services.ShellIntegrations` keyed
-//!   by the terminal id; `GetShellIntegration` answers `Ok(None)` until a
-//!   provider is registered for a live terminal and otherwise reports the
-//!   terminal's cwd and shell type; `ExecuteCommand` writes `CommandLine` plus
-//!   CR into the terminal's PTY input channel and returns `FeatureNotAvailable`
-//!   when no shell integration is registered, the terminal is missing, or its
-//!   input channel is absent; `GetShellType` maps the terminal's shell label to
+//! - `Common::Services::Surface::Terminal::ShellIntegration::Trait`:
+//!   shell-integration registrations live in
+//!   `ApplicationState.Feature.MainThread.Services.ShellIntegrations` keyed by
+//!   the terminal id; `GetShellIntegration` answers `Ok(None)` until a provider
+//!   is registered for a live terminal and otherwise reports the terminal's cwd
+//!   and shell type; `ExecuteCommand` writes `CommandLine` plus CR into the
+//!   terminal's PTY input channel and returns `FeatureNotAvailable` when no
+//!   shell integration is registered, the terminal is missing, or its input
+//!   channel is absent; `GetShellType` maps the terminal's shell label to
 //!   `TerminalShellType` (`None` when unknown).
 //! - Refuses a shell-integration registration for an unknown terminal and a
 //!   command on a terminal without a PTY input channel with

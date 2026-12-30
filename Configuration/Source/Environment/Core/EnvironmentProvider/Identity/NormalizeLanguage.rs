@@ -5,11 +5,7 @@
 /// `Common::Localization::NormalizeLanguage` owner.
 pub fn Fn(Raw:&str) -> String { Common::Localization::NormalizeLanguage(Raw) }
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	sync::OnceLock,
-};
+use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, sync::OnceLock};
 
 use Common::{
 	Environment::Values::DTO::{

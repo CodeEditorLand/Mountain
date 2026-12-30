@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Mutex<BTreeMap<String, bool>>`: process-wide logger
+//! - `Fn() -> &'static Mutex<BBTreeMap<String, bool>>`: process-wide logger
 //!   visibility flags keyed by logger name.
 //!
 //! ## Limits
@@ -11,13 +11,12 @@
 
 /// Process-wide logger visibility flags keyed by logger name.
 pub(in crate::IPC::WindServiceHandlers::Shared::LoggerRegistry) fn Fn()
--> &'static Mutex<BTreeMap<String, bool>> {
-	static Visible:OnceLock<Mutex<BTreeMap<String, bool>>> = OnceLock::new();
+-> &'static Mutex<BBTreeMap<String, bool>> {
+	static Visible:OnceLock<Mutex<BBTreeMap<String, bool>>> = OnceLock::new();
 
-	Visible.get_or_init(|| Mutex::new(BTreeMap::new()))
+	Visible.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
-use std::{
-	collections::BTreeMap,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
+
+use bbtree::unsync::BBTreeMap;

@@ -16,7 +16,6 @@
 //!
 //! - Synthesized metadata only; no command handler is invoked.
 
-use std::collections::BTreeSet;
 
 use Reactor::{
 	Routing::Contract,
@@ -42,7 +41,7 @@ fn Fn() {
 
 	let Earlier = Support::Earlier_Than_Descriptors();
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Command in Rows {
 		Seen.insert(Command.wire.to_string());
@@ -158,3 +157,5 @@ fn Fn() {
 		Support::Expected_Capability_Count()
 	);
 }
+
+use bbtree::unsync::BBTreeSet;

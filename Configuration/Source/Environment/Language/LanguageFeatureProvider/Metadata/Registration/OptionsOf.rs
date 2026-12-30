@@ -5,7 +5,6 @@ pub(crate) fn Fn(DTO:&ProviderRegistrationDTO) -> Option<&Value> {
 	DTO.Options.as_ref()
 }
 
-use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;

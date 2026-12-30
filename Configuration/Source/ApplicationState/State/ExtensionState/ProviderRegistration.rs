@@ -5,7 +5,7 @@
 //! - `Struct`: holds language providers in a `BBTreeMap<u64, ...>` keyed by
 //!   handle (reactor mode: a `Reactor::Handle::Handle` reading the same ordered
 //!   view from immutable snapshots).
-//! - `GetProviders() -> HashMap<u32, ProviderRegistrationDTO>`: returns all
+//! - `GetProviders() -> BBTreeMap<u32, ProviderRegistrationDTO>`: returns all
 //!   providers keyed by their `u32` handle.
 //! - `RegisterProvider(<handle>, <provider>)`: inserts or replaces the provider
 //!   and logs under the `provider-register` tag.
@@ -123,7 +123,6 @@ pub mod Reactor;
 #[cfg(all(test, not(feature = "ReactorExtensionState")))]
 mod Test;
 
-use std::collections::HashMap;
 #[cfg(not(feature = "ReactorExtensionState"))]
 use std::sync::Arc;
 

@@ -9,7 +9,6 @@ pub fn Fn(ViewType:&str, Resource:&str) -> Option<CustomEditorDocumentState> {
 
 use std::sync::{Arc, Mutex, OnceLock};
 
-use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,

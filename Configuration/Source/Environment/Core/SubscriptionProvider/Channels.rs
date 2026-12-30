@@ -4,11 +4,10 @@
 /// reader; not consulted for delivery).
 pub fn Fn() -> Vec<String> { Registry::Fn().lock().keys().cloned().collect() }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	sync::OnceLock,
-};
+use std::sync::OnceLock;
 
 use parking_lot::Mutex;
 
 use super::Registry;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

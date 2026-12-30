@@ -4,8 +4,8 @@
 /// (`HTTPEnable : 1` -> `("HTTPEnable", "1")`).
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Text:&str,
-) -> std::collections::BTreeMap<String, String> {
-	let mut Fields = std::collections::BTreeMap::new();
+) -> BBTreeMap<String, String> {
+	let mut Fields = BBTreeMap::new();
 
 	for Line in Text.lines() {
 		let Some((Key, Value_)) = Line.split_once(':') else {
@@ -24,15 +24,12 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	Fields
 }
 
-use std::{
-	collections::BTreeMap,
-	io::Write,
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
+use std::{io::Write, path::PathBuf, sync::{Mutex, OnceLock}};
 
 use serde_json::{Value, json};
 
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
+
+use bbtree::unsync::BBTreeMap;

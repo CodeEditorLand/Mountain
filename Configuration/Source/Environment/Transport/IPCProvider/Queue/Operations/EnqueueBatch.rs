@@ -47,10 +47,7 @@ pub fn Fn(SideCarIdentifier:&str, Notifications:Vec<(String, Value)>) -> usize {
 	Depth
 }
 
-use std::{
-	collections::{HashMap, VecDeque},
-	sync::{Mutex, OnceLock},
-};
+use std::{collections::VecDeque, sync::{Mutex, OnceLock}};
 
 use serde_json::Value;
 use Vine::Client;
@@ -64,3 +61,4 @@ use super::super::{
 		State::Fn as State,
 	},
 };
+

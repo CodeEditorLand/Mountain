@@ -15,7 +15,6 @@
 //! - Compatibility shim only; it is not the single-source path and MUST NOT
 //!   gain new routing policy.
 
-use std::collections::BTreeMap;
 
 use Reactor::Routing::{Candidate, Fidelity, Route};
 
@@ -24,7 +23,7 @@ use crate::IPC::ReactorParity::{Entry::Entry, Source::Source};
 
 /// Build the merged entries directly from the generated fact tables.
 pub fn Entries() -> Vec<Entry> {
-	let mut Entries:BTreeMap<&'static str, Entry> = BTreeMap::new();
+	let mut Entries:BBTreeMap<&'static str, Entry> = BBTreeMap::new();
 
 	for &(Domain, Method, _) in crate::EffectClaims::Rows {
 		Merge(
@@ -63,7 +62,7 @@ pub fn Entries() -> Vec<Entry> {
 
 /// Merge every `Generated::RPC` table into `Entries`.
 #[cfg(feature = "Surface_Generated")]
-fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
+fn Collect_RPC(Entries:&mut BBTreeMap<&'static str, Entry>) {
 	use crate::Generated::RPC;
 
 	for Method in RPC::METHODS {
@@ -137,7 +136,7 @@ fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 
 /// Merge every compiled command descriptor into `Entries`.
 #[cfg(feature = "ReactorCommands")]
-fn Collect_Descriptors(Entries:&mut BTreeMap<&'static str, Entry>) {
+fn Collect_Descriptors(Entries:&mut BBTreeMap<&'static str, Entry>) {
 	for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
 		Merge(
 			Entries,
@@ -165,8 +164,8 @@ fn Collect_Descriptors(Entries:&mut BTreeMap<&'static str, Entry>) {
 }
 
 /// Merge one contribution into `Entries` by surface name.
-fn Merge(Entries:&mut BTreeMap<&'static str, Entry>, Contribution:Entry) {
-	use std::collections::btree_map::Entry as MapEntry;
+fn Merge(Entries:&mut BBTreeMap<&'static str, Entry>, Contribution:Entry) {
+	use bbtree::unsync::map::Entry as MapEntry;
 
 	match Entries.entry(Contribution.surface) {
 		MapEntry::Vacant(Position) => {
@@ -204,3 +203,5 @@ fn Merge(Entries:&mut BTreeMap<&'static str, Entry>, Contribution:Entry) {
 		},
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -30,7 +30,7 @@
 pub(crate) fn Fn(
 	Url:&str,
 
-	Env:&std::collections::BTreeMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 ) -> String {
 	if Bypassed(Url, Env) {
 		return String::from("DIRECT");
@@ -59,7 +59,7 @@ pub(crate) fn Fn(
 pub(crate) fn Bypassed(
 	Url:&str,
 
-	Env:&std::collections::BTreeMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 ) -> bool {
 	let (_, Host, Port) = Parse_URL(Url);
 
@@ -155,11 +155,10 @@ pub(crate) fn Parse_URL(Url:&str) -> (String, String, u16) {
 
 #[cfg(test)]
 mod Test {
-	use std::collections::BTreeMap;
 
 	use super::Fn as Resolve;
 
-	fn Env(Pairs:&[(&str, &str)]) -> BTreeMap<String, String> {
+	fn Env(Pairs:&[(&str, &str)]) -> BBTreeMap<String, String> {
 		Pairs
 			.iter()
 			.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
@@ -224,3 +223,5 @@ mod Test {
 		);
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

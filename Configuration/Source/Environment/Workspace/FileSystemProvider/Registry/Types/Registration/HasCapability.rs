@@ -7,7 +7,6 @@ impl Registration {
 	}
 }
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

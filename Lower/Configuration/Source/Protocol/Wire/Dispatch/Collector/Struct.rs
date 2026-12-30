@@ -7,9 +7,10 @@ pub(crate) struct Struct<'a> {
 	pub(crate) Names:BBTreeSet<String>,
 
 	/// The IPC vocabulary constants the constant arm patterns resolve through.
-	pub(crate) Vocabulary:&'a BTreeMap<String, String>,
+	pub(crate) Vocabulary:&'a BBTreeMap<String, String>,
 }
 
-use std::collections::BTreeMap;
 
 use bbtree::unsync::BBTreeSet;
+
+use bbtree::unsync::BBTreeMap;

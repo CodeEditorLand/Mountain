@@ -28,7 +28,7 @@
 pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let URL = M!(Arguments |> Key(0) |> Texted |> Or(""));
 
-	let Env:std::collections::BTreeMap<String, String> =
+	let Env:BBTreeMap<String, String> =
 		Hosted::Environment::Read::Vars().into_iter().collect();
 
 	Ok(json!(crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Env_Proxy::Fn(&URL, &Env)))
@@ -36,13 +36,12 @@ pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 #[cfg(test)]
 mod Test {
-	use std::collections::BTreeMap;
 
 	use crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Env_Proxy::Fn as Env_Proxy;
 
 	#[test]
 	fn HTTPS_Uses_HTTPS_Variable_And_Strips_Scheme() {
-		let Env:BTreeMap<String, String> = [
+		let Env:BBTreeMap<String, String> = [
 			("HTTP_PROXY".to_string(), "http://10.0.0.1:3128".to_string()),
 			(
 				"HTTPS_PROXY".to_string(),
@@ -65,7 +64,7 @@ mod Test {
 
 	#[test]
 	fn All_Proxy_Fallback_Supports_Socks() {
-		let Env:BTreeMap<String, String> =
+		let Env:BBTreeMap<String, String> =
 			[("ALL_PROXY".to_string(), "socks5://127.0.0.1:1080".to_string())]
 				.into_iter()
 				.collect();
@@ -78,7 +77,7 @@ mod Test {
 
 	#[test]
 	fn No_Proxy_Makes_Resolved_Result_Direct() {
-		let Env:BTreeMap<String, String> = [
+		let Env:BBTreeMap<String, String> = [
 			("HTTPS_PROXY".to_string(), "http://10.0.0.2:8443".to_string()),
 			("no_proxy".to_string(), "localhost, .corp.internal".to_string()),
 		]
@@ -95,3 +94,5 @@ mod Test {
 }
 
 use serde_json::{Value, json};
+
+use bbtree::unsync::BBTreeMap;

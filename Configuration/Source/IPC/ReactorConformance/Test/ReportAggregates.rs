@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::ReportAggregates: certificates aggregate per surface and family, and only behavioural checks earn Exact
 
-use std::collections::BTreeSet;
 
 use Reactor::{
 	Conformance::{OracleKind, Report},
@@ -153,7 +152,7 @@ fn Fn() {
 		);
 	}
 
-	let Folded_Pairs:BTreeSet<(String, String)> = Certificates
+	let Folded_Pairs:BBTreeSet<(String, String)> = Certificates
 		.iter()
 		.map(|Certificate| {
 			(
@@ -254,7 +253,7 @@ fn Fn() {
 				.map(|Check| Check.surface.clone())
 				.collect::<Vec<_>>()
 		})
-		.collect::<BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect();
 
@@ -365,7 +364,7 @@ fn Fn() {
 				Suite.len()
 			);
 
-			let Surfaces:BTreeSet<&str> = Suite
+			let Surfaces:BBTreeSet<&str> = Suite
 				.checks()
 				.iter()
 				.map(|Check| Check.surface.as_str())
@@ -398,7 +397,7 @@ fn Fn() {
 	{
 		let Descriptors = crate::IPC::ReactorCommands::Descriptor::All::Fn();
 
-		let Wires:BTreeSet<&'static str> =
+		let Wires:BBTreeSet<&'static str> =
 			Descriptors.iter().map(|Descriptor| Descriptor.wire).collect();
 
 		assert_eq!(Wires.len(), Descriptors.len());
@@ -543,7 +542,7 @@ fn Fn() {
 
 		let Catalog = Catalog::Current();
 
-		let Behavioural_Surfaces:BTreeSet<String> =
+		let Behavioural_Surfaces:BBTreeSet<String> =
 			Expected.iter().cloned().collect();
 
 		let mut Checked = 0usize;
@@ -669,3 +668,5 @@ fn Fn() {
 
 	assert!(Empty.certificates().is_empty());
 }
+
+use bbtree::unsync::BBTreeSet;

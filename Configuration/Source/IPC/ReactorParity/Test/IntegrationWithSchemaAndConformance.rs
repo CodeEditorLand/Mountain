@@ -44,7 +44,7 @@ fn Fn() {
 		// above keeps every non-descriptor catalog surface Unverified.
 		let Exact = crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn();
 
-		let Exact_Set:std::collections::BTreeSet<&str> =
+		let Exact_Set:BBTreeSet<&str> =
 			Exact.iter().map(String::as_str).collect();
 
 		let mut Expected:Vec<String> = Catalog
@@ -98,3 +98,5 @@ fn Fn() {
 		}
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

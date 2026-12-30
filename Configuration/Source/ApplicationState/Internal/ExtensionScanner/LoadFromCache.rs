@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<BinaryDir>, <ScanPaths>) -> Result<Option<HashMap<String,
+//! - `Fn(<BinaryDir>, <ScanPaths>) -> Result<Option<BBTreeMap<String,
 //!   ExtensionDescriptionStateDTO>>, Error_Common::Enum>`: loads
 //!   `extensions.manifest.json` from `BinaryDir` or `BinaryDir/../Resources`
 //!   and hydrates the DTOs into a map keyed by extension id. Each row's
@@ -70,7 +70,7 @@ pub async fn Fn(
 
 	ScanPaths:&[PathBuf],
 ) -> Result<
-	Option<HashMap<String, ExtensionDescriptionStateDTO>>,
+	Option<BBTreeMap<String, ExtensionDescriptionStateDTO>>,
 	Error_Common::Enum,
 > {
 	// Probe 1: alongside the binary (dev / repo run).
@@ -172,8 +172,8 @@ pub async fn Fn(
 	}
 
 	// --- Hydrate into ExtensionDescriptionStateDTO ---
-	let mut Map:HashMap<String, ExtensionDescriptionStateDTO> =
-		HashMap::with_capacity(Blob.extensions.len());
+	let mut Map:BBTreeMap<String, ExtensionDescriptionStateDTO> =
+		BBTreeMap::with_capacity(Blob.extensions.len());
 
 	// Built-in entries record `extensions/<dir>`. The real extension root is
 	// whatever `ScanPathConfigure` resolved for this run, so the directory name
@@ -407,11 +407,7 @@ mod MaxCacheAge;
 #[cfg(test)]
 mod Test;
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	time::Duration,
-};
+use std::{path::{Path, PathBuf}, time::Duration};
 
 use Common::Error::Common as Error_Common;
 use serde::Deserialize;
@@ -424,3 +420,5 @@ use crate::{
 	},
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

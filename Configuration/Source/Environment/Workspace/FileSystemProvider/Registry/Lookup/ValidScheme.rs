@@ -6,7 +6,6 @@ pub(crate) fn Fn(Scheme:&str) -> bool {
 	Common::URI::Scheme::Validate::SchemeSyntax(Scheme)
 }
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

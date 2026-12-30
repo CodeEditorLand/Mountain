@@ -19,10 +19,10 @@ impl Struct {
 
 		let Old = guard.WorkSpaceFolders.clone();
 
-		let OldURIs:std::collections::HashSet<String> =
+		let OldURIs:BBTreeSet<String> =
 			Old.iter().map(|F| F.URI.to_string()).collect();
 
-		let NewURIs:std::collections::HashSet<String> =
+		let NewURIs:BBTreeSet<String> =
 			folders.iter().map(|F| F.URI.to_string()).collect();
 
 		let Added:Vec<WorkSpaceFolderStateDTO> = folders
@@ -104,3 +104,5 @@ use crate::{
 	},
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeSet;

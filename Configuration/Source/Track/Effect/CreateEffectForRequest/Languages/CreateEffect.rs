@@ -49,12 +49,12 @@ pub fn Fn<R:Runtime>(
 					.ScannedExtensions
 					.clone();
 
-				let Snapshot:HashMap<String, crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct> = scanned
+				let Snapshot:BBTreeMap<String, crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct> = scanned
 					.range_cloned::<String, _>(..)
 					.collect();
 
-				let mut merged:HashMap<String, serde_json::Map<String, Value>> =
-					HashMap::new();
+				let mut merged:BBTreeMap<String, serde_json::Map<String, Value>> =
+					BBTreeMap::new();
 
 				for DTO in Snapshot.values() {
 					let Contributes =
@@ -372,7 +372,6 @@ pub fn Fn<R:Runtime>(
 	}
 }
 
-use std::collections::HashMap;
 
 use Common::LanguageFeature::Registry::Trait as _;
 use serde_json::{Value, json};
@@ -382,3 +381,5 @@ use crate::{
 	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

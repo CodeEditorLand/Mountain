@@ -16,7 +16,7 @@
 //!
 //! ## Default mode (`not(feature = "ReactorMainThread")`)
 //!
-//! - `Struct` is `Legacy`, the original `parking_lot::Mutex<BTreeMap<String,
+//! - `Struct` is `Legacy`, the original `parking_lot::Mutex<BBTreeMap<String,
 //!   Value>>` registry, with every method below unchanged.
 
 #[cfg(not(feature = "ReactorMainThread"))]
@@ -29,13 +29,13 @@ pub type Struct =
 
 /// In-memory key/value registry for one MainThread feature family.
 ///
-/// This is the default implementation (mutex + `BTreeMap`); under
+/// This is the default implementation (mutex + `BBTreeMap`); under
 /// `ReactorMainThread` it remains available as `Core::SharedRegistry` for
 /// callers that deliberately stay synchronous.
 #[derive(Default)]
 pub struct Legacy {
 	/// Entries keyed by a string identifier; values are opaque JSON.
-	Entries:Mutex<BTreeMap<String, Value>>,
+	Entries:Mutex<BBTreeMap<String, Value>>,
 }
 
 pub mod New;
@@ -74,10 +74,9 @@ pub mod Increment;
 
 pub mod Clear;
 
-use std::{
-	collections::BTreeMap,
-	sync::atomic::{AtomicU64, Ordering as AtomicOrdering},
-};
+use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use parking_lot::Mutex;
 use serde_json::{Value, json};
+
+use bbtree::unsync::BBTreeMap;

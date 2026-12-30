@@ -26,15 +26,11 @@ impl MarkerState {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	},
-};
+	};
 
-use bbtree::BBTreeMap;
 use Common::StatusBar::DTO::Struct;
 
 use crate::{

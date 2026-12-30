@@ -6,14 +6,14 @@
 //!   prompts keyed by request id. Two storage modes share the same public read
 //!   surface:
 //!   - Default (`not(feature = "ReactorUIState")`): an
-//!     `Arc<Mutex<HashMap<String, oneshot::Sender<Result<Value,
+//!     `Arc<Mutex<BBTreeMap<String, oneshot::Sender<Result<Value,
 //!     Error_Common::Enum>>>>>` mutated under a `parking_lot::Mutex`; every
 //!     method is synchronous.
 //!   - `ReactorUIState`: the pending request map (and every oneshot sender in
 //!     it) is owned by one typed reactor
 //!     (`Reactor::UIStateReactor::UIStateReactor`) and reached through a
 //!     cheaply cloneable handle (`Reactor::Handle::Handle`). There is no
-//!     `Arc<Mutex<HashMap<...>>>` in this path. `AddPendingRequest`,
+//!     `Arc<Mutex<BBTreeMap<...>>>` in this path. `AddPendingRequest`,
 //!     `RemovePendingRequest` and `ClearAll` are `async fn` typed commands sent
 //!     to the owning actor; `Count`, `Contains` and `GetPendingRequests` stay
 //!     synchronous and read an immutable snapshot of pending ids from
@@ -109,3 +109,4 @@ use Common::Error::Common as Error_Common;
 
 #[cfg(not(feature = "ReactorUIState"))]
 use crate::dev_log;
+

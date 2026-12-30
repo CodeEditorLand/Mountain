@@ -18,12 +18,12 @@ fn Fn() {
 			}
 		};
 
-		let OwnerA = HashMap::from([
+		let OwnerA = BBTreeMap::from([
 			("file:///shared.rs".to_string(), vec![Marker("a-shared")]),
 			("file:///a.rs".to_string(), vec![Marker("a-only")]),
 		]);
 
-		let OwnerB = HashMap::from([(
+		let OwnerB = BBTreeMap::from([(
 			"file:///shared.rs".to_string(),
 			vec![Marker("b-shared")],
 		)]);
@@ -69,7 +69,7 @@ fn Fn() {
 		State
 			.SetByOwner(
 				"owner-a".to_string(),
-				HashMap::from([(
+				BBTreeMap::from([(
 					"file:///fresh.rs".to_string(),
 					vec![Marker("fresh")],
 				)]),
@@ -87,7 +87,7 @@ fn Fn() {
 		);
 
 		// Inserting an empty owner map keeps the owner key.
-		State.SetByOwner("empty".to_string(), HashMap::new()).await;
+		State.SetByOwner("empty".to_string(), BBTreeMap::new()).await;
 
 		assert!(State.GetByOwner("empty").is_empty());
 
@@ -121,8 +121,9 @@ fn Fn() {
 	});
 }
 
-use std::collections::HashMap;
 
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 use crate::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct as DiagnosticsState;
+
+use bbtree::unsync::BBTreeMap;

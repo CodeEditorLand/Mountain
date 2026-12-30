@@ -258,7 +258,6 @@ fn register_and_unregister_from_params() {
 	);
 }
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

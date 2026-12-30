@@ -17,7 +17,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
 	/// Discovered services keyed by service name.
-	pub services:HashMap<String, ServiceInfo::Struct>,
+	pub services:BBTreeMap<String, ServiceInfo::Struct>,
 
 	/// Unix epoch timestamp in milliseconds of the last discovery pass.
 	pub last_discovery:u64,
@@ -26,8 +26,9 @@ pub struct Struct {
 	pub discovery_interval:u64,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::IPC::StatusReporter::Health::ServiceInfo;
+
+use bbtree::unsync::BBTreeMap;

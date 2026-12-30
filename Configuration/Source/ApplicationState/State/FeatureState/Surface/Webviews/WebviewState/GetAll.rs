@@ -3,13 +3,13 @@
 impl Struct {
 	/// Gets all active webviews.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub fn GetAll(&self) -> HashMap<String, WebviewStateDTO> {
+	pub fn GetAll(&self) -> BBTreeMap<String, WebviewStateDTO> {
 		self.ActiveWebviews.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Gets all active webviews from the latest immutable snapshot.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub fn GetAll(&self) -> HashMap<String, WebviewStateDTO> {
+	pub fn GetAll(&self) -> BBTreeMap<String, WebviewStateDTO> {
 		self.Webviews.Read(|Tables| {
 			Tables
 				.ActiveWebviews
@@ -22,7 +22,7 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use serde_json::Value;

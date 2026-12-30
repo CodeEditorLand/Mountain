@@ -154,20 +154,17 @@ fn TempDirectory(Prefix:&str) -> std::path::PathBuf {
 }
 
 /// Reads a persisted memento file into a map.
-fn ReadMap(Path:&std::path::Path) -> HashMap<String, Value> {
+fn ReadMap(Path:&std::path::Path) -> BBTreeMap<String, Value> {
 	crate::ApplicationState::Internal::Persistence::MementoStore::Load_Result(
 		Path,
 	)
 	.expect("load persisted memento")
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-};
+	};
 
 use serde_json::{Value, json};
 
@@ -176,3 +173,4 @@ use crate::ApplicationState::State::{
 	ApplicationState::Struct as ApplicationState,
 	ConfigurationState::MementoChange::Target::Enum as Target,
 };
+

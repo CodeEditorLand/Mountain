@@ -28,7 +28,6 @@ pub(crate) fn Fn(Options:&Value) -> (Vec<Value>, Vec<Value>) {
 	}
 }
 
-use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;

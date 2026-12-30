@@ -1,6 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Reactor::Command: Command
 
-use std::collections::HashMap;
 
 use tokio::sync::oneshot;
 
@@ -38,9 +37,11 @@ pub enum Command {
 	/// Replaces every scanned extension with the supplied map.
 	SetAll {
 		/// Complete replacement map keyed by identifier.
-		extensions:HashMap<String, ExtensionDescriptionStateDTO>,
+		extensions:BBTreeMap<String, ExtensionDescriptionStateDTO>,
 
 		/// Completes after the replacement snapshot has been published.
 		reply:oneshot::Sender<()>,
 	},
 }
+
+use bbtree::unsync::BBTreeMap;

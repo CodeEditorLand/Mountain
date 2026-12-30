@@ -11,7 +11,7 @@ impl Struct {
 				cache_hits:0,
 				cache_misses:0,
 				cache_size:0,
-				cached_messages:HashMap::new(),
+				cached_messages:BBTreeMap::new(),
 			})),
 
 			performance_stats:Arc::new(Mutex::new(PerformanceStats {
@@ -30,3 +30,5 @@ impl Struct {
 }
 
 use super::*;
+
+use bbtree::unsync::BBTreeMap;

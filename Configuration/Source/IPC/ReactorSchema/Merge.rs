@@ -12,7 +12,6 @@
 //! - Merging keeps the first row's signature, contract and provenance; it does
 //!   not union sources or fill fields from later rows.
 
-use std::collections::BTreeMap;
 
 use Reactor::{
 	Routing::{Contract, Kind},
@@ -35,6 +34,8 @@ pub const fn Unknown_Contract() -> Contract {
 }
 
 /// Insert `Descriptor` unless a descriptor with the same id is already present.
-pub fn Merge(Into:&mut BTreeMap<String, Descriptor>, Descriptor:Descriptor) {
+pub fn Merge(Into:&mut BBTreeMap<String, Descriptor>, Descriptor:Descriptor) {
 	Into.entry(Descriptor.id.clone()).or_insert(Descriptor);
 }
+
+use bbtree::unsync::BBTreeMap;

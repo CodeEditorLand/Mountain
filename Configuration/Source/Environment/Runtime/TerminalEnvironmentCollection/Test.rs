@@ -30,7 +30,7 @@ fn applies_mutations_and_serializes_numeric_kinds() {
 
 	Prepend(Ext, "PREPENDED".to_string(), "head-".to_string());
 
-	let mut Environment = HashMap::new();
+	let mut Environment = BBTreeMap::new();
 
 	Environment.insert("APPENDED".to_string(), "base".to_string());
 
@@ -83,7 +83,7 @@ fn applies_mutations_and_serializes_numeric_kinds() {
 	Clear(Ext);
 }
 
-use std::{collections::HashMap, sync::OnceLock};
+use std::sync::OnceLock;
 
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};

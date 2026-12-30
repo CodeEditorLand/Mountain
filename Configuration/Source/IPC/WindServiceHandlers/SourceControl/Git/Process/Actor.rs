@@ -45,10 +45,7 @@
 //! - Tokens are supplied by the handle's monotonic counter and never reused;
 //!   generations are minted by the actor per `Begin` attempt.
 
-use std::{
-	collections::{BTreeMap, VecDeque},
-	sync::Arc,
-};
+use std::{collections::VecDeque, sync::Arc};
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
@@ -118,7 +115,7 @@ struct Entry {
 /// Single-owner actor for `git` subprocess lifecycle and PID accounting.
 pub struct GitProcessActor {
 	/// Tracked invocations keyed by actor token.
-	Entries:BTreeMap<u64, Entry>,
+	Entries:BBTreeMap<u64, Entry>,
 
 	/// Queued tokens in FIFO order.
 	Queue:VecDeque<u64>,
@@ -162,7 +159,7 @@ impl GitProcessActor {
 	/// publishing status to `Status`.
 	pub fn new(Bounds:Limits, Status:Latest<Arc<Status>>) -> Self {
 		Self {
-			Entries:BTreeMap::new(),
+			Entries:BBTreeMap::new(),
 
 			Queue:VecDeque::new(),
 
@@ -1096,3 +1093,5 @@ impl Reactor for GitProcessActor {
 		}
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

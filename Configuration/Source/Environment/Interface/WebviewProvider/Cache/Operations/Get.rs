@@ -9,11 +9,7 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> Option<String> {
 		.map(|Entry| Entry.HTML.clone())
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-	time::Instant,
-};
+use std::{sync::{Mutex, OnceLock}, time::Instant};
 
 use super::{
 	super::State::{
@@ -26,3 +22,4 @@ use super::{
 	Put::Fn as Put,
 };
 use self::Fn as Get;
+

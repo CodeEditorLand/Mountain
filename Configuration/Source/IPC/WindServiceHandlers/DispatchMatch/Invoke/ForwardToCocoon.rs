@@ -109,7 +109,6 @@ pub mod Accounting {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
-
 	use ::Reactor::Ring;
 
 	/// Maximum forwarding gap entries retained by the bounded ring.

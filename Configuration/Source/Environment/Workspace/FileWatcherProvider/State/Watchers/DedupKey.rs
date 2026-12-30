@@ -9,14 +9,8 @@
 /// (or worse) FS-event traffic and burning kernel handles.
 pub(crate) type Type = (PathBuf, bool, Option<String>);
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
+use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
-use bbtree::unsync::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,

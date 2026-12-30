@@ -27,7 +27,6 @@
 //!
 //! - No handler is executed and no production decoder is invoked.
 
-use std::collections::BTreeSet;
 
 use Reactor::Codec::Shape;
 use serde_json::{Map, Value, json};
@@ -168,7 +167,7 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 
 	assert_eq!(Wires, Expected);
 
-	let Unique:BTreeSet<&str> = Wires.iter().copied().collect();
+	let Unique:BBTreeSet<&str> = Wires.iter().copied().collect();
 
 	assert_eq!(Unique.len(), Wires.len());
 
@@ -866,3 +865,5 @@ fn Canonical_Command_Methods_Share_Descriptor_Shapes() {
 
 	assert!(Agreed_Args > 0, "no positional-only command wires were compared");
 }
+
+use bbtree::unsync::BBTreeSet;

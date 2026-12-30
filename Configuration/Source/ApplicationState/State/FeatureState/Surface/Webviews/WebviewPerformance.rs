@@ -31,9 +31,8 @@ pub struct Struct {
 	pub PauseStartedAtMs:u64,
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use bbtree::BBTreeMap;
 use serde_json::Value;
 
 use crate::{

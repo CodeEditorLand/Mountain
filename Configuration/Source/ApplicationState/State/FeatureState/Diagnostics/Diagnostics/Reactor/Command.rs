@@ -1,6 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Reactor::Command: Command
 
-use std::collections::HashMap;
 
 use tokio::sync::oneshot;
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
@@ -13,7 +12,7 @@ pub enum Command {
 		owner:String,
 
 		/// Complete resource map for the owner.
-		diagnostics:HashMap<String, Vec<MarkerDataDTO>>,
+		diagnostics:BBTreeMap<String, Vec<MarkerDataDTO>>,
 
 		/// Completes after the new snapshot has been published.
 		reply:oneshot::Sender<()>,
@@ -64,3 +63,5 @@ pub enum Command {
 		reply:oneshot::Sender<()>,
 	},
 }
+
+use bbtree::unsync::BBTreeMap;

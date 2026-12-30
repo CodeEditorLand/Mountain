@@ -68,7 +68,7 @@ fn Fn() {
 
 		#[cfg(not(feature = "ReactorMementos"))]
 		{
-			State.SetGlobalMemento(HashMap::from([
+			State.SetGlobalMemento(BBTreeMap::from([
 				("legacy".to_string(), json!(2)),
 				("added".to_string(), json!(3)),
 			]));
@@ -77,7 +77,7 @@ fn Fn() {
 		#[cfg(feature = "ReactorMementos")]
 		{
 			State
-				.SetGlobalMemento(HashMap::from([
+				.SetGlobalMemento(BBTreeMap::from([
 					("legacy".to_string(), json!(2)),
 					("added".to_string(), json!(3)),
 				]))
@@ -164,7 +164,7 @@ fn Fn() {
 
 		#[cfg(not(feature = "ReactorMementos"))]
 		{
-			State.SetWorkSpaceMemento(HashMap::from([(
+			State.SetWorkSpaceMemento(BBTreeMap::from([(
 				"w".to_string(),
 				json!("replaced"),
 			)]));
@@ -175,7 +175,7 @@ fn Fn() {
 		#[cfg(feature = "ReactorMementos")]
 		{
 			State
-				.SetWorkSpaceMemento(HashMap::from([(
+				.SetWorkSpaceMemento(BBTreeMap::from([(
 					"w".to_string(),
 					json!("replaced"),
 				)]))
@@ -202,10 +202,7 @@ fn Fn() {
 	});
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-};
+use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 
@@ -217,3 +214,5 @@ use crate::ApplicationState::State::ConfigurationState::{
 	},
 	Struct as ConfigurationState,
 };
+
+use bbtree::unsync::BBTreeMap;

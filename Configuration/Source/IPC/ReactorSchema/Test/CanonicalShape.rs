@@ -15,7 +15,6 @@
 //!
 //! - Invariants only; per-source metadata is checked by the sibling tests.
 
-use std::collections::BTreeSet;
 
 use Reactor::{
 	Routing::Kind,
@@ -189,7 +188,7 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 	);
 
 	// Namespace filters partition the schema.
-	let Namespaces:BTreeSet<&str> = Current
+	let Namespaces:BBTreeSet<&str> = Current
 		.iter()
 		.map(|Descriptor| Descriptor.namespace.as_str())
 		.collect();
@@ -236,3 +235,5 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 		}
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct<V>::WithCapacity(<Capacity>)`: keeps at most `Capacity` distinct
-//!   `resource` keys in a `BTreeMap`, i.e. the lexicographically smallest keys
+//!   `resource` keys in a `BBTreeMap`, i.e. the lexicographically smallest keys
 //!   seen so far.
 //! - `Offer(<Key>, <Value>, <Merge>)`: merges a duplicate key into the retained
 //!   entry in completion order, admits a new key when there is room or when it
@@ -35,7 +35,7 @@
 /// Bounded selector retaining at most `Capacity` distinct `resource` keys.
 pub(crate) struct Struct<V> {
 	/// Retained values keyed by resource, ordered lexicographically.
-	Entries:BTreeMap<String, Retained<V>>,
+	Entries:BBTreeMap<String, Retained<V>>,
 
 	/// Maximum number of retained entries (`offset + max_results`).
 	Capacity:usize,
@@ -53,7 +53,7 @@ struct Retained<V> {
 impl<V> Struct<V> {
 	/// Create an empty selector bounded to `Capacity` distinct keys.
 	pub(crate) fn WithCapacity(Capacity:usize) -> Self {
-		Self { Capacity, Entries:BTreeMap::new() }
+		Self { Capacity, Entries:BBTreeMap::new() }
 	}
 
 	/// Number of entries currently retained.
@@ -154,4 +154,4 @@ pub(crate) fn PageCapacity(Offset:usize, MaxResults:usize) -> usize {
 #[cfg(test)]
 mod Test;
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;

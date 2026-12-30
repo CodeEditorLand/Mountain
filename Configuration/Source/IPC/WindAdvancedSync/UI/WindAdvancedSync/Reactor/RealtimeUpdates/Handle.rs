@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::RealtimeUpdates::Handle: Handle
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
@@ -47,7 +47,7 @@ impl Handle {
 		Self::WithState(RealTimeUpdateManager {
 			LastBroadcast:0,
 
-			Subscribers:HashMap::new(),
+			Subscribers:BBTreeMap::new(),
 
 			UpdateQueue:Vec::new(),
 
@@ -176,3 +176,5 @@ impl Handle {
 			.await
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

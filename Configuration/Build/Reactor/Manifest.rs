@@ -5,7 +5,7 @@
 //! - `Entry`: one record row — the unit digest that produced `Output`.
 //! - `Root(Target) -> PathBuf`: `<Target>/land-build-reactor`, the shared
 //!   `Hosted::Cache::Manager` root for this cache.
-//! - `Read(Root, Target) -> BTreeMap<String, Entry>`: every valid manager entry
+//! - `Read(Root, Target) -> BBTreeMap<String, Entry>`: every valid manager entry
 //!   under namespace `mountain-script` (producer `FORMAT`, source the unit
 //!   digest, payload `{ Unit, Output }`) whose unit and output digests are
 //!   canonical, whose `Unit` equals the envelope source and whose relative path
@@ -68,10 +68,10 @@ fn Key_Of(Rel:&str, Unit:&str) -> Result<Hosted::Cache::Key::Key, String> {
 
 /// Read the manifest as a relative-path map; missing or malformed records are
 /// absent and every such unit re-transpiles.
-pub(super) fn Read(Root:&Path, Target:&Path) -> BTreeMap<String, Entry> {
+pub(super) fn Read(Root:&Path, Target:&Path) -> BBTreeMap<String, Entry> {
 	let Manager = Manager_For(Root);
 
-	let mut Entries = BTreeMap::new();
+	let mut Entries = BBTreeMap::new();
 
 	for Envelope in Manager.Entries() {
 		if Envelope.Namespace != NAMESPACE || Envelope.Producer != FORMAT {
@@ -106,7 +106,7 @@ pub(super) fn Read(Root:&Path, Target:&Path) -> BTreeMap<String, Entry> {
 pub(super) fn Write(
 	Root:&Path,
 
-	Entries:&BTreeMap<String, Entry>,
+	Entries:&BBTreeMap<String, Entry>,
 ) -> std::io::Result<()> {
 	let Manager = Manager_For(Root);
 
@@ -177,7 +177,5 @@ pub(super) fn Output_Path(Rel:&str, Target:&Path) -> Option<PathBuf> {
 	Some(Out)
 }
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+

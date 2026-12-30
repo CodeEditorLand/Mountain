@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Includes `OUT_DIR/ResourcePath.rs`, the Rust constants the Mountain build
-//!   script renders from the one typed `Rest::Bundle::ResourceTable`: the
+//!   script renders from the one typed `Common::Bundle::ResourceTable`: the
 //!   executable-relative `Resource_Root`, one module per host adapter with one
 //!   constant per host placement, the derived `Cocoon_Main_Script` entry and
 //!   the `Frontend` module for the fixed frontend roots.

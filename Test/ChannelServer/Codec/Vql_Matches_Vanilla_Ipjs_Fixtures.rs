@@ -36,7 +36,7 @@ fn Fn() {
 		"workspace": null,
 	});
 
-	// serde_json's default BTreeMap orders object keys alphabetically, so the
+	// serde_json's default BBTreeMap orders object keys alphabetically, so the
 	// encoded bytes are compared through a decode round-trip (the vanilla
 	// fixture bytes keep JS insertion order).
 	let Encoded = EncodeRequest::Fn(

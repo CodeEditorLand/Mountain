@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::Reactor::StateCommand: StateCommand
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use tokio::sync::oneshot;
 
@@ -39,7 +39,7 @@ pub enum StateCommand {
 	/// Replaces the whole enabled proposed-API map.
 	SetEnabledProposedAPIs {
 		/// Complete replacement map.
-		apis:HashMap<String, Vec<String>>,
+		apis:BBTreeMap<String, Vec<String>>,
 
 		/// Completes after the new snapshot has been published.
 		reply:oneshot::Sender<()>,
@@ -57,3 +57,5 @@ pub enum StateCommand {
 		reply:oneshot::Sender<()>,
 	},
 }
+
+use bbtree::unsync::BBTreeMap;

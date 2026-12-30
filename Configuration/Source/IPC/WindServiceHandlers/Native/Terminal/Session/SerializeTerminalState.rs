@@ -41,7 +41,7 @@ pub async fn Fn(
 
 	let mut Entries:Vec<(u64, _)> = All.into_iter().collect();
 
-	// `GetAll` collects into a `HashMap`; sort by id to keep the default
+	// `GetAll` collects into a `BBTreeMap`; sort by id to keep the default
 	// `BBTreeMap` ascending scan order in the serialized array.
 	Entries.sort_by_key(|(TerminalID, _)| *TerminalID);
 

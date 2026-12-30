@@ -442,8 +442,8 @@ mod Active {
 
 						// Descriptors are unique by kind and expose a
 						// consistent derived shape.
-						let mut Seen_Kinds:std::collections::BTreeSet<u8> =
-							std::collections::BTreeSet::new();
+						let mut Seen_Kinds:BBTreeSet<u8> =
+							BBTreeSet::new();
 
 						for Descriptor in Catalog.descriptors() {
 							assert!(Seen_Kinds.insert(Descriptor.kind as u8));

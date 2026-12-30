@@ -9,8 +9,8 @@
 //!   `logsLocation` and storage roots from it.
 //! - `Common::EnvironmentDescriptor::Schema::Const:&str`: the schema identifier
 //!   `Land.EnvironmentDescriptor/1`.
-//! - `Common::EnvironmentDescriptor::Schema::Fields:&[(&str, &str)]`: wire field
-//!   names paired with their TypeScript projection kind in wire order.
+//! - `Common::EnvironmentDescriptor::Schema::Fields:&[(&str, &str)]`: wire
+//!   field names paired with their TypeScript projection kind in wire order.
 //! - `Resolve::Fn(ApplicationHandle, ScanPaths) ->
 //!   Result<Common::EnvironmentDescriptor::Schema::Struct, String>`: resolves
 //!   every descriptor path from the existing policy owners

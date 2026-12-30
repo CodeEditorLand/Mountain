@@ -18,7 +18,6 @@ pub(crate) fn Fn(Params:&Value, Key:&str) -> Option<String> {
 	}
 }
 
-use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;

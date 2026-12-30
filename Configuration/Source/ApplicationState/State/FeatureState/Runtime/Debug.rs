@@ -87,15 +87,11 @@ mod DefaultTrue;
 #[cfg(test)]
 mod Test;
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-};
+	};
 
-use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 
 use crate::dev_log;

@@ -5,10 +5,10 @@ pub struct Struct {
 	pub active_editor:Option<String>,
 
 	/// Cursor line and column per editor.
-	pub cursor_positions:HashMap<String, (u32, u32)>,
+	pub cursor_positions:BBTreeMap<String, (u32, u32)>,
 
 	/// Selection start and end per editor.
-	pub selection_ranges:HashMap<String, (u32, u32)>,
+	pub selection_ranges:BBTreeMap<String, (u32, u32)>,
 
 	/// View visibility and zoom state.
 	pub view_state:ViewState,
@@ -20,11 +20,7 @@ pub struct Struct {
 	pub layout:LayoutState,
 }
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
+use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use serde::{Deserialize, Serialize};
 use tokio::time::interval;
@@ -42,3 +38,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

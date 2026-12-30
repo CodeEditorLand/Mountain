@@ -104,21 +104,20 @@ pub fn Wait(ID:u64, Millis:u64) -> Option<Result<(Value, bool), String>> {
 }
 
 /// The pending-slot map and its completion signal.
-fn Store() -> &'static (Mutex<HashMap<u64, Slot>>, Condvar) {
-	static Store:OnceLock<(Mutex<HashMap<u64, Slot>>, Condvar)> =
+fn Store() -> &'static (Mutex<BBTreeMap<u64, Slot>>, Condvar) {
+	static Store:OnceLock<(Mutex<BBTreeMap<u64, Slot>>, Condvar)> =
 		OnceLock::new();
 
-	Store.get_or_init(|| (Mutex::new(HashMap::new()), Condvar::new()))
+	Store.get_or_init(|| (Mutex::new(BBTreeMap::new()), Condvar::new()))
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Condvar,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicU64, Ordering},
-	},
-};
+	};
 
 use serde_json::Value;
+
+use bbtree::unsync::BBTreeMap;
