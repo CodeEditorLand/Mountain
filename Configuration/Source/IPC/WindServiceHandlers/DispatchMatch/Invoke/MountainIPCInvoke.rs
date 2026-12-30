@@ -403,7 +403,7 @@ pub async fn Fn(
 				// to the Echo path so the family gate forwards it instead of
 				// swallowing the ack.
 				Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Foundation::Vocabulary::IPC::Storage_Log_Storage
-					if !TierRoutesToNode("TierStorage") => {
+					if !FamilyRoutesToNode("storage") => {
 
 					// Emit `sky://storage/changed` so Wind's listen() bridge
 					// receives storage events for reactive consumers.
@@ -417,7 +417,7 @@ pub async fn Fn(
 				// `storage:close` is a client-side dispose: acknowledge without
 				// fabricating a storage-changed event.
 				Store::Foundation::Vocabulary::IPC::Storage_Close
-					if !TierRoutesToNode("TierStorage") => {
+					if !FamilyRoutesToNode("storage") => {
 					return Discard::Ack::Fn(Reason::New("Storage:Closed"));
 				},
 
@@ -472,7 +472,7 @@ pub async fn Fn(
 	// `NotifySavedConfiguration` reload notification, so the fast path
 	// declines that target and lets the arm below run.
 	#[cfg(feature = "ReactorCommands")]
-	if !TierRoutesToNode("TierFileSystem")
+	if !FamilyRoutesToNode("file")
 		&& !SavedConfigurationWire(
 			&RunTime.Environment,
 			command.as_str(),
@@ -565,17 +565,17 @@ pub async fn Fn(
 	if DomainFastPathApplies(
 		command.as_str(),
 		DomainFastPathTier {
-			StorageToNode:TierRoutesToNode("TierStorage"),
+			StorageToNode:FamilyRoutesToNode("storage"),
 
-			SearchToNode:TierRoutesToNode("TierSearch"),
+			SearchToNode:FamilyRoutesToNode("search"),
 
-			TerminalToNode:TierRoutesToNode("TierTerminal"),
+			TerminalToNode:FamilyRoutesToNode("terminal"),
 
-			OutputToNode:TierRoutesToNode("TierOutputChannel"),
+			OutputToNode:FamilyRoutesToNode("output"),
 
-			DebugToNode:TierRoutesToNode("TierDebug"),
+			DebugToNode:FamilyRoutesToNode("debug"),
 
-			GitToNode:TierRoutesToNode("TierSCM"),
+			GitToNode:FamilyRoutesToNode("git"),
 		},
 	) {
 		if let Some(Outcome) =
@@ -821,7 +821,7 @@ pub async fn Fn(
 			// resolves runtime env -> baked profile snapshot -> generated
 			// FeatureCore capability default. `FeatureCore::Validate` checks
 			// that every `TierGate::Routed` capability has exactly one
-			// `TierRoutesToNode("Tier<Name>")` gate here and no other gate
+			// `FamilyRoutesToNode("<prefix>")` gate here and no other gate
 			// exists. `NodeDeferred` keeps the Mountain arms and lets
 			// unimplemented family members defer to Cocoon via the
 			// unknown-command catch-all. The storage and git gates live with
@@ -832,21 +832,21 @@ pub async fn Fn(
 			_ if (command.starts_with("terminal:")
 				|| command.starts_with("localPty:"))
 
-				&& TierRoutesToNode("TierTerminal") =>
+				&& FamilyRoutesToNode("terminal") =>
 			{
 				forward_to_cocoon!("terminal", command, Arguments)
 			},
 
 			_ if command.starts_with("output:")
 
-				&& TierRoutesToNode("TierOutputChannel") =>
+				&& FamilyRoutesToNode("output") =>
 			{
 				forward_to_cocoon!("output", command, Arguments)
 			},
 
 			_ if command.starts_with("search:")
 
-				&& TierRoutesToNode("TierSearch") =>
+				&& FamilyRoutesToNode("search") =>
 			{
 				forward_to_cocoon!("search", command, Arguments)
 			},
@@ -854,7 +854,7 @@ pub async fn Fn(
 			_ if (command.starts_with("tree:")
 				|| command.starts_with("tree."))
 
-				&& TierRoutesToNode("TierTreeView") =>
+				&& FamilyRoutesToNode("tree") =>
 			{
 				forward_to_cocoon!("tree", command, Arguments)
 			},
@@ -864,7 +864,7 @@ pub async fn Fn(
 			// disk provider. Keep `model:` / `textFile:` under `TierModel`.
 			_ if command.starts_with("file:")
 
-				&& TierRoutesToNode("TierFileSystem") =>
+				&& FamilyRoutesToNode("file") =>
 			{
 				forward_to_cocoon!("file", command, Arguments)
 			},
@@ -872,7 +872,7 @@ pub async fn Fn(
 			_ if (command.starts_with("model:")
 				|| command.starts_with("textFile:"))
 
-				&& TierRoutesToNode("TierModel") =>
+				&& FamilyRoutesToNode("model") =>
 			{
 				forward_to_cocoon!("model", command, Arguments)
 			},
@@ -880,7 +880,7 @@ pub async fn Fn(
 			_ if (command.starts_with("language:")
 				|| command.starts_with("languages:"))
 
-				&& TierRoutesToNode("TierLanguageFeatures") =>
+				&& FamilyRoutesToNode("language") =>
 			{
 				forward_to_cocoon!("language", command, Arguments)
 			},
@@ -889,7 +889,7 @@ pub async fn Fn(
 				|| command.starts_with("extensionhostdebugservice:")
 				|| command.starts_with("extensionHostStarter:"))
 
-				&& TierRoutesToNode("TierDebug") =>
+				&& FamilyRoutesToNode("debug") =>
 			{
 				forward_to_cocoon!("debug", command, Arguments)
 			},
@@ -901,21 +901,21 @@ pub async fn Fn(
 
 			_ if command.starts_with("encryption:")
 
-				&& TierRoutesToNode("TierEncryption") =>
+				&& FamilyRoutesToNode("encryption") =>
 			{
 				forward_to_cocoon!("encryption", command, Arguments)
 			},
 
 			_ if command.starts_with("storage:")
 
-				&& TierRoutesToNode("TierStorage") =>
+				&& FamilyRoutesToNode("storage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
 
 			_ if command.starts_with("git:")
 
-				&& TierRoutesToNode("TierSCM") =>
+				&& FamilyRoutesToNode("git") =>
 			{
 				forward_to_cocoon!("scm", command, Arguments)
 			},
@@ -1211,7 +1211,7 @@ pub async fn Fn(
 			| Store::Foundation::Vocabulary::IPC::Storage_Keys
 			| Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items
 			| Store::Foundation::Vocabulary::IPC::Storage_Log_Storage
-				if TierRoutesToNode("TierStorage") =>
+				if FamilyRoutesToNode("storage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
@@ -5197,7 +5197,7 @@ use super::super::{
 		ApplySkyTabSnapshot::Fn as ApplySkyTabSnapshot,
 		NormalizeSkyTabGroups::Fn as NormalizeSkyTabGroups,
 	},
-	Tier::Routing::TierRoutesToNode::Fn as TierRoutesToNode,
+	Tier::Routing::FamilyRoutesToNode::Fn as FamilyRoutesToNode,
 };
 
 #[cfg(feature = "ReactorBestEffort")]

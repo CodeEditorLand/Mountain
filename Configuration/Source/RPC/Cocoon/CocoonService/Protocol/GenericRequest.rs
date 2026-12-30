@@ -3,13 +3,15 @@
 //! ## Contract
 //!
 //! - Declares `Commands`, `Dispatcher`, `FileSystem`, `Languages`,
-//!   `Parameters`, `Passthrough`, `Providers`, `Secrets` and `WindowDialogs`.
+//!   `Parameters`, `Passthrough`, `Providers` and `WindowDialogs`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; `Commands`, `Dispatcher`,
-//!   `FileSystem`, `Languages`, `Parameters`, `Passthrough`, `Providers`,
-//!   `Secrets` and `WindowDialogs` own request handling.
+//!   `FileSystem`, `Languages`, `Parameters`, `Passthrough`, `Providers` and
+//!   `WindowDialogs` own request handling. Secret storage is owned by the one
+//!   `secrets:workbench` channel (`WindServiceHandlers/Editor/Secrets`), not
+//!   by a GenericRequest route.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
@@ -30,7 +32,5 @@ pub mod Passthrough;
 
 /// Provider-boundary and external-URI handlers.
 pub mod Providers;
-
-pub mod Secrets;
 
 pub mod WindowDialogs;

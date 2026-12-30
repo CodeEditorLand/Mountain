@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum` has one variant per descriptor row (161): the runtime-free
+//! - `Enum` has one variant per descriptor row (158): the runtime-free
 //!   acknowledgements/reads (`ConfigurationOnDidChange`, `EnvironmentGet`,
 //!   `StorageClose`, `StorageLogStorage`, `StorageOnDidChangeItems`,
 //!   `SearchClearCache`, `SearchOnDidChangeResult`,
@@ -25,8 +25,7 @@
 //!   `DecorationsClear`, `DecorationsGetMany` and `DecorationsSet`, plus the
 //!   runtime-dependent native provider-relay rows (`GitCancel`, `GitCheckout`,
 //!   `GitClone`, `GitExec`, `GitFetch`, `GitIsAvailable`, `GitPull`, `GitPush`,
-//!   `GitRevListCount`, `GitRevParse`, `TasksExecuteTask`,
-//!   `TasksGetTaskExecution` and `TasksGetTasks`) and the four wave-8
+//!   `GitRevListCount`, `GitRevParse`) and the four wave-8
 //!   runtime-dependent literal `localPty` rows (`LocalPTYGetCWD`,
 //!   `LocalPTYGetInitialCWD`, `LocalPTYSendSignal` and `LocalPTYShutdownAll`),
 //!   plus the wave-9 runtime-dependent native `localPty` relay rows
@@ -193,11 +192,6 @@
 //!   (`arguments`) because each Git handler owns its positional/object shape
 //!   and error strings; the descriptors declare the leading optional JSON
 //!   slots.
-//! - `TasksExecuteTask { task }`, `TasksGetTasks { filter }` and
-//!   `TasksGetTaskExecution { request }` carry the raw first positional
-//!   argument (`Value::Null` when absent), matching the Task router's
-//!   `Arguments.first().cloned().unwrap_or(Value::Null)`; trailing arguments
-//!   are ignored by the router.
 //! - Every no-argument row ignores extra positional arguments just like its
 //!   native handler.
 
@@ -662,19 +656,6 @@ pub enum Enum {
 	/// `storage:updateItems` - apply bulk inserts/deletes to the selected
 	/// storage scope and acknowledge with `null`.
 	StorageUpdateItems { request:serde_json::Value },
-
-	/// `tasks:executeTask` - resolve and execute one task (local shell/process
-	/// spawn or provider relay) from the raw first positional argument (`null`
-	/// when absent).
-	TasksExecuteTask { task:serde_json::Value },
-
-	/// `tasks:getTaskExecution` - read the stored task execution identified by
-	/// the raw first positional argument (`null` when absent), or `null`.
-	TasksGetTaskExecution { request:serde_json::Value },
-
-	/// `tasks:getTasks` - fetch tasks from the registered providers using the
-	/// raw first positional argument as the filter (`null` when absent).
-	TasksGetTasks { filter:serde_json::Value },
 
 	/// `process:getArch` - process architecture (`x64`, `arm64` or `ia32`).
 	ProcessGetArch,

@@ -62,11 +62,11 @@ fn Fn() {
 	// Native rows replay their recorded handler through both the generated
 	// registry and the ProviderLookup wrappers.
 	let (NativeSurface, NativeArgs, NativeResult) =
-		Generated::Index::Surfaces::SURFACES
+		Surface::Projection::Surfaces::Rows()
 			.iter()
 			.find(|Row| Row.Provider == "Native")
 			.and_then(|Row| {
-				Generated::Index::Surfaces::NATIVE
+				Surface::Projection::Surfaces::Native()
 					.iter()
 					.find(|Handler| Handler.Surface == Row.Surface)
 					.map(|Handler| (Row.Surface, Handler.Args, Handler.Result))
@@ -74,7 +74,7 @@ fn Fn() {
 			.expect("a Native row with a recorded handler");
 
 	assert_eq!(
-		Generated::Index::Contract::Registry::Native(NativeSurface, NativeArgs),
+		Surface::Projection::Contract::Registry::Native(NativeSurface, NativeArgs),
 		Ok(NativeResult.to_string())
 	);
 
@@ -84,7 +84,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Generated::Index::Contract::Registry::Handle(NativeSurface, NativeArgs),
+		Surface::Projection::Contract::Registry::Handle(NativeSurface, NativeArgs),
 		Ok(NativeResult.to_string())
 	);
 

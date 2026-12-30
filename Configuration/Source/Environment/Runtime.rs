@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the `{cat}` provider modules: `TerminalProvider`, `Terminal`,
-//!   `TerminalEnvironmentCollection`, `TasksProvider`, `DebugProvider`,
+//!   `TerminalEnvironmentCollection`, `DebugProvider`,
 //!   `TestProvider`, `DiagnosticProvider`.
 //! - `MUST` keep each provider at its declared module path; the module tree is
 //!   the provider registry.
@@ -27,10 +27,6 @@ pub mod Terminal;
 /// API. See `ActivateExtension.ts` for the wire calls and
 /// `TerminalProvider.rs` for the spawn-time application point.
 pub mod TerminalEnvironmentCollection;
-
-/// `TasksProvider`: implements `Tasks::Trait` over the task execution and
-/// provider registries.
-pub mod TasksProvider;
 
 /// `DebugProvider`: implements `Debug::Trait`.
 pub mod DebugProvider;

@@ -4,10 +4,10 @@
 fn Fn() {
 	assert_eq!(
 		TileSet::Generated::Struct::rows().len(),
-		Generated::Index::Surfaces::SURFACES.len()
+		Surface::Projection::Surfaces::Rows().len()
 	);
 
-	for Row in Generated::Index::Surfaces::SURFACES {
+	for Row in Surface::Projection::Surfaces::Rows() {
 		let Found = Find::Fn::<TileSet::Generated::Struct>(Row.Surface)
 			.expect("generated row");
 

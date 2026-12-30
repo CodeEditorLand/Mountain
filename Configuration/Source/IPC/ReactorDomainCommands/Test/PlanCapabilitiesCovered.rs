@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(Available.len(), All::Fn().len());
 
-	assert_eq!(Available.len(), 161);
+	assert_eq!(Available.len(), 158);
 
 	let Current = CommandPlan::Current::Fn();
 
@@ -18,9 +18,9 @@ fn Fn() {
 
 	let Coverage = Current.coverage();
 
-	assert_eq!(Coverage.total, 161);
+	assert_eq!(Coverage.total, 158);
 
-	assert_eq!(Coverage.available, 161);
+	assert_eq!(Coverage.available, 158);
 
 	assert_eq!(Coverage.missing, 0);
 
@@ -170,9 +170,6 @@ fn Fn() {
 		"progress.end",
 		"scm.getSourceControls",
 		"scm.setActiveProvider",
-		"tasks.executeTask",
-		"tasks.getTaskExecution",
-		"tasks.getTasks",
 		"themes.getActive",
 		"themes.list",
 		"window.setTitle",
@@ -190,9 +187,8 @@ fn Fn() {
 
 	// Provider-relay wires whose Echo arms await provider callbacks or forward
 	// to Cocoon (auth:*, scm:createSourceControl, the debug relay wires,
-	// decorations:get), the
-	// Task router wires without a Vocabulary/Channel constant
-	// (tasks:fetchTasks, tasks:taskExecutions) and the high-frequency
+	// decorations:get), the stock-owned Tasks wires (tasks:* / tasks.* are
+	// forwarded to Cocoon by the stock TS/Node owner) and the high-frequency
 	// shadowed wires stay outside this descriptor table.
 	for Uncovered in [
 		"commands.registerCommand",
@@ -204,6 +200,9 @@ fn Fn() {
 		"debug.stopDebugging",
 		"debug.getSessions",
 		"decorations.get",
+		"tasks.executeTask",
+		"tasks.getTaskExecution",
+		"tasks.getTasks",
 		"tasks.fetchTasks",
 		"tasks.taskExecutions",
 		"git.status",
@@ -224,7 +223,7 @@ fn Fn() {
 	// Every compiled capability id is listed once, sorted by the set.
 	let IDs:Vec<Capability> = Available.iter().collect();
 
-	assert_eq!(IDs.len(), 161);
+	assert_eq!(IDs.len(), 158);
 
 	for Pair in IDs.windows(2) {
 		assert!(

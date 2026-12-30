@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Suites()` builds twenty-five behavioural suites in fixed order:
+//! - `Suites()` builds twenty-four behavioural suites in fixed order:
 //!   `VSCode::FileSystem`, `VSCode::Configuration`, `VSCode::Workspace`,
 //!   `VSCode::Storage`, `VSCode::Diagnostics`, `VSCode::WorkingCopy`,
 //!   `VSCode::NavigationHistory`, `VSCode::Keybindings`,
 //!   `VSCode::OutputChannels`, `VSCode::TerminalState`, `VSCode::Debug` and
-//!   `VSCode::ExtensionState`, followed by `VSCode::Tasks`,
-//!   `VSCode::Documents`, `VSCode::ScannedExtensions` and
+//!   `VSCode::ExtensionState`, followed by `VSCode::Documents`,
+//!   `VSCode::ScannedExtensions` and
 //!   `VSCode::ProviderRegistration`, followed by `VSCode::TreeViews` and
 //!   `VSCode::Webviews`, followed by `VSCode::Decorations`,
 //!   `VSCode::LifecyclePhases`, `VSCode::WhenClauses`,
@@ -93,13 +93,9 @@
 //!   `workbench/services/extensions/test/common/extensionsProposedApi.test.ts`
 //!   when `ReactorRegistry` is compiled; otherwise it reports one `Unsupported`
 //!   check.
-//! - `VSCode::Tasks` exercises the real `Tasks` provider registry, execution
-//!   records, resolved-task definitions and remembered task signatures against
-//!   `workbench/api/browser/mainThreadTask.ts`,
-//!   `workbench/api/common/extHostTask.ts`,
-//!   `workbench/api/common/shared/tasks.ts` and
-//!   `workbench/contrib/tasks/common/tasks.ts` when `ReactorTasks` is compiled;
-//!   otherwise it reports one `Unsupported` check.
+//! - `VSCode::Tasks` is retired: the Tasks capability is owned by the stock
+//!   TypeScript/Node service (`TierGate::External`), so Mountain keeps no
+//!   native Tasks surface to certify against the VS Code oracles.
 //! - `VSCode::Documents` exercises the real `Documents` open-document registry
 //!   and `DocumentStateDTO` text-model methods (including upstream
 //!   majority-EOL mixed-ending normalisation) against
@@ -341,8 +337,6 @@ mod ScannedExtensions;
 
 mod Storage;
 
-mod Tasks;
-
 mod TerminalState;
 
 mod TextPositions;
@@ -363,7 +357,7 @@ mod WorkspaceTrust;
 
 use Reactor::Conformance::Suite;
 
-/// Builds the twenty-five VS Code-derived parity suites in fixed report order.
+/// Builds the twenty-four VS Code-derived parity suites in fixed report order.
 pub fn Suites() -> Vec<Suite> {
 	vec![
 		FileSystem::Fn(),
@@ -378,7 +372,6 @@ pub fn Suites() -> Vec<Suite> {
 		TerminalState::Fn(),
 		Debug::Fn(),
 		ExtensionState::Fn(),
-		Tasks::Fn(),
 		Documents::Fn(),
 		ScannedExtensions::Fn(),
 		ProviderRegistration::Fn(),

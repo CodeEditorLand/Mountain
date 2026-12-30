@@ -78,7 +78,7 @@ fn Fn() {
 use serde_json::{Value, json};
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
-	Generated::Index::Contract::Surface,
+	Surface::Projection::Contract::Surface,
 	VSCodeAPI::{
 		commands::{
 			executeCommand as Command_Tile,

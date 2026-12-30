@@ -10,10 +10,10 @@ pub enum Enum {
 	/// Generated `ExtHostRPC` handler rows and the `ExtHostRPC/` prefix family.
 	RPC,
 
-	/// Authored override rows (`Override::Surfaces::SURFACES`).
+	/// Authored override rows (`Surface::Projection::Surfaces::Override_Rows()`).
 	Override,
 
 	/// Maintain-generated surface rows
-	/// (`Generated::Index::Surfaces::SURFACES`).
+	/// (`Surface::Projection::Surfaces::Rows()`).
 	Generated,
 }

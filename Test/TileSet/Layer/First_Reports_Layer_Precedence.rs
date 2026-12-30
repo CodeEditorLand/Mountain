@@ -22,7 +22,7 @@ fn Fn() {
 	{
 		assert_eq!(
 			First::Fn(
-				Override::Surfaces::SURFACES
+				Surface::Projection::Surfaces::Override_Rows()
 					.iter()
 					.find(|Row| {
 						!Tile::Registry::Known::Fn(Row.Surface)
@@ -41,7 +41,7 @@ fn Fn() {
 
 	assert_eq!(
 		First::Fn(
-			Generated::Index::Surfaces::SURFACES
+			Surface::Projection::Surfaces::Rows()
 				.iter()
 				.find(|Row| {
 					if Tile::Registry::Known::Fn(Row.Surface)
@@ -52,7 +52,7 @@ fn Fn() {
 					}
 
 					#[cfg(feature = "Surface_Override")]
-					if LibraryMountain::Override::Surfaces::SURFACES
+					if LibraryMountain::Surface::Projection::Surfaces::Override_Rows()
 						.iter()
 						.any(|Override_Row| Override_Row.Surface == Row.Surface)
 					{

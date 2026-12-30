@@ -14,7 +14,7 @@
 //!   stored.
 //! - `MUST` project only from the generated SurfaceDescriptor rows; deleting the
 //!   superseded `Generated/Rest/MainThreadOwnership.rs` and
-//!   `Generated/Rest/EffectClaims.rs` tables must not change any lookup result.
+//!   legacy `EffectClaims` tables must not change any lookup result.
 //!
 //! ## Limits
 //!
@@ -303,5 +303,150 @@ pub mod EffectClaims {
 			.into_iter()
 			.map(|(Domain, Kinds)| (Domain, Box::leak(Kinds.into_boxed_slice())))
 			.collect()
+	}
+}
+/// Surface rows projected from the canonical SurfaceDescriptor rows.
+pub mod Surfaces {
+	use super::*;
+
+	/// One projected surface row.
+	#[derive(Clone, Copy, Debug)]
+	pub struct Row {
+		/// Matched VS Code surface.
+		pub Surface:&'static str,
+		/// Tile id.
+		pub Tile:&'static str,
+		/// Match kind.
+		pub Match:&'static str,
+		/// Dispatch provider (`Native`, `Passthrough`, `Relay`, `Discard`).
+		pub Provider:&'static str,
+		/// Row state (`ProductTile`, `Override`).
+		pub State:&'static str,
+	}
+
+	/// One projected Native handler row.
+	#[derive(Clone, Copy, Debug)]
+	pub struct Handler {
+		/// Native surface name.
+		pub Surface:&'static str,
+		/// Handler kind (`handler`, `grammar`, `default` or `pure`).
+		pub Kind:&'static str,
+		/// Recorded call arguments sample.
+		pub Args:&'static str,
+		/// Recorded call result sample.
+		pub Result:&'static str,
+	}
+
+	static ROWS:LazyLock<Vec<Row>> = LazyLock::new(|| Build_Rows_Where(""));
+	static OVERRIDE_ROWS:LazyLock<Vec<Row>> = LazyLock::new(|| Build_Rows_Where("Override"));
+	static NATIVE_ROWS:LazyLock<Vec<Handler>> = LazyLock::new(Build_Native);
+
+	/// Every projected surface row sorted by `Surface`.
+	pub fn Rows() -> &'static [Row] { ROWS.as_slice() }
+
+	/// Every projected override surface row sorted by `Surface`.
+	pub fn Override_Rows() -> &'static [Row] { OVERRIDE_ROWS.as_slice() }
+
+	/// Every projected Native handler row sorted by `Surface` then `Args`.
+	pub fn Native() -> &'static [Handler] { NATIVE_ROWS.as_slice() }
+
+	fn Build_Rows_Where(Filter:&str) -> Vec<Row> {
+		let mut Out:Vec<Row> = crate::Generated_Transport_SurfaceDescriptor::By_Family("Surface")
+			.into_iter()
+			.filter(|Each| Filter.is_empty() || Each.RowState == Filter)
+			.map(|Each| Row {
+				Surface:Box::leak(Each.Member.into_boxed_str()),
+				Tile:Box::leak(Each.Tile.into_boxed_str()),
+				Match:Box::leak(Each.Match.into_boxed_str()),
+				Provider:Box::leak(Each.Provider.into_boxed_str()),
+				State:Box::leak(Each.RowState.into_boxed_str()),
+			})
+			.collect();
+
+		Out.sort_by(|Left, Right| Left.Surface.cmp(Right.Surface));
+
+		Out
+	}
+
+	fn Build_Native() -> Vec<Handler> {
+		let mut Out:Vec<Handler> = crate::Generated_Transport_SurfaceDescriptor::By_Family("SurfaceNative")
+			.into_iter()
+			.map(|Each| Handler {
+				Surface:Box::leak(Each.Member.split('#').next().unwrap_or("").to_string().into_boxed_str()),
+				Kind:Box::leak(Each.Match.into_boxed_str()),
+				Args:Box::leak(Each.Event.into_boxed_str()),
+				Result:Box::leak(Each.Response.into_boxed_str()),
+			})
+			.collect();
+
+		Out.sort_by(|Left, Right| Left.Surface.cmp(Right.Surface).then_with(|| Left.Args.cmp(Right.Args)));
+
+		Out
+	}
+}
+
+/// Surface contract and registry projected from the canonical SurfaceDescriptor rows.
+pub mod Contract {
+	use super::*;
+
+	/// Generic surface contract implemented by every generated tile and authored override.
+	#[allow(non_snake_case)]
+	pub trait Surface {
+		/// Tile id.
+		const TILE:&'static str;
+
+		/// Matched VS Code surface.
+		const SURFACE:&'static str;
+
+		/// Handle a call against this surface.
+		fn Handle(&self, Args:&str) -> Result<String, String>;
+	}
+
+	/// Registry backed by the projected surface rows.
+	pub struct Registry;
+
+	#[allow(non_snake_case)]
+	impl Registry {
+		/// Row table projected from the canonical SurfaceDescriptor rows.
+		pub fn Table() -> &'static [super::Surfaces::Row] { super::Surfaces::Rows() }
+
+		/// Find the row for `Surface`.
+		pub fn Find(Surface:&str) -> Option<&'static super::Surfaces::Row> {
+			Self::Table().iter().find(|Row| Row.Surface == Surface)
+		}
+
+		/// Replay a `Native` call through the projected handler table keyed by `(Surface, Args)`.
+		pub fn Native(Surface:&str, Args:&str) -> Result<String, String> {
+			let mut Matches = super::Surfaces::Native()
+				.iter()
+				.filter(|Item| Item.Surface == Surface && Item.Args == Args);
+
+			let Some(First) = Matches.next() else {
+				return Err("Native_Miss".to_string());
+			};
+
+			if Matches.next().is_some() {
+				return Err("Native_Ambiguous".to_string());
+			}
+
+			Ok(First.Result.to_string())
+		}
+
+		/// Dispatch to the provider recorded for `Surface`.
+		pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
+			let Some(Row) = Self::Find(Surface) else {
+				return Err(format!("Unknown_Surface:{}", Surface));
+			};
+
+			match (Row.Provider, Row.State) {
+				("Native", _) => Self::Native(Surface, Args),
+
+				("Relay", _) => Err(format!("Relay:{}", Surface)),
+
+				("Discard", _) => Ok(String::new()),
+
+				(_, _) => Err(format!("Passthrough:{}", Surface)),
+			}
+		}
 	}
 }

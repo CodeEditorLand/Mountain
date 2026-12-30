@@ -43,7 +43,7 @@ pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 	}
 
 	let Outcome =
-		crate::Generated::Index::Contract::Registry::Handle(Surface, Args);
+		crate::Surface::Projection::Contract::Registry::Handle(Surface, Args);
 
 	match Outcome {
 		Err(Error) if Error.starts_with("Passthrough:") => {

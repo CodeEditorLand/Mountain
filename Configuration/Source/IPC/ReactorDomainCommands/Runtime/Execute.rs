@@ -140,13 +140,6 @@
 //!     reachable for the ten wires the router claims) maps to
 //!     `Store::Foundation::Discard::Unhandled::Fn(wire)` through
 //!     `Discard::Routed::Fn`;
-//!   - `TasksExecuteTask { task }`, `TasksGetTasks { filter }` and
-//!     `TasksGetTaskExecution { request }` call
-//!     `Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn(&RunTime,
-//!     wire, &[value])` verbatim with the carried runtime; the carried value is
-//!     the raw first positional argument (`Value::Null` when absent), exactly
-//!     what the router reads, and the router's own results and errors are
-//!     preserved;
 //!   - `DebugGetBreakpoints`, `DebugAddBreakpoints` and
 //!     `DebugRemoveBreakpoints` replicate the `SourceControl::Debug::route`
 //!     inline arms with the carried runtime: `GetBreakpoints` maps to
@@ -251,9 +244,9 @@
 //!   provider sessions only when Cocoon returns no list;
 //!   `decorations:get` queries a Cocoon decoration provider on a cache miss;
 //!   `quickInput:showInputBox` and `quickInput:showQuickPick` await the
-//!   user-interface provider roundtrip. `tasks:fetchTasks` and
-//!   `tasks:taskExecutions` are claimed by the Task router but have no
-//!   Vocabulary/Channel constant, so they have no descriptor row. The
+//!   user-interface provider roundtrip. `tasks:*` and `tasks.*` are owned by
+//!   the stock TypeScript/Node Tasks service and always forward to Cocoon, so
+//!   they have no native descriptor row. The
 //!   high-frequency short-circuited wires (`output:append`, `progress:report`,
 //!   `themes:getColorTheme`,
 //!   `commands:registerCommand`/`unregisterCommand`/`onDid*`, `logger:*`,
@@ -1277,18 +1270,6 @@ pub async fn Fn(
 			StorageUpdateItems(RequireRuntime(&Context, Wire::Storage_Update_Items)?, vec![request]).await
 		},
 
-		Command::Enum::TasksExecuteTask { task } => {
-			TaskCommand(&Context, Wire::Tasks_Execute_Task, task).await
-		},
-
-		Command::Enum::TasksGetTaskExecution { request } => {
-			TaskCommand(&Context, Wire::Tasks_Get_Task_Execution, request).await
-		},
-
-		Command::Enum::TasksGetTasks { filter } => {
-			TaskCommand(&Context, Wire::Tasks_Get_Tasks, filter).await
-		},
-
 		Command::Enum::ProcessGetArch => {
 			Ok(json!(match std::env::consts::ARCH {
 				"x86_64" => "x64",
@@ -1736,26 +1717,6 @@ async fn GitCommand(
 	)
 }
 
-/// Routes one `tasks:*` command through the existing Task router verbatim.
-///
-/// Every `tasks:*` descriptor row is a colon wire the Task router claims
-/// natively, so the router's `None` outcome is unreachable here; it still maps
-/// to `Discard::Unhandled::Fn(Wire)` through `Discard::Routed::Fn`.
-async fn TaskCommand(
-	Context:&ExecutionContext::Struct,
-
-	Wire:&str,
-
-	Payload:Value,
-) -> Result<Value, String> {
-	let RunTime = RequireRuntime(Context, Wire)?;
-
-	Store::Foundation::Discard::Routed::Fn(
-		TaskRouteCommand(&RunTime, Wire, &[Payload]).await,
-		Wire,
-	)
-}
-
 /// The carried runtime, or a documented missing-context error naming `Wire`.
 fn RequireRuntime(
 	Context:&ExecutionContext::Struct,
@@ -1902,6 +1863,5 @@ use crate::{
 		Workspace::Navigation::Label::LabelGetWorkSpace::Fn as LabelGetWorkSpace,
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn as TaskRouteCommand,
 };
 use super::super::{Command, ExecutionContext};

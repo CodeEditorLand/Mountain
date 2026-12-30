@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the category routers `Files`, `Workspace`, `Editor`, `Interface`,
-//!   `Host` and `Runtime`, which group the 27 domain modules declared through
+//!   `Host` and `Runtime`, which group the 26 domain modules declared through
 //!   `#[path]` while each domain router stays at `<Root>/<Name>.rs`.
 //! - `MUST` keep each domain router at `<Root>/<Name>.rs`: `Lower::Track`
 //!   extracts `<Root>/<Name>/Matches.rs` and `<Root>/<Name>/CreateEffect.rs`

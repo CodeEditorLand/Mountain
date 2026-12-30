@@ -1,7 +1,7 @@
 //! # VSCodeAPI::env::remoteName::ImplSurface: `Surface` implementation for `Struct`
 
 #[cfg(feature = "Surface_Generated")]
-impl crate::Generated::Index::Contract::Surface for super::Struct {
+impl crate::Surface::Projection::Contract::Surface for super::Struct {
 	const TILE:&'static str = super::Contract::TILE::Const;
 
 	const SURFACE:&'static str = super::Contract::SURFACE::Const;

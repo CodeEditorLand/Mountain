@@ -9,8 +9,8 @@
 //!   `Generated::Struct`: marker types implementing `Trait::Trait` for the
 //!   manual `Tile::Registry::Tiles::Const` layer, the generated
 //!   `Generated::RPC::HANDLERS` rows, the authored
-//!   `Override::Surfaces::SURFACES` rows and the generated
-//!   `Generated::Index::Surfaces::SURFACES` rows.
+//!   `Surface::Projection::Surfaces::Override_Rows()` rows and the generated
+//!   `Surface::Projection::Surfaces::Rows()` rows.
 //! - `Query::Contains::Fn::<Set>(Surface)`, `Query::Find::Fn::<Set>(Surface)`
 //!   and `Query::Each::Fn::<Set>(Visit)`: generic membership, lookup and
 //!   iteration over any `TileSet`.
@@ -19,7 +19,7 @@
 //!   Override -> Generated; `None` when no layer serves it.
 //! - `MUST` keep every layer's rows in its owning table
 //!   (`Tile::Registry::Tiles::Const`, `Generated::RPC::HANDLERS`,
-//!   `Override::Surfaces::SURFACES`, `Generated::Index::Surfaces::SURFACES`),
+//!   `Surface::Projection::Surfaces::Override_Rows()`, `Surface::Projection::Surfaces::Rows()`),
 //!   never a copied list.
 //! - Refuses an unknown surface by returning `None` (mechanism: `Option`).
 //!

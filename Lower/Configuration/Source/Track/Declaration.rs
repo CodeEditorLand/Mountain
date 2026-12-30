@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the table and declaration readers: `Table`, `Claims`, `Declines`
-//!   and `Arms`.
+//! - Declares the table and declaration readers: `Table`, `Declines` and
+//!   `Arms`.
 //! - `MUST NOT` hold a definition of its own: this is a category index.
 
 pub mod Table;

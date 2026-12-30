@@ -70,7 +70,7 @@ fn Fn() {
 
 		let Count = All::Fn().len();
 
-		assert_eq!(Count, 161);
+	assert_eq!(Count, 158);
 
 		for Descriptor in All::Fn() {
 			let mut Available = CommandPlan::Available::Fn();

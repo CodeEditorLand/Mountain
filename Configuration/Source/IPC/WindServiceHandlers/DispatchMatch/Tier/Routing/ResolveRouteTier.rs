@@ -1,30 +1,38 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ResolveRouteTier: resolve the routing tier for a subsystem
 
-/// Resolves through the generated FeatureCore capability query: a runtime
-/// `Tier<Name>` environment override wins over the selected profile's resolved
-/// capability value, which wins over the registry default, so a single shell
-/// export (`export TierStorage=Node`) flips routing without a rebuild and a
-/// profile overlay decides the packaged default. Unrecognised values resolve
-/// to Mountain - the safe default is the native Rust path.
-pub(super) fn Fn(EnvironmentKey:&'static str) -> RouteTier {
-	if let Some(Cached) = RouteTiers.read().get(EnvironmentKey) {
+/// Resolves through the descriptor policy: the generated FeatureCore service-plan
+/// descriptor row names the capability's `TierGate` and default tier, and
+/// `Generated_FeatureCore::Runtime::Capability::Resolve` applies the runtime
+/// `Tier<Name>` override, then the selected profile snapshot, then the registry
+/// default. Only a `TierGate::Routed` capability honours a `Node`/`NodeDeferred`
+/// override; `PinnedNative`, `External` and `Unrouted` capabilities always
+/// resolve to Mountain (no Cocoon forward). Unrecognised values resolve to
+/// Mountain - the safe default is the native Rust path.
+pub(super) fn Fn(Capability:&'static str) -> RouteTier {
+	if let Some(Cached) = RouteTiers.read().get(Capability) {
 		return *Cached;
 	}
 
-	let Capability = EnvironmentKey.strip_prefix("Tier").unwrap_or(EnvironmentKey);
+	let Descriptor = crate::Generated_FeatureCore_ServicePlan::Find(Capability);
+
+	let Gate = Descriptor.map(|Row| Row.TierGate).unwrap_or("unrouted");
 
 	let Resolved = crate::Generated_FeatureCore::Runtime::Capability::Resolve(Capability)
-		.unwrap_or_else(|| "Mountain".to_string());
+		.unwrap_or_else(|| {
+			Descriptor
+				.map(|Row| Row.TierDefault.to_string())
+				.unwrap_or_else(|| "Mountain".to_string())
+		});
 
-	let Tier = match Resolved.as_str() {
-		"Node" => RouteTier::Node,
+	let Tier = match (Gate, Resolved.as_str()) {
+		("routed", "Node") => RouteTier::Node,
 
-		"NodeDeferred" => RouteTier::NodeDeferred,
+		("routed", "NodeDeferred") => RouteTier::NodeDeferred,
 
 		_ => RouteTier::Mountain,
 	};
 
-	RouteTiers.write().insert(EnvironmentKey, Tier);
+	RouteTiers.write().insert(Capability, Tier);
 
 	Tier
 }

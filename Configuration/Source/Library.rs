@@ -396,16 +396,6 @@ pub mod Generated_CommandWire;
 #[path = "Library/Generated_DTO.rs"]
 pub mod Generated_DTO;
 
-/// Authored override surface table (`Configuration/Override/Surface/
-/// Surfaces.rs`, emitted by `Maintain Codegen Surface` from the typed surface
-/// policy): one `Row` per override surface, winning over the generated row at
-/// runtime. Gated behind `Surface_Override` (which implies
-/// `Surface_Generated`); with the feature off the tree is not compiled and
-/// lookup falls from manual Source straight to Generated.
-#[cfg(feature = "Surface_Override")]
-#[path = "Library/Override.rs"]
-pub mod Override;
-
 /// Main entry point for both mobile and desktop builds.
 #[allow(unexpected_cfgs)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

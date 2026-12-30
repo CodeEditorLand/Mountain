@@ -151,8 +151,7 @@
 //!   `Store::Foundation::Vocabulary::IPC` / `Common::IPC::Channel` wire and
 //!   stays inline in the storage router. `tasks:*` and `tasks.*` are owned by
 //!   the stock TypeScript/Node Tasks service (FeatureCore TierGate::External)
-//!   and always forward to Cocoon; their descriptor rows are retained for
-//!   wire-table auditing but are never admitted to the native fast path.
+//!   and always forward to Cocoon; they have no descriptor row here.
 //!   Provider-relay wires (`auth:*` served natively through
 //!   `Authentication::Trait` but awaiting provider callbacks,
 //!   `scm:createSourceControl`, `debug:startDebugging`, `debug:stopDebugging`,
@@ -177,10 +176,10 @@
 //!   `debug:asDebugSourceUri`, `localPty:acceptDetachInstanceReply`,
 //!   `:clearBuffer`, `:getWslPath`, `:requestDetachInstance`,
 //!   `:setNextCommandId`, `:setParentWindow` and `:setUnicodeVersion`) run from
-//!   `Dispatch::Try::Fn`; the other 127 rows require an
+//!   `Dispatch::Try::Fn`; the other 124 rows require an
 //!   `ExecutionContext::Struct::Create(runtime, application_handle)` passed to
 //!   `Dispatch::TryWithContext::Fn` and return `None` from the detached
-//!   entries: 80 need only the runtime, 13 need only an application handle (the
+//!   entries: 77 need only the runtime, 13 need only an application handle (the
 //!   six output rows, four notification rows, two progress rows and
 //!   `window:setTitle`) and 34 need both handles.
 //!   `Configuration::Router::route::Fn` (inspect), `Storage::Router::route`
@@ -199,16 +198,15 @@
 //!   every wire admitted by its `DomainFastPathApplies` prefix/tier gate, which
 //!   mirrors the Echo dispatcher's per-family `Tier*` gates (`TierStorage`,
 //!   `TierSearch`, `TierTerminal`, `TierOutputChannel`, `TierDebug` and
-//!   `TierSCM`); every one of the 161 descriptor rows is classified into its
-//!   domain family and follows only its own tier gate, except the stock-owned
-//!   `tasks:*` rows which are classified as `Tasks` and never admitted.
+//!   `TierSCM`); every one of the 158 descriptor rows is classified into its
+//!   domain family and follows only its own tier gate.
 //!   Provider-relay wires that await provider callbacks or forward to Cocoon
 //!   (`auth:*`, `scm:createSourceControl`,
 //!   `debug:startDebugging`/`:stopDebugging`/
 //!   `:getSessions`, `decorations:get`) and uncovered wires without a
 //!   Vocabulary/Channel constant (`git:status`, `progress:report`) stay on the
 //!   Echo dispatcher; `tasks:*`/`tasks.*` always forward to Cocoon.
-//! - `Remaining::Decode` holds the decode rules for the 59 rows not mapped by
+//! - `Remaining::Decode` holds the decode rules for the 56 rows not mapped by
 //!   the original `Decode::Fn` match (`commands:execute*`, `themes:set`,
 //!   `keybinding:*`, `localPty:attachToProcess` / `:detachFromProcess` /
 //!   `:getRevivedPtyNewId` / `:installAutoReply` / `:refreshProperty` /
@@ -217,7 +215,7 @@
 //!   `:setParentWindow` / `:setNextCommandId` / `:setUnicodeVersion` /
 //!   `:requestDetachInstance` / `:acceptDetachInstanceReply` / `:getWslPath`,
 //!   `decorations:clear` / `:getMany` / `:set`, `debug:asDebugSourceUri`, the
-//!   ten `git:*` rows, the three `tasks:*` rows, the ten wave-9 `localPty`
+//!   ten `git:*` rows, the ten wave-9 `localPty`
 //!   relay rows (`:freePortKillProcess`, `:reviveTerminalProcesses`,
 //!   `:setActive`, `:setCwd`, `:setInteracted`, `:setShellIntegrationActive`,
 //!   `:shellExecutionEnd`, `:shellExecutionStart`, `:start` and

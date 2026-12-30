@@ -33,9 +33,9 @@
 //!   `TileSet::Query::Find::Fn::<TileSet::Generated::Struct>` (or
 //!   `TileSet::Query::Find::Fn::<TileSet::Override::Struct>` first under
 //!   `Surface_Override`). `Native` dispatches through
-//!   `Generated::Index::Contract::Registry::Native`; `Handle` composes
+//!   `Surface::Projection::Contract::Registry::Native`; `Handle` composes
 //!   `Tile::Layer::Handle::Fn` with `TileSet::First::Fn` (Override before
-//!   Generated), then `Generated::Index::Contract::Registry::Handle` and the
+//!   Generated), then `Surface::Projection::Contract::Registry::Handle` and the
 //!   `Relay::Handle::Fn` fallback.
 //! - `ProvideRawValue(<Environment>, <ProviderType>, <DocumentURI>,
 //!   <Parameters>) -> Result<Option<Value>, Error_Common::Enum>`: resolves the

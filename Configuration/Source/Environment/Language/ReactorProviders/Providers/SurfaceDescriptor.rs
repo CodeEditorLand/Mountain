@@ -286,6 +286,10 @@ fn Base(
 		Verification:State::Verification::Enum::Static,
 
 		Weight:1,
+		Tile:String::new(),
+		Match:String::new(),
+		Provider:"DefaultProvider".to_string(),
+		RowState:"Descriptor".to_string(),
 	}
 }
 

@@ -12,7 +12,7 @@
 //!   `{"event":"sky://window/showTextDocument","payload":{"uri":uri}}` for a
 //!   non-empty string URI, or the JSON `null` ack when the URI is empty or
 //!   absent.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Relay::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args` (mechanism: `Result`).

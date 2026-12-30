@@ -11,7 +11,7 @@ pub fn Fn(
 	let Resolution = ResolveFeature(feature_type)?;
 
 	(Resolution.Provider == "Native").then(|| {
-		crate::Generated::Index::Contract::Registry::Native(
+		crate::Surface::Projection::Contract::Registry::Native(
 			Resolution.Surface,
 			Args,
 		)

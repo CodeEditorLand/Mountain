@@ -7,7 +7,7 @@
 //!   tile (`Invocation`), `RPC::Family::Resolve` and
 //!   `RPC::Dispatch::Resolve_Method` (`Operation`), the generated
 //!   `Generated::RPC` tables `GAPS`/`HANDLERS`/`METHODS`/`DISPATCH`
-//!   (`Binding`), the generated `Generated::Index::Contract::Surface`
+//!   (`Binding`), the generated `Surface::Projection::Contract::Surface`
 //!   (`Capability`) and the `Surface_Generated` feature gate (`Guard`).
 //! - `Topology::Nodes::Fn()` and `Topology::Connections::Fn()` return the
 //!   declared rows; `Topology::Graph::Fn()` folds them through

@@ -5,6 +5,6 @@ Common::Boundary_Helper_Tests!(Mountain);
 use serde_json::Value;
 use LibraryMountain::{
 	Boundary::{self},
-	Generated::Index::Surfaces::SURFACES,
+	Surface::Projection::Surfaces::Rows(),
 };
 use LibraryMountain as Mountain;

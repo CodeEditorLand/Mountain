@@ -5,11 +5,28 @@
 /// unreadable rather than a wildcard.
 #[test]
 fn Fn() {
-	let Table = ClaimTable(
-		"pub const Rows:&[(&str, &str, &str)] = &[(\"A\", \"one\", \"Exact\"), \
-		 (\"A\", \"two\", \"Exact\"), (\"B\", \"pre\", \"Prefix\"), \
-		 (\"B\", \"suf\", \"Suffix\"), (\"B\", \"exact\", \"Exact\"), \
-		 (\"C\", \"*\", \"Gate\")];",
+	let mut Table:Table::Type = BBTreeMap::new();
+
+	Table.insert(
+		String::from("A"),
+		vec![
+			(String::from("one"), String::from("Exact")),
+			(String::from("two"), String::from("Exact")),
+		],
+	);
+
+	Table.insert(
+		String::from("B"),
+		vec![
+			(String::from("pre"), String::from("Prefix")),
+			(String::from("suf"), String::from("Suffix")),
+			(String::from("exact"), String::from("Exact")),
+		],
+	);
+
+	Table.insert(
+		String::from("C"),
+		vec![(String::from("*"), String::from("Gate"))],
 	);
 
 	assert_eq!(
@@ -57,13 +74,12 @@ fn Fn() {
 	));
 }
 
+use bbtree::unsync::BBTreeMap;
+
 use crate::{
 	Track::{
-		Declaration::Claims,
+		Declaration::Claims::Table,
 		Predicate::{Enum::Type as Predicate, Forms},
 	},
-	TrackTest::Support::Parse::{
-		ClaimTable::Fn as ClaimTable,
-		Expression::Fn as Expression,
-	},
+	TrackTest::Support::Parse::Expression::Fn as Expression,
 };

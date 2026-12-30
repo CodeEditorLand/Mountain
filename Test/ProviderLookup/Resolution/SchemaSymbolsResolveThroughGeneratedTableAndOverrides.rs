@@ -6,7 +6,7 @@
 /// and manual tiles winning over generated dispatch.
 #[test]
 fn Fn() {
-	let GeneratedRows = Generated::Index::Surfaces::SURFACES;
+	let GeneratedRows = Surface::Projection::Surfaces::Rows();
 
 	assert_eq!(GeneratedRows.len(), 403, "generated row count");
 
@@ -127,7 +127,7 @@ fn Fn() {
 
 				assert_eq!(Resolution.Surface, Surface);
 
-				let Row = Generated::Index::Contract::Registry::Find(Surface)
+				let Row = Surface::Projection::Contract::Registry::Find(Surface)
 					.unwrap_or_else(|| {
 						panic!("registry missing variant surface {Surface}")
 					});
@@ -179,13 +179,13 @@ fn Fn() {
 
 	// NATIVE handler table replays through both Registry and ProviderLookup;
 	// a manual tile owns its surface before the generated handler.
-	let NativeHandlers = Generated::Index::Surfaces::NATIVE;
+	let NativeHandlers = Surface::Projection::Surfaces::Native();
 
 	assert_eq!(NativeHandlers.len(), 28, "Native handler count");
 
 	for Handler in NativeHandlers {
 		assert_eq!(
-			Generated::Index::Contract::Registry::Find(Handler.Surface)
+			Surface::Projection::Contract::Registry::Find(Handler.Surface)
 				.unwrap_or_else(|| {
 					panic!("Native handler surface missing {}", Handler.Surface)
 				})
@@ -196,7 +196,7 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			Generated::Index::Contract::Registry::Native(
+			Surface::Projection::Contract::Registry::Native(
 				Handler.Surface,
 				Handler.Args
 			),
@@ -209,7 +209,7 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			Generated::Index::Contract::Registry::Handle(
+			Surface::Projection::Contract::Registry::Handle(
 				Handler.Surface,
 				Handler.Args
 			),
@@ -266,7 +266,7 @@ fn Fn() {
 
 		Previous = Some(Override.Surface);
 
-		let Row = Generated::Index::Contract::Registry::Find(Override.Surface)
+		let Row = Surface::Projection::Contract::Registry::Find(Override.Surface)
 			.unwrap_or_else(|| {
 				panic!(
 					"override surface missing from generated table: {}",

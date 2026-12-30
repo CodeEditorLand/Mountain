@@ -13,7 +13,11 @@
 //!   `StatusBarLifecycle`, `DebugLifecycle`, `WebviewLifecycle` and
 //!   `TestsLifecycle`; `terminal.resize` delegates to the terminal resize
 //!   handler; the remaining arms handle `registerCommand`, `unregisterCommand`,
-//!   `storeSecret`, `deleteSecret` and `writeFile`.
+//!   `storeSecret`, `deleteSecret` and `writeFile`. The two secret arms build
+//!   `secrets:workbench` set/delete arguments and call
+//!   `SecretsWorkbench::Run` (the generic `Bridge<RequestResponse>` over the
+//!   generated `HostBoundaryIPC:IPC.secrets:workbench` SurfaceDescriptor row),
+//!   keeping the workbench namespace and `Key::Extension` shape.
 //! - `MUST` route the provider notifications matched by
 //!   `IsLanguageProviderNotification` through
 //!   `LanguageProviders::Dispatch::Fn`, returning `Empty` without falling
@@ -246,14 +250,13 @@ pub async fn Fn(
 
 		// ---- Secrets (fire-and-forget variants) ----
 		"storeSecret" => {
-			use Common::{Secret, Secret::Provider::Trait as _};
-
 			let ExtensionID =
 				M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
 			let Key = M!(Params |> Key("key") |> Texted |> Or("") |> Genic);
 
-			let Value = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
+			let SecretValue =
+				M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
 
 			let FullKey =
 				crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
@@ -261,15 +264,16 @@ pub async fn Fn(
 					&Key,
 				);
 
-			let Outcome = Service
-				.Environment
-				.StoreSecret(
-					crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
-						.to_string(),
-					FullKey,
-					Value,
-				)
-				.await;
+			let Outcome = crate::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run(
+				Service.Environment.as_ref(),
+				vec![
+					serde_json::json!("set"),
+					serde_json::json!(FullKey),
+					serde_json::json!(SecretValue),
+				],
+			)
+			.await
+			.map(|_| ());
 
 			#[cfg(feature = "ReactorRPC")]
 			{
@@ -290,8 +294,6 @@ pub async fn Fn(
 		},
 
 		"deleteSecret" => {
-			use Common::{Secret, Secret::Provider::Trait as _};
-
 			let ExtensionID =
 				M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
@@ -303,14 +305,12 @@ pub async fn Fn(
 					&Key,
 				);
 
-			let Outcome = Service
-				.Environment
-				.DeleteSecret(
-					crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
-						.to_string(),
-					FullKey,
-				)
-				.await;
+			let Outcome = crate::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run(
+				Service.Environment.as_ref(),
+				vec![serde_json::json!("delete"), serde_json::json!(FullKey)],
+			)
+			.await
+			.map(|_| ());
 
 			#[cfg(feature = "ReactorRPC")]
 			{

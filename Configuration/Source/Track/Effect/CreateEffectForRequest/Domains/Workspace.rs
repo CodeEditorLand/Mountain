@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Configuration`, `Commands`, `TreeView`, `Workspace` and `Task`,
-//!   each read from its thin `<Root>/<Name>.rs` router.
+//! - Declares `Configuration`, `Commands`, `TreeView` and `Workspace`, each
+//!   read from its thin `<Root>/<Name>.rs` router.
 //!
 //! ## Limits
 //!
@@ -28,7 +28,3 @@ pub mod TreeView;
 /// Workspace effect constructors.
 #[path = "../Workspace.rs"]
 pub mod Workspace;
-
-/// Task effect constructors.
-#[path = "../Task.rs"]
-pub mod Task;

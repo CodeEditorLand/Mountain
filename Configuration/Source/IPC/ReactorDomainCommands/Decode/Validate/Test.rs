@@ -4,8 +4,8 @@
 //!
 //! - Compiled only with `ReactorCodecs` and `ReactorDomainCommands` (the
 //!   adapter module exists only under `ReactorCodecs`).
-//! - `Validate::Fn` validates every compiled domain wire (the 102
-//!   descriptor-match rows plus the 59 `Remaining::Decode` rows) through the
+//! - `Validate::Fn` validates every compiled domain wire (the 99
+//!   descriptor-match rows plus the 56 `Remaining::Decode` rows) through the
 //!   central `ReactorCodecs::DescriptorCodec` table: `Codec_For(wire)` is
 //!   exactly `DescriptorCodec::For(wire)`, which derives every domain row from
 //!   `ReactorDomainCommands::Descriptor::All::Fn()` with no local fallback.
@@ -295,7 +295,7 @@ fn Adapter_Validates_All_Domain_Wires_With_Structured_Errors() {
 	let Commands = All::Fn();
 
 	assert!(
-		Commands.len() >= 161,
+		Commands.len() >= 158,
 		"domain descriptor table unexpectedly shrank: {}",
 		Commands.len()
 	);
@@ -515,7 +515,7 @@ fn Central_Descriptor_Table_Covers_Every_Domain_Wire() {
 	let Commands = All::Fn();
 
 	assert!(
-		Commands.len() >= 161,
+		Commands.len() >= 158,
 		"domain descriptor table unexpectedly shrank: {}",
 		Commands.len()
 	);
@@ -1406,7 +1406,7 @@ fn Codec_Accepted_Is_A_Superset_Of_Manual_Decode_For_Every_Domain_Wire() {
 	let Commands = All::Fn();
 
 	assert!(
-		Commands.len() >= 161,
+		Commands.len() >= 158,
 		"domain descriptor table unexpectedly shrank: {}",
 		Commands.len()
 	);

@@ -24,7 +24,7 @@ fn Fn() {
 		};
 
 		// --- typed decode for every new wire ---
-		let Cases:[(&str, Vec<Value>, Command::Enum); 59] = [
+	let Cases:[(&str, Vec<Value>, Command::Enum); 56] = [
 			(
 				Wire::Commands_Execute,
 				vec![
@@ -284,30 +284,6 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::Tasks_Execute_Task,
-				vec![
-					json!({ "task":{ "label":"build" } }),
-					json!("ignored trailing argument"),
-				],
-				Command::Enum::TasksExecuteTask {
-					task:json!({ "task":{ "label":"build" } }),
-				},
-			),
-			(
-				Wire::Tasks_Get_Task_Execution,
-				vec![json!({ "taskId":7 })],
-				Command::Enum::TasksGetTaskExecution {
-					request:json!({ "taskId":7 }),
-				},
-			),
-			(
-				Wire::Tasks_Get_Tasks,
-				vec![json!({ "filter":{ "type":"npm" } })],
-				Command::Enum::TasksGetTasks {
-					filter:json!({ "filter":{ "type":"npm" } }),
-				},
-			),
-			(
 				Wire::Debug_As_Debug_Source_URI,
 				vec![json!({ "path":"/tmp/land/a.rs" })],
 				Command::Enum::DebugAsDebugSourceURI {
@@ -488,7 +464,7 @@ fn Fn() {
 
 		let Current = CommandPlan::Current::Fn();
 
-		assert_eq!(All::Fn().len(), 161);
+		assert_eq!(All::Fn().len(), 158);
 
 		for (WireName, Arguments, Expected) in Cases {
 			let Decoded = DecodeOk(WireName, &Arguments);
@@ -688,33 +664,6 @@ fn Fn() {
 		assert_eq!(
 			DecodeOk(Wire::Git_Is_Available, &[]),
 			Command::Enum::GitIsAvailable { arguments:Vec::new() }
-		);
-
-		// The Task rows carry the raw first positional argument and default it
-		// to `null` when absent, exactly like the Task router.
-		assert_eq!(
-			DecodeOk(Wire::Tasks_Execute_Task, &[]),
-			Command::Enum::TasksExecuteTask { task:Value::Null }
-		);
-
-		assert_eq!(
-			DecodeOk(
-				Wire::Tasks_Execute_Task,
-				&[json!({ "task":{ "label":"build" } }), json!("ignored")]
-			),
-			Command::Enum::TasksExecuteTask {
-				task:json!({ "task":{ "label":"build" } }),
-			}
-		);
-
-		assert_eq!(
-			DecodeOk(Wire::Tasks_Get_Task_Execution, &[]),
-			Command::Enum::TasksGetTaskExecution { request:Value::Null }
-		);
-
-		assert_eq!(
-			DecodeOk(Wire::Tasks_Get_Tasks, &[]),
-			Command::Enum::TasksGetTasks { filter:Value::Null }
 		);
 
 		// The literal localPty atoms default their id and signal exactly like
@@ -1162,9 +1111,6 @@ fn Fn() {
 				"localPty.uninstallAllAutoReplies",
 				Wire::Local_PTY_Uninstall_All_Auto_Replies,
 			),
-			("tasks.executeTask", Wire::Tasks_Execute_Task),
-			("tasks.getTaskExecution", Wire::Tasks_Get_Task_Execution),
-			("tasks.getTasks", Wire::Tasks_Get_Tasks),
 			("themes.set", Wire::Themes_Set),
 			(
 				"localPty.freePortKillProcess",
@@ -1298,12 +1244,6 @@ fn Fn() {
 				vec![json!("/repo"), json!("main"), json!("HEAD")],
 			),
 			(Wire::Git_Rev_Parse, vec![json!("/repo"), json!("HEAD")]),
-			(
-				Wire::Tasks_Execute_Task,
-				vec![json!({ "task":{ "label":"build" } })],
-			),
-			(Wire::Tasks_Get_Task_Execution, vec![json!({ "taskId":7 })]),
-			(Wire::Tasks_Get_Tasks, vec![json!({ "filter":{} })]),
 			(Wire::Local_PTY_Free_Port_Kill_Process, vec![json!(70000)]),
 			(
 				Wire::Local_PTY_Revive_Terminal_Processes,

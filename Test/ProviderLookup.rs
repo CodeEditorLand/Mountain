@@ -7,7 +7,7 @@
 //!   `ProviderType` through the generated feature map, prefer the authored
 //!   `Override::Surfaces` row under `Surface_Override` (the registration row is
 //!   `Discard`, so it acknowledges without relaying), replay a `Native` row
-//!   through `Generated::Index::Contract::Registry::Native`/`Handle` and the
+//!   through `Surface::Projection::Contract::Registry::Native`/`Handle` and the
 //!   `ProviderLookup` wrappers, and return `None` for an unmapped variant.
 //! - `Relay_Override_Dispatches_Through_Relay`: asserts a `Relay` override
 //!   dispatches through the generic Cocoon relay.

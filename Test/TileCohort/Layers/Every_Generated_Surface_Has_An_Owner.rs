@@ -4,7 +4,7 @@
 fn Fn() {
 	let mut Count = 0usize;
 
-	for Row in LibraryMountain::Generated::Index::Surfaces::SURFACES {
+	for Row in LibraryMountain::Surface::Projection::Surfaces::Rows() {
 		assert!(
 			(LibraryMountain::Tile::Registry::Known::Fn(Row.Surface)
 				|| Row
@@ -41,7 +41,7 @@ fn Fn() {
 use serde_json::{Value, json};
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
-	Generated::Index::Contract::Surface,
+	Surface::Projection::Contract::Surface,
 	VSCodeAPI::{
 		commands::{
 			executeCommand as Command_Tile,

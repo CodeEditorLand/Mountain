@@ -9,10 +9,17 @@ fn Fn() {
 		"DispatchMatch.rs",
 		&[
 			"Debug::route::Fn(",
-			"Task::RouteCommand::Fn(",
 			"command.starts_with(\"debug:\") || command.starts_with(\"debug.\")",
 			"command.starts_with(\"tasks:\") || command.starts_with(\"tasks.\")",
 		],
+	);
+
+	assert!(
+		!Read_Tree(
+			"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch"
+		)
+		.contains("Task::RouteCommand"),
+		"tasks:* and tasks.* forward to the stock TS/Node Tasks owner; Mountain keeps no native Task router arm"
 	);
 
 	let DebugTree = Read_Tree(

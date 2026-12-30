@@ -37,9 +37,17 @@
 //!   handler row `WorkbenchService:Handler.secrets:workbench`
 //!   (`RequestResponse`); the channel entry lives in
 //!   `Common::Workbench::IPC::Channel::Enum::SecretsWorkbench`.
-//! - Fold of this handler onto `Common::Surface::Runtime::{Surface, Bridge}`
-//!   is recorded on task-52 (surface-migration-owner); the core runtime is
-//!   currently descriptor/validation oriented and does not own dispatch.
+//! - Folded onto `Common::Surface::Runtime::Bridge<RequestResponse>`: `Run`
+//!   looks up the generated `HostBoundaryIPC:IPC.secrets:workbench` row from
+//!   `crate::Generated_Transport_SurfaceDescriptor::By_Kind` (no hand descriptor
+//!   table), wraps it in `Bridge<RequestResponse>` with the `MountainIPCInvoke`
+//!   transport, encodes/decodes through `Runtime::JsonCodec` (`Hosted::Boundary`)
+//!   and executes through `Surface<RequestResponse>::Execute` (descriptor
+//!   validation, owner gate, scope, effect ledger, diagnostics).
+//! - Because `Surface::Execute` is synchronous and the keyring provider is
+//!   async, the provider call completes before entering the synchronous bridge
+//!   handler; the bridge still validates the descriptor, request codec, owner
+//!   gate, scope, effect ledger and response codec around the result.
 
 /// Handles the `secrets:workbench` wire for `Arguments`.
 ///
@@ -54,7 +62,56 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let Provider:Arc<dyn Secret::Provider::Trait> = RunTime.Environment.Require();
 
-	Dispatch(Provider.as_ref(), &Arguments).await
+	Run(Provider.as_ref(), Arguments).await
+}
+
+/// The generated `SurfaceDescriptor` row for the `secrets:workbench` IPC entry.
+pub(crate) fn Descriptor() -> Result<Common::Surface::Descriptor::Struct, String> {
+	crate::Generated_Transport_SurfaceDescriptor::By_Kind(
+		Common::Surface::Kind::Enum::HostBoundaryIPC,
+	)
+	.into_iter()
+	.find(|Row| {
+		Row.Shape == "IPC"
+			&& Row.Member == Store::Foundation::Vocabulary::IPC::Secrets_Workbench
+	})
+	.ok_or_else(|| {
+		"secrets:workbench: generated HostBoundaryIPC descriptor row is missing; \
+		 run Maintain Codegen Transport"
+			.to_string()
+	})
+}
+
+/// Runs one workbench secret operation through the generic
+/// `Bridge<RequestResponse>` surface over the generated descriptor row.
+pub(crate) async fn Run(
+	Provider:&dyn Secret::Provider::Trait,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let Descriptor = Descriptor()?;
+
+	let Bridge = Common::Surface::Runtime::Bridge::<
+		Common::Surface::Pattern::RequestResponse,
+	>::New(Descriptor, "MountainIPCInvoke".to_string());
+
+	let Codec = Common::Surface::Runtime::JsonCodec;
+
+	let Encoded_Request = Codec.Encode(&Value::Array(Arguments.clone()))?;
+
+	let Outcome = Dispatch(Provider, &Arguments).await;
+
+	let Encoded_Response = Bridge.Request(Encoded_Request, move |_Surface, Request| {
+		let _ = Codec.Decode(&Request)?;
+
+		let Response = Outcome?;
+
+		Codec.Encode(&Response)
+	})?;
+
+	Bridge.Close();
+
+	Codec.Decode(&Encoded_Response)
 }
 
 /// Dispatches one workbench secret operation through the keyring provider.
@@ -241,6 +298,31 @@ mod Test {
 		}
 	}
 
+	#[test]
+	fn descriptor_row_is_the_generated_ipc_entry_and_builds_the_generic_bridge() {
+		let Row = Descriptor().expect("generated secrets:workbench descriptor row");
+
+		assert_eq!(Row.ID, "HostBoundaryIPC:IPC.secrets:workbench");
+
+		assert_eq!(Row.Kind, Common::Surface::Kind::Enum::HostBoundaryIPC);
+
+		assert_eq!(Row.Pattern, Common::Surface::Pattern::Enum::Command);
+
+		Common::Surface::Validate::Descriptor(&Row)
+			.expect("generated descriptor row must validate");
+
+		let Bridge = Common::Surface::Runtime::Bridge::<
+			Common::Surface::Pattern::RequestResponse,
+		>::New(Row, "MountainIPCInvoke".to_string());
+
+		assert_eq!(Bridge.Surface().Describe().Member, "secrets:workbench");
+
+		assert_eq!(
+			Bridge.Surface().Route().as_deref(),
+			Some("HostBoundaryIPC/IPC")
+		);
+	}
+
 	#[tokio::test]
 	async fn round_trip_set_get_keys_delete() {
 		let Provider = FakeProvider::default();
@@ -325,6 +407,7 @@ use Common::{
 	Environment::Requires::Trait as _,
 	Secret,
 	Secret::Provider::Trait as _,
+	Surface::Runtime::Codec as _,
 };
 use serde_json::{Value, json};
 

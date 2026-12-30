@@ -99,9 +99,10 @@ fn Fn() {
 	);
 
 	assert!(
-		Read_Tree("Configuration/Source/Environment/Runtime/TasksProvider")
-			.contains("channels were removed from the `SkyEvent` table"),
-		"TasksProvider documents the dead task channels"
+		!Root::Fn()
+			.join("Configuration/Source/Environment/Runtime/TasksProvider")
+			.exists(),
+		"the retired TasksProvider is gone; the stock TS/Node Tasks service owns the capability"
 	);
 
 	assert!(

@@ -232,11 +232,10 @@ fn Fn() {
 			);
 		}
 
-		// 114 rows need the runtime: 80 need only the runtime (the original 46
+		// 111 rows need the runtime: 77 need only the runtime (the original 46
 		// plus 13 native commands/debug/SCM/theme/working-copy rows, the two
 		// execute rows, themes:set, six keybinding rows, two localPty handlers
-		// and three cache-only decoration rows, plus the three tasks:* rows
-		// that call the Task router, plus the four wave-8 literal localPty
+		// and three cache-only decoration rows, plus the four wave-8 literal localPty
 		// rows getCwd/getInitialCwd/sendSignal/shutdownAll) and 34 call a
 		// router function whose signature also needs an application handle
 		// (configuration:inspect, storage:optimize,
@@ -254,7 +253,7 @@ fn Fn() {
 		// (debug:asDebugSourceUri, localPty:acceptDetachInstanceReply,
 		// :clearBuffer, :getWslPath, :requestDetachInstance,
 		// :setNextCommandId, :setParentWindow and :setUnicodeVersion).
-		assert_eq!(RuntimeRows, 114);
+		assert_eq!(RuntimeRows, 111);
 
 		assert_eq!(HandleRows, 34);
 

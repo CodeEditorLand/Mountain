@@ -2,12 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `TableError`, `ClaimTable`, `ClaimError` and `Expression`.
+//! - Declares `TableError` and `Expression`.
 
 pub mod TableError;
-
-pub mod ClaimTable;
-
-pub mod ClaimError;
 
 pub mod Expression;

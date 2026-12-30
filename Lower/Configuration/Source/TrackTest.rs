@@ -5,7 +5,8 @@
 //! - Suite over `Track::Pipeline::Derive` and its readers against Mountain's
 //!   real tree: asserts the 29-domain dispatch sequence, Shim as the only
 //!   declining domain, the `LanguageFeatures` registration predicate, the
-//!   claims-derived predicates read from `Generated/Rest/EffectClaims.rs`, the
+//!   claims-derived predicates read from `Store::Upstream::EffectClaim` in
+//!   `Target/Knowledge.redb`, the
 //!   37 provider rows in source order, the proven findings, emitted Rust
 //!   determinism and input list, the observation export, upstream capability
 //!   and codec binding, stat realisations, Cocoon delegation surface,

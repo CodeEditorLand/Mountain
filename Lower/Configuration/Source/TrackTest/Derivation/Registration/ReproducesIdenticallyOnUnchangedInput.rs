@@ -17,7 +17,7 @@ fn Fn() {
 	// stale model after a change to one of them.
 	for Each in [
 		"Configuration/Source/Track/Effect/CreateEffectForRequest.rs",
-		"Configuration/Generated/Rest/EffectClaims.rs",
+		"Target/Knowledge.redb",
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/\
 		 LanguageFeatures/Registration.rs",
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/\

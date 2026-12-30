@@ -69,9 +69,10 @@
 //! ## Limits
 //!
 //! - High-frequency commands skip invoke logging and OTLP spans.
-//! - Tier baselines are fixed at compile time; only
-//!   `Tier::Routing::ResolveRouteTier::Fn`'s process environment overrides flip
-//!   routing at runtime.
+//! - Tier routing is descriptor-driven: the generated FeatureCore service-plan
+//!   row's `TierGate` plus `Runtime::Capability::Resolve` (runtime env, selected
+//!   profile snapshot, registry default) decide whether a family routes to Node;
+//!   `Common::IPC::Channel::Route::Tier` owns the prefix-to-capability mapping.
 //! - Cocoon failures during deferred forwarding answer `null` rather than an
 //!   error.
 //!

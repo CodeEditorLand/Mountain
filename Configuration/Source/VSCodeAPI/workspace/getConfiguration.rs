@@ -13,7 +13,7 @@
 //!   {}}`; an absent or `null` key returns the whole-configuration read
 //!   (`"key":null`), matching the recorded observation `[] -> {}` for
 //!   `workspace.getConfiguration()` with no section.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses a non-string key with `Configuration key must be a string` and

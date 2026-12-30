@@ -95,24 +95,6 @@ pub(super) enum Enum {
 	/// Apply a workspace edit.
 	ApplyEdit,
 
-	/// Read a secret.
-	GetSecret,
-
-	/// Store a secret.
-	StoreSecret,
-
-	/// Delete a secret.
-	DeleteSecret,
-
-	/// Read a MainThread password.
-	GetPassword,
-
-	/// Store a MainThread password.
-	SetPassword,
-
-	/// Delete a MainThread password.
-	DeletePassword,
-
 	/// Read a file by URI.
 	ReadFileURI,
 

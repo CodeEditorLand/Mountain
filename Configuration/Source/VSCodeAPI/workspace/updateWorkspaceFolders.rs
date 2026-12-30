@@ -10,7 +10,7 @@
 //! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
 //!   returns the Workspace:UpdateWorkspaceFolders instruction with additions
 //!   and removals.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).

@@ -23,9 +23,13 @@
 //!   `HostBoundaryIPC:IPC.secrets:workbench` (`Command`), the prefix channel
 //!   `HostBoundaryIPC:Channel.IPC/secrets` (`Stream`) and the handler row
 //!   `WorkbenchService:Handler.secrets:workbench` (`RequestResponse`); this
-//!   handler is the Mountain consumer. The fold of the handler onto
-//!   `Common::Surface::Runtime::{Surface, Bridge}` is recorded on task-52
-//!   (surface-migration-owner).
+//!   handler is the Mountain consumer. `Operations::SecretsWorkbench::Run`
+//!   folds the handler onto `Common::Surface::Runtime::Bridge<RequestResponse>`
+//!   (generated descriptor row + `JsonCodec` + `Surface::Execute`); the
+//!   GenericNotification `storeSecret`/`deleteSecret` arms and the Track
+//!   `CreateEffectForRequest::Secrets` fallback arms call the same `Run`
+//!   helper, and the superseded GenericRequest secret handlers/routes are
+//!   deleted (task-87).
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

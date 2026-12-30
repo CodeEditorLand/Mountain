@@ -6,8 +6,8 @@
 //!   `Kinds`, `Matches`, `Claimed`, `Domain`): every claim lookup is projected
 //!   from the canonical `SurfaceDescriptor` rows of kind `Effect`; no claim
 //!   table is stored or generated.
-//! - The superseded `Configuration/Generated/Rest/EffectClaims.rs` table and its
-//!   Mountain Build emitter are deleted.
+//! - The superseded generated `EffectClaims` table and its Mountain Build
+//!   emitter are deleted.
 //!
 //! ## Limits
 //!

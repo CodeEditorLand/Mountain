@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Decode(Wire, Arguments) -> Result<Option<Command::Enum>, String>` decodes
-//!   the 59 descriptor rows that are not mapped by the original `Decode::Fn`
+//!   the 56 descriptor rows that are not mapped by the original `Decode::Fn`
 //!   match; every other wire returns `Ok(None)` unchanged.
 //! - `commands:execute` and `commands:executeCommand` read the required string
 //!   `command_id` at position 0 (a missing or non-string value reproduces the
@@ -108,15 +108,10 @@
 //!   requires non-empty Arguments`, ...); the descriptors declare the leading
 //!   optional JSON slots and decoding never rejects an argument vector the
 //!   router would accept.
-//! - `tasks:executeTask`, `tasks:getTasks` and `tasks:getTaskExecution` carry
-//!   the raw first positional argument (`Value::Null` when absent) exactly as
-//!   `Track::Effect::CreateEffectForRequest::Task::RouteCommand` reads
-//!   `Arguments.first().cloned().unwrap_or(Value::Null)`; trailing arguments
-//!   are ignored by the router and are not carried.
 //!
 //! ## Limits
 //!
-//! - Only the 59 wires in this slice are mapped; any other wire returns
+//! - Only the 56 wires in this slice are mapped; any other wire returns
 //!   `Ok(None)`.
 //! - The decode rules above deliberately follow the existing handlers' coercers
 //!   (`Texted`, `Numbered`, `ArgVal`, `Flagged`) rather than the stricter
@@ -471,24 +466,6 @@ pub fn Decode(
 				property_id:U64At(Arguments, 1),
 
 				value:TextAt(Arguments, 2),
-			})
-		},
-
-		IPC::Tasks_Execute_Task => {
-			Some(Command::Enum::TasksExecuteTask {
-				task:Arguments.first().cloned().unwrap_or(Value::Null),
-			})
-		},
-
-		IPC::Tasks_Get_Task_Execution => {
-			Some(Command::Enum::TasksGetTaskExecution {
-				request:Arguments.first().cloned().unwrap_or(Value::Null),
-			})
-		},
-
-		IPC::Tasks_Get_Tasks => {
-			Some(Command::Enum::TasksGetTasks {
-				filter:Arguments.first().cloned().unwrap_or(Value::Null),
 			})
 		},
 

@@ -212,12 +212,11 @@ pub fn New_Descriptor_Wires() -> BBTreeSet<String> {
 	IDs
 }
 
-/// Every manifest row id of a generated reverse transport route.
+/// Every descriptor id of a generated reverse transport route.
 pub fn Reverse_IDs() -> BBTreeSet<String> {
-	crate::Generated_Transport::Entries()
+	crate::Generated_Transport_SurfaceDescriptor::By_Family("Reverse")
 		.into_iter()
-		.filter(|Entry| Entry.ID.starts_with("Reverse/"))
-		.map(|Entry| Entry.ID)
+		.map(|Row| format!("{}/{}", Row.Shape, Row.Member))
 		.collect()
 }
 

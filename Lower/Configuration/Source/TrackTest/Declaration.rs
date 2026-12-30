@@ -14,10 +14,6 @@ pub mod RefusesADuplicateRegistrationWire;
 
 pub mod ReadsATableInSourceOrder;
 
-pub mod ReadsTheEffectClaimTable;
-
-pub mod RefusesAnUnreadableClaimRow;
-
 pub mod RefusesMissingEffectClaims;
 
 pub mod ReadsEffectClaimCallsThroughTheTable;

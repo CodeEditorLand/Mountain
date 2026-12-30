@@ -2,10 +2,7 @@
 
 /// Finds the generated property row for `Key`.
 pub(crate) fn Find(Key:&str) -> Option<&'static GeneratedProperty> {
-	crate::Generated_ConfigurationModel::PROPERTIES
-		.binary_search_by(|Row| Row.Key.cmp(Key))
-		.ok()
-		.map(|Index| &crate::Generated_ConfigurationModel::PROPERTIES[Index])
+	crate::Generated_ConfigurationModel::Find(Key)
 }
 
 /// Returns `true` when the generated property table is strictly sorted by key.

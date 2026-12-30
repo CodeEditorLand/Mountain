@@ -366,6 +366,9 @@ fn Fn() {
 	// Unknown wires decode to None and never error.
 	for Unsupported in [
 		"decorations:get",
+		"tasks:executeTask",
+		"tasks:getTaskExecution",
+		"tasks:getTasks",
 		"tasks:fetchTasks",
 		"tasks:taskExecutions",
 		"quickInput:showInputBox",

@@ -16,7 +16,7 @@
 //!   `handlerSurface` the shape handler surface, plus
 //!   `tile`/`provider`/`state`/`dispatch`, or `Gap`/`Discard` with their
 //!   reason).
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to `Resolve::Fn`;
 //!   `Args` is not read because the decision comes from the generated tables.
 //!

@@ -30,10 +30,10 @@
 //!   missing one, and sends `$acceptDebugSessionNameChanged`.
 //! - `Debug_And_Task_IPC_Routes_Delegate_To_Providers`: `DispatchMatch.rs`
 //!   delegates `debug:*`/`debug.*` to `WindServiceHandlers::Debug::route` and
-//!   `tasks:*`/`tasks.*` to `Track/.../Task::RouteCommand`; the Debug router
+//!   forwards `tasks:*`/`tasks.*` to the stock TS/Node Tasks owner; the Debug router
 //!   handles the Grove dot registrations, active-session/console/stack and
-//!   source-URI queries, and breakpoints through `Debug::Trait`; the Task
-//!   router claims the native IPC task commands.
+//!   source-URI queries, and breakpoints through `Debug::Trait`; Mountain keeps
+//!   no native IPC task router.
 //! - `Comments_Trait_Callers_Reach_Reverse_Senders`: `CommentsProvider.rs`
 //!   defines the comment reverse senders (`SendCreateCommentThreadTemplate`,
 //!   `SendUpdateCommentThreadTemplate`, `SendDeleteCommentThread`,
@@ -158,8 +158,8 @@
 //!   method takes none), `Cocoon/Protocol/Reverse.ts` re-states both semantic
 //!   token routes with the string-to-adapter-id coercion, and Sky's
 //!   `InstallLanguageFeatures` caches the handle-scoped result id; the legacy
-//!   typed gRPC handler families are marked `## Legacy` with the contract and
-//!   `TasksProvider` provenance corrected; the Tauri host stubs document their
+//!   typed gRPC handler families are marked `## Legacy` with the contract;
+//!   the Tauri host stubs document their
 //!   `## Limits`; `Cocoon/Protocol/Relay.ts` documents the 120 s quick-open
 //!   waiter fallback; AI settings-search cancellation reaches the in-flight
 //!   `$startSearch` request; `MainThreadNotebooks` keeps only the live helper

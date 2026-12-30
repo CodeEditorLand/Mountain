@@ -53,7 +53,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		vec![format!("effect claim rows ({}): {Each}", crate::Track::Path::Claims::Const)]
 	})?
 	.into_iter()
-	.fold(Table::Type::new(), |mut Acc, Row| {
+	.fold(crate::Track::Declaration::Claims::Table::Type::new(), |mut Acc, Row| {
 		Acc.entry(Row.Domain).or_default().push((Row.Method, Row.Kind));
 
 		Acc

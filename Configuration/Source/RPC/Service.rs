@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the eight service modules: `Commands`, `Configuration`,
-//!   `EchoAction`, `Telemetry`, `Terminals`, `Vine`, `Windows` and `Workspace`.
+//! - Declares the seven service modules: `Commands`, `Configuration`,
+//!   `EchoAction`, `Telemetry`, `Terminals`, `Vine` and `Workspace`. The
+//!   unreachable `Windows` window-registry service gated on the unused
+//!   `cocoon`/`grove` Cargo features was deleted; no caller existed.
 //!
 //! ## Limits
 //!
@@ -27,9 +29,6 @@ pub mod Terminals;
 
 /// Vine connection DTOs for cross-service use.
 pub mod Vine;
-
-/// Window-management handle (gated behind `grove` or `cocoon`).
-pub mod Windows;
 
 /// Workspace service and its folder/document DTOs.
 pub mod Workspace;

@@ -32,10 +32,15 @@ pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 		REGISTRATION_MODULE,
 	);
 
-	Write(
-		&Root.join("Configuration/Generated/Rest/EffectClaims.rs"),
-		CLAIMS_MODULE,
-	);
+	let Store_Path = Root.join("Target/Knowledge.redb");
+
+	std::fs::create_dir_all(
+		Store_Path.parent().expect("fixture store parent"),
+	)
+	.expect("fixture store directory");
+
+	Store::Upstream::EffectClaim::Write(&Store_Path, &ClaimsRows())
+		.expect("fixture effect claim rows");
 
 	Root
 }
@@ -49,7 +54,7 @@ use super::{
 	Write::Fn as Write,
 };
 use crate::TrackTest::Support::Contract::{
-	ClaimsModule::Const as CLAIMS_MODULE,
+	ClaimsModule::Rows as ClaimsRows,
 	MatchesModule::Const as MATCHES_MODULE,
 	RegistrationModule::Const as REGISTRATION_MODULE,
 };

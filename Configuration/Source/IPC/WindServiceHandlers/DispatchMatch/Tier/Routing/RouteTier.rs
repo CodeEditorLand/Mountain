@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::RouteTier: resolved routing tier
-/// Resolved routing tier for a subsystem prefix (Routing-Schema.md
-/// "Tier resolution" table).
+/// Resolved routing tier for a capability family, derived from the generated
+/// FeatureCore service-plan descriptor (`TierGate`) and the selected profile.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Enum {
 	/// Mountain-native Rust handlers (the default for most prefixes).

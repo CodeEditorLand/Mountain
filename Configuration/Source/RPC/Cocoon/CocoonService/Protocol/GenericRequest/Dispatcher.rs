@@ -60,7 +60,7 @@
 //!   `Languages::TokensAtPosition`, which await Sky's round-trip to the
 //!   upstream workbench `MainThreadLanguages`; they are explicit routes because
 //!   the Track `Languages` domain does not claim tokenization.
-//! - Refuses a failed file-system, command, secret or workspace call: returns
+//! - Refuses a failed file-system, command or workspace call: returns
 //!   an error frame via `FileSystem::Err::Fn` (mechanism: `match` on `Result`).
 //! - Under `ReactorRPC`, every finished request is observed through
 //!   `ReactorRPC::Request::Finish` / `FinishResult`: existing structured
@@ -366,30 +366,6 @@ pub async fn Fn(
 
 		Enum::ApplyEdit => {
 			WindowDialogs::ApplyEdit::Fn(RequestID, Params, Environment).await
-		},
-
-		Enum::GetSecret => {
-			Secrets::Get::Fn(RequestID, Params, Environment).await
-		},
-
-		Enum::StoreSecret => {
-			Secrets::Store::Fn(RequestID, Params, Environment).await
-		},
-
-		Enum::DeleteSecret => {
-			Secrets::Delete::Fn(RequestID, Params, Environment).await
-		},
-
-		Enum::GetPassword => {
-			Secrets::GetPassword::Fn(RequestID, Params, Environment).await
-		},
-
-		Enum::SetPassword => {
-			Secrets::SetPassword::Fn(RequestID, Params, Environment).await
-		},
-
-		Enum::DeletePassword => {
-			Secrets::DeletePassword::Fn(RequestID, Params, Environment).await
 		},
 
 		Enum::ReadFileURI => {
@@ -812,7 +788,6 @@ use super::{
 	Languages,
 	Passthrough,
 	Providers,
-	Secrets,
 	WindowDialogs,
 };
 use crate::{RPC::CocoonService::Struct, dev_log};

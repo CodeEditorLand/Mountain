@@ -6,11 +6,11 @@
 //!   mirror `Tile::Registry::Tiles::Const` (same length and values), every
 //!   manual surface is found and an unknown surface is `None`.
 //! - `Generated_And_RPC_Layers_Mirror_Their_Tables`: asserts the `Generated`
-//!   and `RPC` layers mirror `Generated::Index::Surfaces::SURFACES` and
+//!   and `RPC` layers mirror `Surface::Projection::Surfaces::Rows()` and
 //!   `Generated::RPC::HANDLERS`, and `Query::Find::Fn` returns the matching
 //!   row.
 //! - `Override_Layer_Mirrors_Its_Table` (`Surface_Override`): asserts the
-//!   `Override` layer mirrors `Override::Surfaces::SURFACES`.
+//!   `Override` layer mirrors `Surface::Projection::Surfaces::Override_Rows()`.
 //! - `First_Reports_Layer_Precedence`: asserts `TileSet::First::Fn` reports
 //!   manual -> RPC family -> Override -> Generated for a representative surface
 //!   of each layer and `None` for an unknown surface.

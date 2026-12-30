@@ -1,6 +1,6 @@
 //! # LibraryMountain::TileSet::Generated: the generated surface layer
 
-/// The generated `Generated::Index::Surfaces::SURFACES` layer.
+/// The generated `Surface::Projection::Surfaces::Rows()` layer.
 #[cfg(feature = "Surface_Generated")]
 pub struct Struct;
 

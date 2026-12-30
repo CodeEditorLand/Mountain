@@ -10,7 +10,7 @@
 //!   echoes the first URI argument unchanged (JSON null when absent). This is
 //!   the pure manual-tile decision only; it has no `MountainEnvironment`/tunnel
 //!   state and does not rewrite loopback URIs.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).

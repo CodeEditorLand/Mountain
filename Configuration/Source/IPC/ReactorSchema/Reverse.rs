@@ -1,14 +1,16 @@
-//! # LibraryMountain::IPC::ReactorSchema::Reverse: descriptors from generated reverse transport rows
+//! # LibraryMountain::IPC::ReactorSchema::Reverse: descriptors from SurfaceDescriptor reverse rows
 //!
 //! ## Contract
 //!
-//! - Every row of `crate::Generated_Transport::Entries()` whose `ID` starts
-//!   with `Reverse/` is registered under id = the manifest row `ID`
+//! - Every `Reverse` family row of
+//!   `crate::Generated_Transport_SurfaceDescriptor::By_Family("Reverse")` is
+//!   registered under id = `<Shape>/<Member>`
 //!   (`Reverse/<Key>/<Request|Notification>`), plane `ExtHostRPC`, mechanism
-//!   `ExtHostRPC`, namespace = the row `Shape.Name`, name = the row
-//!   `Handler.Wire`, no signature, no capability or fallback, provider = the
-//!   row `Proxy.ID` when present (otherwise empty) and source
-//!   `Generated_Transport::Manifest`.
+//!   `ExtHostRPC`, namespace = row `Request` (`Shape.Name`), name = the
+//!   handler wire extracted from the row `TypeSignature`, no signature, no
+//!   capability or fallback, provider = row `Handle` (the proxy ID) when
+//!   present (otherwise empty) and source
+//!   `Generated_Transport_SurfaceDescriptor`.
 //! - The contract is `Contract::Request()` for rows whose id ends with
 //!   `/Request`, `Contract::Notification()` for rows whose id ends with
 //!   `/Notification`, and the conservative unknown contract otherwise.
@@ -24,14 +26,13 @@
 //!   and `ChannelEvent` for `/Notification` rows. The schema contract is
 //!   derived from the id suffix (`Request`/`Notification`), matching the
 //!   generated `ReverseRoutes.ts` route kind rather than the transport kind.
-//! - The manifest carries the proxy reference (`Proxy.ID`/`Proxy.Interface`)
-//!   and the reverse handler wire, not a payload signature or the proxy method
-//!   name from `ReverseRoutes.ts`; signatures stay `None`.
-//! - The manifest row id includes the kind suffix because four keys exist as
+//! - The descriptor carries the proxy reference (`Handle`/`Key`) and the
+//!   reverse handler wire, not a payload signature or the proxy method name
+//!   from `ReverseRoutes.ts`; signatures stay `None`.
+//! - The descriptor row id includes the kind suffix because four keys exist as
 //!   both a `Request` and a `Notification`; dropping the suffix would collide.
-//! - The manifest is always compiled, so this source needs no feature gate
-//!   beyond `ReactorSchema` itself.
-
+//! - The descriptor projection is always compiled, so this source needs no
+//!   feature gate beyond `ReactorSchema` itself.
 
 use Reactor::{
 	Routing::Contract,
@@ -40,38 +41,51 @@ use Reactor::{
 
 use super::Merge::{Merge, Unknown_Contract};
 
-/// Register every generated reverse transport row into `Into` (first id wins).
+/// Register every generated reverse SurfaceDescriptor row into `Into` (first id wins).
 pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
-	for Entry in crate::Generated_Transport::Entries() {
-		if !Entry.ID.starts_with("Reverse/") {
-			continue;
-		}
+	for Row in
+		crate::Generated_Transport_SurfaceDescriptor::By_Family("Reverse")
+	{
+		let ID = format!("{}/{}", Row.Shape, Row.Member);
 
-		let Contract = Contract_Of(&Entry.ID);
+		let Contract = Contract_Of(&ID);
 
-		let Provider = Entry
-			.Proxy
-			.as_ref()
-			.map(|Proxy| Proxy.ID.clone())
-			.unwrap_or_default();
+		let Provider = match Row.Handle.as_str() {
+			"None" | "" => String::new(),
+
+			Value => Value.to_string(),
+		};
 
 		Merge(
 			Into,
 			Descriptor {
-				id:Entry.ID.clone(),
+				id:ID.clone(),
 				plane:Plane::ExtHostRPC,
 				mechanism:Mechanism::ExtHostRPC,
-				namespace:Entry.Shape.Name.clone(),
-				name:Entry.Handler.Wire.clone(),
+				namespace:Row.Request.clone(),
+				name:Wire_Of(&Row),
 				signature:None,
 				contract:Contract,
 				capability:None,
 				fallback:None,
 				provider:Provider,
-				source:"Generated_Transport::Manifest".to_string(),
+				source:"Generated_Transport_SurfaceDescriptor".to_string(),
 			},
 		);
 	}
+}
+
+/// The handler wire encoded in a descriptor row's type signature.
+pub(crate) fn Wire_Of(Row:&Common::Surface::Descriptor::Struct) -> String {
+	let Prefix = format!("{}.{}(", Row.Shape, Row.Member);
+
+	if let Some(Rest) = Row.TypeSignature.strip_prefix(&Prefix) {
+		if let Some((Wire, _)) = Rest.split_once(')') {
+			return Wire.to_string();
+		}
+	}
+
+	String::new()
 }
 
 /// Contract of one reverse transport row, derived from its manifest id suffix.

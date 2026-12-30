@@ -6,11 +6,13 @@
 //!   builds the effect for a matched method and returns `None` otherwise.
 //! - `secrets.get` returns the stored value or `null` when absent;
 //!   `secrets.store` and `secrets.delete` return `null`.
-//! - All arms call `Common::Secret::Provider::Trait` under
-//!   `Editor::Secrets::Namespace::Const` with
-//!   `Editor::Secrets::Key::Extension(extensionId, key)` keys, so the fallback
-//!   effect path shares the keyring entries with `context.secrets` and the
-//!   `secrets:workbench` channel.
+//! - All arms call `SecretsWorkbench::Run` (the generic
+//!   `Bridge<RequestResponse>` over the generated
+//!   `HostBoundaryIPC:IPC.secrets:workbench` SurfaceDescriptor row, which calls
+//!   `Common::Secret::Provider::Trait` under `Editor::Secrets::Namespace::Const`
+//!   with `Editor::Secrets::Key::Extension(extensionId, key)` keys), so the
+//!   fallback effect path shares the keyring entries and the Surface runtime
+//!   with `context.secrets` and the `secrets:workbench` channel.
 //! - `getKeys` calls `Secret::Provider::Trait::GetSecretKeys` and returns the
 //!   session key list for the extension (`[]` when no key was written in this
 //!   process); a provider failure resolves to `Err(String)`.
@@ -57,24 +59,7 @@ pub fn Fn<R:Runtime>(
 						&Key,
 					);
 
-				match provider
-					.GetSecret(
-						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
-							.to_string(),
-						FullKey,
-					)
-					.await
-				{
-					Ok(Some(Value)) => Ok(json!(Value)),
-					Ok(None) => {
-						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
-								"Effect:Secrets",
-							),
-						)
-					},
-					Err(Error) => Err(Error.to_string()),
-				}
+				Run_Secret(provider.as_ref(), vec![json!("get"), json!(FullKey)]).await
 			})
 		},
 
@@ -99,16 +84,11 @@ pub fn Fn<R:Runtime>(
 						&Key,
 					);
 
-				M!(provider
-					.StoreSecret(
-						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
-							.to_string(),
-						FullKey,
-						SecretValue,
-					)
-					.await
-					.map(|_| json!(null))
-					|> Text)
+				Run_Secret(
+					provider.as_ref(),
+					vec![json!("set"), json!(FullKey), json!(SecretValue)],
+				)
+				.await
 			})
 		},
 
@@ -125,15 +105,7 @@ pub fn Fn<R:Runtime>(
 						&Key,
 					);
 
-				M!(provider
-					.DeleteSecret(
-						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
-							.to_string(),
-						FullKey,
-					)
-					.await
-					.map(|_| json!(null))
-					|> Text)
+				Run_Secret(provider.as_ref(), vec![json!("delete"), json!(FullKey)]).await
 			})
 		},
 
@@ -153,24 +125,7 @@ pub fn Fn<R:Runtime>(
 						&Key,
 					);
 
-				match provider
-					.GetSecret(
-						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
-							.to_string(),
-						FullKey,
-					)
-					.await
-				{
-					Ok(Some(Value)) => Ok(json!(Value)),
-					Ok(None) => {
-						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
-								"Effect:Secrets",
-							),
-						)
-					},
-					Err(Error) => Err(Error.to_string()),
-				}
+				Run_Secret(provider.as_ref(), vec![json!("get"), json!(FullKey)]).await
 			})
 		},
 
@@ -192,16 +147,11 @@ pub fn Fn<R:Runtime>(
 						&Key,
 					);
 
-				M!(provider
-					.StoreSecret(
-						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
-							.to_string(),
-						FullKey,
-						SecretValue,
-					)
-					.await
-					.map(|_| json!(null))
-					|> Text)
+				Run_Secret(
+					provider.as_ref(),
+					vec![json!("set"), json!(FullKey), json!(SecretValue)],
+				)
+				.await
 			})
 		},
 
@@ -221,15 +171,7 @@ pub fn Fn<R:Runtime>(
 						&Key,
 					);
 
-				M!(provider
-					.DeleteSecret(
-						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
-							.to_string(),
-						FullKey,
-					)
-					.await
-					.map(|_| json!(null))
-					|> Text)
+				Run_Secret(provider.as_ref(), vec![json!("delete"), json!(FullKey)]).await
 			})
 		},
 
@@ -243,19 +185,24 @@ pub fn Fn<R:Runtime>(
 
 				let ExtensionID = StringAt(&Parameters, 0);
 
-				M!(provider
-					.GetSecretKeys(
-						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
-							.to_string(),
+				let Keys = Run_Secret(provider.as_ref(), vec![json!("keys")]).await?;
+
+				let Keys:Vec<String> = Keys
+					.as_array()
+					.map(|Array| {
+						Array
+							.iter()
+							.filter_map(|Each| Each.as_str().map(str::to_string))
+							.collect()
+					})
+					.unwrap_or_default();
+
+				Ok(json!(
+					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::ExtensionKeys(
+						Keys,
+						&ExtensionID,
 					)
-					.await
-					.map(|Keys| json!(
-						crate::IPC::WindServiceHandlers::Editor::Secrets::Key::ExtensionKeys(
-							Keys,
-							&ExtensionID,
-						)
-					))
-					|> Text)
+				))
 			})
 		},
 
@@ -265,11 +212,9 @@ pub fn Fn<R:Runtime>(
 
 use std::sync::Arc;
 
-use Common::{
-	Environment::Requires::Trait as _,
-	Secret,
-	Secret::Provider::Trait as _,
-};
+use Common::{Environment::Requires::Trait as _, Secret};
+
+use crate::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run as Run_Secret;
 use serde_json::{Value, json};
 use tauri::Runtime;
 

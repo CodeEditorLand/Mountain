@@ -55,7 +55,7 @@ fn Fn() {
 		.is_none()
 	);
 
-	let Handler = LibraryMountain::Generated::Index::Surfaces::NATIVE
+	let Handler = LibraryMountain::Surface::Projection::Surfaces::Native()
 		.iter()
 		.find(|Item| Item.Surface == "VSCodeAPI/debug/addBreakpoints")
 		.expect("native handler");
@@ -97,7 +97,7 @@ fn Fn() {
 use serde_json::{Value, json};
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
-	Generated::Index::Contract::Surface,
+	Surface::Projection::Contract::Surface,
 	VSCodeAPI::{
 		commands::{
 			executeCommand as Command_Tile,

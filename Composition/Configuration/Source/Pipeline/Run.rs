@@ -8,7 +8,7 @@
 //!   early; default builds only run a boolean check per stage.
 //! - `MUST` keep `Fact::Ensure` first and emit `Fact::EffectClaims` before
 //!   `Model::Track`, because the Track derivation reads the generated
-//!   `Generated/Rest/EffectClaims.rs` table before it can emit `TrackModel.rs`;
+//!   `Store::Upstream::EffectClaim` rows (SurfaceDescriptor Effect projection) before it can emit `TrackModel.rs`;
 //!   the timer wraps each call and returns its answer unchanged (mechanism: the
 //!   fixed call order below and `Timed`).
 

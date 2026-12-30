@@ -1087,7 +1087,7 @@ fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
 fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
 	#[cfg(feature = "Surface_Generated")]
 	{
-		crate::Generated::Index::Surfaces::SURFACES.iter().any(|row| {
+		crate::Surface::Projection::Surfaces::Rows().iter().any(|row| {
 			row.Surface
 				.strip_prefix("VSCodeAPI/")
 				.and_then(|rest| rest.split_once('/'))
@@ -1118,7 +1118,7 @@ fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 
 		let token = Normalize(&format!("{kind:?}"));
 
-		for row in crate::Generated::Index::Surfaces::SURFACES {
+		for row in crate::Surface::Projection::Surfaces::Rows() {
 			let Some(rest) = row.Surface.strip_prefix("VSCodeAPI/") else {
 				continue;
 			};
@@ -1154,7 +1154,7 @@ fn Generated_Surface(namespace:&str, name:&str) -> Option<&'static str> {
 	{
 		let surface = format!("VSCodeAPI/{namespace}/{name}");
 
-		crate::Generated::Index::Surfaces::SURFACES
+		crate::Surface::Projection::Surfaces::Rows()
 			.iter()
 			.find(|row| row.Surface == surface.as_str())
 			.map(|row| row.Surface)

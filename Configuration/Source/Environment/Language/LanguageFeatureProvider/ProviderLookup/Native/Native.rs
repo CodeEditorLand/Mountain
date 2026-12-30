@@ -3,7 +3,7 @@
 /// Replays a generated `Native` handler keyed by `(Surface, Args)`.
 #[cfg(feature = "Surface_Generated")]
 pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
-	crate::Generated::Index::Contract::Registry::Native(Surface, Args)
+	crate::Surface::Projection::Contract::Registry::Native(Surface, Args)
 }
 
 

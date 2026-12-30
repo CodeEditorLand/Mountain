@@ -1,24 +1,25 @@
-//! # TrackTest::Declaration::RefusesMissingEffectClaims: Asserts a missing generated EffectClaims table fails the derivation.
+//! # TrackTest::Declaration::RefusesMissingEffectClaims: Asserts missing upstream EffectClaim rows fail the derivation.
 
-/// Asserts a missing generated `EffectClaims.rs` table fails the derivation.
+/// Asserts a missing `Store::Upstream::EffectClaim` store fails the derivation.
 #[test]
 fn Fn() {
 	let Root = Tree("missing-effect-claims", "Try!(Shim);", false);
 
-	std::fs::remove_file(
-		Root.join("Configuration/Generated/Rest/EffectClaims.rs"),
-	)
-	.expect("remove the fixture EffectClaims table");
+	std::fs::remove_file(Root.join("Target/Knowledge.redb"))
+		.expect("remove the fixture effect-claim store");
 
 	let Error = match Derive::Fn(&Root) {
 		Ok(_) => {
-			panic!("the derivation must refuse a missing EffectClaims table")
+			panic!("the derivation must refuse missing EffectClaim rows")
 		},
 
 		Err(Each) => Each.join("\n"),
 	};
 
-	assert!(Error.contains("EffectClaims"), "unexpected error: {Error}");
+	assert!(
+		Error.contains("effect claim"),
+		"unexpected error: {Error}"
+	);
 }
 
 use crate::{

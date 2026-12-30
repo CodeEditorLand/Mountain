@@ -5,12 +5,12 @@
 fn Fn() {
 	assert_eq!(
 		TileSet::Override::Struct::rows().len(),
-		Override::Surfaces::SURFACES.len()
+		Surface::Projection::Surfaces::Override_Rows().len()
 	);
 
 	use LibraryMountain::Override;
 
-	for Row in Override::Surfaces::SURFACES {
+	for Row in Surface::Projection::Surfaces::Override_Rows() {
 		let Found = Find::Fn::<TileSet::Override::Struct>(Row.Surface)
 			.expect("override row");
 

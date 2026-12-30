@@ -10,7 +10,7 @@
 //!   JSON and returns the list instruction
 //!   `{"provider":"Command:GetCommands"}`; argument payloads are ignored
 //!   because `getCommands` takes no parameters.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).

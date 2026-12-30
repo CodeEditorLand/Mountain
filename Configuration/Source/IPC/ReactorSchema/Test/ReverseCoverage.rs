@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Every `Reverse/` row of `Generated_Transport::Entries()` resolves under
-//!   its manifest id (`Reverse/<Key>/<Request|Notification>`) with plane
-//!   `ExtHostRPC`, mechanism `ExtHostRPC`, namespace = row `Shape.Name`, name =
-//!   row `Handler.Wire`, provider = row `Proxy.ID`, no signature, no capability
-//!   or fallback and source `Generated_Transport::Manifest`.
+//! - Every `Reverse` family row of
+//!   `Generated_Transport_SurfaceDescriptor` resolves under its descriptor id
+//!   (`<Shape>/<Member>` = `Reverse/<Key>/<Request|Notification>`) with plane
+//!   `ExtHostRPC`, mechanism `ExtHostRPC`, namespace = row `Request`, name =
+//!   the handler wire from `TypeSignature`, provider = row `Handle`, no
+//!   signature, no capability or fallback and source
+//!   `Generated_Transport_SurfaceDescriptor`.
 //! - `/Request` rows carry `Contract::Request()`; `/Notification` rows carry
 //!   `Contract::Notification()`; no other suffix is generated.
 //! - Every canonical descriptor with a `Reverse/` id or the reverse source is
@@ -26,9 +28,12 @@ use Reactor::{
 	Schema::{Mechanism, Plane},
 };
 
-use crate::Generated_Transport;
+use crate::Generated_Transport_SurfaceDescriptor;
 use super::{
-	super::{Canonical::Canonical, Reverse::Contract_Of},
+	super::{
+		Canonical::Canonical,
+		Reverse::{Contract_Of, Wire_Of},
+	},
 	Support,
 };
 
@@ -48,12 +53,8 @@ fn Fn() {
 
 	let mut New = 0usize;
 
-	for Entry in Generated_Transport::Entries() {
-		if !Entry.ID.starts_with("Reverse/") {
-			continue;
-		}
-
-		let ID = Entry.ID.clone();
+	for Row in Generated_Transport_SurfaceDescriptor::By_Family("Reverse") {
+		let ID = format!("{}/{}", Row.Shape, Row.Member);
 
 		assert!(
 			Manifest_IDs.insert(ID.clone()),
@@ -72,7 +73,10 @@ fn Fn() {
 		if Earlier.contains(&ID) {
 			// An earlier source would own the descriptor and the reverse row
 			// would add nothing; the live manifest has no such collision.
-			assert_ne!(Descriptor.source, "Generated_Transport::Manifest");
+			assert_ne!(
+				Descriptor.source,
+				"Generated_Transport_SurfaceDescriptor"
+			);
 
 			continue;
 		}
@@ -85,9 +89,9 @@ fn Fn() {
 
 		assert_eq!(Descriptor.mechanism, Mechanism::ExtHostRPC);
 
-		assert_eq!(Descriptor.namespace, Entry.Shape.Name);
+		assert_eq!(Descriptor.namespace, Row.Request);
 
-		assert_eq!(Descriptor.name, Entry.Handler.Wire);
+		assert_eq!(Descriptor.name, Wire_Of(&Row));
 
 		assert_eq!(
 			Descriptor.contract,
@@ -106,14 +110,17 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.provider,
-			Entry
-				.Proxy
-				.as_ref()
-				.unwrap_or_else(|| panic!("reverse route {ID} has no proxy"))
-				.ID
+			match Row.Handle.as_str() {
+				"None" | "" => String::new(),
+
+				Value => Value.to_string(),
+			}
 		);
 
-		assert_eq!(Descriptor.source, "Generated_Transport::Manifest");
+		assert_eq!(
+			Descriptor.source,
+			"Generated_Transport_SurfaceDescriptor"
+		);
 
 		assert!(Descriptor.signature.is_none());
 
@@ -154,11 +161,17 @@ fn Fn() {
 				Descriptor.id
 			);
 
-			assert_eq!(Descriptor.source, "Generated_Transport::Manifest");
+			assert_eq!(
+				Descriptor.source,
+				"Generated_Transport_SurfaceDescriptor"
+			);
 
 			Reverse_Descriptors += 1;
 		} else {
-			assert_ne!(Descriptor.source, "Generated_Transport::Manifest");
+			assert_ne!(
+				Descriptor.source,
+				"Generated_Transport_SurfaceDescriptor"
+			);
 		}
 	}
 

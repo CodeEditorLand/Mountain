@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `RegistrationModule`, `MatchesModule` and `ClaimsModule`.
+//! - Declares `RegistrationModule`, `MatchesModule` and `ClaimsModule` (the
+//!   fixture `Store::Upstream::EffectClaim` rows).
 
 pub mod RegistrationModule;
 

@@ -10,7 +10,7 @@
 //! - Codec resolution (`Codec_For`) delegates directly to
 //!   `ReactorCodecs::DescriptorCodec::For(wire)`. That central table is derived
 //!   from every compiled command descriptor table: with `ReactorDomainCommands`
-//!   enabled it includes all 161 domain rows through
+//!   enabled it includes all 158 domain rows through
 //!   `DescriptorCodec::From_Domain_Descriptor`, which keeps each declared
 //!   `ArgSpec` name, required flag and `ArgSource` (`From_Domain_ArgSource`)
 //!   and maps its `ArgKind` through the shared `Shape_For_Domain_ArgKind`
@@ -25,8 +25,8 @@
 //!   `ReactorCodecs` inside the `ReactorDomainCommands` module, so the central
 //!   table always covers every compiled domain row. The derivation is dynamic,
 //!   so adding a domain descriptor row needs no edit here.
-//! - All 161 domain wires are validated; none is skipped. The 102 rows mapped
-//!   by `Decode::Fn`'s descriptor-driven match and the 59 rows mapped by
+//! - All 158 domain wires are validated; none is skipped. The 99 rows mapped
+//!   by `Decode::Fn`'s descriptor-driven match and the 56 rows mapped by
 //!   `Remaining::Decode` are both validated after their manual decode succeeds.
 //!   Every declared domain argument is a positional `JSON`, `String`, `Number`
 //!   or `Bool` slot (no row declares `Path` or `Content`) and each shape is
@@ -44,7 +44,7 @@
 //!     and `localPty:createProcess` / `localPty:resize` are checked only on
 //!     their declared leading slots; the handlers keep their own acceptance
 //!     rules for the rest;
-//!   - the 59 `Remaining::Decode` rows declare only `String` and optional
+//!   - the 56 `Remaining::Decode` rows declare only `String` and optional
 //!     `JSON` positional slots (the wave-8 `git:*` and `tasks:*` rows add
 //!     optional `JSON` leading slots, the literal `localPty` atoms plus
 //!     `debug:asDebugSourceUri` declare only optional `JSON` slots, and the

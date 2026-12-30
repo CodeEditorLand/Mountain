@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static [CommandDescriptor::Struct]` returns the 161 descriptors
+//! - `Fn() -> &'static [CommandDescriptor::Struct]` returns the 158 descriptors
 //!   in strict ascending wire order so `Find::Fn` can binary-search the table.
 //!   The rows cover:
 //!   - commands: `commands:execute`, `commands:executeCommand`,
@@ -53,7 +53,6 @@
 //!     `storage:getItems`, `storage:isUsed`, `storage:keys`,
 //!     `storage:logStorage`, `storage:onDidChangeItems`, `storage:optimize`,
 //!     `storage:set`, `storage:updateItems`;
-//!   - tasks: `tasks:executeTask`, `tasks:getTaskExecution`, `tasks:getTasks`;
 //!   - terminal: `terminal:create`, `terminal:dispose`, `terminal:hide`,
 //!     `terminal:sendText`, `terminal:show`;
 //!   - themes: `themes:getActive`, `themes:list`, `themes:set`;
@@ -92,13 +91,12 @@
 //!   rows `debug:asDebugSourceUri`, `localPty:acceptDetachInstanceReply`,
 //!   `:clearBuffer`, `:getWslPath`, `:requestDetachInstance`,
 //!   `:setNextCommandId`, `:setParentWindow` and `:setUnicodeVersion`),
-//!   `Runtime` for the 80 rows whose handler or inline arm takes
+//!   `Runtime` for the 77 rows whose handler or inline arm takes
 //!   `Arc<ApplicationRunTime>` (the original 29 runtime-only rows, 17
 //!   runtime-dependent localPty and terminal rows, 13 native
 //!   commands/debug/SCM/theme/working-copy rows, the two execute rows,
 //!   `themes:set`, the six keybinding rows, two localPty handlers and the three
-//!   cache-only decoration rows, the three `tasks:*` rows that call the Task
-//!   router, plus the four wave-8 runtime rows `localPty:getCwd`,
+//!   cache-only decoration rows, plus the four wave-8 runtime rows `localPty:getCwd`,
 //!   `:getInitialCwd`, `:sendSignal` and `:shutdownAll`), `ApplicationHandle`
 //!   for the 13 handle-only rows (six output, four notification, two progress
 //!   and `window:setTitle`) whose handler or inline arm takes only a Tauri
@@ -113,8 +111,8 @@
 //! - Each row's `contract` is the routing contract of the wire:
 //!   `ReadOnlyRequest` for configuration reads, storage reads, workspace reads,
 //!   search queries, command/theme/working-copy reads, `debug:getBreakpoints`,
-//!   `debug:asDebugSourceUri`, `scm:getSourceControls`, `tasks:getTasks`,
-//!   `tasks:getTaskExecution`, `git:isAvailable`, `git:revListCount`,
+//!   `debug:asDebugSourceUri`, `scm:getSourceControls`,
+//!   `git:isAvailable`, `git:revListCount`,
 //!   `git:revParse`, `localPty:getCwd`, `:getInitialCwd`, `:getWslPath` and the
 //!   process, window and read-only localPty rows; `Request` for configuration
 //!   writes, storage writes and flushes, workspace folder mutations,
@@ -131,7 +129,7 @@
 //!   `:clear`, `output:create`, `notification:show`,
 //!   `notification:showProgress`, `progress:begin`, `window:setTitle`,
 //!   `debug:addBreakpoints`, `debug:removeBreakpoints`,
-//!   `scm:setActiveProvider`, `workingCopy:setDirty`, `tasks:executeTask` and
+//!   `scm:setActiveProvider`, `workingCopy:setDirty` and
 //!   the mutating `git:*` rows (`git:cancel`, `:checkout`, `:clone`, `:exec`,
 //!   `:fetch`, `:pull`, `:push`); `Event` for the `onDidChange*`
 //!   notification/event wires; and `Notification` for `storage:logStorage`, the
@@ -187,9 +185,9 @@
 //!   back to native provider sessions only when Cocoon returns no list;
 //!   `decorations:get` queries a Cocoon provider on a cache
 //!   miss; `quickInput:showInputBox` and `quickInput:showQuickPick` await the
-//!   user-interface provider roundtrip. `tasks:fetchTasks` and
-//!   `tasks:taskExecutions` are claimed natively by the Task router but have no
-//!   Vocabulary/Channel constant yet, so they have no row here. The
+//!   user-interface provider roundtrip. `tasks:*`/`tasks.*` are owned by the
+//!   stock TypeScript/Node Tasks service and always forward to Cocoon, so they
+//!   have no row here. The
 //!   high-frequency short-circuited wires (`output:append`, `progress:report`,
 //!   `themes:getColorTheme`,
 //!   `commands:registerCommand`/`unregisterCommand`/`onDidRegisterCommand`/

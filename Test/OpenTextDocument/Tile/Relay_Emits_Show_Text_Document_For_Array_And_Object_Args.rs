@@ -19,7 +19,7 @@ fn Fn() {
 }
 
 use LibraryMountain::{
-	Generated::Index::Contract::Surface,
+	Surface::Projection::Contract::Surface,
 	VSCodeAPI::workspace::openTextDocument::{
 		Contract::{
 			EVENT::Const as EVENT,

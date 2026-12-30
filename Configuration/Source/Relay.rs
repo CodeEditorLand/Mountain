@@ -14,7 +14,7 @@
 //!   `Relay` and `Discard` rows keep their own owner).
 //! - `Relay::Fn(Surface, Args)`: the pure relay instruction.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
-//! - `MUST` read the provider from `Generated::Index::Surfaces::SURFACES`,
+//! - `MUST` read the provider from `Surface::Projection::Surfaces::Rows()`,
 //!   never a hand list.
 //!
 //! ## Limits

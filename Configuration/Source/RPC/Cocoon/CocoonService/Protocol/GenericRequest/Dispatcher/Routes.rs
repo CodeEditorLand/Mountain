@@ -56,14 +56,6 @@ pub(super) static Const:Lazy<BBTreeMap<&'static str, Route>> = Lazy::new(|| {
 		("openDocument", Route::OpenDocument),
 		("saveAll", Route::SaveAll),
 		("applyEdit", Route::ApplyEdit),
-		// ---- Secret Storage (Cocoon MountaingRPCClient format) ----
-		("getSecret", Route::GetSecret),
-		("storeSecret", Route::StoreSecret),
-		("deleteSecret", Route::DeleteSecret),
-		// ---- MainThread SecretState names ----
-		("getPassword", Route::GetPassword),
-		("setPassword", Route::SetPassword),
-		("deletePassword", Route::DeletePassword),
 		// ---- FS aliases (Cocoon MountaingRPCClient uses different key names)
 		("readFile", Route::ReadFileURI),
 		("writeFile", Route::WriteFileURI),

@@ -178,7 +178,7 @@ writes into `Configuration/Generated/Rest/`.
     `Configuration/Source/RunTime/Execute/RunWithTimeout.rs`). `Track`
     (`Configuration/Source/Track/`) routes requests from the frontend, sidecars,
     UI and webviews into effects; the generated `EffectClaims` table
-    (`Configuration/Generated/Rest/EffectClaims.rs`) gates sidecar methods
+    (`Store::Upstream::EffectClaim` / generated SurfaceDescriptor Effect rows) gates sidecar methods
     through `Track::SideCarRequest`.
 
 - **`gRPC`-Powered IPC.**
