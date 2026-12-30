@@ -47,7 +47,7 @@ impl Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 use crate::{
