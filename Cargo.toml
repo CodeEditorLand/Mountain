@@ -332,7 +332,7 @@ grep-regex = { workspace = true }
 grep-searcher = { workspace = true }
 hostname = { workspace = true }
 http = { workspace = true }
-http-body = { version = "1.1.0" }
+http-body = { workspace = true }
 ignore = { workspace = true }
 keyring = { workspace = true }
 keyring-core = { workspace = true }
@@ -415,7 +415,7 @@ tokio-stream = { workspace = true }
 # so the workspace entry enables `rt` alone and keeps codec/io/net/time/join-map out.
 tokio-util = { workspace = true }
 tonic = { workspace = true, features = ["_tls-any"] }
-tower = { version = "0.5.3" }
+tower = { workspace = true }
 url = { workspace = true, features = ["serde"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
 x509-parser = { workspace = true }
@@ -434,7 +434,7 @@ tauri-build = { workspace = true, features = [] }
 # payload forwards it as `accessibilitySupport` (see
 # `InitializationData/Sandbox/SandboxAccessibilitySupport.rs`).
 [target."cfg(windows)".dependencies]
-windows-sys = { version = "0.101.0", features = ["Win32_UI_WindowsAndMessaging"] }
+windows-sys = { workspace = true, features = ["Win32_UI_WindowsAndMessaging"] }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
