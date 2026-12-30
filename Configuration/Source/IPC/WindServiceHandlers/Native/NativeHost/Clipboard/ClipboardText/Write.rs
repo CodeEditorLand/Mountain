@@ -8,13 +8,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let Text = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
-	match arboard::Clipboard::new() {
-		Ok(mut Cb) => {
-			let _ = Cb.set_text(Text);
-		},
-
-		Err(_) => {},
-	}
+	let _ = crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Write_Text(&Text);
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(Reason),

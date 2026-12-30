@@ -19,14 +19,8 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	match arboard::Clipboard::new() {
-		Ok(mut Clipboard) => {
-			match Clipboard.get_text() {
-				Ok(Text) => Ok(json!(Text.into_bytes())),
-
-				Err(_) => Ok(json!([])),
-			}
-		},
+	match crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Read_Text() {
+		Ok(Text) => Ok(json!(Text.into_bytes())),
 
 		Err(_) => Ok(json!([])),
 	}

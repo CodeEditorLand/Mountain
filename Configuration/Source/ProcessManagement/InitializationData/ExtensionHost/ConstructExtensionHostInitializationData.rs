@@ -347,13 +347,14 @@ pub async fn Fn(
 		// "Extension host is already started!".
 		"autoStart": false,
 
-		// Product version, commit and quality resolve through
-		// `LandFixTier::Baked.Resolve`, which prefers the runtime environment over
-		// the baked `.env.Land` table. `Tauri's package_info().version` reads
-		// tauri.conf.json, which still carries a placeholder "0.0.1" - not
-		// trusted for extension compat checks. `ProductVersion` is the
-		// canonical value shared with Wind and Cocoon.
-		"commit": crate::LandFixTier::Baked.Resolve("ProductCommit")
+		// Product version, commit and quality resolve through the one
+		// ProductRouter identity owner (`Identity::Resolve`: runtime `Product*`
+		// override first, then the frozen product descriptor, then the generated
+		// `BuildInfo`/`ProductIdentity` constant). `Tauri's
+		// package_info().version` reads tauri.conf.json, which still carries a
+		// placeholder "0.0.1" - not trusted for extension compat checks. The
+		// resolved version is the canonical value shared with Wind and Cocoon.
+		"commit": crate::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity::Resolve("commit")
 			.unwrap_or_else(|| String::from("dev")),
 
 		"consoleForward": { "includeStack": true, "logNative": true },
@@ -418,7 +419,7 @@ pub async fn Fn(
 
 		"parentPID": std::process::id(),
 
-		"quality": crate::LandFixTier::Baked.Resolve("ProductQuality")
+		"quality": crate::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity::Resolve("quality")
 			.unwrap_or_else(|| String::from("development")),
 
 		"remote": {
@@ -445,9 +446,8 @@ pub async fn Fn(
 		// UIKind.Desktop
 		"uiKind": 1,
 
-		"version": crate::LandFixTier::Baked.Resolve("ProductVersion").unwrap_or_else(|| {
-			ApplicationHandle.package_info().version.to_string()
-		}),
+		"version": crate::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity::Resolve("version")
+			.unwrap_or_else(|| ApplicationHandle.package_info().version.to_string()),
 
 		"workspace": WorkSpaceDTO,
 	}))

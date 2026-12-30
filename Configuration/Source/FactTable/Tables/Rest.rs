@@ -15,8 +15,6 @@ pub mod AgentDirectories;
 
 pub mod Constants;
 
-pub mod EffectClaims;
-
 pub mod Lifecycle;
 
 pub mod TauriConfig;

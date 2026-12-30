@@ -12,6 +12,9 @@ pub mod Model;
 #[path = "Output.rs"]
 pub mod Output;
 
+#[path = "Secrets.rs"]
+pub mod Secrets;
+
 #[path = "Storage.rs"]
 pub mod Storage;
 

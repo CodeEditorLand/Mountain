@@ -21,7 +21,8 @@
 //!   positional arguments, fans the search out through
 //!   `SettingsSearch::StartAISettingsSearch::Fn` to every registered
 //!   `ExtHostAiSettingsSearch$startSearch` provider, and emits
-//!   `sky://aiSettingsSearch/started` for Sky's `InstallSearch` listener. A
+//!   `sky://aiSettingsSearch/started` (no Sky search bridge consumes it; the
+//!   stock renderer's `MainThreadAiSettingsSearch` owns AI settings search). A
 //!   `{ cancel: true, searchID }` dispatch records the id in the process-wide
 //!   cancellation set and wakes the per-search signal so the in-flight
 //!   provider request is cancelled instead of continuing to completion.

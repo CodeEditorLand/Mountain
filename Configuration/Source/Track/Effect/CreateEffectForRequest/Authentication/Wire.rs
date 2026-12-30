@@ -40,9 +40,15 @@
 //!   flows.
 //! - No subscription wire: session-change notifications go to Cocoon through
 //!   `NotifySessionsChanged` (`$onDidChangeAuthenticationSessions`).
-//! - Ready to fold into the Surface framework: the four channels, their
-//!   `RequestResponse` pattern, `Auth` capability and Mountain owner are
-//!   recorded on task-52 for `SurfaceDescriptor` derivation.
+//! - Fold target (task-52): the four channels are projected as canonical
+//!   `SurfaceDescriptor` rows by
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor` (Kind
+//!   `HostBoundaryIPC`, Pattern `RequestResponse`, Shape `auth`, Owner
+//!   `Mountain`, Capability `Auth`, Tier `Mountain`). When that generated
+//!   projection is available to Mountain, this handler is the execution body of
+//!   the `Surface<RequestResponse>`/`Bridge<RequestResponse>` instance and its
+//!   dispatch goes through the shared `DescriptorRouter`/`DescriptorGate`; no
+//!   second descriptor table is introduced here.
 
 /// Serves one `auth:*` wire natively through `Common::Authentication::Trait`.
 pub async fn Fn(
@@ -171,6 +177,45 @@ fn OptionsOf(Parameters:&Value) -> Option<Value> {
 		.or_else(|| Parameters.get("options"))
 		.filter(|Each| Each.is_object())
 		.cloned()
+}
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::{NamedTextOf, OptionsOf};
+
+	/// Named and positional argument readers accept both wire forms.
+	#[test]
+	fn reads_named_and_positional_arguments() {
+		let Named = json!({ "providerId": "github", "sessionId": "s-1", "token": "t-1", "options": { "createIfNone": true } });
+
+		assert_eq!(NamedTextOf(&Named, "sessionId", 1), "s-1");
+
+		assert_eq!(NamedTextOf(&Named, "token", 1), "t-1");
+
+		assert_eq!(OptionsOf(&Named), Some(json!({ "createIfNone": true })));
+
+		let Positional = json!(["github", "s-1", { "silent": true }]);
+
+		assert_eq!(NamedTextOf(&Positional, "sessionId", 1), "s-1");
+
+		assert_eq!(OptionsOf(&Positional), Some(json!({ "silent": true })));
+
+		let Empty = json!([]);
+
+		assert_eq!(NamedTextOf(&Empty, "token", 1), "");
+
+		assert_eq!(OptionsOf(&Empty), None);
+	}
+
+	/// A non-object options value is ignored rather than forwarded.
+	#[test]
+	fn ignores_non_object_options() {
+		assert_eq!(OptionsOf(&json!(["github", [], "not-an-object"])), None);
+
+		assert_eq!(OptionsOf(&json!({ "options": [] })), None);
+	}
 }
 
 use serde_json::Value;

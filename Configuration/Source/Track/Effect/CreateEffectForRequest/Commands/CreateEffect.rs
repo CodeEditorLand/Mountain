@@ -77,10 +77,12 @@ pub fn Fn<R:Runtime>(
 				//
 				// Off by default because every executeCommand from the
 				// extension host adds an extra Vine notification roundtrip.
-				// Flip `TierCommandEventBroadcast=On` to enable. The
-				// runtime environment wins over the compile-time fallback,
-				// and the decision is cached once per process: this arm is
-				// entered for every extension-host `Command.Execute`.
+				// Flip `TierCommandEventBroadcast=On` to enable. This is a
+				// build-only input (`Hosted::Environment::Registry::Scope::Baked`)
+				// baked into the generated environment snapshot; the runtime
+				// environment wins over the baked value, and the decision is
+				// cached once per process: this arm is entered for every
+				// extension-host `Command.Execute`.
 				static BroadcastEnabled:std::sync::LazyLock<bool> =
 					std::sync::LazyLock::new(|| {
 						crate::LandFixTier::Baked.Resolve("TierCommandEventBroadcast")

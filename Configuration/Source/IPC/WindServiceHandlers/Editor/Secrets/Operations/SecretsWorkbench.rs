@@ -1,0 +1,329 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench: secrets:workbench
+//!
+//! ## Contract
+//!
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles the one
+//!   `secrets:workbench` wire with `[operation, key?, value?]` arguments:
+//!   - `get`: reads `key` from the workbench secret namespace and returns the
+//!     stored string or `null` when absent;
+//!   - `set`: stores `value` under `key` and returns `null`;
+//!   - `delete`: removes `key` and returns `null` (an absent key is success);
+//!   - `keys`: returns every workbench secret key as a JSON array of strings.
+//! - `MUST` delegate every operation to `Common::Secret::Provider::Trait`
+//!   (the one OS keyring owner) under `Secrets::Namespace::Const`; no local
+//!   cache or table exists (mechanism: the single `Dispatch` call and the
+//!   `RunTime.Environment.Require()` provider).
+//! - `MUST NOT` log or echo a secret value: `dev_log!` receives only the
+//!   operation name and key, and error strings come from the provider's own
+//!   `Common::Enum` display (mechanism: `DescribeOperation` and the `set`
+//!   arm).
+//! - Refuses a missing or non-string operation, key or value, and an unknown
+//!   operation, as `Err(String)` (mechanism: `Result` via `ok_or_else`).
+//!
+//! ## Limits
+//!
+//! - Does not validate key length or format beyond being a JSON string.
+//! - The provider logs the extension identifier and key only; this handler
+//!   adds the same key-only trace under the `storage-verbose` dev-log tag.
+//! - Keys are the opaque `ISecretStorageProvider` keys; extension secrets use
+//!   the `{ extensionId, key }` JSON shape from `MainThreadSecretState`.
+//!
+//! ## Surface descriptor projection
+//!
+//! - Derived row address: `HostBoundaryIPC:Channel.IPC/secrets:workbench`
+//!   (`Stream` pattern, `Mountain` owner, `Hosted::Boundary` codec) from
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor`; the channel
+//!   entry lives in `Common::Workbench::IPC::Channel::Enum::SecretsWorkbench`.
+//! - Fold of this handler onto `Common::Surface::Runtime::{Surface, Bridge}`
+//!   is recorded on task-52 (surface-migration-owner); the core runtime is
+//!   currently descriptor/validation oriented and does not own dispatch.
+
+/// Handles the `secrets:workbench` wire for `Arguments`.
+///
+/// # Errors
+///
+/// Returns `Err` when an argument is missing or has the wrong type, the
+/// operation is unknown, or the keyring provider refuses the operation.
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let Provider:Arc<dyn Secret::Provider::Trait> = RunTime.Environment.Require();
+
+	Dispatch(Provider.as_ref(), &Arguments).await
+}
+
+/// Dispatches one workbench secret operation through the keyring provider.
+pub(crate) async fn Dispatch(
+	Provider:&dyn Secret::Provider::Trait,
+
+	Arguments:&[Value],
+) -> Result<Value, String> {
+	let Operation = Arguments
+		.first()
+		.and_then(Value::as_str)
+		.ok_or_else(|| "Missing secrets operation".to_string())?;
+
+	match Operation {
+		"get" => {
+			let Key = RequiredKey(Arguments)?;
+
+			dev_log!("storage-verbose", "{}", DescribeOperation("get", &Key));
+
+			match Provider
+				.GetSecret(Namespace::Const.to_string(), Key)
+				.await
+			{
+				Ok(Some(Stored)) => Ok(json!(Stored)),
+
+				Ok(None) => Ok(Value::Null),
+
+				Err(Error) => Err(Error.to_string()),
+			}
+		},
+
+		"set" => {
+			let Key = RequiredKey(Arguments)?;
+
+			let SecretValue = Arguments
+				.get(2)
+				.and_then(Value::as_str)
+				.ok_or_else(|| "Missing secret value".to_string())?;
+
+			dev_log!("storage-verbose", "{}", DescribeOperation("set", &Key));
+
+			Provider
+				.StoreSecret(
+					Namespace::Const.to_string(),
+					Key,
+					SecretValue.to_string(),
+				)
+				.await
+				.map(|()| Value::Null)
+				.map_err(|Error| Error.to_string())
+		},
+
+		"delete" => {
+			let Key = RequiredKey(Arguments)?;
+
+			dev_log!("storage-verbose", "{}", DescribeOperation("delete", &Key));
+
+			Provider
+				.DeleteSecret(Namespace::Const.to_string(), Key)
+				.await
+				.map(|()| Value::Null)
+				.map_err(|Error| Error.to_string())
+		},
+
+		"keys" => {
+			dev_log!("storage-verbose", "secrets:keys");
+
+			Provider
+				.GetSecretKeys(Namespace::Const.to_string())
+				.await
+				.map(|Keys| json!(Keys))
+				.map_err(|Error| Error.to_string())
+		},
+
+		_ => Err(format!("Unknown secrets operation: {Operation}")),
+	}
+}
+
+/// The required string key at `Arguments[1]`.
+fn RequiredKey(Arguments:&[Value]) -> Result<String, String> {
+	Arguments
+		.get(1)
+		.and_then(Value::as_str)
+		.map(str::to_string)
+		.ok_or_else(|| "Missing secrets key".to_string())
+}
+
+/// The key-only dev-log line for one operation; never receives a value.
+pub(crate) fn DescribeOperation(Operation:&str, Key:&str) -> String {
+	format!("secrets:{Operation} key: {Key}")
+}
+
+#[cfg(test)]
+mod Test {
+	use std::{
+		collections::BTreeMap,
+		sync::Mutex,
+	};
+
+	use async_trait::async_trait;
+	use serde_json::json;
+
+	/// An in-memory keyring stand-in that fails for the key `fail`.
+	#[derive(Default)]
+	struct FakeProvider {
+		Entries:Mutex<BTreeMap<String, String>>,
+	}
+
+	impl Common::Environment::Trait for FakeProvider {}
+
+	#[async_trait]
+	impl Secret::Provider::Trait for FakeProvider {
+		async fn GetSecret(
+			&self,
+
+			ExtensionIdentifier:String,
+
+			Key:String,
+		) -> Result<Option<String>, Error_Common::Enum> {
+			if Key == "fail" {
+				return Err(Error_Common::Enum::SecretsAccess {
+					Key,
+					Reason:"keyring unavailable".to_string(),
+				});
+			}
+
+			let _ = ExtensionIdentifier;
+
+			Ok(self.Entries.lock().unwrap().get(&Key).cloned())
+		}
+
+		async fn StoreSecret(
+			&self,
+
+			ExtensionIdentifier:String,
+
+			Key:String,
+
+			Value:String,
+		) -> Result<(), Error_Common::Enum> {
+			if Key == "fail" {
+				return Err(Error_Common::Enum::SecretsAccess {
+					Key,
+					Reason:"keyring unavailable".to_string(),
+				});
+			}
+
+			let _ = ExtensionIdentifier;
+
+			self.Entries.lock().unwrap().insert(Key, Value);
+
+			Ok(())
+		}
+
+		async fn DeleteSecret(
+			&self,
+
+			ExtensionIdentifier:String,
+
+			Key:String,
+		) -> Result<(), Error_Common::Enum> {
+			if Key == "fail" {
+				return Err(Error_Common::Enum::SecretsAccess {
+					Key,
+					Reason:"keyring unavailable".to_string(),
+				});
+			}
+
+			let _ = ExtensionIdentifier;
+
+			self.Entries.lock().unwrap().remove(&Key);
+
+			Ok(())
+		}
+
+		async fn GetSecretKeys(
+			&self,
+
+			ExtensionIdentifier:String,
+		) -> Result<Vec<String>, Error_Common::Enum> {
+			let _ = ExtensionIdentifier;
+
+			Ok(self.Entries.lock().unwrap().keys().cloned().collect())
+		}
+	}
+
+	#[tokio::test]
+	async fn round_trip_set_get_keys_delete() {
+		let Provider = FakeProvider::default();
+
+		let Stored = Dispatch(
+			&Provider,
+			&[json!("set"), json!("github.auth"), json!("token")],
+		)
+		.await;
+
+		assert_eq!(Stored, Ok(json!(null)));
+
+		let Read = Dispatch(
+			&Provider,
+			&[json!("get"), json!("github.auth")],
+		)
+		.await;
+
+		assert_eq!(Read, Ok(json!("token")));
+
+		let Keys = Dispatch(&Provider, &[json!("keys")]).await;
+
+		assert_eq!(Keys, Ok(json!(["github.auth"])));
+
+		let Deleted = Dispatch(
+			&Provider,
+			&[json!("delete"), json!("github.auth")],
+		)
+		.await;
+
+		assert_eq!(Deleted, Ok(json!(null)));
+
+		assert_eq!(
+			Dispatch(&Provider, &[json!("get"), json!("github.auth")]).await,
+			Ok(json!(null))
+		);
+	}
+
+	#[tokio::test]
+	async fn failure_maps_to_error_without_the_secret_value() {
+		let Provider = FakeProvider::default();
+
+		let Failed = Dispatch(
+			&Provider,
+			&[json!("set"), json!("fail"), json!("super-secret-value")],
+		)
+		.await;
+
+		let Error = Failed.expect_err("a keyring refusal must surface");
+
+		assert!(Error.contains("keyring unavailable"));
+
+		assert!(!Error.contains("super-secret-value"));
+
+		assert!(!DescribeOperation("set", "fail").contains("super-secret-value"));
+	}
+
+	#[tokio::test]
+	async fn missing_arguments_and_unknown_operations_are_refused() {
+		let Provider = FakeProvider::default();
+
+		assert!(Dispatch(&Provider, &[]).await.is_err());
+
+		assert!(Dispatch(&Provider, &[json!("get")]).await.is_err());
+
+		assert!(Dispatch(&Provider, &[json!("set"), json!("k")]).await.is_err());
+
+		assert!(Dispatch(&Provider, &[json!("unknown")]).await.is_err());
+	}
+
+	use super::*;
+	use Common::{
+		Error::Common as Error_Common,
+		Secret,
+		Secret::Provider::Trait as _,
+	};
+}
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Secret,
+	Secret::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+
+use super::super::Namespace;
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

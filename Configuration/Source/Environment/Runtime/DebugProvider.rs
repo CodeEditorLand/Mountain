@@ -151,34 +151,52 @@ pub mod Methods;
 
 pub use Helpers::*;
 
-/// OwnerGate: whether the stock renderer's `MainThreadDebugService` owns the
-/// native renderer debug path.
+/// Whether the stock renderer's `MainThreadDebugService` owns the native
+/// renderer debug path.
 ///
 /// The single ownership signal is `NativeExtensionHostRPC::IsActive()` (set by
 /// the existing `cocoon:extensionHostMessage` relay when Wind installed the
 /// native extension-host port), the same signal `TerminalProvider` uses. While
 /// active, the stock renderer owns debug sessions, breakpoints, adapter
 /// descriptors, focus and DAP messages; Mountain-native debug sessions and the
-/// parallel Mountain session/breakpoint store are explicitly unsupported and
-/// refuse with a structured `NotImplemented` result. Non-native shells (no
-/// renderer relay) keep the full fallback behavior. This predicate is the
-/// Debug owner-gate primitive to fold into the generalized `Surface<P>` /
-/// `OwnerGate` framework (task-29/task-52); it reads the existing ownership
-/// signal and generated `MainThreadOwnership` rows rather than a hand-defined
-/// method table.
+/// parallel Mountain session/breakpoint store are explicitly unsupported.
+/// Non-native shells (no renderer relay) keep the full fallback behavior.
 pub(crate) fn IsStockDebugOwner() -> bool {
 	crate::IPC::WindServiceHandlers::ExtensionManagement::Cocoon::NativeExtensionHostRPC::IsActive()
 }
 
+/// The canonical `Common::Surface::Runtime::OwnerGate` for the Debug host
+/// boundary: the Mountain fallback owner is admitted only while stock
+/// `MainThreadDebugService` does not own the native renderer debug path; on
+/// that path only `MainThreadDebugService` may act.
+pub(crate) struct StockDebugOwnerGate;
+
+impl Common::Surface::Runtime::OwnerGate for StockDebugOwnerGate {
+	fn Admit(&self, Owner:&str) -> Result<(), String> {
+		if IsStockDebugOwner() && Owner != "MainThreadDebugService" {
+			Err(format!(
+				"{}: Mountain-native debug sessions and the parallel breakpoint/session store are unsupported while stock MainThreadDebugService owns the native renderer debug path",
+				Owner
+			))
+		} else {
+			Ok(())
+		}
+	}
+}
+
+/// Admits one Mountain debug fallback operation through the canonical
+/// `Common::Surface::Runtime::OwnerGate`; an `Err` names the refused owner and
+/// the single stock owner.
+pub(crate) fn AdmitDebugFallback(Feature:&str) -> Result<(), String> {
+	Common::Surface::Runtime::OwnerGate::Admit(&StockDebugOwnerGate, Feature)
+}
+
 /// Structured `NotImplemented` refusal for the Mountain-native debug fallback
 /// while the stock renderer owns the native debug path.
-pub(crate) fn StockDebugOwnerRefusal(Feature:&str) -> Error_Common::Enum {
-	Error_Common::Enum::NotImplemented {
-		FeatureName: format!(
-			"{}: Mountain-native debug sessions and the parallel breakpoint/session store are unsupported while stock MainThreadDebugService owns the native renderer debug path",
-			Feature
-		),
-	}
+pub(crate) fn RequireDebugFallback(Feature:&str) -> Result<(), Error_Common::Enum> {
+	AdmitDebugFallback(Feature).map_err(|Why| Error_Common::Enum::NotImplemented {
+		FeatureName: Why,
+	})
 }
 
 use Common::Error::Common as Error_Common;

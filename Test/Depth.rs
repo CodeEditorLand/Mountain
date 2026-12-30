@@ -100,8 +100,9 @@
 //!   phase rows; Rest `CELExposeAccessor.ts` exposes `ICommentService` and
 //!   `IWebviewService`; Sky `InstallComments` seeds/forwards the active thread,
 //!   `InstallProgressTerminalWorkSpace` verifies the nonce,
-//!   `InstallEditorOperations` paints insets, `InstallSearch` forwards
-//!   cancellation and `InstallUIRequests` handles the hide channels.
+//!   `InstallEditorOperations` paints insets, Rest's `MountainSearchService`
+//!   owns file-scheme search cancellation and `InstallUIRequests` handles the
+//!   hide channels.
 //! - `Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_Localization_Dialog_Are_Wired`:
 //!   `Workspace.rs`/`InstallEditorAndOutput.ts`/`CELExposeAccessor.ts` target
 //!   `ITextFileService.save`/`saveAs` for `workspace.save(uri)`/`saveAs(uri)`;

@@ -255,8 +255,21 @@ pub async fn Fn(
 
 			let Value = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
 
-			let Outcome =
-				Service.Environment.StoreSecret(ExtensionID, Key, Value).await;
+			let FullKey =
+				crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
+					&ExtensionID,
+					&Key,
+				);
+
+			let Outcome = Service
+				.Environment
+				.StoreSecret(
+					crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
+						.to_string(),
+					FullKey,
+					Value,
+				)
+				.await;
 
 			#[cfg(feature = "ReactorRPC")]
 			{
@@ -284,8 +297,20 @@ pub async fn Fn(
 
 			let Key = M!(Params |> Key("key") |> Texted |> Or("") |> Genic);
 
-			let Outcome =
-				Service.Environment.DeleteSecret(ExtensionID, Key).await;
+			let FullKey =
+				crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
+					&ExtensionID,
+					&Key,
+				);
+
+			let Outcome = Service
+				.Environment
+				.DeleteSecret(
+					crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
+						.to_string(),
+					FullKey,
+				)
+				.await;
 
 			#[cfg(feature = "ReactorRPC")]
 			{

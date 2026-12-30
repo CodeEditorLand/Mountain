@@ -280,6 +280,16 @@ pub mod Generated;
 #[path = "../Generated/Transport/Manifest.rs"]
 pub mod Generated_Transport;
 
+/// Generated canonical SurfaceDescriptor rows
+/// (`Configuration/Generated/Transport/SurfaceDescriptor.rs`, written by
+/// `Maintain Codegen Transport`): the typed projection over the single
+/// `Common::Surface::Descriptor::Struct` owner (`Rows`, `By_Kind`,
+/// `By_Family`, `Measurement`). Wired at the crate root so
+/// `Surface::Projection` and every migrated legacy family query read the one
+/// descriptor owner instead of a generated per-family table.
+#[path = "../Generated/Transport/SurfaceDescriptor.rs"]
+pub mod Generated_Transport_SurfaceDescriptor;
+
 /// Generated dispatch graph rows
 /// (`Configuration/Generated/Transport/DispatchGraph.rs`): the compact
 /// `SkyEvent/` rows plus the `Swallow/<pattern>` provider-policy rows the
@@ -358,8 +368,10 @@ pub mod Generated_Fact_LanguageAssociations;
 /// Generated asset tables (`Configuration/Generated/Asset/Tables.rs`, written
 /// by `Maintain AssetTables`): typed extension-to-media-type rows projected
 /// from `Hosted::MIME::FromExtension::ROWS` with the `Cacheable` and
-/// `AssetRequest` policy flags consumed by the scheme handlers. Wired at the
-/// crate root so the tables are compiled and reachable as
+/// `AssetRequest` policy flags consumed by the scheme handlers, plus the typed
+/// built-in theme contribution rows (`THEME_ROWS`) projected from the Rest
+/// contribution fact and consumed by `themes:list`. Wired at the crate root so
+/// the tables are compiled and reachable as
 /// `LibraryMountain::Generated_Asset_Tables::*`.
 #[path = "../Generated/Asset/Tables.rs"]
 pub mod Generated_Asset_Tables;

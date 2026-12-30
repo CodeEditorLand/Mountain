@@ -249,11 +249,10 @@ pub fn Fn(
 	// WebSocket without per-method registration.
 	#[cfg(feature = "MistWebSocket")]
 	{
-		// Runtime env wins for dev overrides; the fallback is the resolved
-		// profile/overlay value baked into the generated Environment table,
-		// not a bare `option_env!` that only exists when build.rs happened to
-		// bake it.
-		let TierWebSocketSetting = crate::LandFixTier::Baked.Resolve("TierWebSocket")
+		// The generated FeatureCore capability query resolves the runtime
+		// `TierWebSocket` override first, then the selected profile's resolved
+		// `WebSocket` capability, then the registry default.
+		let TierWebSocketSetting = crate::Generated_FeatureCore::Runtime::Capability::Resolve("WebSocket")
 			.unwrap_or_else(|| String::from("Disabled"));
 
 		if TierWebSocketSetting == "Mist"

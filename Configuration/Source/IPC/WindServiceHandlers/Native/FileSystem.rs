@@ -5,6 +5,9 @@
 //! - `Managed`: legacy handlers routed through the run time's
 //!   `FileSystem::Reader`/`FileSystem::Writer` trait objects; only
 //!   `FileReadBinary` and `FileWriteBinary` are dispatched today.
+//!   The other nine legacy modules are deleted: every `file:*` wire is routed
+//!   to the `Native`/descriptor handlers below, so no parallel managed
+//!   implementation remains.
 //! - `Native`: URI-aware direct `tokio::fs` handlers behind Wind/Sky's `file:*`
 //!   channels.
 //! - `MUST NOT` re-export child handlers: call sites qualify `Managed::<Atom>`

@@ -6,6 +6,11 @@
 //!   builds the effect for a matched method and returns `None` otherwise.
 //! - `secrets.get` returns the stored value or `null` when absent;
 //!   `secrets.store` and `secrets.delete` return `null`.
+//! - All arms call `Common::Secret::Provider::Trait` under
+//!   `Editor::Secrets::Namespace::Const` with
+//!   `Editor::Secrets::Key::Extension(extensionId, key)` keys, so the fallback
+//!   effect path shares the keyring entries with `context.secrets` and the
+//!   `secrets:workbench` channel.
 //! - `getKeys` calls `Secret::Provider::Trait::GetSecretKeys` and returns the
 //!   session key list for the extension (`[]` when no key was written in this
 //!   process); a provider failure resolves to `Err(String)`.
@@ -46,7 +51,20 @@ pub fn Fn<R:Runtime>(
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
 
-				match provider.GetSecret(ExtensionID, Key).await {
+				let FullKey =
+					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
+						&ExtensionID,
+						&Key,
+					);
+
+				match provider
+					.GetSecret(
+						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
+							.to_string(),
+						FullKey,
+					)
+					.await
+				{
 					Ok(Some(Value)) => Ok(json!(Value)),
 					Ok(None) => {
 						Store::Foundation::Discard::Ack::Fn(
@@ -75,8 +93,19 @@ pub fn Fn<R:Runtime>(
 					None => StringAt(&Parameters, 1),
 				};
 
+				let FullKey =
+					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
+						&ExtensionID,
+						&Key,
+					);
+
 				M!(provider
-					.StoreSecret(ExtensionID, Key, SecretValue)
+					.StoreSecret(
+						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
+							.to_string(),
+						FullKey,
+						SecretValue,
+					)
 					.await
 					.map(|_| json!(null))
 					|> Text)
@@ -90,8 +119,18 @@ pub fn Fn<R:Runtime>(
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
 
+				let FullKey =
+					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
+						&ExtensionID,
+						&Key,
+					);
+
 				M!(provider
-					.DeleteSecret(ExtensionID, Key)
+					.DeleteSecret(
+						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
+							.to_string(),
+						FullKey,
+					)
 					.await
 					.map(|_| json!(null))
 					|> Text)
@@ -108,7 +147,20 @@ pub fn Fn<R:Runtime>(
 
 				let Key = StringAt(&Parameters, 1);
 
-				match provider.GetSecret(ExtensionID, Key).await {
+				let FullKey =
+					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
+						&ExtensionID,
+						&Key,
+					);
+
+				match provider
+					.GetSecret(
+						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
+							.to_string(),
+						FullKey,
+					)
+					.await
+				{
 					Ok(Some(Value)) => Ok(json!(Value)),
 					Ok(None) => {
 						Store::Foundation::Discard::Ack::Fn(
@@ -134,8 +186,19 @@ pub fn Fn<R:Runtime>(
 
 				let SecretValue = StringAt(&Parameters, 2);
 
+				let FullKey =
+					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
+						&ExtensionID,
+						&Key,
+					);
+
 				M!(provider
-					.StoreSecret(ExtensionID, Key, SecretValue)
+					.StoreSecret(
+						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
+							.to_string(),
+						FullKey,
+						SecretValue,
+					)
 					.await
 					.map(|_| json!(null))
 					|> Text)
@@ -152,8 +215,18 @@ pub fn Fn<R:Runtime>(
 
 				let Key = StringAt(&Parameters, 1);
 
+				let FullKey =
+					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
+						&ExtensionID,
+						&Key,
+					);
+
 				M!(provider
-					.DeleteSecret(ExtensionID, Key)
+					.DeleteSecret(
+						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
+							.to_string(),
+						FullKey,
+					)
 					.await
 					.map(|_| json!(null))
 					|> Text)
@@ -171,9 +244,17 @@ pub fn Fn<R:Runtime>(
 				let ExtensionID = StringAt(&Parameters, 0);
 
 				M!(provider
-					.GetSecretKeys(ExtensionID)
+					.GetSecretKeys(
+						crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
+							.to_string(),
+					)
 					.await
-					.map(|Keys| json!(Keys))
+					.map(|Keys| json!(
+						crate::IPC::WindServiceHandlers::Editor::Secrets::Key::ExtensionKeys(
+							Keys,
+							&ExtensionID,
+						)
+					))
 					|> Text)
 			})
 		},

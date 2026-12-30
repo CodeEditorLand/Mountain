@@ -7,11 +7,11 @@
 //!   - `product:getProductConfiguration()`: the full `product.json` document
 //!     from the application root, overlaid with the identity fields resolved
 //!     from the frozen product descriptor (`Surface::Freezes`, preferring the
-//!     row matching `ProductFlavor`) and `LandFixTier::Baked.Resolve`
-//!     (`applicationName`, `commit`, `dataFolderName`, `embedderIdentifier`,
-//!     `nameLong`, `nameShort`, `quality`, `serverApplicationName`,
-//!     `sharedDataFolderName`, `urlProtocol`, `version`); the overlay object
-//!     alone when `product.json` is absent, unreadable or not a JSON object;
+//!     row matching `ProductFlavor`) and the runtime `Product*` override by
+//!     the one `Identity` owner (`Identity::Overlay`), whose field set comes
+//!     from the generated `Common::Generated::ProductIdentity::Identity_Fields`
+//!     projection; the overlay object alone when `product.json` is absent,
+//!     unreadable or not a JSON object;
 //!   - `product:getSystemVersion()`: the host OS version string from
 //!     `sysinfo::System::os_version`, falling back to `std::env::consts::OS`;
 //!   - unknown `product:*` commands return `None`.
@@ -26,13 +26,9 @@
 //!   the OS version string.
 //! - Reads `product.json` on each call; nothing is cached.
 
-pub mod Identity_Fields;
-
 pub mod Unquote;
 
-pub mod Frozen_Identity;
-
-pub mod Identity_Overlay;
+pub mod Identity;
 
 pub mod Product_Configuration;
 

@@ -15,15 +15,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	if let Some((Width, Height, RGBA)) =
 		super::super::ClipboardPNG::Decode::Fn(&Bytes)
 	{
-		if let Ok(mut Clipboard) = arboard::Clipboard::new() {
-			let _ = Clipboard.set_image(arboard::ImageData {
-				bytes:Cow::Owned(RGBA),
-
-				height:Height,
-
-				width:Width,
-			});
-		}
+		let _ = crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Write_Image(Width, Height, RGBA);
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
@@ -32,8 +24,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		),
 	)
 }
-
-use std::borrow::Cow;
 
 use serde_json::Value;
 

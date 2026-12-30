@@ -192,6 +192,14 @@ impl Search::Trait for MountainEnvironment {
 
 		let FollowSymlinks = Options.follow_symlinks.unwrap_or(true);
 
+		// Ignore-file semantics matching VS Code's folder-query flags
+		// (`useIgnoreFiles`, `useGlobalIgnoreFiles`, `useParentIgnoreFiles`).
+		let UseIgnoreFiles = Options.use_ignore_files.unwrap_or(true);
+
+		let UseGlobalIgnoreFiles = Options.use_global_ignore_files.unwrap_or(false);
+
+		let UseParentIgnoreFiles = Options.use_parent_ignore_files.unwrap_or(false);
+
 		let WalkMatcher = Matcher.clone();
 
 		// Progressive results: when the caller supplied a `clientID`, a
@@ -271,6 +279,18 @@ impl Search::Trait for MountainEnvironment {
 
 						// Symlinks: follow by default.
 						WalkBuilderInst.follow_links(FollowSymlinks);
+
+						// `.gitignore`/`.ignore` follow `useIgnoreFiles`; global
+						// gitignore and parent ignore files default off like VS Code.
+						WalkBuilderInst.git_ignore(UseIgnoreFiles);
+
+						WalkBuilderInst.git_exclude(UseIgnoreFiles);
+
+						WalkBuilderInst.ignore(UseIgnoreFiles);
+
+						WalkBuilderInst.git_global(UseIgnoreFiles && UseGlobalIgnoreFiles);
+
+						WalkBuilderInst.parents(UseParentIgnoreFiles);
 
 						let Matcher = WalkMatcher.clone();
 

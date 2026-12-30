@@ -32,10 +32,7 @@ pub fn Fn<R:Runtime>(
 			effect!(_run_time, {
 				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background,
 					|| -> Result<String, String> {
-						let mut Clipboard =
-							M!(arboard::Clipboard::new() |> Text)?;
-
-						M!(Clipboard.get_text() |> Text)
+						crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Read_Text()
 					},
 				)
 				.await
@@ -65,10 +62,7 @@ pub fn Fn<R:Runtime>(
 
 				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background,
 					move || -> Result<(), String> {
-						let mut Clipboard =
-							M!(arboard::Clipboard::new() |> Text)?;
-
-						M!(Clipboard.set_text(text) |> Text)
+						crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Write_Text(&text)
 					},
 				)
 				.await

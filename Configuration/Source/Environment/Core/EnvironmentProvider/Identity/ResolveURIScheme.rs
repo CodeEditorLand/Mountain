@@ -1,10 +1,11 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveURIScheme: fn
 
-/// Resolves the product URI scheme from `ProductURLProtocol` (runtime env
-/// overrides the generated environment table), lowercased and validated,
-/// falling back to the generated `ProductURLProtocol` identity constant.
+/// Resolves the product URI scheme through the one ProductRouter identity
+/// owner (`Identity::Resolve("urlProtocol")`: runtime `ProductURLProtocol`
+/// override, then the frozen product descriptor, then the generated
+/// `ProductURLProtocol` identity constant), lowercased and validated.
 pub fn Fn() -> String {
-	let Candidate = crate::LandFixTier::Baked.Resolve("ProductURLProtocol")
+	let Candidate = crate::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity::Resolve("urlProtocol")
 		.unwrap_or_else(|| {
 			Common::Generated::ProductIdentity::ProductURLProtocol.to_string()
 		});

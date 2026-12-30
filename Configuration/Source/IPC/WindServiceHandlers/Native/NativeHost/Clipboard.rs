@@ -7,6 +7,9 @@
 //!   `ClipboardReadText`, `ClipboardText`, `ClipboardTriggerPaste`,
 //!   `ClipboardWriteBuffer`, `ClipboardWriteFindText`, `ClipboardWriteText` and
 //!   `ClipboardWriteImage`.
+//! - `Access` is the single clipboard owner: every handler, the environment
+//!   provider and the Track clipboard/authentication effects read and write
+//!   through `Access`; no other module opens `arboard::Clipboard` directly.
 //!
 //! ## Limits
 //!
@@ -33,6 +36,8 @@ pub mod Images;
 pub mod Text;
 
 pub mod General;
+
+pub mod Access;
 
 pub use Images::*;
 pub use Text::*;

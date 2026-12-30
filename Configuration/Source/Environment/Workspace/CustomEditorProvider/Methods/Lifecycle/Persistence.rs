@@ -3,6 +3,9 @@
 //! Router for the mirror-removal, resolution and save methods; each child owns
 //! one method.
 
+#[path = "BackupCustomEditorDocument.rs"]
+pub mod BackupCustomEditorDocument;
+
 #[path = "RemoveCustomEditorDocumentMirror.rs"]
 pub mod RemoveCustomEditorDocumentMirror;
 

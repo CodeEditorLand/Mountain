@@ -1181,12 +1181,7 @@ pub fn Fn<R:Runtime>(
 
 				let Copied = match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background,
 					move || -> Result<(), String> {
-						let mut Clipboard = arboard::Clipboard::new()
-							.map_err(|Error| Error.to_string())?;
-
-						Clipboard
-							.set_text(Code)
-							.map_err(|Error| Error.to_string())
+						crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Write_Text(&Code)
 					},
 				)
 				.await

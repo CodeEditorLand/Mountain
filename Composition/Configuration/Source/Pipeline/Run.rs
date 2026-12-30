@@ -65,10 +65,6 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 
 	Timed(&mut Trace, "Model::Editor", || EmitEditorModel(&mut Directives))?;
 
-	Timed(&mut Trace, "Fact::EffectClaims", || {
-		EmitEffectClaims(&mut Directives)
-	})?;
-
 	Timed(&mut Trace, "Model::Track", || EmitTrackModel(&mut Directives))?;
 
 	Timed(&mut Trace, "Config::CfgFlags", || EmitCfgFlags(&mut Directives))?;
@@ -82,10 +78,6 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	})?;
 
 	Timed(&mut Trace, "Fact::Lifecycle", || EmitLifecycle(&mut Directives))?;
-
-	Timed(&mut Trace, "Fact::MainThreadOwnership", || {
-		EmitMainThreadOwnership(&mut Directives)
-	})?;
 
 	Timed(&mut Trace, "Registry::SettleExpanded", || {
 		SettleExpandedRegistries(&mut Directives)
@@ -304,9 +296,7 @@ use crate::{
 		Agent::EmitAgentDirectories::Fn as EmitAgentDirectories,
 		Commands::EmitCommands::Fn as EmitCommands,
 		Constants::EmitConstants::Fn as EmitConstants,
-		EffectClaims::EmitEffectClaims::Fn as EmitEffectClaims,
 		Lifecycle::EmitLifecycle::Fn as EmitLifecycle,
-		MainThreadOwnership::EmitMainThreadOwnership::Fn as EmitMainThreadOwnership,
 		TauriConfig::EmitTauriConfig::Fn as EmitTauriConfig,
 	},
 	Model::{

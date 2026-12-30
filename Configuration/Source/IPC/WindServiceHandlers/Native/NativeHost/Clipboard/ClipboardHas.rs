@@ -25,40 +25,7 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	#[cfg(target_os = "windows")]
-	{
-		#[link(name = "user32")]
-		unsafe extern "system" {
-			fn IsClipboardFormatAvailable(format:u32) -> i32;
-		}
-
-		// CF_TEXT=1, CF_BITMAP=2, CF_DIB=8, CF_UNICODETEXT=13, CF_HDROP=15,
-		// CF_DIBV5=17.
-		const Formats:[u32; 6] = [1, 2, 8, 13, 15, 17];
-
-		let Available = unsafe {
-			Formats
-				.iter()
-				.any(|Format| IsClipboardFormatAvailable(*Format) != 0)
-		};
-
-		if Available {
-			return Ok(json!(true));
-		}
-	}
-
-	match arboard::Clipboard::new() {
-		Ok(mut Clipboard) => {
-			let HasText =
-				Clipboard.get_text().is_ok_and(|Text| !Text.is_empty());
-
-			let HasImage = !HasText && Clipboard.get_image().is_ok();
-
-			Ok(json!(HasText || HasImage))
-		},
-
-		Err(_) => Ok(json!(false)),
-	}
+	Ok(json!(crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Has_Content()))
 }
 
 use serde_json::{Value, json};

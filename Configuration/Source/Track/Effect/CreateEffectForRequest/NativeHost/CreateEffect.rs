@@ -66,7 +66,7 @@ pub fn Fn<R:Runtime>(
 				let uri_owned = uri.clone();
 
 				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
-					open::that_detached(uri_owned)
+					crate::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_Detached::Fn(&uri_owned)
 				})
 				.await
 				.await
@@ -91,7 +91,7 @@ pub fn Fn<R:Runtime>(
 							e
 						);
 
-						Err(e.to_string())
+						Err(e)
 					},
 				}
 			})

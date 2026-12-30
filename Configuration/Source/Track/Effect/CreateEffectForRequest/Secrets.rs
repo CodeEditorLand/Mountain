@@ -10,9 +10,14 @@
 //!   otherwise.
 //! - `secrets.get` returns the stored value or `null` when absent;
 //!   `secrets.store` and `secrets.delete` return `null`.
-//! - `getKeys` calls `Secret::Provider::Trait::GetSecretKeys` and returns the
-//!   session key list for the extension (`[]` when no key was written in this
-//!   process); a provider failure resolves to `Err(String)`.
+//! - `getKeys` calls `Secret::Provider::Trait::GetSecretKeys` on the workbench
+//!   namespace and filters the `{ extensionId, key }` keys to the extension
+//!   (`[]` when no key was written in this process); a provider failure
+//!   resolves to `Err(String)`.
+//! - Every arm delegates to `Common::Secret::Provider::Trait` under the
+//!   workbench secret namespace (`Editor::Secrets::Namespace::Const`) with
+//!   `Editor::Secrets::Key::Extension(extensionId, key)` keys, matching
+//!   `context.secrets` and the `secrets:workbench` channel.
 //! - `secrets.store`/`setPassword` and `secrets.delete`/`deletePassword`
 //!   delegate to `Secret::Provider::Trait::StoreSecret`/`DeleteSecret`, which
 //!   send `$onDidChangePassword({ extensionId, key })` to `cocoon-main` so the

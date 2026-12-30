@@ -641,22 +641,20 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			.filter_map(|Folder| Folder.URI.to_file_path().ok())
 			.collect();
 
-		if Folders.is_empty() {
-			dev_log!(
-				"workspaces",
-				"[FindFilesInWorkSpace] no workspace folders → []"
-			);
-
-			return Ok(Vec::new());
-		}
-
+		// An explicit RelativePattern `base` (folder query root) is an
+		// authoritative walk root even when Mountain's workspace folders are
+		// empty or unsynced (a `?folder=` launch opens a folder the renderer
+		// passes in `folderQueries`). Without a base, empty workspace folders
+		// still return no results.
 		let WalkRoots:Vec<PathBuf> = match &RestrictBase {
 			Some(Base) => {
 				let BasePath = PathBuf::from(Base);
 
-				if Folders.iter().any(|F| {
-					BasePath.starts_with(F) || F.starts_with(&BasePath)
-				}) {
+				if BasePath.exists()
+					|| Folders.iter().any(|F| {
+						BasePath.starts_with(F) || F.starts_with(&BasePath)
+					})
+				{
 					vec![BasePath]
 				} else {
 					Folders.clone()
@@ -665,6 +663,15 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 			None => Folders.clone(),
 		};
+
+		if WalkRoots.is_empty() {
+			dev_log!(
+				"workspaces",
+				"[FindFilesInWorkSpace] no workspace folders → []"
+			);
+
+			return Ok(Vec::new());
+		}
 
 		// Cache lookup: return a clone of the stored result when the same
 		// (folders, include, exclude, cap, flags) tuple was walked within

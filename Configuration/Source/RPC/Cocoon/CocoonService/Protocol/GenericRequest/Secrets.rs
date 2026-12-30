@@ -4,6 +4,12 @@
 //!
 //! - Declares `Delete`, `DeletePassword`, `Get`, `GetPassword`, `SetPassword`
 //!   and `Store`, one module per secret-storage request.
+//! - Every handler delegates to `Common::Secret::Provider::Trait` under the
+//!   workbench secret namespace (`Editor::Secrets::Namespace::Const`) with
+//!   `Editor::Secrets::Key::Extension(extensionId, key)` keys, so legacy Cocoon
+//!   generic requests read and write the same keyring entries as
+//!   `context.secrets` and the `secrets:workbench` channel; the keyring owner
+//!   is the one storage owner and this file cannot drift from it.
 //!
 //! ## Limits
 //!

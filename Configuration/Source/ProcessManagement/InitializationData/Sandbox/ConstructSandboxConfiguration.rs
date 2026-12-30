@@ -179,55 +179,14 @@ pub async fn Fn(
 	});
 
 	// Product identity comes from the frozen product descriptor
-	// (`Generated/Rest/Freezes.rs`, sealed by the build's Lock), falling back
-	// to the generated environment table when no freeze row exists. A frozen
-	// value wins over the process environment, so the identity cannot drift
-	// at launch.
-	fn Unquote(Raw:&str) -> String {
-		M!(Take_Ok_Or(
-			serde_json::from_str::<String>(Raw),
-			Each,
-			_,
-			Raw.to_string()
-		))
-	}
-
-	// The product flavor is a build-profile fact: a runtime override wins,
-	// else the value baked from the resolved profile/overlay env. Reading the
-	// raw process env here ignored the resolved variant whenever the packaged
-	// binary was launched without re-exporting `ProductFlavor`.
-	let Variant:String = crate::LandFixTier::Baked.Resolve("ProductFlavor")
-		.filter(|Each| !Each.is_empty())
-		.unwrap_or_default();
-
-	let Frozen = |Field:&str| -> Option<String> {
-		let mut Fallback:Option<&'static str> = None;
-
-		for (_, Row_Variant, Kind, _, Row_Key, Raw, ..) in
-			crate::Surface::Freezes::ALL
-		{
-			if *Kind != "Product" || *Row_Key != Field {
-				continue;
-			}
-
-			if !Variant.is_empty() && *Row_Variant == Variant {
-				return Some(Unquote(Raw));
-			}
-
-			if Fallback.is_none() {
-				Fallback = Some(*Raw);
-			}
-		}
-
-		Fallback.map(Unquote)
-	};
-
-	let Product = |Field:&str, Env_Key:&str| {
-		M!(Take_Some_Or(
-			Frozen(Field),
-			Each,
-			M!(crate::LandFixTier::Baked.Resolve(Env_Key) |> Default)
-		))
+	// (`Generated/Rest/Freezes.rs`, sealed by the build's Lock) through the one
+	// ProductRouter identity owner, with the runtime `Product*` override and
+	// the generated `BuildInfo`/`ProductIdentity` constants as explicit
+	// fallbacks. A frozen value wins over the process environment, so the
+	// identity cannot drift at launch.
+	let Product = |Field:&str| {
+		crate::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity::Frozen(Field)
+			.unwrap_or_default()
 	};
 
 	let OSSection = json!({
@@ -245,13 +204,13 @@ pub async fn Fn(
 	// identity fields so the identity cannot drift; the subset stays as the
 	// fallback when the file is missing or unreadable.
 	let IdentitySection = json!({
-		"applicationName": Product("applicationName", "ProductApplicationName"),
-		"dataFolderName": Product("dataFolderName", "ProductDataFolderName"),
-		"embedderIdentifier": Product("embedderIdentifier", "ProductEmbedderIdentifier"),
-		"nameLong": Product("nameLong", "ProductNameLong"),
-		"nameShort": Product("nameShort", "ProductNameShort"),
-		"sharedDataFolderName": Product("sharedDataFolderName", "ProductDataFolderName"),
-		"version": Product("version", "ProductVersion"),
+		"applicationName": Product("applicationName"),
+		"dataFolderName": Product("dataFolderName"),
+		"embedderIdentifier": Product("embedderIdentifier"),
+		"nameLong": Product("nameLong"),
+		"nameShort": Product("nameShort"),
+		"sharedDataFolderName": Product("sharedDataFolderName"),
+		"version": Product("version"),
 	});
 
 	let mut UserEnvironment = Hosted::Environment::Read::Vars()

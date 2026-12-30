@@ -24,24 +24,14 @@
 
 /// Reads the clipboard image as PNG bytes, or `[]` when unavailable.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	match arboard::Clipboard::new() {
-		Ok(mut Clipboard) => {
-			match Clipboard.get_image() {
-				Ok(Image) => {
-					let PNG = super::ClipboardPNG::Fn::Fn(
-						Image.width,
-						Image.height,
-						&Image.bytes,
-					);
+	match crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Read_Image() {
+		Ok((Width, Height, Bytes)) => {
+			let PNG = super::ClipboardPNG::Fn::Fn(Width, Height, &Bytes);
 
-					match PNG.is_empty() {
-						true => Ok(json!([])),
+			match PNG.is_empty() {
+				true => Ok(json!([])),
 
-						false => Ok(json!(PNG)),
-					}
-				},
-
-				Err(_) => Ok(json!([])),
+				false => Ok(json!(PNG)),
 			}
 		},
 

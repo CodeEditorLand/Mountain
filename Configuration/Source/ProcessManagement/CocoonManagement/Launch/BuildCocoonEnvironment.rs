@@ -207,11 +207,12 @@ pub(crate) fn Fn(
 	// profile/overlay value baked into the generated Environment table.
 
 	if cfg!(feature = "MistWebSocket") {
-		// The profile capability is decided by the single authorization
-		// evaluator: `TierWebSocket` resolves to `Disabled` or an enabled
-		// transport value (`Mountain`/`Mist`), and only an enabled value opens
-		// the Cocoon WebSocket configuration.
-		let WebSocketTier = crate::LandFixTier::Baked.Resolve("TierWebSocket")
+		// The profile capability is decided by the generated FeatureCore
+		// capability query (runtime `TierWebSocket` override, then the selected
+		// profile's resolved `WebSocket` capability, then the registry default)
+		// and the single authorization evaluator: only an enabled transport
+		// value (`Mountain`/`Mist`) opens the Cocoon WebSocket configuration.
+		let WebSocketTier = crate::Generated_FeatureCore::Runtime::Capability::Resolve("WebSocket")
 			.unwrap_or_else(|| String::from("Disabled"));
 
 		let Capability = [Hosted::Authorization::ProfileCapability {

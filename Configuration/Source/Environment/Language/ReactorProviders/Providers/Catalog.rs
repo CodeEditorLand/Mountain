@@ -743,7 +743,7 @@ fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 
 	let mut wires:Vec<&'static str> = Vec::new();
 
-	for &(key, ..) in crate::MainThreadOwnership::Rows {
+	for &(key, ..) in crate::MainThreadOwnership::Rows() {
 		let Some(wire) = key.strip_prefix("MainThreadLanguageFeaturesShape.$")
 		else {
 			continue;

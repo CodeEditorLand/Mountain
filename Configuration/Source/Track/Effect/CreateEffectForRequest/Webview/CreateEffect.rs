@@ -7,7 +7,7 @@
 //!   methods, `$resolveCustomEditor` and the `webview.customEditor.*`
 //!   working-copy family (`create`, `resolve`, `dispose`, `save`, `saveAs`,
 //!   `undo`, `redo`, `revert`, `disposeEdits`, `resolveOutline`,
-//!   `resolveNavigation`, `revealSymbol`, `revealRange`, `captureViewState`,
+//!   `resolveNavigation`, `backup`, `revealSymbol`, `revealRange`, `captureViewState`,
 //!   `restoreViewState`, `releaseViewState`, `disposeNavigation`); returns
 //!   `None` otherwise.
 //! - The full arm contract (channels, payload projection, provider registration
@@ -96,7 +96,8 @@ pub fn Fn<R:Runtime>(
 		| "webview.customEditor.revert"
 		| "webview.customEditor.disposeEdits"
 		| "webview.customEditor.resolveOutline"
-		| "webview.customEditor.resolveNavigation" => {
+		| "webview.customEditor.resolveNavigation"
+		| "webview.customEditor.backup" => {
 			let Method = MethodName.to_string();
 
 			effect!(run_time, {
@@ -332,6 +333,16 @@ pub fn Fn<R:Runtime>(
 							.ResolveCustomTextEditorNavigation(
 								ViewType, Resource, Handle,
 							)
+							.await
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
+
+					"webview.customEditor.backup" => {
+						run_time
+							.Environment
+							.BackupCustomEditorDocument(ViewType, Resource)
 							.await
 							.map_err(|Error| {
 								format!("{} failed: {:?}", Method, Error)

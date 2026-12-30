@@ -46,3 +46,6 @@ pub mod Table_Module;
 // `Track/Projection.rs`; `Environment` in `LandFixTier.rs`; `Terminals` in
 // `Binary/Shutdown/Exit.rs`.
 Table_Module!(Freezes);
+
+/// Legacy family queries projected from the canonical SurfaceDescriptor rows.
+pub mod Projection;

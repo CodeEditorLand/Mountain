@@ -44,9 +44,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	if let Ok(Text) = String::from_utf8(Bytes) {
-		if let Ok(mut Clipboard) = arboard::Clipboard::new() {
-			let _ = Clipboard.set_text(Text);
-		}
+		let _ = crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Write_Text(&Text);
 	}
 
 	Store::Foundation::Discard::Ack::Fn(

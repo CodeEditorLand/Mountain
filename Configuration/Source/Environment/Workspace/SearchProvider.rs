@@ -12,8 +12,12 @@
 //!   `Feature::SearchCancellationFlags` (default mode) or `Feature::Search`'s
 //!   snapshot-backed handle (`ReactorSearch`), include/exclude globs, hidden
 //!   files, symlinks, context lines, max file size, timeout, `max_results`,
-//!   `offset` and progressive `sky://search/progress` batches keyed by
-//!   `clientID` (mechanism: walker predicate and `PerFileSink`).
+//!   `offset`, the VS Code folder-query ignore flags (`useIgnoreFiles`
+//!   default true, `useGlobalIgnoreFiles` default false,
+//!   `useParentIgnoreFiles` default false mapped onto the walker's
+//!   `.gitignore`/`.ignore`/global/parent controls) and progressive
+//!   `sky://search/progress` batches keyed by `clientID` (mechanism: walker
+//!   predicate and `PerFileSink`).
 //! - Refuses an invalid regex with `InvalidArgument` and propagates query
 //!   deserialisation errors (mechanism: `Result`); unreadable files are logged
 //!   and skipped; non-UTF-8 bytes are converted lossily.

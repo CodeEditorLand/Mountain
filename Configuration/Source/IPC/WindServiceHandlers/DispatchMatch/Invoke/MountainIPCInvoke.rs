@@ -403,7 +403,7 @@ pub async fn Fn(
 				// to the Echo path so the family gate forwards it instead of
 				// swallowing the ack.
 				Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Foundation::Vocabulary::IPC::Storage_Log_Storage
-					if !TierRoutesToNode(TierStorage, "TierStorage") => {
+					if !TierRoutesToNode("TierStorage") => {
 
 					// Emit `sky://storage/changed` so Wind's listen() bridge
 					// receives storage events for reactive consumers.
@@ -417,7 +417,7 @@ pub async fn Fn(
 				// `storage:close` is a client-side dispose: acknowledge without
 				// fabricating a storage-changed event.
 				Store::Foundation::Vocabulary::IPC::Storage_Close
-					if !TierRoutesToNode(TierStorage, "TierStorage") => {
+					if !TierRoutesToNode("TierStorage") => {
 					return Discard::Ack::Fn(Reason::New("Storage:Closed"));
 				},
 
@@ -472,7 +472,7 @@ pub async fn Fn(
 	// `NotifySavedConfiguration` reload notification, so the fast path
 	// declines that target and lets the arm below run.
 	#[cfg(feature = "ReactorCommands")]
-	if !TierRoutesToNode(TierFileSystem, "TierFileSystem")
+	if !TierRoutesToNode("TierFileSystem")
 		&& !SavedConfigurationWire(
 			&RunTime.Environment,
 			command.as_str(),
@@ -567,22 +567,19 @@ pub async fn Fn(
 	if DomainFastPathApplies(
 		command.as_str(),
 		DomainFastPathTier {
-			StorageToNode:TierRoutesToNode(TierStorage, "TierStorage"),
+			StorageToNode:TierRoutesToNode("TierStorage"),
 
-			SearchToNode:TierRoutesToNode(TierSearch, "TierSearch"),
+			SearchToNode:TierRoutesToNode("TierSearch"),
 
-			TerminalToNode:TierRoutesToNode(TierTerminal, "TierTerminal"),
+			TerminalToNode:TierRoutesToNode("TierTerminal"),
 
-			OutputToNode:TierRoutesToNode(
-				TierOutputChannel,
-				"TierOutputChannel",
-			),
+			OutputToNode:TierRoutesToNode("TierOutputChannel"),
 
-			DebugToNode:TierRoutesToNode(TierDebug, "TierDebug"),
+			DebugToNode:TierRoutesToNode("TierDebug"),
 
-			TasksToNode:TierRoutesToNode(TierTasks, "TierTasks"),
+			TasksToNode:TierRoutesToNode("TierTasks"),
 
-			GitToNode:TierRoutesToNode(TierSCM, "TierSCM"),
+			GitToNode:TierRoutesToNode("TierSCM"),
 		},
 	) {
 		if let Some(Outcome) =
@@ -822,38 +819,38 @@ pub async fn Fn(
 			// =============================================================
 			// Tier gates - one prefix guard per subsystem family, evaluated
 			// BEFORE any Mountain-native arm so `Tier<Family>=Node` cleanly
-			// reroutes the whole family to Cocoon (Routing-Schema.md "Tier
-			// resolution" table; keep that file in lockstep). Defaults are
-			// Mountain (Rust-native); tasks/auth default Node so their
-			// gates route to Cocoon out of the box. `NodeDeferred` keeps the
-			// Mountain arms and lets unimplemented family members defer to
-			// Cocoon via the unknown-command catch-all. The storage and
-			// git gates live with their family arms (predate this block);
-			// same semantics. Guard cost is one short `starts_with` per
-			// family per call - nanoseconds, even on the file:* hot path.
+			// reroutes the whole family to Cocoon. The capability decision
+			// (default tier, strategy, gate kind) lives once in
+			// `FeatureCore::Registry::CAPABILITIES`; `ResolveRouteTier`
+			// resolves runtime env -> baked profile snapshot -> generated
+			// FeatureCore capability default. `FeatureCore::Validate` checks
+			// that every `TierGate::Routed` capability has exactly one
+			// `TierRoutesToNode("Tier<Name>")` gate here and no other gate
+			// exists. `NodeDeferred` keeps the Mountain arms and lets
+			// unimplemented family members defer to Cocoon via the
+			// unknown-command catch-all. The storage and git gates live with
+			// their family arms (predate this block); same semantics. Guard
+			// cost is one short `starts_with` per family per call -
+			// nanoseconds, even on the file:* hot path.
 			// =============================================================
 			_ if (command.starts_with("terminal:")
 				|| command.starts_with("localPty:"))
 
-				&& TierRoutesToNode(TierTerminal, "TierTerminal") =>
+				&& TierRoutesToNode("TierTerminal") =>
 			{
 				forward_to_cocoon!("terminal", command, Arguments)
 			},
 
 			_ if command.starts_with("output:")
 
-				&& TierRoutesToNode(
-					TierOutputChannel,
-
-					"TierOutputChannel",
-				) =>
+				&& TierRoutesToNode("TierOutputChannel") =>
 			{
 				forward_to_cocoon!("output", command, Arguments)
 			},
 
 			_ if command.starts_with("search:")
 
-				&& TierRoutesToNode(TierSearch, "TierSearch") =>
+				&& TierRoutesToNode("TierSearch") =>
 			{
 				forward_to_cocoon!("search", command, Arguments)
 			},
@@ -861,7 +858,7 @@ pub async fn Fn(
 			_ if (command.starts_with("tree:")
 				|| command.starts_with("tree."))
 
-				&& TierRoutesToNode(TierTreeView, "TierTreeView") =>
+				&& TierRoutesToNode("TierTreeView") =>
 			{
 				forward_to_cocoon!("tree", command, Arguments)
 			},
@@ -871,7 +868,7 @@ pub async fn Fn(
 			// disk provider. Keep `model:` / `textFile:` under `TierModel`.
 			_ if command.starts_with("file:")
 
-				&& TierRoutesToNode(TierFileSystem, "TierFileSystem") =>
+				&& TierRoutesToNode("TierFileSystem") =>
 			{
 				forward_to_cocoon!("file", command, Arguments)
 			},
@@ -879,7 +876,7 @@ pub async fn Fn(
 			_ if (command.starts_with("model:")
 				|| command.starts_with("textFile:"))
 
-				&& TierRoutesToNode(TierModel, "TierModel") =>
+				&& TierRoutesToNode("TierModel") =>
 			{
 				forward_to_cocoon!("model", command, Arguments)
 			},
@@ -887,11 +884,7 @@ pub async fn Fn(
 			_ if (command.starts_with("language:")
 				|| command.starts_with("languages:"))
 
-				&& TierRoutesToNode(
-					TierLanguageFeatures,
-
-					"TierLanguageFeatures",
-				) =>
+				&& TierRoutesToNode("TierLanguageFeatures") =>
 			{
 				forward_to_cocoon!("language", command, Arguments)
 			},
@@ -900,35 +893,35 @@ pub async fn Fn(
 				|| command.starts_with("extensionhostdebugservice:")
 				|| command.starts_with("extensionHostStarter:"))
 
-				&& TierRoutesToNode(TierDebug, "TierDebug") =>
+				&& TierRoutesToNode("TierDebug") =>
 			{
 				forward_to_cocoon!("debug", command, Arguments)
 			},
 
 			_ if command.starts_with("tasks:")
 
-				&& TierRoutesToNode(TierTasks, "TierTasks") =>
+				&& TierRoutesToNode("TierTasks") =>
 			{
 				forward_to_cocoon!("tasks", command, Arguments)
 			},
 
 			_ if command.starts_with("encryption:")
 
-				&& TierRoutesToNode(TierEncryption, "TierEncryption") =>
+				&& TierRoutesToNode("TierEncryption") =>
 			{
 				forward_to_cocoon!("encryption", command, Arguments)
 			},
 
 			_ if command.starts_with("storage:")
 
-				&& TierRoutesToNode(TierStorage, "TierStorage") =>
+				&& TierRoutesToNode("TierStorage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
 
 			_ if command.starts_with("git:")
 
-				&& TierRoutesToNode(TierSCM, "TierSCM") =>
+				&& TierRoutesToNode("TierSCM") =>
 			{
 				forward_to_cocoon!("scm", command, Arguments)
 			},
@@ -1224,7 +1217,7 @@ pub async fn Fn(
 			| Store::Foundation::Vocabulary::IPC::Storage_Keys
 			| Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items
 			| Store::Foundation::Vocabulary::IPC::Storage_Log_Storage
-				if TierRoutesToNode(TierStorage, "TierStorage") =>
+				if TierRoutesToNode("TierStorage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
@@ -1341,6 +1334,12 @@ pub async fn Fn(
 				let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
 
 				Discard::Ack::Fn(Reason::New("Storage:EventAck"))
+			},
+
+			// Workbench secret storage: one channel over the OS keyring owner
+			// (`Common::Secret::Provider::Trait`).
+			Store::Foundation::Vocabulary::IPC::Secrets_Workbench => {
+				SecretsWorkbench(RunTime.clone(), Arguments).await
 			},
 
 			// Environment commands
@@ -4164,11 +4163,14 @@ pub async fn Fn(
 			// Language features (Mountain provider registry)
 			// =====================================================================
 			// Inline completions and cancellation use Mountain's native
-			// provider registry. The remaining provider calls
-			// (`language:provide*` / `language:prepareRename`) are routed by
-			// `LanguageFeatures::Routing::Route::Fn` below through the same registry;
-			// hierarchy calls still forward to Cocoon. Sky Bridge inline
-			// completion request: Sky's Monaco InlineCompletionsProvider
+			// provider registry. Every other provider call (`language:provide*`,
+			// `language:prepare*`, the hierarchy traversals and the
+			// resolve/release lifecycle) is routed by
+			// `LanguageFeatures::Routing::Route::Fn` below from the generated
+			// `LanguageFeatureChannels::Const` key table; no hierarchy or linked
+			// editing call forwards to Cocoon outside that single route. Sky
+			// Bridge inline completion request: Sky's Monaco
+			// InlineCompletionsProvider
 			// calls this when the editor requests ghost text for a cursor
 			// position. Uses the public LanguageFeatureProviderRegistry trait
 			// to call the same pipeline as Mountain's own gRPC
@@ -4263,10 +4265,14 @@ pub async fn Fn(
 			// the user types away or scrolls, so Mountain flips the
 			// matching watch sender to cancel the in-flight provider
 			// forward instead of computing a result nobody is waiting for.
+			// Sky's language-feature and inline-completion bridges send
+			// `{ requestId }` (the same key `LanguageFeatures::Payload::
+			// RequestIDOf` binds around a provider forward); read that exact
+			// key so the cancellation matches the registered watch sender.
 			Store::Foundation::Vocabulary::IPC::Language_Cancel_Request => {
 				let RequestID = M!(Arguments
 					|> First
-					|> Child("requestID")
+					|> Child("requestId")
 					|> Texted
 					|> Default);
 
@@ -4475,40 +4481,14 @@ pub async fn Fn(
 			// forwards through `Environment::LanguageFeatureProvider`; the
 			// handler binds the payload's request id for
 			// `language:cancelRequest`.
+			// Call hierarchy, type hierarchy and linked editing ranges are
+			// matched by `LanguageFeatures::Routing::Matches::Fn` above from the
+			// generated `LanguageFeatureChannels::Const` key table and served by
+			// `LanguageFeatures::Routing::Route::Fn`; no duplicate Cocoon
+			// forward arm remains here.
 			command if LanguageFeatures::Routing::Matches::Fn(command) => {
 				LanguageFeatures::Routing::Route::Fn(RunTime.clone(), command, &Arguments)
 					.await
-			},
-
-			// =====================================================================
-			// Call hierarchy - forward to Cocoon's LanguageProviderRegistry
-			// =====================================================================
-			// VS Code calls these when the user invokes "Show Call Hierarchy"
-			// (Shift+Alt+H). The extension host registers providers via
-			// `vscode.languages.registerCallHierarchyProvider`; Cocoon's
-			// LanguageProviderRegistry routes each request to the correct
-			// extension. Mountain's gRPC handlers exist but are thin shims;
-			// the authoritative implementation lives in the extension host.
-			Store::Foundation::Vocabulary::IPC::Language_Prepare_Call_Hierarchy
-			| Store::Foundation::Vocabulary::IPC::Language_Provide_Call_Hierarchy_Incoming_Calls
-			| Store::Foundation::Vocabulary::IPC::Language_Provide_Call_Hierarchy_Outgoing_Calls => {
-				forward_to_cocoon!("language", command, Arguments)
-			},
-
-			// =====================================================================
-			// Type hierarchy - forward to Cocoon's LanguageProviderRegistry
-			// =====================================================================
-			Store::Foundation::Vocabulary::IPC::Language_Prepare_Type_Hierarchy
-			| Store::Foundation::Vocabulary::IPC::Language_Provide_Type_Hierarchy_Supertypes
-			| Store::Foundation::Vocabulary::IPC::Language_Provide_Type_Hierarchy_Subtypes => {
-				forward_to_cocoon!("language", command, Arguments)
-			},
-
-			// =====================================================================
-			// Linked editing ranges - forward to Cocoon
-			// =====================================================================
-			Store::Foundation::Vocabulary::IPC::Language_Provide_Linked_Editing_Ranges => {
-				forward_to_cocoon!("language", command, Arguments)
 			},
 
 			// =====================================================================
@@ -4654,15 +4634,15 @@ pub async fn Fn(
 
 				use std::{str::FromStr, sync::OnceLock};
 
-				// Deferral is resolved once and cached: a runtime `TierIPC`
-				// override wins, else the value baked from the resolved
-				// profile/overlay env into the generated Environment table,
+				// Deferral is resolved once and cached through the generated
+				// FeatureCore capability query: a runtime `TierIPC` override
+				// wins, else the selected profile's resolved `IPC` capability,
 				// else `Mountain`. This runs per unknown command and env
 				// lookup is a syscall.
 				static TierIPCCache:OnceLock<String> = OnceLock::new();
 
 				let TierIPC:&str = TierIPCCache.get_or_init(|| {
-					crate::LandFixTier::Baked.Resolve("TierIPC")
+					crate::Generated_FeatureCore::Runtime::Capability::Resolve("IPC")
 						.unwrap_or_else(|| "Mountain".into())
 				});
 
@@ -5117,6 +5097,7 @@ use crate::IPC::WindServiceHandlers::{
 			ContentDeltaEventData::Fn as ContentDeltaEventData,
 			ContentReplacedEventData::Fn as ContentReplacedEventData,
 		},
+		Secrets::Operations::SecretsWorkbench::Fn as SecretsWorkbench,
 		Storage::{
 			StorageDelete::Fn as StorageDelete,
 			StorageGet::Fn as StorageGet,
@@ -5169,28 +5150,7 @@ use super::super::{
 		ApplySkyTabSnapshot::Fn as ApplySkyTabSnapshot,
 		NormalizeSkyTabGroups::Fn as NormalizeSkyTabGroups,
 	},
-	Tier::{
-		Baseline::{
-			Editor::{
-				TierFileSystem::Const as TierFileSystem,
-				TierLanguageFeatures::Const as TierLanguageFeatures,
-				TierModel::Const as TierModel,
-				TierOutputChannel::Const as TierOutputChannel,
-				TierSearch::Const as TierSearch,
-				TierStorage::Const as TierStorage,
-				TierTreeView::Const as TierTreeView,
-			},
-			Native::{
-				TierDebug::Const as TierDebug,
-				TierEncryption::Const as TierEncryption,
-				TierNativeHost::Const as TierNativeHost,
-				TierSCM::Const as TierSCM,
-				TierTasks::Const as TierTasks,
-				TierTerminal::Const as TierTerminal,
-			},
-		},
-		Routing::TierRoutesToNode::Fn as TierRoutesToNode,
-	},
+	Tier::Routing::TierRoutesToNode::Fn as TierRoutesToNode,
 };
 
 #[cfg(feature = "ReactorBestEffort")]

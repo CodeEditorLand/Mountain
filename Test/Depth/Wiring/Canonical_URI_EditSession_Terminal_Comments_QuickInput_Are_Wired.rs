@@ -177,18 +177,6 @@ fn Fn() {
 	);
 
 	Contains_All(
-		&Read("../Sky/Source/Function/Sky/Bridge/InstallSearch.ts"),
-		"InstallSearch.ts",
-		&[
-			"IsNativeExtensionHostRPC",
-			"if (IsNativeExtensionHostRPC()) return;",
-			"search:findInFiles",
-			"search:findFiles",
-			"sky://search/progress",
-		],
-	);
-
-	Contains_All(
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts"),
 		"InstallUIRequests.ts",
 		&[

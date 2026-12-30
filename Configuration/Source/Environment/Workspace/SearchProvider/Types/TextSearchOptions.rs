@@ -34,6 +34,21 @@ pub(crate) struct Struct {
 	#[serde(default)]
 	pub(crate) follow_symlinks:Option<bool>,
 
+	/// Honour `.gitignore` / `.ignore` files (`useIgnoreFiles`; VS Code
+	/// default `true`).
+	#[serde(default)]
+	pub(crate) use_ignore_files:Option<bool>,
+
+	/// Honour the user's global gitignore (`useGlobalIgnoreFiles`; VS Code
+	/// default `false`).
+	#[serde(default)]
+	pub(crate) use_global_ignore_files:Option<bool>,
+
+	/// Honour parent-directory ignore files (`useParentIgnoreFiles`; VS Code
+	/// default `false`).
+	#[serde(default)]
+	pub(crate) use_parent_ignore_files:Option<bool>,
+
 	/// Skip files larger than this many bytes; absent means no limit.
 	#[serde(default)]
 	pub(crate) max_file_size:Option<u64>,

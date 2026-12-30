@@ -11,14 +11,4 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod FileCopy;
-
-pub mod FileDelete;
-
-pub mod FileMkdir;
-
-pub mod FileMove;
-
-pub mod FileWrite;
-
 pub mod FileWriteBinary;

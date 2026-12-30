@@ -43,15 +43,18 @@ pub fn Fn<R:Runtime>(
 	// `debug.dap-response` is the legacy inline-adapter DAP effect and is also
 	// refused on that path (inline adapters are stock-owned there). Non-native
 	// shells keep the full fallback.
-	if crate::Environment::Runtime::DebugProvider::IsStockDebugOwner()
-		&& (MethodName == "debug.dap-response"
-			|| crate::MainThreadOwnership::Row(MethodName)
-				.is_some_and(|(_, _, MountainForward, _)| !MountainForward))
+	if MethodName == "debug.dap-response"
+		|| crate::MainThreadOwnership::Row(MethodName)
+			.is_some_and(|(_, _, MountainForward, _)| !MountainForward)
 	{
-		return Some(Err(format!(
-			"{}: owned by the stock renderer MainThreadDebugService (generated MainThread ownership: MountainForward=false); Mountain native debug fallback is unsupported on the native renderer path",
-			MethodName
-		)));
+		if let Err(Why) =
+			crate::Environment::Runtime::DebugProvider::AdmitDebugFallback(MethodName)
+		{
+			return Some(Err(format!(
+				"{}: owned by the stock renderer MainThreadDebugService (generated MainThread ownership: MountainForward=false); {}",
+				MethodName, Why
+			)));
+		}
 	}
 
 	match MethodName {

@@ -93,8 +93,6 @@ pub(crate) fn Track_Inputs(Workspace:&Path) -> Result<String, String> {
 			"Element/Mountain/Configuration/Source",
 		],
 		&[
-			"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			"Element/Mountain/Configuration/Generated/Rest/MainThreadOwnership.rs",
 		],
 	)
 }

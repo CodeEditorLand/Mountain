@@ -23,10 +23,19 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+	let ExtensionIdentifier =
+		super::super::Parameters::Text::Fn(&Params, "extensionId", 0);
+
+	let Key = super::super::Parameters::Text::Fn(&Params, "key", 1);
+
 	match Environment
 		.DeleteSecret(
-			super::super::Parameters::Text::Fn(&Params, "extensionId", 0),
-			super::super::Parameters::Text::Fn(&Params, "key", 1),
+			crate::IPC::WindServiceHandlers::Editor::Secrets::Namespace::Const
+				.to_string(),
+			crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
+				&ExtensionIdentifier,
+				&Key,
+			),
 		)
 		.await
 	{

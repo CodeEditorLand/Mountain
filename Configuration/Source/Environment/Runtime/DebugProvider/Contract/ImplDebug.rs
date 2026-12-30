@@ -12,11 +12,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal(
-				"Debug::RegisterDebugConfigurationProvider",
-			));
-		}
+		RequireDebugFallback("Debug::RegisterDebugConfigurationProvider")?;
 
 		RegisterDebugConfigurationProvider::Fn(
 			self,
@@ -37,11 +33,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal(
-				"Debug::RegisterDebugAdapterDescriptorFactory",
-			));
-		}
+		RequireDebugFallback("Debug::RegisterDebugAdapterDescriptorFactory")?;
 
 		RegisterDebugAdapterDescriptorFactory::Fn(
 			self,
@@ -60,9 +52,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		Configuration:Value,
 	) -> Result<String, Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal("Debug::StartDebugging"));
-		}
+		RequireDebugFallback("Debug::StartDebugging")?;
 
 		let SessionID = StartDebugging::Fn::Fn(
 			self,
@@ -103,9 +93,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		Arguments:Value,
 	) -> Result<Value, Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal("Debug::SendCommand"));
-		}
+		RequireDebugFallback("Debug::SendCommand")?;
 
 		SendCommand::Fn(self, SessionID, Command, Arguments).await
 	}
@@ -116,9 +104,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		SessionID:String,
 	) -> Result<(), Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal("Debug::StopDebugging"));
-		}
+		RequireDebugFallback("Debug::StopDebugging")?;
 
 		let StoppedSidecar = self
 			.ApplicationState
@@ -218,9 +204,7 @@ impl Debug::Trait for MountainEnvironment {
 
 	/// Returns every stored breakpoint.
 	async fn GetBreakpoints(&self) -> Result<Vec<Value>, Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal("Debug::GetBreakpoints"));
-		}
+		RequireDebugFallback("Debug::GetBreakpoints")?;
 
 		Ok(self.ApplicationState.Feature.Debug.GetBreakpoints())
 	}
@@ -232,9 +216,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		Breakpoints:Vec<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal("Debug::AddBreakpoints"));
-		}
+		RequireDebugFallback("Debug::AddBreakpoints")?;
 
 		let Entries = BreakpointEntries::Fn(&Breakpoints);
 
@@ -270,9 +252,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		Breakpoints:Vec<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal("Debug::RemoveBreakpoints"));
-		}
+		RequireDebugFallback("Debug::RemoveBreakpoints")?;
 
 		let mut IDs:Vec<String> = Breakpoints
 			.iter()
@@ -352,11 +332,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal(
-				"Debug::RegisterDebugAdapterTrackerFactory",
-			));
-		}
+		RequireDebugFallback("Debug::RegisterDebugAdapterTrackerFactory")?;
 
 		crate::MainThreadWrite!(
 			self.ApplicationState
@@ -388,11 +364,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal(
-				"Debug::RegisterDebugVisualizationProvider",
-			));
-		}
+		RequireDebugFallback("Debug::RegisterDebugVisualizationProvider")?;
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.DebugVisualizers,
@@ -420,11 +392,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal(
-				"Debug::RegisterDebugVisualizationTreeProvider",
-			));
-		}
+		RequireDebugFallback("Debug::RegisterDebugVisualizationTreeProvider")?;
 
 		crate::MainThreadWrite!(
 			self.ApplicationState
@@ -459,9 +427,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		Context:Option<String>,
 	) -> Result<Value, Error_Common::Enum> {
-		if IsStockDebugOwner() {
-			return Err(StockDebugOwnerRefusal("Debug::Evaluate"));
-		}
+		RequireDebugFallback("Debug::Evaluate")?;
 
 		let State = &self.ApplicationState.Feature.Debug;
 
@@ -923,9 +889,9 @@ use super::super::{
 	IsStockDebugOwner,
 	RegisterDebugAdapterDescriptorFactory,
 	RegisterDebugConfigurationProvider,
+	RequireDebugFallback,
 	SendCommand,
 	StartDebugging,
-	StockDebugOwnerRefusal,
 	StopDebugging,
 };
 use crate::{

@@ -163,17 +163,8 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 
 	/// Returns the clipboard's current text.
 	async fn GetClipboard(&self) -> Result<String, Error_Common::Enum> {
-		let mut Clipboard = arboard::Clipboard::new().map_err(|Error| {
-			Error_Common::Enum::UserInterfaceInteraction {
-				Reason:format!("Clipboard unavailable: {}", Error),
-			}
-		})?;
-
-		Clipboard.get_text().map_err(|Error| {
-			Error_Common::Enum::UserInterfaceInteraction {
-				Reason:format!("Clipboard read failed: {}", Error),
-			}
-		})
+		crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Read_Text()
+			.map_err(|Reason| Error_Common::Enum::UserInterfaceInteraction { Reason })
 	}
 
 	/// Returns the default shell path, or `None` when unknown.
@@ -251,8 +242,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 			.and_then(Value::as_bool)
 			.unwrap_or(false);
 
-		open::that(
-			(match AllowTunneling {
+		let Target = match AllowTunneling {
 				true => {
 					match Common::Environment::Values::Trait::AsExternalURI(
 						self,
@@ -277,13 +267,15 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 				},
 
 				false => URI,
-			})
-			.as_str(),
+			};
+
+		crate::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_And_Wait::Fn(
+			Target.as_str(),
 		)
 		.map_err(|Error| {
 			Error_Common::Enum::ExternalServiceError {
 				ServiceName:"open".to_string(),
-				Description:Error.to_string(),
+				Description:Error,
 			}
 		})?;
 

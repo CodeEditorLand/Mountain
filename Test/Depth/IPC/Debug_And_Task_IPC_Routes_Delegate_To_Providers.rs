@@ -60,7 +60,11 @@ fn Fn() {
 		&[
 			"pub(crate) fn IsStockDebugOwner() -> bool",
 			"NativeExtensionHostRPC::IsActive()",
-			"pub(crate) fn StockDebugOwnerRefusal",
+			"pub(crate) struct StockDebugOwnerGate",
+			"impl Common::Surface::Runtime::OwnerGate for StockDebugOwnerGate",
+			"fn Admit(&self, Owner:&str) -> Result<(), String>",
+			"pub(crate) fn AdmitDebugFallback",
+			"pub(crate) fn RequireDebugFallback",
 			"Error_Common::Enum::NotImplemented",
 			"Debug::StartDebugging",
 			"Debug::StopDebugging",
@@ -82,8 +86,13 @@ fn Fn() {
 	);
 
 	assert!(
-		ImplDebug.matches("IsStockDebugOwner()").count() >= 16,
-		"every parallel Debug::Trait session/breakpoint/registration entry point must be behind the stock-debug OwnerGate"
+		ImplDebug.matches("RequireDebugFallback(").count() >= 12,
+		"every parallel Debug::Trait session/breakpoint/registration entry point must be behind the canonical OwnerGate"
+	);
+
+	assert!(
+		ImplDebug.matches("IsStockDebugOwner()").count() >= 4,
+		"the active-session/stack/console/session-list reads must yield to stock MainThreadDebugService"
 	);
 
 	let DebugEffect = Read_Tree(
@@ -94,7 +103,7 @@ fn Fn() {
 		&DebugEffect,
 		"Debug CreateEffect",
 		&[
-			"crate::Environment::Runtime::DebugProvider::IsStockDebugOwner()",
+			"crate::Environment::Runtime::DebugProvider::AdmitDebugFallback(MethodName)",
 			"crate::MainThreadOwnership::Row(MethodName)",
 			"MountainForward=false",
 			"debug.dap-response",

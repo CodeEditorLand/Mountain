@@ -28,7 +28,6 @@ use crate::{
 	Fact::{
 		Agent::EmitAgentDirectories::Fn as EmitAgentDirectories,
 		Constants::EmitConstants::Fn as EmitConstants,
-		EffectClaims::EmitEffectClaims::Fn as EmitEffectClaims,
 		Lifecycle::EmitLifecycle::Fn as EmitLifecycle,
 		TauriConfig::EmitTauriConfig::Fn as EmitTauriConfig,
 	},
