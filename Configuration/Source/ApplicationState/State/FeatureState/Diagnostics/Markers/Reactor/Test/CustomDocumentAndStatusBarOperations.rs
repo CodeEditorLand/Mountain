@@ -131,3 +131,5 @@ use crate::ApplicationState::{
 	DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	State::FeatureState::Diagnostics::Markers::Struct as MarkerState,
 };
+
+use bbtree::unsync::BBTreeMap;

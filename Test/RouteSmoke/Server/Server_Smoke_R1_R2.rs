@@ -34,12 +34,7 @@ fn Fn() {
 
 	let Port = portpicker::pick_unused_port().expect("free loopback port");
 
-	let Data_Dir = std::env::temp_dir()
-		.join(format!("land-route-smoke-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Data_Dir);
-
-	std::fs::create_dir_all(&Data_Dir).expect("create server data dir");
+	let Data_Dir = TestSupport::Scratch::Dir::Fn("land-route-smoke", "data");
 
 	let Args = ServerManagement::Endpoint::Args::Fn(Port, &Data_Dir);
 
@@ -153,7 +148,7 @@ fn Fn() {
 
 	drop(_Guard);
 
-	let _ = std::fs::remove_dir_all(&Data_Dir);
+	TestSupport::Scratch::Clean::Fn(&Data_Dir);
 }
 
 use std::{

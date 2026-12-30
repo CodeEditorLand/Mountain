@@ -16,7 +16,7 @@
 //!   declared under `[dependencies]`, `[build-dependencies]` or
 //!   `[dev-dependencies]`.
 //! - `Scan::Facades_Of::Fn(Text) -> Vec<(usize, String)>`: `pub use` facade
-//!   lines found in product source (borrowed from `Maintain::Boundary`); a
+//!   lines found in product source (borrowed from `Boundary`); a
 //!   facade crossing a plane is refused.
 //! - `Report::Fn(MountainRoot) -> Result<Summary::Struct, String>`: scans
 //!   `Configuration/Source`, `Configuration/Override/Surface`,

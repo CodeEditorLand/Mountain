@@ -255,19 +255,13 @@ pub(crate) fn KeyOf(
 
 		Push_Length(&mut Material, OwnerMap.len());
 
-		let mut URIs:Vec<&String> = OwnerMap.keys().collect();
-
-		URIs.sort();
-
-		for URI in URIs {
+		for (URI, Markers) in OwnerMap {
 			Push_Text(&mut Material, URI);
 
-			if let Some(Markers) = OwnerMap.get(URI) {
-				Push_Length(&mut Material, Markers.len());
+			Push_Length(&mut Material, Markers.len());
 
-				for Marker in Markers {
-					HashMarker(&mut Material, Marker);
-				}
+			for Marker in Markers {
+				HashMarker(&mut Material, Marker);
 			}
 		}
 	}

@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Sorts owner keys for deterministic wire output; does not deduplicate
-//!   markers across owners.
+//! - Iterates owner keys in BBTreeMap ascending order for deterministic wire
+//!   output; does not deduplicate markers across owners.
 
 /// Builds `[[uriComponents, markers], ...]` for `URIs` from every owner's
 /// post-update state, omitting markers whose origin is the reporting ext host.
@@ -19,19 +19,12 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 
 	AllOwners:&BBTreeMap<String, BBTreeMap<String, Vec<MarkerDataDTO>>>,
 ) -> Vec<Value> {
-	let mut Owners:Vec<&String> = AllOwners.keys().collect();
-
-	Owners.sort();
-
 	URIs.iter()
 		.map(|URIKey| {
 			let mut Markers:Vec<MarkerDataDTO> = Vec::new();
 
-			for Owner in &Owners {
-				let Some(OwnerMarkers) = AllOwners
-					.get(*Owner)
-					.and_then(|Resources| Resources.get(URIKey))
-				else {
+			for Resources in AllOwners.values() {
+				let Some(OwnerMarkers) = Resources.get(URIKey) else {
 					continue;
 				};
 

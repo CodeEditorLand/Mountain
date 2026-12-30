@@ -774,15 +774,14 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 					.ClearByOwner(Name)
 					.await;
 
-				let mut PriorURIs:Vec<&String> = PriorMarkers.keys().collect();
-
-				PriorURIs.sort();
-
-				for URIKey in PriorURIs {
-					let Markers =
-						PriorMarkers.get(URIKey).cloned().unwrap_or_default();
-
-					History::StoreRecord(Name, URIKey, Markers, false, "clear");
+				for (URIKey, Markers) in &PriorMarkers {
+					History::StoreRecord(
+						Name,
+						URIKey,
+						Markers.clone(),
+						false,
+						"clear",
+					);
 				}
 
 				Cache::Invalidate();

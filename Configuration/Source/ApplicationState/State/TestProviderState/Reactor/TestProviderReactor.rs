@@ -60,9 +60,10 @@ impl Reactor for TestProviderReactor {
 			Command::UnregisterController { ControllerID, reply } => {
 				self.State.Controllers.remove(&ControllerID);
 
-				self.State
-					.ActiveRuns
-					.retain(|_, Run| Run.ControllerIdentifier != ControllerID);
+				self.State.ActiveRuns = std::mem::take(&mut self.State.ActiveRuns)
+					.into_iter()
+					.filter(|(_, Run)| Run.ControllerIdentifier != ControllerID)
+					.collect();
 
 				self.Publish();
 

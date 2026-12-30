@@ -13,11 +13,15 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind) {
 		.is_some_and(|Provider| Provider.Kind != Kind);
 
 	if KindChanged {
-		Registry
-			.Sessions
-			.retain(|(SessionHandle, ..), _| *SessionHandle != Handle);
+		Registry.Sessions = std::mem::take(&mut Registry.Sessions)
+			.into_iter()
+			.filter(|((SessionHandle, ..), _)| *SessionHandle != Handle)
+			.collect();
 
-		Registry.InlineLists.retain(|(ListHandle, _), _| *ListHandle != Handle);
+		Registry.InlineLists = std::mem::take(&mut Registry.InlineLists)
+			.into_iter()
+			.filter(|((ListHandle, _), _)| *ListHandle != Handle)
+			.collect();
 
 		Registry.Providers.remove(&Handle);
 	}

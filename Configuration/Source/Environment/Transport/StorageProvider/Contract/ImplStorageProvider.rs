@@ -287,7 +287,10 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		// Reserved metadata supplied by the caller is dropped: the provider
 		// owns `$land.*`.
-		DeserializedState.retain(|Key, _| !IsReservedKey(Key));
+		DeserializedState = std::mem::take(&mut DeserializedState)
+			.into_iter()
+			.filter(|(Key, _)| !IsReservedKey(Key))
+			.collect();
 
 		// Validate every key and value before sealing so a refused bulk write
 		// leaves the existing state untouched.
@@ -1100,4 +1103,6 @@ use super::super::{
 	},
 };
 use crate::dev_log;
+
+use bbtree::unsync::BBTreeMap;
 

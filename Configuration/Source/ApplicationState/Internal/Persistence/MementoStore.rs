@@ -100,14 +100,7 @@ pub fn Save(
 	let Store = Store_Of(StorageFilePath)?;
 
 	Store
-		.Save(&{
-			let Eliminated:bbtree::unsync::BBTreeMap<String, Value> = Data
-				.iter()
-				.map(|(Key, Value)| (Key.clone(), Value.clone()))
-				.collect();
-
-			Eliminated
-		})
+		.Save(Data)
 		.map(|_| ())
 		.map_err(|Cause| {
 			dev_log!(
@@ -125,7 +118,7 @@ pub fn Save(
 /// flush. The snapshot is taken when the owner's timer fires or `Flush`
 /// drains the pending snapshot, matching the previous debouncer's latest-map
 /// semantics.
-pub fn Queue(StorageFilePath:&Path, Map:Arc<BBTreeMap<String, Value>>) {
+pub fn Queue(StorageFilePath:&Path, Map:Arc<bbtree::BBTreeMap<String, Value>>) {
 	match Store_Of(StorageFilePath) {
 		Ok(Store) => {
 			Store.Queue_Lazy(
@@ -187,7 +180,7 @@ fn Map_Error(Cause:HostedError, Path:&Path) -> Error_Common::Enum {
 
 use std::{path::Path, sync::Arc};
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 use Common::Error::Common as Error_Common;
 use Hosted::Persistence::{

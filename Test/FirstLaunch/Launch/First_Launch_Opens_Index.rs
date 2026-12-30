@@ -8,8 +8,7 @@ fn Fn() {
 		return;
 	};
 
-	let Log = std::env::temp_dir()
-		.join(format!("mountain-firstlaunch-{}.log", std::process::id()));
+	let Log = TestSupport::Scratch::File::Fn("mountain-firstlaunch", "launch", "log");
 
 	let Out = std::fs::File::create(&Log).expect("launch log");
 
@@ -54,7 +53,7 @@ fn Fn() {
 
 	let Text = std::fs::read_to_string(&Log).unwrap_or_default();
 
-	let _ = std::fs::remove_file(&Log);
+	TestSupport::Scratch::Clean::Fn(&Log);
 
 	assert!(
 		!Exited && Alive,

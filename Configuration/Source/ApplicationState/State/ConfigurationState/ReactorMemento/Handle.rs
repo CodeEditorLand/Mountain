@@ -6,7 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
@@ -47,7 +47,7 @@ impl Handle {
 	/// tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(BBTreeMap::new())),
+			Snapshot:Latest::new(Arc::new(SnapshotMap::new())),
 
 			Actor:Arc::new(OnceCell::new()),
 
@@ -89,7 +89,7 @@ impl Handle {
 			return false;
 		}
 
-		let mut Next:SnapshotMap = BBTreeMap::new();
+		let mut Next:SnapshotMap = SnapshotMap::new();
 
 		for (Key, Value) in Storage {
 			let _ = Next.insert(Key, Value);
@@ -108,7 +108,7 @@ impl Handle {
 	pub fn WorkingCopy(&self) -> Arc<SnapshotMap> {
 		let Current = self.Snapshot();
 
-		let Working:SnapshotMap = BBTreeMap::new();
+		let Working:SnapshotMap = SnapshotMap::new();
 
 		let _ = Current.scan::<String, ()>(.., |Key, Stored| {
 			let _ = Working.insert(Key.clone(), Stored.clone());

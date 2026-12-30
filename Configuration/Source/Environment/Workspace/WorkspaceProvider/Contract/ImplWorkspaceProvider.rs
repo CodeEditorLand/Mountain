@@ -2506,3 +2506,4 @@ use super::super::Documents::DecodeContentBytes::Fn as DecodeContentBytes;
 
 use super::super::Documents::DecodeWithEncoding::Fn as DecodeWithEncoding;
 
+use bbtree::unsync::BBTreeSet;

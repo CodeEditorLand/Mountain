@@ -2,7 +2,11 @@
 
 /// Replaces every entry of `Map` with the non-reserved entries of `Data` and
 /// writes the current schema marker.
-pub(crate) fn Fn(Map:&BBTreeMap<String, Value>, Data:&BBTreeMap<String, Value>) {
+pub(crate) fn Fn(
+	Map:&bbtree::BBTreeMap<String, Value>,
+
+	Data:&BBTreeMap<String, Value>,
+) {
 	let mut Keys = Vec::new();
 
 	let _ = Map.scan::<String, ()>(.., |Key, _| {
@@ -33,7 +37,7 @@ use std::{io::{Read, Write}, path::PathBuf, sync::{
 	}, time::{SystemTime, UNIX_EPOCH}};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,

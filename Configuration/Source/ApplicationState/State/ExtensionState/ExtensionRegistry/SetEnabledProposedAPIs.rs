@@ -75,7 +75,7 @@ use std::{path::PathBuf, sync::{
 #[cfg(feature = "ReactorRegistry")]
 
 #[cfg(not(feature = "ReactorRegistry"))]
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
 #[cfg(not(feature = "ReactorRegistry"))]

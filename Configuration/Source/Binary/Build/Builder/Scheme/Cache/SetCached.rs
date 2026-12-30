@@ -20,10 +20,13 @@ pub(crate) fn Fn(path:&str, entry:CacheEntry) {
 			if !cache.contains_key(path) && cache.len() >= MaxCacheEntries {
 				let Now = Hosted::Time::Now_Millis::Fn();
 
-				cache.retain(|_, entry| {
-					Now.saturating_sub(entry.cached_at)
-						<= CacheTTL.as_millis() as u64
-				});
+				*cache = std::mem::take(cache)
+					.into_iter()
+					.filter(|(_, entry)| {
+						Now.saturating_sub(entry.cached_at)
+							<= CacheTTL.as_millis() as u64
+					})
+					.collect();
 
 				if cache.len() >= MaxCacheEntries {
 					if let Some(oldest) = cache

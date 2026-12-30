@@ -17,9 +17,12 @@ impl Struct {
 
 			let mut cache = M!(Locked(self.message_cache));
 
-			cache.cached_messages.retain(|_, cached_message| {
-				current_time < cached_message.timestamp + cached_message.ttl
-			});
+			cache.cached_messages = std::mem::take(&mut cache.cached_messages)
+				.into_iter()
+				.filter(|(_, cached_message)| {
+					current_time < cached_message.timestamp + cached_message.ttl
+				})
+				.collect();
 
 			cache.cache_size = cache.cached_messages.len();
 

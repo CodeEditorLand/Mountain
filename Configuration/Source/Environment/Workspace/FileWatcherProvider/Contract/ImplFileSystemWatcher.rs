@@ -191,9 +191,12 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 				let now = Clock.Uptime();
 
-				entry.LastSeen.retain(|_, instant| {
-					now.saturating_sub(*instant) < Duration::from_secs(10)
-				});
+				entry.LastSeen = std::mem::take(&mut entry.LastSeen)
+					.into_iter()
+					.filter(|(_, instant)| {
+						now.saturating_sub(*instant) < Duration::from_secs(10)
+					})
+					.collect();
 
 				for path in matched_paths {
 					let key = (path.clone(), kind_tag);
@@ -516,3 +519,5 @@ use super::super::{
 	},
 };
 use crate::dev_log;
+
+use bbtree::unsync::BBTreeMap;

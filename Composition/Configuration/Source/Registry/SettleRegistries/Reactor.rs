@@ -776,8 +776,8 @@ pub(crate) fn Decode_Record(Envelope:&Hosted::Cache::Entry::Entry) -> Option<Rec
 		return None;
 	}
 
-	let mut Seen:std::collections::BTreeSet<(u8, &str)> =
-		std::collections::BTreeSet::new();
+	let mut Seen:bbtree::unsync::BBTreeSet<(u8, &str)> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for Each in &Record.Outputs {
 		let Kind = match Each.Place {

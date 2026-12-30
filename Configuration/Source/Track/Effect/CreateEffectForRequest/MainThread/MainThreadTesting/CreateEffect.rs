@@ -278,9 +278,13 @@ pub fn Fn<R:Runtime>(
 
 					ProviderState.Controllers.remove(&ControllerID);
 
-					ProviderState.ActiveRuns.retain(|_, Run| {
-						Run.ControllerIdentifier != ControllerID
-					});
+					ProviderState.ActiveRuns =
+						std::mem::take(&mut ProviderState.ActiveRuns)
+							.into_iter()
+							.filter(|(_, Run)| {
+								Run.ControllerIdentifier != ControllerID
+							})
+							.collect();
 				};
 
 				#[cfg(feature = "ReactorTestProvider")]

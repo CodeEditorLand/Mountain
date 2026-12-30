@@ -23,7 +23,7 @@ impl Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::{

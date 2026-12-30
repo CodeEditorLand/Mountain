@@ -6,8 +6,10 @@
 //!   tree from `Build::Discover` (shared with the default `Walk` lane), digest
 //!   each `.ts`/`.cts` unit from its bytes, the extension, the format version
 //!   and the transpiler source, and compare it with the
-//!   `Hosted::Cache::Manager` records under `Target/land-build-reactor`
-//!   (namespace `mountain-script`, one entry per relative script path).
+//!   `Hosted::Cache::Manager` records under the shared
+//!   `Hosted::Cache::Layout::Directory(Target, Kind::Mountain_Script)` root
+//!   (`<main-workspace>/Target/build-reactor/land-build-reactor`; namespace
+//!   `mountain-script`, one entry per relative script path).
 //! - Fresh units (same unit digest and an output whose bytes still hash to the
 //!   recorded output digest) are skipped. Stale units run on a bounded worker
 //!   lane (`available_parallelism` clamped to `1..=16`), and their outputs are
@@ -18,7 +20,8 @@
 //! - `MUST` remove outputs tracked by the previous manifest whose source is
 //!   gone, and drop them from the new manifest.
 //! - `MUST` leave outputs and the manifest untouched when any unit fails.
-//! - `LAND_BUILD_TRACE=1` prints one timing summary line to stderr.
+//! - `LAND_BUILD_TRACE=1` prints one timing summary line to stderr, including
+//!   the shared `Hosted::Cache::Metrics` hit/miss/write/pruned counters.
 //!
 //! ## Limits
 //!
@@ -47,6 +50,8 @@ pub(super) fn Fn(
 
 	let Previous = Manifest::Read(&Manifest_Root, Target);
 
+	let Counters = Hosted::Cache::Metrics::Counters::default();
+
 	let mut Stale:Vec<usize> = Vec::new();
 
 	for (Index, Each) in Units.iter().enumerate() {
@@ -54,11 +59,15 @@ pub(super) fn Fn(
 			if Entry.Unit == Each.Digest {
 				if let Ok(Bytes) = std::fs::read(&Each.Out) {
 					if Digest::Hex(&Bytes) == Entry.Output {
+						Counters.Hit();
+
 						continue;
 					}
 				}
 			}
 		}
+
+		Counters.Miss();
 
 		Stale.push(Index);
 	}
@@ -87,6 +96,8 @@ pub(super) fn Fn(
 				Some(Text) => {
 					if Output::Write_If_Changed(&Each.Out, Text.as_bytes())? {
 						Written += 1;
+
+						Counters.Write();
 					}
 
 					Digest::Hex(Text.as_bytes())
@@ -143,11 +154,15 @@ pub(super) fn Fn(
 
 	let Write_Elapsed = Clock.Uptime().saturating_sub(Write_Started);
 
+	Counters.Pruned(Removed as u64, 0, 0);
+
 	if Hosted::Environment::Read::String("LAND_BUILD_TRACE").as_deref()
 		== Some("1")
 	{
+		let Totals = Counters.Snapshot();
+
 		Hosted::BestEffort_Stderr!(
-			"land-build-reactor: units={} fresh={} transpiled={} written={} removed={} workers={} transpile_ms={} write_ms={} total_ms={}",
+			"land-build-reactor: units={} fresh={} transpiled={} written={} removed={} workers={} transpile_ms={} write_ms={} total_ms={} cache_hits={} cache_misses={} cache_writes={} cache_pruned={}",
 			Units.len(),
 			Units.len() - Stale.len(),
 			Stale.len(),
@@ -157,6 +172,10 @@ pub(super) fn Fn(
 			Transpile_Elapsed.as_millis(),
 			Write_Elapsed.as_millis(),
 			Clock.Uptime().saturating_sub(Started).as_millis(),
+			Totals.Hits,
+			Totals.Misses,
+			Totals.Writes,
+			Totals.Pruned,
 		);
 	}
 

@@ -18,7 +18,7 @@ pub struct Struct {
 
 use std::sync::OnceLock;
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 
 use super::Mutator::Struct as Mutator;

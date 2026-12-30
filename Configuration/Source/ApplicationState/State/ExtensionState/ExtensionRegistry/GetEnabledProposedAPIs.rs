@@ -23,7 +23,7 @@ use std::{path::PathBuf, sync::{
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
 	}};
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use parking_lot::Mutex;
 use tauri::Wry;
 

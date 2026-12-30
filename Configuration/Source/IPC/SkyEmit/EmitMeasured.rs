@@ -222,7 +222,7 @@ pub mod Diagnostics {
 			if let Some(Count) = State.per_channel_failed.get_mut(&Key) {
 				*Count = Count.saturating_add(1);
 			} else if State.per_channel_failed.len() < CHANNEL_CAPACITY {
-				State.per_channel_failed.insert(Key, 1);
+				let _ = State.per_channel_failed.entry(Key).or_insert(1);
 			} else {
 				State.channels_omitted =
 					State.channels_omitted.saturating_add(1);

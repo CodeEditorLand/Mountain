@@ -28,7 +28,7 @@ Cache = { workspace = true }
 Common = { workspace = true }
 Compositional = { workspace = true }
 Constructive = { workspace = true }
-Derive = { workspace = true }
+DeriveChannel = { workspace = true }
 Eliminate = { workspace = true }
 Generator = { workspace = true }
 Hosted = { workspace = true }

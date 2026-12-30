@@ -326,8 +326,9 @@ pub(super) async fn Fn(
 	let HasProblemMatchers = !ProblemMatchers.is_empty();
 
 	// Extension-contributed named matchers/patterns come from the scanned
-	// manifests' `contributes` objects. Sort by identifier so duplicate names
-	// resolve deterministically (later keys win, matching registry order).
+	// manifests' `contributes` objects. BBTreeMap iterates keys in ascending
+	// identifier order so duplicate names resolve deterministically (later keys
+	// win, matching registry order).
 	let Contributions = {
 		let Scanned = RunTime
 			.Environment
@@ -336,17 +337,9 @@ pub(super) async fn Fn(
 			.ScannedExtensions
 			.GetAll();
 
-		let mut Keys:Vec<String> = Scanned.keys().cloned().collect();
-
-		Keys.sort();
-
-		let Contributes:Vec<Value> = Keys
-			.iter()
-			.filter_map(|Key| {
-				Scanned
-					.get(Key)
-					.and_then(|Description| Description.Contributes.clone())
-			})
+		let Contributes:Vec<Value> = Scanned
+			.values()
+			.filter_map(|Description| Description.Contributes.clone())
 			.collect();
 
 		super::super::ProblemMatchers::Contributions::Struct::FromContributes(
@@ -733,12 +726,8 @@ pub(super) async fn Fn(
 			if Results.len() > 256 {
 				let Excess = Results.len() - 256;
 
-				let mut Keys:Vec<u64> = Results.keys().copied().collect();
-
-				Keys.sort_unstable();
-
-				for Key in Keys.into_iter().take(Excess) {
-					let _ = Results.remove(&Key);
+				for _ in 0..Excess {
+					let _ = Results.pop_first();
 				}
 			}
 		}

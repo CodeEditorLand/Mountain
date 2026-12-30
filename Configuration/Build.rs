@@ -25,10 +25,11 @@
 //! - `ReactorBuild` (opt-in, off by default): `Build/Reactor.rs`
 //!   (`Reactor::Fn(<Source>, <Target>)`) replaces the walk with an incremental
 //!   typed lane: per-unit content digests, `Hosted::Cache::Manager` records
-//!   under `OUT_DIR/land-build-reactor`, skip-unchanged, bounded parallel
-//!   transpile, atomic write-if-changed, and removal of outputs whose source is
-//!   gone. `LAND_BUILD_TRACE=1` prints one timing line to stderr. The default
-//!   feature-off path is still `Walk::Fn`.
+//!   under `Hosted::Cache::Layout::Directory(Target, Kind::Mountain_Script)`
+//!   (`<main-workspace>/Target/build-reactor/land-build-reactor`), skip-unchanged,
+//!   bounded parallel transpile, atomic write-if-changed, and removal of
+//!   outputs whose source is gone. `LAND_BUILD_TRACE=1` prints one timing line
+//!   to stderr. The default feature-off path is still `Walk::Fn`.
 //! - Watches the Source module-tree directories and surface tables read by
 //!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
 //!   `Configuration/Source/ExtHostRPC`, `Configuration/Source/VSCode`,
@@ -371,3 +372,5 @@ fn Option_Env_Keys(At:&Path) -> Vec<String> {
 fn Find(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }
+
+use bbtree::unsync::BBTreeSet;

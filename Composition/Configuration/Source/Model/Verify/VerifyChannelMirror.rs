@@ -6,7 +6,7 @@
 /// # Errors
 ///
 /// Returns an error naming the mirror when its bytes differ from what
-/// `Derive::Channel::Route` renders.
+/// `DeriveChannel::Channel::Route` renders.
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -18,7 +18,7 @@ pub(crate) fn Fn(
 		|Each| -> Box<dyn std::error::Error> { Each.to_string().into() },
 	)?;
 
-	let Artefact = ::Derive::Channel::Route::Fn::Fn(&LandRoot)
+	let Artefact = ::DeriveChannel::Channel::Route::Fn::Fn(&LandRoot)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	if ::Generator::Codegen::Engine::Emit::Write::Fn(

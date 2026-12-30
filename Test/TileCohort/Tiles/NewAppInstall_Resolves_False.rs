@@ -42,12 +42,7 @@ fn Fn() {
 		"2024-01-01T00:00:00.000Z"
 	);
 
-	let Root = std::env::temp_dir()
-		.join(format!("mountain-new-install-cohort-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	std::fs::create_dir_all(&Root).expect("temp root");
+	let Root = TestSupport::Scratch::Dir::Fn("mountain-new-install-cohort", "tree");
 
 	assert!(
 		LibraryMountain::ProcessManagement::InitializationData::Identity::IsNewAppInstallAt::Fn(
@@ -75,7 +70,7 @@ fn Fn() {
 		"environment.isNewAppInstall turns false once storage.json exists"
 	);
 
-	let _ = std::fs::remove_dir_all(&Root);
+	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
 use serde_json::{Value, json};

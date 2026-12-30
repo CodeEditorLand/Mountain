@@ -6398,3 +6398,5 @@ mod FastPathSpanTest {
 		);
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

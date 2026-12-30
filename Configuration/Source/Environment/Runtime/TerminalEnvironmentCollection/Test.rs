@@ -85,7 +85,7 @@ fn applies_mutations_and_serializes_numeric_kinds() {
 
 use std::sync::OnceLock;
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 
 use super::{

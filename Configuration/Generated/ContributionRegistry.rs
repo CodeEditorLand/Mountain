@@ -92,8 +92,8 @@ pub fn Contribution_Command_Of(ID:&str) -> Option<&'static ContributionCommand> 
 	CONTRIBUTION_COMMANDS.binary_search_by(|Each| Each.ID.cmp(ID)).ok().map(|Index| &CONTRIBUTION_COMMANDS[Index])
 }
 
-/// In-memory BTreeMap view of the runtime gateway rows keyed by command ID.
-pub fn Contribution_Gateway_Index() -> std::collections::BTreeMap<&'static str, &'static ContributionCommand> {
+/// In-memory BBTreeMap view of the runtime gateway rows keyed by command ID.
+pub fn Contribution_Gateway_Index() -> bbtree::unsync::BBTreeMap<&'static str, &'static ContributionCommand> {
 	CONTRIBUTION_COMMANDS.iter().map(|Each| (Each.ID, Each)).collect()
 }
 

@@ -5,7 +5,10 @@ pub(crate) fn Fn(RequestID:u64) {
 	let mut Registry =
 		FileDataRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
-	Registry.retain(|(EntryRequestID, _), _| *EntryRequestID != RequestID);
+	*Registry = std::mem::take(&mut *Registry)
+		.into_iter()
+		.filter(|((EntryRequestID, _), _)| *EntryRequestID != RequestID)
+		.collect();
 }
 
 use std::sync::{LazyLock, Mutex};

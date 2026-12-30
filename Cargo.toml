@@ -421,9 +421,13 @@ zip = { workspace = true }
 Hosted = { workspace = true }
 MountainComposition = { workspace = true }
 Syntactic = { workspace = true }
+bbtree = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tauri-build = { workspace = true, features = [] }
+
+[dev-dependencies]
+TestSupport = { workspace = true }
 
 # Windows: `SystemParametersInfoW(SPI_GETSCREENREADER)` is the screen-reader
 # probe Electron's `app.accessibilitySupportEnabled` exposes; the sandbox

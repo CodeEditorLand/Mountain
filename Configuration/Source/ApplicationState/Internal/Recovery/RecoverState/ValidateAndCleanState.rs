@@ -17,7 +17,10 @@
 pub fn Fn<T>(StateData:&mut BBTreeMap<String, T>, Validator:impl Fn(&T) -> bool) {
 	let OriginalLen = StateData.len();
 
-	StateData.retain(|_, Value| Validator(Value));
+	*StateData = std::mem::take(StateData)
+		.into_iter()
+		.filter(|(_, Value)| Validator(Value))
+		.collect();
 
 	let RemovedCount = OriginalLen - StateData.len();
 

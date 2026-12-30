@@ -20,7 +20,8 @@
 ///
 /// With the opt-in `ReactorBuild` feature the phase runs through the typed
 /// incremental lane in `Build/Reactor.rs` (per-unit digests, content-addressed
-/// `Hosted::Cache::Manager` records under `OUT_DIR/land-build-reactor`,
+/// `Hosted::Cache::Manager` records under the shared
+/// `Hosted::Cache::Layout::Directory(Target, Kind::Mountain_Script)` root,
 /// bounded parallel transpile, atomic write-if-changed); without it the
 /// default `Walk` lane runs. Both
 /// lanes take the one script tree from `Build::Discover`, which also emits the

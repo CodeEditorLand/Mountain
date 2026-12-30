@@ -7,9 +7,15 @@ pub(crate) fn Fn(Handle:u32) {
 
 	Registry.Providers.remove(&Handle);
 
-	Registry.Sessions.retain(|(SessionHandle, ..), _| *SessionHandle != Handle);
+	Registry.Sessions = std::mem::take(&mut Registry.Sessions)
+		.into_iter()
+		.filter(|((SessionHandle, ..), _)| *SessionHandle != Handle)
+		.collect();
 
-	Registry.InlineLists.retain(|(ListHandle, _), _| *ListHandle != Handle);
+	Registry.InlineLists = std::mem::take(&mut Registry.InlineLists)
+		.into_iter()
+		.filter(|((ListHandle, _), _)| *ListHandle != Handle)
+		.collect();
 }
 
 use std::sync::{LazyLock, Mutex};

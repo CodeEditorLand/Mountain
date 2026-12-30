@@ -26,9 +26,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			}
 		}
 
-		Table.retain(|_, State| {
-			State.Held.is_some() || !State.Waiters.is_empty()
-		});
+		*Table = std::mem::take(&mut *Table)
+			.into_iter()
+			.filter(|(_, State)| {
+				State.Held.is_some() || !State.Waiters.is_empty()
+			})
+			.collect();
 
 		Store::Foundation::Discard::Ack::Fn(
 			Store::Foundation::Discard::Reason::Struct::New(

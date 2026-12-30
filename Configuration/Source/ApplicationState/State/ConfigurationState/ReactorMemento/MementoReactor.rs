@@ -6,7 +6,7 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 
 use super::{Command::Command, Snapshot::Type as SnapshotMap};
@@ -34,7 +34,7 @@ impl MementoReactor {
 
 		Snapshot:Latest<Arc<SnapshotMap>>,
 	) -> Self {
-		let mut Map:SnapshotMap = BBTreeMap::new();
+		let mut Map:SnapshotMap = SnapshotMap::new();
 
 		let _ = Initial.scan::<String, ()>(.., |Key, Stored| {
 			let _ = Map.insert(Key.clone(), Stored.clone());
@@ -47,7 +47,7 @@ impl MementoReactor {
 
 	/// Publishes a fresh immutable snapshot of the owned map.
 	fn Publish(&self) {
-		let Next:SnapshotMap = BBTreeMap::new();
+		let Next:SnapshotMap = SnapshotMap::new();
 
 		let _ = self.Map.scan::<String, ()>(.., |Key, Stored| {
 			let _ = Next.insert(Key.clone(), Stored.clone());
@@ -107,7 +107,7 @@ impl Reactor for MementoReactor {
 				let Old:BBTreeMap<String, Value> =
 					self.Map.range_cloned::<String, _>(..).collect();
 
-				let mut Next:SnapshotMap = BBTreeMap::new();
+				let mut Next:SnapshotMap = SnapshotMap::new();
 
 				for (Key, Value) in storage {
 					let _ = Next.insert(Key, Value);
@@ -124,7 +124,7 @@ impl Reactor for MementoReactor {
 				let Old:BBTreeMap<String, Value> =
 					self.Map.range_cloned::<String, _>(..).collect();
 
-				self.Map = BBTreeMap::new();
+				self.Map = SnapshotMap::new();
 
 				self.Publish();
 

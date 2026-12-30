@@ -138,7 +138,7 @@ impl Struct {
 
 		let Count = self.InFlight.len();
 
-		for (_, Token) in self.InFlight.drain() {
+		for (_, Token) in std::mem::take(&mut self.InFlight) {
 			Token.cancel();
 		}
 

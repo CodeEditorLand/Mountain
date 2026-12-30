@@ -59,7 +59,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	{
 		let mut Table = State::Policy::Definitions::Fn().lock();
 
-		Table.retain(|Key, _| Collected.contains_key(Key));
+		*Table = std::mem::take(&mut *Table)
+			.into_iter()
+			.filter(|(Key, _)| Collected.contains_key(Key))
+			.collect();
 
 		for (Key, Kind) in Collected {
 			Table.insert(Key, Kind);

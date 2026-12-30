@@ -25,8 +25,12 @@ pub fn Fn(
 		}
 	}
 
-	Entries
-		.retain(|_, State| State.Held.is_some() || !State.Waiters.is_empty());
+	*Entries = std::mem::take(Entries)
+		.into_iter()
+		.filter(|(_, State)| {
+			State.Held.is_some() || !State.Waiters.is_empty()
+		})
+		.collect();
 }
 
 use super::super::Contract::ExtensionState;

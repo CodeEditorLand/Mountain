@@ -15,7 +15,10 @@ pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
 	if Cache.len() >= FindFilesCacheCapacity {
 		let Cutoff = Now.saturating_sub(FindFilesCacheTTL.as_millis() as u64);
 
-		Cache.retain(|_, V| V.StoredAt > Cutoff);
+		*Cache = std::mem::take(&mut *Cache)
+			.into_iter()
+			.filter(|(_, V)| V.StoredAt > Cutoff)
+			.collect();
 
 		if Cache.len() >= FindFilesCacheCapacity {
 			let DropCount = Cache.len() / 2;
