@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Schema::Struct`: the one typed `LandEnvironmentDescriptor` owned by
-//!   Mountain. `GetEnvironmentPaths` serializes it for Wind and
-//!   `ConstructExtensionHostInitializationData` derives Cocoon's `logsLocation`
-//!   and storage roots from it.
+//!   `Common::EnvironmentDescriptor::Schema` and re-exported here through the
+//!   declared Common dependency. `GetEnvironmentPaths` serializes it for Wind
+//!   and `ConstructExtensionHostInitializationData` derives Cocoon's
+//!   `logsLocation` and storage roots from it.
 //! - `Schema::Const:&str`: the schema identifier
 //!   `Land.EnvironmentDescriptor/1`.
 //! - `Schema::Fields:&[(&str, &str)]`: wire field names paired with their
@@ -15,11 +16,13 @@
 //!   (`UserdataDir::Resolve`, `UserExtensionDirectory`, the extension scan
 //!   paths, `DevLog::SessionTimestamp`, `std::env::temp_dir`, Tauri `home_dir`)
 //!   and creates `<logsPath>/window1` best-effort.
-//! - `Project::Fn() -> String`: renders the one generated TypeScript projection
+//! - `Project::Fn() -> String`: the Common-owned renderer for the one generated
+//!   TypeScript projection
 //!   (`Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts`) from
-//!   `Schema` and `Common::Profile::Layout`.
-//! - `Test`: proves the serialized wire keys, the `devLog` nullability and the
-//!   byte-identical checked-in TypeScript projection.
+//!   `Schema` and `Common::Profile::Layout`, re-exported here through the
+//!   declared Common dependency.
+//! - `Test`: proves the serialized wire keys and `devLog` nullability; the
+//!   checked-in projection drift test lives with the Common owner.
 //!
 //! ## Limits
 //!
@@ -27,15 +30,19 @@
 //!   `builtinExtensionsPath`; only the session log directory is created
 //!   best-effort.
 //! - `devLog` reads the `Trace` environment variable at resolution time.
-//! - The TypeScript projection is checked in; `Project::Fn` is the durable
-//!   renderer and `Test` is the drift gate until a build-graph generator calls
-//!   it.
-
-pub mod Schema;
+//! - The TypeScript projection is checked in;
+//!   `Common::EnvironmentDescriptor::Project::Fn` is the durable renderer,
+//!   Maintain Codegen EnvironmentDescriptor writes it verbatim and the Common
+//!   drift test gates it.
+//!
+//! Because: the descriptor schema and projection are shared contracts between
+//! Mountain, Wind and Cocoon; keeping them in Common lets Maintain Codegen
+//! consume them through the declared dependency instead of a cross-Element
+//! source `#[path]` inclusion.
 
 pub mod Resolve;
 
-pub mod Project;
-
 #[cfg(test)]
 mod Test;
+
+pub use Common::EnvironmentDescriptor::{Project, Schema};

@@ -5,7 +5,8 @@
 //! - Includes `Generated/Rest/Commands.rs`: `DIGEST`, `COUNT`, `ALL`,
 //!   `Known(ID)` and the `ID::*` constants derived from `Store::Command` in
 //!   `Knowledge.redb`.
-//! - Includes the Rest-derived `ContributionRegistry.rs`: the folded runtime
+//! - Includes Mountain's generated `Generated/ContributionRegistry.rs` (written
+//!   by `Rest Fact` into Mountain's generated tree): the folded runtime
 //!   command gateway rows (`CONTRIBUTION_COMMANDS`: id, handler key, argument
 //!   contract key, routed flag, capability and state) for routed, relay and
 //!   argument-bearing commands. The full command, menu, keybinding,
@@ -17,8 +18,9 @@
 //!   argument-contract surface; Mountain no longer includes the separate
 //!   `Generated/Rest/Routes.rs` projection.
 //! - `MUST NOT` edit these included files by hand: `Build.rs` regenerates the
-//!   command table and `Rest Fact` regenerates the contribution registry from
-//!   `Knowledge.redb` and the contribution fact.
+//!   command table under `Generated/Rest/` and `Rest Fact` regenerates
+//!   `Generated/ContributionRegistry.rs` from `Knowledge.redb` and the
+//!   contribution fact.
 //!
 //! ## Limits
 //!
@@ -34,4 +36,4 @@
 #![allow(non_upper_case_globals)]
 include!("../../Generated/Rest/Commands.rs");
 
-include!("../../../../Rest/Configuration/Generated/ContributionRegistry.rs");
+include!("../../Generated/ContributionRegistry.rs");

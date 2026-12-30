@@ -27,9 +27,10 @@
 //!   instead of holding literals.
 //! - `Generated_ConfigurationModel`: the one typed configuration model
 //!   (`Land.ConfigurationModel/1`: `PROPERTIES`, `DEFAULTS`, `DIGEST`) over
-//!   Rest's generated `Configuration/Generated/ConfigurationModel.rs`, written
-//!   by `Rest Inspect Fact`; Mountain's configuration provider projects its
-//!   default tree from these tables instead of re-walking extension manifests.
+//!   Mountain's generated `Configuration/Generated/ConfigurationModel.rs`,
+//!   written by `Rest Inspect Fact`; Mountain's configuration provider projects
+//!   its default tree from these tables instead of re-walking extension
+//!   manifests.
 //! - `Generated_DTO`: generated DTO aliases over
 //!   `Configuration/Generated/DTO/`.
 //! - `Override` (`Surface_Override`): the authored override tree over
@@ -338,14 +339,14 @@ pub mod Generated_Fact_LanguageAssociations;
 pub mod Generated_Asset_Tables;
 
 /// Generated configuration model
-/// (`Element/Rest/Configuration/Generated/ConfigurationModel.rs`, written by
-/// `Rest Inspect Fact`): one typed `Land.ConfigurationModel/1` projection with
-/// `PROPERTIES` (keys, types, canonical JSON defaults, scopes, descriptions,
-/// enums and declaring extension) and `DEFAULTS` (language-scoped
-/// `configurationDefaults` rows). Wired at the crate root so Mountain's
-/// configuration provider reads the single generated owner instead of walking
-/// scanned extension manifests at runtime.
-#[path = "../../../Rest/Configuration/Generated/ConfigurationModel.rs"]
+/// (`Configuration/Generated/ConfigurationModel.rs`, written by `Rest Inspect
+/// Fact` into Mountain's generated tree): one typed `Land.ConfigurationModel/1`
+/// projection with `PROPERTIES` (keys, types, canonical JSON defaults, scopes,
+/// descriptions, enums and declaring extension) and `DEFAULTS`
+/// (language-scoped `configurationDefaults` rows). Wired at the crate root so
+/// Mountain's configuration provider reads the single generated owner instead
+/// of walking scanned extension manifests at runtime.
+#[path = "../Generated/ConfigurationModel.rs"]
 pub mod Generated_ConfigurationModel;
 
 /// Generated typed command-wire module

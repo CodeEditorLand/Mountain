@@ -4,7 +4,7 @@
 //!
 //! - `Fn(ApplicationHandle: AppHandle, RunTime: Arc<ApplicationRunTime>) ->
 //!   Result<Value, String>`: resolves the one typed
-//!   `EnvironmentDescriptor::Schema::Struct` (`LandEnvironmentDescriptor`)
+//!   `Common::EnvironmentDescriptor::Schema::Struct` (`LandEnvironmentDescriptor`)
 //!   through `EnvironmentDescriptor::Resolve::Fn` with the runtime extension
 //!   scan paths and serializes it: `schema` (`Land.EnvironmentDescriptor/1`),
 //!   `userDataDir`, `logsPath` (`<userDataDir>/logs/<SessionTimestamp>`),
