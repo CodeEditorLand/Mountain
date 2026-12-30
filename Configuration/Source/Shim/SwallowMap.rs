@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Decide::Fn(&str) -> (SwallowAction::Enum, RedirectTarget::Enum)`: checks
-//!   the generated `Swallow/<pattern>` rows of
-//!   `Generated_Transport_DispatchGraph` in order; the first prefix match wins.
+//!   the generated `SwallowPolicy` rows of
+//!   `Generated_Transport_SurfaceDescriptor` in order; the first prefix match wins.
 //! - `ShouldSwallow::Fn(&str) -> bool`: true for `Swallow` and `Discard`.
 //! - `ShouldPassthrough::Fn(&str) -> bool`: true only for `Passthrough`.
 //! - `GetRedirectTarget::Fn(&str) -> RedirectTarget::Enum`: returns the rule's
@@ -16,7 +16,7 @@
 //! ## Limits
 //!
 //! - Does not evaluate rules beyond prefix matching; the rule rows live in the
-//!   generated DispatchGraph projection of Common `Route::Swallow`.
+//!   generated SurfaceDescriptor projection of Common `Route::Swallow`.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

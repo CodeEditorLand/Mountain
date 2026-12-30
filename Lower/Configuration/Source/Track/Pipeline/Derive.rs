@@ -7,9 +7,10 @@
 //!   `<Name>/Matches.rs` and `<Name>/CreateEffect.rs` (plus
 //!   `<Name>/Declining.rs` when it exists), and returns the domains, findings,
 //!   registration table, stat realisations, delegate surface and input list.
-//! - `MUST` read `Generated/Rest/EffectClaims.rs` once and pass its rows to
-//!   `Matches`, because the domains' `Matches::Fn` predicates delegate to
-//!   `EffectClaims::Claims`/`Matches`; the table is declared in `Input`.
+//! - `MUST` read the canonical `Store::Upstream::EffectClaim` rows from
+//!   `Target/Knowledge.redb` once and pass them to `Matches`, because the
+//!   domains' `Matches::Fn` predicates delegate to `EffectClaims::Claims`/
+//!   `Matches`; the store path is declared in `Input`.
 //! - `MUST` read `LanguageFeatures/Registration.rs` for the provider rows and
 //!   as the `LanguageFeatures` domain's operations, and
 //!   `LanguageFeatures/Matches.rs` for the registration predicate; every file
@@ -42,13 +43,21 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 	let mut Input:Vec<String> =
 		vec![crate::Track::Path::Dispatcher::Const.to_string()];
 
-	// The domains' `Matches` predicates delegate to the generated effect-claim
-	// table, so the derivation reads the same rows the dispatcher will.
-	let ClaimsSource = Read::Fn(&Root.join(crate::Track::Path::Claims::Const))?;
+	// The domains' `Matches` predicates delegate to the canonical effect-claim
+	// rows, so the derivation reads the same `Store::Upstream::EffectClaim`
+	// rows the dispatcher will.
+	let ClaimsTable = Store::Upstream::EffectClaim::Read(
+		&Root.join(crate::Track::Path::Claims::Const),
+	)
+	.map_err(|Each| {
+		vec![format!("effect claim rows ({}): {Each}", crate::Track::Path::Claims::Const)]
+	})?
+	.into_iter()
+	.fold(Table::Type::new(), |mut Acc, Row| {
+		Acc.entry(Row.Domain).or_default().push((Row.Method, Row.Kind));
 
-	let ClaimsTable = Claims::Fn::Fn(&ClaimsSource).map_err(|Each| {
-		vec![format!("{}: {Each}", crate::Track::Path::Claims::Const)]
-	})?;
+		Acc
+	});
 
 	Input.push(crate::Track::Path::Claims::Const.to_string());
 
@@ -325,7 +334,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 use std::path::Path;
 
 use crate::Track::{
-	Declaration::{Arms, Claims, Declines, Table},
+	Declaration::{Arms, Declines, Table},
 	Model::{Domain, Finding, Reachability, Record},
 	Predicate::{
 		Enumeration,

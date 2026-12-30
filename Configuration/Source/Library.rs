@@ -290,15 +290,6 @@ pub mod Generated_Transport;
 #[path = "../Generated/Transport/SurfaceDescriptor.rs"]
 pub mod Generated_Transport_SurfaceDescriptor;
 
-/// Generated dispatch graph rows
-/// (`Configuration/Generated/Transport/DispatchGraph.rs`): the compact
-/// `SkyEvent/` rows plus the `Swallow/<pattern>` provider-policy rows the
-/// Track/Effect `Shim` domain and `Shim::SwallowMap` read instead of a second
-/// rule table. Every other transport manifest entry stays owned by
-/// `Generated_Transport` and is not repeated here.
-#[path = "../Generated/Transport/DispatchGraph.rs"]
-pub mod Generated_Transport_DispatchGraph;
-
 /// Generated unified feature-core manifest
 /// (`Configuration/Generated/FeatureCore/Manifest.rs`, written by
 /// `Maintain FeatureCore`): the compact per-profile `ProfileSnapshot` rows

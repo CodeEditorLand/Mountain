@@ -1,4 +1,4 @@
-//! # Track::Path::Claims: the generated effect-claim table relative to Mountain's root.
+//! # Track::Path::Claims: the upstream effect-claim store relative to Mountain's root.
 
-/// The generated effect-claim table, relative to Mountain's root.
-pub const Const:&str = "Configuration/Generated/Rest/EffectClaims.rs";
+/// The upstream effect-claim store, relative to Mountain's root.
+pub const Const:&str = "Target/Knowledge.redb";

@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(&str) -> (SwallowAction::Enum, RedirectTarget::Enum)`: checks the
-//!   generated `Swallow/<pattern>` rows of `Generated_Transport_DispatchGraph`
-//!   in order; the first prefix match wins.
+//!   generated `SwallowPolicy` rows of
+//!   `Generated_Transport_SurfaceDescriptor` in order (Shape `Swallow`, Member =
+//!   pattern, Guard = `SWALLOW:<Owner>` / `DISCARD:<Owner>`); the first prefix
+//!   match wins.
 //! - `MUST` default an unmatched method to `(Passthrough, None)`.
 //! - `MUST` preserve Mountain's typed policy exceptions from Common
 //!   `Route::Swallow`: `search:` is omitted so `SearchRouter` owns it, and
@@ -16,21 +18,23 @@
 
 /// Decide what to do with a given method name.
 pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
-	for Row in crate::Generated_Transport_DispatchGraph::ROWS {
-		if !Row.Key.starts_with("Swallow/") {
+	for Row in
+		crate::Generated_Transport_SurfaceDescriptor::By_Family("SwallowPolicy")
+	{
+		if Row.Shape != "Swallow" {
 			continue;
 		}
 
 		// Mountain exceptions applied to Common Route::Swallow.
-		if Row.Method == "search:" {
+		if Row.Member == "search:" {
 			continue;
 		}
 
-		if !method.starts_with(Row.Method) {
+		if !method.starts_with(Row.Member.as_str()) {
 			continue;
 		}
 
-		let Some((Kind, Owner)) = Row.Swallow.split_once(':') else {
+		let Some((Kind, Owner)) = Row.Guard.split_once(':') else {
 			continue;
 		};
 
@@ -38,7 +42,7 @@ pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
 			"SWALLOW" => {
 				return (
 					SwallowAction::Enum::Swallow,
-					if Row.Method == "output:" {
+					if Row.Member == "output:" {
 						RedirectTarget::Enum::Output
 					} else {
 						match Owner {
