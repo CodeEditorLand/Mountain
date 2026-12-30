@@ -1069,7 +1069,7 @@ impl Window::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(State.BrowserTabs, Insert(ID.clone(), Stored));
 
-		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 
 			"ExtHostBrowsers$onDidOpenBrowserTab".to_string(),
@@ -1091,7 +1091,7 @@ impl Window::Trait for MountainEnvironment {
 				Error
 			)));
 
-		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 
 			"ExtHostBrowsers$onDidChangeActiveBrowserTab".to_string(),
@@ -1148,7 +1148,7 @@ impl Window::Trait for MountainEnvironment {
 					})
 				);
 
-				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 
 					"ExtHostBrowsers$onDidChangeActiveBrowserTab"
@@ -1166,7 +1166,7 @@ impl Window::Trait for MountainEnvironment {
 			}
 		}
 
-		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 
 			"ExtHostBrowsers$onDidCloseBrowserTab".to_string(),

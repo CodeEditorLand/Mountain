@@ -138,7 +138,7 @@
 //!   file-system read/write/stat/directory/delete/rename/copy/activation/change
 //!   arms with the scheme-bridge `ResolveSchemePair`/`Bridge` paths, watcher
 //!   register/watch/status/unwatch with provider-scheme `Bridge::Watch` and
-//!   `$onFileEvent` delivery, and `$gitExec`'s 30 s timeout/JSON envelope. Also
+//!   `$onFileEvent` delivery. Also
 //!   asserts the deduplicated helpers (`ProviderIDParamOf`, `ResourceOf`) are
 //!   gone.
 //! - `MainThread_Families_Share_Utilities_And_Drop_Dead_Fallback_Arms`: source

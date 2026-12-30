@@ -6,7 +6,9 @@
 //!   Tauri builder with the logging and conditional localhost plugins, manages
 //!   the shared state, installs the setup hook (`Setup::Fn`), registers the
 //!   `fcd` / `vscode-*` URI scheme protocols, adds the dialog and fs plugins,
-//!   registers the invoke handler wrapped by `TauriInvokeGate::Fn` (the
+//!   registers the opt-in `TauriUpdater` updater plugin (which reads the
+//!   `plugins.updater` config projected from `binary.updater`), registers the
+//!   invoke handler wrapped by `TauriInvokeGate::Fn` (the
 //!   generated static allowlist gate in front of Tauri's ACL-authorised
 //!   dispatch) and builds the application.
 //! - `MountainChannelFrame::MountainChannelFrameCommand`: Tauri command
@@ -32,8 +34,9 @@ pub fn Fn(
 	// ---------------------------------------------------------------------
 	// [Boot] [Tauri] Builder setup (using TauriBuild module)
 	// ---------------------------------------------------------------------
-	let mut Builder =
-		WithFSPlugin(TauriBuild().plugin(LoggingPluginFn(log_level)));
+	let mut Builder = WithUpdaterPlugin(WithFSPlugin(
+		TauriBuild().plugin(LoggingPluginFn(log_level)),
+	));
 
 	if crate::Route::Branch::Predicate::Uses_Localhost::Fn(&Prepared.Route) {
 		Builder = Builder.plugin(LocalhostPluginFn(Prepared.ServerPort));
@@ -492,6 +495,29 @@ fn WithFSPlugin<R:tauri::Runtime>(
 /// No-op when `PluginFS` is off (the default).
 #[cfg(not(feature = "PluginFS"))]
 fn WithFSPlugin<R:tauri::Runtime>(
+	Builder:tauri::Builder<R>,
+) -> tauri::Builder<R> {
+	Builder
+}
+
+/// Registers `tauri-plugin-updater` only when the `TauriUpdater` feature is on.
+///
+/// The plugin consumes the `plugins.updater` configuration Maintain's
+/// `TauriConfigOverride` emits from the single `binary.updater` owner in
+/// `.vscode/land-config.json`. The workbench calls Mountain's `update:*` IPC
+/// handlers, not `plugin:updater|*`, so no capability grants updater commands
+/// to the frontend; those commands stay ACL-denied. Off by default until the
+/// offline cargo registry carries `minisign-verify` and `osakit`.
+#[cfg(feature = "TauriUpdater")]
+fn WithUpdaterPlugin<R:tauri::Runtime>(
+	Builder:tauri::Builder<R>,
+) -> tauri::Builder<R> {
+	Builder.plugin(tauri_plugin_updater::Builder::new().build())
+}
+
+/// No-op when `TauriUpdater` is off (the default).
+#[cfg(not(feature = "TauriUpdater"))]
+fn WithUpdaterPlugin<R:tauri::Runtime>(
 	Builder:tauri::Builder<R>,
 ) -> tauri::Builder<R> {
 	Builder

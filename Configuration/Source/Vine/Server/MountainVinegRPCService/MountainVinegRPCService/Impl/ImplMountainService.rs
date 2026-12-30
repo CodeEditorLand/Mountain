@@ -1235,7 +1235,7 @@ impl MountainService for Struct {
 							);
 
 							#[cfg(not(feature = "ReactorBestEffort"))]
-							let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+							let _ = Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 
 								"$activateByEvent".to_string(),

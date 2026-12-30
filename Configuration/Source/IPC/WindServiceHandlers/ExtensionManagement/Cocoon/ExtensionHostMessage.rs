@@ -51,7 +51,7 @@ pub async fn Fn(
 	// notification instead of cloning the whole byte array for every frame.
 	let Payload = Arguments.into_iter().next().unwrap_or(Value::Null);
 
-	match crate::Vine::Client::Dispatch::SendNotification::Fn(
+	match Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"extensionHostMessage".to_string(),
 		Payload,

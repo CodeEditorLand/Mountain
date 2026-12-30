@@ -65,7 +65,7 @@ pub(crate) async fn Fn(
 
 		#[cfg(not(feature = "ReactorBestEffort"))]
 		{
-			match crate::Vine::Client::Dispatch::SendNotification::Fn(
+			match Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"ExtHostPower$onDidChangeOnBatteryPower".to_string(),
 				json!([Current.Battery]),
@@ -99,7 +99,7 @@ pub(crate) async fn Fn(
 
 		#[cfg(not(feature = "ReactorBestEffort"))]
 		{
-			match crate::Vine::Client::Dispatch::SendNotification::Fn(
+			match Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"ExtHostPower$onDidChangeThermalState".to_string(),
 				json!([Current.Thermal]),
@@ -134,7 +134,7 @@ pub(crate) async fn Fn(
 
 			#[cfg(not(feature = "ReactorBestEffort"))]
 			{
-				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+				match Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					"ExtHostPower$onDidLockScreen".to_string(),
 					json!([]),
@@ -166,7 +166,7 @@ pub(crate) async fn Fn(
 
 			#[cfg(not(feature = "ReactorBestEffort"))]
 			{
-				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+				match Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					"ExtHostPower$onDidUnlockScreen".to_string(),
 					json!([]),

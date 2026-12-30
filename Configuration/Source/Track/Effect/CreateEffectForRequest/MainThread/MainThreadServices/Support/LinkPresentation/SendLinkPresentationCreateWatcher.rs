@@ -13,7 +13,7 @@ pub(crate) async fn Fn(
 ) -> Result<Value, String> {
 	let _ = Environment;
 
-	crate::Vine::Client::Dispatch::SendRequest::Fn(
+	Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		"ExtHostDataChannels$createLinkPresentationWatcher".to_string(),
 		json!([Handle, ProviderHandle, Resource]),

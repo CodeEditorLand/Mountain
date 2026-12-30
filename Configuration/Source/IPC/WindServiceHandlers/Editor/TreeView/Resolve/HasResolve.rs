@@ -5,7 +5,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Err` when the `viewId` argument is empty.
+/// Returns `Err` when the `viewId` argument is empty or names no registered
+/// tree view (matching upstream `$hasResolve` throwing `NoTreeViewError`).
 pub async fn Fn(
 	_ApplicationHandle:AppHandle,
 
@@ -26,13 +27,26 @@ pub async fn Fn(
 		return Err("tree:hasResolve requires viewId".to_string());
 	}
 
-	let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
+	if !RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.TreeViews
+		.Contains(&ViewID)
+	{
+		return Err(format!(
+			"TreeView provider not found for view ID '{}'",
+			ViewID
+		));
+	}
+
+	let _ = Vine::Client::Connection::WaitForClientConnection::Fn(
 		"cocoon-main",
 		5000,
 	)
 	.await;
 
-	let Answer = crate::Vine::Client::Dispatch::SendRequest::Fn(
+	let Answer = Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		"ExtHostTreeViews$hasResolve".to_string(),
 		json!([ViewID]),

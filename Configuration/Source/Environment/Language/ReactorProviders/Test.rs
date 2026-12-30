@@ -1832,3 +1832,102 @@ fn shared_runtime_is_process_wide() {
 		assert!(first.Metrics().delivered > delivered_before);
 	});
 }
+
+/// The facts-derived provider catalog projects into the canonical
+/// `SurfaceDescriptor` rows and the universal contract graph.
+#[test]
+fn provider_catalog_projects_into_surface_descriptor_rows() {
+	let catalog = Catalog::Current();
+
+	let rows = super::Providers::SurfaceDescriptor::Rows(catalog);
+
+	let expected_kinds = catalog.descriptors().len();
+
+	let expected_protocols = catalog.protocols().len();
+
+	assert_eq!(rows.len(), expected_kinds + expected_protocols);
+
+	let hover = rows
+		.iter()
+		.find(|row| row.Member == "Hover")
+		.expect("hover row");
+
+	assert_eq!(hover.ID, "Provider:LanguageFeatures.Hover");
+
+	assert_eq!(hover.Kind, Common::Surface::Kind::Enum::Provider);
+
+	assert_eq!(
+		hover.Pattern,
+		Common::Surface::Pattern::Enum::ProviderRegistration
+	);
+
+	assert_eq!(hover.Owner, "Mountain");
+
+	assert_eq!(hover.Capability, "LanguageFeatures");
+
+	assert_eq!(hover.Codec, "Hosted::Boundary");
+
+	assert_eq!(hover.Guard, "OwnerGate");
+
+	assert_eq!(hover.ReplyPolicy, "Reply");
+
+	assert_eq!(hover.SessionScope, "Session");
+
+	assert_eq!(
+		hover.Verification,
+		Common::Surface::State::Verification::Enum::Static
+	);
+
+	assert!(hover.TypeSignature.contains("$provideHover"));
+
+	let expected_tier = crate::Generated_FeatureCore_ServicePlan::Find(
+		"LanguageFeatures",
+	)
+	.map(|row| row.TierDefault.to_string())
+	.unwrap_or_else(|| String::from("Mountain"));
+
+	assert_eq!(hover.Tier, expected_tier);
+
+	assert_eq!(
+		super::Providers::SurfaceDescriptor::Validate(catalog).expect("validate"),
+		rows.len()
+	);
+
+	let graph = super::Providers::SurfaceDescriptor::Graph_Of(&rows);
+
+	assert_eq!(graph.Nodes.len(), rows.len());
+
+	assert!(graph.Validate().is_ok());
+
+	let measured = graph.Measure();
+
+	assert_eq!(measured.Nodes, rows.len());
+
+	assert_eq!(
+		measured.By_Kind.get("SurfaceBoundary").copied(),
+		Some(rows.len())
+	);
+}
+
+/// Negative control: the SurfaceDescriptor gate refuses a row whose id is not
+/// the canonical address or whose kind/pattern pair breaks the primitive.
+#[test]
+fn surface_descriptor_gate_refuses_a_hand_written_bridge_row() {
+	let catalog = Catalog::Current();
+
+	let mut rows = super::Providers::SurfaceDescriptor::Rows(catalog);
+
+	let Some(first) = rows.first_mut() else {
+		return;
+	};
+
+	let mut forged = first.clone();
+
+	forged.ID = format!("HandWritten:{}", forged.Member);
+
+	assert!(Common::Surface::Validate::Descriptor(&forged).is_err());
+
+	first.Codec = String::new();
+
+	assert!(Common::Surface::Validate::Descriptor(first).is_err());
+}

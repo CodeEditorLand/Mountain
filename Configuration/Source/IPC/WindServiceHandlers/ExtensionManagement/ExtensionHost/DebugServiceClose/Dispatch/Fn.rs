@@ -32,7 +32,7 @@ pub async fn Fn(
 		},
 	};
 
-	if !crate::Vine::Client::Connection::IsClientConnected::Fn(&SideCar) {
+	if !Vine::Client::Connection::IsClientConnected::Fn(&SideCar) {
 		return Err(format!(
 			"extensionhostdebugservice:close: extension host not ready: \
 			 sidecar '{}' is not connected (session '{}')",
@@ -59,7 +59,7 @@ pub async fn Fn(
 		json!({ "sessionId": SessionID.as_str() })
 	};
 
-	if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+	if let Err(Error) = Vine::Client::Dispatch::SendNotification::Fn(
 		SideCar.clone(),
 		"extensionHost.close".to_string(),
 		Parameters,

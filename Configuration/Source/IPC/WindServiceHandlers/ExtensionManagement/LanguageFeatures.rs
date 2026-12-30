@@ -6,7 +6,9 @@
 //!   `language:prepareRename` channels, the `language:prepare*Hierarchy` /
 //!   `language:provide*Hierarchy*` traversal channels, and the lifecycle
 //!   resolve/release channels that Sky's Monaco language-feature providers
-//!   call; `language:cancelRequest` stays with its existing dispatch arm.
+//!   call; `language:cancelRequest` stays with its own dispatch arm and
+//!   reads the payload's `requestId` key, matching what Sky sends and what
+//!   `Payload::RequestIDOf` binds around every provider forward.
 //! - `Route(<RunTime>, <Command>, <Arguments>) -> Result<Value, String>`: reads
 //!   the single object payload from `Arguments[0]`, resolves `uri` and
 //!   `position` (`{line, character}` is zero-based, `{lineNumber, column}` is
@@ -105,10 +107,11 @@
 //!
 //! ## Limits
 //!
-//! - Call/type hierarchy channels route here natively; the generic
-//!   `DispatchMatch` hierarchy arms that used to forward them to Cocoon are
-//!   unreachable for these names because
-//!   `LanguageFeatures::Routing::Matches::Fn` is consulted first.
+//! - Call/type hierarchy and linked-editing channels route here natively
+//!   from the generated `LanguageFeatureChannels::Const` key table; the
+//!   former duplicate `DispatchMatch` hierarchy/linked-editing arms that
+//!   forwarded them to Cocoon were deleted so one route owns every
+//!   `language:*` channel.
 //! - Semantic-token data is re-encoded by
 //!   `FeatureMethods::ProvideSemanticTokensFull`/
 //!   `ProvideDocumentRangeSemanticTokens` from the provider legend into the

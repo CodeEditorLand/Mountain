@@ -30,7 +30,7 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 		let Channel = Channel.to_string();
 
 		Box::pin(async move {
-			crate::Vine::Client::Dispatch::SendRequest::Fn(
+			Vine::Client::Dispatch::SendRequest::Fn(
 				&Channel,
 				Channel.clone(),
 				Payload,
@@ -82,7 +82,7 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 			let Method = Method.to_string();
 
 			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
-				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(Vine::Client::Dispatch::SendNotification::Fn(
 					Channel, Method, Payload,
 				)
 				.await |> Best_Effort(|Error| crate::dev_log!(

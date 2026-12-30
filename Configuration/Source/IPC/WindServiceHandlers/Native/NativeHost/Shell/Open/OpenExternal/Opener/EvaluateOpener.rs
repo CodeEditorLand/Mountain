@@ -19,7 +19,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		Error:None,
 	};
 
-	match crate::Vine::Client::Dispatch::SendRequest::Fn(
+	match Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		"ExtHostUriOpeners$canOpenUri".to_string(),
 		json!({ "id": Candidate.OpenerID.clone(), "uri": URI }),

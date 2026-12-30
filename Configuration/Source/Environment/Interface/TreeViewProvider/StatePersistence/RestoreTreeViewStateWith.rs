@@ -4,9 +4,10 @@
 //!
 //! - `Fn(&TreeViewsState, <ViewIdentifier>, <StateValue>, Emit) -> Result<(),
 //!   Error_Common::Enum>`: applies persisted `Title`, `Description`, `Message`,
-//!   `Badge`, `CanSelectMany`, `HasHandleDrag`, `HasHandleDrop` and `IsVisible`
-//!   under the map update guard, then emits `TreeViewRestoreState` with
-//!   `{state, viewId}` after dropping the guard.
+//!   `Badge`, `CanSelectMany`, `HasHandleDrag`, `HasHandleDrop`, `IsVisible`,
+//!   `ExpandedNodes` and `SelectedHandles` under the map update guard, then
+//!   emits `TreeViewRestoreState` with `{state, viewId}` after dropping the
+//!   guard.
 //! - `MUST NOT` hold the `ActiveTreeViews` guard across the emit; a listener
 //!   may re-read the map (covered by the re-entrancy test).
 //! - Refuses an unknown view with
@@ -24,9 +25,9 @@
 //!
 //! ## Limits
 //!
-//! - Restores the view-level fields listed above only; per-item expansion,
-//!   selection, scroll position, column widths, sorting and provider-specific
-//!   state are neither saved nor applied.
+//! - Restores the view-level fields and per-item expansion/selection listed
+//!   above only; tree item children/handles, scroll position, column widths,
+//!   sorting and provider-specific state are neither saved nor applied.
 //! - `Badge` is restored through `SetBadge` (capped at 2,048 bytes); a longer
 //!   persisted badge is skipped and the failure is logged.
 
@@ -126,7 +127,30 @@ where
 				ViewState.IsVisible = IsVisible;
 			}
 
-			// View-level fields above are restored; per-item tree state is not.
+			if let Some(Expanded) =
+				StateValue.get("ExpandedNodes").and_then(Value::as_object)
+			{
+				for (Handle, Flag) in Expanded {
+					if let Some(FlagValue) = Flag.as_bool() {
+						ViewState.SetExpanded(Handle, FlagValue);
+					}
+				}
+			}
+
+			if let Some(Selected) =
+				StateValue.get("SelectedHandles").and_then(Value::as_array)
+			{
+				ViewState.SetSelection(
+					Selected
+						.iter()
+						.filter_map(Value::as_str)
+						.map(str::to_string)
+						.collect(),
+				);
+			}
+
+			// View-level fields and per-item expansion/selection above are
+			// restored; tree item children/handles are not.
 			json!({
 				"state": StateValue,
 				"viewId": ViewIdentifier,
@@ -256,7 +280,32 @@ where
 				ViewState.IsVisible = IsVisible;
 			}
 
-			// View-level fields above are restored; per-item tree state is not.
+			if let Some(Expanded) = StateValueForUpdate
+				.get("ExpandedNodes")
+				.and_then(Value::as_object)
+			{
+				for (Handle, Flag) in Expanded {
+					if let Some(FlagValue) = Flag.as_bool() {
+						ViewState.SetExpanded(Handle, FlagValue);
+					}
+				}
+			}
+
+			if let Some(Selected) = StateValueForUpdate
+				.get("SelectedHandles")
+				.and_then(Value::as_array)
+			{
+				ViewState.SetSelection(
+					Selected
+						.iter()
+						.filter_map(Value::as_str)
+						.map(str::to_string)
+						.collect(),
+				);
+			}
+
+			// View-level fields and per-item expansion/selection above are
+			// restored; tree item children/handles are not.
 		})
 		.await;
 

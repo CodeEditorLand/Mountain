@@ -64,7 +64,7 @@ pub async fn Fn(
 	dev_log!("vfs", "file:rename ok {} -> {}", Source, Target);
 
 	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-		match crate::Vine::Client::Dispatch::SendNotification::Fn(
+		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidRenameFiles".to_string(),
 			json!({ "files": [{ "newUri": NewURI, "oldUri": OldURI }] }),

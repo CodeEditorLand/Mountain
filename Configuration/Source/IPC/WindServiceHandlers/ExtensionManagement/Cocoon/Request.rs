@@ -107,7 +107,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			// Cocoon's `Successfully connected` lands ~620 log
 			// lines after the workbench's first request.
 			let _ =
-				crate::Vine::Client::Connection::WaitForClientConnection::Fn(
+				Vine::Client::Connection::WaitForClientConnection::Fn(
 					"cocoon-main",
 					5000,
 				)
@@ -129,7 +129,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				},
 
 				None => {
-					crate::Vine::Client::Dispatch::SendRequest::Fn(
+					Vine::Client::Dispatch::SendRequest::Fn(
 						"cocoon-main",
 						Method.clone(),
 						Payload,

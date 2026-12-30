@@ -5,7 +5,9 @@
 ///
 /// # Errors
 ///
-/// Returns `Err` when the `viewId` argument is empty.
+/// Returns `Err` when the `viewId` argument is empty or names no registered
+/// tree view (matching upstream `$changeCheckboxState` throwing
+/// `NoTreeViewError`).
 pub async fn Fn(
 	_ApplicationHandle:AppHandle,
 
@@ -24,6 +26,19 @@ pub async fn Fn(
 
 	if ViewID.is_empty() {
 		return Err("tree:checkboxChanged requires viewId".to_string());
+	}
+
+	if !RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.TreeViews
+		.Contains(&ViewID)
+	{
+		return Err(format!(
+			"TreeView provider not found for view ID '{}'",
+			ViewID
+		));
 	}
 
 	let Updates = Payload
@@ -91,7 +106,7 @@ pub async fn Fn(
 			.await;
 	}
 
-	match crate::Vine::Client::Dispatch::SendNotification::Fn(
+	match Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$treeView:checkboxChanged".to_string(),
 		json!({

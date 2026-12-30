@@ -105,7 +105,7 @@ pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
 
 		#[cfg(not(feature = "ReactorBestEffort"))]
 		{
-			match crate::Vine::Client::Dispatch::SendNotification::Fn(
+			match Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"$onFileEvent".to_string(),
 				json!({

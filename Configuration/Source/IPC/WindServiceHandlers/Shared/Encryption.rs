@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare `Decrypt`, `Encrypt` and `Key` for the `encryption:encrypt`
-//!   and `encryption:decrypt` wire methods backed by AES-256-GCM via `ring`.
+//! - `MUST` declare `Available`, `Decrypt`, `Encrypt` and `Key` for the
+//!   `encryption:encrypt` and `encryption:decrypt` wire methods backed by
+//!   AES-256-GCM via `ring`, plus the upstream
+//!   `ICommonEncryptionService.isEncryptionAvailable` host query.
 //!
 //! ## Limits
 //!
@@ -21,3 +23,9 @@ pub mod Encrypt;
 
 /// Machine-stable 256-bit key derivation and cache.
 pub mod Key;
+
+/// Upstream `IEncryptionService.isEncryptionAvailable` host query.
+pub mod Available;
+
+#[cfg(test)]
+mod Test;

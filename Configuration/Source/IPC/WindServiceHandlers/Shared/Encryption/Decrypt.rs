@@ -5,22 +5,28 @@
 //! - `Fn(Arguments) -> Result<Value, String>`: base64-decodes `Arguments[0]`,
 //!   splits the 12-byte nonce, opens the AES-256-GCM blob and answers the
 //!   plaintext string.
-//! - `MUST` answer `""` for empty input, bad base64, a blob under 28 bytes, an
-//!   invalid key or a failed open.
+//! - `MUST` answer `""` for empty input.
+//! - Refuses bad base64, a blob under 28 bytes, an invalid key and a failed
+//!   open with formatted error strings (mechanism: `Result` via `map_err`),
+//!   matching upstream `EncryptionMainService.decrypt` throwing on malformed
+//!   or corrupt values so callers can distinguish a corrupt secret from an
+//!   empty one.
 //! - Refuses key-derivation failure with `"encryption:decrypt unavailable -
 //!   ..."` (mechanism: `Result` via `map_err`).
 //!
 //! ## Limits
 //!
 //! - Non-UTF-8 plaintext is decoded lossily rather than rejected.
-//! - Callers cannot distinguish a corrupt blob from an empty secret.
+//! - Empty input still answers `""` as Mountain's sentinel; upstream throws
+//!   on an empty encrypted string because it is not a JSON blob.
 
 /// Decrypts the base64 AES-256-GCM value at `Arguments[0]` and answers the
-/// plaintext, or `""` when it cannot be opened.
+/// plaintext; empty input answers `""`.
 ///
 /// # Errors
 ///
-/// Returns an error string when the machine key cannot be derived.
+/// Returns an error string when the value is malformed or cannot be opened, or
+/// when the machine key cannot be derived.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Ciphertext = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
@@ -28,14 +34,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Ok(json!(""));
 	}
 
-	let Blob = M!(Take_Ok(B64.decode(&Ciphertext), B, _, {
+	let Blob = B64.decode(&Ciphertext).map_err(|Error| {
 		dev_log!(
 			"encryption",
-			"warn: encryption:decrypt invalid base64 - returning empty"
+			"warn: encryption:decrypt invalid base64: {}",
+			Error
 		);
 
-		return Ok(json!(""));
-	}));
+		format!("encryption:decrypt invalid base64: {Error}")
+	})?;
 
 	// Minimum: 12 (nonce) + 16 (GCM tag) = 28 bytes
 	if Blob.len() < 28 {
@@ -45,26 +52,24 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			Blob.len()
 		);
 
-		return Ok(json!(""));
+		return Err(format!(
+			"encryption:decrypt blob too short ({} bytes)",
+			Blob.len()
+		));
 	}
 
 	let KeyBytes = DeriveKey()
 		.map_err(|E| format!("encryption:decrypt unavailable - {E}"))?;
 
-	let Key = LessSafeKey::new(M!(Take_Ok_Or(
-		UnboundKey::new(&AES_256_GCM, &KeyBytes),
-		K,
-		_,
-		return Ok(json!(""))
-	)));
+	let Key = LessSafeKey::new(
+		UnboundKey::new(&AES_256_GCM, &KeyBytes)
+			.map_err(|Error| format!("encryption:decrypt invalid key: {Error:?}"))?,
+	);
 
 	let NonceVal = Nonce::assume_unique_for_key({
-		let Eliminated:[u8; 12] = M!(Take_Ok_Or(
-			Blob[..12].try_into(),
-			Bytes,
-			_,
-			return Ok(json!(""))
-		));
+		let Eliminated:[u8; 12] = Blob[..12]
+			.try_into()
+			.map_err(|_| String::from("encryption:decrypt invalid nonce"))?;
 
 		Eliminated
 	});
@@ -80,14 +85,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			Ok(json!(S))
 		},
 
-		Err(_) => {
+		Err(Error) => {
 			dev_log!(
 				"encryption",
 				"warn: encryption:decrypt open_in_place failed (wrong key or \
-				 corrupt)"
+				 corrupt): {:?}",
+				Error
 			);
 
-			Ok(json!(""))
+			Err(String::from("encryption:decrypt failed to open"))
 		},
 	}
 }

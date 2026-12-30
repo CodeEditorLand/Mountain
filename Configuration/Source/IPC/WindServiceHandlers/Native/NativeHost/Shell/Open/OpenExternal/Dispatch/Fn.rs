@@ -175,7 +175,7 @@ pub async fn Fn(
 				return Ok(Value::Bool(true));
 			}
 
-			let Reply = crate::Vine::Client::Dispatch::SendRequest::Fn(
+			let Reply = Vine::Client::Dispatch::SendRequest::Fn(
 				"cocoon-main",
 				"ExtHostUriOpeners$openUri".to_string(),
 				json!({

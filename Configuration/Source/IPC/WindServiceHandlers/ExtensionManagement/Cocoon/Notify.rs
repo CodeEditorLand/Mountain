@@ -32,7 +32,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 
 		Some(Method) => {
-			match crate::Vine::Client::Dispatch::SendNotification::Fn(
+			match Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				Method.clone(),
 				(Arguments)

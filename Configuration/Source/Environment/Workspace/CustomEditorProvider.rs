@@ -54,11 +54,11 @@
 //!   rebuilt as documents are reopened. `BackupIdentifier` records the restore
 //!   `backupId` passed to `$createCustomDocument` and mirrors it on the
 //!   `CustomDocumentStateDTO`. A fresh custom-document backup is taken by Sky's
-//!   fallback custom-editor model through Cocoon's
-//!   `ExtHostCustomEditors$backup` reverse route whenever the document is dirty
-//!   (no `webview.customEditor.backup` effect claim exists), so the backup
-//!   payload lives with the extension host and hot-exit restore passes the
-//!   serialized `backupId` back through `$createCustomDocument`.
+//!   fallback custom-editor model through the `webview.customEditor.backup`
+//!   effect (which proxies `$backup` and records the returned id in
+//!   `BackupIdentifier`), so the backup payload lives with the extension host
+//!   and hot-exit restore passes the serialized `backupId` back through
+//!   `$createCustomDocument`.
 //! - `sky://editor/apply-text-edits` updates carry no text content because the
 //!   ext-host `$onDidEdit`/`$onContentChange` relays carry none; the emitted
 //!   `edits` array is empty and Sky's text-edit handler ignores it. The dirty

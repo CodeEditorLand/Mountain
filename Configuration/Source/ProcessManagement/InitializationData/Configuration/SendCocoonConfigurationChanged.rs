@@ -50,7 +50,7 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Change:Change) {
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	{
-		match crate::Vine::Client::Dispatch::SendNotification::Fn(
+		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"configuration.changed".to_string(),
 			Parameters,

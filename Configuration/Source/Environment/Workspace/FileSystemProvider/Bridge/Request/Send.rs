@@ -10,7 +10,7 @@ pub(crate) async fn Fn(
 
 	TimeoutMilliseconds:u64,
 ) -> Result<Value, String> {
-	crate::Vine::Client::Dispatch::SendRequest::Fn(
+	Vine::Client::Dispatch::SendRequest::Fn(
 		&Registration.SideCarIdentifier,
 		Method.to_string(),
 		Payload,

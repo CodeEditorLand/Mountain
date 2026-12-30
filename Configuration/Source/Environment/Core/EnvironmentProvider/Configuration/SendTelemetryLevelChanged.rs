@@ -3,7 +3,7 @@
 /// Sends `ExtHostTelemetry$onDidChangeTelemetryLevel` after the telemetry
 /// setting changed. Send failures are logged and swallowed.
 pub async fn Fn(Environment:&MountainEnvironment) {
-	M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+	M!(Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 
 		"ExtHostTelemetry$onDidChangeTelemetryLevel".to_string(),

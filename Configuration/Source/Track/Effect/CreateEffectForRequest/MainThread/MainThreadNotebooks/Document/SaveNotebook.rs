@@ -28,7 +28,7 @@ pub async fn Fn(
 	// payloads to the upstream `ExtHostNotebookDocumentSaveParticipant`.
 	match tokio::time::timeout(
 		std::time::Duration::from_millis(1500),
-		crate::Vine::Client::Dispatch::SendNotification::Fn(
+		Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"document.willSave".to_string(),
 			json!({ "notebook": true, "reason": 1, "uri": URI }),

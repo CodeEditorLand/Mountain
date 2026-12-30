@@ -16,13 +16,13 @@
 //!
 //! ## Limits
 //!
-//! - VS Code's registry ignores a duplicate registration (`output.ts:289-294`),
-//!   while Mountain's `AddOrUpdate` replaces the entry. The checks only
-//!   register distinct ids, so the replacement path is not asserted against the
-//!   VS Code registry here.
-//! - Mountain's channel DTO has no `Replace` method; the replace check uses the
-//!   public `Clear` followed by `Append` primitives that VS Code's `replace`
-//!   also expresses (replace the whole buffer with the new value).
+//! - VS Code's registry ignores a duplicate registration (`output.ts:289-294`);
+//!   Mountain's insert-only-when-absent registration (`AddIfAbsent`, used by
+//!   `OutputProvider::RegisterChannel`) is asserted to keep the existing row.
+//!   The generic `AddOrUpdate` remains an explicit upsert used for state
+//!   replacement after content commands.
+//! - `OutputChannelStateDTO::Replace` replaces the whole buffer with the same
+//!   10,000,000-byte cap as `Append`; the replace check uses it directly.
 //! - VS Code emits `onDidRegisterChannel`/`onDidRemoveChannel` events and
 //!   supports multi-source descriptors and log levels. Mountain's table holds
 //!   only the channel DTO and has no change events, sources or log-level
@@ -235,6 +235,61 @@ pub fn Fn() -> Suite {
 			},
 		));
 
+		// Oracle: output.ts:289-294 (`registerChannel` ignores a descriptor
+		// when its id is already present) and outputServices.test.ts:30-35
+		// (duplicate registration never replaces a live channel). Mountain's
+		// insert-only-when-absent registration keeps the first row untouched
+		// and reports the duplicate.
+		Checks.push(Verify(
+			"duplicate-registration-keeps-existing",
+			Registry,
+			Family,
+			|| {
+				let State = OutputChannelsState::default();
+
+				Run(async {
+					let First = OutputChannelStateDTO::Create(
+						"First",
+						Some("plaintext".to_string()),
+					)
+					.expect("create first channel");
+
+					let Replacement =
+						OutputChannelStateDTO::Create("Replacement", None)
+							.expect("create replacement");
+
+					assert!(
+						State
+							.OutputChannels
+							.AddIfAbsent("out.first".to_string(), First)
+							.await
+					);
+
+					assert!(
+						!State
+							.OutputChannels
+							.AddIfAbsent(
+								"out.first".to_string(),
+								Replacement,
+							)
+							.await
+					);
+
+					assert_eq!(State.Count(), 1);
+
+					let Stored =
+						State.Get("out.first").expect("first channel");
+
+					assert_eq!(Stored.Name, "First");
+
+					assert_eq!(
+						Stored.LanguageIdentifier,
+						Some("plaintext".to_string())
+					);
+				});
+			},
+		));
+
 		// Oracle: extHostOutput.ts:48-54 and :80-87 (`appendLine(value)`
 		// appends `value + '\n'`; `append(value)` logs the value; `offset`
 		// advances by the UTF-8 byte length of the appended message) and
@@ -330,11 +385,10 @@ pub fn Fn() -> Suite {
 
 		// Oracle: extHostOutput.ts:62-68 (`replace(value)` sends the Replace
 		// update for the whole buffer) and outputServices.ts:87-89 (`replace`
-		// forwards the replacement to the channel model). Mountain's public
-		// primitives express the same result as clearing the buffer and
-		// appending the new content.
+		// forwards the replacement to the channel model). The DTO `Replace`
+		// method owns the whole-buffer replacement and the 10,000,000-byte cap.
 		Checks.push(Verify(
-			"clear-then-append-replaces-buffer",
+			"replace-replaces-buffer",
 			Content,
 			Family,
 			|| {
@@ -351,9 +405,7 @@ pub fn Fn() -> Suite {
 					let mut Stored =
 						State.Get("out.build").expect("stored channel");
 
-					Stored.Clear();
-
-					Stored.Append("new").expect("append replacement");
+					Stored.Replace("new").expect("replace buffer");
 
 					State.AddOrUpdate("out.build".to_string(), Stored).await;
 

@@ -5,15 +5,16 @@
 //! - `Fn(<Environment>, <ViewIdentifier>, <Badge>) -> Result<(),
 //!   Error_Common::Enum>`: stores `Badge.to_string()` via `SetBadge` when
 //!   `Some` and emits `TreeViewSetBadge` with `{badge, viewId}`.
-//! - Refuses an emit failure with
-//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`); a
-//!   `SetBadge` failure is logged and does not fail the call (mechanism:
-//!   `match` on the `Result`).
+//! - Refuses an unknown view with `Error_Common::Enum::TreeViewProviderNotFound`
+//!   (matching upstream `$setBadge` throwing `NoTreeViewError`) and an emit
+//!   failure with `Error_Common::Enum::UserInterfaceInteraction` (mechanism:
+//!   `map_err`); a `SetBadge` failure is logged and does not fail the call
+//!   (mechanism: `match` on the `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not create a view or report a missing view: `update` on an absent key
-//!   is a no-op and the event still emits.
+//! - Does not create a view; the existence check precedes the state update and
+//!   the event emit.
 //! - Does not clear a stored badge when `Badge` is `None`; only the event is
 //!   emitted.
 //! - Does not return a badge-set failure to the caller.
@@ -37,6 +38,12 @@ pub(crate) async fn Fn(
 		view_identifier,
 		badge
 	);
+
+	if !env.ApplicationState.Feature.TreeViews.Contains(&view_identifier) {
+		return Err(Error_Common::Enum::TreeViewProviderNotFound {
+			ViewIdentifier:view_identifier,
+		});
+	}
 
 	// Update the stored badge; a failure is logged, not returned.
 	#[cfg(not(feature = "ReactorSurfaceState"))]

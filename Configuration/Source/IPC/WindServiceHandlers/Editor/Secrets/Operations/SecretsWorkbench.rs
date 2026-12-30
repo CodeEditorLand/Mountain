@@ -30,10 +30,13 @@
 //!
 //! ## Surface descriptor projection
 //!
-//! - Derived row address: `HostBoundaryIPC:Channel.IPC/secrets:workbench`
-//!   (`Stream` pattern, `Mountain` owner, `Hosted::Boundary` codec) from
-//!   `DeriveTransport::Transport::Project::SurfaceDescriptor`; the channel
-//!   entry lives in `Common::Workbench::IPC::Channel::Enum::SecretsWorkbench`.
+//! - Derived row addresses from `DeriveTransport::Transport::Project::
+//!   SurfaceDescriptor`: IPC entry `HostBoundaryIPC:IPC.secrets:workbench`
+//!   (`Command`, `Hosted::Boundary` codec, `TierIPC`, `Mountain`), prefix
+//!   channel `HostBoundaryIPC:Channel.IPC/secrets` (`Stream`, `Mountain`) and
+//!   handler row `WorkbenchService:Handler.secrets:workbench`
+//!   (`RequestResponse`); the channel entry lives in
+//!   `Common::Workbench::IPC::Channel::Enum::SecretsWorkbench`.
 //! - Fold of this handler onto `Common::Surface::Runtime::{Surface, Bridge}`
 //!   is recorded on task-52 (surface-migration-owner); the core runtime is
 //!   currently descriptor/validation oriented and does not own dispatch.

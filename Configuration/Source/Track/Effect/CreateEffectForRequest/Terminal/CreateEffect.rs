@@ -242,7 +242,7 @@ pub fn Fn<R:Runtime>(
 
 					#[cfg(not(feature = "ReactorBestEffort"))]
 					{
-						match crate::Vine::Client::Dispatch::SendNotification::Fn(
+						match Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 
 							"$acceptTerminalClosed".to_string(),
@@ -278,7 +278,7 @@ pub fn Fn<R:Runtime>(
 
 					#[cfg(not(feature = "ReactorBestEffort"))]
 					{
-						match crate::Vine::Client::Dispatch::SendNotification::Fn(
+						match Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 
 							"$closeTerminal".to_string(),

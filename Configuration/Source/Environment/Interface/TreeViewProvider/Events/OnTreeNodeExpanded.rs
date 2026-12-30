@@ -5,14 +5,17 @@
 //! - `Fn(<Environment>, <ViewIdentifier>, <ElementHandle>, <Expanded>) ->
 //!   Result<(), Error_Common::Enum>`: logs and emits `TreeViewNodeExpanded`
 //!   with `{elementHandle, expanded, viewId}`.
-//! - Refuses an emit failure with
-//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err` on
-//!   the `emit` `Result`).
+//! - Persists the per-item expansion state in `TreeViewStateDTO` through the
+//!   owning `TreeViews` state (`SetExpanded`).
+//! - Refuses an unknown view with `Error_Common::Enum::TreeViewProviderNotFound`
+//!   (matching upstream `$setExpanded` throwing `NoTreeViewError`) and an emit
+//!   failure with `Error_Common::Enum::UserInterfaceInteraction` (mechanism:
+//!   `map_err` on the `emit` `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not persist expansion state in `TreeViewStateDTO`.
-//! - Does not verify that the view exists before emitting.
+//! - Does not verify that `ElementHandle` names a known tree item; expansion
+//!   is recorded per supplied handle.
 
 /// Handles tree node expansion/collapse events and emits
 /// `TreeViewNodeExpanded`.
@@ -36,6 +39,26 @@ pub(crate) async fn Fn(
 		view_identifier,
 		is_expanded
 	);
+
+	if !env.ApplicationState.Feature.TreeViews.Contains(&view_identifier) {
+		return Err(Error_Common::Enum::TreeViewProviderNotFound {
+			ViewIdentifier:view_identifier,
+		});
+	}
+
+	#[cfg(not(feature = "ReactorSurfaceState"))]
+	env.ApplicationState.Feature.TreeViews.SetExpanded(
+		&view_identifier,
+		&element_handle,
+		is_expanded,
+	);
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	env.ApplicationState
+		.Feature
+		.TreeViews
+		.SetExpanded(&view_identifier, &element_handle, is_expanded)
+		.await;
 
 	// Propagate to frontend
 	env.ApplicationHandle

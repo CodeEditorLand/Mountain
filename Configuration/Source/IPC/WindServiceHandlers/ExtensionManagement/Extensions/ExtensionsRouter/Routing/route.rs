@@ -124,7 +124,7 @@ pub(crate) async fn Fn(
 							// (`ReverseRequests`), not a notification, so the
 							// fallback must use SendRequest; a notification would
 							// be rejected as UnmappedNotification.
-							match crate::Vine::Client::Dispatch::SendRequest::Fn(
+							match Vine::Client::Dispatch::SendRequest::Fn(
 								"cocoon-main",
 
 								"$activateByEvent".to_string(),

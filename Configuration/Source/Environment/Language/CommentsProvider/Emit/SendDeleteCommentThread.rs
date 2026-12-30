@@ -32,7 +32,7 @@ pub async fn Fn(
 		);
 	};
 
-	crate::Vine::Client::Dispatch::SendNotification::Fn(
+	Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"ExtHostComments$deleteCommentThread".to_string(),
 		json!([ControllerHandle, ThreadHandle]),

@@ -60,7 +60,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 			#[cfg(not(feature = "ReactorBestEffort"))]
 			{
-				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(Vine::Client::Dispatch::SendNotification::Fn(
 					SideCarID.to_string(),
 
 					"$acceptModelAdded".to_string(),

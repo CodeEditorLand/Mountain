@@ -436,7 +436,7 @@ pub fn Fn<R:Runtime>(
 
 				match tokio::time::timeout(
 					std::time::Duration::from_millis(1500),
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+					Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"document.willSave".to_string(),
 						WillSavePayload,
@@ -534,7 +534,7 @@ pub fn Fn<R:Runtime>(
 
 				#[cfg(not(feature = "ReactorBestEffort"))]
 				{
-					match crate::Vine::Client::Dispatch::SendNotification::Fn(
+					match Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"$acceptModelSaved".to_string(),
 						serde_json::json!({ "uri": SavedURI }),

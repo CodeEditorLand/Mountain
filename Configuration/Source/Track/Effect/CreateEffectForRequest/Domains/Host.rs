@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Secrets`, `Clipboard`, `NativeHost`, `Grove`, `Git` and
+//! - Declares `Secrets`, `Clipboard`, `NativeHost`, `Grove` and
 //!   `Authentication`, each read from its thin `<Root>/<Name>.rs` router.
 //!
 //! ## Limits
@@ -28,10 +28,6 @@ pub mod NativeHost;
 /// Grove service registry effect constructors.
 #[path = "../Grove.rs"]
 pub mod Grove;
-
-/// Git effect constructors.
-#[path = "../Git.rs"]
-pub mod Git;
 
 /// Authentication effect constructors.
 #[path = "../Authentication.rs"]

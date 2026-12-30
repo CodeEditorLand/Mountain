@@ -75,7 +75,7 @@ pub async fn Fn(
 	dev_log!("vfs", "file:clone ok {} -> {}", Source, Target);
 
 	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-		match crate::Vine::Client::Dispatch::SendNotification::Fn(
+		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidCreateFiles".to_string(),
 			json!({ "files": [{ "uri": NewURI }] }),

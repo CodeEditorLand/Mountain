@@ -40,7 +40,7 @@ impl MountainEnvironment {
 			Request.clone(),
 		);
 
-		match crate::Vine::Client::Dispatch::SendRequest::Fn(
+		match Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
 			"ExtHostWorkspace$onWillCreateEditSessionIdentity".to_string(),
 			Request,

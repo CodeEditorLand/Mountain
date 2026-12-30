@@ -5,12 +5,14 @@
 //! - `Fn(<Environment>, <ViewIdentifier>, <ItemsToRefresh>) -> Result<(),
 //!   Error_Common::Enum>`: emits `TreeViewRefresh` with `{itemsToRefresh,
 //!   viewId}`.
-//! - Refuses an emit failure with
-//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`).
+//! - Refuses an unknown view with `Error_Common::Enum::TreeViewProviderNotFound`
+//!   (matching upstream `$refresh` on an unknown tree view) and an emit failure
+//!   with `Error_Common::Enum::UserInterfaceInteraction` (mechanism:
+//!   `map_err`).
 //!
 //! ## Limits
 //!
-//! - Does not mutate `ActiveTreeViews` or verify that the view exists.
+//! - Does not mutate `ActiveTreeViews`; the existence check precedes the emit.
 
 /// Refreshes the tree view by notifying the UI.
 ///
@@ -29,6 +31,12 @@ pub(crate) async fn Fn(
 		"[TreeViewProvider] Refreshing view '{}'",
 		view_identifier
 	);
+
+	if !env.ApplicationState.Feature.TreeViews.Contains(&view_identifier) {
+		return Err(Error_Common::Enum::TreeViewProviderNotFound {
+			ViewIdentifier:view_identifier,
+		});
+	}
 
 	env.ApplicationHandle
 		.emit(

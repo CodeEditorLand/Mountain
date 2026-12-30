@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Routing` resolves each capability's routing tier from the runtime
-//!   environment, then the baked build-profile snapshot
-//!   (`LandFixTier::Baked`), then the generated FeatureCore capability default
-//!   (`Generated_FeatureCore::Runtime::Capability::Default`).
+//! - `Routing` resolves each capability's routing tier through the generated
+//!   FeatureCore capability query
+//!   (`Generated_FeatureCore::Runtime::Capability::Resolve`): the runtime
+//!   `Tier<Name>` environment override, then the selected profile's resolved
+//!   capability value, then the registry default.
 //! - No hand-authored baseline table or fallback literal exists here: the one
 //!   capability decision lives in `FeatureCore::Registry::CAPABILITIES` and is
 //!   projected into the generated FeatureCore manifest.

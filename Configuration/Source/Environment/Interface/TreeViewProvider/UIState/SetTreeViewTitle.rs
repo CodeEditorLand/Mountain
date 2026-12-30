@@ -5,13 +5,15 @@
 //! - `Fn(<Environment>, <ViewIdentifier>, <Title>, <Description>) -> Result<(),
 //!   Error_Common::Enum>`: updates `Title` and `Description` and emits
 //!   `TreeViewSetTitle` with `{description, title, viewId}`.
-//! - Refuses an emit failure with
-//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`).
+//! - Refuses an unknown view with `Error_Common::Enum::TreeViewProviderNotFound`
+//!   (matching upstream `$setTitle` throwing `NoTreeViewError`) and an emit
+//!   failure with `Error_Common::Enum::UserInterfaceInteraction` (mechanism:
+//!   `map_err`).
 //!
 //! ## Limits
 //!
-//! - Does not create a view or report a missing view: `update` on an absent key
-//!   is a no-op and the event still emits.
+//! - Does not create a view; the existence check precedes the state update and
+//!   the event emit.
 
 /// Updates the tree view's title and description.
 ///
@@ -34,6 +36,12 @@ pub(crate) async fn Fn(
 		title,
 		description
 	);
+
+	if !env.ApplicationState.Feature.TreeViews.Contains(&view_identifier) {
+		return Err(Error_Common::Enum::TreeViewProviderNotFound {
+			ViewIdentifier:view_identifier,
+		});
+	}
 
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(

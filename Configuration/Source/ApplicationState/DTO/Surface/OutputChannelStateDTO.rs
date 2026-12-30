@@ -6,6 +6,9 @@
 //!   String>`: creates an empty, hidden channel.
 //! - `Append(<Content>) -> Result<(), String>`: appends while the buffer stays
 //!   at or below 10,000,000 bytes.
+//! - `Replace(<Content>) -> Result<(), String>`: replaces the whole buffer
+//!   (`extHostOutput.ts:62-68`) while the replacement stays at or below
+//!   10,000,000 bytes; a refused replacement leaves the old buffer untouched.
 //! - `Clear()`, `GetBufferSize() -> usize`, `GetFormattedBufferSize() ->
 //!   String`, `SetVisibility(<IsVisible>)`: mutate and report channel state.
 //! - `MUST` serialise camelCase fields and omit empty or unset values.
@@ -46,6 +49,8 @@ mod Support;
 pub mod Create;
 
 pub mod Append;
+
+pub mod Replace;
 
 pub mod Clear;
 

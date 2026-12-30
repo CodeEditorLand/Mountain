@@ -28,11 +28,10 @@
 //!   ranges (`RPCRangeDTO`), whereas VS Code edits are 1-based `Range`s. The
 //!   delta checks use single-line and single-newline edits whose 0-based ranges
 //!   are the direct translation of VS Code's `applyEdits` ranges.
-//! - Mountain's `AnalyzeTextLinesAndEOL` splits on CRLF when any CRLF is
-//!   present and does not normalise mixed line endings. The vendored
-//!   `textModel.test.ts:110-125` mixed-EOL input therefore is not encoded; the
-//!   checks use pure LF, pure CRLF and single-line input where both models
-//!   agree.
+//! - `AnalyzeTextLinesAndEOL` follows the vendored `textModel.test.ts:110-125`
+//!   mixed-EOL expectation: it counts CR, LF and CRLF endings, selects CRLF
+//!   when more than half of the endings are CR-based and normalises every
+//!   ending to the selected EOL. The mixed-EOL check is encoded below.
 //! - VS Code's `ExtHostDocumentsAndEditors` raises add/remove events and
 //!   reference-counts documents per resource. Mountain's registry stores one
 //!   document per URI and has no events; reference counting and change events
@@ -576,6 +575,56 @@ pub fn Fn() -> Suite {
 				assert_eq!(Document.VersionIdentifier, 1);
 
 				assert!(!Document.IsDirty);
+			},
+		));
+
+		// Oracle: textModel.test.ts:110-125 (`TextModelData.fromString` on
+		// `'Hello,\r\ndear friend\nHow\rare\r\nyou?'` selects CRLF because
+		// three of the five endings are CR-based and normalises every line
+		// ending) and pieceTreeTextBufferBuilder.ts:27-56 (majority EOL choice
+		// plus normalisation). An LF-majority mixed input selects LF; the
+		// trailing ending yields a trailing empty line.
+		Checks.push(Verify(
+			"mixed-eol-normalises-to-majority",
+			TextModel,
+			Family,
+			|| {
+				let CrMajority = Model(
+					"file:///testbed/mixed-crlf.txt",
+					"Hello,\r\ndear friend\nHow\rare\r\nyou?",
+				);
+
+				assert_eq!(CrMajority.EOL, "\r\n");
+
+				assert_eq!(
+					CrMajority.Lines,
+					vec!["Hello,", "dear friend", "How", "are", "you?"]
+				);
+
+				assert_eq!(
+					CrMajority.GetText(),
+					"Hello,\r\ndear friend\r\nHow\r\nare\r\nyou?"
+				);
+
+				let LfMajority = Model(
+					"file:///testbed/mixed-lf.txt",
+					"a\r\nb\nc\nd\n",
+				);
+
+				assert_eq!(LfMajority.EOL, "\n");
+
+				assert_eq!(LfMajority.Lines, vec!["a", "b", "c", "d", ""]);
+
+				assert_eq!(LfMajority.GetText(), "a\nb\nc\nd\n");
+
+				let NoEnding = Model(
+					"file:///testbed/single-line.txt",
+					"single line",
+				);
+
+				assert_eq!(NoEnding.EOL, "\n");
+
+				assert_eq!(NoEnding.Lines, vec!["single line"]);
 			},
 		));
 

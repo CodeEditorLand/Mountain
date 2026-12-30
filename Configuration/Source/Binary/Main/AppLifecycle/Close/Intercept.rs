@@ -142,7 +142,7 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 					// -> Notified: push focus/active (when they changed) and
 					// the native handle to the ext host.
 					Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
-						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+						let _ = Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 
 							"ExtHostWindow$onDidChangeActiveNativeWindowHandle"
@@ -153,7 +153,7 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 						.await;
 
 						if FocusChanged {
-							let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+							let _ = Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 
 								"ExtHostWindow$onDidChangeWindowFocus"
@@ -165,7 +165,7 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 						}
 
 						if ActiveChanged {
-							let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+							let _ = Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 
 								"ExtHostWindow$onDidChangeWindowActive"

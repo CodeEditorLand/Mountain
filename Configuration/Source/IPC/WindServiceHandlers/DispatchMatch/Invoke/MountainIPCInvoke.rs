@@ -20,7 +20,7 @@ macro_rules! NotifyCocoon {
 
 		#[cfg(not(feature = "ReactorBestEffort"))]
 		{
-			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+			let _ = Vine::Client::Dispatch::SendNotification::Fn(
 				$Sidecar, $Method, $Payload,
 			)
 			.await;
@@ -531,12 +531,13 @@ pub async fn Fn(
 	// `storage:*` is never intercepted when `TierStorage` routes to Node,
 	// `search:*` when `TierSearch` does, `terminal:*`/`localPty:*` when
 	// `TierTerminal` does, `output:*` when `TierOutputChannel` does,
-	// `debug:*` when `TierDebug` does, `tasks:*` when `TierTasks` does and
-	// `git:*` when `TierSCM` does, so the existing forward-to-Cocoon arms keep
-	// ownership. `TierTasks` defaults to Node, so the `tasks:*` rows are only
-	// intercepted when the tasks tier is switched to Mountain; `TierSCM`
-	// defaults to Mountain, so the `git:*` rows are intercepted natively by
-	// default and follow the SCM tier when it routes to Node.
+	// `debug:*` when `TierDebug` does and `git:*` when `TierSCM` does, so the
+	// existing forward-to-Cocoon arms keep ownership. `TierSCM` defaults to
+	// Mountain, so the `git:*` rows are intercepted natively by default and
+	// follow the SCM tier when it routes to Node. `tasks:*`/`tasks.*` are owned
+	// by the stock TypeScript/Node Tasks service (FeatureCore TierGate::External)
+	// and always forward to Cocoon; they are never admitted to the native fast
+	// path and have no Mountain tier gate.
 	// `configuration:*`, `environment:*`, `workbench:*`, `workspaces:*`,
 	// `commands:*`, `process:*`, `workingCopy:*`, `themes:*`, `window:*`,
 	// `keybinding:*`, `decorations:*`, `notification:*`, `progress:*` and the
@@ -553,10 +554,7 @@ pub async fn Fn(
 	// Cocoon first and falls back to native provider sessions only when Cocoon
 	// returns no list) and `decorations:get`
 	// (queries a Cocoon decoration provider on a cache miss, and has no
-	// descriptor row). The Task router's `tasks:fetchTasks` and
-	// `tasks:taskExecutions` are native when `TierTasks` is native but have no
-	// Vocabulary/Channel constant or descriptor row yet, so they stay on Echo
-	// as well. Note that the high-frequency acknowledgement short-circuit above
+	// descriptor row). Note that the high-frequency acknowledgement short-circuit above
 	// already returns for `configuration:onDidChange`, `output:append`,
 	// `themes:getColorTheme`, `progress:report`, the command registry stubs
 	// and the native-tier `storage:*` event wires; this hook serves the
@@ -576,8 +574,6 @@ pub async fn Fn(
 			OutputToNode:TierRoutesToNode("TierOutputChannel"),
 
 			DebugToNode:TierRoutesToNode("TierDebug"),
-
-			TasksToNode:TierRoutesToNode("TierTasks"),
 
 			GitToNode:TierRoutesToNode("TierSCM"),
 		},
@@ -898,9 +894,7 @@ pub async fn Fn(
 				forward_to_cocoon!("debug", command, Arguments)
 			},
 
-			_ if command.starts_with("tasks:")
-
-				&& TierRoutesToNode("TierTasks") =>
+			_ if command.starts_with("tasks:") || command.starts_with("tasks.") =>
 			{
 				forward_to_cocoon!("tasks", command, Arguments)
 			},
@@ -2564,7 +2558,7 @@ pub async fn Fn(
 
 			"mountain_get_services_status" => {
 				let CocoonConnected =
-					crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main");
+					Vine::Client::Connection::IsClientConnected::Fn("cocoon-main");
 
 				Ok(json!({
 					"cocoon": { "connected": CocoonConnected },
@@ -3280,8 +3274,83 @@ pub async fn Fn(
 					_ => {},
 				}
 
+				// Mirror per-item expansion and selection into ApplicationState
+				// so native queries read the current state without a Cocoon
+				// round-trip (upstream ExtHostTreeViews tracks both).
+				match command.as_str() {
+					Store::Foundation::Vocabulary::IPC::Tree_Expand_Element
+					| Store::Foundation::Vocabulary::IPC::Tree_Collapse_Element => {
+						let ViewID = M!(Payload |> Key("viewId") |> Texted);
+
+						let Handle =
+							M!(Payload |> Key("elementHandle") |> Texted);
+
+						let Expanded = M!(Payload |> Key("expanded") |> Flagged)
+							.unwrap_or(
+								command.as_str()
+									== Store::Foundation::Vocabulary::IPC::Tree_Expand_Element,
+							);
+
+						if let (Some(ViewID), Some(Handle)) = (ViewID, Handle) {
+							#[cfg(not(feature = "ReactorSurfaceState"))]
+							RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.TreeViews
+								.SetExpanded(ViewID, Handle, Expanded);
+
+							#[cfg(feature = "ReactorSurfaceState")]
+							RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.TreeViews
+								.SetExpanded(ViewID, Handle, Expanded)
+								.await;
+						}
+					},
+
+					Store::Foundation::Vocabulary::IPC::Tree_Selection_Changed => {
+						let ViewID = M!(Payload |> Key("viewId") |> Texted);
+
+						let Selected:Vec<String> =
+							M!(Payload |> Key("selectedHandles") |> Listed)
+								.or_else(|| {
+									M!(Payload |> Key("selection") |> Listed)
+								})
+								.unwrap_or_default()
+								.into_iter()
+								.filter_map(|Item| {
+									Item.as_str().map(str::to_string)
+								})
+								.collect();
+
+						if let Some(ViewID) = ViewID {
+							#[cfg(not(feature = "ReactorSurfaceState"))]
+							RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.TreeViews
+								.SetSelection(ViewID, Selected);
+
+							#[cfg(feature = "ReactorSurfaceState")]
+							RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.TreeViews
+								.SetSelection(ViewID, Selected)
+								.await;
+						}
+					},
+
+					_ => {},
+				}
+
 				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-					match crate::Vine::Client::Dispatch::SendNotification::Fn(
+					match Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 
 						Method.to_string(),
@@ -4426,10 +4495,10 @@ pub async fn Fn(
 				// inferred return type from `()` to
 				// `Result<Value, _>` and breaking
 				// Scheduler::Submit's Output = () bound.
-				if !crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
+				if !Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
 					Ok(Value::Array(Vec::new()))
 				} else {
-					Ok(crate::Vine::Client::Dispatch::SendRequest::Fn(
+					Ok(Vine::Client::Dispatch::SendRequest::Fn(
 						"cocoon-main",
 
 						command.clone(),
@@ -4540,28 +4609,6 @@ pub async fn Fn(
 			},
 
 			// =====================================================================
-			// Tasks - native provider/execution flow with Cocoon relay fallback
-			// =====================================================================
-			// The Task router owns the native `tasks:*` / Grove `tasks.*`
-			// commands; anything it does not claim falls back to Cocoon's
-			// vscode.tasks namespace.
-			command if command.starts_with("tasks:") || command.starts_with("tasks.") => {
-				match crate::Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn(
-					&RunTime,
-
-					&command,
-
-					&Arguments,
-				)
-				.await
-				{
-					Some(Result) => Result,
-
-					None => forward_to_cocoon!("tasks", command, Arguments),
-				}
-			},
-
-			// =====================================================================
 			// Authentication - served natively through Authentication::Trait
 			// =====================================================================
 			// The four `auth:*` wires are provider-relay requests: they answer
@@ -4659,14 +4706,14 @@ pub async fn Fn(
 					dev_log!("ipc", "deferred → Cocoon: {}", command);
 
 					// swallow-policy: justified: WaitForClientConnection answers whether the client connected; not a failure
-					let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
+					let _ = Vine::Client::Connection::WaitForClientConnection::Fn(
 						"cocoon-main",
 
 						3000,
 					)
 					.await;
 
-					match crate::Vine::Client::Dispatch::SendRequest::Fn(
+					match Vine::Client::Dispatch::SendRequest::Fn(
 						"cocoon-main",
 
 						command.clone(),
@@ -5335,7 +5382,9 @@ enum DomainFamilyTier {
 	/// Gated by `TierDebug` (`debug:*`).
 	Debug,
 
-	/// Gated by `TierTasks` (`tasks:*`).
+	/// Owned by the stock TypeScript/Node Tasks service (`tasks:*`/`tasks.*`):
+	/// classified so descriptor rows stay auditable, but never admitted to the
+	/// native fast path at any tier.
 	Tasks,
 
 	/// Gated by `TierSCM` (`git:*`).
@@ -5362,9 +5411,6 @@ struct DomainFastPathTier {
 
 	/// `TierDebug` routes to Node.
 	DebugToNode:bool,
-
-	/// `TierTasks` routes to Node.
-	TasksToNode:bool,
 
 	/// `TierSCM` routes to Node.
 	GitToNode:bool,
@@ -5419,6 +5465,14 @@ fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
 		return None;
 	}
 
+	// `tasks:*` / `tasks.*` are owned by the stock TypeScript/Node Tasks
+	// service (FeatureCore TierGate::External): Mountain keeps no native Tasks
+	// fallback, so the family is classified for descriptor auditing but never
+	// admitted to the fast path and always forwards to Cocoon.
+	if Wire.starts_with("tasks:") || Wire.starts_with("tasks.") {
+		return Some(DomainFamilyTier::Tasks);
+	}
+
 	Some(
 		if Wire.starts_with("configuration:")
 			|| Wire.starts_with("environment:")
@@ -5447,8 +5501,6 @@ fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
 			DomainFamilyTier::Output
 		} else if Wire.starts_with("debug:") {
 			DomainFamilyTier::Debug
-		} else if Wire.starts_with("tasks:") {
-			DomainFamilyTier::Tasks
 		} else if Wire.starts_with("git:") {
 			DomainFamilyTier::Git
 		} else {
@@ -5478,7 +5530,7 @@ fn DomainFamilyStaysNative(
 
 		DomainFamilyTier::Debug => !Tier.DebugToNode,
 
-		DomainFamilyTier::Tasks => !Tier.TasksToNode,
+		DomainFamilyTier::Tasks => false,
 
 		DomainFamilyTier::Git => !Tier.GitToNode,
 	}
@@ -5491,21 +5543,20 @@ fn DomainFamilyStaysNative(
 /// (`configuration:`, `environment:`, `workbench:`, `search:`, `storage:`,
 /// `workspaces:`, `terminal:`, `localPty:`, `output:`, `debug:`, `scm:`,
 /// `commands:`, `process:`, `workingCopy:`, `themes:`, `window:`,
-/// `keybinding:`, `decorations:`, `notification:`, `progress:`, `tasks:` and
+/// `keybinding:`, `decorations:`, `notification:`, `progress:` and
 /// `git:`) are eligible; every other wire returns `false` and keeps the
 /// existing Echo dispatcher. A wire in one of those families is still only
 /// eligible when `Descriptor::Find::Fn` has a row for it, so a prefix without
-/// descriptor rows is never intercepted (`tasks:fetchTasks`,
-/// `tasks:taskExecutions`, `git:status` and `progress:report` have no row).
+/// descriptor rows is never intercepted (`git:status` and `progress:report`
+/// have no row). `tasks:*`/`tasks.*` are owned by the stock TypeScript/Node
+/// Tasks service and are never admitted at any tier.
 ///
 /// Within those families the helper mirrors the per-family tier gates of the
 /// Echo dispatcher: `storage:*` is skipped when `TierStorage` routes to Node,
 /// `search:*` when `TierSearch` does, `terminal:*`/`localPty:*` when
 /// `TierTerminal` does, `output:*` when `TierOutputChannel` does,
-/// `debug:*` when `TierDebug` does, `tasks:*` when `TierTasks` does and
-/// `git:*` when `TierSCM` does. `TierTasks` defaults to Node, so the three
-/// `tasks:*` rows are only admitted when the tasks tier resolves to Mountain;
-/// `TierSCM` defaults to Mountain, so the ten `git:*` rows are admitted by
+/// `debug:*` when `TierDebug` does and `git:*` when `TierSCM` does. `TierSCM`
+/// defaults to Mountain, so the ten `git:*` rows are admitted by
 /// default and follow the SCM tier when it routes to Node. No
 /// `TierConfiguration`, `TierEnvironment`, `TierWorkbench`, `TierWorkspace`,
 /// `TierCommands`, `TierProcess`, `TierWorkingCopy`, `TierThemes`,
@@ -5554,13 +5605,12 @@ mod DomainFastPathTest {
 		TerminalToNode:false,
 		OutputToNode:false,
 		DebugToNode:false,
-		TasksToNode:false,
 		GitToNode:false,
 	};
 
 	/// Tier routing with exactly the gated families selected by `Mask`
 	/// routed to Node (bit 0 storage, bit 1 search, bit 2 terminal,
-	/// bit 3 output, bit 4 debug, bit 5 tasks, bit 6 git).
+	/// bit 3 output, bit 4 debug, bit 5 git).
 	fn TierForMask(Mask:u8) -> DomainFastPathTier {
 		DomainFastPathTier {
 			StorageToNode:Mask & 1 != 0,
@@ -5568,8 +5618,7 @@ mod DomainFastPathTest {
 			TerminalToNode:Mask & 4 != 0,
 			OutputToNode:Mask & 8 != 0,
 			DebugToNode:Mask & 16 != 0,
-			TasksToNode:Mask & 32 != 0,
-			GitToNode:Mask & 64 != 0,
+			GitToNode:Mask & 32 != 0,
 		}
 	}
 
@@ -5581,7 +5630,6 @@ mod DomainFastPathTest {
 			TerminalToNode:Family == DomainFamilyTier::Terminal,
 			OutputToNode:Family == DomainFamilyTier::Output,
 			DebugToNode:Family == DomainFamilyTier::Debug,
-			TasksToNode:Family == DomainFamilyTier::Tasks,
 			GitToNode:Family == DomainFamilyTier::Git,
 		}
 	}
@@ -5594,7 +5642,6 @@ mod DomainFastPathTest {
 			TerminalToNode:Family != DomainFamilyTier::Terminal,
 			OutputToNode:Family != DomainFamilyTier::Output,
 			DebugToNode:Family != DomainFamilyTier::Debug,
-			TasksToNode:Family != DomainFamilyTier::Tasks,
 			GitToNode:Family != DomainFamilyTier::Git,
 		}
 	}
@@ -5619,7 +5666,6 @@ mod DomainFastPathTest {
 						TerminalToNode:true,
 						OutputToNode:true,
 						DebugToNode:true,
-						TasksToNode:true,
 						GitToNode:true,
 						..Native
 					}
@@ -5651,7 +5697,6 @@ mod DomainFastPathTest {
 					TerminalToNode:true,
 					OutputToNode:true,
 					DebugToNode:true,
-					TasksToNode:true,
 					GitToNode:true,
 					..Native
 				}
@@ -5699,7 +5744,6 @@ mod DomainFastPathTest {
 						SearchToNode:true,
 						OutputToNode:true,
 						DebugToNode:true,
-						TasksToNode:true,
 						GitToNode:true,
 						..Native
 					}
@@ -5723,7 +5767,6 @@ mod DomainFastPathTest {
 					TerminalToNode:true,
 					OutputToNode:true,
 					DebugToNode:true,
-					TasksToNode:false,
 					GitToNode:false,
 				}
 			));
@@ -5783,52 +5826,31 @@ mod DomainFastPathTest {
 	}
 
 	#[test]
-	fn tasks_wires_follow_the_tasks_tier_gate() {
+	fn tasks_wires_are_never_intercepted_by_the_native_fast_path() {
+		// Tasks is owned by the stock TypeScript/Node service
+		// (FeatureCore TierGate::External); Mountain keeps no native Tasks
+		// fallback, so no tier mask admits a tasks wire.
 		for TasksWire in [
 			Wire::Tasks_Execute_Task,
 			Wire::Tasks_Get_Task_Execution,
 			Wire::Tasks_Get_Tasks,
+			"tasks:fetchTasks",
+			"tasks:taskExecutions",
+			"tasks.registerTaskProvider",
+			"tasks.unregisterTaskProvider",
 		] {
-			assert!(
-				DomainFastPathApplies(TasksWire, Native),
-				"{TasksWire} is interceptable when TierTasks is native"
-			);
-
-			assert!(
-				DomainFastPathApplies(
-					TasksWire,
-					DomainFastPathTier {
-						StorageToNode:true,
-						SearchToNode:true,
-						TerminalToNode:true,
-						OutputToNode:true,
-						DebugToNode:true,
-						GitToNode:true,
-						..Native
-					}
-				),
-				"{TasksWire} ignores every tier but TierTasks"
-			);
-
-			assert!(
-				!DomainFastPathApplies(
-					TasksWire,
-					DomainFastPathTier { TasksToNode:true, ..Native }
-				),
-				"{TasksWire} must reach Cocoon when TierTasks routes to Node"
-			);
-		}
-
-		// `tasks:fetchTasks` and `tasks:taskExecutions` are claimed natively by
-		// the Task router but have no Vocabulary/Channel constant or descriptor
-		// row, so the family prefix never admits them.
-		for Uncovered in ["tasks:fetchTasks", "tasks:taskExecutions"] {
 			assert_eq!(
-				DomainFamilyTierOf(Uncovered),
-				Some(DomainFamilyTier::Tasks)
+				DomainFamilyTierOf(TasksWire),
+				Some(DomainFamilyTier::Tasks),
+				"{TasksWire} is classified as the stock-owned Tasks family"
 			);
 
-			assert!(!DomainFastPathApplies(Uncovered, Native));
+			for Mask in 0..128u8 {
+				assert!(
+					!DomainFastPathApplies(TasksWire, TierForMask(Mask)),
+					"{TasksWire} must always forward to Cocoon under mask {Mask}"
+				);
+			}
 		}
 	}
 
@@ -5860,7 +5882,6 @@ mod DomainFastPathTest {
 						TerminalToNode:true,
 						OutputToNode:true,
 						DebugToNode:true,
-						TasksToNode:true,
 						..Native
 					}
 				),
@@ -6027,6 +6048,15 @@ mod DomainFastPathTest {
 					"{DescriptorWire} has a descriptor row but no domain family classification"
 				)
 			});
+
+			if Family == DomainFamilyTier::Tasks {
+				assert!(
+					!DomainFastPathApplies(DescriptorWire, Native),
+					"{DescriptorWire} is owned by the stock Tasks service and is never intercepted natively"
+				);
+
+				continue;
+			}
 
 			assert!(
 				DomainFastPathApplies(DescriptorWire, Native),

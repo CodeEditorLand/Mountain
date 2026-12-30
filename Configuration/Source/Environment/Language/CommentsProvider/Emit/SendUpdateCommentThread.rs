@@ -48,7 +48,7 @@ pub async fn Fn(
 
 	#[cfg(not(feature = "ReactorProviders"))]
 	{
-		crate::Vine::Client::Dispatch::SendRequest::Fn(
+		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			"ExtHostComments$updateCommentThread".to_string(),
 			json!([ControllerHandle, ThreadHandle, Changes]),

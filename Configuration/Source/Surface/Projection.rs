@@ -100,13 +100,13 @@ pub mod MainThreadOwnership {
 		let mut Out:Vec<OwnershipRow> = Aliases
 			.into_iter()
 			.map(|(Key, (Owner, RawRelay, MountainForward, SideEffect))| {
-				(
-					Box::leak(Key.into_boxed_str()) as &'static str,
-					Box::leak(Owner.into_boxed_str()) as &'static str,
-					RawRelay,
-					MountainForward,
-					Box::leak(SideEffect.into_boxed_str()) as &'static str,
-				)
+				let Key_Static:&'static str = Box::leak(Key.into_boxed_str());
+
+				let Owner_Static:&'static str = Box::leak(Owner.into_boxed_str());
+
+				let SideEffect_Static:&'static str = Box::leak(SideEffect.into_boxed_str());
+
+				(Key_Static, Owner_Static, RawRelay, MountainForward, SideEffect_Static)
 			})
 			.collect();
 
@@ -181,7 +181,7 @@ pub mod EffectClaims {
 	impl Deref for Rows_Ref {
 		type Target = [ClaimRow];
 
-		fn deref(&self) -> &'static [ClaimRow] { All() }
+		fn deref(&self) -> &[ClaimRow] { All() }
 	}
 
 	impl IntoIterator for Rows_Ref {

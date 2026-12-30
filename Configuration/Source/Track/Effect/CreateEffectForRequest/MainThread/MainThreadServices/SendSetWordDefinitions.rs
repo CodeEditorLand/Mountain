@@ -21,7 +21,7 @@ pub async fn Fn(
 		Insert("current".to_string(), Definitions.clone())
 	);
 
-	crate::Vine::Client::Dispatch::SendNotification::Fn(
+	Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"ExtHostLanguageFeatures$setWordDefinitions".to_string(),
 		json!([Definitions]),

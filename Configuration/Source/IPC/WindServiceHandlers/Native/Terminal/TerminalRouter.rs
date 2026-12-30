@@ -74,7 +74,7 @@ macro_rules! NotifyCocoon {
 			}
 
 			#[cfg(not(feature = "ReactorBestEffort"))]
-			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+			let _ = Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
 
 				$Method.to_string(),

@@ -4,7 +4,7 @@
 /// registry and activates `onStartupFinished` without blocking the caller.
 pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIDs:Vec<String>) {
 	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-		match crate::Vine::Client::Dispatch::SendRequest::Fn(
+		match Vine::Client::Dispatch::SendRequest::Fn(
 			&crate::Relay::Target::Const.to_string(),
 			"$deltaExtensions".to_string(),
 			json!({
@@ -37,7 +37,7 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIDs:Vec<String>) {
 		// Push the refreshed language registry before activating: an extension
 		// that calls `vscode.languages.getLanguages()` during activation must
 		// see the installed/removed languages.
-		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(Vine::Client::Dispatch::SendNotification::Fn(
 			crate::Relay::Target::Const.to_string(),
 
 			"$acceptLanguageIds".to_string(),
@@ -57,7 +57,7 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIDs:Vec<String>) {
 		// interaction could reach the install handler (lifecycle phase
 		// Ready). Firing `"*"` would over-activate lazy extensions.
 		for Event in ["onStartupFinished"] {
-			match crate::Vine::Client::Dispatch::SendRequest::Fn(
+			match Vine::Client::Dispatch::SendRequest::Fn(
 				&crate::Relay::Target::Const.to_string(),
 				"$activateByEvent".to_string(),
 				json!({ "activationEvent": Event }),

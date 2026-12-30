@@ -1002,7 +1002,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					feature = "ReactorBestEffort"
 				)))]
 				{
-					M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+					M!(Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"$acceptTerminalClosed".to_string(),
 						ClosedPayload,

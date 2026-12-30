@@ -62,7 +62,7 @@ pub async fn Fn(
 	dev_log!("vfs", "file:delete ok path={}", Path);
 
 	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-		match crate::Vine::Client::Dispatch::SendNotification::Fn(
+		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidDeleteFiles".to_string(),
 			json!({ "files": [{ "uri": FileURI }] }),

@@ -159,7 +159,7 @@ pub fn Fn<R:Runtime>(
 					"removed": removed,
 				});
 
-				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+				match Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					"$onDidChangeAuthenticationSessions".to_string(),
 					Payload,
@@ -958,7 +958,7 @@ pub fn Fn<R:Runtime>(
 				)
 				.await?;
 
-				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 
 					"$onDidChangeDynamicAuthProviderTokens".to_string(),
@@ -1065,7 +1065,7 @@ pub fn Fn<R:Runtime>(
 					"changed": Event.get("changed").cloned().unwrap_or(json!([])),
 				});
 
-				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+				match Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					"$onDidChangeAuthenticationSessions".to_string(),
 					Payload,

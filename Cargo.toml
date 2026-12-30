@@ -124,6 +124,13 @@ MistWebSocket = ["Mist/WebSocket"]
 # aggregate table unchanged. The embedded Tauri ACL becomes profile-exact only
 # when the build driver also runs with `LAND_TAURI_PROFILE_ACL=1`.
 TauriProfileACL = []
+# Opt-in registration of the `tauri-plugin-updater` runtime plugin. Off by
+# default until the offline cargo registry carries `minisign-verify` and
+# `osakit` (task-61 follow-up); when on, the plugin consumes the
+# `plugins.updater` configuration Maintain's TauriConfigOverride projects from
+# the single `binary.updater` owner. The workbench update surface stays the
+# `update:*` IPC handlers regardless.
+TauriUpdater = ["dep:tauri-plugin-updater"]
 
 # Route-branch compilation gates (see `default`), selected by generated profile
 # aliases and Maintain Build as real Cargo features:
@@ -397,6 +404,7 @@ tauri-plugin-dialog = { workspace = true }
 tauri-plugin-fs = { workspace = true }
 tauri-plugin-localhost = { workspace = true }
 tauri-plugin-log = { workspace = true }
+tauri-plugin-updater = { workspace = true, optional = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = [
 	"fs",

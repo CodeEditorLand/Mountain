@@ -942,7 +942,7 @@ pub async fn Reverse_Request(
 			let Arguments = Invocation.arguments.clone();
 
 			Box::pin(async move {
-				crate::Vine::Client::Dispatch::SendRequest::Fn(
+				Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
 					Wire.clone(),
 					Arguments,
@@ -1036,7 +1036,7 @@ pub async fn Sidecar_Request(
 			let Arguments = Invocation.arguments.clone();
 
 			Box::pin(async move {
-				crate::Vine::Client::Dispatch::SendRequest::Fn(
+				Vine::Client::Dispatch::SendRequest::Fn(
 					&Sidecar, Wire, Arguments, Timeout,
 				)
 				.await
@@ -1077,7 +1077,7 @@ async fn Direct_Sidecar_Request(
 
 	Timeout:u64,
 ) -> Result<Value, Error_Common::Enum> {
-	crate::Vine::Client::Dispatch::SendRequest::Fn(
+	Vine::Client::Dispatch::SendRequest::Fn(
 		Sidecar,
 		Wire.to_string(),
 		Parameters,
@@ -1134,7 +1134,7 @@ async fn Direct_Reverse(
 
 	Timeout:u64,
 ) -> Result<Value, Error_Common::Enum> {
-	crate::Vine::Client::Dispatch::SendRequest::Fn(
+	Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		Wire.to_string(),
 		Parameters,
@@ -1160,7 +1160,7 @@ pub async fn Comments_Request(
 	Timeout:u64,
 ) -> Result<Value, String> {
 	let Some((protocol, method)) = Wire.split_once('$') else {
-		return crate::Vine::Client::Dispatch::SendRequest::Fn(
+		return Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			Wire.to_string(),
 			Parameters,
@@ -1181,7 +1181,7 @@ pub async fn Comments_Request(
 			let Arguments = Invocation.arguments.clone();
 
 			Box::pin(async move {
-				crate::Vine::Client::Dispatch::SendRequest::Fn(
+				Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
 					Wire.clone(),
 					Arguments,
@@ -1250,7 +1250,7 @@ pub async fn Settings_Search_Request(
 			},
 
 			None => {
-				crate::Vine::Client::Dispatch::SendRequest::Fn(
+				Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
 					Wire.to_string(),
 					Parameters,
@@ -1288,7 +1288,7 @@ pub async fn Settings_Search_Request(
 					},
 
 					None => {
-						crate::Vine::Client::Dispatch::SendRequest::Fn(
+						Vine::Client::Dispatch::SendRequest::Fn(
 							"cocoon-main",
 							Wire.clone(),
 							Arguments,

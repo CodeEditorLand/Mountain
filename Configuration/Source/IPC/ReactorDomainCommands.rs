@@ -149,9 +149,10 @@
 //!   `terminal:layoutInfo` is only a storage key, not a wire;
 //!   `storage:getFallbackApplicationStorageItems` is not a
 //!   `Store::Foundation::Vocabulary::IPC` / `Common::IPC::Channel` wire and
-//!   stays inline in the storage router. `tasks:fetchTasks` and
-//!   `tasks:taskExecutions` are claimed natively by the Task router but have no
-//!   Vocabulary/Channel constant, so they have no descriptor row.
+//!   stays inline in the storage router. `tasks:*` and `tasks.*` are owned by
+//!   the stock TypeScript/Node Tasks service (FeatureCore TierGate::External)
+//!   and always forward to Cocoon; their descriptor rows are retained for
+//!   wire-table auditing but are never admitted to the native fast path.
 //!   Provider-relay wires (`auth:*` served natively through
 //!   `Authentication::Trait` but awaiting provider callbacks,
 //!   `scm:createSourceControl`, `debug:startDebugging`, `debug:stopDebugging`,
@@ -197,15 +198,16 @@
 //! - The `MountainIPCInvoke` hook consults `Dispatch::TryWithContext::Fn` for
 //!   every wire admitted by its `DomainFastPathApplies` prefix/tier gate, which
 //!   mirrors the Echo dispatcher's per-family `Tier*` gates (`TierStorage`,
-//!   `TierSearch`, `TierTerminal`, `TierOutputChannel`, `TierDebug`,
-//!   `TierTasks` and `TierSCM`); every one of the 161 descriptor rows is
-//!   classified into its domain family and follows only its own tier gate.
+//!   `TierSearch`, `TierTerminal`, `TierOutputChannel`, `TierDebug` and
+//!   `TierSCM`); every one of the 161 descriptor rows is classified into its
+//!   domain family and follows only its own tier gate, except the stock-owned
+//!   `tasks:*` rows which are classified as `Tasks` and never admitted.
 //!   Provider-relay wires that await provider callbacks or forward to Cocoon
 //!   (`auth:*`, `scm:createSourceControl`,
 //!   `debug:startDebugging`/`:stopDebugging`/
 //!   `:getSessions`, `decorations:get`) and uncovered wires without a
-//!   Vocabulary/Channel constant (`tasks:fetchTasks`, `tasks:taskExecutions`,
-//!   `git:status`, `progress:report`) stay on the Echo dispatcher.
+//!   Vocabulary/Channel constant (`git:status`, `progress:report`) stay on the
+//!   Echo dispatcher; `tasks:*`/`tasks.*` always forward to Cocoon.
 //! - `Remaining::Decode` holds the decode rules for the 59 rows not mapped by
 //!   the original `Decode::Fn` match (`commands:execute*`, `themes:set`,
 //!   `keybinding:*`, `localPty:attachToProcess` / `:detachFromProcess` /

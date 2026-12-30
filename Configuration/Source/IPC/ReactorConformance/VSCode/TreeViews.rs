@@ -20,17 +20,21 @@
 //!
 //! - VS Code keeps per-item tree nodes (handles, children, collapsible and
 //!   selection state, checkboxes) in the extension-host `ExtHostTreeView` and
-//!   the main-thread `TreeViewDataProvider`. Mountain's registry row holds only
-//!   the view's static options, provider/sidecar identity, text fields and
-//!   visibility; item-level expansion, selection, checkbox and refresh-event
-//!   behaviour is not modelled by this state and is not asserted.
+//!   the main-thread `TreeViewDataProvider`. Mountain's registry row now holds
+//!   the view's static options, provider/sidecar identity, text fields,
+//!   visibility, per-item checkbox state, per-item expansion state and the
+//!   ordered selection; tree item children/handles, active-item focus,
+//!   reveal/refresh event payloads and scroll/column state remain owned by the
+//!   stock renderer and extension host and are not asserted.
 //! - VS Code's `ExtHostTreeViews.$setVisible` throws `NoTreeViewError` for an
 //!   unknown view id when `isVisible` is true (`extHostTreeViews.ts:287-296`)
 //!   and `$setExpanded`/`$changeCheckboxState` throw for unknown ids;
-//!   Mountain's `SetVisible` and `Update` are no-ops for an absent id. The
-//!   checks assert the no-op only as a state invariant (an absent id never
-//!   creates a row) and use present ids for every update that must be
-//!   observable.
+//!   Mountain's state-level `SetVisible`, `SetExpanded`, `SetSelection` and
+//!   `Update` remain no-ops for an absent id (asserted as a state invariant:
+//!   an absent id never creates a row), while the host-boundary
+//!   `TreeViewProvider` helpers and the `tree:hasResolve` /
+//!   `tree:checkboxChanged` IPC handlers refuse unknown ids with
+//!   `TreeViewProviderNotFound`.
 //! - Mountain's `TreeViewStateDTO` enforces byte caps on the view identifier,
 //!   sidecar identifier, title, description, message and badge. Those caps are
 //!   Mountain validation, not VS Code expectations, so they are not asserted.
@@ -650,6 +654,98 @@ pub fn Fn() -> Suite {
 					);
 
 					assert!(!Ran.load(std::sync::atomic::Ordering::SeqCst));
+
+					assert!(!State.Contains("workbench.view.missing"));
+
+					assert_eq!(State.Count(), 1);
+				});
+			},
+		));
+
+		// Oracle: extHostTreeViews.ts:271-285 (`$setExpanded` records per-item
+		// expansion and `$setSelectionAndFocus` replaces the ordered selected
+		// handles) and :298-304 (`$changeCheckboxState` records per-item
+		// checkbox state). Mountain's TreeViewStateDTO owns per-item
+		// CheckboxStates, ExpandedNodes and SelectedHandles; the state methods
+		// update an existing view only.
+		Checks.push(Verify(
+			"per-item-expansion-and-selection-state",
+			"VSCode::TreeViews::Items",
+			Family,
+			|| {
+				let State = TreeViewsState::default();
+
+				Run(async {
+					State
+						.AddOrUpdate(
+							"workbench.view.explorer".to_string(),
+							TreeView("workbench.view.explorer"),
+						)
+						.await;
+
+					State
+						.SetExpanded(
+							"workbench.view.explorer",
+							"item-a",
+							true,
+						)
+						.await;
+
+					State
+						.SetExpanded(
+							"workbench.view.explorer",
+							"item-b",
+							false,
+						)
+						.await;
+
+					State
+						.SetSelection(
+							"workbench.view.explorer",
+							vec![
+								"item-a".to_string(),
+								"item-b".to_string(),
+							],
+						)
+						.await;
+
+					let Stored = State
+						.Get("workbench.view.explorer")
+						.expect("stored view");
+
+					assert_eq!(
+						Stored.ExpandedNodes.get("item-a"),
+						Some(&true)
+					);
+
+					assert_eq!(
+						Stored.ExpandedNodes.get("item-b"),
+						Some(&false)
+					);
+
+					assert_eq!(
+						*Stored.SelectedHandles,
+						vec![
+							"item-a".to_string(),
+							"item-b".to_string()
+						]
+					);
+
+					// Per-item state updates never create an absent view.
+					State
+						.SetExpanded(
+							"workbench.view.missing",
+							"item-a",
+							true,
+						)
+						.await;
+
+					State
+						.SetSelection(
+							"workbench.view.missing",
+							vec!["item-a".to_string()],
+						)
+						.await;
 
 					assert!(!State.Contains("workbench.view.missing"));
 

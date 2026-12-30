@@ -50,13 +50,13 @@ pub async fn Fn(
 	// this wait the first call returns `ClientNotConnected`, the workbench
 	// caches an empty list, and the Explorer never recovers without a manual
 	// refresh. 5000 ms chosen from boot-trace observation.
-	let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
+	let _ = Vine::Client::Connection::WaitForClientConnection::Fn(
 		"cocoon-main",
 		5000,
 	)
 	.await;
 
-	match crate::Vine::Client::Dispatch::SendRequest::Fn(
+	match Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		"$getChildren".to_string(),
 		Parameters,

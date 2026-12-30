@@ -4,15 +4,16 @@
 //!
 //! - `Fn(<Environment>, <ViewIdentifier>) -> Result<Value,
 //!   Error_Common::Enum>`: reads `ActiveTreeViews` and returns `{Badge,
-//!   CanSelectMany, Description, HasHandleDrag, HasHandleDrop, IsVisible,
-//!   Message, Title, ViewIdentifier}` JSON.
+//!   CanSelectMany, Description, ExpandedNodes, HasHandleDrag, HasHandleDrop,
+//!   IsVisible, Message, SelectedHandles, Title, ViewIdentifier}` JSON.
 //! - Refuses an unknown view with
 //!   `Error_Common::Enum::TreeViewProviderNotFound` (mechanism:
 //!   `Option`/`match` on the `read` result).
 //!
 //! ## Limits
 //!
-//! - Does not persist tree items or per-item state.
+//! - Does not persist tree item children or handles; only the per-item
+//!   expansion map and the ordered selection are persisted.
 
 /// Persists the current state of a tree view as JSON.
 ///
@@ -34,14 +35,27 @@ pub(crate) async fn Fn(
 	let state =
 		env.ApplicationState.Feature.TreeViews.Get(&view_identifier).map(
 			|view| {
+				let Expanded:serde_json::Map<String, serde_json::Value> = view
+					.ExpandedNodes
+					.iter()
+					.map(|(Handle, Flag)| {
+						(
+							Handle.to_string(),
+							serde_json::Value::Bool(*Flag),
+						)
+					})
+					.collect();
+
 				json!({
 					"Badge": view.Badge,
 					"CanSelectMany": view.CanSelectMany,
 					"Description": view.Description,
+					"ExpandedNodes": Expanded,
 					"HasHandleDrag": view.HasHandleDrag,
 					"HasHandleDrop": view.HasHandleDrop,
 					"IsVisible": view.IsVisible,
 					"Message": view.Message,
+					"SelectedHandles": view.SelectedHandles.as_ref().clone(),
 					"Title": view.Title,
 					"ViewIdentifier": view_identifier.clone(),
 				})

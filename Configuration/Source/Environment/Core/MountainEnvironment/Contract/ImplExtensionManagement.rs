@@ -411,7 +411,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		// activation event. The reply is `true` when the id is in the ext
 		// host's `myRegistry` and activation was attempted, `false` when the
 		// ext host ignored an unknown id.
-		let Outcome = crate::Vine::Client::Dispatch::SendRequest::Fn(
+		let Outcome = Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			"$activate".to_string(),
 			serde_json::json!({

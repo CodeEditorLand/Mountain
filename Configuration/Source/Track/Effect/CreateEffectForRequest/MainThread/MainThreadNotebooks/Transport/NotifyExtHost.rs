@@ -19,7 +19,7 @@ pub async fn Fn(Method:&str, Parameters:Value) {
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	{
-		match crate::Vine::Client::Dispatch::SendNotification::Fn(
+		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			Method.to_string(),
 			Parameters,

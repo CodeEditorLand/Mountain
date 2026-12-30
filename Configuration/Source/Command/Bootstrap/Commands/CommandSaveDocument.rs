@@ -95,7 +95,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		// hung extension host can't block the user's save gesture.
 		match tokio::time::timeout(
 			std::time::Duration::from_millis(1500),
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"document.willSave".to_string(),
 				json!({ "notebook": IsNotebook, "reason": 1, "uri": URIVal }),
@@ -172,7 +172,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			},
 		};
 
-		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 
 			"$acceptModelSaved".to_string(),

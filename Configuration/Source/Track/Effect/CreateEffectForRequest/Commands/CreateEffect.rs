@@ -107,7 +107,7 @@ pub fn Fn<R:Runtime>(
 
 					#[cfg(not(feature = "ReactorBestEffort"))]
 					{
-						match crate::Vine::Client::Dispatch::SendNotification::Fn(
+						match Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 
 							"$acceptCommandExecuted".to_string(),
@@ -264,7 +264,7 @@ pub fn Fn<R:Runtime>(
 				// activation at the 5 s relay timeout. Spawn the activation
 				// request and answer immediately.
 				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-					match crate::Vine::Client::Dispatch::SendRequest::Fn(
+					match Vine::Client::Dispatch::SendRequest::Fn(
 						"cocoon-main",
 						"$activateByEvent".to_string(),
 						json!({

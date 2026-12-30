@@ -99,7 +99,7 @@ pub async fn Fn(
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		let _ = Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelChanged".to_string(),
 			serde_json::json!([

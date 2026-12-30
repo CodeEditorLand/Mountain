@@ -64,7 +64,7 @@ pub(crate) async fn Fn(
 
 			#[cfg(not(feature = "ReactorBestEffort"))]
 			{
-				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+				match Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					"ExtHostPower$onDidSuspend".to_string(),
 					json!([]),
@@ -98,7 +98,7 @@ pub(crate) async fn Fn(
 
 			#[cfg(not(feature = "ReactorBestEffort"))]
 			{
-				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+				match Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					"ExtHostPower$onDidResume".to_string(),
 					json!([]),

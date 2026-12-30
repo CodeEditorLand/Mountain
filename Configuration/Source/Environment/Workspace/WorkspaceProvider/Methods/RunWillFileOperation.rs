@@ -16,7 +16,7 @@ impl MountainEnvironment {
 
 		Files:Vec<Value>,
 	) -> Vec<String> {
-		if !crate::Vine::Client::Connection::IsClientConnected::Fn(
+		if !Vine::Client::Connection::IsClientConnected::Fn(
 			crate::Relay::Target::Const,
 		) {
 			return Vec::new();
@@ -39,7 +39,7 @@ impl MountainEnvironment {
 			_ => DefaultWillFileOperationTimeoutMilliseconds,
 		};
 
-		let Reply = match crate::Vine::Client::Dispatch::SendRequest::Fn(
+		let Reply = match Vine::Client::Dispatch::SendRequest::Fn(
 			&crate::Relay::Target::Const.to_string(),
 			"$onWillRunFileOperation".to_string(),
 			json!({

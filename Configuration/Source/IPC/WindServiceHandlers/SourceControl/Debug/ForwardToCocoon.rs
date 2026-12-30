@@ -23,8 +23,8 @@ pub(super) async fn Fn(
 
 	let payload = CocoonPayload::Fn(arguments);
 
-	if crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
-		Ok(crate::Vine::Client::Dispatch::SendRequest::Fn(
+	if Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
+		Ok(Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			command.to_string(),
 			payload,

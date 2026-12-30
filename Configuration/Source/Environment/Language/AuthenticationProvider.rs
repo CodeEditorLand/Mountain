@@ -1000,7 +1000,7 @@ impl Authentication::Trait for MountainEnvironment {
 
 		Tokens:Value,
 	) -> Result<(), Error_Common::Enum> {
-		crate::Vine::Client::Dispatch::SendNotification::Fn(
+		Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens"
 				.to_string(),

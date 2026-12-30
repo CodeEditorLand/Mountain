@@ -397,7 +397,7 @@ pub(crate) async fn Fn(
 	// `ExtHostLanguages.$acceptSyntaxHighlightingThemeChanged`; `themes:set`
 	// separately sends `$acceptActiveColorTheme` for the active theme kind.
 	if key == "workbench.colorTheme" {
-		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 
 			"$acceptSyntaxHighlightingThemeChanged".to_string(),

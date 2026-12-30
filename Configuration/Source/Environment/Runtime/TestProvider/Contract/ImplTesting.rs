@@ -1119,7 +1119,7 @@ impl Testing::Trait for MountainEnvironment {
 			return Ok(());
 		}
 
-		if let Err(Error) = crate::Vine::Client::Dispatch::SendRequest::Fn(
+		if let Err(Error) = Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar.unwrap_or_default(),
 			"test.refreshTests".to_string(),
 			json!({ "controllerID": ControllerID }),

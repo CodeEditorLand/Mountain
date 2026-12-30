@@ -15,8 +15,8 @@ pub async fn Fn(
 	// Best-effort webview panel snapshot before the renderer reload wipes
 	// in-memory state. 1.5s budget: a slow serializer can hold up the
 	// reload, but only briefly - past the budget we proceed without state.
-	if crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
-		let SerializeCall = crate::Vine::Client::Dispatch::SendRequest::Fn(
+	if Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
+		let SerializeCall = Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			"ExtHostWebviewPanels$serializeAllWebviewPanels".to_string(),
 			Value::Array(Vec::new()),

@@ -32,7 +32,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	{
-		match crate::Vine::Client::Dispatch::SendNotification::Fn(
+		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDiagnosticsChanged".to_string(),
 			json!({ "entries": Entries, "owner": Owner, "uris": URIs }),

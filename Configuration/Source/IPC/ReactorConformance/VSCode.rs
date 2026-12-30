@@ -67,7 +67,8 @@
 //!   `ReactorKeybindings` is compiled; otherwise it reports one `Unsupported`
 //!   check.
 //! - `VSCode::OutputChannels` exercises the real `OutputChannels` table and
-//!   `OutputChannelStateDTO` content methods against
+//!   `OutputChannelStateDTO` content methods (append, replace, clear) plus
+//!   insert-only-when-absent registration against
 //!   `workbench/services/output/common/output.ts`,
 //!   `workbench/api/common/extHostOutput.ts` and
 //!   `workbench/contrib/output/test/browser/outputServices.test.ts` when
@@ -100,7 +101,8 @@
 //!   `workbench/contrib/tasks/common/tasks.ts` when `ReactorTasks` is compiled;
 //!   otherwise it reports one `Unsupported` check.
 //! - `VSCode::Documents` exercises the real `Documents` open-document registry
-//!   and `DocumentStateDTO` text-model methods against
+//!   and `DocumentStateDTO` text-model methods (including upstream
+//!   majority-EOL mixed-ending normalisation) against
 //!   `workbench/api/common/extHostDocumentsAndEditors.ts`,
 //!   `workbench/api/common/extHostDocumentData.ts`,
 //!   `workbench/api/test/browser/extHostDocumentsAndEditors.test.ts`,
@@ -124,7 +126,8 @@
 //!   `ReactorExtensionState` is compiled; otherwise it reports one
 //!   `Unsupported` check.
 //! - `VSCode::TreeViews` exercises the real `TreeViews` reactor-backed registry
-//!   and `TreeViewStateDTO` view row against
+//!   and `TreeViewStateDTO` view row (view-level fields plus per-item
+//!   expansion, ordered selection and checkbox state) against
 //!   `workbench/api/common/extHostTreeViews.ts`,
 //!   `workbench/api/browser/mainThreadTreeViews.ts` and
 //!   `workbench/api/test/browser/extHostTreeViews.test.ts` when
@@ -229,10 +232,11 @@
 //!   registration surfaces are encoded, together with the decoration cache and
 //!   type-key registry, lifecycle phases, when-clause evaluation, workspace
 //!   folder naming/index helpers and the workspace trust flag.
-//! - `VSCode::TreeViews` covers the view-level registry row only. VS Code's
-//!   per-item tree nodes (handles, children, expansion, selection, checkboxes
-//!   and refresh events) are not modelled by Mountain's view registry and are
-//!   not asserted. Mountain's byte caps on view identifiers and text fields are
+//! - `VSCode::TreeViews` covers the view-level registry row plus per-item
+//!   expansion, ordered selection and checkbox state. VS Code's tree item
+//!   children/handles, active-item focus, refresh-event payloads and scroll or
+//!   column state remain owned by the stock renderer/extension host and are not
+//!   asserted. Mountain's byte caps on view identifiers and text fields are
 //!   Mountain validation, not VS Code expectations, and are not asserted.
 //! - `VSCode::Webviews` covers the panel row and the view-provider/serializer
 //!   tables only. VS Code throws when a second serializer or view provider is

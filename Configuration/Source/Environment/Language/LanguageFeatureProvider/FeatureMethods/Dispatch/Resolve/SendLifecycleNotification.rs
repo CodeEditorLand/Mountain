@@ -63,7 +63,7 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 async fn Direct(Method:&str, Args:Value) {
 	if let Err(Error) = match Method {
 		"$releaseCompletionItems" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseCompletionItems".to_string(),
 				Args,
@@ -72,7 +72,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseCodeActions" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseCodeActions".to_string(),
 				Args,
@@ -81,7 +81,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseInlayHints" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseInlayHints".to_string(),
 				Args,
@@ -90,7 +90,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseDocumentLinks" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseDocumentLinks".to_string(),
 				Args,
@@ -99,7 +99,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseWorkspaceSymbols" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseWorkspaceSymbols".to_string(),
 				Args,
@@ -108,7 +108,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releasePasteEdits" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releasePasteEdits".to_string(),
 				Args,
@@ -117,7 +117,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseDocumentOnDropEdits" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseDocumentOnDropEdits".to_string(),
 				Args,
@@ -126,7 +126,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseCodeLenses" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseCodeLenses".to_string(),
 				Args,
@@ -135,7 +135,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseHover" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseHover".to_string(),
 				Args,
@@ -144,7 +144,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseSignatureHelp" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseSignatureHelp".to_string(),
 				Args,
@@ -153,7 +153,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseDocumentSemanticTokens" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseDocumentSemanticTokens".to_string(),
 				Args,
@@ -162,7 +162,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseCallHierarchy" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseCallHierarchy".to_string(),
 				Args,
@@ -171,7 +171,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$releaseTypeHierarchy" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$releaseTypeHierarchy".to_string(),
 				Args,
@@ -180,7 +180,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$handleInlineCompletionDidShow" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$handleInlineCompletionDidShow".to_string(),
 				Args,
@@ -189,7 +189,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$handleInlineCompletionPartialAccept" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$handleInlineCompletionPartialAccept".to_string(),
 				Args,
@@ -198,7 +198,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$handleInlineCompletionEndOfLifetime" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$handleInlineCompletionEndOfLifetime".to_string(),
 				Args,
@@ -207,7 +207,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$handleInlineCompletionRejection" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$handleInlineCompletionRejection".to_string(),
 				Args,
@@ -216,7 +216,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$freeInlineCompletionsList" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$freeInlineCompletionsList".to_string(),
 				Args,
@@ -225,7 +225,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$handleInlineCompletionSetCurrentModelId" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$handleInlineCompletionSetCurrentModelId".to_string(),
 				Args,
@@ -234,7 +234,7 @@ async fn Direct(Method:&str, Args:Value) {
 		},
 
 		"$handleInlineCompletionSetProviderOption" => {
-			crate::Vine::Client::Dispatch::SendNotification::Fn(
+			Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
 				"$handleInlineCompletionSetProviderOption".to_string(),
 				Args,

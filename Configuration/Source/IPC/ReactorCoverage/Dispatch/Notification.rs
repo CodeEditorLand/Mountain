@@ -31,13 +31,13 @@ use crate::IPC::ReactorCoverage::Gap;
 /// Send one notification to the `cocoon-main` ext-host without waiting for a
 /// reply.
 pub async fn Fn(command:&str, Payload:Value) -> Result<Value, String> {
-	if !crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
+	if !Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
 		return Discard::Ack::Fn(Reason::New(
 			"Coverage:NotificationNotConnected",
 		));
 	}
 
-	match crate::Vine::Client::Dispatch::SendNotification::Fn(
+	match Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		command.to_string(),
 		Payload,

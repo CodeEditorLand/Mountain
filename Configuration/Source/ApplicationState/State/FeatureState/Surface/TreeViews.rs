@@ -11,6 +11,10 @@
 //!   the table.
 //! - `SetVisible(<ID>, <Visible>) -> ()`: flips `IsVisible` on the entry under
 //!   `<ID>`; a no-op when the view is not registered.
+//! - `SetExpanded(<ID>, <Handle>, <Expanded>) -> ()` and
+//!   `SetSelection(<ID>, <Handles>) -> ()`: record per-item expansion and the
+//!   ordered selection on the entry under `<ID>`; no-ops when the view is not
+//!   registered.
 //! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from
 //!   the stored view.
 //! - Refuses an unknown `<ID>`: `Get` returns `None` (mechanism: `Option`).
@@ -72,6 +76,10 @@ pub mod Count;
 pub mod Contains;
 
 pub mod SetVisible;
+
+pub mod SetExpanded;
+
+pub mod SetSelection;
 
 #[cfg(feature = "ReactorSurfaceState")]
 pub mod Update;

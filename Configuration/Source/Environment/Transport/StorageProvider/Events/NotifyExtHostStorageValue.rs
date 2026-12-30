@@ -27,7 +27,7 @@ pub(crate) async fn Fn(
 		return;
 	};
 
-	M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+	M!(Vine::Client::Dispatch::SendNotification::Fn(
 		WatchExtensionStorage::DefaultSideCarIdentifier.to_string(),
 
 		"ExtHostStorage$acceptValue".to_string(),

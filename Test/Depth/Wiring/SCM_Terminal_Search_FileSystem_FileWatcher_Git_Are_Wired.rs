@@ -214,19 +214,6 @@ fn Fn() {
 		],
 	);
 
-	Contains_All(
-		&Read_Tree(
-			"Configuration/Source/Track/Effect/CreateEffectForRequest/Git",
-		),
-		"Track Git.rs",
-		&[
-			"\"$gitExec\"",
-			"Duration::from_secs(30)",
-			"\"exitCode\": ExitCode",
-			"\"stdout\": Stdout",
-			"\"stderr\": Stderr",
-		],
-	);
 }
 
 use std::path::PathBuf;

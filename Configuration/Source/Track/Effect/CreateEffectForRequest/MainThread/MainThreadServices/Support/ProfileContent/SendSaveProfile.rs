@@ -22,7 +22,7 @@ pub async fn Fn(
 		);
 	}
 
-	let Result = crate::Vine::Client::Dispatch::SendRequest::Fn(
+	let Result = Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		"ExtHostProfileContentHandlers$saveProfile".to_string(),
 		json!([ID, Name, Content]),

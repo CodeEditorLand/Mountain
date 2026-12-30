@@ -29,9 +29,11 @@
 //!   (non-accepted outcomes logged with their bounded detail and kind); with
 //!   the feature off the original spawned awaited `SendNotification::Fn` call
 //!   is preserved.
-//! - Stored `Lines` come from `str::lines()` while the returned `content` is
-//!   the verbatim file read, so a trailing newline is not represented in
-//!   `Lines`.
+//! - Stored `Lines` and `EOL` come from the shared
+//!   `ApplicationState::Internal::TextProcessing::Fn` owner (upstream
+//!   `PieceTreeTextBufferBuilder` majority EOL selection and mixed-ending
+//!   normalisation), so a trailing newline is represented as a trailing empty
+//!   line; the returned `content` is the verbatim file read.
 //! - Language association is path-based only (`contributes.languages[].
 //!   filenames`/`.extensions` from the scanned extension snapshot); content
 //!   shebangs, `filenamePatterns` globs and user `files.associations` are not
@@ -93,12 +95,10 @@ pub async fn Fn(
 
 	match url::Url::parse(&URI) {
 		Ok(ParsedURI) => {
-			let Lines:Vec<String> =
-				Content.lines().map(|L| L.to_owned()).collect();
+			let (Lines, EOL) = AnalyzeTextLinesAndEOL(&Content);
 
 			let Document = DocumentStateDTO {
-				EOL:if Content.contains("\r\n") { "\r\n" } else { "\n" }
-					.to_owned(),
+				EOL,
 
 				Encoding:"utf-8".to_owned(),
 
@@ -176,7 +176,7 @@ pub async fn Fn(
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		let _ = Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 
 			"window.didChangeActiveTextEditor".to_string(),
@@ -199,6 +199,9 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	ApplicationState::{
+		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };

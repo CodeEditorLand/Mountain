@@ -13,7 +13,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let _ = Environment;
 
-	crate::Vine::Client::Dispatch::SendRequest::Fn(
+	Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		"ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind"
 			.to_string(),

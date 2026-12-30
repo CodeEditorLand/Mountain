@@ -43,15 +43,15 @@ pub async fn Fn(
 		return super::Notification::Fn(command, Payload).await;
 	}
 
-	if !crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
-		let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
+	if !Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
+		let _ = Vine::Client::Connection::WaitForClientConnection::Fn(
 			"cocoon-main",
 			3_000,
 		)
 		.await;
 	}
 
-	match crate::Vine::Client::Dispatch::SendRequest::Fn(
+	match Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		command.to_string(),
 		Payload,

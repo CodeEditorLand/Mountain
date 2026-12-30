@@ -68,10 +68,10 @@ macro_rules! forward_to_cocoon {
 			// 3-second WaitForClientConnection that serialized boot-time RPC
 			// and left dead-channel SendRequest running against a disconnected
 			// endpoint.
-			if crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main")
+			if Vine::Client::Connection::IsClientConnected::Fn("cocoon-main")
 
 			{
-				Ok(crate::Vine::Client::Dispatch::SendRequest::Fn(
+				Ok(Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
 
 					$command.to_string(),
@@ -657,10 +657,10 @@ pub mod Forward {
 
 				Failure::NotificationAccepted()
 			}
-		} else if crate::Vine::Client::Connection::IsClientConnected::Fn(
+		} else if Vine::Client::Connection::IsClientConnected::Fn(
 			"cocoon-main",
 		) {
-			match crate::Vine::Client::Dispatch::SendRequest::Fn(
+			match Vine::Client::Dispatch::SendRequest::Fn(
 				"cocoon-main",
 				Command.to_string(),
 				Payload,

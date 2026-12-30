@@ -21,7 +21,7 @@ pub async fn Fn(
 		Insert("current".to_string(), State.clone())
 	);
 
-	crate::Vine::Client::Dispatch::SendNotification::Fn(
+	Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState"
 			.to_string(),

@@ -503,8 +503,12 @@ writes into `Configuration/Generated/Rest/`.
     pubkey, passive Windows install mode) from the single `binary.updater`
     owner in `.vscode/land-config.json` only when it is enabled with a non-empty
     pubkey and endpoints, so unsigned builds never demand
-    `TAURI_SIGNING_PRIVATE_KEY`; and `Configuration/Build.rs` uses the
-    Cargo/Tauri defaults rather than custom command manifests.
+    `TAURI_SIGNING_PRIVATE_KEY`; the runtime `tauri-plugin-updater`
+    registration is gated behind the opt-in `TauriUpdater` feature (off by
+    default until the offline registry carries `minisign-verify`/`osakit`),
+    while the workbench update surface remains the `update:*` IPC handlers; and
+    `Configuration/Build.rs` uses the Cargo/Tauri defaults rather than custom
+    command manifests.
 
 - **Projected Editor Primitives.**
 

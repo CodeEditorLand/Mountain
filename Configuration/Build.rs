@@ -56,14 +56,18 @@
 //!   the resolved build environment when present, otherwise the same default
 //!   the `option_env!` consumer falls back to.
 //! - `MUST` also bake every other `option_env!` key Mountain's sources read
-//!   (`Bundle`, `Compiler`, `MistDNS`, `NetworkCocoonPort`,
-//!   `NetworkMountainPort`, `Pack`, `Profile`, `TierAuth`,
-//!   `TierCommandEventBroadcast`, `TierDebug`, `TierEncryption`,
-//!   `TierFileSystem`, `TierLanguageFeatures`, `TierModel`, `TierNativeHost`,
+//!   (`Bundle`, `Compiler`, `NetworkCocoonPort`, `NetworkMountainPort`, `Pack`,
+//!   `Profile`, `TierAuth`, `TierDebug`, `TierEncryption`, `TierFileSystem`,
+//!   `TierLanguageFeatures`, `TierModel`, `TierNativeHost`,
 //!   `TierOutputChannel`, `TierSCM`, `TierSearch`, `TierStorage`, `TierTasks`,
 //!   `TierTerminal`, `TierTreeView`, `TierWebSocket`) when the resolved build
 //!   environment sets it, and watch it with `cargo:rerun-if-env-changed`; an
 //!   absent key stays unset so the consumer's `option_env!` fallback applies.
+//! - `MUST` watch every `Hosted::Environment::Registry` row with
+//!   `Scope::Baked` (`MistDNS`, `TierCommandEventBroadcast`) so a changed
+//!   build-only input reruns this script and rewrites the generated
+//!   `OUT_DIR/EnvironmentSnapshot.rs` snapshot; product identity and tier
+//!   capabilities resolve through their generated owners and are not baked.
 //! - `MUST` emit `cargo:rustc-env=LAND_BUILD_ROUTE=<preset>` from the build's
 //!   `LandPreset` env (default `Sidecar`; the legacy `Electron` preset maps to
 //!   `Sidecar` so the Tauri app keeps its window) so the packaged app opens the
@@ -163,24 +167,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		println!("cargo:rerun-if-env-changed={Key}");
 	}
 
-	// Build-profile keys the runtime resolves through the baked environment
-	// snapshot (`LandFixTier::Baked.Resolve`) rather than through an
-	// `option_env!` occurrence. They are not found by the `option_env!` scan
-	// below, so watch them explicitly: a changed resolved value must rerun
-	// this script and rewrite the `OUT_DIR/EnvironmentSnapshot.rs` snapshot
-	// with the new profile/overlay value. Without this watch a plain
-	// `TierCommandEventBroadcast=On cargo build` (no feature change) would
-	// reuse a cached script output and keep the previous baked value.
-	const RESOLVED_PROFILE_KEYS:&[&str] = &[
-		"ProductFlavor",
-		"TierIPC",
-		"TierWebSocket",
-		"TierCommandEventBroadcast",
-		"MistDNS",
-	];
-
-	for Key in RESOLVED_PROFILE_KEYS {
-		println!("cargo:rerun-if-env-changed={Key}");
+	// Build-only runtime inputs the snapshot bakes (`Hosted::Environment::
+	// Registry` rows with `Scope::Baked`) are resolved through
+	// `LandFixTier::Baked.Resolve`, not through an `option_env!` occurrence.
+	// Their names come from the one environment registry, so a changed resolved
+	// value reruns this script and rewrites `OUT_DIR/EnvironmentSnapshot.rs`
+	// without a local key list; product identity and tier capabilities resolve
+	// through their generated owners and are not baked here.
+	for Row in Hosted::Environment::Registry::Rows() {
+		if Row.Scope == Hosted::Environment::Registry::Scope::Baked {
+			println!("cargo:rerun-if-env-changed={}", Row.Name);
+		}
 	}
 
 	// Every other `option_env!` key Mountain's sources read is discovered by

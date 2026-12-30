@@ -56,6 +56,8 @@ pub(crate) async fn Fn(
 
 		Description:None,
 
+		ExpandedNodes:std::sync::Arc::new(bbtree::BBTreeMap::new()),
+
 		HasHandleDrag:options_dto.HasHandleDrag,
 
 		HasHandleDrop:options_dto.HasHandleDrop,
@@ -67,6 +69,8 @@ pub(crate) async fn Fn(
 		Message:None,
 
 		Provider:None,
+
+		SelectedHandles:std::sync::Arc::new(Vec::new()),
 
 		SideCarIdentifier:Some("cocoon-main".to_string()),
 

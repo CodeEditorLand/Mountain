@@ -1,12 +1,12 @@
-//! # TrackTest::Derivation::Chain::KeepsTheDispatchSequence: Asserts 28 domains in order, Shim first, Workspace after Debug, MainThread last, and `Order` equal to position.
+//! # TrackTest::Derivation::Chain::KeepsTheDispatchSequence: Asserts 27 domains in order, Shim first, Workspace after Debug, MainThread last, and `Order` equal to position.
 
-/// Asserts 28 domains in order, Shim first, Workspace after Debug, MainThread
+/// Asserts 27 domains in order, Shim first, Workspace after Debug, MainThread
 /// last, and `Order` equal to position.
 #[test]
 fn Fn() {
 	let Model = Model();
 
-	assert_eq!(Model.Domain.len(), 28);
+	assert_eq!(Model.Domain.len(), 27);
 
 	assert_eq!(Model.Domain[0].Name, "Shim");
 
@@ -14,9 +14,9 @@ fn Fn() {
 
 	assert_eq!(Model.Domain[19].Name, "Workspace");
 
-	assert_eq!(Model.Domain[26].Name, "Authentication");
+	assert_eq!(Model.Domain[25].Name, "Authentication");
 
-	assert_eq!(Model.Domain[27].Name, "MainThread");
+	assert_eq!(Model.Domain[26].Name, "MainThread");
 
 	for Each in &Model.Domain {
 		assert_eq!(

@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Create(<URI>, <LanguageIdentifier>, <Content>) ->
-//!   Result<DocumentStateDTO, Error_Common::Enum>`: splits content into lines,
-//!   detects EOL, and starts at version 1.
+//!   Result<DocumentStateDTO, Error_Common::Enum>`: splits content into lines
+//!   and detects EOL through `ApplicationState::Internal::TextProcessing::Fn`
+//!   (upstream `PieceTreeTextBufferBuilder` majority-EOL selection and
+//!   mixed-ending normalisation), and starts at version 1.
 //! - `CreateUnsafe(...) -> Struct`: builds the DTO without validation from
 //!   trusted fields.
 //! - `GetText() -> String`: joins `Lines` with `EOL`.

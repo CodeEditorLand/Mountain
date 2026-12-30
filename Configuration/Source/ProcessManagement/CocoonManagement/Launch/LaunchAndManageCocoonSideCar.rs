@@ -545,7 +545,7 @@ pub(crate) async fn Fn(
 	let StatusBarEnvironment = Arc::clone(&Environment);
 
 	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-		match crate::Vine::Client::Connection::ConnectToSideCar::Fn(
+		match Vine::Client::Connection::ConnectToSideCar::Fn(
 			"cocoon-main".to_string(),
 			CocoonAddress.clone(),
 		)
@@ -558,7 +558,7 @@ pub(crate) async fn Fn(
 					CocoonAddress
 				);
 
-				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 
 					"ExtHostTelemetry$initializeTelemetryLevel".to_string(),
@@ -585,7 +585,7 @@ pub(crate) async fn Fn(
 						))
 						.await;
 
-						M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+						M!(Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 
 							"ExtHostTelemetry$initializeTelemetryLevel"

@@ -10,8 +10,12 @@
 //! - `IsNative() -> bool` and `IsProxy() -> bool`: true when `Provider` or
 //!   `SideCarIdentifier` is `Some`.
 //! - `CheckboxStates` holds per-item checkbox state keyed by tree item handle
-//!   (written by the `tree:checkboxChanged` IPC handler) and `HasResolve`
-//!   caches the `$hasResolve` answer (written by `tree:hasResolve`).
+//!   (written by the `tree:checkboxChanged` IPC handler), `ExpandedNodes`
+//!   holds per-item expansion state keyed by tree item handle, `SelectedHandles`
+//!   holds the ordered selection, and `HasResolve` caches the `$hasResolve`
+//!   answer (written by `tree:hasResolve`). `SetExpanded` and `SetSelection`
+//!   own the per-item state writes; `PersistTreeViewState` /
+//!   `RestoreTreeViewState` include them.
 //! - Refuses an identifier over 128 bytes or a text field over its cap
 //!   (mechanism: `Result` with `String`).
 //!
@@ -65,6 +69,12 @@ pub struct Struct {
 	/// Per-item checkbox state keyed by tree item handle.
 	pub CheckboxStates:Arc<BBTreeMap<String, bool>>,
 
+	/// Per-item expansion state keyed by tree item handle.
+	pub ExpandedNodes:Arc<BBTreeMap<String, bool>>,
+
+	/// Ordered selected tree item handles.
+	pub SelectedHandles:Arc<Vec<String>>,
+
 	/// Whether the provider implements `resolveTreeItem` (`$hasResolve`).
 	pub HasResolve:bool,
 }
@@ -80,6 +90,10 @@ pub mod SetTitle;
 pub mod SetDescription;
 
 pub mod SetBadge;
+
+pub mod SetExpanded;
+
+pub mod SetSelection;
 
 pub mod IsNative;
 

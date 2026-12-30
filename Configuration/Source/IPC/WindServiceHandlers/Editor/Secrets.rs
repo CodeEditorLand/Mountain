@@ -18,11 +18,14 @@
 //!
 //! ## Surface descriptor projection
 //!
-//! - The channel row `secrets:workbench` projects to a `HostBoundaryIPC`
-//!   `Stream`/request descriptor through `DeriveTransport::Transport::Project::
-//!   SurfaceDescriptor`; this handler is its Mountain owner. The fold of the
-//!   handler onto `Common::Surface::Runtime::{Surface, Bridge}` is recorded on
-//!   task-52 (surface-migration-owner).
+//! - The `secrets:workbench` wire projects through
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor` to
+//!   `HostBoundaryIPC:IPC.secrets:workbench` (`Command`), the prefix channel
+//!   `HostBoundaryIPC:Channel.IPC/secrets` (`Stream`) and the handler row
+//!   `WorkbenchService:Handler.secrets:workbench` (`RequestResponse`); this
+//!   handler is the Mountain consumer. The fold of the handler onto
+//!   `Common::Surface::Runtime::{Surface, Bridge}` is recorded on task-52
+//!   (surface-migration-owner).
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

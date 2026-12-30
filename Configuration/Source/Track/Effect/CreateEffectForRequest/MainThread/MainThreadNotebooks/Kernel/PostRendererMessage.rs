@@ -27,7 +27,7 @@ pub async fn Fn(
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	{
-		match crate::Vine::Client::Dispatch::SendNotification::Fn(
+		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"ExtHostNotebookRenderers$postRendererMessage".to_string(),
 			json!([EditorID, RendererID, Message]),

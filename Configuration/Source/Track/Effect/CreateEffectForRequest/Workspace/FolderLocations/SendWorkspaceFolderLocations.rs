@@ -32,7 +32,7 @@ pub(in super::super) async fn Fn(
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	{
-		match crate::Vine::Client::Dispatch::SendNotification::Fn(
+		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"ExtHostWorkspace$acceptWorkspaceFolderLocations".to_string(),
 			json!([Data]),

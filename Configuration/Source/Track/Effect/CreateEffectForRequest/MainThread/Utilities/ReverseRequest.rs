@@ -13,7 +13,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let _ = run_time;
 
-	crate::Vine::Client::Dispatch::SendRequest::Fn(
+	Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		Method.to_string(),
 		Parameters,

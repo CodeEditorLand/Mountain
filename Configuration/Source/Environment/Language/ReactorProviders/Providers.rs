@@ -37,6 +37,11 @@
 //!   `Reactor::Capability` coverage (each kind requires a capability with a
 //!   `Fallback::Legacy` policy) and the `Reactor::Routing` compatible/parity
 //!   reports of the descriptor plan.
+//! - `SurfaceDescriptor::Rows(&Catalog)` projects the catalog into the one
+//!   canonical `Common::Surface::Descriptor::Struct` primitive (`Provider`
+//!   kind, `ProviderRegistration` pattern) and `SurfaceDescriptor::Validate`
+//!   checks the rows and their universal contract graph; no parallel
+//!   descriptor table exists.
 //! - `Catalog::Current()` builds once per process behind `OnceLock`.
 //!
 //! ## Limits
@@ -66,3 +71,5 @@ pub mod Protocols;
 pub mod RegistrationWire;
 
 pub mod Summary;
+
+pub mod SurfaceDescriptor;

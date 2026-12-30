@@ -50,7 +50,7 @@ pub(crate) async fn Fn(ProviderID:&str, Added:Vec<Value>, Removed:Vec<Value>) {
 		feature = "ReactorBestEffort"
 	)))]
 	{
-		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$onDidChangeAuthenticationSessions".to_string(),
 			Payload,

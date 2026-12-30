@@ -137,7 +137,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 						#[cfg(not(feature = "ReactorBestEffort"))]
 						{
-							match crate::Vine::Client::Dispatch::SendNotification::Fn(
+							match Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 
 								"$onDidGrantWorkspaceTrust".to_string(),
@@ -174,7 +174,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 					#[cfg(not(feature = "ReactorBestEffort"))]
 					{
-						match crate::Vine::Client::Dispatch::SendNotification::Fn(
+						match Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 
 							"$onDidChangeWorkspaceTrustedFolders"
@@ -252,7 +252,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 					#[cfg(not(feature = "ReactorBestEffort"))]
 					{
-						match crate::Vine::Client::Dispatch::SendNotification::Fn(
+						match Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 
 							"$onDidGrantWorkspaceTrust".to_string(),
@@ -289,7 +289,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 				#[cfg(not(feature = "ReactorBestEffort"))]
 				{
-					match crate::Vine::Client::Dispatch::SendNotification::Fn(
+					match Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"$onDidChangeWorkspaceTrustedFolders".to_string(),
 						serde_json::json!({ "trusted": Persisted }),
@@ -442,7 +442,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 				#[cfg(not(feature = "ReactorBestEffort"))]
 				{
-					match crate::Vine::Client::Dispatch::SendNotification::Fn(
+					match Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"$onDidGrantWorkspaceTrust".to_string(),
 						serde_json::json!({}),
@@ -475,7 +475,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 			#[cfg(not(feature = "ReactorBestEffort"))]
 			{
-				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+				match Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					"$onDidChangeWorkspaceTrustedFolders".to_string(),
 					serde_json::json!({ "trusted": Trusted }),
@@ -2246,7 +2246,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let _SessionGuard = SearchSessionGuard(Session);
 
-		let Outcome = crate::Vine::Client::Dispatch::SendRequest::Fn(
+		let Outcome = Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
 			"search.provideFileSearchResults".to_string(),
 			json!({
@@ -2383,7 +2383,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let _SessionGuard = SearchSessionGuard(Session);
 
-		let Outcome = crate::Vine::Client::Dispatch::SendRequest::Fn(
+		let Outcome = Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
 			"search.provideTextSearchResults".to_string(),
 			json!({

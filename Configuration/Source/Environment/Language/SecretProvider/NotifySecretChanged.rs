@@ -50,7 +50,7 @@ pub(crate) async fn Fn(ExtensionIdentifier:&str, Key:&str) {
 		feature = "ReactorBestEffort"
 	)))]
 	{
-		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$onDidChangePassword".to_string(),
 			Payload,

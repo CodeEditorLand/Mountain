@@ -42,7 +42,7 @@ pub(in super::super::super) async fn Fn(Models:Vec<String>) {
 		feature = "ReactorBestEffort"
 	)))]
 	{
-		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			Wire.to_string(),
 			Payload,

@@ -750,7 +750,7 @@ impl Notebook::Trait for MountainEnvironment {
 
 		OtherViewTypeFileTargets:Value,
 	) -> Result<Value, Error_Common::Enum> {
-		crate::Vine::Client::Dispatch::SendRequest::Fn(
+		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			"ExtHostNotebook$searchInNotebooks".to_string(),
 			json!([
@@ -782,7 +782,7 @@ impl Notebook::Trait for MountainEnvironment {
 
 		CellHandles:Vec<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		crate::Vine::Client::Dispatch::SendRequest::Fn(
+		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			"ExtHostNotebookKernels$executeCells".to_string(),
 			json!([KernelHandle, NotebookURI, CellHandles]),
@@ -807,7 +807,7 @@ impl Notebook::Trait for MountainEnvironment {
 
 		CellHandles:Vec<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		crate::Vine::Client::Dispatch::SendRequest::Fn(
+		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			"ExtHostNotebookKernels$cancelCells".to_string(),
 			json!([KernelHandle, NotebookURI, CellHandles]),
