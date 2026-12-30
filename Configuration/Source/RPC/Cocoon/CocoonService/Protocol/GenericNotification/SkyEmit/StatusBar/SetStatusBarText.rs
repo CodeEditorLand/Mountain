@@ -15,6 +15,7 @@
 
 /// Update a status-bar item's text through `sky://statusbar/update`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	// swallow-policy: justified: best-effort status-bar telemetry emit; failure must not affect the caller
 	let _ = LogSkyEmit(
 		&Environment.ApplicationHandle,
 		"sky://statusbar/update",

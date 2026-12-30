@@ -159,7 +159,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 	Progress,
-	Terminal,
+	Services::Surface::Terminal,
 	URIHandler,
 };
 

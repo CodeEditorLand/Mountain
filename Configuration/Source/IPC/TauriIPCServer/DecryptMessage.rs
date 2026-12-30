@@ -76,7 +76,7 @@ pub(crate) fn Fn(
 	let Text = std::str::from_utf8(&in_out)
 		.map_err(|Error| format!("Failed to deserialize Message: {Error}"))?;
 
-	let Limit = Hosted::Boundary::Limit::Default::Fn();
+	let Limit = Hosted::Boundary::Limit::Default();
 
 	Ok({
 		let Eliminated:TauriIPCMessage = Deserialize::deserialize(

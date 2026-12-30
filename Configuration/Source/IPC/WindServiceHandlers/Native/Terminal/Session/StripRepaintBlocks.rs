@@ -66,6 +66,8 @@ fn FindBytes(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
 
 #[cfg(test)]
 mod Tests {
+	use std::fmt::Write as _;
+
 	use super::Fn as StripRepaintBlocks;
 
 	fn Lines(Range:std::ops::RangeInclusive<u32>) -> String {
@@ -140,5 +142,3 @@ mod Tests {
 		assert_eq!(StripRepaintBlocks(Input), Input.to_vec());
 	}
 }
-
-use std::fmt::Write as _;

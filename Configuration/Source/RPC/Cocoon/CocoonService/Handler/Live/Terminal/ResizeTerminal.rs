@@ -78,8 +78,8 @@ use serde_json::json;
 use tonic::{Response, Status};
 use Common::{
 	Environment::Requires::Trait as _,
-	Terminal,
-	Terminal::Provider::Trait as _,
+	Services::Surface::Terminal,
+	Services::Surface::Terminal::Provider::Trait as _,
 };
 use Vine::Generated::{Empty, ResizeTerminalRequest};
 

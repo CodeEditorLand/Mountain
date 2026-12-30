@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Views"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, &str, usize)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, &'static str, usize)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -20,12 +20,14 @@
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
 /// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
-	"Store/Adapters", "Store/Boundaries", "Store/Candidates", "Store/Capabilities", "Store/Changes", "Store/Channels", "Store/Checks", "Store/Columns", "Store/Commands", "Store/Compositions", "Store/Concepts", "Store/Conditions", "Store/Connections", "Store/Constraint", "Store/Consumers", "Store/ControlFlows",
-	"Store/Decisions", "Store/Deltas", "Store/Dialects", "Store/Env", "Store/Errors", "Store/Events", "Store/Exports", "Store/ExtensionPoints", "Store/Extensions", "Store/FactKinds", "Store/Features", "Store/Filters", "Store/FlowProjections", "Store/Freezes", "Store/Hooks", "Store/HostContracts",
-	"Store/HostEntries", "Store/HostOverrides", "Store/HostProviders", "Store/HostSubstitutions", "Store/HostTemplates", "Store/Hosts", "Store/Indexes", "Store/Keybindings", "Store/Listeners", "Store/Locks", "Store/Machines", "Store/Manifests", "Store/Mechanisms", "Store/Menus", "Store/Mined", "Store/Needs",
-	"Store/Obligations", "Store/Placements", "Store/Policy", "Store/Ports", "Store/Position", "Store/Probes", "Store/Proposals", "Store/Providers", "Store/Proxies", "Store/Rails", "Store/Readings", "Store/Reducers", "Store/References", "Store/Require", "Store/Requirement", "Store/Rounds",
+	"Store/Adapters", "Store/Boundaries", "Store/Candidates", "Store/Capabilities", "Store/Changes", "Store/Channels", "Store/Checks", "Store/Columns", "Store/Commands", "Store/Compositions", "Store/Concepts", "Store/Conditions", "Store/Connections", "Store/Constants", "Store/Constraint", "Store/Consumers",
+	"Store/ContributionAPIProposals", "Store/ContributionConfigurationKeys", "Store/ContributionContextKeys", "Store/ContributionExtensions", "Store/ContributionMeta", "Store/ContributionViewContainers", "Store/ContributionViews", "Store/ContributionWorkbenchModules", "Store/ControlFlows", "Store/Decisions", "Store/Deltas", "Store/Dialects", "Store/EffectClaims", "Store/Env", "Store/Errors", "Store/Events",
+	"Store/Exports", "Store/ExtensionPoints", "Store/Extensions", "Store/FactKinds", "Store/FactScans", "Store/FactSnapshots", "Store/Features", "Store/Filters", "Store/FlowProjections", "Store/Freezes", "Store/Hooks", "Store/HostContracts", "Store/HostEntries", "Store/HostOverrides", "Store/HostProviders", "Store/HostSubstitutions",
+	"Store/HostTemplates", "Store/Hosts", "Store/Indexes", "Store/Keybindings", "Store/LifecyclePhases", "Store/Listeners", "Store/Locks", "Store/Machines", "Store/Manifests", "Store/Mechanisms", "Store/Menus", "Store/Mined", "Store/Needs", "Store/Obligations", "Store/Packages", "Store/Placements",
+	"Store/Policy", "Store/Ports", "Store/Position", "Store/Probes", "Store/PromptLocations", "Store/Proposals", "Store/Providers", "Store/Proxies", "Store/Rails", "Store/Readings", "Store/Reducers", "Store/References", "Store/Require", "Store/Requirement", "Store/Rounds", "Store/RouteShells",
 	"Store/Routes", "Store/Rules", "Store/S2Cells", "Store/S2Flows", "Store/S2Invocations", "Store/S2Links", "Store/S2Policies", "Store/S2Sequences", "Store/S2Shapes", "Store/Schedules", "Store/Schemas", "Store/Selections", "Store/Services", "Store/Sessions", "Store/StateFamilies", "Store/States",
-	"Store/Subscriptions", "Store/Substitutions", "Store/Surfaces", "Store/Terminals", "Store/Tools", "Store/Transition", "Store/Trees", "Store/Turns", "Store/Views", "Store/Workarounds",
+	"Store/Subscriptions", "Store/Substitutions", "Store/Surfaces", "Store/TauriConfiguration", "Store/Terminals", "Store/Tools", "Store/Transition", "Store/Trees", "Store/Turns", "Store/VSCodeAPIs", "Store/VSCodeDTSInventories", "Store/VSCodeDTSSurfaces", "Store/VSCodeProtocolAliases", "Store/VSCodeProtocolChannels", "Store/VSCodeProtocolInventories", "Store/VSCodeProtocolMethods",
+	"Store/VSCodeProtocolProxies", "Store/VSCodeProtocolProxyOrders", "Store/VSCodeProtocolShapes", "Store/VSCodeSchemaAPIs", "Store/VSCodeSchemaInterfaces", "Store/VSCodeSchemaMeta", "Store/VSCodeSchemaMethods", "Store/VSCodeSchemaTypes", "Store/VSCodeTypes", "Store/Views", "Store/Workarounds",
 ];
 
 /// Packed column COLUMN_1 in row order.
@@ -35,17 +37,21 @@ const COLUMN_1:&[&'static str] = &[
 	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
 	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
 	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
-	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
+	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
+	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
+	"Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store", "Store",
 ];
 
 /// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[&'static str] = &[
-	"Adapters.md", "Boundaries.md", "Candidates.md", "Capabilities.md", "Changes.md", "Channels.md", "Checks.md", "Columns.md", "Commands.md", "Compositions.md", "Concepts.md", "Conditions.md", "Connections.md", "Constraint.md", "Consumers.md", "ControlFlows.md",
-	"Decisions.md", "Deltas.md", "Dialects.md", "Env.md", "Errors.md", "Events.md", "Exports.md", "ExtensionPoints.md", "Extensions.md", "FactKinds.md", "Features.md", "Filters.md", "FlowProjections.md", "Freezes.md", "Hooks.md", "HostContracts.md",
-	"HostEntries.md", "HostOverrides.md", "HostProviders.md", "HostSubstitutions.md", "HostTemplates.md", "Hosts.md", "Indexes.md", "Keybindings.md", "Listeners.md", "Locks.md", "Machines.md", "Manifests.md", "Mechanisms.md", "Menus.md", "Mined.md", "Needs.md",
-	"Obligations.md", "Placements.md", "Policy.md", "Ports.md", "Position.md", "Probes.md", "Proposals.md", "Providers.md", "Proxies.md", "Rails.md", "Readings.md", "Reducers.md", "References.md", "Require.md", "Requirement.md", "Rounds.md",
+	"Adapters.md", "Boundaries.md", "Candidates.md", "Capabilities.md", "Changes.md", "Channels.md", "Checks.md", "Columns.md", "Commands.md", "Compositions.md", "Concepts.md", "Conditions.md", "Connections.md", "Constants.md", "Constraint.md", "Consumers.md",
+	"ContributionAPIProposals.md", "ContributionConfigurationKeys.md", "ContributionContextKeys.md", "ContributionExtensions.md", "ContributionMeta.md", "ContributionViewContainers.md", "ContributionViews.md", "ContributionWorkbenchModules.md", "ControlFlows.md", "Decisions.md", "Deltas.md", "Dialects.md", "EffectClaims.md", "Env.md", "Errors.md", "Events.md",
+	"Exports.md", "ExtensionPoints.md", "Extensions.md", "FactKinds.md", "FactScans.md", "FactSnapshots.md", "Features.md", "Filters.md", "FlowProjections.md", "Freezes.md", "Hooks.md", "HostContracts.md", "HostEntries.md", "HostOverrides.md", "HostProviders.md", "HostSubstitutions.md",
+	"HostTemplates.md", "Hosts.md", "Indexes.md", "Keybindings.md", "LifecyclePhases.md", "Listeners.md", "Locks.md", "Machines.md", "Manifests.md", "Mechanisms.md", "Menus.md", "Mined.md", "Needs.md", "Obligations.md", "Packages.md", "Placements.md",
+	"Policy.md", "Ports.md", "Position.md", "Probes.md", "PromptLocations.md", "Proposals.md", "Providers.md", "Proxies.md", "Rails.md", "Readings.md", "Reducers.md", "References.md", "Require.md", "Requirement.md", "Rounds.md", "RouteShells.md",
 	"Routes.md", "Rules.md", "S2Cells.md", "S2Flows.md", "S2Invocations.md", "S2Links.md", "S2Policies.md", "S2Sequences.md", "S2Shapes.md", "Schedules.md", "Schemas.md", "Selections.md", "Services.md", "Sessions.md", "StateFamilies.md", "States.md",
-	"Subscriptions.md", "Substitutions.md", "Surfaces.md", "Terminals.md", "Tools.md", "Transition.md", "Trees.md", "Turns.md", "Views.md", "Workarounds.md",
+	"Subscriptions.md", "Substitutions.md", "Surfaces.md", "TauriConfiguration.md", "Terminals.md", "Tools.md", "Transition.md", "Trees.md", "Turns.md", "VSCodeAPIs.md", "VSCodeDTSInventories.md", "VSCodeDTSSurfaces.md", "VSCodeProtocolAliases.md", "VSCodeProtocolChannels.md", "VSCodeProtocolInventories.md", "VSCodeProtocolMethods.md",
+	"VSCodeProtocolProxies.md", "VSCodeProtocolProxyOrders.md", "VSCodeProtocolShapes.md", "VSCodeSchemaAPIs.md", "VSCodeSchemaInterfaces.md", "VSCodeSchemaMeta.md", "VSCodeSchemaMethods.md", "VSCodeSchemaTypes.md", "VSCodeTypes.md", "Views.md", "Workarounds.md",
 ];
 
 /// Packed column COLUMN_3 in row order.
@@ -55,19 +61,21 @@ const COLUMN_3:&[usize] = &[
 	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-	1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 ];
 
 const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str, &str, usize); 90] {
-	let mut Out:[(&str, &str, &str, usize); 90] = [("", "", "", 0); 90];
+const fn Build_All() -> [(&'static str, &'static str, &'static str, usize); 123] {
+	let mut Out:[(&'static str, &'static str, &'static str, usize); 123] = [("", "", "", 0); 123];
 
 	let mut Index = 0usize;
 
-	while Index < 90 {
+	while Index < 123 {
 		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index], COLUMN_3[Index]);
 
 		Index += 1;
@@ -78,8 +86,8 @@ const fn Build_All() -> [(&str, &str, &str, usize); 90] {
 
 Table! {
 	Table = Views,
-	Tuple = (&str, &str, &str, usize),
-	Digest = "244151af0c994d351759b9d530d49c1e5cf400f5bc01abf713459ae78fa232b8",
+	Tuple = (&'static str, &'static str, &'static str, usize),
+	Digest = "24c9b667293cd234385badc846e5454fe4e141a3cd594ae5b454ca812c3a7222",
 	Lookup = Known,
 	Rows = Build_All(),
 }

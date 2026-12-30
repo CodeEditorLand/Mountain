@@ -9,7 +9,7 @@ pub(crate) fn Fn(Type:&str, Context:&Context<'_>) -> Result<Token, String> {
 		Some(Inner) => {
 			let Inner = Fn(Inner, Context)?;
 
-			return Ok(quote!(::core::option::Option<#Inner>));
+			return Ok(quote!(core::option::Option<#Inner>));
 		},
 
 		None => {},

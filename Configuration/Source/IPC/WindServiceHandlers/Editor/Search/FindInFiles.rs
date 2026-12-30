@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(Arc<ApplicationRunTime>, Vec<Value>) -> Result<Value, String>`:
-//!   accepts an object query (query, options, clientId, offset) or the
+//!   accepts an object query (query, options, clientID, offset) or the
 //!   positional `[pattern, isRegex, isCaseSensitive, isWordMatch, include,
-//!   exclude, maxResults]` shape plus optional clientId (slot 8) and offset
+//!   exclude, maxResults]` shape plus optional clientID (slot 8) and offset
 //!   (slot 9); include/exclude accept a glob string or array.
 //! - `MUST` mint a fresh `search_id`, register a cooperative cancellation flag
 //!   and abort handle, bind the cancellation target, spawn the search as an
@@ -20,7 +20,7 @@
 //! ## Limits
 //!
 //! - Does not deduplicate results or guarantee ordering.
-//! - The object form treats slot 1 as options, slot 2 as clientId and slot 3 as
+//! - The object form treats slot 1 as options, slot 2 as clientID and slot 3 as
 //!   offset; malformed optional fields are ignored.
 //!
 //! Implementation detail: `NormalizeGlobArgument::Fn` is a private helper used

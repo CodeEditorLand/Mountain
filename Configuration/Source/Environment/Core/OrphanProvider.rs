@@ -4,7 +4,7 @@
 //!
 //! - Implements the four Common contracts that previously had zero host
 //!   implementers: `Decoration::Trait`, `URIHandler::Trait`, `Progress::Trait`
-//!   and `Terminal::ShellIntegration::Trait`.
+//!   and `Common::Services::Surface::Terminal::ShellIntegration::Trait`.
 //! - `Decoration::Trait`: registration and unregistration store the ext-host
 //!   provider handle in `Extension.ProviderRegistration.LanguageProviders` as a
 //!   `FileDecoration` provider (the same registry the
@@ -25,7 +25,7 @@
 //!   Sky as `sky://progress/start`, `sky://notification/progress-update` and
 //!   `sky://notification/progress-end`; report/end for an unknown handle is an
 //!   idempotent `Ok(())`.
-//! - `Terminal::ShellIntegration::Trait`: shell-integration registrations live
+//! - `Common::Services::Surface::Terminal::ShellIntegration::Trait`: shell-integration registrations live
 //!   in `ApplicationState.Feature.MainThread.Services.ShellIntegrations` keyed
 //!   by the terminal id; `GetShellIntegration` answers `Ok(None)` until a
 //!   provider is registered for a live terminal and otherwise reports the

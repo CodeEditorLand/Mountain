@@ -125,7 +125,7 @@ pub(crate) fn Fn(
 			Written.extend(quote! { Self::#VariantName => #Literal_, });
 
 			Arm.extend(quote! {
-				#Literal_ => ::core::result::Result::Ok(Self::#VariantName),
+				#Literal_ => core::result::Result::Ok(Self::#VariantName),
 			});
 		}
 
@@ -147,13 +147,13 @@ pub(crate) fn Fn(
 				}
 			}
 
-			impl ::core::convert::TryFrom<&str> for #Name {
+			impl core::convert::TryFrom<&str> for #Name {
 				type Error = ();
 
-				fn try_from(Text:&str) -> ::core::result::Result<Self, ()> {
+				fn try_from(Text:&str) -> core::result::Result<Self, ()> {
 					match Text {
 						#Arm
-						_ => ::core::result::Result::Err(()),
+						_ => core::result::Result::Err(()),
 					}
 				}
 			}
@@ -183,7 +183,7 @@ pub(crate) fn Fn(
 			All.extend(quote! { Self::#VariantName, });
 
 			Arm.extend(quote! {
-				#Match => ::core::result::Result::Ok(Self::#VariantName),
+				#Match => core::result::Result::Ok(Self::#VariantName),
 			});
 		}
 
@@ -199,21 +199,21 @@ pub(crate) fn Fn(
 				pub const ALL:&[Self] = &[#All];
 			}
 
-			impl ::core::convert::TryFrom<u8> for #Name {
+			impl core::convert::TryFrom<u8> for #Name {
 				type Error = u8;
 
 				/// A variant name can shadow an associated item - this very
 				/// enum declares `Error` - so the error type is spelled
 				/// directly rather than as `Self::Error`.
-				fn try_from(Value:u8) -> ::core::result::Result<Self, u8> {
+				fn try_from(Value:u8) -> core::result::Result<Self, u8> {
 					match Value {
 						#Arm
-						_ => ::core::result::Result::Err(Value),
+						_ => core::result::Result::Err(Value),
 					}
 				}
 			}
 
-			impl ::core::convert::From<#Name> for u8 {
+			impl core::convert::From<#Name> for u8 {
 				fn from(Value:#Name) -> u8 {
 					Value as u8
 				}

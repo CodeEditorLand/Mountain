@@ -4,8 +4,8 @@
   "Domain": "tools.tauri-surface",
   "Generator": "Maintain Tools TauriSurface",
   "Version": "2",
-  "Input": "a3d30905f1fb0bddb73f87ebe2dc01928d3b169ad36b12b233ff0d93649a9b1f",
-  "Key": "a3d30905f1fb0bddb73f87ebe2dc01928d3b169ad36b12b233ff0d93649a9b1f",
+  "Input": "5d1342e338ea27d508411fe6384fb8ff70f61e3efed0327cdfc84a7674cfb83d",
+  "Key": "5d1342e338ea27d508411fe6384fb8ff70f61e3efed0327cdfc84a7674cfb83d",
   "Dependencies": [],
   "Stages": [],
   "Inputs": [
@@ -36,38 +36,38 @@
     {
       "Path": "Element/Cocoon/Source",
       "Kind": "Directory",
-      "SHA256": "75ca497f1187a7dc547c2487556fb34d40d24b94c80f36bae7bed2ada309cf4c",
-      "Bytes": 3184483
+      "SHA256": "89bcad5f213e52bb49232c75bc17c232b82adfbdebccbbd559a1fb3f1eca366b",
+      "Bytes": 2619425
     },
     {
       "Path": "Element/Common/Configuration/Source",
       "Kind": "Directory",
-      "SHA256": "872aefa8804bea7ca7bc88bbb8f3718b41bf8243858a448354c86f20e5780d73",
-      "Bytes": 2915975
+      "SHA256": "5c432da14db921ec4eca0decf2f22f68ba1e3713c05f63cdce2c516b3ee9b7b0",
+      "Bytes": 2628475
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
+      "Path": "Element/Maintain/Codegen/Source/Output/Tier/CargoFeatures.rs",
       "Kind": "File",
-      "SHA256": "095c6861fd987905a856f978fc346fddd1908b12aeafa0efc026d2acb7a61206",
-      "Bytes": 1599
+      "SHA256": "8153c3b8451941d9a2f80417e6fcac2b34c89a197abd038ad9a00f9adebcd340",
+      "Bytes": 1589
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
+      "Path": "Element/Maintain/Codegen/Source/Output/Tier/Table/Capabilities.rs",
       "Kind": "File",
-      "SHA256": "dc546b5f593ab3120a798d82d4f7dc538fa539d7c65aeac01e9a6b029e7c80d2",
-      "Bytes": 918
+      "SHA256": "aa7846c3901f29b61c4be032e7557d147fcbc31c9c801e9997149dff885995d1",
+      "Bytes": 913
     },
     {
       "Path": "Element/Mountain/Cargo.toml",
       "Kind": "File",
-      "SHA256": "d08b21ca853bd647d25992580c4d92c54249eb5d03b7319cf896bef5c3304f26",
-      "Bytes": 17809
+      "SHA256": "0b84c85c032b97e5dbdb44d0780adf5e17040ef3b767b96eb50eb01dca05883f",
+      "Bytes": 17428
     },
     {
       "Path": "Element/Mountain/Configuration/Source",
       "Kind": "Directory",
-      "SHA256": "5f41b47b9935924a5350e5974533d2478e261963cc5acd68f73723136a0c124d",
-      "Bytes": 15463488
+      "SHA256": "eb34ceb87a3a1c8ecea22d348ff22879c616158b1ec729df6c8aa8b8f26c59b4",
+      "Bytes": 15545359
     },
     {
       "Path": "Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs",
@@ -84,8 +84,8 @@
     {
       "Path": "Element/Mountain/tauri.conf.json",
       "Kind": "File",
-      "SHA256": "03fdce983867dfa915df88e61d0d0374633f18dc479a6854e250e3568f6b21d3",
-      "Bytes": 4043
+      "SHA256": "2ed744d49303ad641c51cfb889aac86e524819a6ff8a4db69d2e4135247c0150",
+      "Bytes": 4041
     },
     {
       "Path": "Element/Mountain/tauri.conf.prod.json",
@@ -102,20 +102,20 @@
     {
       "Path": "Element/Rest/Configuration/Source",
       "Kind": "Directory",
-      "SHA256": "2c2dc71c896d1d644424f080bd3f7edf6b3187c31cdbce2fa59f236cb8211ada",
-      "Bytes": 3485395
+      "SHA256": "fb8c5404cc8d5e87b7e7a0be5aa3e14f8f747eaeaddcf9dff3805a0698503da9",
+      "Bytes": 3573514
     },
     {
       "Path": "Element/Sky/Source",
       "Kind": "Directory",
-      "SHA256": "2648ab9213874bd75b00a543cd3c175d13f2a6b81794a012da3b798ad8f64a48",
-      "Bytes": 5417913
+      "SHA256": "52d38dd044f2010d7f1a170c25e88879af3a9f51d96a06ad4ea34af3aa83a52d",
+      "Bytes": 5081353
     },
     {
       "Path": "Element/Wind/Source",
       "Kind": "Directory",
-      "SHA256": "338dfb453a9f45932e9ff6c1a77b4749bd0c7cd3d8b80c8e67856f5f24842def",
-      "Bytes": 1527418
+      "SHA256": "61a31a3af375e848adecbde8de740c656c1a6aa1ec69b710d2f0ea83c352e49c",
+      "Bytes": 1369652
     },
     {
       "Path": "Substrate/Hosted/Source/MIME/FromExtension.rs",
@@ -126,8 +126,8 @@
     {
       "Path": "Target/Knowledge.redb#Upstream.TauriConfig",
       "Kind": "Section",
-      "SHA256": "114385e3a71915e3037d324ee5e892d061f4e17ee8578ed18b4ac8e656da6237",
-      "Bytes": 21563
+      "SHA256": "b4c737ccb94dd0178dd32a2c344d0135dcec47bf63b9be9b9b43ffe8cb4e34bd",
+      "Bytes": 21561
     }
   ],
   "Outputs": [

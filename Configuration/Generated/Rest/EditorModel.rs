@@ -38,11 +38,8 @@ impl Position {
     pub fn delta(&self, delta_line_number: u32, delta_column: u32) -> Position {
         return self
             .with(
-                ::core::cmp::max(
-                    1,
-                    (self.line_number).saturating_add(delta_line_number),
-                ),
-                ::core::cmp::max(1, (self.column).saturating_add(delta_column)),
+                core::cmp::max(1, (self.line_number).saturating_add(delta_line_number)),
+                core::cmp::max(1, (self.column).saturating_add(delta_column)),
             );
     }
     /// The upstream defaults, applied in one call.
@@ -51,8 +48,8 @@ impl Position {
     }
     pub fn equals(&self, other: &Self) -> bool {
         return equals(
-            ::core::option::Option::Some((self).clone()),
-            ::core::option::Option::Some((other).clone()),
+            core::option::Option::Some((self).clone()),
+            core::option::Option::Some((other).clone()),
         );
     }
     pub fn is_before(&self, other: &Self) -> bool {
@@ -68,9 +65,9 @@ impl Position {
         };
     }
     pub fn to_string(&self) -> String {
-        return ::std::format!(
-            "{}{}", ::std::format!("{}{}", ::std::format!("{}{}", ::std::format!("{}{}",
-            "(", self.line_number), ","), self.column), ")"
+        return std::format!(
+            "{}{}", std::format!("{}{}", std::format!("{}{}", std::format!("{}{}", "(",
+            self.line_number), ","), self.column), ")"
         );
     }
     pub fn to_json(&self) -> Position {
@@ -87,8 +84,8 @@ impl Position {
     pub const UNSUPPORTED: &[&str] = &["is_iposition"];
 }
 pub fn equals(
-    a: ::core::option::Option<Position>,
-    b: ::core::option::Option<Position>,
+    a: core::option::Option<Position>,
+    b: core::option::Option<Position>,
 ) -> bool {
     if ((a).is_none() && (b).is_none()) {
         return true;

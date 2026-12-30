@@ -3,7 +3,7 @@
 //
 // ## Contract
 //
-// - `DIGEST`, `COUNT`, `ALL` as `&[(&str, &str)]`, `Known(<ID>) -> bool` and
+// - `DIGEST`, `COUNT`, `ALL` as `&[(&'static str, &'static str)]`, `Known(<ID>) -> bool` and
 //   the `ID::*` constants are derived from `Store::Command` rows.
 // - `Known` is `true` when any row's first field equals `<ID>`; otherwise
 //   `false`.
@@ -24,7 +24,6 @@ pub const DIGEST:&str = "79f671adf34b0ec450ac7b7e2fb6a88a90dfbb44d2d96aabfc7f87d
 
 pub const COUNT:usize = 2800usize;
 
-/// Shared string pool for the packed string columns.
 /// Shared command id string pool.
 const STRINGS:&[&'static str] = &[
 	"Report Issue",
@@ -3159,8 +3158,8 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str); 2800] {
-	let mut Rows:[(&str, &str); 2800] = [("", ""); 2800];
+const fn Build_All() -> [(&'static str, &'static str); 2800] {
+	let mut Rows:[(&'static str, &'static str); 2800] = [("", ""); 2800];
 
 	let mut Index = 0usize;
 
@@ -3173,7 +3172,7 @@ const fn Build_All() -> [(&str, &str); 2800] {
 	Rows
 }
 
-pub const ALL:&[(&str, &str)] = &Build_All();
+pub const ALL:&[(&'static str, &'static str)] = &Build_All();
 
 /// Returns `true` when any row's first field equals `ID`.
 pub fn Known(ID:&str) -> bool {

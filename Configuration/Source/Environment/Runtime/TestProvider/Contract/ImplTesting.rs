@@ -65,15 +65,17 @@ impl Testing::Trait for MountainEnvironment {
 
 		#[cfg(feature = "ReactorTestProvider")]
 		let _ = {
-			self.ApplicationState
+			let Handle = self
+				.ApplicationState
 				.TestProviderState
 				.read()
 				.Handle
-				.clone()
+				.clone();
+
+			Handle
 				.InsertController(ControllerID.clone(), ControllerState)
 				.await;
 		};
-
 		// Mirror into the shared MainThread testing registry so profile and
 		// run-update operations keyed by the controller id see it.
 		let MainThreadControllers =
@@ -274,15 +276,15 @@ impl Testing::Trait for MountainEnvironment {
 
 		#[cfg(feature = "ReactorTestProvider")]
 		let _ = {
-			self.ApplicationState
+			let Handle = self
+				.ApplicationState
 				.TestProviderState
 				.read()
 				.Handle
-				.clone()
-				.InsertRun(RunIdentifier.clone(), TestRunRecord)
-				.await;
-		};
+				.clone();
 
+			Handle.InsertRun(RunIdentifier.clone(), TestRunRecord).await;
+		};
 		// Mirror the run in the shared MainThread testing registry so the
 		// ext host's `$applyTestRunUpdates` notifications (which key on the
 		// run id) land on the same record and can flow back to Sky.
@@ -333,15 +335,15 @@ impl Testing::Trait for MountainEnvironment {
 
 			#[cfg(feature = "ReactorTestProvider")]
 			let _ = {
-				self.ApplicationState
+				let Handle = self
+					.ApplicationState
 					.TestProviderState
 					.read()
 					.Handle
-					.clone()
-					.RemoveRun(&RunIdentifier)
-					.await;
-			};
+					.clone();
 
+				Handle.RemoveRun(&RunIdentifier).await;
+			};
 			crate::MainThreadWrite!(
 				self.ApplicationState.Feature.MainThread.Testing.Runs,
 				Remove(&RunIdentifier)
@@ -371,15 +373,15 @@ impl Testing::Trait for MountainEnvironment {
 
 			#[cfg(feature = "ReactorTestProvider")]
 			let _ = {
-
-				self
+				let Handle = self
 					.ApplicationState
 					.TestProviderState
 					.read()
 					.Handle
-					.clone().RemoveRun(&RunIdentifier).await;
-			};
+					.clone();
 
+				Handle.RemoveRun(&RunIdentifier).await;
+			};
 			crate::MainThreadWrite!(
 				self.ApplicationState.Feature.MainThread.Testing.Runs,
 
@@ -471,15 +473,15 @@ impl Testing::Trait for MountainEnvironment {
 
 				#[cfg(feature = "ReactorTestProvider")]
 				let _ = {
-					self.ApplicationState
+					let Handle = self
+						.ApplicationState
 						.TestProviderState
 						.read()
 						.Handle
-						.clone()
-						.RemoveRun(&RunIdentifier)
-						.await;
-				};
+						.clone();
 
+					Handle.RemoveRun(&RunIdentifier).await;
+				};
 				let _ = self.PublishTestRunResults(&RunIdentifier).await;
 
 				self.RetainFinishedRunsAndDispose().await;
@@ -681,15 +683,15 @@ impl Testing::Trait for MountainEnvironment {
 
 		#[cfg(feature = "ReactorTestProvider")]
 		let _ = {
-			self.ApplicationState
+			let Handle = self
+				.ApplicationState
 				.TestProviderState
 				.read()
 				.Handle
-				.clone()
-				.RemoveRun(&RunKey)
-				.await;
-		};
+				.clone();
 
+			Handle.RemoveRun(&RunKey).await;
+		};
 		let _ = self.PublishTestRunResults(&RunKey).await;
 
 		self.RetainFinishedRunsAndDispose().await;

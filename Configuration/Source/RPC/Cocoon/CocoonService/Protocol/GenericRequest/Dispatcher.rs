@@ -133,7 +133,7 @@ pub async fn Fn(
 	let Params:serde_json::Value = if Request.parameter.is_empty() {
 		serde_json::Value::Null
 	} else {
-		let Limit = Hosted::Boundary::Limit::Default::Fn();
+		let Limit = Hosted::Boundary::Limit::Default();
 
 		std::str::from_utf8(&Request.parameter)
 			.ok()

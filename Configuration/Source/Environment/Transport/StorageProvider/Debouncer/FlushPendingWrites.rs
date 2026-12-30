@@ -61,5 +61,5 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use super::FlushAllPendingWrites::Fn as FlushAllPendingWrites;
+use super::FlushAllPendingWrites;
 use crate::{ApplicationState::Internal::Persistence::MementoStore, dev_log};

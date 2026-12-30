@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Concepts"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, &str, &str, &str)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, &'static str, &'static str, &'static str)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -18,78 +18,14 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
-/// Packed column COLUMN_0 in row order.
-const COLUMN_0:&[&'static str] = &[
-	"Adapter", "Boundary", "Candidate", "Capability", "Change", "Channel", "Check", "Column", "Command", "Commitlog", "Composition", "Condition", "Connection", "Constraint", "Consumer", "ControlFlow",
-	"Decision", "Delta", "Dialect", "Env", "Error", "Event", "Export", "Extension", "ExtensionPoint", "FactKind", "Feature", "Filter", "FlowProjection", "Freeze", "Hook", "Host",
-	"HostTemplate", "Host_Contract", "Host_Entry", "Host_Override", "Host_Provider", "Host_Substitution", "Index", "Key", "Keybinding", "Listener", "Lock", "Machine", "Manifest", "Mechanism", "Menu", "Mined",
-	"Need", "Obligation", "Placement", "Plan", "Policy", "Port", "Position", "Probe", "Produced_By", "Proposal", "Provider", "Proxy", "Rail", "Reading", "Receipt", "Reducer",
-	"Reduction", "Reference", "Require", "Requirement", "Round", "Route", "Rule", "S2Cell", "S2Flow", "S2Invocation", "S2Link", "S2Policy", "S2Sequence", "S2Shape", "Schedule", "Schema",
-	"Selection", "Service", "Session", "State", "StateFamily", "Step", "Subscription", "Substitution", "Surface", "Terminal", "Tool", "Transition", "Tree", "Turn", "View", "Workaround",
-];
-
-/// Packed column COLUMN_1 in row order.
-const COLUMN_1:&[&'static str] = &[
-	"Adapters", "Boundaries", "Candidates", "Capabilities", "Changes", "Channels", "Checks", "Columns", "Commands", "Commitlog", "Compositions", "Conditions", "Connections", "Constraint", "Consumers", "ControlFlows",
-	"Decisions", "Deltas", "Dialects", "Env", "Errors", "Events", "Exports", "Extensions", "ExtensionPoints", "FactKinds", "Features", "Filters", "FlowProjections", "Freezes", "Hooks", "Hosts",
-	"HostTemplates", "HostContracts", "HostEntries", "HostOverrides", "HostProviders", "HostSubstitutions", "Indexes", "Key", "Keybindings", "Listeners", "Locks", "Machines", "Manifests", "Mechanisms", "Menus", "Mined",
-	"Needs", "Obligations", "Placements", "Plans", "Policy", "Ports", "Position", "Probes", "ProducedBy", "Proposals", "Providers", "Proxies", "Rails", "Readings", "Receipts", "Reducers",
-	"Reductions", "References", "Require", "Requirement", "Rounds", "Routes", "Rules", "S2Cells", "S2Flows", "S2Invocations", "S2Links", "S2Policies", "S2Sequences", "S2Shapes", "Schedules", "Schemas",
-	"Selections", "Services", "Sessions", "States", "StateFamilies", "Steps", "Subscriptions", "Substitutions", "Surfaces", "Terminals", "Tools", "Transition", "Trees", "Turns", "Views", "Workarounds",
-];
-
-/// Packed column COLUMN_2 in row order.
-const COLUMN_2:&[&'static str] = &[
-	"Adapter", "Boundary", "Candidate", "Capability", "Change", "Channel", "Check", "Column", "Command", "Commitlog", "Composition", "Condition", "Connection", "Constraint", "Consumer", "ControlFlow",
-	"Decision", "Delta", "Dialect", "Env", "Error", "Event", "Export", "Extension", "ExtensionPoint", "FactKind", "Feature", "Filter", "FlowProjection", "Freeze", "Hook", "Host",
-	"HostTemplate", "Host_Contract", "Host_Entry", "Host_Override", "Host_Provider", "Host_Substitution", "Index", "Key", "Keybinding", "Listener", "Lock", "Machine", "Manifest", "Mechanism", "Menu", "Mined",
-	"Need", "Obligation", "Placement", "Plan", "Policy", "Port", "Position", "Probe", "Produced_By", "Proposal", "Provider", "Proxy", "Rail", "Reading", "Receipt", "Reducer",
-	"Reduction", "Reference", "Require", "Requirement", "Round", "Route", "Rule", "S2Cell", "S2Flow", "S2Invocation", "S2Link", "S2Policy", "S2Sequence", "S2Shape", "Schedule", "Schema",
-	"Selection", "Service", "Session", "State", "StateFamily", "Step", "Subscription", "Substitution", "Surface", "Terminal", "Tool", "Transition", "Tree", "Turn", "View", "Workaround",
-];
-
-/// Packed column COLUMN_3 in row order.
-const COLUMN_3:&[&'static str] = &[
-	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
-	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
-	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
-	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
-	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
-	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
-];
-
-/// Packed column COLUMN_4 in row order.
-const COLUMN_4:&[&'static str] = &[
-	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
-	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
-	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
-	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
-	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
-	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
-];
-
-const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
-	Pool[Column[Index] as usize]
-}
-
-const fn Build_All() -> [(&str, &str, &str, &str, &str); 96] {
-	let mut Out:[(&str, &str, &str, &str, &str); 96] = [("", "", "", "", ""); 96];
-
-	let mut Index = 0usize;
-
-	while Index < 96 {
-		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index], COLUMN_3[Index], COLUMN_4[Index]);
-
-		Index += 1;
-	}
-
-	Out
+const fn Build_All() -> [(&'static str, &'static str, &'static str, &'static str, &'static str); 0] {
+	[]
 }
 
 Table! {
 	Table = Concepts,
-	Tuple = (&str, &str, &str, &str, &str),
-	Digest = "e77b8b2353d510afddff0be34b3eb9f18e01c8fb4e39bdd1ea7fe653cbef9045",
+	Tuple = (&'static str, &'static str, &'static str, &'static str, &'static str),
+	Digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 	Lookup = Known,
 	Rows = Build_All(),
 }

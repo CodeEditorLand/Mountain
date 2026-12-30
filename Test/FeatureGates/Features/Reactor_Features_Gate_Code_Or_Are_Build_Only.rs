@@ -3,12 +3,6 @@
 /// Reactor features that intentionally gate only the build script.
 const BUILD_ONLY:&[&str] = &["ReactorBuild"];
 
-/// Reactor features whose runtime owner was promoted to unconditional
-/// compilation, so they no longer gate a `cfg(feature = ...)` site. The
-/// `Reactor` crate is always available in default builds; `ReactorIPC`'s
-/// bounded `Reactor::Ring` outbound queue is the first such owner.
-const PROMOTED:&[&str] = &["ReactorIPC"];
-
 /// Umbrella feature that enables the others and gates no code directly.
 const UMBRELLA:&str = "ReactorBackend";
 
@@ -32,8 +26,6 @@ fn Fn() {
 	let mut Build_Only_Missing:Vec<String> = Vec::new();
 
 	let mut Now_Runtime:Vec<String> = Vec::new();
-
-	let mut Promoted_With_Code:Vec<String> = Vec::new();
 
 	let mut Dep_Token:Vec<String> = Vec::new();
 
@@ -65,14 +57,6 @@ fn Fn() {
 
 		if Value.iter().any(|Token| Token == "dep:Reactor") {
 			Dep_Token.push(Feature.clone());
-		}
-
-		if PROMOTED.contains(&Feature.as_str()) {
-			if Source_Count > 0 {
-				Promoted_With_Code.push(Feature.clone());
-			}
-
-			continue;
 		}
 
 		if BUILD_ONLY.contains(&Feature.as_str()) {
@@ -107,13 +91,6 @@ fn Fn() {
 		Now_Runtime.is_empty(),
 		"build-only allowlist entries that now gate runtime code (remove them from BUILD_ONLY): {:?}",
 		Now_Runtime
-	);
-
-	assert!(
-		Promoted_With_Code.is_empty(),
-		"PROMOTED Reactor* features that still gate code (restore the gate or \
-		 remove them from PROMOTED): {:?}",
-		Promoted_With_Code
 	);
 
 	assert!(

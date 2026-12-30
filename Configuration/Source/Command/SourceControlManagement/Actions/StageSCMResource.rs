@@ -64,9 +64,9 @@ pub async fn StageSCMResource(
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> = if Staged {
-		vec!["add".into(), "--".into(), Path]
+		vec!["add".into(), "--".into(), Path.clone()]
 	} else {
-		vec!["restore".into(), "--staged".into(), "--".into(), Path]
+		vec!["restore".into(), "--staged".into(), "--".into(), Path.clone()]
 	};
 
 	let (ExitCode, _Stdout, Stderr) =

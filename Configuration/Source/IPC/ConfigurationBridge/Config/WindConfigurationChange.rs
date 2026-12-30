@@ -23,7 +23,7 @@ impl Struct {
 		// Parse Wind configuration
 
 		// Update Mountain configuration
-		let Limit = Hosted::Boundary::Limit::Default::Fn();
+		let Limit = Hosted::Boundary::Limit::Default();
 
 		Hosted::Boundary::Check::Fn(&new_config, &Limit).map_err(|Error| {
 			format!("Failed to parse Wind configuration: {Error}")

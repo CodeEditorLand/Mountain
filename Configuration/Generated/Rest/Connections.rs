@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Connections"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, &str, &str, u32)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, &'static str, &'static str, u32)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -86,8 +86,8 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str, &str, &str, u32); 38] {
-	let mut Out:[(&str, &str, &str, &str, u32); 38] = [("", "", "", "", 0); 38];
+const fn Build_All() -> [(&'static str, &'static str, &'static str, &'static str, u32); 38] {
+	let mut Out:[(&'static str, &'static str, &'static str, &'static str, u32); 38] = [("", "", "", "", 0); 38];
 
 	let mut Index = 0usize;
 
@@ -102,7 +102,7 @@ const fn Build_All() -> [(&str, &str, &str, &str, u32); 38] {
 
 Table! {
 	Table = Connections,
-	Tuple = (&str, &str, &str, &str, u32),
+	Tuple = (&'static str, &'static str, &'static str, &'static str, u32),
 	Digest = "4be7d312701c0373cb9302e157a2a33ab2c6d6701d7cfb7ab6552ad635944324",
 	Lookup = Known,
 	Rows = Build_All(),

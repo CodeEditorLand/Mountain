@@ -54,7 +54,7 @@ pub async fn Fn(
 	let CommandID = match Arguments.first().and_then(Value::as_str) {
 		Some(Text) => {
 			{
-				let Limit = Hosted::Boundary::Limit::Default::Fn();
+				let Limit = Hosted::Boundary::Limit::Default();
 
 				let Eliminated:Value = Hosted::Boundary::Decode::Fn(
 					&crate::Tile::Layer::Dispatch::Fn(

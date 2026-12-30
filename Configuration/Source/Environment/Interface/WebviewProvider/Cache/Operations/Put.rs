@@ -18,6 +18,7 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 		}
 	}
 
+	// swallow-policy: justified: bounded webview HTML cache insert replaces an older entry; the cache is best-effort
 	let _ = Guard.insert(
 		Key,
 		Entry {

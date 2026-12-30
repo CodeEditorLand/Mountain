@@ -162,7 +162,7 @@ impl MountainService for Struct {
 			b"{}" => Value::Object(serde_json::Map::new()),
 
 			_ => {
-				let Limit = Hosted::Boundary::Limit::Default::Fn();
+				let Limit = Hosted::Boundary::Limit::Default();
 
 				let Decoded = std::str::from_utf8(&RequestData.parameter)
 					.map_err(|Error| Error.to_string())
@@ -358,7 +358,7 @@ impl MountainService for Struct {
 		let Parameter:Value = if NotificationData.parameter.is_empty() {
 			Value::Null
 		} else {
-			let Limit = Hosted::Boundary::Limit::Default::Fn();
+			let Limit = Hosted::Boundary::Limit::Default();
 
 			std::str::from_utf8(&NotificationData.parameter)
 				.ok()

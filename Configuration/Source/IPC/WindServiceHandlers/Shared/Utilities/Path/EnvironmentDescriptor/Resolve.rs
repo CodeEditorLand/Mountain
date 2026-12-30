@@ -40,7 +40,7 @@ pub fn Fn(
 	ApplicationHandle:&tauri::AppHandle,
 
 	ScanPaths:&[std::path::PathBuf],
-) -> Result<super::Schema::Struct, String> {
+) -> Result<Schema::Struct, String> {
 	let PathResolver = ApplicationHandle.path();
 
 	// The built-in extensions root is whatever the scan-path configuration
@@ -109,8 +109,8 @@ pub fn Fn(
 		Some(DevLogEnvironmentValue)
 	};
 
-	Ok(super::Schema::Struct {
-		schema:super::Schema::Const.to_string(),
+	Ok(Schema::Struct {
+		schema:Schema::Const.to_string(),
 
 		user_data_dir:AppDataDir.to_string_lossy().into_owned(),
 
@@ -129,4 +129,5 @@ pub fn Fn(
 }
 
 use tauri::Manager;
+use Common::EnvironmentDescriptor::Schema;
 use Common::Probe::Diagnostics;

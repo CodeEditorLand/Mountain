@@ -170,8 +170,8 @@ trace = []
 # Opt-in reactor migration gates. The existing implementations remain the
 # default; each gate selects one independently testable slice. The `Reactor`
 # crate is unconditional so its shared bounded owners (for example the
-# `Reactor::Ring` outbound IPC queue) are available in default builds too.
-ReactorIPC = []
+# `Reactor::Ring` outbound IPC queue) are available in default builds too; the
+# outbound IPC queue has no separate feature gate.
 ReactorTerminal = []
 ReactorConfiguration = []
 ReactorCommands = ["ReactorCapabilities"]
@@ -225,7 +225,6 @@ ReactorNotificationProgress = []
 ReactorGitProcess = []
 ReactorBuild = []
 ReactorBackend = [
-	"ReactorIPC",
 	"ReactorTerminal",
 	"ReactorConfiguration",
 	"ReactorCommands",
@@ -425,6 +424,7 @@ zip = { workspace = true }
 Hosted = { workspace = true }
 Maintain = { workspace = true }
 Rest = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }
 Syntactic = { workspace = true }
 tauri-build = { workspace = true, features = [] }

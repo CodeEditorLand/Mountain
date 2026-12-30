@@ -718,6 +718,6 @@ use tauri::AppHandle;
 
 use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
-	ProcessManagement::NodeResolver,
+	ProcessManagement::{CocoonManagement::State::CocoonHealth, NodeResolver},
 	dev_log,
 };

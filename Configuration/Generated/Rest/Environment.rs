@@ -98,8 +98,7 @@ fn Resolve_Depth(Key: &str, Depth: u8) -> Option<String> {
     if Depth > 16 {
         return None;
     }
-    let Value = std::env::var(Key)
-        .ok()
+    let Value = Hosted::Environment::Read::String(Key)
         .or_else(|| Get(Key).map(|Each| Each.to_string()))?;
     Some(Expand(&Value, Depth))
 }

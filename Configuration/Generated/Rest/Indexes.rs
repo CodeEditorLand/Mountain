@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Indexes"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, &str, bool)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, &'static str, bool)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -18,13 +18,13 @@
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
-const fn Build_All() -> [(&str, &str, &str, bool); 0] {
+const fn Build_All() -> [(&'static str, &'static str, &'static str, bool); 0] {
 	[]
 }
 
 Table! {
 	Table = Indexes,
-	Tuple = (&str, &str, &str, bool),
+	Tuple = (&'static str, &'static str, &'static str, bool),
 	Digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 	Lookup = Known,
 	Rows = Build_All(),

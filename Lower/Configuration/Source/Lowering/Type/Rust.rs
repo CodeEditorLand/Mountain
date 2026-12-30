@@ -6,7 +6,7 @@ pub(crate) fn Fn(Type:&str) -> Result<Token, String> {
 		Some(Inner) => {
 			let Inner = Fn(Inner)?;
 
-			return Ok(quote!(::core::option::Option<#Inner>));
+			return Ok(quote!(core::option::Option<#Inner>));
 		},
 
 		None => {},
@@ -20,7 +20,7 @@ pub(crate) fn Fn(Type:&str) -> Result<Token, String> {
 		Some(Inner) => {
 			let Inner = Fn(Inner)?;
 
-			return Ok(quote!(::std::vec::Vec<#Inner>));
+			return Ok(quote!(std::vec::Vec<#Inner>));
 		},
 
 		None => {},
@@ -49,7 +49,7 @@ pub(crate) fn Fn(Type:&str) -> Result<Token, String> {
 			let Return = Fn(Return)?;
 
 			return Ok(quote!(
-				::std::boxed::Box<dyn ::core::ops::Fn(#Spelled) -> #Return>
+				std::boxed::Box<dyn core::ops::Fn(#Spelled) -> #Return>
 			));
 		},
 

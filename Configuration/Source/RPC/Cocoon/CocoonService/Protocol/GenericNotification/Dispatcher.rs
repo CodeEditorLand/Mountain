@@ -87,7 +87,7 @@ pub async fn Fn(
 	let Params:Value = if notification.parameter.is_empty() {
 		Value::Null
 	} else {
-		let Limit = Hosted::Boundary::Limit::Default::Fn();
+		let Limit = Hosted::Boundary::Limit::Default();
 
 		std::str::from_utf8(&notification.parameter)
 			.ok()

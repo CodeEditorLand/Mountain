@@ -114,7 +114,7 @@ pub(super) async fn Fn(
 
 use std::sync::Arc;
 
-use Common::{Terminal, Terminal::Provider::Trait as _};
+use Common::Services::Surface::Terminal::Provider::Trait as _;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 

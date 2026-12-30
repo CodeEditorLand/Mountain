@@ -120,7 +120,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   `Codegen Surface`/`Protocol`/ `LanguageFeatureSurface` generators emit
   `Configuration/Generated/Surface/` and `Configuration/Override/Surface/`;
   [Mountain][Mountain] ⛰️ keeps its shell helper
-  `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh` where needed.
+  `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template` where needed.
 - **Surfaces.** Manual tiles live under `Configuration/Source/`; authored
   overrides live under `Configuration/Override/Surface/`; generated rows live
   under `Configuration/Generated/Surface/`. Lookup order is manual ->

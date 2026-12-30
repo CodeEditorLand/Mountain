@@ -9,7 +9,7 @@
 //!   `LanguageModel`, `Localization`, `Tasks` and `Window` barrel traits whose
 //!   defaults the provider modules override with host state.
 //! - `Decoration::Trait`, `URIHandler::Trait`, `Progress::Trait` and
-//!   `Terminal::ShellIntegration::Trait` are implemented in
+//!   `Common::Services::Surface::Terminal::ShellIntegration::Trait` are implemented in
 //!   `Environment/OrphanProvider.rs` and registered through `impl_provider!`
 //!   alongside the other providers; their state lives in the existing
 //!   provider/decorations/URI-opener/terminal registries or process-local maps
@@ -99,7 +99,7 @@ pub mod NotebookProvider;
 pub mod EnvironmentProvider;
 
 /// `Decoration::Trait`, `URIHandler::Trait`, `Progress::Trait` and
-/// `Terminal::ShellIntegration::Trait` implementations over host state.
+/// `Common::Services::Surface::Terminal::ShellIntegration::Trait` implementations over host state.
 #[path = "OrphanProvider.rs"]
 pub mod OrphanProvider;
 

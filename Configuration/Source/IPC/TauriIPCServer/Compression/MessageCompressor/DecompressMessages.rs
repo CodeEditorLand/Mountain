@@ -26,7 +26,7 @@ impl Struct {
 			format!("Failed to deserialize messages: {Error}")
 		})?;
 
-		let Limit = Hosted::Boundary::Limit::Default::Fn();
+		let Limit = Hosted::Boundary::Limit::Default();
 
 		Ok({
 			let Eliminated:Vec<TauriIPCMessage> = Deserialize::deserialize(

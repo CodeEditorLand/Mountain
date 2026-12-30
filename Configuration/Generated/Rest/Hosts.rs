@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Hosts"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, &str)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, &'static str)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -47,8 +47,8 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str, &str); 5] {
-	let mut Out:[(&str, &str, &str); 5] = [("", "", ""); 5];
+const fn Build_All() -> [(&'static str, &'static str, &'static str); 5] {
+	let mut Out:[(&'static str, &'static str, &'static str); 5] = [("", "", ""); 5];
 
 	let mut Index = 0usize;
 
@@ -63,7 +63,7 @@ const fn Build_All() -> [(&str, &str, &str); 5] {
 
 Table! {
 	Table = Hosts,
-	Tuple = (&str, &str, &str),
+	Tuple = (&'static str, &'static str, &'static str),
 	Digest = "66ba7e0e561d9c22d348bc2a272d9337d69c70ba645d1e72a6e7691775940635",
 	Lookup = Known,
 	Rows = Build_All(),

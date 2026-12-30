@@ -8,17 +8,17 @@
 /// One declared `vscode.d.ts` API signature row.
 #[derive(Clone, Copy, Debug)]
 pub struct Row {
-	pub ID:&'static str,
-	pub Plane:&'static str,
-	pub Mechanism:&'static str,
-	pub Key:&'static str,
-	pub Method:&'static str,
-	pub Signature:&'static str,
-	pub Owner:&'static str,
-	pub Provider:&'static str,
-	pub Source:&'static str,
-	pub Status:&'static str,
-	pub Derivation:&'static str,
+pub ID:&'static str,
+pub Plane:&'static str,
+pub Mechanism:&'static str,
+pub Key:&'static str,
+pub Method:&'static str,
+pub Signature:&'static str,
+pub Owner:&'static str,
+pub Provider:&'static str,
+pub Source:&'static str,
+pub Status:&'static str,
+pub Derivation:&'static str,
 }
 
 /// Packed vscode API column STRINGS.
@@ -561,7 +561,7 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 }
 
 const fn Build_Rows() -> [Row; 123] {
-	let mut Rows:[Row; 123] = [Row {
+	let mut Out:[Row; 123] = [Row {
 		ID:"",
 		Plane:"",
 		Mechanism:"",
@@ -578,7 +578,7 @@ const fn Build_Rows() -> [Row; 123] {
 	let mut Index = 0usize;
 
 	while Index < 123 {
-		Rows[Index] = Row {
+		Out[Index] = Row {
 			ID:Text(STRINGS, ROW_ID, Index),
 			Plane:PLANE_STRINGS[PLANE[Index] as usize],
 			Mechanism:MECHANISM_STRINGS[MECHANISM[Index] as usize],
@@ -595,7 +595,7 @@ const fn Build_Rows() -> [Row; 123] {
 		Index += 1;
 	}
 
-	Rows
+	Out
 }
 
 /// Every declared `vscode.d.ts` API signature row, in store key order.

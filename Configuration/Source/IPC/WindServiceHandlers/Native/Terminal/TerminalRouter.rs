@@ -648,8 +648,8 @@ pub(crate) async fn route(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Refresh_Property => {
 				use Common::{
 					Environment::Requires::Trait as _,
-					Terminal,
-					Terminal::Provider::Trait as _,
+					Services::Surface::Terminal,
+					Services::Surface::Terminal::Provider::Trait as _,
 				};
 
 				let TerminalID = ArgU64(&Arguments, 0);

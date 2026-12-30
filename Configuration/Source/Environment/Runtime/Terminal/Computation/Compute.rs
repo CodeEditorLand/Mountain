@@ -127,7 +127,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 				&TmpDir.join(".zshrc"),
 
 				format!(
-					include_str!("../ZSHrc.sh"),
+					include_str!("../ZSHrc.template"),
 
 				M!(Hosted::Environment::Read::String("ZDOTDIR") |> Or(M!(Hosted::Environment::Read::String("HOME") |> Default))).replace('"', "\\\""),
 

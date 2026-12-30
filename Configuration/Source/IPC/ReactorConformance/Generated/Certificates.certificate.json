@@ -1,0 +1,82 @@
+{
+  "Schema": "Land.Certificate/1",
+  "Machine": "land-derivation/1",
+  "Domain": "Maintain.Conformance",
+  "Generator": "Maintain Conformance",
+  "Version": "conformance/2",
+  "Input": "770208e973ec4ba8bfa290e469408ff7dce9359162efcdb4f5b7a1c270ac083c",
+  "Key": "770208e973ec4ba8bfa290e469408ff7dce9359162efcdb4f5b7a1c270ac083c",
+  "Dependencies": [],
+  "Stages": [],
+  "Inputs": [
+    {
+      "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
+      "Kind": "Glob",
+      "SHA256": "754a5e78ee1184b4949c9afd89c891a31f126ef49b8adb1adbd94b1efa04788d",
+      "Bytes": 995981
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
+      "Kind": "Glob",
+      "SHA256": "eeb69b1f8092ac7f611d0dc90f261d90898bab017729b7fa8e2538732c762a05",
+      "Bytes": 795453
+    },
+    {
+      "Path": "Substrate/Reactor/Source/Conformance.rs",
+      "Kind": "File",
+      "SHA256": "51ab7fa2172866da122cea20ea86fa088c98cf6fd184e7242d7cc208b8625cb8",
+      "Bytes": 3248
+    },
+    {
+      "Path": "Substrate/Reactor/Source/Conformance/*.rs",
+      "Kind": "Glob",
+      "SHA256": "037f2777f2dd21f27da17c1a5baf49a664140920a46d7414661128158cec35d0",
+      "Bytes": 16411
+    }
+  ],
+  "Outputs": [],
+  "Findings": [],
+  "Invariants": [
+    {
+      "ID": "ExactRequiresBehavioural",
+      "Ok": true,
+      "Detail": "behavioural=304 structural=1911 exact=304"
+    },
+    {
+      "ID": "ManifestConsistent",
+      "Ok": true,
+      "Detail": "problems=0 certificates=2215 exactCertificates=304 exactSurfaces=304 families=61"
+    },
+    {
+      "ID": "ManifestSchema",
+      "Ok": true,
+      "Detail": "schemaVersion=1 generator=Mountain::IPC::ReactorConformance::Report::Export"
+    }
+  ],
+  "Regen": "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.Conformance",
+  "Policy": "CheckedIn",
+  "Metadata": {
+    "BehaviouralCertificates": 304,
+    "BehaviouralSuitesExecuted": false,
+    "Certificates": 2215,
+    "Checks": 2538,
+    "Evidence": "RecordedManifestOnly",
+    "EvidenceTable": "Target/Knowledge.redb#DerivedReactorConformanceCertificate",
+    "ExactCertificates": 304,
+    "ExactSurfaces": 304,
+    "Failed": 0,
+    "Families": 61,
+    "Gaps": 0,
+    "ManifestBytes": 899612,
+    "ManifestDigest": "bfef4b9a8ece1f20f6f25182907c9dba1113dd1187282703de937109fed7bc4c",
+    "ManifestGenerator": "Mountain::IPC::ReactorConformance::Report::Export",
+    "ManifestRefresh": "LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance",
+    "Passed": 2538,
+    "RecordedReportExact": true,
+    "RecordedReportFidelity": "Exact",
+    "SchemaVersion": 1,
+    "StructuralCertificates": 1911,
+    "Suites": 61,
+    "Unsupported": 0
+  }
+}

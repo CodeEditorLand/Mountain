@@ -16,7 +16,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		let _ = RunTime.Environment.DisposeTerminal(ID).await;
 	}
 
-	use Common::Terminal::Provider::Trait as _;
+	use Common::Services::Surface::Terminal::Provider::Trait as _;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"),

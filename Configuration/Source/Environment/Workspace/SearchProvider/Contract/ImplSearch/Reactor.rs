@@ -622,13 +622,12 @@ pub mod Degradation {
 			OnceLock,
 			atomic::{AtomicBool, Ordering},
 		},
-		time::Instant,
+		time::{Duration, Instant},
 	};
 
-	use ::Reactor::{
-		BestEffort::{Metrics, Outcome},
-		Ring,
-	};
+	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
+
+	use ::Reactor::Ring;
 
 	/// Maximum gap entries retained by the bounded ring.
 	pub const GAP_CAPACITY:usize = 64;

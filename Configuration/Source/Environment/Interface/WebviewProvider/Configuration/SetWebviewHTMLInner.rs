@@ -24,7 +24,7 @@ pub(crate) async fn Fn(
 
 	let HTMLBytes = html.len() as u64;
 
-	let Now = super::super::Runtime::Hosted::Time::Now_Millis::Fn();
+	let Now = Hosted::Time::Now_Millis::Fn();
 
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	let _ =

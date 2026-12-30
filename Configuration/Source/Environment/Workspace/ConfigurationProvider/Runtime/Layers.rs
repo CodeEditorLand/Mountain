@@ -99,9 +99,6 @@ fn MergeLayer(Merged:&mut Map<String, Value>, Layer:&Value) {
 use serde_json::{Map, Value};
 
 use super::{
-	super::Loading::{
-		MergeSettingsTrees::Fn as MergeSettingsTrees,
-		NormalizeSettingsTree::Fn as NormalizeSettingsTree,
-	},
+	super::Loading::{MergeSettingsTrees, NormalizeSettingsTree},
 	Scope::Scope,
 };

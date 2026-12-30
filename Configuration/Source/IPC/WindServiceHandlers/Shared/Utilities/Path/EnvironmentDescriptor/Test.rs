@@ -3,18 +3,19 @@
 //! ## Contract
 //!
 //! - `SerializesTypedWireKeys`: the typed descriptor serializes the exact
-//!   `Schema::Fields` wire keys with `camelCase` spelling and `devLog` as
-//!   `null` when unset, and `Some` text when set.
-//! - `RendersCheckedInTypeScriptProjection`: `Project::Fn()` is byte-identical
-//!   to the one checked-in Common projection.
-//! - `MUST` fail on any drift; no silent skip.
+//!   `Common::EnvironmentDescriptor::Schema::Fields` wire keys with
+//!   `camelCase` spelling and `devLog` as `null` when unset, and `Some` text
+//!   when set.
+//! - `MUST` fail on any wire-key or nullability drift; no silent skip.
+//! - The checked-in TypeScript projection drift test lives with the Common
+//!   owner (`Common::EnvironmentDescriptor::Test`).
 
 /// The typed descriptor serializes the exact wire keys with `devLog`
 /// nullability.
 #[test]
 fn SerializesTypedWireKeys() {
-	let Descriptor = super::Schema::Struct {
-		schema:super::Schema::Const.to_string(),
+	let Descriptor = Schema::Struct {
+		schema:Schema::Const.to_string(),
 
 		user_data_dir:"/ud".to_string(),
 
@@ -42,7 +43,7 @@ fn SerializesTypedWireKeys() {
 	WireKeys.sort_unstable();
 
 	let mut Expected:Vec<&str> =
-		super::Schema::Fields.iter().map(|(Name, _)| *Name).collect();
+		Schema::Fields.iter().map(|(Name, _)| *Name).collect();
 
 	Expected.sort_unstable();
 
@@ -77,7 +78,7 @@ fn SerializesTypedWireKeys() {
 	assert_eq!(Object.get("devLog"), Some(&serde_json::Value::Null));
 
 	let WithTrace =
-		super::Schema::Struct { dev_log:Some("ipc".to_string()), ..Descriptor };
+		Schema::Struct { dev_log:Some("ipc".to_string()), ..Descriptor };
 
 	assert_eq!(
 		serde_json::to_value(&WithTrace)
@@ -87,14 +88,4 @@ fn SerializesTypedWireKeys() {
 	);
 }
 
-/// The rendered TypeScript projection matches the one checked-in Common
-/// projection.
-#[test]
-fn RendersCheckedInTypeScriptProjection() {
-	assert_eq!(
-		super::Project::Fn(),
-		include_str!(
-			"../../../../../../../../../Common/TypeScript/Generated/EnvironmentDescriptor.ts"
-		)
-	);
-}
+use Common::EnvironmentDescriptor::Schema;

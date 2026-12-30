@@ -26,7 +26,7 @@ static FEATURES:&[SnapshotFeature] = &[
 
 		Reason:"selected",
 
-		ReactorFeature:"ReactorIPC",
+		ReactorFeature:"ReactorConfiguration",
 
 		NonReactorFeature:"",
 	},
@@ -165,10 +165,10 @@ static PROFILE:ProfileSnapshot = ProfileSnapshot {
 
 	Capabilities:CAPABILITIES,
 
-	CargoFeatures:&["RouteWindow", "ReactorIPC"],
+	CargoFeatures:&["RouteWindow", "ReactorConfiguration"],
 };
 
-fn Compiled(Name:&str) -> bool { matches!(Name, "ReactorIPC" | "RouteWindow") }
+fn Compiled(Name:&str) -> bool { matches!(Name, "ReactorConfiguration" | "RouteWindow") }
 
 #[test]
 fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {

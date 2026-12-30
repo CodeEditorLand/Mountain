@@ -13,7 +13,7 @@
 //!   snapshot-backed handle (`ReactorSearch`), include/exclude globs, hidden
 //!   files, symlinks, context lines, max file size, timeout, `max_results`,
 //!   `offset` and progressive `sky://search/progress` batches keyed by
-//!   `clientId` (mechanism: walker predicate and `PerFileSink`).
+//!   `clientID` (mechanism: walker predicate and `PerFileSink`).
 //! - Refuses an invalid regex with `InvalidArgument` and propagates query
 //!   deserialisation errors (mechanism: `Result`); unreadable files are logged
 //!   and skipped; non-UTF-8 bytes are converted lossily.
@@ -36,7 +36,7 @@
 //!   deterministic and agree with one another. The walk is not capped before
 //!   sorting: capping in completion order would drop files that belong on the
 //!   requested page. Cancellation and `timeout_ms` still bound the walk.
-//! - Progressive progress events are emitted only when `clientId` is present
+//! - Progressive progress events are emitted only when `clientID` is present
 //!   and non-empty.
 //! - `TextSearch` returns results to Sky and does not drive the ext-host
 //!   `$handleTextSearchResult` callback: Mountain has no streaming

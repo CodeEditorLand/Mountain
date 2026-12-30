@@ -40,6 +40,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					for PID in PIDs.split_whitespace() {
 						match PID.parse::<u32>() {
 							Ok(P) => {
+								// swallow-policy: justified: cleanup kill of a stale local PTY process; a failed kill is an expected failure
 								let _ = Hosted::Process::Run::Await(
 									&Hosted::Process::Specification::New(
 										"kill",

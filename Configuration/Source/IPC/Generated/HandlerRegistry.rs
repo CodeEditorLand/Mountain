@@ -3,7 +3,7 @@
 // Do not edit by hand; run `Maintain Codegen Sync`.
 
 /// The generator that wrote this table.
-pub const SOURCE: &str = "Element/Maintain/Configuration/Source/Codegen/Sync.rs";
+pub const SOURCE: &str = "Element/Maintain/Codegen/Source/Sync.rs";
 
 /// Number of handler rows.
 pub const COUNT: usize = 287usize;

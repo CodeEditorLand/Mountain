@@ -21,8 +21,9 @@
 //!   certificate whose DER bytes hash to it. Pins are never fetched from the
 //!   gallery or any network source; they are operator configuration only.
 //! - The environment variable is read on every call so a test or a host can set
-//!   it without a rebuild; the product document is embedded at compile time
-//!   (editing it rebuilds `Common`).
+//!   it without a rebuild; the product document's pins are projected into
+//!   `Common::Generated::ProductIdentity` by `Maintain Codegen Identity`
+//!   (editing the product document requires regenerating that projection).
 
 /// Environment variable carrying comma/semicolon/whitespace-separated signer
 /// certificate SHA-256 pins (SCREAMING_SNAKE_CASE by convention).

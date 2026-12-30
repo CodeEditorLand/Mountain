@@ -108,10 +108,9 @@ macro_rules! forward_to_cocoon {
 pub mod Accounting {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
-	use ::Reactor::{
-		BestEffort::{Metrics, Outcome},
-		Ring,
-	};
+	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
+
+	use ::Reactor::Ring;
 
 	/// Maximum forwarding gap entries retained by the bounded ring.
 	pub const GAP_CAPACITY:usize = 64;

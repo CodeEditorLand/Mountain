@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Listeners"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, &str, &str)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, &'static str, &'static str)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -20,22 +20,26 @@
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
 /// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
-	"View/Store/Adapters", "View/Store/Boundaries", "View/Store/Candidates", "View/Store/Capabilities", "View/Store/Changes", "View/Store/Channels", "View/Store/Checks", "View/Store/Columns", "View/Store/Commands", "View/Store/Compositions", "View/Store/Concepts", "View/Store/Conditions", "View/Store/Connections", "View/Store/Constraint", "View/Store/Consumers", "View/Store/ControlFlows",
-	"View/Store/Decisions", "View/Store/Deltas", "View/Store/Dialects", "View/Store/Env", "View/Store/Errors", "View/Store/Events", "View/Store/Exports", "View/Store/ExtensionPoints", "View/Store/Extensions", "View/Store/FactKinds", "View/Store/Features", "View/Store/Filters", "View/Store/FlowProjections", "View/Store/Freezes", "View/Store/Hooks", "View/Store/HostContracts",
-	"View/Store/HostEntries", "View/Store/HostOverrides", "View/Store/HostProviders", "View/Store/HostSubstitutions", "View/Store/HostTemplates", "View/Store/Hosts", "View/Store/Indexes", "View/Store/Keybindings", "View/Store/Listeners", "View/Store/Locks", "View/Store/Machines", "View/Store/Manifests", "View/Store/Mechanisms", "View/Store/Menus", "View/Store/Mined", "View/Store/Needs",
-	"View/Store/Obligations", "View/Store/Placements", "View/Store/Policy", "View/Store/Ports", "View/Store/Position", "View/Store/Probes", "View/Store/Proposals", "View/Store/Providers", "View/Store/Proxies", "View/Store/Rails", "View/Store/Readings", "View/Store/Reducers", "View/Store/References", "View/Store/Require", "View/Store/Requirement", "View/Store/Rounds",
+	"View/Store/Adapters", "View/Store/Boundaries", "View/Store/Candidates", "View/Store/Capabilities", "View/Store/Changes", "View/Store/Channels", "View/Store/Checks", "View/Store/Columns", "View/Store/Commands", "View/Store/Compositions", "View/Store/Concepts", "View/Store/Conditions", "View/Store/Connections", "View/Store/Constants", "View/Store/Constraint", "View/Store/Consumers",
+	"View/Store/ContributionAPIProposals", "View/Store/ContributionConfigurationKeys", "View/Store/ContributionContextKeys", "View/Store/ContributionExtensions", "View/Store/ContributionMeta", "View/Store/ContributionViewContainers", "View/Store/ContributionViews", "View/Store/ContributionWorkbenchModules", "View/Store/ControlFlows", "View/Store/Decisions", "View/Store/Deltas", "View/Store/Dialects", "View/Store/EffectClaims", "View/Store/Env", "View/Store/Errors", "View/Store/Events",
+	"View/Store/Exports", "View/Store/ExtensionPoints", "View/Store/Extensions", "View/Store/FactKinds", "View/Store/FactScans", "View/Store/FactSnapshots", "View/Store/Features", "View/Store/Filters", "View/Store/FlowProjections", "View/Store/Freezes", "View/Store/Hooks", "View/Store/HostContracts", "View/Store/HostEntries", "View/Store/HostOverrides", "View/Store/HostProviders", "View/Store/HostSubstitutions",
+	"View/Store/HostTemplates", "View/Store/Hosts", "View/Store/Indexes", "View/Store/Keybindings", "View/Store/LifecyclePhases", "View/Store/Listeners", "View/Store/Locks", "View/Store/Machines", "View/Store/Manifests", "View/Store/Mechanisms", "View/Store/Menus", "View/Store/Mined", "View/Store/Needs", "View/Store/Obligations", "View/Store/Packages", "View/Store/Placements",
+	"View/Store/Policy", "View/Store/Ports", "View/Store/Position", "View/Store/Probes", "View/Store/PromptLocations", "View/Store/Proposals", "View/Store/Providers", "View/Store/Proxies", "View/Store/Rails", "View/Store/Readings", "View/Store/Reducers", "View/Store/References", "View/Store/Require", "View/Store/Requirement", "View/Store/Rounds", "View/Store/RouteShells",
 	"View/Store/Routes", "View/Store/Rules", "View/Store/S2Cells", "View/Store/S2Flows", "View/Store/S2Invocations", "View/Store/S2Links", "View/Store/S2Policies", "View/Store/S2Sequences", "View/Store/S2Shapes", "View/Store/Schedules", "View/Store/Schemas", "View/Store/Selections", "View/Store/Services", "View/Store/Sessions", "View/Store/StateFamilies", "View/Store/States",
-	"View/Store/Subscriptions", "View/Store/Substitutions", "View/Store/Surfaces", "View/Store/Terminals", "View/Store/Tools", "View/Store/Transition", "View/Store/Trees", "View/Store/Turns", "View/Store/Views", "View/Store/Workarounds",
+	"View/Store/Subscriptions", "View/Store/Substitutions", "View/Store/Surfaces", "View/Store/TauriConfiguration", "View/Store/Terminals", "View/Store/Tools", "View/Store/Transition", "View/Store/Trees", "View/Store/Turns", "View/Store/VSCodeAPIs", "View/Store/VSCodeDTSInventories", "View/Store/VSCodeDTSSurfaces", "View/Store/VSCodeProtocolAliases", "View/Store/VSCodeProtocolChannels", "View/Store/VSCodeProtocolInventories", "View/Store/VSCodeProtocolMethods",
+	"View/Store/VSCodeProtocolProxies", "View/Store/VSCodeProtocolProxyOrders", "View/Store/VSCodeProtocolShapes", "View/Store/VSCodeSchemaAPIs", "View/Store/VSCodeSchemaInterfaces", "View/Store/VSCodeSchemaMeta", "View/Store/VSCodeSchemaMethods", "View/Store/VSCodeSchemaTypes", "View/Store/VSCodeTypes", "View/Store/Views", "View/Store/Workarounds",
 ];
 
 /// Packed column COLUMN_1 in row order.
 const COLUMN_1:&[&'static str] = &[
-	"Adapter", "Boundary", "Candidate", "Capability", "Change", "Channel", "Check", "Column", "Command", "Composition", "Concept", "Condition", "Connection", "Constraint", "Consumer", "ControlFlow",
-	"Decision", "Delta", "Dialect", "Env", "Error", "Event", "Export", "ExtensionPoint", "Extension", "FactKind", "Feature", "Filter", "FlowProjection", "Freeze", "Hook", "Host_Contract",
-	"Host_Entry", "Host_Override", "Host_Provider", "Host_Substitution", "HostTemplate", "Host", "Index", "Keybinding", "Listener", "Lock", "Machine", "Manifest", "Mechanism", "Menu", "Mined", "Need",
-	"Obligation", "Placement", "Policy", "Port", "Position", "Probe", "Proposal", "Provider", "Proxy", "Rail", "Reading", "Reducer", "Reference", "Require", "Requirement", "Round",
+	"Adapter", "Boundary", "Candidate", "Capability", "Change", "Channel", "Check", "Column", "Command", "Composition", "Concept", "Condition", "Connection", "Constant", "Constraint", "Consumer",
+	"ContributionAPIProposal", "ContributionConfigurationKey", "ContributionContextKey", "ContributionExtension", "ContributionMeta", "ContributionViewContainer", "ContributionView", "ContributionWorkbenchModule", "ControlFlow", "Decision", "Delta", "Dialect", "EffectClaim", "Env", "Error", "Event",
+	"Export", "ExtensionPoint", "Extension", "FactKind", "FactScan", "FactSnapshot", "Feature", "Filter", "FlowProjection", "Freeze", "Hook", "Host_Contract", "Host_Entry", "Host_Override", "Host_Provider", "Host_Substitution",
+	"HostTemplate", "Host", "Index", "Keybinding", "LifecyclePhase", "Listener", "Lock", "Machine", "Manifest", "Mechanism", "Menu", "Mined", "Need", "Obligation", "PackageReach", "Placement",
+	"Policy", "Port", "Position", "Probe", "PromptLocation", "Proposal", "Provider", "Proxy", "Rail", "Reading", "Reducer", "Reference", "Require", "Requirement", "Round", "RouteShell",
 	"Route", "Rule", "S2Cell", "S2Flow", "S2Invocation", "S2Link", "S2Policy", "S2Sequence", "S2Shape", "Schedule", "Schema", "Selection", "Service", "Session", "StateFamily", "State",
-	"Subscription", "Substitution", "Surface", "Terminal", "Tool", "Transition", "Tree", "Turn", "View", "Workaround",
+	"Subscription", "Substitution", "Surface", "TauriConfig", "Terminal", "Tool", "Transition", "Tree", "Turn", "VSCodeAPI", "VSCodeDTS", "VSCodeDTSSurface", "VSCodeProtocolAlias", "VSCodeProtocolChannel", "VSCodeProtocolInventory", "VSCodeProtocolMethod",
+	"VSCodeProtocolProxy", "VSCodeProtocolProxyOrder", "VSCodeProtocolShape", "VSCodeSchemaAPI", "VSCodeSchemaInterface", "VSCodeSchemaMeta", "VSCodeSchemaMethod", "VSCodeSchemaType", "VSCodeType", "View", "Workaround",
 ];
 
 /// Packed column COLUMN_2 in row order.
@@ -45,29 +49,33 @@ const COLUMN_2:&[&'static str] = &[
 	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
 	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
 	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-	"", "", "", "", "", "", "", "", "", "",
+	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+	"", "", "", "", "", "", "", "", "", "", "",
 ];
 
 /// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
-	"Adapters.md", "Boundaries.md", "Candidates.md", "Capabilities.md", "Changes.md", "Channels.md", "Checks.md", "Columns.md", "Commands.md", "Compositions.md", "Concepts.md", "Conditions.md", "Connections.md", "Constraint.md", "Consumers.md", "ControlFlows.md",
-	"Decisions.md", "Deltas.md", "Dialects.md", "Env.md", "Errors.md", "Events.md", "Exports.md", "ExtensionPoints.md", "Extensions.md", "FactKinds.md", "Features.md", "Filters.md", "FlowProjections.md", "Freezes.md", "Hooks.md", "HostContracts.md",
-	"HostEntries.md", "HostOverrides.md", "HostProviders.md", "HostSubstitutions.md", "HostTemplates.md", "Hosts.md", "Indexes.md", "Keybindings.md", "Listeners.md", "Locks.md", "Machines.md", "Manifests.md", "Mechanisms.md", "Menus.md", "Mined.md", "Needs.md",
-	"Obligations.md", "Placements.md", "Policy.md", "Ports.md", "Position.md", "Probes.md", "Proposals.md", "Providers.md", "Proxies.md", "Rails.md", "Readings.md", "Reducers.md", "References.md", "Require.md", "Requirement.md", "Rounds.md",
+	"Adapters.md", "Boundaries.md", "Candidates.md", "Capabilities.md", "Changes.md", "Channels.md", "Checks.md", "Columns.md", "Commands.md", "Compositions.md", "Concepts.md", "Conditions.md", "Connections.md", "Constants.md", "Constraint.md", "Consumers.md",
+	"ContributionAPIProposals.md", "ContributionConfigurationKeys.md", "ContributionContextKeys.md", "ContributionExtensions.md", "ContributionMeta.md", "ContributionViewContainers.md", "ContributionViews.md", "ContributionWorkbenchModules.md", "ControlFlows.md", "Decisions.md", "Deltas.md", "Dialects.md", "EffectClaims.md", "Env.md", "Errors.md", "Events.md",
+	"Exports.md", "ExtensionPoints.md", "Extensions.md", "FactKinds.md", "FactScans.md", "FactSnapshots.md", "Features.md", "Filters.md", "FlowProjections.md", "Freezes.md", "Hooks.md", "HostContracts.md", "HostEntries.md", "HostOverrides.md", "HostProviders.md", "HostSubstitutions.md",
+	"HostTemplates.md", "Hosts.md", "Indexes.md", "Keybindings.md", "LifecyclePhases.md", "Listeners.md", "Locks.md", "Machines.md", "Manifests.md", "Mechanisms.md", "Menus.md", "Mined.md", "Needs.md", "Obligations.md", "Packages.md", "Placements.md",
+	"Policy.md", "Ports.md", "Position.md", "Probes.md", "PromptLocations.md", "Proposals.md", "Providers.md", "Proxies.md", "Rails.md", "Readings.md", "Reducers.md", "References.md", "Require.md", "Requirement.md", "Rounds.md", "RouteShells.md",
 	"Routes.md", "Rules.md", "S2Cells.md", "S2Flows.md", "S2Invocations.md", "S2Links.md", "S2Policies.md", "S2Sequences.md", "S2Shapes.md", "Schedules.md", "Schemas.md", "Selections.md", "Services.md", "Sessions.md", "StateFamilies.md", "States.md",
-	"Subscriptions.md", "Substitutions.md", "Surfaces.md", "Terminals.md", "Tools.md", "Transition.md", "Trees.md", "Turns.md", "Views.md", "Workarounds.md",
+	"Subscriptions.md", "Substitutions.md", "Surfaces.md", "TauriConfiguration.md", "Terminals.md", "Tools.md", "Transition.md", "Trees.md", "Turns.md", "VSCodeAPIs.md", "VSCodeDTSInventories.md", "VSCodeDTSSurfaces.md", "VSCodeProtocolAliases.md", "VSCodeProtocolChannels.md", "VSCodeProtocolInventories.md", "VSCodeProtocolMethods.md",
+	"VSCodeProtocolProxies.md", "VSCodeProtocolProxyOrders.md", "VSCodeProtocolShapes.md", "VSCodeSchemaAPIs.md", "VSCodeSchemaInterfaces.md", "VSCodeSchemaMeta.md", "VSCodeSchemaMethods.md", "VSCodeSchemaTypes.md", "VSCodeTypes.md", "Views.md", "Workarounds.md",
 ];
 
 const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str, &str, &str); 90] {
-	let mut Out:[(&str, &str, &str, &str); 90] = [("", "", "", ""); 90];
+const fn Build_All() -> [(&'static str, &'static str, &'static str, &'static str); 123] {
+	let mut Out:[(&'static str, &'static str, &'static str, &'static str); 123] = [("", "", "", ""); 123];
 
 	let mut Index = 0usize;
 
-	while Index < 90 {
+	while Index < 123 {
 		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index], COLUMN_3[Index]);
 
 		Index += 1;
@@ -78,8 +86,8 @@ const fn Build_All() -> [(&str, &str, &str, &str); 90] {
 
 Table! {
 	Table = Listeners,
-	Tuple = (&str, &str, &str, &str),
-	Digest = "0c65f7817041b3a808328042e3c5d6e155b571d68b4c00790099aeb52ccdbe48",
+	Tuple = (&'static str, &'static str, &'static str, &'static str),
+	Digest = "130614174b3cc0acfc453c9d29bc10e8380904102baefacb5844e3e539b00661",
 	Lookup = Known,
 	Rows = Build_All(),
 }

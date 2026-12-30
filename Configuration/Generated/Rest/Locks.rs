@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Locks"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, u32, &str, &str)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, u32, &'static str, &'static str)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -30,12 +30,12 @@ const COLUMN_1:&[&'static str] = &[
 
 /// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u32] = &[
-	22,
+	34,
 ];
 
 /// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
-	"8c689b7a81afbfc35e7b30137970c48f0ac6295118bacc023f5a314f64478148",
+	"f82146d3e087bfc49226ed790c3dc3496dd0c50b9401855f3c63d6f3967ce7d2",
 ];
 
 /// Packed column COLUMN_4 in row order.
@@ -47,8 +47,8 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str, u32, &str, &str); 1] {
-	let mut Out:[(&str, &str, u32, &str, &str); 1] = [("", "", 0, "", ""); 1];
+const fn Build_All() -> [(&'static str, &'static str, u32, &'static str, &'static str); 1] {
+	let mut Out:[(&'static str, &'static str, u32, &'static str, &'static str); 1] = [("", "", 0, "", ""); 1];
 
 	let mut Index = 0usize;
 
@@ -63,8 +63,8 @@ const fn Build_All() -> [(&str, &str, u32, &str, &str); 1] {
 
 Table! {
 	Table = Locks,
-	Tuple = (&str, &str, u32, &str, &str),
-	Digest = "d6d1c7aa864ed9098a87ceb140a06b834e6f3466cecd471931fdf97076361be2",
+	Tuple = (&'static str, &'static str, u32, &'static str, &'static str),
+	Digest = "05a32d1d6deff79c72864486275c3c7e4814276d1f88d7ca07ca375667cba8f0",
 	Lookup = Known,
 	Rows = Build_All(),
 }

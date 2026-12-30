@@ -216,6 +216,7 @@ pub fn Submit<R:Runtime>(
 	let Handle_ = Handle.clone();
 
 	let Emit:Emit = Arc::new(move |Channel:&str, Payload:Value| {
+		// swallow-policy: justified: fire-and-forget inline IPC emit; transport failure is an expected failure
 		let _ = EmitInline(&Handle_, Channel, Payload);
 	});
 

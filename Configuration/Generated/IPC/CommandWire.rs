@@ -160,7 +160,7 @@ impl FileCommand {
 		Self::Rename,
 		Self::Stat,
 		Self::WriteFile,
-		];
+	];
 
 	/// Number of file command wires.
 	pub const COUNT:usize = 12usize;
@@ -256,7 +256,7 @@ impl crate::IPC::ReactorCommands::Command::Enum {
 			Self::Rename { .. } => FileCommand::Rename.As_Str(),
 			Self::Stat { .. } => FileCommand::Stat.As_Str(),
 			Self::WriteFile { .. } => FileCommand::WriteFile.As_Str(),
-			}
+		}
 	}
 }
 /// non-file domain command wire (`ReactorDomainCommands`).
@@ -1240,7 +1240,7 @@ impl DomainCommand {
 		Self::WorkspacesRemoveFolder,
 		Self::WorkspacesRemoveRecentlyOpened,
 		Self::WorkspacesRemoveWorkSpaceFolders,
-		];
+	];
 
 	/// Number of non-file domain command wires.
 	pub const COUNT:usize = 161usize;
@@ -1660,6 +1660,6 @@ impl crate::IPC::ReactorDomainCommands::Command::Enum {
 			Self::WorkspacesRemoveFolder { .. } => DomainCommand::WorkspacesRemoveFolder.As_Str(),
 			Self::WorkspacesRemoveRecentlyOpened { .. } => DomainCommand::WorkspacesRemoveRecentlyOpened.As_Str(),
 			Self::WorkspacesRemoveWorkSpaceFolders { .. } => DomainCommand::WorkspacesRemoveWorkSpaceFolders.As_Str(),
-			}
+		}
 	}
 }

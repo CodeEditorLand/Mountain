@@ -40,7 +40,6 @@ pub fn Order() -> &'static [&'static str] {
         "WindowUI",
         "Webview",
         "Debug",
-        "SCM",
         "Workspace",
         "Secrets",
         "Clipboard",
@@ -54,7 +53,7 @@ pub fn Order() -> &'static [&'static str] {
 }
 
 /// Whether one domain may decline a method it claimed.
-pub fn Declining(Name: &str) -> Option<bool> {
+pub fn Declining(Name:&str) -> Option<bool> {
     match Name {
         "Shim" => Some(true),
         "FileSystem" => Some(false),
@@ -75,7 +74,6 @@ pub fn Declining(Name: &str) -> Option<bool> {
         "WindowUI" => Some(false),
         "Webview" => Some(false),
         "Debug" => Some(false),
-        "SCM" => Some(false),
         "Workspace" => Some(false),
         "Secrets" => Some(false),
         "Clipboard" => Some(false),
@@ -90,14 +88,14 @@ pub fn Declining(Name: &str) -> Option<bool> {
 }
 
 /// The predicate one domain's `Matches` states.
-pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
+pub fn Predicate(Name:&str) -> Option<crate::Track::Predicate::Enum> {
     match Name {
         "Shim" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("Gate :: Enabled :: Fn ()"))),
         "FileSystem" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"FileSystem\") . contains (& MethodName)"))),
         "Configuration" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Configuration\") . contains (& MethodName)"))),
-        "TreeView" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("$tree:register")),crate::Track::Predicate::Enum::Exact(String::from("tree.register")),crate::Track::Predicate::Enum::Exact(String::from("$tree:registerTreeDataProvider")),crate::Track::Predicate::Enum::Exact(String::from("tree.registerTreeDataProvider")),crate::Track::Predicate::Enum::Exact(String::from("tree.unregister")),crate::Track::Predicate::Enum::Exact(String::from("tree.dispose")),crate::Track::Predicate::Enum::Exact(String::from("$tree:unregister")),crate::Track::Predicate::Enum::Exact(String::from("$tree:dispose")),crate::Track::Predicate::Enum::Exact(String::from("$tree:disposeTree")),crate::Track::Predicate::Enum::Exact(String::from("tree.disposeTree")),crate::Track::Predicate::Enum::Exact(String::from("tree.reveal")),crate::Track::Predicate::Enum::Exact(String::from("$tree:reveal")),crate::Track::Predicate::Enum::Exact(String::from("$tree:refresh")),crate::Track::Predicate::Enum::Exact(String::from("tree.refresh")),crate::Track::Predicate::Enum::Exact(String::from("$tree:setMessage")),crate::Track::Predicate::Enum::Exact(String::from("tree.setMessage")),crate::Track::Predicate::Enum::Exact(String::from("$tree:setTitle")),crate::Track::Predicate::Enum::Exact(String::from("tree.setTitle")),crate::Track::Predicate::Enum::Exact(String::from("$tree:setBadge")),crate::Track::Predicate::Enum::Exact(String::from("tree.setBadge")),crate::Track::Predicate::Enum::Exact(String::from("$tree:resolveDropFileData")),crate::Track::Predicate::Enum::Exact(String::from("tree.resolveDropFileData")),crate::Track::Predicate::Enum::Exact(String::from("resolveDropFileData")),crate::Track::Predicate::Enum::Exact(String::from("$tree:logResolveTreeNodeFailure")),crate::Track::Predicate::Enum::Exact(String::from("tree.logResolveTreeNodeFailure")),crate::Track::Predicate::Enum::Exact(String::from("logResolveTreeNodeFailure"))])),
+        "TreeView" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("$tree:dispose")),crate::Track::Predicate::Enum::Exact(String::from("$tree:disposeTree")),crate::Track::Predicate::Enum::Exact(String::from("$tree:logResolveTreeNodeFailure")),crate::Track::Predicate::Enum::Exact(String::from("$tree:refresh")),crate::Track::Predicate::Enum::Exact(String::from("$tree:register")),crate::Track::Predicate::Enum::Exact(String::from("$tree:registerTreeDataProvider")),crate::Track::Predicate::Enum::Exact(String::from("$tree:resolveDropFileData")),crate::Track::Predicate::Enum::Exact(String::from("$tree:reveal")),crate::Track::Predicate::Enum::Exact(String::from("$tree:setBadge")),crate::Track::Predicate::Enum::Exact(String::from("$tree:setMessage")),crate::Track::Predicate::Enum::Exact(String::from("$tree:setTitle")),crate::Track::Predicate::Enum::Exact(String::from("$tree:unregister")),crate::Track::Predicate::Enum::Exact(String::from("logResolveTreeNodeFailure")),crate::Track::Predicate::Enum::Exact(String::from("resolveDropFileData")),crate::Track::Predicate::Enum::Exact(String::from("tree.dispose")),crate::Track::Predicate::Enum::Exact(String::from("tree.disposeTree")),crate::Track::Predicate::Enum::Exact(String::from("tree.logResolveTreeNodeFailure")),crate::Track::Predicate::Enum::Exact(String::from("tree.refresh")),crate::Track::Predicate::Enum::Exact(String::from("tree.register")),crate::Track::Predicate::Enum::Exact(String::from("tree.registerTreeDataProvider")),crate::Track::Predicate::Enum::Exact(String::from("tree.resolveDropFileData")),crate::Track::Predicate::Enum::Exact(String::from("tree.reveal")),crate::Track::Predicate::Enum::Exact(String::from("tree.setBadge")),crate::Track::Predicate::Enum::Exact(String::from("tree.setMessage")),crate::Track::Predicate::Enum::Exact(String::from("tree.setTitle")),crate::Track::Predicate::Enum::Exact(String::from("tree.unregister"))])),
         "Commands" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Commands\") . contains (& MethodName)"))),
-        "Terminal" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("$terminal:create")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.CreateTerminal")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.Create")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:createTerminal")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:sendText")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendText")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendTextToTerminal")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:dispose")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.Dispose")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.DisposeTerminal")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.Resize")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:resize")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.GetProcessId")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.GetProcessID")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:show")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.Show")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.ShowTerminal")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:hide")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.Hide")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.HideTerminal")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessData")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessData")),crate::Track::Predicate::Enum::Exact(String::from("sendProcessData")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessExit")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessExit")),crate::Track::Predicate::Enum::Exact(String::from("sendProcessExit")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessProperty")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessProperty")),crate::Track::Predicate::Enum::Exact(String::from("sendProcessProperty")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessReady")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessReady")),crate::Track::Predicate::Enum::Exact(String::from("sendProcessReady")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.GetProviders")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.ProvideLinks")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:provideLinks")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.ActivateLink")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:activateLink")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.ProvideTerminalCompletions")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:provideTerminalCompletions")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.ProvideTerminalQuickFixes")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:provideTerminalQuickFixes")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.CreateContributedProfileTerminal")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:createContributedProfileTerminal")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterProfileProvider")),crate::Track::Predicate::Enum::Exact(String::from("registerProfileProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.UnregisterProfileProvider")),crate::Track::Predicate::Enum::Exact(String::from("unregisterProfileProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterCompletionProvider")),crate::Track::Predicate::Enum::Exact(String::from("registerCompletionProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.UnregisterCompletionProvider")),crate::Track::Predicate::Enum::Exact(String::from("unregisterCompletionProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterQuickFixProvider")),crate::Track::Predicate::Enum::Exact(String::from("registerQuickFixProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.UnregisterQuickFixProvider")),crate::Track::Predicate::Enum::Exact(String::from("unregisterQuickFixProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StartLinkProvider")),crate::Track::Predicate::Enum::Exact(String::from("startLinkProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StopLinkProvider")),crate::Track::Predicate::Enum::Exact(String::from("stopLinkProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterProcessSupport")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:registerProcessSupport")),crate::Track::Predicate::Enum::Exact(String::from("registerProcessSupport")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StartSendingDataEvents")),crate::Track::Predicate::Enum::Exact(String::from("startSendingDataEvents")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StopSendingDataEvents")),crate::Track::Predicate::Enum::Exact(String::from("stopSendingDataEvents")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StartSendingCommandEvents")),crate::Track::Predicate::Enum::Exact(String::from("startSendingCommandEvents")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StopSendingCommandEvents")),crate::Track::Predicate::Enum::Exact(String::from("stopSendingCommandEvents")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SetEnvironmentVariableCollection")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:setEnvironmentVariableCollection")),crate::Track::Predicate::Enum::Exact(String::from("setEnvironmentVariableCollection"))])),
+        "Terminal" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("$terminal:activateLink")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:create")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:createContributedProfileTerminal")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:createTerminal")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:dispose")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:hide")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:provideLinks")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:provideTerminalCompletions")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:provideTerminalQuickFixes")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:registerProcessSupport")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:resize")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessData")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessExit")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessProperty")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessReady")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:sendText")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:setEnvironmentVariableCollection")),crate::Track::Predicate::Enum::Exact(String::from("$terminal:show")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.ActivateLink")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.Create")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.CreateContributedProfileTerminal")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.CreateTerminal")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.Dispose")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.DisposeTerminal")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.GetProcessID")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.GetProcessId")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.GetProviders")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.Hide")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.HideTerminal")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.ProvideLinks")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.ProvideTerminalCompletions")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.ProvideTerminalQuickFixes")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterCompletionProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterProcessSupport")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterProfileProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterQuickFixProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.Resize")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessData")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessExit")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessProperty")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessReady")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendText")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SendTextToTerminal")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.SetEnvironmentVariableCollection")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.Show")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.ShowTerminal")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StartLinkProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StartSendingCommandEvents")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StartSendingDataEvents")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StopLinkProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StopSendingCommandEvents")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.StopSendingDataEvents")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.UnregisterCompletionProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.UnregisterProfileProvider")),crate::Track::Predicate::Enum::Exact(String::from("Terminal.UnregisterQuickFixProvider")),crate::Track::Predicate::Enum::Exact(String::from("registerCompletionProvider")),crate::Track::Predicate::Enum::Exact(String::from("registerProcessSupport")),crate::Track::Predicate::Enum::Exact(String::from("registerProfileProvider")),crate::Track::Predicate::Enum::Exact(String::from("registerQuickFixProvider")),crate::Track::Predicate::Enum::Exact(String::from("sendProcessData")),crate::Track::Predicate::Enum::Exact(String::from("sendProcessExit")),crate::Track::Predicate::Enum::Exact(String::from("sendProcessProperty")),crate::Track::Predicate::Enum::Exact(String::from("sendProcessReady")),crate::Track::Predicate::Enum::Exact(String::from("setEnvironmentVariableCollection")),crate::Track::Predicate::Enum::Exact(String::from("startLinkProvider")),crate::Track::Predicate::Enum::Exact(String::from("startSendingCommandEvents")),crate::Track::Predicate::Enum::Exact(String::from("startSendingDataEvents")),crate::Track::Predicate::Enum::Exact(String::from("stopLinkProvider")),crate::Track::Predicate::Enum::Exact(String::from("stopSendingCommandEvents")),crate::Track::Predicate::Enum::Exact(String::from("stopSendingDataEvents")),crate::Track::Predicate::Enum::Exact(String::from("unregisterCompletionProvider")),crate::Track::Predicate::Enum::Exact(String::from("unregisterProfileProvider")),crate::Track::Predicate::Enum::Exact(String::from("unregisterQuickFixProvider"))])),
         "Diagnostics" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Diagnostics\") . contains (& MethodName)"))),
         "Documents" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Documents\") . contains (& MethodName)"))),
         "FileWatcher" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"FileWatcher\") . contains (& MethodName)"))),
@@ -106,17 +104,16 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
         "Languages" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Languages\") . contains (& MethodName)"))),
         "Search" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Search\") . contains (& MethodName)"))),
         "Storage" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Storage\") . contains (& MethodName)"))),
-        "StatusBar" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("$statusBar:set")),crate::Track::Predicate::Enum::Exact(String::from("$statusBar:dispose")),crate::Track::Predicate::Enum::Exact(String::from("$statusBar:set-entry")),crate::Track::Predicate::Enum::Exact(String::from("$statusBar:setEntry")),crate::Track::Predicate::Enum::Exact(String::from("$statusBar:update")),crate::Track::Predicate::Enum::Exact(String::from("$statusBar:dispose-entry")),crate::Track::Predicate::Enum::Exact(String::from("$statusBar:disposeEntry")),crate::Track::Predicate::Enum::Exact(String::from("$statusBar:set-message")),crate::Track::Predicate::Enum::Exact(String::from("$statusBar:dispose-message")),crate::Track::Predicate::Enum::Exact(String::from("$setStatusBarMessage")),crate::Track::Predicate::Enum::Exact(String::from("$disposeStatusBarMessage"))])),
-        "UserInterface" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowQuickPick")),crate::Track::Predicate::Enum::Exact(String::from("showQuickPick")),crate::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowInputBox")),crate::Track::Predicate::Enum::Exact(String::from("showInputBox")),crate::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowOpenDialog")),crate::Track::Predicate::Enum::Exact(String::from("showOpenDialog")),crate::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowSaveDialog")),crate::Track::Predicate::Enum::Exact(String::from("showSaveDialog")),crate::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowMessage")),crate::Track::Predicate::Enum::Exact(String::from("showMessage")),crate::Track::Predicate::Enum::Exact(String::from("showInformationMessage")),crate::Track::Predicate::Enum::Exact(String::from("showWarningMessage")),crate::Track::Predicate::Enum::Exact(String::from("showErrorMessage")),crate::Track::Predicate::Enum::Exact(String::from("withProgress"))])),
-        "WindowUI" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("Window.GetInitialState")),crate::Track::Predicate::Enum::Exact(String::from("getInitialState")),crate::Track::Predicate::Enum::Exact(String::from("Window.OpenUri")),crate::Track::Predicate::Enum::Exact(String::from("openUri")),crate::Track::Predicate::Enum::Exact(String::from("Window.AsExternalUri")),crate::Track::Predicate::Enum::Exact(String::from("Window.RevealRange")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowTextDocument")),crate::Track::Predicate::Enum::Exact(String::from("setStatusBarMessage")),crate::Track::Predicate::Enum::Exact(String::from("createStatusBarItem")),crate::Track::Predicate::Enum::Exact(String::from("createOutputChannel")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowMessage")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowQuickPick")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowInputBox")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowOpenDialog")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowSaveDialog")),crate::Track::Predicate::Enum::Exact(String::from("output.create")),crate::Track::Predicate::Enum::Exact(String::from("output.replace")),crate::Track::Predicate::Enum::Exact(String::from("output.show")),crate::Track::Predicate::Enum::Exact(String::from("output.dispose")),crate::Track::Predicate::Enum::Exact(String::from("createOrUpdate")),crate::Track::Predicate::Enum::Exact(String::from("setItems")),crate::Track::Predicate::Enum::Exact(String::from("setError")),crate::Track::Predicate::Enum::Exact(String::from("MainThreadQuickOpenShape.dispose")),crate::Track::Predicate::Enum::Exact(String::from("dispose")),crate::Track::Predicate::Enum::Exact(String::from("MainThreadQuickOpenShape.show")),crate::Track::Predicate::Enum::Exact(String::from("show")),crate::Track::Predicate::Enum::Exact(String::from("input"))])),
-        "Webview" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("webview.registerView")),crate::Track::Predicate::Enum::Exact(String::from("webview.unregisterView")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.create")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.resolve")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.dispose")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.save")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.saveAs")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.undo")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.redo")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.revert")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.disposeEdits")),crate::Track::Predicate::Enum::Exact(String::from("$webview:create")),crate::Track::Predicate::Enum::Exact(String::from("webview.create")),crate::Track::Predicate::Enum::Exact(String::from("webview.setTitle")),crate::Track::Predicate::Enum::Exact(String::from("webview.setIconPath")),crate::Track::Predicate::Enum::Exact(String::from("webview.setHtml")),crate::Track::Predicate::Enum::Exact(String::from("webview.setOptions")),crate::Track::Predicate::Enum::Exact(String::from("webview.postMessage")),crate::Track::Predicate::Enum::Exact(String::from("webview.reveal")),crate::Track::Predicate::Enum::Exact(String::from("webview.dispose")),crate::Track::Predicate::Enum::Exact(String::from("webview.registerCustomEditor")),crate::Track::Predicate::Enum::Exact(String::from("webview.unregisterCustomEditor")),crate::Track::Predicate::Enum::Exact(String::from("webview.setViewTitle")),crate::Track::Predicate::Enum::Exact(String::from("webview.setViewDescription")),crate::Track::Predicate::Enum::Exact(String::from("webview.setViewBadge")),crate::Track::Predicate::Enum::Exact(String::from("webview.show")),crate::Track::Predicate::Enum::Exact(String::from("$createWebviewPanel")),crate::Track::Predicate::Enum::Exact(String::from("createWebviewPanel")),crate::Track::Predicate::Enum::Exact(String::from("$disposeWebview")),crate::Track::Predicate::Enum::Exact(String::from("disposeWebview")),crate::Track::Predicate::Enum::Exact(String::from("$reveal")),crate::Track::Predicate::Enum::Exact(String::from("reveal")),crate::Track::Predicate::Enum::Exact(String::from("$setTitle")),crate::Track::Predicate::Enum::Exact(String::from("setTitle")),crate::Track::Predicate::Enum::Exact(String::from("$setIconPath")),crate::Track::Predicate::Enum::Exact(String::from("setIconPath")),crate::Track::Predicate::Enum::Exact(String::from("$setHtml")),crate::Track::Predicate::Enum::Exact(String::from("setHtml")),crate::Track::Predicate::Enum::Exact(String::from("$setOptions")),crate::Track::Predicate::Enum::Exact(String::from("setOptions")),crate::Track::Predicate::Enum::Exact(String::from("$postMessage")),crate::Track::Predicate::Enum::Exact(String::from("postMessage")),crate::Track::Predicate::Enum::Exact(String::from("$registerWebviewViewProvider")),crate::Track::Predicate::Enum::Exact(String::from("registerWebviewViewProvider")),crate::Track::Predicate::Enum::Exact(String::from("$unregisterWebviewViewProvider")),crate::Track::Predicate::Enum::Exact(String::from("unregisterWebviewViewProvider")),crate::Track::Predicate::Enum::Exact(String::from("$setWebviewViewTitle")),crate::Track::Predicate::Enum::Exact(String::from("setWebviewViewTitle")),crate::Track::Predicate::Enum::Exact(String::from("$setWebviewViewDescription")),crate::Track::Predicate::Enum::Exact(String::from("setWebviewViewDescription")),crate::Track::Predicate::Enum::Exact(String::from("$setWebviewViewBadge")),crate::Track::Predicate::Enum::Exact(String::from("setWebviewViewBadge")),crate::Track::Predicate::Enum::Exact(String::from("$show")),crate::Track::Predicate::Enum::Exact(String::from("show")),crate::Track::Predicate::Enum::Exact(String::from("$registerSerializer")),crate::Track::Predicate::Enum::Exact(String::from("registerSerializer")),crate::Track::Predicate::Enum::Exact(String::from("$unregisterSerializer")),crate::Track::Predicate::Enum::Exact(String::from("unregisterSerializer")),crate::Track::Predicate::Enum::Exact(String::from("$registerCustomEditorProvider")),crate::Track::Predicate::Enum::Exact(String::from("registerCustomEditorProvider")),crate::Track::Predicate::Enum::Exact(String::from("$unregisterEditorProvider")),crate::Track::Predicate::Enum::Exact(String::from("unregisterEditorProvider")),crate::Track::Predicate::Enum::Exact(String::from("$resolveCustomEditor")),crate::Track::Predicate::Enum::Exact(String::from("resolveCustomEditor"))])),
+        "StatusBar" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("$disposeStatusBarMessage")),crate::Track::Predicate::Enum::Exact(String::from("$setStatusBarMessage")),crate::Track::Predicate::Enum::Exact(String::from("$statusBar:dispose-message")),crate::Track::Predicate::Enum::Exact(String::from("$statusBar:set-message"))])),
+        "UserInterface" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowInputBox")),crate::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowMessage")),crate::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowOpenDialog")),crate::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowQuickPick")),crate::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowSaveDialog")),crate::Track::Predicate::Enum::Exact(String::from("showErrorMessage")),crate::Track::Predicate::Enum::Exact(String::from("showInformationMessage")),crate::Track::Predicate::Enum::Exact(String::from("showInputBox")),crate::Track::Predicate::Enum::Exact(String::from("showMessage")),crate::Track::Predicate::Enum::Exact(String::from("showOpenDialog")),crate::Track::Predicate::Enum::Exact(String::from("showQuickPick")),crate::Track::Predicate::Enum::Exact(String::from("showSaveDialog")),crate::Track::Predicate::Enum::Exact(String::from("showWarningMessage")),crate::Track::Predicate::Enum::Exact(String::from("withProgress"))])),
+        "WindowUI" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("MainThreadQuickOpenShape.dispose")),crate::Track::Predicate::Enum::Exact(String::from("MainThreadQuickOpenShape.show")),crate::Track::Predicate::Enum::Exact(String::from("Window.AsExternalUri")),crate::Track::Predicate::Enum::Exact(String::from("Window.GetInitialState")),crate::Track::Predicate::Enum::Exact(String::from("Window.OpenUri")),crate::Track::Predicate::Enum::Exact(String::from("Window.RevealRange")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowInputBox")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowMessage")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowOpenDialog")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowQuickPick")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowSaveDialog")),crate::Track::Predicate::Enum::Exact(String::from("Window.ShowTextDocument")),crate::Track::Predicate::Enum::Exact(String::from("createOrUpdate")),crate::Track::Predicate::Enum::Exact(String::from("createOutputChannel")),crate::Track::Predicate::Enum::Exact(String::from("createStatusBarItem")),crate::Track::Predicate::Enum::Exact(String::from("dispose")),crate::Track::Predicate::Enum::Exact(String::from("getInitialState")),crate::Track::Predicate::Enum::Exact(String::from("input")),crate::Track::Predicate::Enum::Exact(String::from("openUri")),crate::Track::Predicate::Enum::Exact(String::from("output.create")),crate::Track::Predicate::Enum::Exact(String::from("output.dispose")),crate::Track::Predicate::Enum::Exact(String::from("output.replace")),crate::Track::Predicate::Enum::Exact(String::from("output.show")),crate::Track::Predicate::Enum::Exact(String::from("setError")),crate::Track::Predicate::Enum::Exact(String::from("setItems")),crate::Track::Predicate::Enum::Exact(String::from("setStatusBarMessage")),crate::Track::Predicate::Enum::Exact(String::from("show"))])),
+        "Webview" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("$createWebviewPanel")),crate::Track::Predicate::Enum::Exact(String::from("$disposeWebview")),crate::Track::Predicate::Enum::Exact(String::from("$postMessage")),crate::Track::Predicate::Enum::Exact(String::from("$registerCustomEditorProvider")),crate::Track::Predicate::Enum::Exact(String::from("$registerSerializer")),crate::Track::Predicate::Enum::Exact(String::from("$registerWebviewViewProvider")),crate::Track::Predicate::Enum::Exact(String::from("$resolveCustomEditor")),crate::Track::Predicate::Enum::Exact(String::from("$reveal")),crate::Track::Predicate::Enum::Exact(String::from("$setHtml")),crate::Track::Predicate::Enum::Exact(String::from("$setIconPath")),crate::Track::Predicate::Enum::Exact(String::from("$setOptions")),crate::Track::Predicate::Enum::Exact(String::from("$setTitle")),crate::Track::Predicate::Enum::Exact(String::from("$setWebviewViewBadge")),crate::Track::Predicate::Enum::Exact(String::from("$setWebviewViewDescription")),crate::Track::Predicate::Enum::Exact(String::from("$setWebviewViewTitle")),crate::Track::Predicate::Enum::Exact(String::from("$show")),crate::Track::Predicate::Enum::Exact(String::from("$unregisterEditorProvider")),crate::Track::Predicate::Enum::Exact(String::from("$unregisterSerializer")),crate::Track::Predicate::Enum::Exact(String::from("$unregisterWebviewViewProvider")),crate::Track::Predicate::Enum::Exact(String::from("$webview:create")),crate::Track::Predicate::Enum::Exact(String::from("createWebviewPanel")),crate::Track::Predicate::Enum::Exact(String::from("disposeWebview")),crate::Track::Predicate::Enum::Exact(String::from("postMessage")),crate::Track::Predicate::Enum::Exact(String::from("registerCustomEditorProvider")),crate::Track::Predicate::Enum::Exact(String::from("registerSerializer")),crate::Track::Predicate::Enum::Exact(String::from("registerWebviewViewProvider")),crate::Track::Predicate::Enum::Exact(String::from("resolveCustomEditor")),crate::Track::Predicate::Enum::Exact(String::from("reveal")),crate::Track::Predicate::Enum::Exact(String::from("setHtml")),crate::Track::Predicate::Enum::Exact(String::from("setIconPath")),crate::Track::Predicate::Enum::Exact(String::from("setOptions")),crate::Track::Predicate::Enum::Exact(String::from("setTitle")),crate::Track::Predicate::Enum::Exact(String::from("setWebviewViewBadge")),crate::Track::Predicate::Enum::Exact(String::from("setWebviewViewDescription")),crate::Track::Predicate::Enum::Exact(String::from("setWebviewViewTitle")),crate::Track::Predicate::Enum::Exact(String::from("show")),crate::Track::Predicate::Enum::Exact(String::from("unregisterEditorProvider")),crate::Track::Predicate::Enum::Exact(String::from("unregisterSerializer")),crate::Track::Predicate::Enum::Exact(String::from("unregisterWebviewViewProvider")),crate::Track::Predicate::Enum::Exact(String::from("webview.create")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.create")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.dispose")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.disposeEdits")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.redo")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.resolve")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.revert")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.save")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.saveAs")),crate::Track::Predicate::Enum::Exact(String::from("webview.customEditor.undo")),crate::Track::Predicate::Enum::Exact(String::from("webview.dispose")),crate::Track::Predicate::Enum::Exact(String::from("webview.postMessage")),crate::Track::Predicate::Enum::Exact(String::from("webview.registerCustomEditor")),crate::Track::Predicate::Enum::Exact(String::from("webview.registerView")),crate::Track::Predicate::Enum::Exact(String::from("webview.reveal")),crate::Track::Predicate::Enum::Exact(String::from("webview.setHtml")),crate::Track::Predicate::Enum::Exact(String::from("webview.setIconPath")),crate::Track::Predicate::Enum::Exact(String::from("webview.setOptions")),crate::Track::Predicate::Enum::Exact(String::from("webview.setTitle")),crate::Track::Predicate::Enum::Exact(String::from("webview.setViewBadge")),crate::Track::Predicate::Enum::Exact(String::from("webview.setViewDescription")),crate::Track::Predicate::Enum::Exact(String::from("webview.setViewTitle")),crate::Track::Predicate::Enum::Exact(String::from("webview.show")),crate::Track::Predicate::Enum::Exact(String::from("webview.unregisterCustomEditor")),crate::Track::Predicate::Enum::Exact(String::from("webview.unregisterView"))])),
         "Debug" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Debug\") . contains (& MethodName)"))),
-        "SCM" => Some(crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("git.openChange")),crate::Track::Predicate::Enum::Exact(String::from("git.openFile"))]),crate::Track::Predicate::Enum::Any(vec![crate::Track::Predicate::Enum::Exact(String::from("$scm:createSourceControl")),crate::Track::Predicate::Enum::Exact(String::from("$scm:updateSourceControl")),crate::Track::Predicate::Enum::Exact(String::from("$scm:updateGroup")),crate::Track::Predicate::Enum::Exact(String::from("$scm:registerInputBox")),crate::Track::Predicate::Enum::Exact(String::from("$scm:registerSourceControl")),crate::Track::Predicate::Enum::Exact(String::from("$scm:unregisterSourceControl")),crate::Track::Predicate::Enum::Exact(String::from("$scm:registerGroups")),crate::Track::Predicate::Enum::Exact(String::from("$scm:updateGroupLabel")),crate::Track::Predicate::Enum::Exact(String::from("$scm:unregisterGroup")),crate::Track::Predicate::Enum::Exact(String::from("$scm:spliceResourceStates")),crate::Track::Predicate::Enum::Exact(String::from("$scm:setInputBoxValue")),crate::Track::Predicate::Enum::Exact(String::from("$scm:setInputBoxPlaceholder")),crate::Track::Predicate::Enum::Exact(String::from("$scm:setInputBoxEnablement")),crate::Track::Predicate::Enum::Exact(String::from("$scm:setInputBoxVisibility")),crate::Track::Predicate::Enum::Exact(String::from("$scm:setValidationProviderIsEnabled")),crate::Track::Predicate::Enum::Exact(String::from("$scm:showValidationMessage")),crate::Track::Predicate::Enum::Exact(String::from("$scm:onInputBoxValueChange")),crate::Track::Predicate::Enum::Exact(String::from("$scm:setSelectedSourceControl")),crate::Track::Predicate::Enum::Exact(String::from("$scm:executeResourceCommand")),crate::Track::Predicate::Enum::Exact(String::from("$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs")),crate::Track::Predicate::Enum::Exact(String::from("$scm:onDidChangeHistoryProviderHistoryItemRefs")),crate::Track::Predicate::Enum::Exact(String::from("$scm:onDidChangeArtifacts")),crate::Track::Predicate::Enum::Exact(String::from("$scm:registerQuickDiffProvider")),crate::Track::Predicate::Enum::Exact(String::from("$scm:unregisterQuickDiffProvider")),crate::Track::Predicate::Enum::Exact(String::from("$scm:createSourceControlDiffInformation")),crate::Track::Predicate::Enum::Exact(String::from("$scm:disposeSourceControlDiffInformation")),crate::Track::Predicate::Enum::Exact(String::from("vscode.diff")),crate::Track::Predicate::Enum::Exact(String::from("$scm:openDiff")),crate::Track::Predicate::Enum::Exact(String::from("git.openChange")),crate::Track::Predicate::Enum::Exact(String::from("git.openFile"))])])),
         "Workspace" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Workspace\") . contains (& MethodName)"))),
         "Secrets" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Secrets\") . contains (& MethodName)"))),
         "Clipboard" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Clipboard\") . contains (& MethodName)"))),
         "NativeHost" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"NativeHost\") . contains (& MethodName)"))),
-        "Grove" => Some(crate::Track::Predicate::Enum::Prefix(String::from("grove:"))),,
+        "Grove" => Some(crate::Track::Predicate::Enum::Prefix(String::from("grove:"))),
         "Git" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Git\") . contains (& MethodName)"))),
         "Task" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Task\") . contains (& MethodName)"))),
         "Authentication" => Some(crate::Track::Predicate::Enum::Unsupported(String::from("crate :: EffectClaims :: Claims (\"Authentication\") . contains (& MethodName)"))),
@@ -126,7 +123,7 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
 }
 
 /// The provider kind one wire name registers.
-pub fn Provider(MethodName: &str) -> Option<ProviderType::Enum> {
+pub fn Provider(MethodName:&str) -> Option<ProviderType::Enum> {
     match MethodName {
         "register_hover_provider" => Some(ProviderType::Enum::Hover),
         "register_completion_item_provider" => Some(ProviderType::Enum::Completion),
@@ -170,94 +167,79 @@ pub fn Provider(MethodName: &str) -> Option<ProviderType::Enum> {
 }
 
 /// Finding kind names in first-seen order.
-const FINDING_KINDS: &[&str] = &["Unimplemented", "Unclaimed", "Unresolved", "NoLocalCheckObserved"];
+const FINDING_KINDS: &[&str] = &["Unclaimed", "Unresolved", "NoLocalCheckObserved"];
 
 /// Row index into FINDING_KINDS.
 const FINDING_KIND: &[u8] = &[
-    0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 3, 3,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 2,
 ];
 
 /// Finding domain names in first-seen order.
-const FINDING_DOMAINS: &[&str] = &["StatusBar", "Webview", "Configuration", "TreeView", "Commands", "Terminal", "Documents", "FileWatcher", "Keybinding", "LanguageFeatures", "Languages", "Search", "Storage", "UserInterface", "WindowUI", "Debug", "SCM", "Workspace", "Secrets", "Clipboard", "NativeHost", "Git", "Task", "Authentication", "MainThread", "FileSystem.Stat"];
+const FINDING_DOMAINS: &[&str] = &["Webview", "Configuration", "TreeView", "Commands", "Terminal", "Documents", "FileWatcher", "Keybinding", "LanguageFeatures", "Languages", "Search", "Storage", "StatusBar", "UserInterface", "WindowUI", "Debug", "Workspace", "Secrets", "Clipboard", "NativeHost", "Git", "Task", "Authentication", "MainThread", "FileSystem.Stat"];
 
 /// Row index into FINDING_DOMAINS.
 const FINDING_DOMAIN: &[u8] = &[
-    0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2,
-    2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-    3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5,
-    5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-    5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-    5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-    5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-    5, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 8, 9, 9,
-    9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9,
-    9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9,
-    9, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
-    12, 12, 12, 12, 12, 12, 0, 0, 0, 0, 13, 13, 13, 13, 13, 13,
-    13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 14,
-    14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14,
-    14, 14, 14, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 15, 15, 15, 15,
-    15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
-    15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3,
+    3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+    4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+    4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+    4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+    4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6,
+    6, 6, 6, 6, 6, 6, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+    8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+    8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9,
+    9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11,
+    11, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13,
+    13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14,
+    14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+    15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16,
     16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
-    16, 16, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17,
-    17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17,
-    17, 17, 18, 18, 18, 18, 18, 18, 18, 19, 19, 19, 19, 20, 21, 22,
+    16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 17,
+    17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 19, 20, 21, 21, 21, 21,
+    21, 21, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 22, 22, 22, 22,
     22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23, 23, 23, 23, 23,
-    23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 24,
-    24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
-    24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
-    24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
-    24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
-    24, 24, 24, 24, 24, 24, 24, 25, 25,
+    23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23,
+    23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23,
+    23, 23, 23, 23, 23, 23, 23, 24,
 ];
 
 /// Finding subjects in derivation order.
 const FINDING_SUBJECTS: &[&str] = &[
-    "$statusBar:set",
-    "$statusBar:dispose",
-    "$statusBar:set-entry",
-    "$statusBar:setEntry",
-    "$statusBar:update",
-    "$statusBar:dispose-entry",
-    "$statusBar:disposeEntry",
     "webview.customEditor.resolveOutline",
     "webview.customEditor.resolveNavigation",
     "webview.customEditor.revealSymbol",
@@ -403,12 +385,14 @@ const FINDING_SUBJECTS: &[&str] = &[
     "register_work_space_symbol_provider",
     "register_rename_provider",
     "register_document_formatting_provider",
+    "register_document_range_formatting_provider",
     "register_on_type_formatting_provider",
     "register_signature_help_provider",
     "register_code_lens_provider",
     "register_folding_range_provider",
     "register_selection_range_provider",
     "register_semantic_tokens_provider",
+    "register_document_range_semantic_tokens_provider",
     "register_inlay_hints_provider",
     "register_type_hierarchy_provider",
     "register_call_hierarchy_provider",
@@ -591,36 +575,6 @@ const FINDING_SUBJECTS: &[&str] = &[
     "unregisterDebugVisualizerTree",
     "unregisterDebugAdapterDescriptorFactory",
     "unregisterDebugConfigurationProvider",
-    "$scm:createSourceControl",
-    "$scm:updateSourceControl",
-    "$scm:updateGroup",
-    "$scm:registerInputBox",
-    "$scm:registerSourceControl",
-    "$scm:unregisterSourceControl",
-    "$scm:registerGroups",
-    "$scm:updateGroupLabel",
-    "$scm:unregisterGroup",
-    "$scm:spliceResourceStates",
-    "$scm:setInputBoxValue",
-    "$scm:setInputBoxPlaceholder",
-    "$scm:setInputBoxEnablement",
-    "$scm:setInputBoxVisibility",
-    "$scm:setValidationProviderIsEnabled",
-    "$scm:showValidationMessage",
-    "$scm:onInputBoxValueChange",
-    "$scm:setSelectedSourceControl",
-    "$scm:executeResourceCommand",
-    "$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs",
-    "$scm:onDidChangeHistoryProviderHistoryItemRefs",
-    "$scm:onDidChangeArtifacts",
-    "$scm:registerQuickDiffProvider",
-    "$scm:unregisterQuickDiffProvider",
-    "$scm:createSourceControlDiffInformation",
-    "$scm:disposeSourceControlDiffInformation",
-    "vscode.diff",
-    "$scm:openDiff",
-    "git.openChange",
-    "git.openFile",
     "applyEdit",
     "showTextDocument",
     "window.showTextDocument",
@@ -697,33 +651,6 @@ const FINDING_SUBJECTS: &[&str] = &[
     "showContinueNotification",
     "showDeviceCodeModal",
     "waitForUriHandler",
-    "asBrowserUri",
-    "createAppUri",
-    "createGist",
-    "createGitHubPullRequest",
-    "createGitHubRepository",
-    "forkGitHubRepository",
-    "getAnonymousClient",
-    "getClient",
-    "getGist",
-    "getGitHubCommitAuthor",
-    "getGitHubRepository",
-    "getGitHubRepositoryViewerInfo",
-    "getGitHubUser",
-    "listGitHubAssignableUsers",
-    "listGitHubBranches",
-    "listGitHubPullRequests",
-    "listGitHubRepositories",
-    "listGitHubRulesetConnection",
-    "searchGitHubRepositories",
-    "releaseClient",
-    "tryApplyWorkspaceEdit",
-    "tryApplyWorkspaceEditSequence",
-    "startProgress",
-    "progressReport",
-    "progressEnd",
-    "registerTextEditorProvider",
-    "download",
     "prepareCallHierarchy",
     "prepareDocumentPaste",
     "prepareRename",
@@ -768,18 +695,15 @@ const FINDING_SUBJECTS: &[&str] = &[
     "provideTypeHierarchySubtypes",
     "provideTypeHierarchySupertypes",
     "provideWorkspaceSymbols",
-    "resolveDocumentOnDropFileData",
-    "resolvePasteFileData",
-    "NativeIPC",
     "CocoonRPC",
 ];
 
-const fn Build_Finding() -> [(&'static str, &'static str, &'static str); 521] {
-    let mut Out:[(&'static str, &'static str, &'static str); 521] = [("", "", ""); 521];
+const fn Build_Finding() -> [(&'static str, &'static str, &'static str); 456] {
+    let mut Out:[(&'static str, &'static str, &'static str); 456] = [("", "", ""); 456];
 
     let mut Index = 0usize;
 
-    while Index < 521 {
+    while Index < 456 {
         Out[Index] = (FINDING_KINDS[FINDING_KIND[Index] as usize], FINDING_DOMAINS[FINDING_DOMAIN[Index] as usize], FINDING_SUBJECTS[Index]);
 
         Index += 1;
@@ -801,10 +725,10 @@ pub fn Finding() -> &'static [(&'static str, &'static str, &'static str)] {
 /// `(name, link policy, authority, representation)`.
 pub fn Realization() -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
     &[
-        ("NativeIPC", "InspectLink", "NoLocalCheckObserved", "IStat"),
+        ("NativeIPC", "Unknown", "Unknown", "IStat"),
         ("ManagedIPC", "Unknown", "Unknown", "CommonDTO"),
         ("CocoonRPC", "FollowTarget", "NoLocalCheckObserved", "StatResponse"),
-        ("CommonReader", "FollowAndIdentifyLink", "CheckObserved", "CommonDTO"),
+        ("CommonReader", "Unknown", "Unknown", "CommonDTO"),
     ]
 }
 

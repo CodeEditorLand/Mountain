@@ -1358,7 +1358,7 @@ pub fn Fn<R:Runtime>(
 					Common::Localization::Resolver::Localization_Localized_Bundle_Path(
 						&LocationPath,
 
-						Language,
+						&Language,
 					);
 
 				if BundlePath.exists() {

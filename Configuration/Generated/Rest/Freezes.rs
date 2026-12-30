@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Freezes"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, &str, &str, &str, &str, &str, &str)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, &'static str, &'static str, &'static str, &'static str, &'static str, &'static str)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -20,28 +20,28 @@
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
 /// Shared string pool for the packed string columns.
 const STRINGS:&[&'static str] = &[
-	"Build",
-	"IWTNMMMMMM",
-	"Concept",
 	"Platform",
 	"Product",
-	"concepts",
 	"vs/base/common/platform",
 	"product",
-	"\"dd3a9a5499b47002ad543f6543c9b5d2402fe578df2be7111ffbe7724e7d1410\"",
 	"false",
 	"true",
 	"\"fiddee\"",
+	"[]",
 	"\"dev\"",
+	"\"fiddee.editor\"",
 	"\".fiddee\"",
 	"\"fiddee-desktop\"",
+	"{\"vscode.configuration-editing\":[\"profileContentHandlers\"],\"vscode.debug-server-ready\":[\"terminalDataWriteEvent\"],\"vscode.git\":[\"agentsWindowConfiguration\",\"canonicalUriProvider\",\"contribDiffEditorGutterToolBarMenus\",\"contribEditSessions\",\"contribEditorContentMenu\",\"contribMergeEditorMenus\",\"contribMultiDiffEditorMenus\",\"contribSourceControlArtifactGroupMenu\",\"contribSourceControlArtifactMenu\",\"contribSourceControlHistoryItemMenu\",\"contribSourceControlHistoryTitleMenu\",\"contribSourceControlInputBoxMenu\",\"contribSourceControlTitleMenu\",\"contribViewsWelcome\",\"editSessionIdentityProvider\",\"envIsConnectionMetered\",\"notificationTelemetry\",\"quickDiffProvider\",\"quickPickSortByLabel\",\"scmActionButton\",\"scmArtifactProvider\",\"scmHistoryProvider\",\"scmMultiDiffEditor\",\"scmProviderOptions\",\"scmSelectedProvider\",\"scmTextDocument\",\"scmValidation\",\"statusBarItemTooltip\",\"tabInputMultiDiff\",\"tabInputTextMerge\",\"taskRunOptions\",\"textEditorDiffInformation\",\"workspaceFolderLocations\",\"workspaceTrust\"],\"vscode.github\":[\"canonicalUriProvider\",\"chatSessionsProvider\",\"contribEditSessions\",\"contribShareMenu\",\"contribSourceControlHistoryItemMenu\",\"scmHistoryProvider\",\"shareProvider\"],\"vscode.github-authentication\":[\"authIssuers\",\"authProviderSpecific\",\"authSessionAccountIcon\",\"authSessionExpiration\",\"notificationTelemetry\"],\"vscode.html-language-features\":[\"extensionsAny\"],\"vscode.ipynb\":[\"diffContentOptions\"],\"vscode.json-language-features\":[\"extensionsAny\"],\"vscode.markdown-language-features\":[\"commentThreadsView\",\"customEditorDiffs\",\"customEditorInitialMode\",\"customTextEditorNavigation\",\"documentDiff\",\"documentSyntaxHighlighting\",\"externalUriOpener\",\"linkPresentation\",\"textDocumentReadonly\",\"textEditorDiffInformation\",\"workspaceEditUndoStops\"],\"vscode.mermaid-markdown-features\":[\"chatOutputRenderer\",\"chatParticipantPrivate\"],\"ms-vscode.js-debug\":[\"browser\",\"portsAttributes\",\"tunnels\",\"workspaceTrust\"],\"vscode.npm\":[\"terminalQuickFixProvider\"],\"vscode.pdf-preview\":[\"contribAccessibilityHelpContent\",\"customEditorOutline\"],\"vscode.search-result\":[\"documentFiltersExclusive\"],\"vscode.simple-browser\":[\"externalUriOpener\"],\"vscode.terminal-suggest\":[\"terminalCompletionProvider\",\"terminalShellEnv\"],\"vscode.tunnel-forwarding\":[\"resolvers\",\"tunnelFactory\"],\"vscode.typescript-language-features\":[\"codeActionAI\",\"codeActionRanges\",\"editorHoverVerbosityLevel\",\"multiDocumentHighlightProvider\",\"notificationTelemetry\",\"workspaceTrust\"],\"vscode.vscode-test-resolver\":[\"resolvers\",\"tunnels\"]}",
+	"{\"serviceUrl\":\"https://open-vsx.org/api\",\"itemUrl\":\"https://open-vsx.org/extension/{publisher}/{name}\",\"resourceUrlTemplate\":\"https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}\",\"trustedSignerSHA256\":[]}",
 	"\"FIDDEE\"",
 	"\"development\"",
 	"\"fiddee-server\"",
+	"\".fiddee-server\"",
 	"\"1.118.0\"",
-	"Concept::Seal",
-	"platform.ts/host/windows",
+	"host/windows",
 	"Env/ProductApplicationName",
+	"Element/Sky/Public/product.json",
 	"Env/ProductCommit",
 	"Env/ProductDataFolderName",
 	"Env/ProductEmbedderIdentifier",
@@ -49,70 +49,77 @@ const STRINGS:&[&'static str] = &[
 	"Env/ProductNameShort",
 	"Env/ProductQuality",
 	"Env/ProductServerApplicationName",
-	"Element/Sky/Public/product.json",
 	"Env/ProductURLProtocol",
 	"Env/ProductVersion",
 ];
 
 /// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
-	"Build/Concept/concepts/Set", "IWTNMMMMMM/Platform/vs/base/common/platform/isCI", "IWTNMMMMMM/Platform/vs/base/common/platform/isChromeOS", "IWTNMMMMMM/Platform/vs/base/common/platform/isElectron", "IWTNMMMMMM/Platform/vs/base/common/platform/isIOS", "IWTNMMMMMM/Platform/vs/base/common/platform/isLinux", "IWTNMMMMMM/Platform/vs/base/common/platform/isLinuxSnap", "IWTNMMMMMM/Platform/vs/base/common/platform/isMacintosh", "IWTNMMMMMM/Platform/vs/base/common/platform/isMobile", "IWTNMMMMMM/Platform/vs/base/common/platform/isNative", "IWTNMMMMMM/Platform/vs/base/common/platform/isWeb", "IWTNMMMMMM/Platform/vs/base/common/platform/isWindows", "IWTNMMMMMM/Product/product/applicationName", "IWTNMMMMMM/Product/product/commit", "IWTNMMMMMM/Product/product/dataFolderName", "IWTNMMMMMM/Product/product/embedderIdentifier",
-	"IWTNMMMMMM/Product/product/nameLong", "IWTNMMMMMM/Product/product/nameShort", "IWTNMMMMMM/Product/product/quality", "IWTNMMMMMM/Product/product/serverApplicationName", "IWTNMMMMMM/Product/product/sharedDataFolderName", "IWTNMMMMMM/Product/product/urlProtocol", "IWTNMMMMMM/Product/product/version",
+	"IWTNMMMMMM/Platform/vs/base/common/platform/hasElectronUserAgent", "IWTNMMMMMM/Platform/vs/base/common/platform/isAndroid", "IWTNMMMMMM/Platform/vs/base/common/platform/isCI", "IWTNMMMMMM/Platform/vs/base/common/platform/isChrome", "IWTNMMMMMM/Platform/vs/base/common/platform/isChromeOS", "IWTNMMMMMM/Platform/vs/base/common/platform/isEdge", "IWTNMMMMMM/Platform/vs/base/common/platform/isElectron", "IWTNMMMMMM/Platform/vs/base/common/platform/isFirefox", "IWTNMMMMMM/Platform/vs/base/common/platform/isIOS", "IWTNMMMMMM/Platform/vs/base/common/platform/isLinux", "IWTNMMMMMM/Platform/vs/base/common/platform/isLinuxSnap", "IWTNMMMMMM/Platform/vs/base/common/platform/isMacintosh", "IWTNMMMMMM/Platform/vs/base/common/platform/isMobile", "IWTNMMMMMM/Platform/vs/base/common/platform/isNative", "IWTNMMMMMM/Platform/vs/base/common/platform/isSafari", "IWTNMMMMMM/Platform/vs/base/common/platform/isWeb",
+	"IWTNMMMMMM/Platform/vs/base/common/platform/isWebWorker", "IWTNMMMMMM/Platform/vs/base/common/platform/isWindows", "IWTNMMMMMM/Product/product/applicationName", "IWTNMMMMMM/Product/product/builtInExtensionsEnabledWithAutoUpdates", "IWTNMMMMMM/Product/product/commit", "IWTNMMMMMM/Product/product/darwinBundleIdentifier", "IWTNMMMMMM/Product/product/dataFolderName", "IWTNMMMMMM/Product/product/embedderIdentifier", "IWTNMMMMMM/Product/product/extensionEnabledApiProposals", "IWTNMMMMMM/Product/product/extensionsGallery", "IWTNMMMMMM/Product/product/nameLong", "IWTNMMMMMM/Product/product/nameShort", "IWTNMMMMMM/Product/product/quality", "IWTNMMMMMM/Product/product/serverApplicationName", "IWTNMMMMMM/Product/product/serverDataFolderName", "IWTNMMMMMM/Product/product/sharedDataFolderName",
+	"IWTNMMMMMM/Product/product/urlProtocol", "IWTNMMMMMM/Product/product/version",
 ];
 
 /// Packed column COLUMN_1 in row order.
-const COLUMN_1:&[u16] = &[
-	0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-	1, 1, 1, 1, 1, 1, 1,
+const COLUMN_1:&[&'static str] = &[
+	"IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM",
+	"IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM", "IWTNMMMMMM",
+	"IWTNMMMMMM", "IWTNMMMMMM",
 ];
 
 /// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[u16] = &[
-	2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
-	4, 4, 4, 4, 4, 4, 4,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1,
 ];
 
 /// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[u16] = &[
-	5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7,
-	7, 7, 7, 7, 7, 7, 7,
+	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+	2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+	3, 3,
 ];
 
 /// Packed column COLUMN_4 in row order.
 const COLUMN_4:&[&'static str] = &[
-	"Set", "isCI", "isChromeOS", "isElectron", "isIOS", "isLinux", "isLinuxSnap", "isMacintosh", "isMobile", "isNative", "isWeb", "isWindows", "applicationName", "commit", "dataFolderName", "embedderIdentifier",
-	"nameLong", "nameShort", "quality", "serverApplicationName", "sharedDataFolderName", "urlProtocol", "version",
+	"hasElectronUserAgent", "isAndroid", "isCI", "isChrome", "isChromeOS", "isEdge", "isElectron", "isFirefox", "isIOS", "isLinux", "isLinuxSnap", "isMacintosh", "isMobile", "isNative", "isSafari", "isWeb",
+	"isWebWorker", "isWindows", "applicationName", "builtInExtensionsEnabledWithAutoUpdates", "commit", "darwinBundleIdentifier", "dataFolderName", "embedderIdentifier", "extensionEnabledApiProposals", "extensionsGallery", "nameLong", "nameShort", "quality", "serverApplicationName", "serverDataFolderName", "sharedDataFolderName",
+	"urlProtocol", "version",
 ];
 
 /// Packed column COLUMN_5 in row order.
 const COLUMN_5:&[u16] = &[
-	8, 9, 9, 9, 9, 9, 9, 9, 9, 10, 9, 10, 11, 12, 13, 14,
-	15, 15, 16, 17, 13, 11, 18,
+	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 4, 4,
+	4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14, 15, 16, 17, 10,
+	6, 18,
 ];
 
 /// Packed column COLUMN_6 in row order.
 const COLUMN_6:&[&'static str] = &[
-	"cfc06fab7b280e27aadcdd7ee52485eff4572e260c66b15320f2eaf841f11094", "80bc89ac76c4f71dc556dad20550a3ad9d6359f862c9a6d99cc66d7d754716c2", "848f4a49cd14e7876446cc1ce26ace5ee1b7e22afb47dccfcb68374ca86cc847", "52814299c40cccfb948ed6aec0b7c8e8a4b30db329aadd4185ed8ed5728a58a1", "a8e01711c4686c734183ec0c6f4ff054bd30ade14ac95eb97b36bf36a20d9b52", "a9194d21dc68df24abc1a2e8a5c79ef7819827bf86b84386938542c61588050c", "4d883785918b53a884e36b959075b281f02cd678157e9c119e9e6ec20c73183f", "16300beda8ca0354695cb904be756f162de3de2bab34d55855f059ebfca04d27", "111f9e93c88dd2e6365c5e72710d476597a92bafc12564af04799669e4871f93", "fb5b31b9c997bfcabb0bbee482aa9aef866354ef71383617dfd2c58e31a39ed4", "b6c656be79dfb68827527c190e687e8f8ee48189a6985697a242a5700470b7a2", "6d732e17469ffe45eee953e5bf32cd09513804922ba89d7cdd38a5e1eaa43dce", "6b40d1377e11b59638070328324e09573558485218e3c5a95fb8080ca5faf357", "ca634f60e4f1422bb2f7d730e3d032805a187872e468c35d6b83d80cdfcf9663", "56c6cdaf3d5025a241ea0647a37d1d332116b59aa9da0e075a80ae4251bf6f14", "74c5c0c9b2b9a31341ee33fecd8a6a13c9c26bcab4410a09e76200883829ef60",
-	"d8dcd9b5d3da2e73543c4978a9d95b503c9637f7c4fc498f455b6b511d8d33af", "78ccc7221f56a967d9c063e783fdfd9f321b0f310c9d23123e9791010c0f9e14", "0ec01756815a3ebe47e7ea2b5f028b703f5a459a568e3ab8ce76255b85ab87b6", "779daf1c78668509ad0911718ea327c93b88b393a9fc8379a53c00b67cd37815", "5763c978748d832d002fc0aec81e0eb232a19b28e6d65557434e099193f78201", "519a9f273d0875e28a2bb05a521e9ca028667ac9278906cab6b67dd5544f136b", "2dfd56c55924e1a6d37b3c0e55ff3b4109d6dcdf24c614188a6ecc25286db83a",
+	"d25d1c3090f1a681f19027163e61b350ee88fc163708c9b2084bd8baf6b693d7", "69a92931728ab1422534a6cc583bd60db52a2661a6baf4c27fe2a1b99526abd3", "80bc89ac76c4f71dc556dad20550a3ad9d6359f862c9a6d99cc66d7d754716c2", "eeeb8fcfa2b0e6070978b239464384f9caad8cec4d08c5c4444a315c3fbdb6d8", "848f4a49cd14e7876446cc1ce26ace5ee1b7e22afb47dccfcb68374ca86cc847", "0dc2bf47e9a4d6f0aaf9a1811a62df19d3250ae72580a9725c125af405887a58", "52814299c40cccfb948ed6aec0b7c8e8a4b30db329aadd4185ed8ed5728a58a1", "7eadbf69cdc6b91e52c492eee407800802eb797623f59233d25cbc19c30c12ff", "a8e01711c4686c734183ec0c6f4ff054bd30ade14ac95eb97b36bf36a20d9b52", "a9194d21dc68df24abc1a2e8a5c79ef7819827bf86b84386938542c61588050c", "4d883785918b53a884e36b959075b281f02cd678157e9c119e9e6ec20c73183f", "16300beda8ca0354695cb904be756f162de3de2bab34d55855f059ebfca04d27", "111f9e93c88dd2e6365c5e72710d476597a92bafc12564af04799669e4871f93", "fb5b31b9c997bfcabb0bbee482aa9aef866354ef71383617dfd2c58e31a39ed4", "e324d258185fc402c43dbca616298aa473c33f96eae07a5c2029e4f064692465", "b6c656be79dfb68827527c190e687e8f8ee48189a6985697a242a5700470b7a2",
+	"ec081a9f2ba1029bb0b66526ed634deb8246c1b8fde02b422b343bf90b3def4c", "6d732e17469ffe45eee953e5bf32cd09513804922ba89d7cdd38a5e1eaa43dce", "6b40d1377e11b59638070328324e09573558485218e3c5a95fb8080ca5faf357", "33a08b3a4e68f01e493c2b5ef516689348989ec8636387af020243cbb8cd54f6", "ca634f60e4f1422bb2f7d730e3d032805a187872e468c35d6b83d80cdfcf9663", "5dc21e6db63ef609b1248ab6e25105f284512d89f7e280af3400df389bad164d", "56c6cdaf3d5025a241ea0647a37d1d332116b59aa9da0e075a80ae4251bf6f14", "74c5c0c9b2b9a31341ee33fecd8a6a13c9c26bcab4410a09e76200883829ef60", "32b56b457d98b1a7f3edcd47f5e25a22bbb10df59fe6b2862ebe4918eb8045fd", "f1e8b9c59267631ee98d236395648c3dddb9b55dedf23a4a3fe41c3dcf389d9b", "d8dcd9b5d3da2e73543c4978a9d95b503c9637f7c4fc498f455b6b511d8d33af", "78ccc7221f56a967d9c063e783fdfd9f321b0f310c9d23123e9791010c0f9e14", "0ec01756815a3ebe47e7ea2b5f028b703f5a459a568e3ab8ce76255b85ab87b6", "779daf1c78668509ad0911718ea327c93b88b393a9fc8379a53c00b67cd37815", "147a2a204e9ac046d5641419f4a85fca999e5fad7d81e5f07932367890d6d86d", "5763c978748d832d002fc0aec81e0eb232a19b28e6d65557434e099193f78201",
+	"519a9f273d0875e28a2bb05a521e9ca028667ac9278906cab6b67dd5544f136b", "2dfd56c55924e1a6d37b3c0e55ff3b4109d6dcdf24c614188a6ecc25286db83a",
 ];
 
 /// Packed column COLUMN_7 in row order.
 const COLUMN_7:&[u16] = &[
-	19, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 21, 22, 23, 24,
-	25, 26, 27, 28, 29, 30, 31,
+	19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19,
+	19, 19, 20, 21, 22, 21, 23, 24, 21, 21, 25, 26, 27, 28, 21, 21,
+	29, 30,
 ];
 
 const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str, &str, &str, &str, &str, &str, &str); 23] {
-	let mut Out:[(&str, &str, &str, &str, &str, &str, &str, &str); 23] = [("", "", "", "", "", "", "", ""); 23];
+const fn Build_All() -> [(&'static str, &'static str, &'static str, &'static str, &'static str, &'static str, &'static str, &'static str); 34] {
+	let mut Out:[(&'static str, &'static str, &'static str, &'static str, &'static str, &'static str, &'static str, &'static str); 34] = [("", "", "", "", "", "", "", ""); 34];
 
 	let mut Index = 0usize;
 
-	while Index < 23 {
-		Out[Index] = (COLUMN_0[Index], Text(STRINGS, COLUMN_1, Index), Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index), COLUMN_4[Index], Text(STRINGS, COLUMN_5, Index), COLUMN_6[Index], Text(STRINGS, COLUMN_7, Index));
+	while Index < 34 {
+		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index), COLUMN_4[Index], Text(STRINGS, COLUMN_5, Index), COLUMN_6[Index], Text(STRINGS, COLUMN_7, Index));
 
 		Index += 1;
 	}
@@ -122,8 +129,8 @@ const fn Build_All() -> [(&str, &str, &str, &str, &str, &str, &str, &str); 23] {
 
 Table! {
 	Table = Freezes,
-	Tuple = (&str, &str, &str, &str, &str, &str, &str, &str),
-	Digest = "bc36ec6230e8e00dbf4c50df637e964e8b6ca8b0bbbeb5e7b6fa4232ba9d4384",
+	Tuple = (&'static str, &'static str, &'static str, &'static str, &'static str, &'static str, &'static str, &'static str),
+	Digest = "f7f998612664ed5bfdc965ffc14fb1c7d96e6b2be2487f7252a4872e8aec6bc6",
 	Lookup = Known,
 	Rows = Build_All(),
 }

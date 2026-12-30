@@ -17,7 +17,7 @@
 //!   launchConfig]` array (from
 //!   `MainThreadTerminalServiceShape.$createTerminal` via Relay) and a bare
 //!   options object, then injects `extHostTerminalId` into the options passed
-//!   to `Terminal::Provider::Trait::CreateTerminal`, so the provider can emit
+//!   to `Common::Services::Surface::Terminal::Provider::Trait::CreateTerminal`, so the provider can emit
 //!   `$acceptTerminalOpened` with the ext host id and reuse the host id on the
 //!   workbench's `localPty:createProcess` follow-up.
 //! - `sendProcessExit` (the ext host's `$sendProcessExit`) retires the Mountain
@@ -25,7 +25,7 @@
 //!   `$acceptTerminalClosed({ id })` and `$closeTerminal([id])` to Cocoon so
 //!   `vscode.window.terminals` and shell integration clean up.
 //! - The provider-registration arms call the matching
-//!   `Terminal::Provider::Trait` defaults: `registerProfileProvider` /
+//!   `Common::Services::Surface::Terminal::Provider::Trait` defaults: `registerProfileProvider` /
 //!   `registerCompletionProvider` / `registerQuickFixProvider` store the
 //!   provider handle in `ApplicationState` and return `null`;
 //!   `unregister*Provider` remove it; `startLinkProvider` registers a link
@@ -83,7 +83,7 @@
 //!   callbacks already routed by Cocoon's reverse terminal table
 //!   (`Protocol/Reverse/Terminal/Route/TerminalNotifications.ts` and
 //!   `TerminalRequests.ts` forward them to `ExtHostTerminalService`), and
-//!   Mountain's `Terminal::Provider::Trait` exposes no ack or latency method to
+//!   Mountain's `Common::Services::Surface::Terminal::Provider::Trait` exposes no ack or latency method to
 //!   back them. The compiled workbench has no caller for
 //!   `$acceptProcessRequestLatency`, and the Sky terminal bridge sends
 //!   `$acceptProcessAckDataEvent` directly to Cocoon for custom-PTY extension

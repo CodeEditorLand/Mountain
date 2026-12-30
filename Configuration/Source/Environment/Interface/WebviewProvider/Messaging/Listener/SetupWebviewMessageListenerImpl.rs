@@ -28,7 +28,7 @@ pub(crate) async fn Fn(
 				let H2 = H.clone();
 
 				let Now =
-					super::super::super::Runtime::Hosted::Time::Now_Millis::Fn(
+					Hosted::Time::Now_Millis::Fn(
 					);
 
 				#[cfg(not(feature = "ReactorSurfaceState"))]

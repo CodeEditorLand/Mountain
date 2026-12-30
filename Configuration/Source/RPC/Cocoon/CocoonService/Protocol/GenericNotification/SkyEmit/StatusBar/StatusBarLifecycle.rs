@@ -68,6 +68,7 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 
 	let EventName = format!("sky://statusbar/{}", ChannelSuffix);
 
+	// swallow-policy: justified: best-effort status-bar telemetry emit; failure must not affect the caller
 	let _ = LogSkyEmit(&Environment.ApplicationHandle, &EventName, Params);
 }
 

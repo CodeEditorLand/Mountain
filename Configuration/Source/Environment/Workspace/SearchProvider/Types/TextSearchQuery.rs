@@ -3,7 +3,7 @@
 // Implemented below: regex capture groups, cancellation, include/exclude
 // globs, hidden files, symlinks, the max-results cap, context lines, the max
 // file size limit, the search timeout, pagination (`offset`) and progressive
-// results (`sky://search/progress` batches keyed by the caller's `clientId`).
+// results (`sky://search/progress` batches keyed by the caller's `clientID`).
 
 /// Mirrors VS Code's `ITextSearchQuery` shape (`vs/workbench/services/
 /// search/common/search.ts`); sent as slot 0 of the `search:textSearch` call.

@@ -4,7 +4,7 @@
 //!
 //! - `DisposeTerminalsSafely() -> Result<(), Error_Common::Enum>`: scans
 //!   `ActiveTerminals` and disposes every active terminal through
-//!   `Terminal::Provider::Trait::DisposeTerminal`, collecting per-terminal
+//!   `Common::Services::Surface::Terminal::Provider::Trait::DisposeTerminal`, collecting per-terminal
 //!   errors so the loop never aborts early.
 //! - Refuses any disposal error with `Error_Common::Enum::Unknown` naming the
 //!   error count and the per-terminal error list (mechanism: `Result`).
@@ -78,8 +78,8 @@ use std::sync::Arc;
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
-	Terminal,
-	Terminal::Provider::Trait as _,
+	Services::Surface::Terminal,
+	Services::Surface::Terminal::Provider::Trait as _,
 };
 
 use crate::{

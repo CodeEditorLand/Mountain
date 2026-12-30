@@ -13,7 +13,7 @@ pub struct Struct {
 
 	/// Auto-reply rules installed via `localPty:installAutoReply`.
 	/// Shared across all terminals for the session. The PTY output
-	/// reader in `Terminal::Provider::Trait` checks every output chunk against
+	/// reader in `Common::Services::Surface::Terminal::Provider::Trait` checks every output chunk against
 	/// these rules and writes the answer back when a match is found.
 	pub AutoReplies:Vec<AutoReplyRule>,
 

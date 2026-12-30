@@ -18,7 +18,7 @@ impl Struct {
 	) -> Result<(), String> {
 		Hosted::Boundary::Check::Fn(
 			&encrypted_data,
-			&Hosted::Boundary::Limit::Default::Fn(),
+			&Hosted::Boundary::Limit::Default(),
 		)
 		.map_err(|Error| {
 			format!("Failed to deserialize encrypted Message: {Error}")

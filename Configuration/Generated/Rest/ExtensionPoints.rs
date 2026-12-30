@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"ExtensionPoints"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, &str)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, &'static str)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -90,8 +90,8 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str, &str); 57] {
-	let mut Out:[(&str, &str, &str); 57] = [("", "", ""); 57];
+const fn Build_All() -> [(&'static str, &'static str, &'static str); 57] {
+	let mut Out:[(&'static str, &'static str, &'static str); 57] = [("", "", ""); 57];
 
 	let mut Index = 0usize;
 
@@ -106,7 +106,7 @@ const fn Build_All() -> [(&str, &str, &str); 57] {
 
 Table! {
 	Table = ExtensionPoints,
-	Tuple = (&str, &str, &str),
+	Tuple = (&'static str, &'static str, &'static str),
 	Digest = "c1b18cb10a948a995bbaf409e9f1334b41af5ba73cb5acadfd553dc212d16628",
 	Lookup = Known,
 	Rows = Build_All(),

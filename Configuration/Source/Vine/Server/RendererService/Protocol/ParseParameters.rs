@@ -30,7 +30,7 @@ pub(in super::super) fn Fn(Parameter:&[u8]) -> Result<Value, String> {
 			Hosted::Boundary::Decode::Fn(
 				std::str::from_utf8(Parameter)
 					.map_err(|Error| Error.to_string())?,
-				&Hosted::Boundary::Limit::Default::Fn(),
+				&Hosted::Boundary::Limit::Default(),
 			)
 			.map_err(|Error| Error.to_string())
 		},

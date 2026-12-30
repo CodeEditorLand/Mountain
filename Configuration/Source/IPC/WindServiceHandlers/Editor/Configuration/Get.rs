@@ -46,7 +46,7 @@ pub async fn Fn(
 		&Args_JSON,
 	)?;
 
-	let Limit = Hosted::Boundary::Limit::Default::Fn();
+	let Limit = Hosted::Boundary::Limit::Default();
 
 	let Parsed:Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
 		.map_err(|Error| format!("Invalid_Tile_Instruction:{}", Error))?;

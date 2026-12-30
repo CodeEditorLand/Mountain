@@ -224,10 +224,9 @@ fn RemoveOne(
 pub mod Diagnostics {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
-	use ::Reactor::{
-		BestEffort::{Metrics, Outcome},
-		Ring,
-	};
+	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
+
+	use ::Reactor::Ring;
 
 	use super::{Evicted, Report};
 

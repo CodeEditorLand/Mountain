@@ -12,6 +12,9 @@
 //!   anything.
 //! - `MUST` record a member with no body in the generated `UNSUPPORTED` list
 //!   instead of emitting it.
+//! - `MUST` emit crate paths without a leading `::` (`core::option::Option`,
+//!   `std::vec::Vec`) so a type or value after `:` never forms `: ::`, which
+//!   `rustfmt.toml`'s `space_after_colon = false` collapses into invalid `:::`.
 //! - Refuses invalid JSON, a foreign or missing schema, an unsupported type,
 //!   partial parameter defaults, an unknown delegate base, a record literal
 //!   missing a field, a constructor arity mismatch and malformed closure

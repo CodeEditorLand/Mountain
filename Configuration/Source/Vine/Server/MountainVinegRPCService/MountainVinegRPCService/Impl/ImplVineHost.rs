@@ -207,8 +207,8 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		use Common::{
 			Environment::Requires::Trait as _,
-			Terminal,
-			Terminal::Provider::Trait as _,
+			Services::Surface::Terminal,
+			Services::Surface::Terminal::Provider::Trait as _,
 		};
 
 		Box::pin(async move {

@@ -63,7 +63,7 @@ pub(crate) async fn Fn(
 			);
 
 			let Now =
-				super::super::super::Runtime::Hosted::Time::Now_Millis::Fn();
+				Hosted::Time::Now_Millis::Fn();
 
 			#[cfg(not(feature = "ReactorSurfaceState"))]
 			let _ = env.ApplicationState.Feature.Webviews.UpdateRuntime(

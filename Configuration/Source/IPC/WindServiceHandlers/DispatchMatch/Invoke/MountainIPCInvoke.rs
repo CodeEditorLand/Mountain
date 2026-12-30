@@ -5003,7 +5003,7 @@ pub async fn Fn(
 	// per session (logger, file I/O, storage polling).
 	if !IsHighFrequencyCommand {
 		let SpanName = Common::Generated::TelemetrySchema::IPCSpanName(
-			command,
+			&command,
 			Result.is_err(),
 		);
 

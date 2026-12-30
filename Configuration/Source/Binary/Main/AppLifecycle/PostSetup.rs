@@ -327,7 +327,7 @@ pub fn Fn(
 
 		let AppHandleForPhase = PostSetupAppHandle.clone();
 
-		tauri::async_runtime::spawn(async move {
+		let _ = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			tokio::time::sleep(tokio::time::Duration::from_millis(8_000)).await;
 
 			if LifecycleStateClone.GetPhase() < 3 {

@@ -744,7 +744,7 @@ Rust handlers for redirected methods.
 [Mountain][Mountain] ⛰️ transaction runs the ordered pipeline that emits the
 derived tables and hands the configuration to `tauri_build::build()`.
 `Configuration/Build.rs` is the thin Tauri hook.
-`Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh` is
+`Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template` is
 [Mountain][Mountain] ⛰️'s shell helper and stays in the source tree.
 
 ### Naming and Layout 📝

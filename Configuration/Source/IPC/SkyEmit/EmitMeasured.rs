@@ -89,10 +89,9 @@ pub mod Diagnostics {
 		sync::{Mutex, MutexGuard, OnceLock},
 	};
 
-	use ::Reactor::{
-		BestEffort::{Metrics, Outcome},
-		Ring,
-	};
+	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
+
+	use ::Reactor::Ring;
 
 	/// Maximum failed-emit gap entries retained by the bounded ring.
 	pub const GAP_CAPACITY:usize = 64;

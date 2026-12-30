@@ -25,7 +25,7 @@ pub(crate) fn Fn(
 
 		Expression::Boolean { Value } => Ok(quote!(#Value)),
 
-		Expression::Null => Ok(quote!(::core::option::Option::None)),
+		Expression::Null => Ok(quote!(core::option::Option::None)),
 
 		Expression::Number { Value } => {
 			let Literal = proc_macro2::Literal::i64_unsuffixed(*Value);
@@ -44,7 +44,7 @@ pub(crate) fn Fn(
 
 			let Right = Fn(Right, Context)?;
 
-			Ok(quote!(::std::format!("{}{}", #Left, #Right)))
+			Ok(quote!(std::format!("{}{}", #Left, #Right)))
 		},
 
 		Expression::Record { Field } => {
@@ -119,7 +119,7 @@ pub(crate) fn Fn(
 			// Promotion clones: the argument may be a borrowed parameter or the
 			// receiver, and the callee declared an owned optional. Every
 			// projected type derives `Clone`, and a scalar clone is free.
-			Ok(quote!(::core::option::Option::Some((#Value).clone())))
+			Ok(quote!(core::option::Option::Some((#Value).clone())))
 		},
 
 		Expression::Length { Target } => {
@@ -227,9 +227,9 @@ pub(crate) fn Fn(
 			let Argument = Argument_(Argument, Context)?;
 
 			match Intrinsic {
-				Intrinsic::Max => Ok(quote!(::core::cmp::max(#Argument))),
+				Intrinsic::Max => Ok(quote!(core::cmp::max(#Argument))),
 
-				Intrinsic::Min => Ok(quote!(::core::cmp::min(#Argument))),
+				Intrinsic::Min => Ok(quote!(core::cmp::min(#Argument))),
 			}
 		},
 

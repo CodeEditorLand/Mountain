@@ -5,7 +5,7 @@ impl Struct {
 	pub fn Attach(
 		&mut self,
 
-		Provider:Arc<dyn Common::Terminal::Provider::Trait>,
+		Provider:Arc<dyn Common::Services::Surface::Terminal::Provider::Trait>,
 	) {
 		self.Provider = Some(Provider);
 	}

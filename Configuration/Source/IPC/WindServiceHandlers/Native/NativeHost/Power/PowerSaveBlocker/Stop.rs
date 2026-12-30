@@ -27,6 +27,7 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 				super::Blocker::Child(mut Child) => {
 					Child.Terminate();
 
+					// swallow-policy: justified: teardown waits for the terminated blocker child; the exit status is not needed
 					let _ = Child.Wait_Blocking();
 				},
 

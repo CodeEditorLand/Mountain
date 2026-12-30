@@ -15,7 +15,7 @@
 //!   exercised only through the queue operations they call.
 
 mod queue {
-	use super::{MaxQueuedMessages, MessageQueue};
+	use super::super::{MaxQueuedMessages, MessageQueue};
 	use crate::IPC::TauriIPCServer::Server::TauriIPCMessage::Struct as TauriIPCMessage;
 
 	fn message(index:usize) -> TauriIPCMessage {

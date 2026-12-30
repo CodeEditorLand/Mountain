@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"StateFamilies"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, usize)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, usize)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -183,7 +183,7 @@ const STRINGS:&[&'static str] = &[
 	"vs/platform/userDataSync/common/userDataSync.ts",
 	"vs/editor/common/model.ts",
 	"vs/platform/agentHost/common/state/protocol/extensions/ext-model-responses/state.ts",
-	"vs/workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerPresentation.ts",
+	"vs/workbench/contrib/chat/browser/languageModels/modelPickerPresentation.ts",
 	"vs/platform/agentHost/common/state/protocol/extensions/ext-model-responses/commands.ts",
 	"vs/workbench/contrib/chat/common/modelSelection.ts",
 	"vs/platform/agentHost/common/state/protocol/channels-root/state.ts",
@@ -353,8 +353,8 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str, usize); 350] {
-	let mut Out:[(&str, &str, usize); 350] = [("", "", 0); 350];
+const fn Build_All() -> [(&'static str, &'static str, usize); 350] {
+	let mut Out:[(&'static str, &'static str, usize); 350] = [("", "", 0); 350];
 
 	let mut Index = 0usize;
 
@@ -369,8 +369,8 @@ const fn Build_All() -> [(&str, &str, usize); 350] {
 
 Table! {
 	Table = StateFamilies,
-	Tuple = (&str, &str, usize),
-	Digest = "2f9987ec55723824ffaa9d7331a0a87616002ae5e8f82200efe6382e01771b8d",
+	Tuple = (&'static str, &'static str, usize),
+	Digest = "2f10caf34a0a7aaf6d34174a7328fbc2d00846c01730cf9affbdda34d7d0aadc",
 	Lookup = Known,
 	Rows = Build_All(),
 }

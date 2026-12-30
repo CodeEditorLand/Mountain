@@ -34,6 +34,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			},
 		)
 		.await
+		.await
 		.map_err(|E| format!("Failed to realpath: {} ({})", Path, E))?
 		.map_err(|E| format!("Failed to realpath: {} ({})", Path, E))?
 	};

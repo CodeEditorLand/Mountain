@@ -77,7 +77,7 @@ pub async fn Fn(
 	)
 	.unwrap_or_else(|_| "{}".to_string());
 
-	let Limit = Hosted::Boundary::Limit::Default::Fn();
+	let Limit = Hosted::Boundary::Limit::Default();
 
 	let Parsed:Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
 		.unwrap_or(Value::Null);

@@ -15,7 +15,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// `Terminal::Provider::Trait`: creates and manages integrated terminal
+/// `Common::Services::Surface::Terminal::Provider::Trait`: creates and manages integrated terminal
 /// instances.
 pub mod TerminalProvider;
 

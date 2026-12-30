@@ -79,7 +79,7 @@ pub fn Fn(
 			.Extension
 			.Registry
 			.CommandRegistry
-			.insert(Command, Handler);
+			.insert(Command.clone(), Handler);
 
 		crate::Environment::Core::ObjectOwnership::Register_Command(&Command);
 	}
@@ -161,7 +161,7 @@ pub async fn Fn(
 		ApplicationState
 			.Extension
 			.Registry
-			.RegisterCommand(Command, Handler)
+			.RegisterCommand(Command.clone(), Handler)
 			.await;
 
 		crate::Environment::Core::ObjectOwnership::Register_Command(&Command);

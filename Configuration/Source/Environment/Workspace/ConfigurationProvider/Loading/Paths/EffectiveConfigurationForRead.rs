@@ -4,7 +4,7 @@
 /// `GlobalConfiguration` base, overlaid with the workspaceFolder layer that
 /// applies to `Resource` (see `LoadFolderLayerForRead`), then with the
 /// in-memory `Memory` target layer, which wins over every disk scope. The
-/// overlay and precedence are owned by `Runtime::Layers::Overlay`.
+/// overlay and precedence are owned by `Runtime::Layers::Layers::Overlay`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -18,7 +18,7 @@ pub(crate) async fn Fn(
 	let Memory =
 		Environment.ApplicationState.Configuration.GetMemoryConfiguration();
 
-	Ok(super::super::super::Runtime::Layers::Overlay(&Global, &Folder, &Memory))
+	Ok(super::super::super::Runtime::Layers::Layers::Overlay(&Global, &Folder, &Memory))
 }
 
 use Common::Error::Common as Error_Common;

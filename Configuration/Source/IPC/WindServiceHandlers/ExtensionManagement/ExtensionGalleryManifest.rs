@@ -52,7 +52,8 @@ mod Test {
 	/// the Mountain gallery client read. Without it the renderer reports
 	/// `extensions.hasGallery = false` and `Product_Gallery::Fn` answers
 	/// `None`; the gallery root must stay the one owned by
-	/// `Common::Probe::Gallery::Service()` (which reads this same document).
+	/// `Common::Probe::Gallery::Service()` (which is projected from this same
+	/// document).
 	#[test]
 	fn product_json_declares_the_open_vsx_gallery() {
 		let Path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))

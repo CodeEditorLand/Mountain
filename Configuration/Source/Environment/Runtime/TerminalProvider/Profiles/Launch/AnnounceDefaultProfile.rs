@@ -52,8 +52,8 @@ use Common::{
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
+	Services::Surface::Terminal::Provider::Trait as _,
 	Terminal,
-	Terminal::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use parking_lot::Mutex;

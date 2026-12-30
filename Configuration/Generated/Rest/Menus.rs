@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Menus"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, &str, &str)]`, `Walk` and `For(<Command>) -> impl Iterator<Item = &'static (&str, &str, &str, &str)>`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, &'static str, &'static str)]`, `Walk` and `For(<Command>) -> impl Iterator<Item = &'static (&'static str, &'static str, &'static str, &'static str)>`.
 // - `For` yields every row whose first field equals `<Command>`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -382,7 +382,7 @@ const STRINGS:&[&'static str] = &[
 	"{\r\n\t\tid: ShowAllCommandsAction.ID,\r\n\t\ttitle: localize({ key: 'miShowAllCommands', comment: ['&& denotes a mnemonic'] }, \"Show All Commands\")\r\n\t}",
 	"{\r\n\t\tid: TOGGLE_BREAKPOINT_ID,\r\n\t\ttitle: nls.localize({ key: 'miToggleBreakpoint', comment: ['&& denotes a mnemonic'] }, \"Toggle Breakpoint\"),\r\n\t}",
 	"{\r\n\t\tid: TOGGLE_CHAT_WINDOW_TERMINAL_COMMAND_ID,\r\n\t\ttitle: localize2('chatWindowTerminal', \"Terminal\"),\r\n\t\ticon: Codicon.terminal,\r\n\t\ttoggled: TerminalsVisibleContext,\r\n\t}",
-	"{\r\n\t\tid: TOGGLE_DIFF_IGNORE_TRIM_WHITESPACE,\r\n\t\ttitle: localize('ignoreTrimWhitespace.label', \"Show Leading/Trailing Whitespace Differences\"),\r\n\t\ticon: toggleWhitespace,\r\n\t\tprecondition: TextCompareEditorActiveContext,\r\n\t\ttoggled: ContextKeyExpr.equals('config.diffEditor.ignoreTrimWhitespace', false),\r\n\t}",
+	"{\r\n\t\tid: TOGGLE_DIFF_IGNORE_TRIM_WHITESPACE,\r\n\t\ttitle: localize('ignoreTrimWhitespace.label', \"Show Leading/Trailing Whitespace Differences\"),\r\n\t\ticon: toggleWhitespace,\r\n\t\tprecondition: TextCompareEditorActiveContext,\r\n\t\ttoggled: EditorContextKeys.diffEditorShowWhitespaceDifferences,\r\n\t}",
 	"{\r\n\t\tid: TOGGLE_DIFF_SIDE_BY_SIDE,\r\n\t\ttitle: localize2('togglePreferredDiffView', \"Toggle Preferred Diff View\"),\r\n\t\tcategory: localize2('changes', \"Changes\"),\r\n\t}",
 	"{\r\n\t\tid: TOGGLE_INLINE_BREAKPOINT_ID,\r\n\t\ttitle: nls.localize('addInlineBreakpoint', \"Add Inline Breakpoint\"),\r\n\t\tcategory: DEBUG_COMMAND_CATEGORY\r\n\t}",
 	"{\r\n\t\tid: TOGGLE_INLINE_BREAKPOINT_ID,\r\n\t\ttitle: nls.localize({ key: 'miInlineBreakpoint', comment: ['&& denotes a mnemonic'] }, \"Inline Breakp&&oint\")\r\n\t}",
@@ -1292,8 +1292,8 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str, &str, &str); 608] {
-	let mut Out:[(&str, &str, &str, &str); 608] = [("", "", "", ""); 608];
+const fn Build_All() -> [(&'static str, &'static str, &'static str, &'static str); 608] {
+	let mut Out:[(&'static str, &'static str, &'static str, &'static str); 608] = [("", "", "", ""); 608];
 
 	let mut Index = 0usize;
 
@@ -1308,8 +1308,8 @@ const fn Build_All() -> [(&str, &str, &str, &str); 608] {
 
 Table! {
 	Table = Menus,
-	Tuple = (&str, &str, &str, &str),
-	Digest = "1b78ddf56102f1de2ebd6dd06dce8fbdfba652e6ac1070a3ebc2f4ef08bf7189",
+	Tuple = (&'static str, &'static str, &'static str, &'static str),
+	Digest = "f0588ca51eadd7594831fa3cb417f5ba7f22e9dc6f9633fe231a3fb3bbf517d4",
 	Lookup = For,
 	Rows = Build_All(),
 }

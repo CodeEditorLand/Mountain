@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider: `Terminal::Provider::Trait` over native PTYs
+//! # LibraryMountain::Environment::Runtime::TerminalProvider: `Common::Services::Surface::Terminal::Provider::Trait` over native PTYs
 //!
 //! ## Contract
 //!

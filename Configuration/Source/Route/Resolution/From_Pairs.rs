@@ -106,9 +106,11 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
 	Ok(Route)
 }
 
+use Common::Domain::Route::{Presets, Profiles};
+
 use crate::Route::{
 	Dimension::{ExtensionHost, Shell, Transport, Workbench},
 	Lookup::{Preset, Profile_Route},
 	Record::Struct,
-	Table::{Default_Route, Presets, Profiles},
+	Table::Default_Route,
 };

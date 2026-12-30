@@ -94,7 +94,7 @@ pub fn Finish(
 	if std::str::from_utf8(&inner.result)
 		.ok()
 		.and_then(|Text| {
-			let Limit = Hosted::Boundary::Limit::Default::Fn();
+			let Limit = Hosted::Boundary::Limit::Default();
 
 			Hosted::Boundary::Decode::Fn(Text, &Limit).ok()
 		})

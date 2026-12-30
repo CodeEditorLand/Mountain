@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Keybindings"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, &str, &str, &str)]`, `Walk` and `For(<Command>) -> impl Iterator<Item = &'static (&str, &str, &str, &str)>`.
+//   `COUNT`, `ALL` as `&[(&'static str, &'static str, &'static str, &'static str)]`, `Walk` and `For(<Command>) -> impl Iterator<Item = &'static (&'static str, &'static str, &'static str, &'static str)>`.
 // - `For` yields every row whose first field equals `<Command>`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -309,8 +309,8 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, &str, &str, &str); 221] {
-	let mut Out:[(&str, &str, &str, &str); 221] = [("", "", "", ""); 221];
+const fn Build_All() -> [(&'static str, &'static str, &'static str, &'static str); 221] {
+	let mut Out:[(&'static str, &'static str, &'static str, &'static str); 221] = [("", "", "", ""); 221];
 
 	let mut Index = 0usize;
 
@@ -325,7 +325,7 @@ const fn Build_All() -> [(&str, &str, &str, &str); 221] {
 
 Table! {
 	Table = Keybindings,
-	Tuple = (&str, &str, &str, &str),
+	Tuple = (&'static str, &'static str, &'static str, &'static str),
 	Digest = "9e247c6a6fd9715874ccfbf77ce1d7b8d621e36d93e8e766fc648fdd137057a0",
 	Lookup = For,
 	Rows = Build_All(),

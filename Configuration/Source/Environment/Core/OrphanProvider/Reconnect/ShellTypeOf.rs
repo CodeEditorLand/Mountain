@@ -4,7 +4,7 @@
 pub(crate) fn Fn(
 	Name:&str,
 ) -> Option<Terminal::ShellIntegration::DTO::TerminalShellType::Enum> {
-	use Common::Terminal::ShellIntegration::DTO::TerminalShellType::Enum as TerminalShellType;
+	use Common::Services::Surface::Terminal::ShellIntegration::DTO::TerminalShellType::Enum as TerminalShellType;
 
 	match Name.trim().to_ascii_lowercase().as_str() {
 		"" => None,
@@ -32,7 +32,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 	Progress,
-	Terminal,
+	Services::Surface::Terminal,
 	URIHandler,
 };
 

@@ -4,7 +4,7 @@
 // ## Contract
 //
 // - `Table!` expands the store into `TABLE` (`"Capabilities"`), `DIGEST`,
-//   `COUNT`, `ALL` as `&[(&str, bool, &str, &str, usize)]`, `Walk` and `Known(<Key>) -> bool`.
+//   `COUNT`, `ALL` as `&[(&'static str, bool, &'static str, &'static str, usize)]`, `Walk` and `Known(<Key>) -> bool`.
 // - `Known` is `true` when any row's first field equals `<Key>` (mechanism: `Iterator::any`); otherwise `false`.
 // - `MUST NOT` be edited by hand: `Build/Surface` regenerates the file from
 //   `Knowledge.redb` (mechanism: generated output).
@@ -20,20 +20,20 @@
 // Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
 /// Packed column COLUMN_0 in row order.
 const COLUMN_0:&[&'static str] = &[
-	"Accessibility", "AccessibilitySignal", "AccessibilitySignals", "Accounts", "Action", "ActionWidget", "Actions", "Activity", "AgentEditorComments", "AgentHost", "AgentPlugins", "AgentsMode", "AgentsVoice", "AiEmbeddingVector", "AiRelatedInformation", "AiSettingsSearch",
-	"AiToolUsage", "Api", "ArtifactIntegrations", "Assignment", "Authentication", "AuxiliaryWindow", "Backup", "Banner", "BaseBrowser", "BaseCommon", "BaseNode", "BaseParts", "BracketPairColorizer2Telemetry", "BrowserView", "BulkEdit", "CallHierarchy",
-	"Canvases", "Chat", "ChatWindow", "Checksum", "Clipboard", "Code", "CodeActions", "CodeEditor", "CommandRelay", "Commands", "Comments", "Configuration", "ConfigurationResolver", "Contextkey", "Contextmenu", "Contextview",
-	"CssDev", "CustomEditor", "CustomizationMarketplace", "DataChannel", "Debug", "Decorations", "DefaultAccount", "Diagnostics", "Dialogs", "Dnd", "DocumentService", "DomWidget", "Download", "Driver", "DropOrPasteInto", "EditSessions",
+	"AIEmbeddingVector", "AIRelatedInformation", "AISettingsSearch", "AIToolUsage", "API", "Accessibility", "AccessibilitySignal", "AccessibilitySignals", "Accounts", "Action", "ActionWidget", "Actions", "Activity", "AgentEditorComments", "AgentHost", "AgentPlugins",
+	"AgentsMode", "AgentsVoice", "ArtifactIntegrations", "Assignment", "Authentication", "AuxiliaryWindow", "Backup", "Banner", "BaseBrowser", "BaseCommon", "BaseNode", "BaseParts", "BracketPairColorizer2Telemetry", "BrowserView", "BulkEdit", "CSSDev",
+	"CallHierarchy", "Canvases", "Chat", "ChatWindow", "Checksum", "Clipboard", "Code", "CodeActions", "CodeEditor", "CommandRelay", "Commands", "Comments", "Configuration", "ConfigurationResolver", "Contextkey", "Contextmenu",
+	"Contextview", "CustomEditor", "CustomizationMarketplace", "DataChannel", "Debug", "Decorations", "DefaultAccount", "Diagnostics", "Dialogs", "Dnd", "DocumentService", "DomWidget", "Download", "Driver", "DropOrPasteInto", "EditSessions",
 	"EditTelemetry", "Editor", "EditorBrowser", "EditorCommon", "EditorContrib", "EditorEditor.api.ts", "EditorStandalone", "EmergencyAlert", "Emmet", "Encryption", "Environment", "ExtensionManagement", "ExtensionRecommendations", "ExtensionResourceLoader", "Extensions", "ExternalTerminal",
-	"ExternalUriOpener", "Files", "FilesConfiguration", "Folding", "Format", "Git", "Github", "GlobalKeybindings", "Gpu", "History", "Host", "Hover", "ImageCarousel", "ImageResize", "InlayHints", "InlineChat",
-	"InlineCompletions", "Instantiation", "Integrity", "Interactive", "Ipc", "Issue", "Jsonschemas", "Keybinding", "Keybindings", "KeybindingsExport", "KeyboardLayout", "Label", "Language", "LanguageDetection", "LanguagePacks", "LanguageStatus",
-	"Launch", "Layout", "Lifecycle", "LimitIndicator", "List", "LocalHistory", "LocalTranscription", "Localization", "Log", "Logs", "Markdown", "Markers", "Mcp", "MediaPreview", "Menubar", "MergeEditor",
-	"MeteredConnection", "Model", "ModernUI", "MultiDiffEditor", "NamedLayouts", "Native", "NetworkFilter", "Notebook", "Notification", "Observable", "Onboarding", "Opener", "Otel", "Outline", "Output", "Panecomposite",
+	"ExternalURIOpener", "Files", "FilesConfiguration", "Folding", "Format", "GPU", "Git", "GitHub", "GlobalKeybindings", "History", "Host", "Hover", "IPC", "ImageCarousel", "ImageResize", "InlayHints",
+	"InlineChat", "InlineCompletions", "Instantiation", "Integrity", "Interactive", "Issue", "Jsonschemas", "Keybinding", "Keybindings", "KeybindingsExport", "KeyboardLayout", "Label", "Language", "LanguageDetection", "LanguagePacks", "LanguageStatus",
+	"Launch", "Layout", "Lifecycle", "LimitIndicator", "List", "LocalHistory", "LocalTranscription", "Localization", "Log", "Logs", "MCP", "Markdown", "Markers", "MediaPreview", "Menubar", "MergeEditor",
+	"MeteredConnection", "Model", "ModernUI", "MultiDiffEditor", "NamedLayouts", "Native", "NetworkFilter", "Notebook", "Notification", "OTel", "Observable", "Onboarding", "Opener", "Outline", "Output", "Panecomposite",
 	"Path", "Performance", "Policies", "Policy", "PolicyExport", "Power", "Preferences", "Process", "ProcessExplorer", "Product", "Profiling", "Progress", "Protocol", "Quickaccess", "Quickinput", "Registry",
-	"Relauncher", "Remote", "RemoteCodingAgents", "RemoteTunnel", "ReplNotebook", "Request", "Sandbox", "Sash", "Scm", "ScreenshotTool", "ScrollLocking", "Search", "SearchEditor", "Secrets", "SessionChanges", "Sessions",
+	"Relauncher", "Remote", "RemoteCodingAgents", "RemoteTunnel", "ReplNotebook", "Request", "SCM", "Sandbox", "Sash", "ScreenshotTool", "ScrollLocking", "Search", "SearchEditor", "Secrets", "SessionChanges", "Sessions",
 	"Share", "SharedProcess", "Shell", "Sign", "Snippets", "Speech", "Splash", "State", "Statusbar", "Storage", "Suggest", "Surveys", "Tags", "Tasks", "Telemetry", "Terminal",
-	"Testing", "TextMate", "Textfile", "TextmodelResolver", "TextresourceProperties", "Theme", "Themes", "Timeline", "Timer", "Title", "TreeSitter", "Tunnel", "TypeHierarchy", "UndoRedo", "Untitled", "Update",
-	"UriIdentity", "Url", "UserActivity", "UserAttention", "UserData", "UserDataProfile", "UserDataSync", "UserInteraction", "UtilityProcess", "Views", "WebContentExtractor", "WebWorker", "Webview", "WebviewPanel", "WebviewView", "WelcomeBanner",
+	"Testing", "TextMate", "Textfile", "TextmodelResolver", "TextresourceProperties", "Theme", "Themes", "Timeline", "Timer", "Title", "TreeSitter", "Tunnel", "TypeHierarchy", "URIIdentity", "URL", "UndoRedo",
+	"Untitled", "Update", "UserActivity", "UserAttention", "UserData", "UserDataProfile", "UserDataSync", "UserInteraction", "UtilityProcess", "Views", "WebContentExtractor", "WebWorker", "Webview", "WebviewPanel", "WebviewView", "WelcomeBanner",
 	"WelcomeGettingStarted", "WelcomeOnboarding", "WelcomeViews", "WelcomeWalkthrough", "Window", "Windows", "WorkingCopy", "Workspace", "Workspaces",
 ];
 
@@ -41,7 +41,7 @@ const COLUMN_0:&[&'static str] = &[
 const COLUMN_1:&[bool] = &[
 	false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
 	false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
-	false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false,
+	false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false,
 	false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false,
 	false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
 	false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
@@ -58,67 +58,67 @@ const COLUMN_1:&[bool] = &[
 
 /// Packed column COLUMN_2 in row order.
 const COLUMN_2:&[&'static str] = &[
-	"accessibility", "accessibilitySignal", "accessibilitySignals", "accounts", "action", "actionWidget", "actions", "activity", "agentEditorComments", "agentHost", "agentPlugins", "agentsMode", "agentsVoice", "aiEmbeddingVector", "aiRelatedInformation", "aiSettingsSearch",
-	"aiToolUsage", "api", "artifactIntegrations", "assignment", "authentication", "auxiliaryWindow", "backup", "banner", "base_browser", "base_common", "base_node", "base_parts", "bracketPairColorizer2Telemetry", "browserView", "bulkEdit", "callHierarchy",
-	"canvases", "chat", "chatWindow", "checksum", "clipboard", "code", "codeActions", "codeEditor", "command_relay", "commands", "comments", "configuration", "configurationResolver", "contextkey", "contextmenu", "contextview",
-	"cssDev", "customEditor", "customizationMarketplace", "dataChannel", "debug", "decorations", "defaultAccount", "diagnostics", "dialogs", "dnd", "document_service", "domWidget", "download", "driver", "dropOrPasteInto", "editSessions",
+	"aiEmbeddingVector", "aiRelatedInformation", "aiSettingsSearch", "aiToolUsage", "api", "accessibility", "accessibilitySignal", "accessibilitySignals", "accounts", "action", "actionWidget", "actions", "activity", "agentEditorComments", "agentHost", "agentPlugins",
+	"agentsMode", "agentsVoice", "artifactIntegrations", "assignment", "authentication", "auxiliaryWindow", "backup", "banner", "base_browser", "base_common", "base_node", "base_parts", "bracketPairColorizer2Telemetry", "browserView", "bulkEdit", "cssDev",
+	"callHierarchy", "canvases", "chat", "chatWindow", "checksum", "clipboard", "code", "codeActions", "codeEditor", "command_relay", "commands", "comments", "configuration", "configurationResolver", "contextkey", "contextmenu",
+	"contextview", "customEditor", "customizationMarketplace", "dataChannel", "debug", "decorations", "defaultAccount", "diagnostics", "dialogs", "dnd", "document_service", "domWidget", "download", "driver", "dropOrPasteInto", "editSessions",
 	"editTelemetry", "editor", "editor_browser", "editor_common", "editor_contrib", "editor_editor.api.ts", "editor_standalone", "emergencyAlert", "emmet", "encryption", "environment", "extensionManagement", "extensionRecommendations", "extensionResourceLoader", "extensions", "externalTerminal",
-	"externalUriOpener", "files", "filesConfiguration", "folding", "format", "git", "github", "globalKeybindings", "gpu", "history", "host", "hover", "imageCarousel", "imageResize", "inlayHints", "inlineChat",
-	"inlineCompletions", "instantiation", "integrity", "interactive", "ipc", "issue", "jsonschemas", "keybinding", "keybindings", "keybindingsExport", "keyboardLayout", "label", "language", "languageDetection", "languagePacks", "languageStatus",
-	"launch", "layout", "lifecycle", "limitIndicator", "list", "localHistory", "localTranscription", "localization", "log", "logs", "markdown", "markers", "mcp", "mediaPreview", "menubar", "mergeEditor",
-	"meteredConnection", "model", "modernUI", "multiDiffEditor", "namedLayouts", "native", "networkFilter", "notebook", "notification", "observable", "onboarding", "opener", "otel", "outline", "output", "panecomposite",
+	"externalUriOpener", "files", "filesConfiguration", "folding", "format", "gpu", "git", "github", "globalKeybindings", "history", "host", "hover", "ipc", "imageCarousel", "imageResize", "inlayHints",
+	"inlineChat", "inlineCompletions", "instantiation", "integrity", "interactive", "issue", "jsonschemas", "keybinding", "keybindings", "keybindingsExport", "keyboardLayout", "label", "language", "languageDetection", "languagePacks", "languageStatus",
+	"launch", "layout", "lifecycle", "limitIndicator", "list", "localHistory", "localTranscription", "localization", "log", "logs", "mcp", "markdown", "markers", "mediaPreview", "menubar", "mergeEditor",
+	"meteredConnection", "model", "modernUI", "multiDiffEditor", "namedLayouts", "native", "networkFilter", "notebook", "notification", "otel", "observable", "onboarding", "opener", "outline", "output", "panecomposite",
 	"path", "performance", "policies", "policy", "policyExport", "power", "preferences", "process", "processExplorer", "product", "profiling", "progress", "protocol", "quickaccess", "quickinput", "registry",
-	"relauncher", "remote", "remoteCodingAgents", "remoteTunnel", "replNotebook", "request", "sandbox", "sash", "scm", "screenshotTool", "scrollLocking", "search", "searchEditor", "secrets", "sessionChanges", "sessions",
+	"relauncher", "remote", "remoteCodingAgents", "remoteTunnel", "replNotebook", "request", "scm", "sandbox", "sash", "screenshotTool", "scrollLocking", "search", "searchEditor", "secrets", "sessionChanges", "sessions",
 	"share", "sharedProcess", "shell", "sign", "snippets", "speech", "splash", "state", "statusbar", "storage", "suggest", "surveys", "tags", "tasks", "telemetry", "terminal",
-	"testing", "textMate", "textfile", "textmodelResolver", "textresourceProperties", "theme", "themes", "timeline", "timer", "title", "treeSitter", "tunnel", "typeHierarchy", "undoRedo", "untitled", "update",
-	"uriIdentity", "url", "userActivity", "userAttention", "userData", "userDataProfile", "userDataSync", "userInteraction", "utilityProcess", "views", "webContentExtractor", "webWorker", "webview", "webviewPanel", "webviewView", "welcomeBanner",
+	"testing", "textMate", "textfile", "textmodelResolver", "textresourceProperties", "theme", "themes", "timeline", "timer", "title", "treeSitter", "tunnel", "typeHierarchy", "uriIdentity", "url", "undoRedo",
+	"untitled", "update", "userActivity", "userAttention", "userData", "userDataProfile", "userDataSync", "userInteraction", "utilityProcess", "views", "webContentExtractor", "webWorker", "webview", "webviewPanel", "webviewView", "welcomeBanner",
 	"welcomeGettingStarted", "welcomeOnboarding", "welcomeViews", "welcomeWalkthrough", "window", "windows", "workingCopy", "workspace", "workspaces",
 ];
 
 /// Packed column COLUMN_3 in row order.
 const COLUMN_3:&[&'static str] = &[
-	"accessibility", "accessibilitySignal", "accessibilitySignals", "accounts", "action", "actionWidget", "actions", "activity", "agentEditorComments", "agentHost", "agentPlugins", "agentsMode", "agentsVoice", "aiEmbeddingVector", "aiRelatedInformation", "aiSettingsSearch",
-	"aiToolUsage", "api", "artifactIntegrations", "assignment", "authentication", "auxiliaryWindow", "backup", "banner", "base-browser", "base-common", "base-node", "base-parts", "bracketPairColorizer2Telemetry", "browserView", "bulkEdit", "callHierarchy",
-	"canvases", "chat", "chatWindow", "checksum", "clipboard", "code", "codeActions", "codeEditor", "commands", "commands", "comments", "configuration", "configurationResolver", "contextkey", "contextmenu", "contextview",
-	"cssDev", "customEditor", "customizationMarketplace", "dataChannel", "debug", "decorations", "defaultAccount", "diagnostics", "dialogs", "dnd", "files", "domWidget", "download", "driver", "dropOrPasteInto", "editSessions",
+	"aiEmbeddingVector", "aiRelatedInformation", "aiSettingsSearch", "aiToolUsage", "api", "accessibility", "accessibilitySignal", "accessibilitySignals", "accounts", "action", "actionWidget", "actions", "activity", "agentEditorComments", "agentHost", "agentPlugins",
+	"agentsMode", "agentsVoice", "artifactIntegrations", "assignment", "authentication", "auxiliaryWindow", "backup", "banner", "base-browser", "base-common", "base-node", "base-parts", "bracketPairColorizer2Telemetry", "browserView", "bulkEdit", "cssDev",
+	"callHierarchy", "canvases", "chat", "chatWindow", "checksum", "clipboard", "code", "codeActions", "codeEditor", "commands", "commands", "comments", "configuration", "configurationResolver", "contextkey", "contextmenu",
+	"contextview", "customEditor", "customizationMarketplace", "dataChannel", "debug", "decorations", "defaultAccount", "diagnostics", "dialogs", "dnd", "files", "domWidget", "download", "driver", "dropOrPasteInto", "editSessions",
 	"editTelemetry", "editor", "editor-browser", "editor-common", "editor-contrib", "editor-editor.api.ts", "editor-standalone", "emergencyAlert", "emmet", "encryption", "environment", "extensionManagement", "extensionRecommendations", "extensionResourceLoader", "extensions", "externalTerminal",
-	"externalUriOpener", "files", "filesConfiguration", "folding", "format", "git", "github", "globalKeybindings", "gpu", "history", "host", "hover", "imageCarousel", "imageResize", "inlayHints", "inlineChat",
-	"inlineCompletions", "instantiation", "integrity", "interactive", "ipc", "issue", "jsonschemas", "keybinding", "keybindings", "keybindingsExport", "keyboardLayout", "label", "language", "languageDetection", "languagePacks", "languageStatus",
-	"launch", "layout", "lifecycle", "limitIndicator", "list", "localHistory", "localTranscription", "localization", "log", "logs", "markdown", "markers", "mcp", "mediaPreview", "menubar", "mergeEditor",
-	"meteredConnection", "model", "modernUI", "multiDiffEditor", "namedLayouts", "native", "networkFilter", "notebook", "notification", "observable", "onboarding", "opener", "otel", "outline", "output", "panecomposite",
+	"externalUriOpener", "files", "filesConfiguration", "folding", "format", "gpu", "git", "github", "globalKeybindings", "history", "host", "hover", "ipc", "imageCarousel", "imageResize", "inlayHints",
+	"inlineChat", "inlineCompletions", "instantiation", "integrity", "interactive", "issue", "jsonschemas", "keybinding", "keybindings", "keybindingsExport", "keyboardLayout", "label", "language", "languageDetection", "languagePacks", "languageStatus",
+	"launch", "layout", "lifecycle", "limitIndicator", "list", "localHistory", "localTranscription", "localization", "log", "logs", "mcp", "markdown", "markers", "mediaPreview", "menubar", "mergeEditor",
+	"meteredConnection", "model", "modernUI", "multiDiffEditor", "namedLayouts", "native", "networkFilter", "notebook", "notification", "otel", "observable", "onboarding", "opener", "outline", "output", "panecomposite",
 	"path", "performance", "policies", "policy", "policyExport", "power", "preferences", "process", "processExplorer", "product", "profiling", "progress", "protocol", "quickaccess", "quickinput", "registry",
-	"relauncher", "remote", "remoteCodingAgents", "remoteTunnel", "replNotebook", "request", "sandbox", "sash", "scm", "screenshotTool", "scrollLocking", "search", "searchEditor", "secrets", "sessionChanges", "sessions",
+	"relauncher", "remote", "remoteCodingAgents", "remoteTunnel", "replNotebook", "request", "scm", "sandbox", "sash", "screenshotTool", "scrollLocking", "search", "searchEditor", "secrets", "sessionChanges", "sessions",
 	"share", "sharedProcess", "shell", "sign", "snippets", "speech", "splash", "state", "statusbar", "storage", "suggest", "surveys", "tags", "tasks", "telemetry", "terminal",
-	"testing", "textMate", "textfile", "textmodelResolver", "textresourceProperties", "theme", "themes", "timeline", "timer", "title", "treeSitter", "tunnel", "typeHierarchy", "undoRedo", "untitled", "update",
-	"uriIdentity", "url", "userActivity", "userAttention", "userData", "userDataProfile", "userDataSync", "userInteraction", "utilityProcess", "views", "webContentExtractor", "webWorker", "webview", "webviewPanel", "webviewView", "welcomeBanner",
+	"testing", "textMate", "textfile", "textmodelResolver", "textresourceProperties", "theme", "themes", "timeline", "timer", "title", "treeSitter", "tunnel", "typeHierarchy", "uriIdentity", "url", "undoRedo",
+	"untitled", "update", "userActivity", "userAttention", "userData", "userDataProfile", "userDataSync", "userInteraction", "utilityProcess", "views", "webContentExtractor", "webWorker", "webview", "webviewPanel", "webviewView", "welcomeBanner",
 	"welcomeGettingStarted", "welcomeOnboarding", "welcomeViews", "welcomeWalkthrough", "windows", "windows", "workingCopy", "workspace", "workspaces",
 ];
 
 /// Packed column COLUMN_4 in row order.
 const COLUMN_4:&[usize] = &[
-	6, 2, 0, 0, 0, 2, 3, 2, 2, 16, 0, 2, 4, 1, 1, 1,
-	2, 16, 2, 2, 11, 4, 2, 2, 0, 0, 0, 0, 0, 16, 0, 3,
-	4, 16, 2, 2, 2, 16, 0, 0, 4, 3, 2, 8, 2, 4, 0, 4,
-	1, 2, 4, 4, 10, 2, 2, 4, 6, 0, 8, 0, 2, 0, 0, 2,
-	7, 12, 11, 16, 16, 0, 2, 0, 0, 4, 6, 16, 5, 2, 16, 3,
-	2, 13, 2, 0, 0, 2, 8, 2, 2, 2, 2, 2, 0, 2, 0, 4,
-	2, 2, 2, 2, 4, 10, 0, 6, 0, 0, 4, 2, 0, 1, 2, 1,
-	2, 2, 8, 0, 2, 0, 3, 4, 5, 0, 2, 2, 16, 0, 4, 0,
-	2, 0, 0, 2, 2, 6, 2, 16, 2, 0, 6, 2, 2, 1, 2, 2,
-	2, 0, 5, 8, 0, 2, 5, 2, 0, 2, 2, 4, 2, 0, 2, 0,
-	0, 13, 2, 3, 0, 3, 6, 0, 9, 4, 0, 11, 1, 2, 0, 16,
-	2, 0, 0, 2, 4, 2, 1, 4, 2, 6, 0, 1, 2, 15, 4, 16,
-	16, 3, 4, 0, 0, 6, 5, 3, 2, 2, 0, 4, 3, 2, 4, 13,
-	1, 4, 1, 2, 1, 6, 14, 2, 4, 2, 2, 1, 4, 2, 2, 0,
-	2, 2, 0, 0, 6, 4, 10, 14, 11,
+	1, 1, 1, 3, 16, 16, 2, 2, 1, 0, 11, 6, 2, 2, 16, 0,
+	2, 16, 2, 2, 16, 4, 2, 2, 3, 1, 0, 0, 0, 16, 6, 1,
+	3, 7, 16, 7, 2, 2, 16, 0, 16, 4, 4, 16, 8, 2, 5, 0,
+	4, 3, 4, 4, 16, 2, 2, 4, 6, 0, 8, 0, 2, 0, 2, 16,
+	7, 12, 16, 16, 16, 0, 8, 0, 1, 4, 6, 16, 5, 2, 16, 4,
+	2, 16, 2, 0, 4, 2, 2, 8, 2, 4, 2, 3, 4, 5, 2, 0,
+	8, 2, 2, 2, 11, 16, 0, 6, 1, 0, 4, 2, 0, 2, 2, 2,
+	2, 2, 8, 0, 3, 13, 3, 7, 5, 6, 16, 2, 4, 6, 4, 16,
+	3, 0, 0, 16, 8, 6, 2, 16, 2, 2, 0, 9, 2, 8, 11, 2,
+	2, 4, 5, 8, 0, 2, 16, 2, 6, 2, 2, 5, 2, 6, 3, 0,
+	0, 16, 2, 6, 4, 3, 16, 6, 0, 4, 2, 13, 15, 2, 14, 16,
+	4, 0, 0, 2, 6, 2, 1, 4, 4, 6, 0, 2, 2, 16, 5, 16,
+	16, 3, 4, 0, 0, 6, 14, 6, 2, 2, 0, 4, 3, 1, 5, 2,
+	4, 16, 1, 2, 1, 16, 16, 2, 4, 3, 2, 1, 5, 7, 2, 0,
+	9, 3, 1, 1, 6, 4, 16, 16, 14,
 ];
 
 const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_All() -> [(&str, bool, &str, &str, usize); 233] {
-	let mut Out:[(&str, bool, &str, &str, usize); 233] = [("", false, "", "", 0); 233];
+const fn Build_All() -> [(&'static str, bool, &'static str, &'static str, usize); 233] {
+	let mut Out:[(&'static str, bool, &'static str, &'static str, usize); 233] = [("", false, "", "", 0); 233];
 
 	let mut Index = 0usize;
 
@@ -133,8 +133,8 @@ const fn Build_All() -> [(&str, bool, &str, &str, usize); 233] {
 
 Table! {
 	Table = Capabilities,
-	Tuple = (&str, bool, &str, &str, usize),
-	Digest = "461c7aabd536d0e8f08c2acf19186bb5c4bb3e64118d71ac3db0531706259de5",
+	Tuple = (&'static str, bool, &'static str, &'static str, usize),
+	Digest = "86cd175371a479e47281ac299e4fc3cdf99b518f7efefae7682f752e6a6dbe69",
 	Lookup = Known,
 	Rows = Build_All(),
 }

@@ -72,7 +72,7 @@ pub fn Fn(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 						|> Context("vql: invalid object utf8")
 				)?;
 
-				let Limit = Hosted::Boundary::Limit::Default::Fn();
+				let Limit = Hosted::Boundary::Limit::Default();
 
 				let Eliminated:serde_json::Value =
 					Hosted::Boundary::Decode::Fn(Text, &Limit).map_err(

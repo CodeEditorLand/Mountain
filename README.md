@@ -224,8 +224,8 @@ writes into `Configuration/Generated/Rest/`.
     Implements a full-featured integrated terminal service by spawning and
     managing native pseudo-terminals (`PTY`) using the `portable-pty` crate. It
     includes shell integration scripts under `scripts/shell-integration/`
-    (`bash.rc`, `zsh.zsh`, `fish.fish`, `powershell.ps1`) and the `ZSHrc.sh`
-    helper at `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh`, a
+    (`bash.rc`, `zsh.zsh`, `fish.fish`, `powershell.ps1`) and the `ZSHrc.template`
+    helper at `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template`, a
     per-terminal `VSCODE_NONCE` for trusted OSC 633 env reports, environment
     collection, and terminal state serialization for hot reload.
 

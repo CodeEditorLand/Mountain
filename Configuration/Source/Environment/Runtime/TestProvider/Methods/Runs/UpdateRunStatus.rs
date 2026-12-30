@@ -52,15 +52,14 @@ impl MountainEnvironment {
 
 		#[cfg(feature = "ReactorTestProvider")]
 		let Outcome = {
-			if !self
+			let Handle = self
 				.ApplicationState
 				.TestProviderState
 				.read()
 				.Handle
-				.clone()
-				.UpdateRunStatus(RunIdentifier, Status)
-				.await
-			{
+				.clone();
+
+			if !Handle.UpdateRunStatus(RunIdentifier, Status).await {
 				return Err(Error_Common::Enum::TestRunNotFound {
 					RunIdentifier:RunIdentifier.to_string(),
 				});

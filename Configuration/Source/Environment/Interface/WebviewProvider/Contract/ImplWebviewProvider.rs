@@ -380,7 +380,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::WebviewNotFound { Handle });
 		}
 
-		let Now = Runtime::Hosted::Time::Now_Millis::Fn();
+		let Now = Hosted::Time::Now_Millis::Fn();
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		// swallow-policy: justified: UpdateRuntime answers whether the webview
@@ -467,7 +467,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::WebviewNotFound { Handle });
 		}
 
-		let Now = Runtime::Hosted::Time::Now_Millis::Fn();
+		let Now = Hosted::Time::Now_Millis::Fn();
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		// swallow-policy: justified: UpdateRuntime answers whether the webview
