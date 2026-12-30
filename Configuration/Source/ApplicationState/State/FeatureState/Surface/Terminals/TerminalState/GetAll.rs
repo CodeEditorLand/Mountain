@@ -32,8 +32,7 @@ impl Struct {
 
 use std::sync::Arc;
 
-#[cfg(not(feature = "ReactorTerminalState"))]
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 
