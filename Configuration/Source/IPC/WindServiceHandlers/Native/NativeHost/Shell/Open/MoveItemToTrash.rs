@@ -42,15 +42,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					&Hosted::Process::Specification::New("osascript")
 						.With_Environment([("MOVE_TARGET", Path.as_str())])
 						.With_Arguments([
-						"-e",
-						"tell application \"Finder\" to delete POSIX file \
+							"-e",
+							"tell application \"Finder\" to delete POSIX file \
 						 (system attribute \"MOVE_TARGET\")",
-					]),
+						]),
 					&Hosted::Process::Cancellation::New(),
 				)
-					.await
-					.map(|S| S.Success)
-					.unwrap_or(false)
+				.await
+				.map(|S| S.Success)
+				.unwrap_or(false)
 			}
 
 			#[cfg(target_os = "linux")]
@@ -60,9 +60,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 						.With_Arguments(["trash", Path.as_str()]),
 					&Hosted::Process::Cancellation::New(),
 				)
-					.await
-					.map(|S| S.Success)
-					.unwrap_or(false);
+				.await
+				.map(|S| S.Success)
+				.unwrap_or(false);
 
 				if Gio {
 					true
@@ -72,9 +72,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 							.With_Arguments([Path.as_str()]),
 						&Hosted::Process::Cancellation::New(),
 					)
-						.await
-						.map(|S| S.Success)
-						.unwrap_or(false)
+					.await
+					.map(|S| S.Success)
+					.unwrap_or(false)
 				}
 			}
 
@@ -86,15 +86,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					&Hosted::Process::Specification::New("powershell.exe")
 						.With_Environment([("MOVE_TARGET", Path.as_str())])
 						.With_Arguments([
-						"-NoProfile",
-						"-Command",
-						include_str!("TrashItem.ps1").trim(),
-					]),
+							"-NoProfile",
+							"-Command",
+							include_str!("TrashItem.ps1").trim(),
+						]),
 					&Hosted::Process::Cancellation::New(),
 				)
-					.await
-					.map(|S| S.Success)
-					.unwrap_or(false)
+				.await
+				.map(|S| S.Success)
+				.unwrap_or(false)
 			}
 
 			#[cfg(not(any(

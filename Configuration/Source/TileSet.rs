@@ -14,9 +14,9 @@
 //! - `Query::Contains::Fn::<Set>(Surface)`, `Query::Find::Fn::<Set>(Surface)`
 //!   and `Query::Each::Fn::<Set>(Visit)`: generic membership, lookup and
 //!   iteration over any `TileSet`.
-//! - `Layer::Enum` / `First::Fn(Surface)` (`Surface_Generated`): the first layer
-//!   that serves `Surface` in precedence order manual -> RPC family -> Override
-//!   -> Generated; `None` when no layer serves it.
+//! - `Layer::Enum` / `First::Fn(Surface)` (`Surface_Generated`): the first
+//!   layer that serves `Surface` in precedence order manual -> RPC family ->
+//!   Override -> Generated; `None` when no layer serves it.
 //! - `MUST` keep every layer's rows in its owning table
 //!   (`Tile::Registry::Tiles::Const`, `Generated::RPC::HANDLERS`,
 //!   `Override::Surfaces::SURFACES`, `Generated::Index::Surfaces::SURFACES`),
@@ -31,9 +31,9 @@
 //!   also serves `ExtHostRPC/<Shape>/$<method>` method surfaces that have no
 //!   handler row, so the prefix rule stays alongside the RPC rows.
 //! - `RPC`, `Override` and `Generated` exist only under `Surface_Generated` /
-//!   `Surface_Override`; `Manual` exists in both feature sets (its rows are empty
-//!   without `Surface_Generated` because `Tile::Registry::Tiles::Const` is
-//!   generated-gated).
+//!   `Surface_Override`; `Manual` exists in both feature sets (its rows are
+//!   empty without `Surface_Generated` because `Tile::Registry::Tiles::Const`
+//!   is generated-gated).
 //! - No caching: each call rescans the layer.
 //!
 //! ## Hierarchy

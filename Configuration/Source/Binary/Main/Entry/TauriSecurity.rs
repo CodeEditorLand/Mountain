@@ -22,8 +22,8 @@
 //!
 //! - Verification only: Tauri's ACL remains the enforcement layer and the
 //!   Mountain invoke gate (`Binary/Main/Entry/TauriInvokeGate::Fn`) is the
-//!   additive static check. Deferred until `RunEvent::Ready`, so CLI-only
-//!   exits that never reach the event loop skip it.
+//!   additive static check. Deferred until `RunEvent::Ready`, so CLI-only exits
+//!   that never reach the event loop skip it.
 //! - The feature-gated wire list below mirrors the `#[cfg(feature = ...)]`
 //!   attributes in `Window/Build.rs`; extend it when a new gated handler is
 //!   registered.

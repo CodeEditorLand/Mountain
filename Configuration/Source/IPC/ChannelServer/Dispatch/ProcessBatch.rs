@@ -6,9 +6,9 @@
 //!   one compact base64 length-prefixed batch (`Contract::FrameBatch`) and
 //!   processes every frame through `Dispatch::ProcessFrame::Fn` in arrival
 //!   order, awaiting each frame's handler before beginning the next frame.
-//! - `MUST` return every produced reply frame in request-frame arrival order;
-//!   a frame that produces no reply (`Begin::None`, a successful
-//!   `EventListen`) contributes no entry.
+//! - `MUST` return every produced reply frame in request-frame arrival order; a
+//!   frame that produces no reply (`Begin::None`, a successful `EventListen`)
+//!   contributes no entry.
 //! - `MUST` fail the whole invoke with a string error when the batch encoding
 //!   is malformed or any frame is malformed; earlier frames already processed
 //!   keep their side effects, matching the single-frame error semantics.
@@ -38,8 +38,7 @@ pub async fn Fn(
 	let mut Replies:Vec<Vec<u8>> = Vec::new();
 
 	for Frame in Frames {
-		if let Some(Reply) =
-			ProcessFrame::Fn(Shared, Transport, &Frame).await?
+		if let Some(Reply) = ProcessFrame::Fn(Shared, Transport, &Frame).await?
 		{
 			Replies.push(Reply);
 		}

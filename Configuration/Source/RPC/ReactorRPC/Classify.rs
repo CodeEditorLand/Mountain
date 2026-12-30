@@ -31,8 +31,9 @@
 //!
 //! - Classification is by method name only; arguments and payload shape are
 //!   never inspected.
-//! - generated facts are absent without `Surface_Generated`; canonical schema lookups
-//!   are absent without `ReactorSchema`. `EffectClaims` is always compiled.
+//! - generated facts are absent without `Surface_Generated`; canonical schema
+//!   lookups are absent without `ReactorSchema`. `EffectClaims` is always
+//!   compiled.
 //! - Gate claims (`Kind == "Gate"`) are not returned by `EffectClaims::Domain`
 //!   and therefore never classify a method as `Handler`.
 //! - Bare method names may match several shapes; any matching dispatch row
@@ -208,7 +209,10 @@ fn ClassifyGenerated(method:&str) -> Option<Classification> {
 		}
 
 		if RPC::Find_Dispatch(&candidate).is_some() {
-			return Some(Classification::new(Kind::Handler, "generated:dispatch"));
+			return Some(Classification::new(
+				Kind::Handler,
+				"generated:dispatch",
+			));
 		}
 
 		if let Some(row) = RPC::Find_Method(&candidate) {
@@ -216,13 +220,19 @@ fn ClassifyGenerated(method:&str) -> Option<Classification> {
 		}
 
 		if RPC::Find(&candidate).is_some() {
-			return Some(Classification::new(Kind::Known, "generated:handlers"));
+			return Some(Classification::new(
+				Kind::Known,
+				"generated:handlers",
+			));
 		}
 	}
 
 	if method.starts_with('$') {
 		if RPC::DISPATCH.iter().any(|row| row.Method == method) {
-			return Some(Classification::new(Kind::Handler, "generated:dispatch"));
+			return Some(Classification::new(
+				Kind::Handler,
+				"generated:dispatch",
+			));
 		}
 
 		if let Some(row) = RPC::METHODS.iter().find(|row| row.Method == method)
@@ -235,7 +245,10 @@ fn ClassifyGenerated(method:&str) -> Option<Classification> {
 		if RPC::DISPATCH.iter().any(|row| {
 			row.Method == method || row.Method.strip_prefix('$') == Some(method)
 		}) {
-			return Some(Classification::new(Kind::Handler, "generated:dispatch"));
+			return Some(Classification::new(
+				Kind::Handler,
+				"generated:dispatch",
+			));
 		}
 
 		if let Some(row) = RPC::METHODS.iter().find(|row| {

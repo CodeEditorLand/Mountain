@@ -5,8 +5,8 @@
 //! - `Build(Catalog)` counts the catalog's provider kinds, registration wires,
 //!   derived non-`ProviderType` protocols, registration APIs (kind-mapped,
 //!   protocol-mapped and unmapped), kinds with an invocation surface, kinds
-//!   with a feature surface, kinds with a canonical schema descriptor, generated
-//!   invocation/registration methods and every structural gap.
+//!   with a feature surface, kinds with a canonical schema descriptor,
+//!   generated invocation/registration methods and every structural gap.
 //! - `apis_mapped` is the sum of `apis_kind_mapped` and `apis_protocol_mapped`;
 //!   `apis_unmapped` counts rows matched by neither.
 //! - `gaps` is the sorted union of every kind descriptor gap and every API
@@ -71,7 +71,8 @@ pub struct Summary {
 	/// Provider kinds whose feature surface resolves in the canonical schema.
 	pub kinds_in_schema:usize,
 
-	/// generated `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*` methods.
+	/// generated `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*`
+	/// methods.
 	pub generated_invocations:usize,
 
 	/// generated `MainThreadLanguageFeaturesShape` `$register*` methods.

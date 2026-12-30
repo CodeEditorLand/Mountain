@@ -8,8 +8,6 @@ pub(super) fn Fn() -> &'static Mutex<Option<u64>> {
 	Store.get_or_init(|| Mutex::new(None))
 }
 
-use std::{
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use serde_json::{Value, json};

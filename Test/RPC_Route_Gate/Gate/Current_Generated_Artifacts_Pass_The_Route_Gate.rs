@@ -26,10 +26,7 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.Passthrough_Total,
-		SURFACES
-			.iter()
-			.filter(|Row| Row.Provider == "Passthrough")
-			.count(),
+		SURFACES.iter().filter(|Row| Row.Provider == "Passthrough").count(),
 		"Passthrough rows match the Maintain Codegen Surface table"
 	);
 

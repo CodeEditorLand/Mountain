@@ -75,11 +75,12 @@ pub(crate) async fn Fn(
 		})
 		|> Default);
 
-	let mut Specification = Hosted::Process::Specification::New(Command.as_str())
-		.With_Arguments(Args)
-		.With_Stdin(Hosted::Process::Stdin::Piped)
-		.With_Stdout(Hosted::Process::Output::Capture)
-		.With_Stderr(Hosted::Process::Output::Capture);
+	let mut Specification =
+		Hosted::Process::Specification::New(Command.as_str())
+			.With_Arguments(Args)
+			.With_Stdin(Hosted::Process::Stdin::Piped)
+			.With_Stdout(Hosted::Process::Output::Capture)
+			.With_Stderr(Hosted::Process::Output::Capture);
 
 	if let Some(CWDPath) = &CWD {
 		Specification = Specification.With_WorkingDirectory(CWDPath.as_str());
@@ -260,7 +261,9 @@ pub(crate) async fn Fn(
 
 				match Reader.read_line(&mut Header).await {
 					Ok(0) => break 'frames, // EOF: adapter exited
+
 					Ok(_) => {},
+
 					Err(Error) => {
 						dev_log!(
 							"exthost",

@@ -18,8 +18,8 @@
 //! - `Scan::Facades_Of::Fn(Text) -> Vec<(usize, String)>`: `pub use` facade
 //!   lines found in product source (borrowed from `Maintain::Boundary`); a
 //!   facade crossing a plane is refused.
-//! - `Report::Fn(MountainRoot) -> Result<Summary::Struct, String>`:
-//!   scans `Configuration/Source`, `Configuration/Override/Surface`,
+//! - `Report::Fn(MountainRoot) -> Result<Summary::Struct, String>`: scans
+//!   `Configuration/Source`, `Configuration/Override/Surface`,
 //!   `Configuration/Generated/Surface`, `Configuration/Generated/Rest` and
 //!   `Configuration/Build.rs` for forbidden references, `Keys`/`Research`
 //!   files, forbidden dependencies, local classification ledgers

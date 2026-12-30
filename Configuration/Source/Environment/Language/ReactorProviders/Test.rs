@@ -952,9 +952,7 @@ fn protocol_proactor_rejects_notification_methods() {
 				Box::pin(async move {
 					calls.fetch_add(1, Ordering::SeqCst);
 
-					Store::Foundation::Discard::Ack_With::Fn::<
-						ProviderError,
-					>(
+					Store::Foundation::Discard::Ack_With::Fn::<ProviderError>(
 						Store::Foundation::Discard::Reason::Struct::New(
 							"Test:ProtocolInvoker:Notification",
 						),

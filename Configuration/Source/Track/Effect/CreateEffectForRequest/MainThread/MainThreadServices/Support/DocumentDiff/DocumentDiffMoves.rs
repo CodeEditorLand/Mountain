@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[String], &[String], &[(usize, usize)], usize, Option<Duration>,
-//!   &dyn Clock) ->
-//!   (Vec<Value>, bool)`: finds exact contiguous line blocks that were deleted
-//!   from one hunk and inserted into a different hunk of the matched line diff
-//!   and returns `IDocumentDiffMoveDTO`-shaped rows `{ originalRange,
-//!   modifiedRange, changes }` plus whether the cell/time budget was exhausted.
+//! - `Fn(&[String], &[String], &[(usize, usize)], usize, Option<Duration>, &dyn
+//!   Clock) -> (Vec<Value>, bool)`: finds exact contiguous line blocks that
+//!   were deleted from one hunk and inserted into a different hunk of the
+//!   matched line diff and returns `IDocumentDiffMoveDTO`-shaped rows `{
+//!   originalRange, modifiedRange, changes }` plus whether the cell/time budget
+//!   was exhausted.
 //! - Each row's `changes` is `[]` because the moved block is byte-for-byte
 //!   identical after the caller's whitespace normalisation; the ranges are
 //!   1-based half-open `{ startLineNumber, startColumn: 1, endLineNumber,
@@ -72,9 +72,9 @@ pub(crate) fn Fn(
 
 			for Row in 0..Rows {
 				if Row % 64 == 0
-					&& Deadline.is_some_and(|Deadline| {
-						Clock.Uptime() >= Deadline
-					}) {
+					&& Deadline
+						.is_some_and(|Deadline| Clock.Uptime() >= Deadline)
+				{
 					return (Build::Fn(Candidates), true);
 				}
 
@@ -305,15 +305,14 @@ mod Test {
 		)
 		.expect("LCS fits");
 
-		let (Moves, Exhausted) =
-			super::Fn(
-				&Original,
-				&Modified,
-				&Pairs,
-				4_000_000,
-				None,
-				&Hosted::Time::System_Clock::New(),
-			);
+		let (Moves, Exhausted) = super::Fn(
+			&Original,
+			&Modified,
+			&Pairs,
+			4_000_000,
+			None,
+			&Hosted::Time::System_Clock::New(),
+		);
 
 		assert!(!Exhausted);
 
@@ -348,15 +347,14 @@ mod Test {
 		)
 		.expect("LCS fits");
 
-		let (Moves, Exhausted) =
-			super::Fn(
-				&Original,
-				&Modified,
-				&Pairs,
-				4_000_000,
-				None,
-				&Hosted::Time::System_Clock::New(),
-			);
+		let (Moves, Exhausted) = super::Fn(
+			&Original,
+			&Modified,
+			&Pairs,
+			4_000_000,
+			None,
+			&Hosted::Time::System_Clock::New(),
+		);
 
 		assert!(!Exhausted);
 
@@ -381,15 +379,14 @@ mod Test {
 		)
 		.expect("LCS fits");
 
-		let (Moves, Exhausted) =
-			super::Fn(
-				&Original,
-				&Modified,
-				&Pairs,
-				4_000_000,
-				None,
-				&Hosted::Time::System_Clock::New(),
-			);
+		let (Moves, Exhausted) = super::Fn(
+			&Original,
+			&Modified,
+			&Pairs,
+			4_000_000,
+			None,
+			&Hosted::Time::System_Clock::New(),
+		);
 
 		assert!(!Exhausted);
 
@@ -414,15 +411,14 @@ mod Test {
 		)
 		.expect("LCS fits");
 
-		let (Moves, Exhausted) =
-			super::Fn(
-				&Original,
-				&Modified,
-				&Pairs,
-				0,
-				None,
-				&Hosted::Time::System_Clock::New(),
-			);
+		let (Moves, Exhausted) = super::Fn(
+			&Original,
+			&Modified,
+			&Pairs,
+			0,
+			None,
+			&Hosted::Time::System_Clock::New(),
+		);
 
 		assert!(Exhausted);
 
@@ -433,5 +429,4 @@ mod Test {
 }
 
 use serde_json::{Value, json};
-
 use Hosted::Time::Clock as _;

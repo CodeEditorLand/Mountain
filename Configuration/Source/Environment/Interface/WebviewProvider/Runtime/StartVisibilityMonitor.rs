@@ -75,7 +75,8 @@ pub(crate) fn Fn(
 
 	let Abort = Task.abort_handle();
 
-	// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+	// swallow-policy: justified: UpdateRuntime answers whether the webview
+	// runtime entry existed; not a failure
 	let _ = env.ApplicationState.Feature.Webviews.UpdateRuntime(
 		&Handle,
 		|Runtime| {
@@ -121,7 +122,8 @@ pub(crate) async fn Fn(
 
 			let Now = Hosted::Time::Now_Millis::Fn();
 
-			// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+			// swallow-policy: justified: UpdateRuntime answers whether the
+			// webview runtime entry existed; not a failure
 			let _ = Webviews
 				.UpdateRuntime(&HandleForTask, move |Runtime| {
 					Runtime.Paused = Paused;
@@ -162,7 +164,8 @@ pub(crate) async fn Fn(
 
 	let Abort = Task.abort_handle();
 
-	// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+	// swallow-policy: justified: UpdateRuntime answers whether the webview
+	// runtime entry existed; not a failure
 	let _ = env
 		.ApplicationState
 		.Feature

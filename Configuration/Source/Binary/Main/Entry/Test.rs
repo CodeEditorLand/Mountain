@@ -25,9 +25,8 @@ fn Between<'a>(Source:&'a str, Start:&str, End:&str) -> &'a str {
 
 	let Tail = &Source[Begin..];
 
-	let Finish = Tail
-		.find(End)
-		.unwrap_or_else(|| panic!("missing {End} after {Start}"));
+	let Finish =
+		Tail.find(End).unwrap_or_else(|| panic!("missing {End} after {Start}"));
 
 	&Tail[..Finish]
 }
@@ -127,9 +126,10 @@ fn SecretProviderSelectsKeyringStoreBeforeEveryEntryCreation() {
 			&format!("async fn {Next}("),
 		);
 
-		let EnsureAt = Body
-			.find("EnsureKeyringStore::Fn();")
-			.unwrap_or_else(|| panic!("{Method} must call the first-use owner"));
+		let EnsureAt =
+			Body.find("EnsureKeyringStore::Fn();").unwrap_or_else(|| {
+				panic!("{Method} must call the first-use owner")
+			});
 
 		let EntryAt = Body
 			.find("Entry::new(")

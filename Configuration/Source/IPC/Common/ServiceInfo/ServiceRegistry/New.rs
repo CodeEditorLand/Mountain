@@ -10,6 +10,7 @@ impl Struct {
 	/// Build an empty registry over an injected monotonic clock.
 	pub fn With_Clock(
 		DiscoveryInterval:Duration,
+
 		Clock:Arc<dyn Hosted::Time::Clock>,
 	) -> Self {
 		let Now = Clock.Uptime();

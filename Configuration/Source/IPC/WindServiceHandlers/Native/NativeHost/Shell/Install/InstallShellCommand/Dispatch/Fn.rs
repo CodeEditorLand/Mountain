@@ -83,10 +83,13 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 							.With_Environment([
 								(
 									"SH_SRC",
+
 									Stage.to_string_lossy().to_string(),
 								),
+
 								(
 									"SH_DST",
+
 									Target.to_string_lossy().to_string(),
 								),
 							])
@@ -95,6 +98,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 
 							"do shell script (\"install -m 755 \" & quoted form of (system attribute \"SH_SRC\") & \" \" & quoted form of (system attribute \"SH_DST\")) with administrator privileges",
 						]),
+
 						&Hosted::Process::Cancellation::New(),
 					)
 						.await

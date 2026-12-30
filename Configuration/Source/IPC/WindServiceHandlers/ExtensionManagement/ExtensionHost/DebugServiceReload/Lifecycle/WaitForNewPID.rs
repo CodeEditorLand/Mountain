@@ -8,8 +8,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::Debu
 ) -> Option<u32> {
 	let Clock = Hosted::Time::System_Clock::New();
 
-	let Deadline =
-		Clock.Uptime().saturating_add(Duration::from_millis(BudgetMilliseconds));
+	let Deadline = Clock
+		.Uptime()
+		.saturating_add(Duration::from_millis(BudgetMilliseconds));
 
 	loop {
 		let _ = PollCocoonExit().await;

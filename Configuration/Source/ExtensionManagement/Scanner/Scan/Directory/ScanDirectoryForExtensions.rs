@@ -377,7 +377,8 @@ pub(in crate::ExtensionManagement::Scanner) fn Describe(
 
 	let Parsed = Hosted::ExtensionManifest::Parse(EntryName, ManifestValue);
 
-	let mut Description = ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
+	let mut Description =
+		ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
 
 	// Augment the description with its location on disk: the canonical DTO
 	// form is a `file://` URL string without a trailing slash, matching

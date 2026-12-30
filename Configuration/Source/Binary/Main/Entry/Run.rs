@@ -86,10 +86,13 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 						crate::Binary::Main::Entry::TauriSecurity::Fn(
 							app_handle,
 						)
+
 					{
 						dev_log!(
 							"lifecycle",
+
 							"warn: [TauriSecurity] {}",
+
 							Cause
 						);
 					}

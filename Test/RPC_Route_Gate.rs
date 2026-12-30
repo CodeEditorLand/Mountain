@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit`: proves
-//!   `Gate::Verification::Evaluate::Fn` passes when every dispatch row resolves,
-//!   all 3 expected gap shapes are explicit and `Silent == 0`.
+//!   `Gate::Verification::Evaluate::Fn` passes when every dispatch row
+//!   resolves, all 3 expected gap shapes are explicit and `Silent == 0`.
 //! - `Route_Gate_Fails_On_Unresolved_Dispatch`: proves an unresolved dispatch
 //!   row fails with its `Shape/Method` recorded.
 //! - `Route_Gate_Fails_On_Missing_Gap_Shape`: proves a missing expected gap

@@ -5,9 +5,9 @@
 //! - MountainChannelFrame: Tauri command delegating to
 //!   IPC::ChannelServer::Dispatch::Command::MountainChannelFrame when RouteIPC
 //!   is compiled, or returning an explicit error when it is off. It accepts
-//!   either the single-frame `frame: number[]` argument or the compact
-//!   `batch: string` argument (base64 of length-prefixed concatenated frames)
-//!   and returns the matching `frame` or `batch` reply.
+//!   either the single-frame `frame: number[]` argument or the compact `batch:
+//!   string` argument (base64 of length-prefixed concatenated frames) and
+//!   returns the matching `frame` or `batch` reply.
 //!
 //! ## Limits
 //!

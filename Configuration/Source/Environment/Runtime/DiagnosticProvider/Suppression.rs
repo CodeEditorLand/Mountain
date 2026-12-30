@@ -4,12 +4,12 @@
 //!
 //! - `Rule::Struct`: one suppression rule matched against `(owner, resource
 //!   URI, marker)`. Every configured field must match (logical AND): `owner`
-//!   (exact owner string), `source` (exact `marker.source`), `code`
-//!   (normalized diagnostic code, see `CodeOf`), `severity` (exact numeric
-//!   marker severity: 8 Error, 4 Warning, 2 Information, 1 Hint), `resource`
-//!   (exact URI, or a prefix match when the pattern ends with `*`) and `tag`
-//!   (the marker carries the tag). An empty rule matches nothing, so a blank
-//!   rule can never suppress every diagnostic.
+//!   (exact owner string), `source` (exact `marker.source`), `code` (normalized
+//!   diagnostic code, see `CodeOf`), `severity` (exact numeric marker severity:
+//!   8 Error, 4 Warning, 2 Information, 1 Hint), `resource` (exact URI, or a
+//!   prefix match when the pattern ends with `*`) and `tag` (the marker carries
+//!   the tag). An empty rule matches nothing, so a blank rule can never
+//!   suppress every diagnostic.
 //! - `RulesOf(&Value) -> Result<Vec<Rule::Struct>, Error_Common::Enum>`:
 //!   resolves the `suppress` / `applySuppression` filter value: `true` uses the
 //!   registered rules, `false`/`null` yields none, an object is one inline rule
@@ -196,9 +196,7 @@ fn Shared() -> &'static Mutex<RegistryState> {
 }
 
 /// Returns a clone of every registered suppression rule.
-pub(crate) fn All() -> Vec<Rule::Struct> {
-	M!(Locked(Shared())).Rules.clone()
-}
+pub(crate) fn All() -> Vec<Rule::Struct> { M!(Locked(Shared())).Rules.clone() }
 
 /// Monotonic revision of the registered rules; bumps on every change.
 pub(crate) fn Revision() -> u64 { M!(Locked(Shared())).Revision }

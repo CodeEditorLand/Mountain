@@ -11,11 +11,13 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 			serde_json::to_value(Value_).map_err(|Error| Error.to_string())
 		},
 
-		Ok(None) => Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
-				"LanguageFeatures:NoValue",
-			),
-		),
+		Ok(None) => {
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"LanguageFeatures:NoValue",
+				),
+			)
+		},
 
 		Err(Error) => {
 			dev_log!(

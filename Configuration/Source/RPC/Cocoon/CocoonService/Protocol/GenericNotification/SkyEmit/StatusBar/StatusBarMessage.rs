@@ -27,9 +27,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		"sky://statusbar/set-message",
-
 		json!({ "hideAfter": M!(Params |> Key("hideAfter") |> Numbered), "text": Text }),
 	);
 }

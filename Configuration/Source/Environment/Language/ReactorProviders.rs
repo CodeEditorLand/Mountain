@@ -49,9 +49,9 @@
 //! - Opt-in behind `ReactorProviders`; existing provider paths remain the
 //!   default when the feature is off.
 //! - Registration API rows need `ReactorSchema` (embedded Rest facts) and
-//!   invocation/feature surfaces need `Surface_Generated`; without those features
-//!   the catalog still builds with zero rows from that source and reports the
-//!   corresponding gaps.
+//!   invocation/feature surfaces need `Surface_Generated`; without those
+//!   features the catalog still builds with zero rows from that source and
+//!   reports the corresponding gaps.
 //! - Descriptors are declared metadata derived from facts, not proof that a
 //!   provider kind behaves equivalently to VS Code; generated routes stay
 //!   `Fidelity::Unverified`.

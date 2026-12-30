@@ -357,7 +357,13 @@ pub fn Fn<R:Runtime>(
 		"$tree:logResolveTreeNodeFailure"
 		| "tree.logResolveTreeNodeFailure"
 		| "logResolveTreeNodeFailure" => {
-			effect!(_run_time, { Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:TreeView")) })
+			effect!(_run_time, {
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:TreeView",
+					),
+				)
+			})
 		},
 
 		_ => None,

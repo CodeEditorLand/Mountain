@@ -6,8 +6,8 @@
 //!   `StatusBarSetMessage` with `{ id, text }`.
 //! - `Dispose::Fn(<Env>, <MessageID>) -> Result<(), Common::Enum>` emits
 //!   `StatusBarDisposeMessage` with `{ id }`.
-//! - `MUST` emit through `IPC::SkyEmit::LogSkyEmit` (main-targeted
-//!   status-bar channel, logged and accounted); emit failures map to
+//! - `MUST` emit through `IPC::SkyEmit::LogSkyEmit` (main-targeted status-bar
+//!   channel, logged and accounted); emit failures map to
 //!   `UserInterfaceInteraction` (mechanism: `Result`).
 //!
 //! ## Limits

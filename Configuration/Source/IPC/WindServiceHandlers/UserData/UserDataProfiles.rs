@@ -193,7 +193,8 @@ pub fn Route(
 				));
 			};
 
-			// swallow-policy: justified: profile map insert returns the replaced entry; not a failure
+			// swallow-policy: justified: profile map insert returns the
+			// replaced entry; not a failure
 			let _ = Guard.Workspace_Profiles.insert(Workspace.to_string(), ID);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
@@ -263,7 +264,8 @@ pub fn Route(
 				Updated["workspaces"] = Value::Array(Workspaces.clone());
 			}
 
-			// swallow-policy: justified: profile map insert returns the replaced entry; not a failure
+			// swallow-policy: justified: profile map insert returns the
+			// replaced entry; not a failure
 			let _ = Guard.Profiles.insert(ID, Updated.clone());
 
 			Some(Ok(Updated))

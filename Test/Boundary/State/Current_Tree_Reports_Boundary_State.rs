@@ -28,15 +28,10 @@ fn Fn() {
 
 	assert_eq!(Summary.Generated_Candidate_Rows, 0, "candidate rows");
 
-	let Native = SURFACES
-		.iter()
-		.filter(|Row| Row.Provider == "Native")
-		.count();
+	let Native = SURFACES.iter().filter(|Row| Row.Provider == "Native").count();
 
-	let Passthrough = SURFACES
-		.iter()
-		.filter(|Row| Row.Provider == "Passthrough")
-		.count();
+	let Passthrough =
+		SURFACES.iter().filter(|Row| Row.Provider == "Passthrough").count();
 
 	assert_eq!(Native, 28, "Native rows");
 
@@ -68,10 +63,7 @@ fn Fn() {
 
 	assert!(Detail.contains("facades 0"), "{Detail}");
 
-	assert!(
-		Detail.contains("generated rows 403 candidate 0"),
-		"{Detail}"
-	);
+	assert!(Detail.contains("generated rows 403 candidate 0"), "{Detail}");
 
 	assert!(Detail.contains("silent 0"), "{Detail}");
 

@@ -13,7 +13,8 @@
 //!   non-empty string URI, or the JSON `null` ack when the URI is empty or
 //!   absent.
 //! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to `Effect::Relay::Fn`.
+//!   under `Surface_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Relay::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args` (mechanism: `Result`).
 //!
 //! ## Limits

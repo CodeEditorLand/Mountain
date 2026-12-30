@@ -98,9 +98,10 @@ pub fn Fn(
 		);
 	}
 
-	let DevLogEnvironmentValue =
-		Hosted::Environment::Read::String(Diagnostics::Trace::Variable_Trace::Const)
-			.unwrap_or_default();
+	let DevLogEnvironmentValue = Hosted::Environment::Read::String(
+		Diagnostics::Trace::Variable_Trace::Const,
+	)
+	.unwrap_or_default();
 
 	let DevLog = if DevLogEnvironmentValue.is_empty() {
 		None

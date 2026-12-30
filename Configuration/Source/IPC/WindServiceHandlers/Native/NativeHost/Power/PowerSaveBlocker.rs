@@ -34,10 +34,9 @@
 //! - On Windows the execution state is held by a dedicated thread; stopping the
 //!   blocker signals that thread to clear `ES_CONTINUOUS` and joins it.
 //! - `On_Battery` treats a failed `pmset` command as not on battery.
-//! - The macOS/Linux blocker child is an owned `Hosted::Process::Child`:
-//!   `Stop` terminates its whole tree and reaps it, `Prune` drops entries that
-//!   already exited, and the host exit hook releases the owned lease with the
-//!   host.
+//! - The macOS/Linux blocker child is an owned `Hosted::Process::Child`: `Stop`
+//!   terminates its whole tree and reaps it, `Prune` drops entries that already
+//!   exited, and the host exit hook releases the owned lease with the host.
 //!
 //! Cohesive mechanism: `Start`, `Stop` and `Is_Started` share the `Blockers`
 //! child table and `NextBlocker` counter; splitting them would break their

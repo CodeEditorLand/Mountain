@@ -37,8 +37,8 @@ pub(crate) async fn Fn(
 		SkyEvent::Enum::StatusBarSetMessage.AsStr(),
 		json!({ "id": message_identifier, "text": text }),
 	)
-	.map_err(|error| Error_Common::Enum::UserInterfaceInteraction {
-		Reason:error,
+	.map_err(|error| {
+		Error_Common::Enum::UserInterfaceInteraction { Reason:error }
 	})
 }
 

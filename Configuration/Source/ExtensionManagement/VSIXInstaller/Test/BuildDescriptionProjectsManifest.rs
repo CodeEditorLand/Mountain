@@ -39,8 +39,8 @@ fn build_description_projects_installed_manifest_through_shared_owner() {
 
 	WriteManifest(&InstalledAt, &Manifest);
 
-	let Description =
-		BuildDescription::Fn(&InstalledAt).expect("installed manifest projects");
+	let Description = BuildDescription::Fn(&InstalledAt)
+		.expect("installed manifest projects");
 
 	assert_eq!(Description.Identifier, json!({"value": "acme.tools"}));
 
@@ -133,7 +133,7 @@ fn build_description_projects_installed_manifest_through_shared_owner() {
 /// fallbacks.
 #[test]
 fn build_description_maps_unreadable_or_unparseable_manifest_to_manifest_missing()
-{
+ {
 	let Root = Scratch("missing");
 
 	assert!(matches!(
@@ -329,7 +329,8 @@ fn SharedProjection(
 
 	let Parsed = Hosted::ExtensionManifest::Parse(EntryName, Manifest);
 
-	let mut Description = ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
+	let mut Description =
+		ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
 
 	Description.ExtensionLocation = Value::String(
 		crate::VSCode::base::common::uri::URI::file::URL::Fn(InstalledAt),

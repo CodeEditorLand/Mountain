@@ -15,8 +15,7 @@ pub(super) fn Fn(PID:u32, Fallback:&str) -> String {
 				String::from("-Fn"),
 			]),
 			&Hosted::Process::Cancellation::New(),
-		)
-		{
+		) {
 			let Text = Output.Stdout.Text();
 
 			for Line in Text.lines() {

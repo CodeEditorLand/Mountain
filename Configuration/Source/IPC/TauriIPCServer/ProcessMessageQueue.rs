@@ -19,9 +19,9 @@
 //! ## Limits
 //!
 //! - Drains in FIFO order: `Reactor::Ring::pop_front` delivers the oldest
-//!   queued message first. On failure `push_front` returns that message to
-//!   the front, so the next drain retries it first; the pop freed one slot,
-//!   so restoring it evicts nothing.
+//!   queued message first. On failure `push_front` returns that message to the
+//!   front, so the next drain retries it first; the pop freed one slot, so
+//!   restoring it evicts nothing.
 //! - Does not retry an emit failure and reports it only through `dev_log!`.
 
 /// Drains queued messages, stopping at the first emit failure.

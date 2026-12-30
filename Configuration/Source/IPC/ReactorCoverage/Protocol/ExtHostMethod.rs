@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(command)` MUST be true when `command` resolves to a generated
-//!   `Method` row whose `Side` is `ExtHost`.
+//! - `Fn(command)` MUST be true when `command` resolves to a generated `Method`
+//!   row whose `Side` is `ExtHost`.
 //! - Returns `false` when the `Surface_Generated` feature is off.
 //!
 //! ## Limits

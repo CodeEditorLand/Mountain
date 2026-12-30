@@ -10,8 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not report emit failures: `let _ =` discards the `LogSkyEmit`
-//!   result.
+//! - Does not report emit failures: `let _ =` discards the `LogSkyEmit` result.
 //! - Does not target any window other than `main`.
 //! - Routes through `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and
 //!   accounted); a failed emit is logged under `sky-emit` and is not reported
@@ -21,9 +20,7 @@
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		"sky://statusbar/dispose",
-
 		json!({ "id": M!(Params |> Key("id") |> Texted |> Or_Else(|| M!(Params |> Key("itemId") |> Texted)) |> Or("") |> Genic) }),
 	);
 }

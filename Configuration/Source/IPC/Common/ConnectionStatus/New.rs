@@ -6,12 +6,19 @@ impl Struct {
 	pub fn With_Clock(Clock:Arc<dyn Hosted::Time::Clock>) -> Self {
 		Self {
 			Clock,
+
 			connection_attempts:0,
+
 			last_connected:None,
+
 			last_disconnected:None,
+
 			last_error:None,
+
 			state:ConnectionState::Enum::Disconnected,
+
 			state_since:Duration::ZERO,
+
 			total_uptime:Duration::ZERO,
 		}
 	}

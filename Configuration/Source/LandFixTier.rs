@@ -16,8 +16,8 @@
 //!   profile/overlay environment baked by the build, then `None`. Runtime
 //!   consumers MUST use this instead of `std::env::var`, which ignores the
 //!   resolved env whenever the packaged binary is launched without re-exporting
-//!   the build variables. `Gate::Check::Surface::Build_Environment_Read_Check` ratchets
-//!   the remaining direct reads.
+//!   the build variables. `Gate::Check::Surface::Build_Environment_Read_Check`
+//!   ratchets the remaining direct reads.
 //!
 //! ## Limits
 //!

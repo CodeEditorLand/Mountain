@@ -4,9 +4,9 @@
 //!
 //! - `Available::Fn()` MUST list the implementation ids available at compile
 //!   time: `"alias"` and `"delegate"` always; `"native:reactor-commands"` only
-//!   with `ReactorCommands`; `"native:generated-rpc"` only with `Surface_Generated`.
-//!   `"native"`, `"generic"`, `"native:dispatch"` and `"native:predicate"` are
-//!   intentionally absent.
+//!   with `ReactorCommands`; `"native:generated-rpc"` only with
+//!   `Surface_Generated`. `"native"`, `"generic"`, `"native:dispatch"` and
+//!   `"native:predicate"` are intentionally absent.
 //! - `Build::Fn()` MUST build a `Reactor::Coverage::CoveragePlan` from
 //!   `Rules::Build::Fn()` with fallback `Decision::Unavailable`, fallback
 //!   reason `"no coverage rule matched"` and `Confidence::Speculative`.

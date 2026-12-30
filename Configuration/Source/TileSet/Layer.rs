@@ -13,6 +13,7 @@ pub enum Enum {
 	/// Authored override rows (`Override::Surfaces::SURFACES`).
 	Override,
 
-	/// Maintain-generated surface rows (`Generated::Index::Surfaces::SURFACES`).
+	/// Maintain-generated surface rows
+	/// (`Generated::Index::Surfaces::SURFACES`).
 	Generated,
 }

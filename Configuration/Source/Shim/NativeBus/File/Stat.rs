@@ -46,11 +46,8 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 		.map(Hosted::Time::Unix_Millis::Fn)
 		.unwrap_or(0);
 
-	let created = metadata
-		.created()
-		.ok()
-		.map(Hosted::Time::Unix_Millis::Fn)
-		.unwrap_or(0);
+	let created =
+		metadata.created().ok().map(Hosted::Time::Unix_Millis::Fn).unwrap_or(0);
 
 	#[cfg(unix)]
 	let (readonly, permissions) = {

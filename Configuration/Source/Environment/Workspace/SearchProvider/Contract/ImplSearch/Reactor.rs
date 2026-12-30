@@ -316,7 +316,8 @@ impl Search::Trait for MountainEnvironment {
 							let PatternForCallback = PatternForThread.clone();
 
 							let Deadline = TimeoutMs.map(|Ms| {
-								Clock.Uptime()
+								Clock
+									.Uptime()
 									.saturating_add(Duration::from_millis(Ms))
 							});
 
@@ -493,14 +494,10 @@ impl Search::Trait for MountainEnvironment {
 
 		#[cfg(feature = "ReactorBestEffort")]
 		{
-			let ElapsedMillis =
-				u64::try_from(
-					Clock
-						.Uptime()
-						.saturating_sub(SearchStarted)
-						.as_millis(),
-				)
-					.unwrap_or(u64::MAX);
+			let ElapsedMillis = u64::try_from(
+				Clock.Uptime().saturating_sub(SearchStarted).as_millis(),
+			)
+			.unwrap_or(u64::MAX);
 
 			if TimedOut.load(Ordering::Relaxed) {
 				let Detail = format!(

@@ -395,7 +395,11 @@ fn Side_Candidate(Side:&str) -> Candidate {
 		},
 
 		_ => {
-			Candidate::new(Route::Generic, "generated:other", Fidelity::Unverified)
+			Candidate::new(
+				Route::Generic,
+				"generated:other",
+				Fidelity::Unverified,
+			)
 		},
 	}
 }

@@ -28,8 +28,8 @@
 //!   JSON by skipping with a warning (mechanism: `Result`/`match`); a parsed
 //!   manifest is normalised through `Hosted::ExtensionManifest::Parse`, whose
 //!   lenient fallbacks own field-shape tolerance. Configuration defaults are
-//!   not collected here: the single generated `Land.ConfigurationModel/1`
-//!   model owns them.
+//!   not collected here: the single generated `Land.ConfigurationModel/1` model
+//!   owns them.
 //!
 //! ## Limits
 //!

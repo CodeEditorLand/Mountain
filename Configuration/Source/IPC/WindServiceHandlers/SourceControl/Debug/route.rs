@@ -487,7 +487,8 @@ pub(crate) async fn Fn(
 					.and_then(|(_, Tail)| Tail.parse::<u32>().ok())
 					== Some(Handle)
 				{
-					// swallow-policy: justified: MainThreadWrite Remove returns the removed factory; not a failure
+					// swallow-policy: justified: MainThreadWrite Remove returns
+					// the removed factory; not a failure
 					let _ = crate::MainThreadWrite!(
 						State.DebugTrackerFactories,
 						Remove(&Key)

@@ -245,7 +245,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Task"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Task",
+					),
+				)
 			})
 		},
 
@@ -294,7 +298,11 @@ pub fn Fn<R:Runtime>(
 					)
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Task"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Task",
+					),
+				)
 			})
 		},
 
@@ -318,7 +326,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Task"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Task",
+					),
+				)
 			})
 		},
 

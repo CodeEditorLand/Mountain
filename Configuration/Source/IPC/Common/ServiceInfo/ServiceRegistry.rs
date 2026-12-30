@@ -5,8 +5,8 @@
 //! - `Struct::new(DiscoveryInterval) -> Self`: empty map, `LastDiscovery` set
 //!   to now.
 //! - `With_Clock(DiscoveryInterval, Clock) -> Self`: the same registry over an
-//!   injected `Hosted::Time::Clock`; discovery stamps are its monotonic
-//!   uptime readings.
+//!   injected `Hosted::Time::Clock`; discovery stamps are its monotonic uptime
+//!   readings.
 //! - `Register(Service)`: inserts by `Service.Name` (replacing an existing
 //!   entry) and stamps `LastDiscovery`.
 //! - `Unregister(Name) -> Option<ServiceInfo::Struct>`: removes the entry,
@@ -76,10 +76,6 @@ impl std::fmt::Debug for Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::Duration,
-};
+use std::{collections::HashMap, sync::Arc, time::Duration};
 
 use crate::IPC::Common::ServiceInfo::ServiceInfo;

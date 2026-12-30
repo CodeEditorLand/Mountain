@@ -231,14 +231,19 @@ pub fn Fn<R:Runtime>(
 		// Canonical Window spelling for the editor reveal request.
 		"Window.RevealRange" => {
 			effect!(run_time, {
-				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+				// swallow-policy: justified: fire-and-forget renderer emit;
+				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://editor/revealRange",
 					Parameters.clone(),
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:WindowUI",
+					),
+				)
 			})
 		},
 
@@ -441,7 +446,8 @@ pub fn Fn<R:Runtime>(
 
 				if Items.is_empty() {
 					// Fire-and-forget: no action buttons needed.
-					// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+					// swallow-policy: justified: fire-and-forget renderer emit;
+					// transport closed is an expected failure
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&AppHandle,
 						"sky://notification/show",
@@ -554,7 +560,11 @@ pub fn Fn<R:Runtime>(
 						match Handle {
 							Some(Handle) => Ok(json!(Handle)),
 
-							None => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI")),
+							None => Store::Foundation::Discard::Ack::Fn(
+								Store::Foundation::Discard::Reason::Struct::New(
+									"Effect:WindowUI",
+								),
+							),
 						}
 					},
 
@@ -811,7 +821,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:WindowUI",
+					),
+				)
 			})
 		},
 
@@ -855,7 +869,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:WindowUI",
+					),
+				)
 			})
 		},
 
@@ -885,7 +903,11 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:WindowUI",
+					),
+				)
 			})
 		},
 
@@ -922,7 +944,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:WindowUI",
+					),
+				)
 			})
 		},
 
@@ -950,7 +976,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:WindowUI",
+					),
+				)
 			})
 		},
 
@@ -966,7 +996,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:WindowUI",
+					),
+				)
 			})
 		},
 
@@ -1016,7 +1050,11 @@ pub fn Fn<R:Runtime>(
 						) {
 							Some(Index) => Ok(json!(Index)),
 
-							None => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI")),
+							None => Store::Foundation::Discard::Ack::Fn(
+								Store::Foundation::Discard::Reason::Struct::New(
+									"Effect:WindowUI",
+								),
+							),
 						}
 					},
 
@@ -1036,7 +1074,13 @@ pub fn Fn<R:Runtime>(
 
 					Value::Number(Number) => Ok(json!(Number)),
 
-					_ => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI")),
+					_ => {
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:WindowUI",
+							),
+						)
+					},
 				}
 			})
 		},

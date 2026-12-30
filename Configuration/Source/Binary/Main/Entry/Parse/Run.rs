@@ -19,8 +19,8 @@
 //! - Does not build state, the Tauri app or the event loop. It does not select
 //!   the keyring default store (first secret use owns that through
 //!   `Environment::Language::SecretProvider::EnsureKeyringStore::Fn`) and does
-//!   not run the feature availability summary or the Tauri security drift
-//!   check (both are deferred to `RunEvent::Ready` in
+//!   not run the feature availability summary or the Tauri security drift check
+//!   (both are deferred to `RunEvent::Ready` in
 //!   `Binary::Main::Entry::Run::Fn`).
 
 /// Resolves and applies the tuned Tokio runtime settings for `ReactorRuntime`.
@@ -42,7 +42,8 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	// both set. `TERM=xterm-256color` alone is unreliable (pipelines
 	// set it too). No-op when skip or the shell probe fails/times out.
 	// -------------------------------------------------------------------------
-	let IsTTYLaunch = Hosted::Environment::Read::String("TERM_PROGRAM").is_some()
+	let IsTTYLaunch = Hosted::Environment::Read::String("TERM_PROGRAM")
+		.is_some()
 		|| Hosted::Environment::Read::String("TERM")
 			.is_some_and(|V| V != "dumb" && V != "unknown");
 
@@ -112,7 +113,8 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 								.trim_matches('"')
 								.trim_matches('\'');
 
-							if Hosted::Environment::Read::OS(CleanKey).is_none() {
+							if Hosted::Environment::Read::OS(CleanKey).is_none()
+							{
 								// SAFETY: set_var is called once per key during
 								// bootstrap before any
 								// threads read env (Tokio runtime starts later

@@ -159,7 +159,8 @@ impl ApplicationRunTime {
 			loop {
 				// Check the stored child directly so an exit is observed on
 				// the next 100 ms poll instead of the monitor's 5 s tick.
-				// swallow-policy: justified: PollCocoonExit updates the exit state; the PID/exit probes are authoritative
+				// swallow-policy: justified: PollCocoonExit updates the exit
+				// state; the PID/exit probes are authoritative
 				let _ = PollCocoonExit::Fn().await;
 
 				if GetCocoonPID::Fn() != InitialPID

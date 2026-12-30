@@ -5,8 +5,8 @@
 //! - `Fn(AppHandle, Environment, Route, DirsReady)`: spawns the detached async
 //!   post-setup sequence: awaits `DirsReady`, trusts the local workspace, runs
 //!   the single configuration merge in parallel with extension scan, then
-//!   starts the Vine gRPC server, which hands off the Air sidecar as a
-//!   detached task, then starts the Cocoon sidecar (skipped when
+//!   starts the Vine gRPC server, which hands off the Air sidecar as a detached
+//!   task, then starts the Cocoon sidecar (skipped when
 //!   `Gate::IsLandDisabled()` or the route forbids them), then advances the
 //!   lifecycle phase to Ready and schedules the 8 s / 15 s Restored/Eventually
 //!   fallbacks. A route whose extension host is unavailable
@@ -16,8 +16,8 @@
 //! - `MUST` initialize the configuration once: `Loading::Load::Fn` builds its
 //!   default layer from the generated `Land.ConfigurationModel/1` rows and
 //!   never reads `ScannedExtensions`, so the extension scan cannot change the
-//!   merged tree and a post-scan re-merge would only recompute the same
-//!   layers. Settings writes re-merge through their own update paths.
+//!   merged tree and a post-scan re-merge would only recompute the same layers.
+//!   Settings writes re-merge through their own update paths.
 //! - `Disable=true` skips the Cocoon and Air sidecar spawns.
 //!
 //! ## Limits
@@ -151,10 +151,8 @@ pub fn Fn(
 
 				let _ = VineStartFn(
 					PostSetupAppHandle.clone(),
-
 					Common::Generated::Endpoint::MountaingRPC_DefaultAddress
 						.to_string(),
-
 					Common::Generated::Endpoint::CocoongRPC_DefaultAddress
 						.to_string(),
 				)
@@ -195,10 +193,7 @@ pub fn Fn(
 		// background capabilities). Skipped under `Disable=true` for parity
 		// with Cocoon.
 		if Gate::IsLandDisabled() {
-			dev_log!(
-				"grpc",
-				"[Air] [Start] Disable=true: Air spawn SKIPPED"
-			);
+			dev_log!("grpc", "[Air] [Start] Disable=true: Air spawn SKIPPED");
 		} else {
 			let AirAppHandle = PostSetupAppHandle.clone();
 

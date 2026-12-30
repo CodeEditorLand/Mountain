@@ -6,19 +6,16 @@ pub(super) fn Fn() -> bool {
 	#[cfg(target_os = "macos")]
 	{
 		Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("defaults")
-				.With_Arguments(["read", "-g", "AppleInterfaceStyle"]),
+			&Hosted::Process::Specification::New("defaults").With_Arguments([
+				"read",
+				"-g",
+				"AppleInterfaceStyle",
+			]),
 			&Hosted::Process::Cancellation::New(),
 		)
-			.ok()
-			.map(|O| {
-				O.Stdout
-					.Text()
-					.trim()
-					.to_lowercase()
-					.contains("dark")
-			})
-			.unwrap_or(false)
+		.ok()
+		.map(|O| O.Stdout.Text().trim().to_lowercase().contains("dark"))
+		.unwrap_or(false)
 	}
 
 	#[cfg(target_os = "windows")]
@@ -33,13 +30,13 @@ pub(super) fn Fn() -> bool {
 			]),
 			&Hosted::Process::Cancellation::New(),
 		)
-			.ok()
-			.map(|O| {
-				let Output = O.Stdout.Text();
+		.ok()
+		.map(|O| {
+			let Output = O.Stdout.Text();
 
-				Output.contains("0x0") || Output.contains("REG_DWORD    0")
-			})
-			.unwrap_or(false)
+			Output.contains("0x0") || Output.contains("REG_DWORD    0")
+		})
+		.unwrap_or(false)
 	}
 
 	#[cfg(target_os = "linux")]
@@ -52,9 +49,9 @@ pub(super) fn Fn() -> bool {
 			]),
 			&Hosted::Process::Cancellation::New(),
 		)
-			.ok()
-			.map(|O| O.Stdout.Text().contains("dark"))
-			.unwrap_or(false)
+		.ok()
+		.map(|O| O.Stdout.Text().contains("dark"))
+		.unwrap_or(false)
 		{
 			return true;
 		}
@@ -67,14 +64,9 @@ pub(super) fn Fn() -> bool {
 			]),
 			&Hosted::Process::Cancellation::New(),
 		)
-			.ok()
-			.map(|O| {
-				O.Stdout
-					.Text()
-					.to_lowercase()
-					.contains("dark")
-			})
-			.unwrap_or(false)
+		.ok()
+		.map(|O| O.Stdout.Text().to_lowercase().contains("dark"))
+		.unwrap_or(false)
 		{
 			return true;
 		}
@@ -91,14 +83,9 @@ pub(super) fn Fn() -> bool {
 				.With_Arguments(["-c", "xsettings", "-p", "/Net/ThemeName"]),
 			&Hosted::Process::Cancellation::New(),
 		)
-			.ok()
-			.map(|O| {
-				O.Stdout
-					.Text()
-					.to_lowercase()
-					.contains("dark")
-			})
-			.unwrap_or(false)
+		.ok()
+		.map(|O| O.Stdout.Text().to_lowercase().contains("dark"))
+		.unwrap_or(false)
 	}
 
 	#[cfg(not(any(

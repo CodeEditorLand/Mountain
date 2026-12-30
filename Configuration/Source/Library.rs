@@ -253,11 +253,12 @@ Grammar::ModuleTree! {
 #[path = "Library/Tables.rs"]
 pub mod Tables;
 
-/// Maintain-generated surface tree (`Configuration/Generated/Surface/`, written by
-/// `Maintain Codegen Surface` and `Maintain Codegen Protocol`): the `Contract`
-/// trait and `Registry`, the `Surfaces::SURFACES`/`NATIVE` tables, the `RPC`
-/// tables and the `ILanguageFeaturesService` map. Gated behind `Surface_Generated`:
-/// Maintain owns the tree, and the default build compiles without it.
+/// Maintain-generated surface tree (`Configuration/Generated/Surface/`, written
+/// by `Maintain Codegen Surface` and `Maintain Codegen Protocol`): the
+/// `Contract` trait and `Registry`, the `Surfaces::SURFACES`/`NATIVE` tables,
+/// the `RPC` tables and the `ILanguageFeaturesService` map. Gated behind
+/// `Surface_Generated`: Maintain owns the tree, and the default build compiles
+/// without it.
 #[cfg(feature = "Surface_Generated")]
 #[path = "Library/Generated.rs"]
 pub mod Generated;
@@ -368,9 +369,9 @@ pub mod Generated_DTO;
 /// Authored override surface table (`Configuration/Override/Surface/
 /// Surfaces.rs`, emitted by `Maintain Codegen Surface` from the typed surface
 /// policy): one `Row` per override surface, winning over the generated row at
-/// runtime. Gated behind `Surface_Override` (which implies `Surface_Generated`);
-/// with the feature off the tree is not compiled and lookup falls from manual
-/// Source straight to Generated.
+/// runtime. Gated behind `Surface_Override` (which implies
+/// `Surface_Generated`); with the feature off the tree is not compiled and
+/// lookup falls from manual Source straight to Generated.
 #[cfg(feature = "Surface_Override")]
 #[path = "Library/Override.rs"]
 pub mod Override;

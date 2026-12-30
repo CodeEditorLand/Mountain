@@ -23,8 +23,7 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 			&Hosted::Process::Specification::New("defaults")
 				.With_Arguments(["read", Domain, Key]),
 			&Hosted::Process::Cancellation::New(),
-		)
-		else {
+		) else {
 			continue;
 		};
 
@@ -32,9 +31,7 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 			continue;
 		}
 
-		if let Some(Parsed) =
-			ParseDefaults::Fn(&Output.Stdout.Text(), Kind)
-		{
+		if let Some(Parsed) = ParseDefaults::Fn(&Output.Stdout.Text(), Kind) {
 			return Some(Parsed);
 		}
 	}

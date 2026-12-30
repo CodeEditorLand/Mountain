@@ -232,7 +232,8 @@ impl<T:Transport> Proactor<T> {
 	/// Deliver one job or hand it to the offline queue.
 	async fn process(&self, job:Job) {
 		if !self.transport.is_connected(&job.sidecar) {
-			// swallow-policy: justified: enqueue_offline returns the offline queue depth; not a failure
+			// swallow-policy: justified: enqueue_offline returns the offline
+			// queue depth; not a failure
 			let _ = self.transport.enqueue_offline(job);
 
 			let mut state = self.lock();

@@ -62,12 +62,9 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 				continue;
 			}
 
-			Summary.Forbidden_Refs.push(format!(
-				"{}:{}: {}",
-				Relative,
-				Line,
-				Token
-			));
+			Summary
+				.Forbidden_Refs
+				.push(format!("{}:{}: {}", Relative, Line, Token));
 		}
 
 		if Path
@@ -134,6 +131,5 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 use std::path::{Path, PathBuf};
 
 use crate::Boundary::Summary::Struct;
-
 #[cfg(feature = "Surface_Generated")]
 use crate::RPC::Gate;

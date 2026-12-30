@@ -7,21 +7,21 @@
 //!   encodes the result as standard padded RFC 4648 base64.
 //! - `Decode(Text: &str) -> Result<Vec<Vec<u8>>, String>`: the exact inverse;
 //!   rejects invalid base64, a truncated length header, a length past the
-//!   buffer, a zero-length frame, more than
-//!   `TAURI_COALESCE_MAX_ITEMS` frames and more than
-//!   `TAURI_COALESCE_MAX_BYTES` decoded bytes with an explicit error string.
+//!   buffer, a zero-length frame, more than `TAURI_COALESCE_MAX_ITEMS` frames
+//!   and more than `TAURI_COALESCE_MAX_BYTES` decoded bytes with an explicit
+//!   error string.
 //! - `MUST` preserve frame order and boundaries byte-for-byte (mechanism:
 //!   big-endian length prefix per frame, sequential push).
 //!
 //! ## Limits
 //!
-//! - The item and byte bounds are the authored Common Transport Policy
-//!   limits (`TAURI_COALESCE_MAX_ITEMS`, `TAURI_COALESCE_MAX_BYTES`), the same
-//!   bounds Wind enforces before invoking `MountainChannelFrame`.
+//! - The item and byte bounds are the authored Common Transport Policy limits
+//!   (`TAURI_COALESCE_MAX_ITEMS`, `TAURI_COALESCE_MAX_BYTES`), the same bounds
+//!   Wind enforces before invoking `MountainChannelFrame`.
 //! - `Encode` does not apply the byte bound: replies are produced from
-//!   already-accepted request frames and a single handler reply may legitimately
-//!   exceed one request batch's byte budget; only the `u32` length header is
-//!   checked.
+//!   already-accepted request frames and a single handler reply may
+//!   legitimately exceed one request batch's byte budget; only the `u32` length
+//!   header is checked.
 
 /// Length of one big-endian `u32` frame length prefix.
 const HeaderBytes:usize =
@@ -108,9 +108,8 @@ pub fn Decode(Text:&str) -> Result<Vec<Vec<u8>>, String> {
 		Offset += HeaderBytes;
 
 		if Length == 0 {
-			return Err(
-				"MountainChannelFrame batch contains an empty frame".to_string(),
-			);
+			return Err("MountainChannelFrame batch contains an empty frame"
+				.to_string());
 		}
 
 		if Bytes.len() - Offset < Length {

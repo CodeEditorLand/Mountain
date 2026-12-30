@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(command)` MUST be true when `command` resolves to a `MainThread` method
-//!   row that also has a generated `Dispatch_Method(Shape, Method)` row,
+//! - `Fn(command)` MUST be true when `command` resolves to a `MainThread`
+//!   method row that also has a generated `Dispatch_Method(Shape, Method)` row,
 //!   or directly to a generated `Dispatch` row when no method row exists.
 //! - An `ExtHost` method row MUST NOT be reported as a Mountain dispatch even
 //!   if a dispatch surface spelling collides.

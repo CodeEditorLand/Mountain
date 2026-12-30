@@ -246,7 +246,8 @@ pub(crate) async fn Fn(
 							details:Some(format!("Permission denied: {}", e)),
 							event_type:SecurityEventType::PermissionDenied,
 							operation:Message.channel.clone(),
-							timestamp:Hosted::Time::System_Clock::System_Time_Now(),
+							timestamp:
+								Hosted::Time::System_Clock::System_Time_Now(),
 							user_id:Message
 								.sender
 								.clone()

@@ -48,17 +48,10 @@ fn SettingsCacheLayersMatchRawConfigurationInitData() {
 
 	let RawFolders = vec![(FolderURI.clone(), FolderSettings.clone())];
 
-	let Raw = BuildConfigurationInitData::Fn(
-		&Merged,
-		&User,
-		&Workspace,
-		&RawFolders,
-	);
+	let Raw =
+		BuildConfigurationInitData::Fn(&Merged, &User, &Workspace, &RawFolders);
 
-	let CachedFolders = vec![(
-		FolderURI,
-		NormalizeLayer(&FolderSettings),
-	)];
+	let CachedFolders = vec![(FolderURI, NormalizeLayer(&FolderSettings))];
 
 	let Cached = BuildConfigurationInitData::Fn(
 		&NormalizeLayer(&Merged),
@@ -73,15 +66,9 @@ fn SettingsCacheLayersMatchRawConfigurationInitData() {
 		 layers"
 	);
 
-	assert_eq!(
-		Raw["defaults"]["contents"]["editor"]["fontSize"],
-		json!(14)
-	);
+	assert_eq!(Raw["defaults"]["contents"]["editor"]["fontSize"], json!(14));
 
-	assert_eq!(
-		Raw["userLocal"]["contents"]["editor"]["wordWrap"],
-		json!("on")
-	);
+	assert_eq!(Raw["userLocal"]["contents"]["editor"]["wordWrap"], json!("on"));
 
 	assert_eq!(
 		Raw["userLocal"]["contents"]["files"]["exclude"]["**/*.js"],
@@ -93,15 +80,9 @@ fn SettingsCacheLayersMatchRawConfigurationInitData() {
 		json!(4)
 	);
 
-	assert_eq!(
-		Raw["workspace"]["contents"]["git"]["enabled"],
-		json!(false)
-	);
+	assert_eq!(Raw["workspace"]["contents"]["git"]["enabled"], json!(false));
 
-	assert_eq!(
-		Raw["folders"][0][1]["contents"]["editor"]["tabSize"],
-		json!(8)
-	);
+	assert_eq!(Raw["folders"][0][1]["contents"]["editor"]["tabSize"], json!(8));
 
 	assert_eq!(
 		Raw["folders"][0][1]["contents"]["[typescript][javascript]"]["editor"]
@@ -124,10 +105,7 @@ fn NonObjectSettingsLayersYieldEmptyModels() {
 		&Value::Null,
 		&json!("not-an-object"),
 		&json!([1, 2]),
-		&[(
-			json!({ "path": "/work", "scheme": "file" }),
-			json!(false),
-		)],
+		&[(json!({ "path": "/work", "scheme": "file" }), json!(false))],
 	);
 
 	assert_eq!(Data["defaults"], Empty);

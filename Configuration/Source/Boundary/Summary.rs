@@ -37,7 +37,8 @@ pub struct Struct {
 	/// `pub use` facade lines under `Configuration/Source` (must be none).
 	pub Facades:Vec<String>,
 
-	/// Generated surface rows in `Configuration/Generated/Surface/Surfaces.rs`.
+	/// Generated surface rows in
+	/// `Configuration/Generated/Surface/Surfaces.rs`.
 	pub Generated_Rows:usize,
 
 	/// Generated rows whose `State` is `Generated` (legacy candidate-derived;

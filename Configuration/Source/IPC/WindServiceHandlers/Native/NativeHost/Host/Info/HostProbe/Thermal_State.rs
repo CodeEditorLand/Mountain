@@ -61,7 +61,9 @@ pub fn Fn() -> Result<Value, String> {
 		) {
 			Ok(Output) => {
 				Ok(json!(From_CPU_Speed_Limit(
-					Output.Stdout.Text()
+					Output
+						.Stdout
+						.Text()
 						.lines()
 						.find_map(|Line| {
 							Line.trim()

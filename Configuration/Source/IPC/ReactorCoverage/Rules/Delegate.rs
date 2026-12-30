@@ -12,7 +12,8 @@
 //! - Duplicate namespaces MUST appear once, in first-seen order.
 //! - `Fn()` MUST then add a predicate rule for `Shape::Claim::IsExtHostOwned`
 //!   (EffectClaims domains in `Shape::Claim::EXT_HOST_DOMAINS`) and a predicate
-//!   rule for `Protocol::ExtHostMethod::Fn` (generated RPC ExtHost-side method rows).
+//!   rule for `Protocol::ExtHostMethod::Fn` (generated RPC ExtHost-side method
+//!   rows).
 //! - Namespace and claim rules MUST use `Confidence::Probable` because they are
 //!   derived ownership evidence rather than per-method dispatch arms.
 //!

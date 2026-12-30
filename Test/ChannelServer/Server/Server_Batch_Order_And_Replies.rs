@@ -87,11 +87,13 @@ async fn Fn() {
 
 	assert!(matches!(
 		Resolve(Some(vec![1, 2]), None),
+
 		Ok(Request::Single(Frame)) if Frame == vec![1, 2]
 	));
 
 	assert!(matches!(
 		Resolve(None, Some("AAAA".to_string())),
+
 		Ok(Request::Batch(Encoded)) if Encoded == "AAAA"
 	));
 
@@ -111,7 +113,6 @@ impl RendererTransport for Fake_Transport {
 }
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	IPC::ChannelServer::{
 		Contract::{FrameBatch, NewState},

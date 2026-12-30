@@ -1,9 +1,6 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::DocumentSync::Handle: Handle
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-};
+use std::{collections::HashMap, sync::Arc};
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},

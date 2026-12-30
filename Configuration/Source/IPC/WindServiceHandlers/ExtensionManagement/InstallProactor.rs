@@ -4,8 +4,8 @@
 //!
 //! - Opt-in slice: compiled only with the existing `ReactorExtensionState`
 //!   Cargo feature (the `Reactor` crate is an unconditional dependency; the
-//!   feature selects this slice) and activated at runtime only
-//!   when `LAND_EXTENSION_INSTALL_PROACTOR` is `1`/`true`/`on`/`yes`. With the
+//!   feature selects this slice) and activated at runtime only when
+//!   `LAND_EXTENSION_INSTALL_PROACTOR` is `1`/`true`/`on`/`yes`. With the
 //!   feature off or the variable unset the existing direct gallery download,
 //!   `extensions:install`, `extensionGallery:download` and
 //!   `extensions:reinstall` handlers run unchanged.

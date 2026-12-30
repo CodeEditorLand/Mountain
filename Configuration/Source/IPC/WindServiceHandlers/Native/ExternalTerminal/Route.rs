@@ -6,11 +6,13 @@ pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
 		return None;
 	}
 
-	let ComSpec =
-		Hosted::Environment::Read::String(Terminal::Command::ComSpecVariable::Const);
+	let ComSpec = Hosted::Environment::Read::String(
+		Terminal::Command::ComSpecVariable::Const,
+	);
 
-	let TerminalCommand =
-		Hosted::Environment::Read::String(Terminal::Command::TerminalVariable::Const);
+	let TerminalCommand = Hosted::Environment::Read::String(
+		Terminal::Command::TerminalVariable::Const,
+	);
 
 	Some(Ok(super::Defaults_From::Fn(
 		ComSpec.as_deref(),

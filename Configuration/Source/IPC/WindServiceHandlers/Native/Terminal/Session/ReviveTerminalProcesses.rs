@@ -210,7 +210,8 @@ pub async fn Fn(
 
 				if OldID != 0 && NewID != 0 {
 					#[cfg(not(feature = "ReactorTerminalState"))]
-					// swallow-policy: justified: revived-map insert returns the replaced id; not a failure
+					// swallow-policy: justified: revived-map insert returns the
+					// replaced id; not a failure
 					let _ = RunTime
 						.Environment
 						.ApplicationState

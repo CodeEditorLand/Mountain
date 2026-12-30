@@ -5,10 +5,10 @@
 //! - `Submit(Handle, Channel, Payload) -> Result<(), (String, Value)>`: when
 //!   `Channel`/`Payload` is a coalescable renderer notification (decoration
 //!   changes, diagnostics changes, configuration changes and the seven
-//!   `sky://statusbar/*` mutations) the event is queued on a bounded worker
-//!   and `Ok(())` means it will be emitted within `Window`; any other channel
-//!   returns the event unchanged as `Err` so the caller emits it inline with
-//!   no added latency.
+//!   `sky://statusbar/*` mutations) the event is queued on a bounded worker and
+//!   `Ok(())` means it will be emitted within `Window`; any other channel
+//!   returns the event unchanged as `Err` so the caller emits it inline with no
+//!   added latency.
 //! - `MUST` preserve emission order: a flush emits buffered entries in arrival
 //!   order, and two events merge only when the second arrives with the same
 //!   merge key as the immediately preceding buffered entry.
@@ -22,9 +22,9 @@
 //!   channels key by message id with Sky's default `status.extensionMessage`
 //!   when the payload names none. Status-bar events never merge across
 //!   channels, so one id's update/dispose sequence keeps its arrival order.
-//! - Every status-bar mutation targets the `main` window through
-//!   `EmitInline` on both the buffered flush and the inline fallback; every
-//!   other channel keeps the app-wide broadcast.
+//! - Every status-bar mutation targets the `main` window through `EmitInline`
+//!   on both the buffered flush and the inline fallback; every other channel
+//!   keeps the app-wide broadcast.
 //! - `MUST` bound memory and latency: at most `Capacity` pending envelopes (a
 //!   full queue returns `Err` and the caller emits inline), at most `MaxItems`
 //!   envelopes and `MaxBytes` estimated payload bytes per flush pass, and a
@@ -107,7 +107,8 @@ pub const StatusBarUpdateChannel:&str = SkyEvent::Wire::StatusBarUpdate;
 pub const StatusBarDisposeChannel:&str = SkyEvent::Wire::StatusBarDispose;
 
 /// Renderer channel for retiring a status-bar entry.
-pub const StatusBarDisposeEntryChannel:&str = SkyEvent::Wire::StatusBarDisposeEntry;
+pub const StatusBarDisposeEntryChannel:&str =
+	SkyEvent::Wire::StatusBarDisposeEntry;
 
 /// Renderer channel for a transient status-bar message.
 pub const StatusBarSetMessageChannel:&str = SkyEvent::Wire::StatusBarSetMessage;
@@ -164,11 +165,7 @@ pub fn Coalescable(Channel:&str) -> bool {
 
 /// Window a channel is delivered to, or `None` for the app-wide broadcast.
 pub fn TargetOf(Channel:&str) -> Option<&'static str> {
-	if StatusBarChannels.contains(&Channel) {
-		Some(MainWindow)
-	} else {
-		None
-	}
+	if StatusBarChannels.contains(&Channel) { Some(MainWindow) } else { None }
 }
 
 /// Emit one event immediately, targeting the channel's window when it has one.
@@ -188,9 +185,11 @@ pub fn EmitInline<R:Runtime>(
 	Payload:Value,
 ) -> Result<(), String> {
 	match TargetOf(Channel) {
-		Some(Target) => Handle
-			.emit_to(Target, Channel, Payload)
-			.map_err(|Error| Error.to_string()),
+		Some(Target) => {
+			Handle
+				.emit_to(Target, Channel, Payload)
+				.map_err(|Error| Error.to_string())
+		},
 
 		None => {
 			Handle.emit(Channel, Payload).map_err(|Error| Error.to_string())
@@ -386,9 +385,7 @@ fn StatusBarID(Payload:&Value) -> String {
 		Payload
 			.get("id")
 			.filter(|Each| !Each.is_null())
-			.or_else(|| {
-				Payload.get("itemId").filter(|Each| !Each.is_null())
-			}),
+			.or_else(|| Payload.get("itemId").filter(|Each| !Each.is_null())),
 	)
 }
 
@@ -397,12 +394,8 @@ fn MessageID(Payload:&Value) -> String {
 	let ID = Payload
 		.get("id")
 		.filter(|Each| !Each.is_null())
-		.or_else(|| {
-			Payload.get("itemId").filter(|Each| !Each.is_null())
-		})
-		.or_else(|| {
-			Payload.get("messageID").filter(|Each| !Each.is_null())
-		});
+		.or_else(|| Payload.get("itemId").filter(|Each| !Each.is_null()))
+		.or_else(|| Payload.get("messageID").filter(|Each| !Each.is_null()));
 
 	match ID {
 		Some(Value::String(Text)) => Text.clone(),
@@ -429,9 +422,7 @@ fn Merge(Channel:&str, Previous:&Value, Next:&Value) -> Option<Value> {
 
 		StatusBarDisposeChannel
 		| StatusBarDisposeEntryChannel
-		| StatusBarDisposeMessageChannel => {
-			MergeStatusBarDispose(Previous, Next)
-		},
+		| StatusBarDisposeMessageChannel => MergeStatusBarDispose(Previous, Next),
 
 		_ => None,
 	}
@@ -619,8 +610,10 @@ fn Estimate(Payload:&Value) -> usize {
 		Value::String(Text) => Text.len().saturating_add(2),
 
 		Value::Array(Items) => {
-			let Sum:usize =
-				Items.iter().map(Estimate).fold(2, |Total, Each| Total.saturating_add(Each));
+			let Sum:usize = Items
+				.iter()
+				.map(Estimate)
+				.fold(2, |Total, Each| Total.saturating_add(Each));
 
 			Sum.saturating_add(Items.len().saturating_sub(1))
 		},
@@ -712,8 +705,7 @@ mod Tests {
 			Some("configuration")
 		);
 
-		let Merged =
-			MergeConfiguration(&First, &Second).expect("keys merge");
+		let Merged = MergeConfiguration(&First, &Second).expect("keys merge");
 
 		assert_eq!(
 			Merged["keys"],
@@ -731,17 +723,9 @@ mod Tests {
 	fn EnvelopeOf(Channel:&str, Payload:Value) -> Envelope {
 		let Bytes = Estimate(&Payload);
 
-		let Emit:Emit = Arc::new(|_: &str, _: Value| {});
+		let Emit:Emit = Arc::new(|_:&str, _:Value| {});
 
-		Envelope {
-			Emit,
-
-			Channel:Channel.to_string(),
-
-			Payload,
-
-			Bytes,
-		}
+		Envelope { Emit, Channel:Channel.to_string(), Payload, Bytes }
 	}
 
 	#[test]
@@ -902,10 +886,7 @@ mod Tests {
 
 		Fold(
 			&mut Buffer,
-			EnvelopeOf(
-				StatusBarDisposeChannel,
-				json!({ "id": "ext.status" }),
-			),
+			EnvelopeOf(StatusBarDisposeChannel, json!({ "id": "ext.status" })),
 		);
 
 		assert_eq!(Buffer.len(), 3);

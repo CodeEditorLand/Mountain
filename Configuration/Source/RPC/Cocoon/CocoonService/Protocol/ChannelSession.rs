@@ -406,7 +406,9 @@ impl Struct {
 
 			#[cfg(not(feature = "ReactorRPC"))]
 			{
-				// swallow-policy: justified: notification dispatcher acknowledges Ok(Empty) on every non-reactor path; unknown methods are logged by the dispatcher
+				// swallow-policy: justified: notification dispatcher
+				// acknowledges Ok(Empty) on every non-reactor path; unknown
+				// methods are logged by the dispatcher
 				let _ = super::GenericNotification::Dispatcher::Fn(
 					&Service,
 					tonic::Request::new(Notification),

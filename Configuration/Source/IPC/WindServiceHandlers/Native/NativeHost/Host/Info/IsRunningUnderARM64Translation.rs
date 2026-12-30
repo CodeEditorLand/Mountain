@@ -36,9 +36,9 @@ pub async fn Fn() -> Result<Value, String> {
 						.With_Arguments(["-n", "sysctl.proc_translated"]),
 					&Hosted::Process::Cancellation::New(),
 				)
-					.ok()
-					.map(|O| O.Stdout.Text().trim() == "1")
-					.unwrap_or(false)
+				.ok()
+				.map(|O| O.Stdout.Text().trim() == "1")
+				.unwrap_or(false)
 			}))
 		))
 	}

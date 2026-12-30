@@ -27,11 +27,12 @@ pub async fn Fn() -> Result<Value, String> {
 
 	#[cfg(unix)]
 	{
-		let DefaultShell =
-			Hosted::Environment::Read::String(Terminal::Command::ShellVariable::Const)
-				.unwrap_or_else(|| {
-					Terminal::Unix::UnixShellFallback::Const.to_string()
-				});
+		let DefaultShell = Hosted::Environment::Read::String(
+			Terminal::Command::ShellVariable::Const,
+		)
+		.unwrap_or_else(|| {
+			Terminal::Unix::UnixShellFallback::Const.to_string()
+		});
 
 		for Shell in Terminal::Unix::UnixShells::Const {
 			if std::path::Path::new(Shell).exists() {

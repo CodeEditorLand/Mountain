@@ -16,6 +16,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 					"Flags",
 				]),
+
 				&Hosted::Process::Cancellation::New(),
 			)
 				.ok()
@@ -40,6 +41,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 						"high-contrast",
 					]),
+
 					&Hosted::Process::Cancellation::New(),
 				)
 					.ok()

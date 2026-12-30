@@ -37,10 +37,7 @@ pub mod Now {
 
 	/// Returns Unix time in milliseconds, or `0` when the clock is before the
 	/// Unix epoch.
-	pub(crate) fn Fn() -> u64 {
-		Hosted::Time::Now_Millis::Fn()
-	}
-
+	pub(crate) fn Fn() -> u64 { Hosted::Time::Now_Millis::Fn() }
 }
 
 /// Recomputes the health snapshot and emits an alert below the threshold.

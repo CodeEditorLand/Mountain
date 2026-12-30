@@ -93,10 +93,7 @@ impl std::fmt::Debug for Struct {
 
 pub mod ConnectionState;
 
-use std::{
-	sync::Arc,
-	time::Duration,
-};
+use std::{sync::Arc, time::Duration};
 
 use serde::{Deserialize, Serialize};
 

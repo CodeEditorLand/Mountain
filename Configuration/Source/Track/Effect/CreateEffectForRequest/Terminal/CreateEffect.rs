@@ -57,7 +57,11 @@ pub fn Fn<R:Runtime>(
 
 				M!(provider.CreateTerminal(Options).await |> Text)?;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -196,7 +200,11 @@ pub fn Fn<R:Runtime>(
 					json!({ "data": Data, "id": ID }),
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -294,7 +302,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -313,7 +325,11 @@ pub fn Fn<R:Runtime>(
 					json!({ "id": ID, "property": Property }),
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -334,7 +350,11 @@ pub fn Fn<R:Runtime>(
 					json!({ "cwd": CWD, "id": ID, "pid": PID }),
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -642,7 +662,11 @@ pub fn Fn<R:Runtime>(
 					"ProviderRegistered",
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -682,7 +706,11 @@ pub fn Fn<R:Runtime>(
 					.UnregisterProvider(Handle)
 					.await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -770,7 +798,11 @@ pub fn Fn<R:Runtime>(
 					"ProviderRegistered",
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -807,7 +839,11 @@ pub fn Fn<R:Runtime>(
 					Remove(&Handle.to_string())
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -874,7 +910,11 @@ pub fn Fn<R:Runtime>(
 					"ProviderRegistered",
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -911,7 +951,11 @@ pub fn Fn<R:Runtime>(
 					Remove(&Handle.to_string())
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -956,7 +1000,11 @@ pub fn Fn<R:Runtime>(
 					"ProviderRegistered",
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -996,7 +1044,11 @@ pub fn Fn<R:Runtime>(
 					),
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 
@@ -1013,7 +1065,13 @@ pub fn Fn<R:Runtime>(
 		| "startSendingCommandEvents"
 		| "Terminal.StopSendingCommandEvents"
 		| "stopSendingCommandEvents" => {
-			effect!(_run_time, { Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal")) })
+			effect!(_run_time, {
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
+			})
 		},
 
 		// MainThreadTerminalServiceShape.$setEnvironmentVariableCollection:
@@ -1163,7 +1221,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Terminal"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Terminal",
+					),
+				)
 			})
 		},
 

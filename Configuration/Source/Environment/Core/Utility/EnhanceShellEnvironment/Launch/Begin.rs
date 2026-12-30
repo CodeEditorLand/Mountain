@@ -50,9 +50,9 @@ pub fn Fn() -> Option<Probe> {
 	}
 }
 
-use Hosted::Time::Clock as _;
-
 use std::time::Duration;
+
+use Hosted::Time::Clock as _;
 
 use super::{
 	super::{Environment::IsTTY::Fn as IsTTY, State::Probe::Struct as Probe},

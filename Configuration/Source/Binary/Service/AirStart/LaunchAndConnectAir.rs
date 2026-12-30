@@ -148,9 +148,9 @@ pub(super) async fn Fn(
 		),
 		(
 			"AIR_LOG_DIR".to_string(),
-			Hosted::Environment::Read::String("AIR_LOG_DIR").unwrap_or_else(|| {
-				format!("{}/air-log", Common::Probe::Scratch::Tmp::Const)
-			}),
+			Hosted::Environment::Read::String("AIR_LOG_DIR").unwrap_or_else(
+				|| format!("{}/air-log", Common::Probe::Scratch::Tmp::Const),
+			),
 		),
 	];
 

@@ -161,9 +161,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 	// depth for future manifest encodings.
 }
 
-fn Digest(Text:&str) -> String {
-	Digest_Base64(Text.as_bytes())
-}
+fn Digest(Text:&str) -> String { Digest_Base64(Text.as_bytes()) }
 
 /// Standard base64 of the SHA-256 of `Bytes`, through the Hosted digest owner.
 fn Digest_Base64(Bytes:&[u8]) -> String {

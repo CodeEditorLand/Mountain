@@ -111,7 +111,6 @@ fn Fn() {
 }
 
 use Common::LanguageFeature::Contract::DTO::ProviderType;
-
 use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,

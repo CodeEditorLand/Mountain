@@ -119,8 +119,7 @@ pub fn Fn<R:Runtime>(
 						format!("$gitExec failed to spawn git: {}", Error)
 					})?;
 
-					if OutputResult.Status
-						== Hosted::Process::Status::TimedOut
+					if OutputResult.Status == Hosted::Process::Status::TimedOut
 					{
 						return Err(format!(
 							"$gitExec timed out after 30s: args={:?} cwd={}",

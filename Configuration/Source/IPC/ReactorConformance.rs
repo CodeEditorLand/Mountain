@@ -37,8 +37,8 @@
 //!   `ReactorProviders` is compiled. It checks the fact-derived provider
 //!   catalog (38 kinds, 73 registration wires, 36 non-`ProviderType` protocols,
 //!   49/49 mapped registration APIs and 7 structural gaps when
-//!   `Surface_Generated` and `ReactorSchema` are compiled), the kind/protocol API
-//!   mappings and routing plan coverage, and exercises fresh kind/protocol
+//!   `Surface_Generated` and `ReactorSchema` are compiled), the kind/protocol
+//!   API mappings and routing plan coverage, and exercises fresh kind/protocol
 //!   proactor runtimes with fake invokers on the shared conformance runtime:
 //!   admission, structured gaps, overload, timeout, cancellation, retry and
 //!   degradation, fallback policy, metrics, ledger and completion routing. The

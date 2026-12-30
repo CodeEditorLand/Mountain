@@ -113,10 +113,8 @@ fn KillPID(PID:u32) {
 	#[cfg(unix)]
 	{
 		let _ = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("kill").With_Arguments([
-				String::from("-TERM"),
-				PID.to_string(),
-			]),
+			&Hosted::Process::Specification::New("kill")
+				.With_Arguments([String::from("-TERM"), PID.to_string()]),
 			&Hosted::Process::Cancellation::New(),
 		);
 	}

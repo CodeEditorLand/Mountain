@@ -37,7 +37,7 @@ sidecars. This document details the concrete modules behind the
 | **gRPC-Powered IPC**              | Use `tonic`-based gRPC for communication with the [`Cocoon`][Cocoon] 🦋 sidecar and the renderer, with a shared loopback, token-authenticated router.             | `Vine/*`, `RPC/*`, `Transport/*`                                                                                                   |
 | **Tauri Integration**             | Use `Tauri` for windowing, system integration, menus, tray, deep links and secure renderer communication.                                                         | `Binary/*`, Tauri plugins                                                                                                          |
 | **Sidecar Orchestration**         | Launch, manage, monitor and connect the [`Cocoon`][Cocoon] 🦋 Node.js extension host and the optional [`Air`][Air] 🪁 daemon.                                     | `ProcessManagement/*`, `Binary/Service/*`                                                                                          |
-| **Derived Surface Layering**      | Resolve surfaces through manual tiles, the RPC family, the authored override table and the Maintain-generated surface table, with a Passthrough relay fallback.      | `Configuration/Source/Path.rs`, `Configuration/Source/Tile.rs`, `Configuration/Source/TileSet.rs`, `Configuration/Source/Relay.rs` |
+| **Derived Surface Layering**      | Resolve surfaces through manual tiles, the RPC family, the authored override table and the Maintain-generated surface table, with a Passthrough relay fallback.   | `Configuration/Source/Path.rs`, `Configuration/Source/Tile.rs`, `Configuration/Source/TileSet.rs`, `Configuration/Source/Relay.rs` |
 | **Product-Plane Boundary**        | Keep research keys, driver crates and local classification ledgers out of the product build; scan generated row counts and silent nulls.                          | `Boundary/*`                                                                                                                       |
 
 ---
@@ -178,8 +178,8 @@ decorations, keybindings, navigation history and working-copy state.
 - `Configuration/Source/ApplicationState/Internal/PathResolution.rs` resolves
   memento storage paths for global and workspace scope, while
   `Configuration/Source/ApplicationState/Internal/Serialization.rs` and
-  `Configuration/Source/ApplicationState/Internal/TextProcessing.rs` provide
-  URL serialization and line/EOL helpers
+  `Configuration/Source/ApplicationState/Internal/TextProcessing.rs` provide URL
+  serialization and line/EOL helpers
 
 `GetWorkSpaceIdentifier` hashes the configuration path or first workspace folder
 URI to a 16-hex-digit id and returns `"NO_WORKSPACE"` when neither exists. The
@@ -433,13 +433,13 @@ To avoid hitting `json!` macro recursion limits, the sub-objects
 `userLocal`, `userRemote`, `workspace`, `folders`, `configurationScopes`) from
 [Mountain][Mountain] ⛰️'s merged configuration plus the user, workspace and
 per-folder `settings.json` files, normalizing dotted keys into the nested tree
-`ConfigurationModel` expects. Its user, workspace and per-folder layers are
-read through the shared
+`ConfigurationModel` expects. Its user, workspace and per-folder layers are read
+through the shared
 `ConfigurationProvider::Loading::ReadAndParseConfigurationFile` owner, so they
 reuse the `SettingsFileCache` parse cache and its write-invalidated 250 ms TTL
-instead of parsing settings files again.
-`SendCocoonConfigurationChanged` sends the full configuration plus the vanilla
-`IConfigurationChange` to `cocoon-main` as `configuration.changed`.
+instead of parsing settings files again. `SendCocoonConfigurationChanged` sends
+the full configuration plus the vanilla `IConfigurationChange` to `cocoon-main`
+as `configuration.changed`.
 
 ---
 
@@ -669,8 +669,8 @@ endpoints, and route policy refuses non-loopback binds on loopback-only routes.
   `Policy`, `Extension`, `Harness`, `Oracle`, `Shock`, `Coverage`, `Parity`,
   `Reverse`, `Flow`, `Addon`, `Script`, `Compile`, `Keys`, `Research`, `Driver`)
 - local classification ledgers and cross-plane `pub use` facades
-- Maintain Codegen Surface generated rows non-empty and 0 legacy candidate
-  rows, and silent nulls
+- Maintain Codegen Surface generated rows non-empty and 0 legacy candidate rows,
+  and silent nulls
 
 `Configuration/Source/Boundary/Check.rs` exposes the hard gate through its `Fn`,
 and `Configuration/Source/Boundary/Report.rs` produces the deterministic summary
@@ -727,8 +727,9 @@ Rust handlers for redirected methods.
 1. Add the hand-authored file under `Configuration/Source/<Surface>.rs` or
    `Configuration/Source/<Surface>/...` for a manual tile
 2. Or add the authored override row to the typed policy
-   `Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs`; `Maintain
-   Codegen Surface` emits it into `Configuration/Override/Surface/Surfaces.rs`
+   `Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs`;
+   `Maintain Codegen Surface` emits it into
+   `Configuration/Override/Surface/Surfaces.rs`
 3. Let `Maintain Codegen Surface` emit the generated row into the fixed
    `Configuration/Generated/Surface/Surfaces.rs` table; never edit generated
    files by hand

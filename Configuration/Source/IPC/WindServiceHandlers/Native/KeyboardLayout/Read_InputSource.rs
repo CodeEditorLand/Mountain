@@ -5,13 +5,12 @@ pub fn Fn() -> String {
 	if cfg!(target_os = "macos") {
 		if let Ok(Output) = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("defaults").With_Arguments([
-					"read",
-					"com.apple.HIToolbox",
-					"AppleCurrentKeyboardLayoutInputSourceID",
-				]),
+				"read",
+				"com.apple.HIToolbox",
+				"AppleCurrentKeyboardLayoutInputSourceID",
+			]),
 			&Hosted::Process::Cancellation::New(),
-		)
-		{
+		) {
 			if Output.Success {
 				let Text = Output.Stdout.Text().trim().to_string();
 

@@ -71,8 +71,12 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		let Target = format!("{Root}\\{Path}");
 
 		let Output = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("reg")
-				.With_Arguments(["query", Target.as_str(), "/v", Name]),
+			&Hosted::Process::Specification::New("reg").With_Arguments([
+				"query",
+				Target.as_str(),
+				"/v",
+				Name,
+			]),
 			&Hosted::Process::Cancellation::New(),
 		)
 		.map_err(|Error| {

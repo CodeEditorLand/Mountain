@@ -3,7 +3,9 @@ pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
 	static Enabled:OnceLock<bool> = OnceLock::new();
 
 	*Enabled.get_or_init(|| {
-		match Hosted::Environment::Read::String(Diagnostics::Trace::Variable_Record::Const) {
+		match Hosted::Environment::Read::String(
+			Diagnostics::Trace::Variable_Record::Const,
+		) {
 			Some(Value) => Hosted::Text::Truthy::Fn(&Value),
 			None => {
 				cfg!(debug_assertions)

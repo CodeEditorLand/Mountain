@@ -38,10 +38,8 @@ pub(super) async fn Fn(PID:u32) -> Result<(), String> {
 
 	#[cfg(not(windows))]
 	let Status = Hosted::Process::Run::Await(
-		&Hosted::Process::Specification::New("kill").With_Arguments([
-			String::from("-TERM"),
-			PIDText,
-		]),
+		&Hosted::Process::Specification::New("kill")
+			.With_Arguments([String::from("-TERM"), PIDText]),
 		&Hosted::Process::Cancellation::New(),
 	)
 	.await;

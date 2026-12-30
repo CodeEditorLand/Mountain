@@ -230,11 +230,7 @@ use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::{
 		Archive::{
-			Extract::{
-				ExtractPayload,
-				Platform_From_VSIX_Name,
-				Sibling_Name,
-			},
+			Extract::{ExtractPayload, Platform_From_VSIX_Name, Sibling_Name},
 			Read::ReadManifestFacts,
 		},
 		Contract::{InstallError, InstallOutcome},

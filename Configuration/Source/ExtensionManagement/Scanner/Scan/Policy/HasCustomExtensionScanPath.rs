@@ -30,29 +30,34 @@
 pub(crate) fn Fn() -> bool {
 	let Overrides = crate::CLI::LaunchOverrides::Get();
 
-	let HasExtend =
-		match Hosted::Environment::Read::String(
-			ExtensionScan::Environment::ExtendEnvKey::Const,
-		) {
-			Some(Extras) => {
-				Extras
-					.split(Hosted::Platform::Path_List_Separator::Const)
-					.any(|Candidate| !Candidate.trim().is_empty())
-			},
+	let HasExtend = match Hosted::Environment::Read::String(
+		ExtensionScan::Environment::ExtendEnvKey::Const,
+	) {
+		Some(Extras) => {
+			Extras
+				.split(Hosted::Platform::Path_List_Separator::Const)
+				.any(|Candidate| !Candidate.trim().is_empty())
+		},
 
-			None => false,
-		};
+		None => false,
+	};
 
 	Detect(
 		Overrides.ExtensionsDir.is_some(),
 		Overrides.ExtensionDevelopmentPath.is_some(),
-		Hosted::Environment::Read::String(ExtensionScan::Environment::LodgeEnvKey::Const)
-			.is_some(),
-		Hosted::Environment::Read::String(ExtensionScan::Environment::ProbeEnvKey::Const)
-			.is_some(),
+		Hosted::Environment::Read::String(
+			ExtensionScan::Environment::LodgeEnvKey::Const,
+		)
+		.is_some(),
+		Hosted::Environment::Read::String(
+			ExtensionScan::Environment::ProbeEnvKey::Const,
+		)
+		.is_some(),
 		HasExtend,
-		Hosted::Environment::Read::String(ExtensionScan::Environment::ShipEnvKey::Const)
-			.is_some(),
+		Hosted::Environment::Read::String(
+			ExtensionScan::Environment::ShipEnvKey::Const,
+		)
+		.is_some(),
 		ExtensionScan::Policy::IsEnabled::Fn(
 			ExtensionScan::Environment::SkipEnvKey::Const,
 		),

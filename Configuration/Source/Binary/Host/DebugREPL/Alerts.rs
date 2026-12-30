@@ -89,8 +89,7 @@ pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
 		Status:"pending",
 		Response:None,
 		Error:None,
-		OpenedAt:super::super::Config::Booted::Fn().Uptime().as_millis()
-			as u64,
+		OpenedAt:super::super::Config::Booted::Fn().Uptime().as_millis() as u64,
 	});
 
 	ID

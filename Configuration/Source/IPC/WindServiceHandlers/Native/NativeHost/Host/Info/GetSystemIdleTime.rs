@@ -128,13 +128,9 @@ pub(super) fn Linux_Idle_Ms() -> Option<u64> {
 		if let Ok(Output) = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("xprintidle"),
 			&Hosted::Process::Cancellation::New(),
-		)
-		{
+		) {
 			if Output.Success {
-				if let Ok(Idle) = Output.Stdout.Text()
-					.trim()
-					.parse::<u64>()
-				{
+				if let Ok(Idle) = Output.Stdout.Text().trim().parse::<u64>() {
 					return Some(Idle);
 				}
 			}

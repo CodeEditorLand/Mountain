@@ -11,11 +11,11 @@
 //!   deletes the credential; `NoEntry` is treated as success.
 //! - `MUST NOT` log secret values: only the extension identifier and key are
 //!   logged (mechanism: the `dev_log!` call sites).
-//! - `MUST` select the platform keyring default store once on first secret
-//!   use through `EnsureKeyringStore::Fn()` before any
-//!   `keyring_core::Entry::new` call; the boot prelude never touches the
-//!   keyring (mechanism: the `EnsureKeyringStore::Fn()` call at the top of
-//!   `GetSecret`, `StoreSecret` and `DeleteSecret`).
+//! - `MUST` select the platform keyring default store once on first secret use
+//!   through `EnsureKeyringStore::Fn()` before any `keyring_core::Entry::new`
+//!   call; the boot prelude never touches the keyring (mechanism: the
+//!   `EnsureKeyringStore::Fn()` call at the top of `GetSecret`, `StoreSecret`
+//!   and `DeleteSecret`).
 //! - Refuses keyring read/write failures with `SecretsAccess { Key, Reason }`
 //!   (mechanism: `Result`); a keyring entry that cannot be opened logs a
 //!   warning and returns `Ok(None)` for reads and `Ok(())` for writes/deletes.

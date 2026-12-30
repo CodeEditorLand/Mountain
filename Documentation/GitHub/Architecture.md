@@ -231,8 +231,8 @@ Configuration/Source/
 
 The manual-to-generated lookup order is manual `Configuration/Source/` tile,
 then the `RPC::Family` layer for `ExtHostRPC/...` surfaces, then
-`Configuration/Override/Surface/`, then `Configuration/Generated/Surface/`, then the
-`Relay` Passthrough fallback.
+`Configuration/Override/Surface/`, then `Configuration/Generated/Surface/`, then
+the `Relay` Passthrough fallback.
 
 ---
 
@@ -428,10 +428,10 @@ selected by the `VinegRPC`/`VinegRPCWeb` routes through [Wind][Wind] 🍃's
 `gRPCChannelClient`, while the Tauri invoke transport stays the default. The
 router accepts HTTP/1.1 and installs `gRPCWebLayer` so the renderer's
 `ConnectWeb` transport can reach the same loopback port; the Tauri window
-injects the endpoint, session token and shell into `window.__LAND_GRPC_*`.
-Those `__LAND_GRPC_*` names are frozen `__LAND_*` SCREAMING_SNAKE_CASE
-renderer wire globals (`GRPC` uppercase by convention), preserved verbatim
-across Mountain/Sky/Wind.
+injects the endpoint, session token and shell into `window.__LAND_GRPC_*`. Those
+`__LAND_GRPC_*` names are frozen `__LAND_*` SCREAMING_SNAKE_CASE renderer wire
+globals (`GRPC` uppercase by convention), preserved verbatim across
+Mountain/Sky/Wind.
 
 ### Port Map 🔌
 

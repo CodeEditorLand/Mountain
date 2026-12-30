@@ -16,17 +16,14 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		.trim_end()
 		.replace("__OWN__", &OwnPID.to_string());
 
-	let Output = Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("powershell")
-			.With_Arguments([
-				"-NoProfile",
-				"-NonInteractive",
-				"-Command",
-				Script.as_str(),
-			]),
-		&Hosted::Process::Cancellation::New(),
-	)
-	.ok()?;
+	let Output =
+		Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("powershell").With_Arguments(
+				["-NoProfile", "-NonInteractive", "-Command", Script.as_str()],
+			),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.ok()?;
 
 	if !Output.Success {
 		return None;

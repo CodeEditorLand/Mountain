@@ -9,8 +9,8 @@
 //!   Workspace < WorkspaceFolder < Memory`.
 //! - `Property::Find` is the binary-search accessor for the generated model;
 //!   `Defaults::Fn` resolves the generated default tree once per process (a
-//!   pure function of the compile-time generated rows) and returns a clone,
-//!   and `Defaults::ResolveProperty` resolves one property default.
+//!   pure function of the compile-time generated rows) and returns a clone, and
+//!   `Defaults::ResolveProperty` resolves one property default.
 //! - `Get::Fn` resolves a section read with the `[<language>]` overlay;
 //!   `Inspect::Fn` resolves every scope and the effective value precedence
 //!   (language-scoped memory > folder > workspace > user > default, then base

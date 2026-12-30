@@ -68,13 +68,13 @@ pub fn Route(
 	match Command {
 		"userDataSync:_getInitialData" => Some(Ok(json!(["idle", [], null]))),
 
-		"userDataSync:resolveContent" => Some(
-			Store::Foundation::Discard::Ack::Fn(
+		"userDataSync:resolveContent" => {
+			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
 					"UserData:ResolveContent",
 				),
-			),
-		),
+			))
+		},
 
 		"userDataSync:hasPreviouslySynced" | "userDataSync:hasLocalData" => {
 			Some(Ok(json!(false)))
@@ -102,39 +102,39 @@ pub fn Route(
 
 		"userDataSync:turnOn" => Refuse("turnOn"),
 
-		"userDataSync:stop" | "userDataSync:turnOff" => Some(
-			Store::Foundation::Discard::Ack::Fn(
+		"userDataSync:stop" | "userDataSync:turnOff" => {
+			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
 					"UserData:Stop",
 				),
-			),
-		),
+			))
+		},
 
-		"userDataSyncAccount:_getInitialData" => Some(
-			Store::Foundation::Discard::Ack::Fn(
+		"userDataSyncAccount:_getInitialData" => {
+			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
 					"UserData:AccountInitialData",
 				),
-			),
-		),
+			))
+		},
 
-		"userDataSyncAccount:getAccount" => Some(
-			Store::Foundation::Discard::Ack::Fn(
+		"userDataSyncAccount:getAccount" => {
+			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
 					"UserData:AccountGetAccount",
 				),
-			),
-		),
+			))
+		},
 
 		"userDataSyncAccount:updateAccount" => Refuse("updateAccount"),
 
-		"userDataSyncStoreManagement:_getInitialData" => Some(
-			Store::Foundation::Discard::Ack::Fn(
+		"userDataSyncStoreManagement:_getInitialData" => {
+			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
 					"UserData:StoreManagementInitialData",
 				),
-			),
-		),
+			))
+		},
 
 		"userDataSyncStoreManagement:switch" => Refuse("switch"),
 
@@ -147,23 +147,23 @@ pub fn Route(
 		// scheduled and no status/conflict event fires). Resolve as that same
 		// disabled no-op instead of rejecting fire-and-forget workbench
 		// triggers (`userDataSyncTrigger`, focus/open events) during boot.
-		"userDataAutoSync:triggerSync" => Some(
-			Store::Foundation::Discard::Ack::Fn(
+		"userDataAutoSync:triggerSync" => {
+			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
 					"UserData:AutoSyncTrigger",
 				),
-			),
-		),
+			))
+		},
 
 		"userDataAutoSync:turnOn" => Refuse("turnOn"),
 
-		"userDataAutoSync:turnOff" => Some(
-			Store::Foundation::Discard::Ack::Fn(
+		"userDataAutoSync:turnOff" => {
+			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
 					"UserData:AutoSyncTurnOff",
 				),
-			),
-		),
+			))
+		},
 
 		"userDataSyncMachines:getMachines" => Some(Ok(json!([]))),
 

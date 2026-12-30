@@ -11,15 +11,14 @@ fn Fn() {
 	.expect("remove the fixture EffectClaims table");
 
 	let Error = match Derive::Fn(&Root) {
-		Ok(_) => panic!("the derivation must refuse a missing EffectClaims table"),
+		Ok(_) => {
+			panic!("the derivation must refuse a missing EffectClaims table")
+		},
 
 		Err(Each) => Each.join("\n"),
 	};
 
-	assert!(
-		Error.contains("EffectClaims"),
-		"unexpected error: {Error}"
-	);
+	assert!(Error.contains("EffectClaims"), "unexpected error: {Error}");
 }
 
 use crate::{

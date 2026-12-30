@@ -178,7 +178,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Commands"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Commands",
+					),
+				)
 			})
 		},
 
@@ -226,7 +230,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Commands"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Commands",
+					),
+				)
 			})
 		},
 
@@ -237,7 +245,11 @@ pub fn Fn<R:Runtime>(
 				let CommandID = StringAt(&Parameters, 0);
 
 				if CommandID.is_empty() {
-					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Commands"));
+					return Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Effect:Commands",
+						),
+					);
 				}
 
 				// Upstream `ExtHostCommands` calls
@@ -274,7 +286,11 @@ pub fn Fn<R:Runtime>(
 					}
 				});
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Commands"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Commands",
+					),
+				)
 			})
 		},
 

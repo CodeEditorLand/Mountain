@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::DocumentSync::DocumentSyncReactor: DocumentSyncReactor
 
-use std::{
-	sync::Arc,
-};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},

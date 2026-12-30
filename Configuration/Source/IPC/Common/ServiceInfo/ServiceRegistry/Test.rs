@@ -24,8 +24,6 @@ fn discovery_interval_follows_the_injected_clock() {
 	assert!(Registry.ShouldDiscover());
 }
 
-use std::sync::Arc;
-
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use Hosted::Time::Manual_Clock;

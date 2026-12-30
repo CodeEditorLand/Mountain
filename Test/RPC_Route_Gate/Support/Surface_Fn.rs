@@ -4,9 +4,13 @@
 pub fn Fn(Surface:&'static str, Provider:&'static str) -> Surface_Row {
 	Surface_Row {
 		Surface,
+
 		Tile:"Mountain/Test",
+
 		Match:"exact",
+
 		Provider,
+
 		State:"ProductTile",
 	}
 }

@@ -17,22 +17,16 @@ fn heartbeat_and_uptime_follow_the_injected_clock() {
 
 	Clock.Advance_Millis(30_000);
 
-	assert!(
-		Service.IsHealthy(),
-		"exactly 30 s since heartbeat is not stale"
-	);
+	assert!(Service.IsHealthy(), "exactly 30 s since heartbeat is not stale");
 
 	Clock.Advance_Millis(1);
 
 	assert!(!Service.IsHealthy(), "older than 30 s is stale");
 }
 
-use std::sync::Arc;
-
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use Hosted::Time::Manual_Clock;
 
 use super::Struct;
-
 use crate::IPC::Common::ServiceInfo::ServiceState;

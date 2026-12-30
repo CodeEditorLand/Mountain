@@ -7,8 +7,8 @@
 //!   and return `Err(String)`.
 //! - The error text MUST name the method, final route, requested route,
 //!   `fell_back` flag, reason, confidence, known/unknown channel, EffectClaims
-//!   domain or `unclaimed`, protocol gap shape/reason or `none`, priority lane or
-//!   `none`, flag bits and cumulative gap total.
+//!   domain or `unclaimed`, protocol gap shape/reason or `none`, priority lane
+//!   or `none`, flag bits and cumulative gap total.
 //! - It MUST NOT panic and MUST NOT return `Ok`.
 //!
 //! ## Limits

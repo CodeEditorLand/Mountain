@@ -187,11 +187,13 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				}))
 			},
 
-			None => Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"Command:PickWorkspaceFolder:SelectionMissing",
-				),
-			),
+			None => {
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Command:PickWorkspaceFolder:SelectionMissing",
+					),
+				)
+			},
 		}
 	})
 }

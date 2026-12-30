@@ -76,8 +76,7 @@ fn manifest_projection_matches_raw_deserialization() {
 		);
 
 		assert_eq!(
-			Projected.IsBuiltin,
-			!Case.IsUserPath,
+			Projected.IsBuiltin, !Case.IsUserPath,
 			"{}: built-in classification",
 			Case.Label
 		);
@@ -86,10 +85,7 @@ fn manifest_projection_matches_raw_deserialization() {
 		// resolution across metadata and contributes, the normalized
 		// contribution rows and the persisted metadata overlay.
 		if Case.Label == "built-in" {
-			assert_eq!(
-				Projected.DisplayName.as_deref(),
-				Some("Demo Built-in")
-			);
+			assert_eq!(Projected.DisplayName.as_deref(), Some("Demo Built-in"));
 
 			assert_eq!(
 				Projected.Description.as_deref(),
@@ -120,9 +116,9 @@ fn manifest_projection_matches_raw_deserialization() {
 				Projected
 					.ActivationEvents
 					.as_ref()
-					.map(|Events| Events
-						.iter()
-						.any(|Event| Event == "onCommand:demo.run"))
+					.map(|Events| {
+						Events.iter().any(|Event| Event == "onCommand:demo.run")
+					})
 					.unwrap_or(false)
 			);
 		}
@@ -166,9 +162,8 @@ fn manifest_projection_matches_raw_deserialization() {
 fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
 	let EntryName = "acme.widget";
 
-	let ExtensionPath = std::env::temp_dir()
-		.join("land-scan-fixtures")
-		.join(EntryName);
+	let ExtensionPath =
+		std::env::temp_dir().join("land-scan-fixtures").join(EntryName);
 
 	let Malformed = json!({
 		"activationEvents": "onStartupFinished",
@@ -221,11 +216,7 @@ fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
 	assert_eq!(Projected.Contributes, Some(json!({})));
 
 	assert!(
-		Projected
-			.ActivationEvents
-			.as_ref()
-			.map(Vec::is_empty)
-			.unwrap_or(false),
+		Projected.ActivationEvents.as_ref().map(Vec::is_empty).unwrap_or(false),
 		"declared events with a non-array shape normalize to an empty list"
 	);
 
@@ -236,13 +227,21 @@ fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
 
 struct Case {
 	Label:&'static str,
+
 	EntryName:String,
+
 	ExtensionPath:PathBuf,
+
 	Manifest:Value,
+
 	IsUserPath:bool,
+
 	Persisted:Map<String, Value>,
+
 	ExpectedPlatform:Option<&'static str>,
+
 	ExpectedDenied:bool,
+
 	ExpectedTestOnly:bool,
 }
 
@@ -271,8 +270,11 @@ fn Cases() -> Vec<Case> {
 	vec![
 		Case {
 			Label:"built-in",
+
 			EntryName:String::from("vscode.demo"),
+
 			ExtensionPath:Root.join("vscode.demo"),
+
 			Manifest:json!({
 				"activationEvents": ["onStartupFinished", "onUri", "onCommand:demo.run"],
 				"categories": ["Other"],
@@ -299,16 +301,24 @@ fn Cases() -> Vec<Case> {
 				"publisher": "vscode",
 				"version": "1.2.3",
 			}),
+
 			IsUserPath:false,
+
 			Persisted:Map::new(),
+
 			ExpectedPlatform:None,
+
 			ExpectedDenied:false,
+
 			ExpectedTestOnly:false,
 		},
 		Case {
 			Label:"user",
+
 			EntryName:String::from("acme.tools"),
+
 			ExtensionPath:Root.join("acme.tools"),
+
 			Manifest:json!({
 				"activationEvents": ["onView:tools.view"],
 				"aiKey": "sample-ai-key",
@@ -342,71 +352,108 @@ fn Cases() -> Vec<Case> {
 				"type": "module",
 				"version": "2.0.0",
 			}),
+
 			IsUserPath:true,
+
 			Persisted:UserPersisted,
+
 			ExpectedPlatform:None,
+
 			ExpectedDenied:false,
+
 			ExpectedTestOnly:false,
 		},
 		Case {
 			Label:"test-only",
+
 			EntryName:String::from("vscode-api-tests"),
+
 			ExtensionPath:Root.join("vscode-api-tests"),
+
 			Manifest:json!({
 				"name": "api-tests",
 				"publisher": "vscode",
 				"version": "1.0.0",
 			}),
+
 			IsUserPath:false,
+
 			Persisted:Map::new(),
+
 			ExpectedPlatform:None,
+
 			ExpectedDenied:false,
+
 			ExpectedTestOnly:true,
 		},
 		Case {
 			Label:"denied",
+
 			EntryName:String::from("node_modules"),
+
 			ExtensionPath:Root.join("node_modules"),
+
 			Manifest:json!({
 				"name": "denied",
 				"publisher": "vscode",
 				"version": "1.0.0",
 			}),
+
 			IsUserPath:false,
+
 			Persisted:Map::new(),
+
 			ExpectedPlatform:None,
+
 			ExpectedDenied:true,
+
 			ExpectedTestOnly:false,
 		},
 		Case {
 			Label:"platform-metadata",
+
 			EntryName:String::from("acme.platform"),
+
 			ExtensionPath:Root.join("acme.platform"),
+
 			Manifest:json!({
 				"__metadata": {"targetPlatform": "win32-x64"},
 				"name": "platform",
 				"publisher": "acme",
 				"version": "1.0.0",
 			}),
+
 			IsUserPath:false,
+
 			Persisted:Map::new(),
+
 			ExpectedPlatform:Some("win32-x64"),
+
 			ExpectedDenied:false,
+
 			ExpectedTestOnly:false,
 		},
 		Case {
 			Label:"platform-folder",
+
 			EntryName:String::from("acme.platform-1.0.0-darwin-arm64"),
+
 			ExtensionPath:Root.join("acme.platform-1.0.0-darwin-arm64"),
+
 			Manifest:json!({
 				"name": "platform",
 				"publisher": "acme",
 				"version": "1.0.0",
 			}),
+
 			IsUserPath:false,
+
 			Persisted:Map::new(),
+
 			ExpectedPlatform:Some("darwin-arm64"),
+
 			ExpectedDenied:false,
+
 			ExpectedTestOnly:false,
 		},
 	]

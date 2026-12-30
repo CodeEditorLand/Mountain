@@ -7,8 +7,8 @@
 //!   (`Transport::RendererAdapter::Operations::EmitOn::Fn`) and logs an ok/fail
 //!   line under the `sky-emit` tag.
 //! - Every `sky://statusbar/*` mutation (`create`, `set-entry`, `update`,
-//!   `dispose`, `dispose-entry`, `set-message`, `dispose-message`) `MUST`
-//!   route through `LogSkyEmit`: `EmitOn` and `Coalesce` own the main-window
+//!   `dispose`, `dispose-entry`, `set-message`, `dispose-message`) `MUST` route
+//!   through `LogSkyEmit`: `EmitOn` and `Coalesce` own the main-window
 //!   targeting for those channels and this wrapper owns their delivered/failed
 //!   accounting, so no status-bar site emits directly through the Tauri handle.
 //! - `MUST` return the transport error text unchanged.

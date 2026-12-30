@@ -16,5 +16,6 @@
 #[derive(Clone, serde::Serialize)]
 pub(super) struct Struct<'a> {
 	pub(super) data:&'a str,
+
 	pub(super) id:u64,
 }

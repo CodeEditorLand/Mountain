@@ -21,9 +21,9 @@ pub(super) fn Fn() -> Value {
 					.With_Arguments(["-productVersion"]),
 				&Hosted::Process::Cancellation::New(),
 			)
-				.ok()
-				.map(|O| O.Stdout.Text().trim().to_string())
-				.unwrap_or_else(|| "14.0".to_string())
+			.ok()
+			.map(|O| O.Stdout.Text().trim().to_string())
+			.unwrap_or_else(|| "14.0".to_string())
 		}
 
 		#[cfg(target_os = "windows")]
@@ -33,17 +33,18 @@ pub(super) fn Fn() -> Value {
 					.With_Arguments(["/c", "ver"]),
 				&Hosted::Process::Cancellation::New(),
 			)
-				.ok()
-				.map(|O| {
-					O.Stdout.Text()
-						.split('[')
-						.nth(1)
-						.and_then(|S| S.split(']').next())
-						.and_then(|S| S.strip_prefix("Version "))
-						.unwrap_or("10.0.0")
-						.to_string()
-				})
-				.unwrap_or_else(|| "10.0.0".to_string())
+			.ok()
+			.map(|O| {
+				O.Stdout
+					.Text()
+					.split('[')
+					.nth(1)
+					.and_then(|S| S.split(']').next())
+					.and_then(|S| S.strip_prefix("Version "))
+					.unwrap_or("10.0.0")
+					.to_string()
+			})
+			.unwrap_or_else(|| "10.0.0".to_string())
 		}
 
 		#[cfg(target_os = "linux")]
@@ -53,9 +54,9 @@ pub(super) fn Fn() -> Value {
 					.With_Arguments(["-r"]),
 				&Hosted::Process::Cancellation::New(),
 			)
-				.ok()
-				.map(|O| O.Stdout.Text().trim().to_string())
-				.unwrap_or_else(|| "6.1.0".to_string())
+			.ok()
+			.map(|O| O.Stdout.Text().trim().to_string())
+			.unwrap_or_else(|| "6.1.0".to_string())
 		}
 
 		#[cfg(not(any(

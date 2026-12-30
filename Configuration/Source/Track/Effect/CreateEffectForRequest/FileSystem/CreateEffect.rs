@@ -293,7 +293,11 @@ pub fn Fn<R:Runtime>(
 					Registered
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileSystem"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:FileSystem",
+					),
+				)
 			})
 		},
 
@@ -323,14 +327,19 @@ pub fn Fn<R:Runtime>(
 					.await;
 				}
 
-				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+				// swallow-policy: justified: fire-and-forget renderer emit;
+				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://vfs/fileChange",
 					json!({ "changes": Changes, "handle": Handle }),
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileSystem"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:FileSystem",
+					),
+				)
 			})
 		},
 
@@ -347,7 +356,8 @@ pub fn Fn<R:Runtime>(
 					_ => Parameters.get(0).cloned().unwrap_or(Value::Null),
 				};
 
-				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+				// swallow-policy: justified: fire-and-forget renderer emit;
+				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://editor/openDocument",
@@ -358,7 +368,11 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileSystem"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:FileSystem",
+					),
+				)
 			})
 		},
 

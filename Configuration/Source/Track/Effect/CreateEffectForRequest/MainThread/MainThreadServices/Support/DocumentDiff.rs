@@ -5,8 +5,8 @@
 //! - `DocumentDiffChange::Fn(&[String], &[String], usize, usize, usize, usize)
 //!   -> Value`: builds one `IDocumentDiffLineChangeDTO`-shaped change with
 //!   UTF-16 inner changes.
-//! - `DocumentDiffLcs::Fn(&[String], &[String], usize, Option<Duration>,
-//!   &dyn Clock) -> Option<Vec<(usize, usize)>>`: matches line indices with a
+//! - `DocumentDiffLcs::Fn(&[String], &[String], usize, Option<Duration>, &dyn
+//!   Clock) -> Option<Vec<(usize, usize)>>`: matches line indices with a
 //!   bounded LCS table, or returns `None` when the table or deadline (measured
 //!   on the injected `Hosted::Time::Clock` uptime) would be exceeded.
 //! - `DocumentDiffChanges::Fn(&[String], &[String], &[(usize, usize)]) ->

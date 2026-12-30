@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Every row registered by a routing fact source (`EffectClaim`, generated `RPC`
-//!   tables and `ReactorCommands` descriptors) records one `Sources` flag for
-//!   its id, even when an earlier schema source already owns the canonical
+//! - Every row registered by a routing fact source (`EffectClaim`, generated
+//!   `RPC` tables and `ReactorCommands` descriptors) records one `Sources` flag
+//!   for its id, even when an earlier schema source already owns the canonical
 //!   descriptor for that id.
 //! - `owner` is the first non-empty owner in registration order, which is the
 //!   routing precedence order `EffectClaim`, `METHODS`, `DISPATCH`, `HANDLERS`,

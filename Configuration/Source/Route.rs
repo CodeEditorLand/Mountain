@@ -70,8 +70,8 @@
 //!   `RemoteWeb` keep `ServerWS`, `Desktop` keeps `ElectronIPC`, `None` keeps
 //!   `WebSocketDirect`/`None`, and Node routes keep `WebSocketDirect`/`None`
 //!   (Browser routes also accept `VinegRPCWeb`).
-//! - The `Presets`/`Profiles`/`Overlays` tuples are authored in Common; there is
-//!   no generated route table mirror.
+//! - The `Presets`/`Profiles`/`Overlays` tuples are authored in Common; there
+//!   is no generated route table mirror.
 //!
 //! ## Hierarchy
 //!

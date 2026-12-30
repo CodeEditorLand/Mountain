@@ -7,12 +7,12 @@
 //!   `"native:reactor-commands"` and declaring the chain `Delegate` ->
 //!   `Unavailable` for a missing native implementation.
 //! - `Fn()` MUST add predicate rules derived from the generated RPC tables:
-//!   - `Protocol::MountainDispatch::Fn` -> `Native` requiring `"native:generated-rpc"`
-//!     with the chain `Unavailable`;
-//!   - `Protocol::MountainMethod::Fn` and not dispatch -> `Unavailable` with the
-//!     reason `"Generated RPC: MainThread method row has no dispatch row"`;
-//!   - `Protocol::Gap::Fn` -> `Unavailable` with the reason `"Generated RPC: gap shape
-//!     has no dispatch rows"`.
+//!   - `Protocol::MountainDispatch::Fn` -> `Native` requiring
+//!     `"native:generated-rpc"` with the chain `Unavailable`;
+//!   - `Protocol::MountainMethod::Fn` and not dispatch -> `Unavailable` with
+//!     the reason `"Generated RPC: MainThread method row has no dispatch row"`;
+//!   - `Protocol::Gap::Fn` -> `Unavailable` with the reason `"Generated RPC:
+//!     gap shape has no dispatch rows"`.
 //! - `Fn()` MUST add a predicate rule from
 //!   `Common::IPC::Channel::Route::Predicate`: a method starting with
 //!   `<prefix>:` for a listed prefix is `Native` requiring `"native:predicate"`

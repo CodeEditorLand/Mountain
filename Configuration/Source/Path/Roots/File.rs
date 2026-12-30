@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `GeneratedModuleFile`, `GeneratedFeatureSurfaceFile`: the generated
-//!   module index and feature-surface map file paths.
+//! - `GeneratedModuleFile`, `GeneratedFeatureSurfaceFile`: the generated module
+//!   index and feature-surface map file paths.
 //! - `MUST` keep one spelling of the index file names.
 //!
 //! ## Limits

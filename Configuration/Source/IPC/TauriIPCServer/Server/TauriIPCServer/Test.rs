@@ -3,10 +3,10 @@
 //!
 //! ## Contract
 //!
-//! - Proves the single `MessageQueue` owner used in every build is the
-//!   bounded `Reactor::Ring` policy: capacity `MaxQueuedMessages::Const`
-//!   (1024), drop-oldest on overflow with a counted eviction, FIFO
-//!   `pop_front`, `push_front` restore of a failed message, and `clear`.
+//! - Proves the single `MessageQueue` owner used in every build is the bounded
+//!   `Reactor::Ring` policy: capacity `MaxQueuedMessages::Const` (1024),
+//!   drop-oldest on overflow with a counted eviction, FIFO `pop_front`,
+//!   `push_front` restore of a failed message, and `clear`.
 //!
 //! ## Limits
 //!
@@ -195,7 +195,8 @@ mod queue {
 	fn outbound_queue_zero_capacity_retains_nothing_and_counts_refusal() {
 		let mut queue:MessageQueue = MessageQueue::new(0);
 
-		let refused = queue.push(message(0)).expect("refused when capacity is zero");
+		let refused =
+			queue.push(message(0)).expect("refused when capacity is zero");
 
 		assert_eq!(refused.channel, "channel-0");
 

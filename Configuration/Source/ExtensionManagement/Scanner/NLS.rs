@@ -115,7 +115,8 @@ fn Preferred_Locales() -> Vec<String> {
 		Candidates.push(Locale.to_string());
 	}
 
-	if let Some(Config) = Hosted::Environment::Read::String("VSCODE_NLS_CONFIG") {
+	if let Some(Config) = Hosted::Environment::Read::String("VSCODE_NLS_CONFIG")
+	{
 		if let Ok(Parsed) = serde_json::from_str::<Value>(&Config) {
 			if let Some(Locale) = Parsed.get("locale").and_then(Value::as_str) {
 				Candidates.push(Locale.to_string());

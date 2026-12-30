@@ -252,7 +252,10 @@ impl MountainService for Struct {
 						"[LandFix:RPC] dispatched method={} id={} elapsed={}ms",
 						MethodName,
 						RequestIdentifier,
-						Clock.Uptime().saturating_sub(ReceiveInstant).as_millis()
+						Clock
+							.Uptime()
+							.saturating_sub(ReceiveInstant)
+							.as_millis()
 					);
 				}
 
@@ -375,6 +378,7 @@ impl MountainService for Struct {
 						// of cloning it through the generic RelayToSky helper.
 						self.EmitToRenderer(
 							Common::IPC::Channel::Wire::CocoonExtensionHostReply,
+
 							Parameter,
 						);
 					},
@@ -382,6 +386,7 @@ impl MountainService for Struct {
 					"ExtensionActivated" => {
 						self.EmitToRenderer(
 							Common::IPC::Channel::Wire::CocoonExtensionActivated,
+
 							Parameter,
 						);
 					},
@@ -1639,16 +1644,18 @@ impl MountainService for Struct {
 
 use serde_json::{Value, json};
 use tonic::{Request, Response, Status};
-use Vine::Generated::{
-	CancelOperationRequest,
-	Empty,
-	GenericNotification,
-	GenericRequest,
-	GenericResponse,
-	RPCError,
-	mountain_service_server::MountainService,
+use Vine::{
+	Generated::{
+		CancelOperationRequest,
+		Empty,
+		GenericNotification,
+		GenericRequest,
+		GenericResponse,
+		RPCError,
+		mountain_service_server::MountainService,
+	},
+	Host::VineHost::Trait as VineHost,
 };
 
 use super::super::{super::SpawnCocoonChannelReadPump, Struct};
 use crate::{Track, dev_log};
-use Vine::Host::VineHost::Trait as VineHost;

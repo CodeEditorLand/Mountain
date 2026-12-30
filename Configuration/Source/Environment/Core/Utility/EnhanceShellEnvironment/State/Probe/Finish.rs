@@ -68,9 +68,9 @@ impl Probe {
 	}
 }
 
-use Hosted::Time::Clock as _;
-
 use std::time::Duration;
+
+use Hosted::Time::Clock as _;
 
 use super::{
 	super::super::Environment::IsPortableEnvironmentName::Fn as IsPortableEnvironmentName,

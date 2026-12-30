@@ -338,7 +338,13 @@ pub fn Fn<R:Runtime>(
 							})
 					},
 
-					_ => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Webview")),
+					_ => {
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:Webview",
+							),
+						)
+					},
 				}
 			})
 		},
@@ -472,7 +478,13 @@ pub fn Fn<R:Runtime>(
 							})
 					},
 
-					_ => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Webview")),
+					_ => {
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:Webview",
+							),
+						)
+					},
 				}
 			})
 		},

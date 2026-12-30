@@ -383,7 +383,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		let Now = Runtime::Hosted::Time::Now_Millis::Fn();
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
-		// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+		// swallow-policy: justified: UpdateRuntime answers whether the webview
+		// runtime entry existed; not a failure
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
 			|State| {
@@ -407,7 +408,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		);
 
 		#[cfg(feature = "ReactorSurfaceState")]
-		// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+		// swallow-policy: justified: UpdateRuntime answers whether the webview
+		// runtime entry existed; not a failure
 		let _ = self
 			.ApplicationState
 			.Feature
@@ -468,7 +470,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		let Now = Runtime::Hosted::Time::Now_Millis::Fn();
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
-		// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+		// swallow-policy: justified: UpdateRuntime answers whether the webview
+		// runtime entry existed; not a failure
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
 			|State| {
@@ -479,7 +482,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		);
 
 		#[cfg(feature = "ReactorSurfaceState")]
-		// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+		// swallow-policy: justified: UpdateRuntime answers whether the webview
+		// runtime entry existed; not a failure
 		let _ = self
 			.ApplicationState
 			.Feature
@@ -531,7 +535,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		}
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
-		// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+		// swallow-policy: justified: UpdateRuntime answers whether the webview
+		// runtime entry existed; not a failure
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
 			|State| {
@@ -540,7 +545,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		);
 
 		#[cfg(feature = "ReactorSurfaceState")]
-		// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+		// swallow-policy: justified: UpdateRuntime answers whether the webview
+		// runtime entry existed; not a failure
 		let _ = self
 			.ApplicationState
 			.Feature
@@ -581,7 +587,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		let _ = Options;
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
-		// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+		// swallow-policy: justified: UpdateRuntime answers whether the webview
+		// runtime entry existed; not a failure
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
 			|State| {
@@ -592,7 +599,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		);
 
 		#[cfg(feature = "ReactorSurfaceState")]
-		// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+		// swallow-policy: justified: UpdateRuntime answers whether the webview
+		// runtime entry existed; not a failure
 		let _ = self
 			.ApplicationState
 			.Feature
@@ -620,7 +628,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		}
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
-		// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+		// swallow-policy: justified: UpdateRuntime answers whether the webview
+		// runtime entry existed; not a failure
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
 			|State| {
@@ -629,7 +638,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		);
 
 		#[cfg(feature = "ReactorSurfaceState")]
-		// swallow-policy: justified: UpdateRuntime answers whether the webview runtime entry existed; not a failure
+		// swallow-policy: justified: UpdateRuntime answers whether the webview
+		// runtime entry existed; not a failure
 		let _ = self
 			.ApplicationState
 			.Feature
@@ -695,12 +705,14 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			self.ApplicationState.Feature.Webviews.GetHTML(&FromHandle)
 		{
 			#[cfg(not(feature = "ReactorSurfaceState"))]
-			// swallow-policy: justified: SetHTML answers whether the webview was present; not a failure
+			// swallow-policy: justified: SetHTML answers whether the webview
+			// was present; not a failure
 			let _ =
 				self.ApplicationState.Feature.Webviews.SetHTML(&ToHandle, HTML);
 
 			#[cfg(feature = "ReactorSurfaceState")]
-			// swallow-policy: justified: SetHTML answers whether the webview was present; not a failure
+			// swallow-policy: justified: SetHTML answers whether the webview
+			// was present; not a failure
 			let _ = self
 				.ApplicationState
 				.Feature
@@ -728,7 +740,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			if let Some(Window) =
 				self.ApplicationHandle.get_webview_window(&ToHandle)
 			{
-				// swallow-policy: justified: renderer window may already be gone during resume; eval failure is an expected failure
+				// swallow-policy: justified: renderer window may already be
+				// gone during resume; eval failure is an expected failure
 				let _ = Window.eval(Runtime::ResumeScript::Fn());
 			}
 		}

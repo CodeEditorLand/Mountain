@@ -6,8 +6,11 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 	#[cfg(target_os = "macos")]
 	{
 		match Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("ioreg")
-				.With_Arguments(["-rd1", "-c", "IOPlatformExpertDevice"]),
+			&Hosted::Process::Specification::New("ioreg").With_Arguments([
+				"-rd1",
+				"-c",
+				"IOPlatformExpertDevice",
+			]),
 			&Hosted::Process::Cancellation::New(),
 		) {
 			Ok(Out) => {
@@ -70,17 +73,18 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 	#[cfg(target_os = "windows")]
 	{
 		match Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("reg")
-				.With_Arguments([
-					"query",
-					"HKLM\\SOFTWARE\\Microsoft\\Cryptography",
-					"/v",
-					"MachineGuid",
-				]),
+			&Hosted::Process::Specification::New("reg").With_Arguments([
+				"query",
+				"HKLM\\SOFTWARE\\Microsoft\\Cryptography",
+				"/v",
+				"MachineGuid",
+			]),
 			&Hosted::Process::Cancellation::New(),
 		) {
 			Ok(Out) => {
-				match Out.Stdout.Text()
+				match Out
+					.Stdout
+					.Text()
 					.lines()
 					.find(|L| L.contains("MachineGuid"))
 				{

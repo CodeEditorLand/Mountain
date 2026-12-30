@@ -38,8 +38,8 @@
 //! ## Limits
 //!
 //! - `Tiles`, `Known`, `Evidence_Of`, `Family_Evidence`, `Evidence_Errors`,
-//!   `Path_Errors` and the `RPC::Family` branch require `Surface_Generated` (the
-//!   generated tree); `Handle` and `Dispatch` compile in both feature sets
+//!   `Path_Errors` and the `RPC::Family` branch require `Surface_Generated`
+//!   (the generated tree); `Handle` and `Dispatch` compile in both feature sets
 //!   (`Handle` composes through `TileSet::First` under `Surface_Generated` and
 //!   calls the manual layer directly without it).
 //! - The `VSCodeAPI` tile modules are declared in `Library.rs` under

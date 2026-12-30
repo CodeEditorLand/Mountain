@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - Wire contract (Wind `Source/Service/TauriChannelClient.ts`): the renderer
-//!   invokes `MountainChannelFrame` with either the legacy single-frame
-//!   `{ frame: number[] }` or the compact batch `{ batch: string }` (base64 of
+//!   invokes `MountainChannelFrame` with either the legacy single-frame `{
+//!   frame: number[] }` or the compact batch `{ batch: string }` (base64 of
 //!   big-endian length-prefixed concatenated frames, `Contract::FrameBatch`);
-//!   Mountain replies with `{ frame?: number[] }` for a single frame or
-//!   `{ batch?: string }` for a batch (every produced reply frame in
-//!   request-frame arrival order, frames without a reply absent), and pushes
-//!   server-initiated frames through the `MountainChannelFrame` Tauri event
-//!   `{ frame: number[] }` in arrival order.
+//!   Mountain replies with `{ frame?: number[] }` for a single frame or `{
+//!   batch?: string }` for a batch (every produced reply frame in request-frame
+//!   arrival order, frames without a reply absent), and pushes server-initiated
+//!   frames through the `MountainChannelFrame` Tauri event `{ frame: number[]
+//!   }` in arrival order.
 //! - `Dispatch::Command::MountainChannelFrame(App, frame: Option<Vec<u8>>,
 //!   batch: Option<String>) -> Result<Contract::ChannelReply::Struct, String>`:
 //!   requires exactly one of `frame` and `batch`; the single-frame path feeds
@@ -39,8 +39,8 @@
 //!
 //! ## Limits
 //!
-//! - Executes handlers sequentially per frame; concurrent invokes from the
-//!   same renderer share one mutex-guarded state. Frames within one batch are
+//! - Executes handlers sequentially per frame; concurrent invokes from the same
+//!   renderer share one mutex-guarded state. Frames within one batch are
 //!   sequential, so a long handler delays later frames in that batch; a later
 //!   invoke can still cancel/respond concurrently because the mutex is released
 //!   while a handler awaits.

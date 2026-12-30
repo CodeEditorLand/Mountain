@@ -41,11 +41,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 						match PID.parse::<u32>() {
 							Ok(P) => {
 								let _ = Hosted::Process::Run::Await(
-									&Hosted::Process::Specification::New("kill")
-										.With_Arguments([
-											String::from("-9"),
-											P.to_string(),
-										]),
+									&Hosted::Process::Specification::New(
+										"kill",
+									)
+									.With_Arguments([
+										String::from("-9"),
+										P.to_string(),
+									]),
 									&Hosted::Process::Cancellation::New(),
 								)
 								.await;

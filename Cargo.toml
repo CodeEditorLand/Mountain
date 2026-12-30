@@ -399,7 +399,17 @@ tauri-plugin-fs = { workspace = true }
 tauri-plugin-localhost = { workspace = true }
 tauri-plugin-log = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "process", "rt", "rt-multi-thread", "sync", "time"] }
+tokio = { workspace = true, features = [
+	"fs",
+	"io-util",
+	"macros",
+	"net",
+	"process",
+	"rt",
+	"rt-multi-thread",
+	"sync",
+	"time"
+] }
 tokio-stream = { workspace = true }
 # Only `sync::CancellationToken` is used; tokio-util gates `sync` behind `rt`,
 # so the workspace entry enables `rt` alone and keeps codec/io/net/time/join-map out.

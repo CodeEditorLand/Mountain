@@ -10,7 +10,8 @@
 //! - `METHODS` rows carry name = `Method`, provider = row `Side`, source
 //!   `Generated::RPC::METHODS`.
 //! - `DISPATCH` rows carry name = `Method`, provider `MainThread`, source
-//!   `Generated::RPC::DISPATCH`; their plane comes from the `MainThread*` shape.
+//!   `Generated::RPC::DISPATCH`; their plane comes from the `MainThread*`
+//!   shape.
 //! - `HANDLERS` rows carry name = `Shape`, provider = row `Provider`, source
 //!   `Generated::RPC::HANDLERS`.
 //! - `GAPS` rows carry name = `Shape`, empty provider, source

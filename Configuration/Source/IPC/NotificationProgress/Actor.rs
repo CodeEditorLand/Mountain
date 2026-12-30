@@ -409,7 +409,8 @@ impl Reactor for NotificationProgressActor {
 
 				self.Publish();
 
-				// swallow-policy: justified: reply receiver already dropped is an expected failure
+				// swallow-policy: justified: reply receiver already dropped is
+				// an expected failure
 				let _ = Reply.send(if Restarted {
 					BeginOutcome::Restarted { Generation }
 				} else {

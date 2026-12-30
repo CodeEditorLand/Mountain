@@ -13,7 +13,9 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 		"LandShellIntegrationGate",
 	)?;
 
-	if Hosted::Environment::Read::String(Gate.Key).as_deref() == Some(Gate.Value) {
+	if Hosted::Environment::Read::String(Gate.Key).as_deref()
+		== Some(Gate.Value)
+	{
 		dev_log!("terminal", "[ShellIntegration] disabled via {}=0", Gate.Key);
 
 		return None;

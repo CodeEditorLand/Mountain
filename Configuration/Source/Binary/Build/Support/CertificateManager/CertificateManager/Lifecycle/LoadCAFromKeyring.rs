@@ -5,10 +5,10 @@
 //! - `LoadCAFromKeyring() -> Result<Option<(cert_pem, key_pem)>>`: reads the CA
 //!   certificate and key from the OS keyring; returns `None` when the
 //!   certificate entry is missing.
-//! - Selects the platform keyring default store on first use through the
-//!   shared `Environment::Language::SecretProvider::EnsureKeyringStore::Fn`
-//!   owner before creating entries, so CA reads work when no secret operation
-//!   ran earlier in the process.
+//! - Selects the platform keyring default store on first use through the shared
+//!   `Environment::Language::SecretProvider::EnsureKeyringStore::Fn` owner
+//!   before creating entries, so CA reads work when no secret operation ran
+//!   earlier in the process.
 //!
 //! ## Limits
 //!
@@ -63,6 +63,8 @@ impl Struct {
 use anyhow::Result;
 use keyring_core::{Entry, Error as KeyringError};
 
-use crate::Environment::Language::SecretProvider::EnsureKeyringStore;
+use crate::{
+	Environment::Language::SecretProvider::EnsureKeyringStore,
+	dev_log,
+};
 use super::super::Struct;
-use crate::dev_log;

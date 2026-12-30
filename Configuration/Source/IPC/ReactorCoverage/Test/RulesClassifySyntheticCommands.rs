@@ -7,12 +7,14 @@
 //! - Ext-host namespaces derived from Swallow/Tier MUST classify `language:*`,
 //!   `languages:*`, `scm:*`, `debug:*`, `tasks:*`, `auth:*`, `git:*` and
 //!   `extensionHostStarter:*` as `Delegate`.
-//! - EffectClaims and generated RPC predicate rules MUST classify a bare claimed
-//!   method (`startDebugging`) and a generated RPC ExtHost surface as `Delegate`.
+//! - EffectClaims and generated RPC predicate rules MUST classify a bare
+//!   claimed method (`startDebugging`) and a generated RPC ExtHost surface as
+//!   `Delegate`.
 //! - Explicit telemetry/logger event rows MUST classify as `DiscardAck`; a
 //!   logger request and an unknown logger method MUST NOT be discarded.
 //! - Unknown methods MUST classify as `Unavailable` with the fallback reason.
-//! - Generated RPC gap shapes MUST classify as `Unavailable` with the gap reason.
+//! - Generated RPC gap shapes MUST classify as `Unavailable` with the gap
+//!   reason.
 //!
 //! ## Limits
 //!

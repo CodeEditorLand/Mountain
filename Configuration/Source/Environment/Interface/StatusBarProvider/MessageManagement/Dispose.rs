@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Env>, <MessageID>) -> Result<(), Error_Common::Enum>`: logs and emits
-//!   `StatusBarDisposeMessage` with `{ id }` through
-//!   `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and accounted).
+//!   `StatusBarDisposeMessage` with `{ id }` through `IPC::SkyEmit::LogSkyEmit`
+//!   (main-targeted, logged and accounted).
 //! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
 //!   (mechanism: `Result`).
 //!
@@ -34,8 +34,8 @@ pub(crate) async fn Fn(
 		SkyEvent::Enum::StatusBarDisposeMessage.AsStr(),
 		json!({ "id": message_identifier }),
 	)
-	.map_err(|error| Error_Common::Enum::UserInterfaceInteraction {
-		Reason:error,
+	.map_err(|error| {
+		Error_Common::Enum::UserInterfaceInteraction { Reason:error }
 	})
 }
 

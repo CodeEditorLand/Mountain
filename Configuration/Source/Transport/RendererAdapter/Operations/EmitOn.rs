@@ -84,9 +84,7 @@ pub fn Fn<R:tauri::Runtime, P:Serialize>(
 
 					Err((Channel, Payload)) => {
 						crate::IPC::SkyEmit::Coalesce::EmitInline(
-							Handle,
-							&Channel,
-							Payload,
+							Handle, &Channel, Payload,
 						)
 					},
 				}

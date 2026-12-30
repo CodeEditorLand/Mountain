@@ -39,9 +39,7 @@ fn connection_durations_follow_the_injected_clock() {
 	);
 }
 
-use std::sync::Arc;
-
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use Hosted::Time::Manual_Clock;
 

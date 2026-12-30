@@ -14,6 +14,7 @@ pub(super) fn Fn(Args:&[&str]) -> Result<(), String> {
 	let Output = M!((Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("reg")
 			.With_Arguments(Args.iter().copied()),
+
 		&Hosted::Process::Cancellation::New(),
 	)) |> Context("reg.exe spawn failed"))?;
 

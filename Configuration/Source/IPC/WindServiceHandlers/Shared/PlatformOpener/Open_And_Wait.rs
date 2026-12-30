@@ -5,8 +5,7 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 	#[cfg(target_os = "macos")]
 	{
 		let result = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("open")
-				.With_Arguments([URI]),
+			&Hosted::Process::Specification::New("open").With_Arguments([URI]),
 			&Hosted::Process::Cancellation::New(),
 		)
 		.map_err(|Error| {

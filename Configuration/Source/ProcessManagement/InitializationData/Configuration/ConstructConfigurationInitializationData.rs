@@ -19,8 +19,8 @@
 //!
 //! ## Limits
 //!
-//! - Awaits the shared read owner; unreadable, missing or malformed files
-//!   yield `{}` through that owner.
+//! - Awaits the shared read owner; unreadable, missing or malformed files yield
+//!   `{}` through that owner.
 
 /// Builds the vanilla `IConfigurationInitData` payload for the hosted
 /// extension host from Mountain's merged configuration and settings files.
@@ -54,11 +54,7 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Value {
 
 	let mut Folders:Vec<(Value, Value)> = Vec::new();
 
-	for Folder in Environment
-		.ApplicationState
-		.Workspace
-		.GetWorkSpaceFolders()
-	{
+	for Folder in Environment.ApplicationState.Workspace.GetWorkSpaceFolders() {
 		let Ok(Root) = Folder.URI.to_file_path() else {
 			continue;
 		};
@@ -90,7 +86,8 @@ use tauri::Manager;
 
 use crate::Environment::{
 	ConfigurationProvider::Loading::{
-		FolderSettingsPath, ReadAndParseConfigurationFile,
+		FolderSettingsPath,
+		ReadAndParseConfigurationFile,
 	},
 	MountainEnvironment::MountainEnvironment,
 };

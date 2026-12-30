@@ -17,9 +17,7 @@
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		"sky://statusbar/update",
-
 		json!({ "id": M!(Params |> Key("itemId") |> Texted |> Or_Else(|| M!(Params |> Key("id") |> Texted)) |> Or("") |> Genic), "text": M!(Params |> Key("text") |> Texted |> Or("") |> Genic) }),
 	);
 }

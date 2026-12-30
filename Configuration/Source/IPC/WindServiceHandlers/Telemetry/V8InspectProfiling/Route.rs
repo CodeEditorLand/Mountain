@@ -50,8 +50,6 @@ pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
 	}
 }
 
-use std::{
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use serde_json::{Value, json};

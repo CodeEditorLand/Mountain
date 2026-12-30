@@ -72,26 +72,47 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 
 		Kind_Column.push(Kind as u8);
 
-		let Domain = match Domain_Pool.iter().position(|One| *One == Each.Domain) {
-			Some(Index) => Index,
+		let Domain =
+			match Domain_Pool.iter().position(|One| *One == Each.Domain) {
+				Some(Index) => Index,
 
-			None => {
-				Domain_Pool.push(&Each.Domain);
+				None => {
+					Domain_Pool.push(&Each.Domain);
 
-				Domain_Pool.len() - 1
-			},
-		};
+					Domain_Pool.len() - 1
+				},
+			};
 
 		Domain_Column.push(Domain as u8);
 	}
 
-	Push_Strings(&mut Out, "Finding kind names in first-seen order.", "FINDING_KINDS", &Kind_Pool);
+	Push_Strings(
+		&mut Out,
+		"Finding kind names in first-seen order.",
+		"FINDING_KINDS",
+		&Kind_Pool,
+	);
 
-	Push_Column_U8(&mut Out, "Row index into FINDING_KINDS.", "FINDING_KIND", &Kind_Column);
+	Push_Column_U8(
+		&mut Out,
+		"Row index into FINDING_KINDS.",
+		"FINDING_KIND",
+		&Kind_Column,
+	);
 
-	Push_Strings(&mut Out, "Finding domain names in first-seen order.", "FINDING_DOMAINS", &Domain_Pool);
+	Push_Strings(
+		&mut Out,
+		"Finding domain names in first-seen order.",
+		"FINDING_DOMAINS",
+		&Domain_Pool,
+	);
 
-	Push_Column_U8(&mut Out, "Row index into FINDING_DOMAINS.", "FINDING_DOMAIN", &Domain_Column);
+	Push_Column_U8(
+		&mut Out,
+		"Row index into FINDING_DOMAINS.",
+		"FINDING_DOMAIN",
+		&Domain_Column,
+	);
 
 	Out.push_str("/// Finding subjects in derivation order.\nconst FINDING_SUBJECTS: &[&str] = &[\n");
 
@@ -103,7 +124,10 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 
 	let Finding_Count = Model.Finding.len();
 
-	let _ = write!(Out, "const fn Build_Finding() -> [(&'static str, &'static str, &'static str); {Finding_Count}] {{\n    let mut Out:[(&'static str, &'static str, &'static str); {Finding_Count}] = [(\"\", \"\", \"\"); {Finding_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Finding_Count} {{\n        Out[Index] = (FINDING_KINDS[FINDING_KIND[Index] as usize], FINDING_DOMAINS[FINDING_DOMAIN[Index] as usize], FINDING_SUBJECTS[Index]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n");
+	let _ = write!(
+		Out,
+		"const fn Build_Finding() -> [(&'static str, &'static str, &'static str); {Finding_Count}] {{\n    let mut Out:[(&'static str, &'static str, &'static str); {Finding_Count}] = [(\"\", \"\", \"\"); {Finding_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Finding_Count} {{\n        Out[Index] = (FINDING_KINDS[FINDING_KIND[Index] as usize], FINDING_DOMAINS[FINDING_DOMAIN[Index] as usize], FINDING_SUBJECTS[Index]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"
+	);
 
 	Out.push_str("/// Every finding row as `(kind, domain, subject)`.\nconst FINDING_ROWS: &[(&'static str, &'static str, &'static str)] = &Build_Finding();\n\n");
 

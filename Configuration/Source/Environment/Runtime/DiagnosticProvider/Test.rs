@@ -70,8 +70,11 @@ fn suppression_rules_match_configured_fields() {
 	assert!(!ByCode.Matches("owner-a", "file:///a.ts", &Rustc));
 
 	assert!(
-		Suppression::Rule::Struct { Code:Some(json!("E0308")), ..Default::default() }
-			.Matches("owner-a", "file:///a.rs", &Rustc)
+		Suppression::Rule::Struct {
+			Code:Some(json!("E0308")),
+			..Default::default()
+		}
+		.Matches("owner-a", "file:///a.rs", &Rustc)
 	);
 
 	let BySeverity =

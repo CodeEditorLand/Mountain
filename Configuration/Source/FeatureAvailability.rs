@@ -28,10 +28,10 @@
 //!   and emits the structured OTel counter `mountain.feature.fallback` plus the
 //!   span `mountain:feature:fallback` (gated by `Telemetry` and debug
 //!   assertions like every `otel_span!` site).
-//! - `Summary::Fn()` logs the one-line summary and every warning, and emits
-//!   the `mountain:feature:availability` OTel event. It is deferred to the
-//!   first `RunEvent::Ready` (`Binary::Main::Entry::Run::Fn`) so the report
-//!   never delays the boot prelude or window build.
+//! - `Summary::Fn()` logs the one-line summary and every warning, and emits the
+//!   `mountain:feature:availability` OTel event. It is deferred to the first
+//!   `RunEvent::Ready` (`Binary::Main::Entry::Run::Fn`) so the report never
+//!   delays the boot prelude or window build.
 //! - `Current::Fn()` is the single process-wide report (lazy, immutable);
 //!   DebugREPL `availability` (`capabilities` alias) renders it as JSON.
 //!

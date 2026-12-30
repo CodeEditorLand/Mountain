@@ -143,7 +143,13 @@ pub fn Fn<R:Runtime>(
 
 					Ok(Some(Other)) => Ok(json!(Other.to_string())),
 
-					Ok(None) => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Storage")),
+					Ok(None) => {
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:Storage",
+							),
+						)
+					},
 
 					Err(Error) => Err(Error.to_string()),
 				}

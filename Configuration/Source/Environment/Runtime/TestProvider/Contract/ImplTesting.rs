@@ -654,9 +654,7 @@ impl Testing::Trait for MountainEnvironment {
 
 					Object.insert(
 						"finishedAt".to_string(),
-						json!(
-							Hosted::Time::Now_Millis::Fn()
-						),
+						json!(Hosted::Time::Now_Millis::Fn()),
 					);
 				}
 			})

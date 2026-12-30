@@ -92,8 +92,11 @@ pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
 		let MIME = format!("x-scheme-handler/{Scheme}");
 
 		match Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("xdg-mime")
-				.With_Arguments(["default", File_Name, MIME.as_str()]),
+			&Hosted::Process::Specification::New("xdg-mime").With_Arguments([
+				"default",
+				File_Name,
+				MIME.as_str(),
+			]),
 			&Hosted::Process::Cancellation::New(),
 		) {
 			Ok(Output) if Output.Success => {},

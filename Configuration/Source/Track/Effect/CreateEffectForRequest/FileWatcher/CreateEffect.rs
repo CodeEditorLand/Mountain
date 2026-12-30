@@ -223,15 +223,17 @@ pub fn Fn<R:Runtime>(
 							None => {
 								crate::dev_log!(
 								"filewatcher",
-
 								"warn: [FileWatcher] watch skipped: {}",
-
 								Registry::Lookup::UnsupportedSchemeMessage::Fn(
 									&Scheme
 								)
 							);
 
-								return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileWatcher"));
+								return Store::Foundation::Discard::Ack::Fn(
+								Store::Foundation::Discard::Reason::Struct::New(
+									"Effect:FileWatcher",
+								),
+							);
 							},
 						};
 
@@ -258,7 +260,8 @@ pub fn Fn<R:Runtime>(
 						if let Some(OldRegistration) =
 							Registry::Lookup::Lookup::Fn(&Previous.Scheme)
 						{
-							// swallow-policy: justified: unwatch of an already removed registration is an expected failure
+							// swallow-policy: justified: unwatch of an already
+							// removed registration is an expected failure
 							let _ = Bridge::Watch::Unwatch::Fn(
 								&OldRegistration,
 								Previous.NumericSession,
@@ -295,7 +298,11 @@ pub fn Fn<R:Runtime>(
 						);
 					}
 
-					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileWatcher"));
+					return Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Effect:FileWatcher",
+						),
+					);
 				}
 
 				// `WatchResourceURI` already accepts bare strings and
@@ -374,7 +381,11 @@ pub fn Fn<R:Runtime>(
 							.await) |> Context("unwatch"))?;
 						}
 
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileWatcher"));
+						return Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:FileWatcher",
+							),
+						);
 					}
 				}
 

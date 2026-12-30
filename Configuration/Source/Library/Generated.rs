@@ -16,8 +16,8 @@
 //!
 //! - Only compiled with `Surface_Generated`.
 
-// Included as a module file because the generator emits inner doc comments at its
-// top; `include!` rejects those after the module opening brace.
+// Included as a module file because the generator emits inner doc comments at
+// its top; `include!` rejects those after the module opening brace.
 #[path = "../../Generated/Surface/Module.rs"]
 pub mod Index;
 

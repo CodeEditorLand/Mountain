@@ -12,7 +12,8 @@
 //!   `{"event":"sky://editor/saveAll","payload":{"includeUntitled":bool}}`; a
 //!   missing or non-boolean flag becomes `false`.
 //! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to `Effect::Relay::Fn`.
+//!   under `Surface_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Relay::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits

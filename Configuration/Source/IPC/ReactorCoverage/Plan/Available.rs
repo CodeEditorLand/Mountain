@@ -5,8 +5,8 @@
 //! - `Fn()` MUST return `"alias"` and `"delegate"` always.
 //! - `Fn()` MUST include `"native:reactor-commands"` only when the
 //!   `ReactorCommands` feature is compiled.
-//! - `Fn()` MUST include `"native:generated-rpc"` only when the `Surface_Generated`
-//!   feature is compiled.
+//! - `Fn()` MUST include `"native:generated-rpc"` only when the
+//!   `Surface_Generated` feature is compiled.
 //! - `Fn()` MUST NOT include `"native"`, `"generic"`, `"native:dispatch"` or
 //!   `"native:predicate"`.
 //!

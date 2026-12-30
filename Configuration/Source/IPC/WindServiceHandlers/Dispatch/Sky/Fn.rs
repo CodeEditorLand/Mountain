@@ -371,7 +371,7 @@ pub async fn Fn(
 				"tooltip": Entry.Tooltip,
 			}),
 		)
-			.is_ok()
+		.is_ok()
 		{
 			StatusBarCount += 1;
 		}

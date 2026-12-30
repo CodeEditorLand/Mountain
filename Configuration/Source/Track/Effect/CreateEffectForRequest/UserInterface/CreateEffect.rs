@@ -198,7 +198,13 @@ pub fn Fn<R:Runtime>(
 						Ok(Handle.map_or(Value::Null, |Handle| json!(Handle)))
 					},
 
-					None => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:UserInterface")),
+					None => {
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:UserInterface",
+							),
+						)
+					},
 				}
 			})
 		},

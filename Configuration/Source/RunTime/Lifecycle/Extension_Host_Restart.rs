@@ -73,7 +73,8 @@ impl ApplicationRunTime {
 		if let Err(Error) =
 			InitializeCocoon::Fn(ApplicationHandle, &self.Environment).await
 		{
-			// swallow-policy: justified: Lifecycle.Fail refusal only means the phase was not current; the original error is returned
+			// swallow-policy: justified: Lifecycle.Fail refusal only means the
+			// phase was not current; the original error is returned
 			let _ = Lifecycle.Fail(Phase::Start, format!("{Error}"));
 
 			return Err(Error);
@@ -82,7 +83,8 @@ impl ApplicationRunTime {
 		Lifecycle.Complete(Phase::Start).map_err(To_Error)?;
 
 		if let Err(Reason) = Wait_Ready().await {
-			// swallow-policy: justified: Lifecycle.Fail refusal only means the phase was not current; the original error is returned
+			// swallow-policy: justified: Lifecycle.Fail refusal only means the
+			// phase was not current; the original error is returned
 			let _ = Lifecycle.Fail(Phase::Readiness, Reason.clone());
 
 			return Err(Error_Common::Enum::Unknown {

@@ -5,8 +5,8 @@ impl MountainEnvironment {
 	/// `DocumentURI`.
 	///
 	/// Refuses with `NotImplemented`: no vanilla `$provideMappedEdits` reverse
-	/// route exists to forward through. The compiled Rest/generated facts list no
-	/// `ExtHostLanguageFeaturesShape.$provideMappedEdits` method, the
+	/// route exists to forward through. The compiled Rest/generated facts list
+	/// no `ExtHostLanguageFeaturesShape.$provideMappedEdits` method, the
 	/// generated transport manifest has no
 	/// `Reverse/$provideMappedEdits/Request` entry, and Cocoon's reverse table
 	/// explicitly retires the method (`Protocol/Reverse.ts` "retired" note and

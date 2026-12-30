@@ -64,8 +64,8 @@ pub(crate) async fn Fn(
 		SkyEvent::Enum::StatusBarSetEntry.AsStr(),
 		payload,
 	)
-	.map_err(|error| Error_Common::Enum::UserInterfaceInteraction {
-		Reason:error,
+	.map_err(|error| {
+		Error_Common::Enum::UserInterfaceInteraction { Reason:error }
 	})?;
 
 	SendStaticEntries::Fn(env, vec![StatusBarItem]).await;

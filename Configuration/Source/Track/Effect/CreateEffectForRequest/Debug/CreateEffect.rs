@@ -47,7 +47,8 @@ pub fn Fn<R:Runtime>(
 
 				let message = M!(Parameters |> Key("message") |> Clone |> Null);
 
-				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+				// swallow-policy: justified: fire-and-forget renderer emit;
+				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://debug/dap-message",
@@ -73,7 +74,8 @@ pub fn Fn<R:Runtime>(
 						.and_then(Value::as_str)
 						.unwrap_or("");
 
-					// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+					// swallow-policy: justified: fire-and-forget renderer emit;
+					// transport closed is an expected failure
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://debug/consoleAppend",
@@ -235,7 +237,11 @@ pub fn Fn<R:Runtime>(
 							Error
 						)));
 
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:Debug",
+							),
+						)
 					},
 
 					Err(Error) => {
@@ -338,7 +344,11 @@ pub fn Fn<R:Runtime>(
 				let session_id = StringAt(&Parameters, 0);
 
 				if session_id.is_empty() {
-					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"));
+					return Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Effect:Debug",
+						),
+					);
 				}
 
 				M!(provider
@@ -378,7 +388,11 @@ pub fn Fn<R:Runtime>(
 				let BreakpointID = StringAt(&Parameters, 1);
 
 				if BreakpointID.is_empty() {
-					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"));
+					return Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Effect:Debug",
+						),
+					);
 				}
 
 				#[cfg(not(feature = "ReactorDebug"))]
@@ -439,7 +453,8 @@ pub fn Fn<R:Runtime>(
 					.AppendDebugConsole(&SessionID, "console", &value)
 					.await;
 
-				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+				// swallow-policy: justified: fire-and-forget renderer emit;
+				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://debug/consoleAppend",
@@ -450,7 +465,11 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -482,7 +501,8 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+				// swallow-policy: justified: fire-and-forget renderer emit;
+				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://debug/dap-message",
@@ -493,7 +513,11 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -695,7 +719,8 @@ pub fn Fn<R:Runtime>(
 					.await;
 
 				if !SkyBreakpoints.is_empty() {
-					// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+					// swallow-policy: justified: fire-and-forget renderer emit;
+					// transport closed is an expected failure
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://debug/addBreakpoints",
@@ -703,7 +728,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -861,7 +890,8 @@ pub fn Fn<R:Runtime>(
 					.await;
 
 				if !Removed.is_empty() {
-					// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+					// swallow-policy: justified: fire-and-forget renderer emit;
+					// transport closed is an expected failure
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://debug/removeBreakpoints",
@@ -869,7 +899,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -910,7 +944,8 @@ pub fn Fn<R:Runtime>(
 					.AppendDebugConsole(&SessionID, "stderr", &Output)
 					.await;
 
-				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+				// swallow-policy: justified: fire-and-forget renderer emit;
+				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://debug/consoleAppend",
@@ -929,7 +964,11 @@ pub fn Fn<R:Runtime>(
 					Message
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -986,7 +1025,8 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
+				// swallow-policy: justified: fire-and-forget renderer emit;
+				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://debug/consoleAppend",
@@ -1013,7 +1053,11 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -1096,7 +1140,11 @@ pub fn Fn<R:Runtime>(
 					)));
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -1126,7 +1174,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -1148,7 +1200,11 @@ pub fn Fn<R:Runtime>(
 					Insert("types".to_string(), Types)
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -1181,7 +1237,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -1203,7 +1263,11 @@ pub fn Fn<R:Runtime>(
 					Remove(&format!("{}/{}", ExtensionID, ID))
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -1237,7 +1301,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -1255,7 +1323,11 @@ pub fn Fn<R:Runtime>(
 					Remove(&StringAt(&Parameters, 0))
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -1287,7 +1359,11 @@ pub fn Fn<R:Runtime>(
 					.UnregisterDebugAdapterDescriptorFactoryByHandle(Handle)
 					.await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -1316,7 +1392,11 @@ pub fn Fn<R:Runtime>(
 					.UnregisterDebugConfigurationProviderByHandle(Handle)
 					.await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 

@@ -22,10 +22,10 @@ pub fn Resolve(
 
 		(None, Some(Batch)) => Ok(Request::Batch(Batch)),
 
-		_ => Err(
-			"MountainChannelFrame expects exactly one of frame or batch"
-				.to_string(),
-		),
+		_ => {
+			Err("MountainChannelFrame expects exactly one of frame or batch"
+				.to_string())
+		},
 	}
 }
 
@@ -83,16 +83,11 @@ use tauri::{AppHandle, Manager};
 use crate::{
 	IPC::ChannelServer::{
 		Contract::{
-			FrameBatch,
 			ChannelReply::Struct as ChannelReply,
+			FrameBatch,
 			Shared::Type as Shared,
 		},
-		Dispatch::{
-			ProcessBatch,
-			ProcessFrame,
-		},
+		Dispatch::{ProcessBatch, ProcessFrame},
 	},
-	Transport::RendererAdapter::{
-		Transport::TauriRendererTransport::Struct as TauriRendererTransport,
-	},
+	Transport::RendererAdapter::Transport::TauriRendererTransport::Struct as TauriRendererTransport,
 };

@@ -96,10 +96,7 @@ use crate::{
 		Contract::Shared::Type as Shared,
 		Dispatch::Publish::Fn as Publish,
 		Registry,
-		Server::{
-			Begin::Enum as Begin,
-			CallKind::Enum as CallKind,
-		},
+		Server::{Begin::Enum as Begin, CallKind::Enum as CallKind},
 	},
 	Transport::RendererAdapter::Contract::RendererTransport::Trait as RendererTransport,
 };

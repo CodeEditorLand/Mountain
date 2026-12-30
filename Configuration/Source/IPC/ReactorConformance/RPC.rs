@@ -6,8 +6,8 @@
 //!   `"RPC::InboundSafety"` for family `"RPC"`.
 //! - `RPC::Classification` checks explicit-route/handler precedence and
 //!   fact-based classification (`Dispatched`, `Handler`, `Known`, `Gap`,
-//!   `Unknown`) with the compiled generated RPC and canonical-schema facts
-//!   when available.
+//!   `Unknown`) with the compiled generated RPC and canonical-schema facts when
+//!   available.
 //! - `RPC::Request` checks `Request::Finish`, `Request::FinishResult` and
 //!   `Request::Failure`: unknown null success becomes `-32601`, empty results
 //!   become `-32000`, existing structured errors and non-null/null known
@@ -314,12 +314,18 @@ mod Active {
 
 							assert_eq!(
 								Classify::Fact(Gap_Row.Surface),
-								Classification::new(Kind::Gap, "generated:gaps")
+								Classification::new(
+									Kind::Gap,
+									"generated:gaps"
+								)
 							);
 
 							assert_eq!(
 								Classify::Fact(Gap_Row.Shape),
-								Classification::new(Kind::Gap, "generated:gaps")
+								Classification::new(
+									Kind::Gap,
+									"generated:gaps"
+								)
 							);
 
 							assert!(
@@ -854,7 +860,8 @@ mod Active {
 						let Response = Notification::Unknown(&Unknown_Method)
 							.expect("acknowledged");
 
-						// swallow-policy: justified: into_inner returns the empty acknowledgement payload; not a failure
+						// swallow-policy: justified: into_inner returns the
+						// empty acknowledgement payload; not a failure
 						let _:Empty = Response.into_inner();
 
 						let Snapshot = Snapshot::Fn();
@@ -937,7 +944,8 @@ mod Active {
 						)
 						.expect("success acknowledged");
 
-						// swallow-policy: justified: into_inner returns the empty acknowledgement payload; not a failure
+						// swallow-policy: justified: into_inner returns the
+						// empty acknowledgement payload; not a failure
 						let _:Empty = Response.into_inner();
 
 						let Snapshot = Snapshot::Fn();
@@ -999,7 +1007,8 @@ mod Active {
 								Notification::Unknown(Gap_Row.Surface)
 									.expect("gap acknowledged");
 
-							// swallow-policy: justified: into_inner returns the empty acknowledgement payload; not a failure
+							// swallow-policy: justified: into_inner returns the
+							// empty acknowledgement payload; not a failure
 							let _:Empty = Response.into_inner();
 
 							let After_Snapshot = Snapshot::Fn();
@@ -1055,8 +1064,10 @@ mod Active {
 							"explicit-handler",
 						);
 
-						let Known =
-							Classification::new(Kind::Known, "generated:methods");
+						let Known = Classification::new(
+							Kind::Known,
+							"generated:methods",
+						);
 
 						let Unknown = Classify::Fact("local.unknown");
 
@@ -1652,7 +1663,8 @@ mod Active {
 						let Response = Notification::Unknown(&Shared_Method)
 							.expect("acknowledged");
 
-						// swallow-policy: justified: into_inner returns the empty acknowledgement payload; not a failure
+						// swallow-policy: justified: into_inner returns the
+						// empty acknowledgement payload; not a failure
 						let _:Empty = Response.into_inner();
 
 						let After = Snapshot::Fn();
@@ -1746,7 +1758,8 @@ mod Active {
 							Notification::Unknown(&Notification_Method)
 								.expect("acknowledged");
 
-						// swallow-policy: justified: into_inner returns the empty acknowledgement payload; not a failure
+						// swallow-policy: justified: into_inner returns the
+						// empty acknowledgement payload; not a failure
 						let _:Empty = Response.into_inner();
 
 						let After_Notification = Snapshot::Fn();

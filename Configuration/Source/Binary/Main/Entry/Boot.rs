@@ -6,8 +6,8 @@
 //!   panic hook, Tokio runtime, CLI query/parse, state and workspace seeding,
 //!   Echo scheduler, port/log level, Tauri builder, Setup::Fn, then the event
 //!   loop. The keyring default store is selected on first secret use, not at
-//!   boot; the feature availability summary and Tauri security drift check
-//!   run once on `RunEvent::Ready` (`Entry::Run::Fn`).
+//!   boot; the feature availability summary and Tauri security drift check run
+//!   once on `RunEvent::Ready` (`Entry::Run::Fn`).
 //! - Under the `Telemetry` feature, emits the existing
 //!   `mountain:lifecycle:phase` event once at the top of `Fn` with
 //!   `lifecycle.phase=boot` / `lifecycle.transition=process->boot` so the

@@ -55,7 +55,6 @@ fn Fn() {
 		Generated_Transport::CHANNEL_COUNT,
 		"manifest channels count"
 	);
-
 }
 
 use std::{

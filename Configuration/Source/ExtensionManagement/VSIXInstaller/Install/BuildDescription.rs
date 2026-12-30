@@ -25,7 +25,8 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 	let Parsed = Hosted::ExtensionManifest::Parse(EntryName, &ManifestValue);
 
-	let mut Description = ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
+	let mut Description =
+		ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
 
 	// Canonical DTO value: a `file://` URL string without a trailing slash
 	// (never null), matching `Scanner` and `LoadFromCache`.

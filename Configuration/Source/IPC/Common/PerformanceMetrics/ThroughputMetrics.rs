@@ -70,7 +70,4 @@ impl std::fmt::Debug for Struct {
 	}
 }
 
-use std::{
-	sync::Arc,
-	time::Duration,
-};
+use std::{sync::Arc, time::Duration};

@@ -48,7 +48,9 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 			// `LAND_SYNC_STATUS_EMIT=1` to opt in for debugging / future Sky
 			// consumers.
 			SyncOnce::Fn(&document_sync, |Event, Payload| {
-				if Hosted::Environment::Read::String("LAND_SYNC_STATUS_EMIT").is_some() {
+				if Hosted::Environment::Read::String("LAND_SYNC_STATUS_EMIT")
+					.is_some()
+				{
 					runtime
 						.Environment
 						.ApplicationHandle
@@ -72,7 +74,8 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 	let runtime = Sync.runtime.clone();
 
-	let EmitEnabled = Hosted::Environment::Read::String("LAND_SYNC_STATUS_EMIT").is_some();
+	let EmitEnabled =
+		Hosted::Environment::Read::String("LAND_SYNC_STATUS_EMIT").is_some();
 
 	tokio::spawn(async move {
 		let mut interval = interval(Duration::from_secs(5));

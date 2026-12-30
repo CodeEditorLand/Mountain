@@ -8,10 +8,10 @@
 //!   and a millisecond Unix timestamp; pushes it onto the bounded FIFO queue
 //!   while the server reports disconnected, otherwise emits it immediately.
 //! - `MUST` append to the queue so insertion order is kept. The queue is the
-//!   shared bounded drop-oldest `Reactor::Ring` of
-//!   `MaxQueuedMessages::Const` slots: `push` appends and returns the evicted
-//!   oldest message when the ring was full, which is logged and discarded
-//!   while `Reactor::Ring` counts it in `dropped`.
+//!   shared bounded drop-oldest `Reactor::Ring` of `MaxQueuedMessages::Const`
+//!   slots: `push` appends and returns the evicted oldest message when the ring
+//!   was full, which is logged and discarded while `Reactor::Ring` counts it in
+//!   `dropped`.
 //! - Refuses a poisoned queue lock with a formatted `Err`, and propagates an
 //!   emit failure (mechanism: `Result` via `M!`). The connection flag is an
 //!   atomic, so reading it cannot fail.
@@ -19,8 +19,8 @@
 //! ## Limits
 //!
 //! - The queue holds at most `MaxQueuedMessages::Const` (1024) messages; on
-//!   overflow the oldest queued message is dropped so the newest are kept.
-//!   The eviction is counted in `Reactor::Ring::dropped` and logged with the
+//!   overflow the oldest queued message is dropped so the newest are kept. The
+//!   eviction is counted in `Reactor::Ring::dropped` and logged with the
 //!   capacity, the evicted channel and the cumulative dropped count.
 //! - Does not flush the queue on reconnect; `ProcessMessageQueue` owns that.
 //! - A clock before the Unix epoch stamps `timestamp` as `0`.

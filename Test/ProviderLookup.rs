@@ -5,16 +5,15 @@
 //! - `OverrideAndNativeResolution`: asserts
 //!   `ProviderLookup::Resolution::ResolveSurface`/`ResolveFeature` map a
 //!   `ProviderType` through the generated feature map, prefer the authored
-//!   `Override::Surfaces` row under
-//!   `Surface_Override` (the registration row is `Discard`, so it acknowledges
-//!   without relaying), replay a `Native` row through
-//!   `Generated::Index::Contract::Registry::Native`/`Handle` and the
+//!   `Override::Surfaces` row under `Surface_Override` (the registration row is
+//!   `Discard`, so it acknowledges without relaying), replay a `Native` row
+//!   through `Generated::Index::Contract::Registry::Native`/`Handle` and the
 //!   `ProviderLookup` wrappers, and return `None` for an unmapped variant.
 //! - `Relay_Override_Dispatches_Through_Relay`: asserts a `Relay` override
 //!   dispatches through the generic Cocoon relay.
 //! - `SchemaSymbolsResolveThroughGeneratedTableAndOverrides`: asserts every
-//!   generated row resolves through `ProviderLookup::Resolution::ResolveRow`
-//!   to its generated identity, every `ProviderType` variant either resolves
+//!   generated row resolves through `ProviderLookup::Resolution::ResolveRow` to
+//!   its generated identity, every `ProviderType` variant either resolves
 //!   through the generated feature map to a generated language surface (32
 //!   mapped) or returns `None` (23 unmapped, including
 //!   `setNotebookTypeResolver`), every `Native` handler replays through
@@ -28,8 +27,8 @@
 //! - Reads only the committed generated surface table, override table and
 //!   generated feature map; read-only, no receipt or file is written.
 //! - Requires `Surface_Generated`; the default feature set enables it.
-//! - Override precedence itself is asserted only under `Surface_Override`;
-//!   the default feature set enables it.
+//! - Override precedence itself is asserted only under `Surface_Override`; the
+//!   default feature set enables it.
 
 #![cfg(feature = "Surface_Generated")]
 #![allow(

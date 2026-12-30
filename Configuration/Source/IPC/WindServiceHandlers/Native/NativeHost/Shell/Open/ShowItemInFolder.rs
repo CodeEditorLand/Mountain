@@ -57,10 +57,7 @@ pub async fn Fn(
 
 		M!(Guard(
 			result.Success,
-			format!(
-				"Failed to show item in folder: {}",
-				result.Stderr.Text()
-			)
+			format!("Failed to show item in folder: {}", result.Stderr.Text())
 		));
 	}
 
@@ -79,10 +76,7 @@ pub async fn Fn(
 
 		M!(Guard(
 			result.Success,
-			format!(
-				"Failed to show item in folder: {}",
-				result.Stderr.Text()
-			)
+			format!("Failed to show item in folder: {}", result.Stderr.Text())
 		));
 	}
 
@@ -95,9 +89,8 @@ pub async fn Fn(
 
 		for manager in file_managers.iter() {
 			match Hosted::Process::Run::Block(
-				&Hosted::Process::Specification::New(*manager).With_Arguments([
-					path.to_string_lossy().to_string(),
-				]),
+				&Hosted::Process::Specification::New(*manager)
+					.With_Arguments([path.to_string_lossy().to_string()]),
 				&Hosted::Process::Cancellation::New(),
 			) {
 				Ok(output) if output.Success => {
@@ -123,7 +116,6 @@ pub async fn Fn(
 				last_error
 			)
 		));
-
 	}
 
 	dev_log!("vfs", "showed in folder: {}", path_str);

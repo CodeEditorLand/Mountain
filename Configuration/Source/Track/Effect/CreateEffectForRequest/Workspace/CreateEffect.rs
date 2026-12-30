@@ -217,7 +217,11 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Workspace"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Workspace",
+					),
+				)
 			})
 		},
 
@@ -709,12 +713,24 @@ pub fn Fn<R:Runtime>(
 		// MainThreadWorkspaceShape.$lookupAuthorization /
 		// $lookupKerberosAuthorization: no credential broker.
 		"lookupAuthorization" | "lookupKerberosAuthorization" => {
-			effect!(_run_time, { Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Workspace")) })
+			effect!(_run_time, {
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Workspace",
+					),
+				)
+			})
 		},
 
 		// MainThreadWorkspaceShape.$resolveProxy(url): no proxy resolver.
 		"resolveProxy" => {
-			effect!(_run_time, { Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Workspace")) })
+			effect!(_run_time, {
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Workspace",
+					),
+				)
+			})
 		},
 
 		// MainThreadWorkspaceShape encoding queries: report the caller's
@@ -833,7 +849,11 @@ pub fn Fn<R:Runtime>(
 					},
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Workspace"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Workspace",
+					),
+				)
 			})
 		},
 

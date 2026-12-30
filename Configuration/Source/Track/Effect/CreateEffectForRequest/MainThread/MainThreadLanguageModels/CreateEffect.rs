@@ -50,7 +50,11 @@ pub fn Fn<R:Runtime>(
 					.await;
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -78,7 +82,11 @@ pub fn Fn<R:Runtime>(
 				super::Models::ChatModels::RefreshChatModelSet::Fn(&run_time)
 					.await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -179,7 +187,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -308,7 +320,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -423,7 +439,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -525,7 +545,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -989,7 +1013,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1007,7 +1035,11 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1047,7 +1079,11 @@ pub fn Fn<R:Runtime>(
 					.await;
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1096,7 +1132,11 @@ pub fn Fn<R:Runtime>(
 					.await;
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1119,7 +1159,11 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1267,7 +1311,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1316,7 +1364,11 @@ pub fn Fn<R:Runtime>(
 					.await;
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1339,7 +1391,11 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1525,7 +1581,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1543,7 +1603,11 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1572,7 +1636,11 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1590,7 +1658,11 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1737,7 +1809,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1777,7 +1853,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 
@@ -1815,7 +1895,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadLanguageModels"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:MainThreadLanguageModels",
+					),
+				)
 			})
 		},
 

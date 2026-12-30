@@ -31,7 +31,9 @@ pub fn Fn(
 
 	let Root = if let Some(Directory) = Overrides.UserDataDir.as_ref() {
 		Directory.clone()
-	} else if let Some(Value) = Hosted::Environment::Read::String("USER_DATA_PATH") {
+	} else if let Some(Value) =
+		Hosted::Environment::Read::String("USER_DATA_PATH")
+	{
 		if Value.trim().is_empty() {
 			ApplicationHandle
 				.path()

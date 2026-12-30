@@ -26,8 +26,10 @@ pub(crate) async fn Fn(Session:u64) -> Vec<Value> {
 			};
 
 			match Invocations.get(&Session.to_string()) {
-				Some(Invocation) => Hosted::Time::Now_Millis::Fn()
-					.saturating_sub(Invocation.LastBatchAt),
+				Some(Invocation) => {
+					Hosted::Time::Now_Millis::Fn()
+						.saturating_sub(Invocation.LastBatchAt)
+				},
 
 				None => QuietMillis,
 			}

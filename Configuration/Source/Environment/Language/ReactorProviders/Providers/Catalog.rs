@@ -5,9 +5,9 @@
 //! - `Build()` reads the Track registration table, the generated Rest ownership
 //!   rows (`MainThreadOwnership::Rows` for the camelCase
 //!   `MainThreadLanguageFeaturesShape` wires), the generated generated provider
-//!   tables (under `Surface_Generated`), the generated transport manifest and the
-//!   embedded Rest registration facts (under `ReactorSchema`) and returns one
-//!   sorted descriptor per provider kind, one descriptor per derived
+//!   tables (under `Surface_Generated`), the generated transport manifest and
+//!   the embedded Rest registration facts (under `ReactorSchema`) and returns
+//!   one sorted descriptor per provider kind, one descriptor per derived
 //!   non-`ProviderType` ExtHost protocol and one descriptor per
 //!   `register*Provider` API row.
 //! - Registration API rows map to a provider kind through normalized wire
@@ -39,15 +39,15 @@
 //!   camelCase registration wire is listed by hand.
 //! - Relay-only provider kinds (for example `FileDecoration`, whose reverse
 //!   invocation `$provideFileDecoration` lives on `ExtHostDecorations` and is
-//!   not listed by the generated `RPC::METHODS` table) come from `Relay_Providers`:
-//!   the invocation is retained only when the generated transport manifest
-//!   declares `Reverse/<invocation>/Request` with that handler wire, the
-//!   provider kind is parsed from the invocation token through the
-//!   `ProviderType` serde name, and the camelCase registration wire is retained
-//!   only when a generated `VSCodeAPI` surface lists it. A declared relay
-//!   invocation listed by the generated `RPC::METHODS` table is not treated as
-//!   relay-only, and a manifest-declared relay invocation is not reported as
-//!   `Gap::InvocationNotListedInRPC`.
+//!   not listed by the generated `RPC::METHODS` table) come from
+//!   `Relay_Providers`: the invocation is retained only when the generated
+//!   transport manifest declares `Reverse/<invocation>/Request` with that
+//!   handler wire, the provider kind is parsed from the invocation token
+//!   through the `ProviderType` serde name, and the camelCase registration wire
+//!   is retained only when a generated `VSCodeAPI` surface lists it. A declared
+//!   relay invocation listed by the generated `RPC::METHODS` table is not
+//!   treated as relay-only, and a manifest-declared relay invocation is not
+//!   reported as `Gap::InvocationNotListedInRPC`.
 //! - A kind without an `ILanguageFeaturesService` surface falls back to an
 //!   exact normalized-token match against the generated tables
 //!   `VSCodeAPI/<namespace>/register*Provider` surface rows (so
@@ -68,9 +68,9 @@
 //! - Kind enumeration comes from the Track registration table plus the
 //!   manifest-validated `Relay_Providers` entries; generated tables alone
 //!   cannot enumerate `ProviderType` variants.
-//! - Without `Surface_Generated` the relay invocation is still admitted from the
-//!   manifest, but the relay kind has no derived feature surface or generated tables
-//!   method surface.
+//! - Without `Surface_Generated` the relay invocation is still admitted from
+//!   the manifest, but the relay kind has no derived feature surface or
+//!   generated tables method surface.
 
 use std::sync::OnceLock;
 
@@ -120,7 +120,8 @@ pub struct Catalog {
 	/// Derived non-`ProviderType` ExtHost protocol descriptors sorted by key.
 	protocols:Vec<ProtocolDescriptor>,
 
-	/// generated `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*` methods.
+	/// generated `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*`
+	/// methods.
 	generated_invocations:Vec<&'static str>,
 
 	/// generated `MainThreadLanguageFeaturesShape` `$register*` methods.
@@ -221,7 +222,8 @@ impl Catalog {
 		let referenced_protocols:BBTreeSet<String> =
 			apis.iter().filter_map(|api| api.protocol.clone()).collect();
 
-		let (generated_invocations, generated_registrations) = Generated_Method_Counts();
+		let (generated_invocations, generated_registrations) =
+			Generated_Method_Counts();
 
 		let mut requirements = Vec::with_capacity(descriptors.len());
 
@@ -339,7 +341,8 @@ impl Catalog {
 		self.apis.iter().find(|api| api.key == key)
 	}
 
-	/// generated `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*` methods.
+	/// generated `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*`
+	/// methods.
 	pub fn generated_invocations(&self) -> &[&'static str] {
 		&self.generated_invocations
 	}
@@ -1055,9 +1058,9 @@ fn Relay_Kinds() -> Vec<(ProviderType::Enum, &'static str)> {
 }
 
 /// Whether the generated transport manifest declares `wire` as a reverse
-/// request handler and, under `Surface_Generated`, no Generated RPC method row lists
-/// it (so the wire is a relay-level invocation rather than a generated RPC
-/// `ExtHostLanguageFeaturesShape` method).
+/// request handler and, under `Surface_Generated`, no Generated RPC method row
+/// lists it (so the wire is a relay-level invocation rather than a generated
+/// RPC `ExtHostLanguageFeaturesShape` method).
 fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
 	let expected = format!("Reverse/{wire}/Request");
 
@@ -1102,8 +1105,8 @@ fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
 
 /// Generated feature tile surface for a provider kind, when compiled: the
 /// `ILanguageFeaturesService` map first, then an exact normalized-token match
-/// against the generated `VSCodeAPI/<namespace>/register*Provider` surface rows for
-/// kinds the map omits (CallHierarchy, TypeHierarchy, WorkspaceSymbol,
+/// against the generated `VSCodeAPI/<namespace>/register*Provider` surface rows
+/// for kinds the map omits (CallHierarchy, TypeHierarchy, WorkspaceSymbol,
 /// FileDecoration).
 fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 	#[cfg(feature = "Surface_Generated")]
@@ -1186,7 +1189,8 @@ fn Invocation_Surface(method:&str) -> Option<String> {
 	}
 }
 
-/// Exact generated method surface for a camelCase registration wire, when listed.
+/// Exact generated method surface for a camelCase registration wire, when
+/// listed.
 fn Registration_Surface(wire:&str) -> Option<String> {
 	#[cfg(feature = "Surface_Generated")]
 	{

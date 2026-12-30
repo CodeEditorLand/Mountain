@@ -11,6 +11,7 @@ impl Struct {
 			let result = M!(Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::New("system_profiler")
 					.With_Arguments(["SPHardwareDataType", "-json"]),
+
 				&Hosted::Process::Cancellation::New(),
 			)
 				|> Context("Failed to execute system_profiler"))?;
@@ -42,6 +43,7 @@ impl Struct {
 			let result = M!(Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::New("wmic")
 					.With_Arguments(["csproduct", "get", "UUID"]),
+
 				&Hosted::Process::Cancellation::New(),
 			)
 				|> Context("Failed to execute wmic"))?;

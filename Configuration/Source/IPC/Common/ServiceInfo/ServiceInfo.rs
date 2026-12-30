@@ -5,8 +5,8 @@
 //! - `Struct::new(Name, Version) -> Self`: starts `State` at `Starting`, zero
 //!   uptime, empty dependencies, no endpoint and no heartbeat.
 //! - `With_Clock(Name, Version, Clock) -> Self`: the same descriptor over an
-//!   injected `Hosted::Time::Clock`; `StateSince`, `LastHeartbeat` and
-//!   `Uptime` are monotonic uptime readings from that clock.
+//!   injected `Hosted::Time::Clock`; `StateSince`, `LastHeartbeat` and `Uptime`
+//!   are monotonic uptime readings from that clock.
 //! - `UpdateState(NewState)`: stores `NewState` and resets `StateSince` to now.
 //! - `RecordHeartbeat()`: stamps `LastHeartbeat` with now and, while `Running`,
 //!   refreshes `Uptime` from `StateSince`.
@@ -92,10 +92,7 @@ impl std::fmt::Debug for Struct {
 	}
 }
 
-use std::{
-	sync::Arc,
-	time::Duration,
-};
+use std::{sync::Arc, time::Duration};
 
 use serde::Serialize;
 

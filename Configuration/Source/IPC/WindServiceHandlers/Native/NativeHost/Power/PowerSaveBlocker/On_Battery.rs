@@ -18,10 +18,7 @@ pub fn Fn() -> Result<Value, String> {
 			&Hosted::Process::Cancellation::New(),
 		) {
 			Ok(Output) => {
-				Ok(json!(
-					Output.Stdout.Text()
-						.contains("Battery Power")
-				))
+				Ok(json!(Output.Stdout.Text().contains("Battery Power")))
 			},
 
 			Err(_) => Ok(json!(false)),
