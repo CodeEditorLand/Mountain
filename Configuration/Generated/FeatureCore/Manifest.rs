@@ -602,7 +602,7 @@ const CAPABILITY_DOMAIN:&[u16] = &[
 ];
 
 const CAPABILITY_DEFAULT:&[u16] = &[
-	248, 251, 254, 257, 260, 263, 266, 269, 272, 274, 260, 260, 274, 283, 286, 289, 291, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 315, 315, 1, 321,
+	248, 251, 254, 257, 260, 263, 266, 269, 272, 274, 260, 260, 274, 283, 286, 289, 291, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 315, 1, 1, 321,
 	324,
 ];
 
@@ -612,7 +612,7 @@ const CAPABILITY_VALUES_COLUMN:&[u16] = &[
 ];
 
 const CAPABILITY_STRATEGY:&[u16] = &[
-	3, 3, 3, 9, 3, 3, 3, 3, 3, 3, 9, 9, 3, 3, 3, 3, 3, 9, 9, 9, 9, 3, 3, 3, 9, 3, 9, 3, 9, 3, 9, 3,
+	3, 3, 3, 9, 3, 3, 3, 3, 3, 3, 9, 9, 3, 3, 3, 3, 3, 9, 9, 9, 9, 3, 3, 3, 9, 3, 9, 3, 9, 9, 9, 3,
 	3,
 ];
 
@@ -761,8 +761,8 @@ const PROFILE_INACTIVE:&[&'static [u8]] = &[
 ];
 
 const PROFILE_CAPABILITIES:&[&'static [(&'static str, &'static str)]] = &[
-	&[("Auth", "Node"), ("Clipboard", "Layer3"), ("Configuration", "Cache"), ("Debug", "Mountain"), ("Diagnostics", "Full"), ("DocumentMirror", "Full"), ("Encryption", "Mountain"), ("ExtensionActivation", "Parallel8"), ("ExtensionHost", "Process"), ("ExtensionScan", "Sequential"), ("FileSystem", "Layer2"), ("FileWatcher", "Layer4"), ("FindFiles", "Layer3"), ("Glob", "JavaScript"), ("HTTPProxy", "HandRolled"), ("IPC", "Mountain"), ("LanguageFeatures", "Mountain"), ("Logger", "Standard"), ("Model", "Mountain"), ("ModuleCache", "Simple"), ("NativeHost", "Mountain"), ("OpenExternal", "Layer3"), ("OutputChannel", "Mountain"), ("RemoteProcedureCall", "gRPC"), ("SCM", "Mountain"), ("SchemeAssets", "FileSystem"), ("Search", "Mountain"), ("Storage", "Mountain"), ("Tasks", "Node"), ("Telemetry", "Synchronous"), ("Terminal", "Mountain"), ("TreeView", "Mountain"), ("WebSocket", "Disabled")],
-	&[("Auth", "Node"), ("Clipboard", "Layer3"), ("Configuration", "Cache"), ("Debug", "Mountain"), ("Diagnostics", "Full"), ("DocumentMirror", "Full"), ("Encryption", "Mountain"), ("ExtensionActivation", "Parallel8"), ("ExtensionHost", "Process"), ("ExtensionScan", "Sequential"), ("FileSystem", "Layer2"), ("FileWatcher", "Layer4"), ("FindFiles", "Layer3"), ("Glob", "JavaScript"), ("HTTPProxy", "HandRolled"), ("IPC", "Mountain"), ("LanguageFeatures", "Mountain"), ("Logger", "Standard"), ("Model", "Mountain"), ("ModuleCache", "Simple"), ("NativeHost", "Mountain"), ("OpenExternal", "Layer3"), ("OutputChannel", "Mountain"), ("RemoteProcedureCall", "gRPC"), ("SCM", "Mountain"), ("SchemeAssets", "Embedded"), ("Search", "Mountain"), ("Storage", "Mountain"), ("Tasks", "Node"), ("Telemetry", "Synchronous"), ("Terminal", "Mountain"), ("TreeView", "Mountain"), ("WebSocket", "Disabled")],
+	&[("Auth", "Mountain"), ("Clipboard", "Layer3"), ("Configuration", "Cache"), ("Debug", "Mountain"), ("Diagnostics", "Full"), ("DocumentMirror", "Full"), ("Encryption", "Mountain"), ("ExtensionActivation", "Parallel8"), ("ExtensionHost", "Process"), ("ExtensionScan", "Sequential"), ("FileSystem", "Layer2"), ("FileWatcher", "Layer4"), ("FindFiles", "Layer3"), ("Glob", "JavaScript"), ("HTTPProxy", "HandRolled"), ("IPC", "Mountain"), ("LanguageFeatures", "Mountain"), ("Logger", "Standard"), ("Model", "Mountain"), ("ModuleCache", "Simple"), ("NativeHost", "Mountain"), ("OpenExternal", "Layer3"), ("OutputChannel", "Mountain"), ("RemoteProcedureCall", "gRPC"), ("SCM", "Mountain"), ("SchemeAssets", "FileSystem"), ("Search", "Mountain"), ("Storage", "Mountain"), ("Tasks", "Node"), ("Telemetry", "Synchronous"), ("Terminal", "Mountain"), ("TreeView", "Mountain"), ("WebSocket", "Disabled")],
+	&[("Auth", "Mountain"), ("Clipboard", "Layer3"), ("Configuration", "Cache"), ("Debug", "Mountain"), ("Diagnostics", "Full"), ("DocumentMirror", "Full"), ("Encryption", "Mountain"), ("ExtensionActivation", "Parallel8"), ("ExtensionHost", "Process"), ("ExtensionScan", "Sequential"), ("FileSystem", "Layer2"), ("FileWatcher", "Layer4"), ("FindFiles", "Layer3"), ("Glob", "JavaScript"), ("HTTPProxy", "HandRolled"), ("IPC", "Mountain"), ("LanguageFeatures", "Mountain"), ("Logger", "Standard"), ("Model", "Mountain"), ("ModuleCache", "Simple"), ("NativeHost", "Mountain"), ("OpenExternal", "Layer3"), ("OutputChannel", "Mountain"), ("RemoteProcedureCall", "gRPC"), ("SCM", "Mountain"), ("SchemeAssets", "Embedded"), ("Search", "Mountain"), ("Storage", "Mountain"), ("Tasks", "Node"), ("Telemetry", "Synchronous"), ("Terminal", "Mountain"), ("TreeView", "Mountain"), ("WebSocket", "Disabled")],
 ];
 
 const PROFILE_CARGO_FEATURES:&[&'static [&'static str]] = &[

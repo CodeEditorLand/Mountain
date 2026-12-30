@@ -15,10 +15,12 @@ fn Fn() {
 		],
 	);
 
+	let DebugTree = Read_Tree(
+		"Configuration/Source/IPC/WindServiceHandlers/SourceControl/Debug",
+	);
+
 	Contains_All(
-		&Read_Tree(
-			"Configuration/Source/IPC/WindServiceHandlers/SourceControl/Debug",
-		),
+		&DebugTree,
 		"Debug.rs",
 		&[
 			"\"debug:activeDebugSession\"",
@@ -30,7 +32,79 @@ fn Fn() {
 			"\"debug.registerDebugAdapterTrackerFactory\"",
 			".AddBreakpoints(Breakpoints)",
 			".RemoveBreakpoints(Breakpoints)",
+			"\"debug.startDebugging\"",
+			"\"debug.stopDebugging\"",
+			"Debug.Start",
+			"Debug.Stop",
+			"ForwardToCocoon::Fn(\"debug\", command, Arguments)",
 		],
+	);
+
+	assert!(
+		!DebugTree.contains("debug:startDebugging: Debug.Start effect unavailable"),
+		"the legacy colon wire must relay to Cocoon instead of running the native Debug.Start effect"
+	);
+
+	assert!(
+		!DebugTree.contains("debug:stopDebugging: Debug.Stop effect unavailable"),
+		"the legacy colon wire must relay to Cocoon instead of running the native Debug.Stop effect"
+	);
+
+	let DebugProviderTree = Read_Tree(
+		"Configuration/Source/Environment/Runtime/DebugProvider",
+	);
+
+	Contains_All(
+		&DebugProviderTree,
+		"DebugProvider",
+		&[
+			"pub(crate) fn IsStockDebugOwner() -> bool",
+			"NativeExtensionHostRPC::IsActive()",
+			"pub(crate) fn StockDebugOwnerRefusal",
+			"Error_Common::Enum::NotImplemented",
+			"Debug::StartDebugging",
+			"Debug::StopDebugging",
+			"Debug::SendCommand",
+			"Debug::Evaluate",
+			"Debug::GetBreakpoints",
+			"Debug::AddBreakpoints",
+			"Debug::RemoveBreakpoints",
+			"Debug::RegisterDebugConfigurationProvider",
+			"Debug::RegisterDebugAdapterDescriptorFactory",
+			"Debug::RegisterDebugAdapterTrackerFactory",
+			"Debug::RegisterDebugVisualizationProvider",
+			"Debug::RegisterDebugVisualizationTreeProvider",
+		],
+	);
+
+	let ImplDebug = Read(
+		"Configuration/Source/Environment/Runtime/DebugProvider/Contract/ImplDebug.rs",
+	);
+
+	assert!(
+		ImplDebug.matches("IsStockDebugOwner()").count() >= 16,
+		"every parallel Debug::Trait session/breakpoint/registration entry point must be behind the stock-debug OwnerGate"
+	);
+
+	let DebugEffect = Read_Tree(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/Debug",
+	);
+
+	Contains_All(
+		&DebugEffect,
+		"Debug CreateEffect",
+		&[
+			"crate::Environment::Runtime::DebugProvider::IsStockDebugOwner()",
+			"crate::MainThreadOwnership::Row(MethodName)",
+			"MountainForward=false",
+			"debug.dap-response",
+		],
+	);
+
+	assert!(
+		!DebugProviderTree.contains("StockOwnedDebugMethods")
+			&& !DebugEffect.contains("StockOwnedDebugMethods"),
+		"the native debug refusal set must be derived from generated MainThread ownership rows, never a hand-maintained method list"
 	);
 
 	Contains_All(

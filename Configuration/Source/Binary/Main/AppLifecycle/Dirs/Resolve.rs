@@ -8,12 +8,13 @@
 //!   Memento, boots the workspace memento path/hydration for a seeded workspace
 //!   (`MementoWorkSpace::Boot`), and returns the blocking task that creates the
 //!   userdata directories, writes default files and seeds
-//!   `Common::Domain::Profile::Layout::File::TrustSettingKey::Const`.
+//!   `Common::Domain::Profile::Layout::File::TrustSettingKey::Const` and
+//!   `Common::Domain::Profile::Layout::File::ChatAIDisabledSettingKey::Const`.
 //!
 //! ## Limits
 //!
-//! - Directory creation, default-file writes and trust-key injection run on the
-//!   blocking pool; callers must await the returned handle.
+//! - Directory creation, default-file writes and settings-policy injection run
+//!   on the blocking pool; callers must await the returned handle.
 
 /// Resolves userdata paths and spawns the blocking directory/trust setup task.
 pub fn Fn(
@@ -211,8 +212,9 @@ pub fn Fn(
 			}
 		}
 
-		// Ensure `security.workspace.trust.enabled: false` lives
-		// in User/settings.json. Without it, opening the Land repo as a
+		// Ensure `security.workspace.trust.enabled: false` and
+		// `chat.disableAIFeatures: true` live in User/settings.json.
+		// Without the trust key, opening the Land repo as a
 		// workspace triggers VS Code's workspace-trust gate: built-in
 		// extensions whose `location` is inside the picked folder are
 		// marked `DisabledByTrustRequirement` (see
@@ -223,6 +225,12 @@ pub fn Fn(
 		// trust system wholesale is the correct Land-level policy; we're
 		// a personal editor, not a multi-user sandbox. Users can opt
 		// back in by flipping this key in their User/settings.json.
+		//
+		// Land ships no chat model backend or chat agent extension, so built-in
+		// AI features are explicitly disabled and hidden through the upstream
+		// `chat.disableAIFeatures` setting (the typed owner). A user who supplies
+		// their own model provider can opt in by setting it to false in
+		// User/settings.json; an existing explicit value is never overwritten.
 		{
 			let SettingsPath = AppDataDir.join(
 				Common::Domain::Profile::Layout::File::SettingsFile::Const,
@@ -234,7 +242,11 @@ pub fn Fn(
 			let TrustKey =
 				Common::Domain::Profile::Layout::File::TrustSettingKey::Const;
 
-			if !Current.contains(&format!("\"{TrustKey}\"")) {
+			let AIDisabledKey =
+				Common::Domain::Profile::Layout::File::ChatAIDisabledSettingKey::Const;
+			if !Current.contains(&format!("\"{TrustKey}\""))
+				|| !Current.contains(&format!("\"{AIDisabledKey}\""))
+			{
 				// Settings files are JSONC: comments and trailing commas are
 				// valid in the editor, so plain `serde_json` would reject the
 				// file and skip the trust policy injection after a saved
@@ -259,31 +271,47 @@ pub fn Fn(
 						Parsed = serde_json::json!({});
 					}
 
+					let mut Changed = false;
+
 					if let Some(Obj) = Parsed.as_object_mut() {
-						Obj.insert(
-							TrustKey.to_string(),
-							serde_json::Value::Bool(false),
-						);
+						if !Obj.contains_key(TrustKey) {
+							Obj.insert(
+								TrustKey.to_string(),
+								serde_json::Value::Bool(false),
+							);
+
+							Changed = true;
+						}
+
+						if !Obj.contains_key(AIDisabledKey) {
+							Obj.insert(
+								AIDisabledKey.to_string(),
+								serde_json::Value::Bool(true),
+							);
+
+							Changed = true;
+						}
 					}
 
-					if let Ok(Serialized) =
-						serde_json::to_string_pretty(&Parsed)
-					{
-						if let Err(Why) =
-							std::fs::write(&SettingsPath, Serialized)
+					if Changed {
+						if let Ok(Serialized) =
+							serde_json::to_string_pretty(&Parsed)
 						{
-							dev_log!(
-								"lifecycle",
-								"[Lifecycle] [Dirs] Failed to write {}: {Why}",
-								SettingsPath.display()
-							);
-						} else {
-							dev_log!(
-								"lifecycle",
-								"[Lifecycle] [Dirs] Injected default '{}' = false into {}",
-								TrustKey,
-								SettingsPath.display()
-							);
+							if let Err(Why) =
+								std::fs::write(&SettingsPath, Serialized)
+							{
+								dev_log!(
+									"lifecycle",
+									"[Lifecycle] [Dirs] Failed to write {}: {Why}",
+									SettingsPath.display()
+								);
+							} else {
+								dev_log!(
+									"lifecycle",
+									"[Lifecycle] [Dirs] Injected default settings policy into {}",
+									SettingsPath.display()
+								);
+							}
 						}
 					}
 				}

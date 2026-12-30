@@ -3,7 +3,7 @@
 // Do not edit by hand.
 
 /// Shared string pool for `Rows`, in first-occurrence order.
-const STRINGS: &[&str] = &["Authentication", "Authentication.GetAccounts", "Exact", "Authentication.GetSession", "Authentication.OnSessionsChange", "ensureProvider", "getAccounts", "getSession", "getSessionsForDynamicAuthProvider", "promptForClientRegistration", "promptForResourceClientSecret", "registerAuthenticationProvider", "registerDynamicAuthenticationProvider", "removeSession", "sendDidChangeDynamicProviderInfo", "sendDidChangeSessions", "setSessionsForDynamicAuthProvider", "showContinueNotification", "showDeviceCodeModal", "unregisterAuthenticationProvider", "waitForUriHandler", "Clipboard", "Clipboard.Read", "Clipboard.Write", "readText", "writeText", "Commands", "Command.Execute", "Command.GetAll", "executeCommand", "fireCommandActivationEvent", "getCommands", "registerCommand", "unregisterCommand", "Configuration", "$removeConfigurationOption", "$updateConfigurationOption", "Configuration.Inspect", "Configuration.Update", "config.get", "config.update", "removeConfigurationOption", "updateConfigurationOption", "Debug", "Debug.RegisterConfigurationProvider", "Debug.Start", "Debug.Stop", "acceptDAError", "acceptDAExit", "acceptDAMessage", "appendDebugConsole", "customDebugAdapterRequest", "debug.dap-response", "getDebugProtocolBreakpoint", "registerBreakpoints", "registerDebugAdapterDescriptorFactory", "registerDebugConfigurationProvider", "registerDebugTypes", "registerDebugVisualizer", "registerDebugVisualizerTree", "sessionCached", "setDebugSessionName", "startDebugging", "stopDebugging", "unregisterBreakpoints", "unregisterDebugAdapterDescriptorFactory", "unregisterDebugConfigurationProvider", "unregisterDebugVisualizer", "unregisterDebugVisualizerTree", "Diagnostics", "Diagnostic.Clear", "Diagnostic.Set", "MainThreadDiagnosticsShape.clear", "changeMany", "clear", "Documents", "Document.Save", "Document.SaveAs", "tryCreateDocument", "tryOpenDocument", "trySaveDocument", "FileSystem", "FileSystem.Copy", "FileSystem.CreateDirectory", "FileSystem.Delete", "FileSystem.ReadDirectory", "FileSystem.ReadFile", "FileSystem.Rename", "FileSystem.Stat", "FileSystem.WriteFile", "ensureActivation", "onFileSystemChange", "openDocument", "readFile", "stat", "FileWatcher", "FileWatcher.Register", "FileWatcher.Unregister", "FileWatcher.Unwatch", "FileWatcher.Watch", "FileWatcher.WatchStatus", "unwatch", "watch", "Git", "$gitExec", "Grove", "grove:", "Prefix", "Keybinding", "Keybinding.GetResolved", "LanguageFeatures", "_provider", "Suffix", "register_", "Languages", "Languages.GetAll", "changeLanguage", "removeLanguageStatus", "setLanguageConfiguration", "setLanguageStatus", "MainThread", "MainThreadEditorInsetsShape.postMessage", "MainThreadEditorInsetsShape.setHtml", "MainThreadEditorInsetsShape.setOptions", "MainThreadNotebookKernelsShape.postMessage", "MainThreadNotebookRenderersShape.postMessage", "acceptChatDebugEvent", "acceptLinkPresentationProviderData", "acceptToolProgress", "acquireExtensionLock", "activateExtension", "addKernel", "addKernelDetectionTask", "addKernelSourceActionProvider", "addOrUpdateChatSessionItem", "addTestsToRun", "appendCoverage", "appendOutputToRun", "appendTestMessagesInRun", "applyTestRunUpdates", "beginNotebookExecution", "cancelExtensionTestRun", "cancelLanguageModelChatRequest", "checkMcpServerAllowed", "closeBrowserTab", "closeCDPSession", "closeGroup", "closeNetworkConnection", "closeTab", "closeTunnel", "completeExecution", "completeNotebookExecution", "computeDocumentDiff", "computeEmbeddings", "countTokens", "countTokensForInvocation", "createCommentThread", "createCommentThreadsView", "createEditorInset", "createExecution", "createLinkPresentationWatcher", "createLogger", "createNotebookExecution", "deleteCommentThread", "deleteMcpCollection", "deregisterLogger", "disableAutomation", "disposeCommentThreadsView", "disposeEditorInset", "disposeEntry", "disposeLinkPresentationWatcher", "disposeNotification", "emitCellStatusBarEvent", "emitKeywordRecognitionEvent", "emitNotebookKernelSourceActionsChangeEvent", "emitSpeechToTextEvent", "emitTextToSpeechEvent", "emitTimelineChangeEvent", "emitWorkspaceTimelineChangeEvent", "endNetworkConnection", "executeChatContextItemCommand", "fetchBuiltInBundleUri", "fetchBundleContents", "fileIsIgnored", "finishedExtensionTestRun", "finishedTestRunTask", "flush", "getAiRelatedInformation", "getCoverageDetails", "getCurrentThermalState", "getDiffInformation", "getExtension", "getSystemIdleState", "getSystemIdleTime", "getTokenForProviderId", "getTokenFromServerMetadata", "getTools", "getTunnels", "handleAnchorResolve", "handleProgress", "handleProgressChunk", "handleProgressComplete", "handleSearchResult", "hasTunnelProvider", "hideCommentThread", "invokeTool", "isOnBatteryPower", "isPowerSaveBlockerStarted", "log", "logExtensionHostMessage", "logMcpAuthSetup", "markTestRetired", "moveTab", "onContentChange", "onDidActivateExtension", "onDidChangeChatSessionOptions", "onDidChangeChatSessionProviderOptions", "onDidChangeCustomEditorOutline", "onDidChangeCustomTextEditorSelection", "onDidChangeCustomizations", "onDidChangeDetails", "onDidChangeIntegration", "onDidChangePromptFiles", "onDidChangeProvider", "onDidChangeState", "onDidCommitChatSessionItem", "onDidEdit", "onDidManagedSocketClose", "onDidManagedSocketEnd", "onDidManagedSocketHaveData", "onDidPublishLog", "onDidReceiveMessage", "onExtensionActivationError", "onExtensionRuntimeError", "onFoundNewCandidates", "onLMProviderChange", "onUnexpectedError", "onVirtualDocumentChange", "onWillActivateExtension", "openBrowserTab", "openNetworkConnection", "openTunnel", "prepareCallHierarchy", "prepareDocumentPaste", "prepareRename", "prepareTypeHierarchy", "provideCallHierarchyIncomingCalls", "provideCallHierarchyOutgoingCalls", "provideCodeActions", "provideCodeLenses", "provideColorPresentations", "provideCompletionItems", "provideCustomAgents", "provideDeclaration", "provideDefinition", "provideDocumentColors", "provideDocumentFormattingEdits", "provideDocumentHighlights", "provideDocumentLinks", "provideDocumentOnDropEdits", "provideDocumentRangeFormattingEdits", "provideDocumentRangeSemanticTokens", "provideDocumentRangesFormattingEdits", "provideDocumentSemanticTokens", "provideDocumentSymbols", "provideEvaluatableExpression", "provideFoldingRanges", "provideHooks", "provideHover", "provideImplementation", "provideInlayHints", "provideInlineCompletionItems", "provideInlineValues", "provideInstructions", "provideLinkedEditingRanges", "provideMultiDocumentHighlights", "provideNewSymbolNames", "provideOnTypeFormattingEdits", "providePasteEdits", "providePlugins", "provideReferences", "provideRenameEdits", "provideSelectionRanges", "provideSemanticTokensFull", "provideSignatureHelp", "provideSkills", "provideSlashCommands", "provideStructuralDiff", "provideTypeDefinition", "provideTypeHierarchySubtypes", "provideTypeHierarchySupertypes", "provideWorkspaceSymbols", "publicLog2", "publicLog", "publishDiff", "publishTestRunProfile", "readNetworkConnection", "receiveVariable", "reconcileAutomationRun", "registerAgent", "registerAgentCompletionsProvider", "registerAiEmbeddingVectorProvider", "registerAiRelatedInformationProvider", "registerAiSettingsSearchProvider", "registerChatDebugLogProvider", "registerChatExplicitContextProvider", "registerChatOutputRenderer", "registerChatParticipantDetectionProvider", "registerChatResourceContextProvider", "registerChatSessionContentProvider", "registerChatSessionCustomizationProvider", "registerChatSessionItemController", "registerChatWorkspaceContextProvider", "registerCodeMapperProvider", "registerCommentController", "registerEmbeddingProvider", "registerFileIgnoreProvider", "registerLanguageModelProvider", "registerLinkPresentationProvider", "registerLogger", "registerNotebookCellStatusBarItemProvider", "registerNotebookSerializer", "registerPortsAttributesProvider", "registerProfileContentHandler", "registerPromptFileProvider", "registerProvider", "registerRemoteAgentHost", "registerResourceLabelFormatter", "registerShareProvider", "registerSocketFactory", "registerTestController", "registerTextEditorDecorationType", "registerTimelineProvider", "registerTool", "registerToolWithDefinition", "registerUriOpener", "registerVoiceLiveSessionProvider", "registerWorkspaceTimelineProvider", "releaseExtensionLock", "removeKernel", "removeKernelDetectionTask", "removeKernelSourceActionProvider", "removeTestProfile", "removeTextEditorDecorationType", "reportResponseDone", "reportResponsePart", "revealCommentThread", "runAutomation", "runCommentThreadAction", "runTests", "selectChatModels", "sendCDPMessage", "setCandidateFilter", "setCandidatePortSource", "setEntry", "setNotification", "setPerformanceMarks", "setRemoteTunnelService", "setTunnelProvider", "setVisibility", "startAISettingsSearch", "startCDPSession", "startPowerSaveBlocker", "startedExtensionTestRun", "startedTestRunTask", "stopPowerSaveBlocker", "subscribeToCoreDebugEvents", "subscribeToDiffs", "transferActiveChatSession", "tryApplyEdits", "tryCreateNotebook", "tryHideEditor", "tryInsertSnippet", "tryOpenNotebook", "tryRevealRange", "trySaveNotebook", "trySetDecorations", "trySetDecorationsFast", "trySetOptions", "trySetSelections", "tryShowEditor", "tryShowNotebookDocument", "tryStartChatRequest", "unregisterAgent", "unregisterAgentCompletionsProvider", "unregisterAiEmbeddingVectorProvider", "unregisterAiRelatedInformationProvider", "unregisterAiSettingsSearchProvider", "unregisterChatContextProvider", "unregisterChatDebugLogProvider", "unregisterChatOutputRenderer", "unregisterChatParticipantDetectionProvider", "unregisterChatSessionContentProvider", "unregisterChatSessionCustomizationProvider", "unregisterChatSessionItemController", "unregisterCodeMapperProvider", "unregisterCommentController", "unregisterEmbeddingProvider", "unregisterFileIgnoreProvider", "unregisterLinkPresentationProvider", "unregisterNotebookCellStatusBarItemProvider", "unregisterNotebookSerializer", "unregisterPortsAttributesProvider", "unregisterProfileContentHandler", "unregisterPromptFileProvider", "unregisterRemoteAgentHost", "unregisterResourceLabelFormatter", "unregisterShareProvider", "unregisterSocketFactory", "unregisterTestController", "unregisterTimelineProvider", "unregisterTool", "unregisterUriOpener", "unregisterWorkspaceTimelineProvider", "unsubscribeFromCoreDebugEvents", "unsubscribeFromDiffs", "updateAgent", "updateChatSessionInputState", "updateChatSessionItemControllerCapabilities", "updateChatSessionItems", "updateCommentControllerFeatures", "updateCommentThread", "updateCommentingRanges", "updateController", "updateExecution", "updateKernel", "updateNotebookPriority", "updateQuotas", "updateTestRunConfig", "updateTestStateInRun", "updateWorkspaceContextItems", "upsertMcpCollection", "variablesUpdated", "writeAutomationState", "writeNetworkConnection", "NativeHost", "NativeHost.OpenExternal", "Search", "Search.TextSearch", "findFiles", "findTextInFiles", "handleFileMatch", "handleKeywordResult", "handleTelemetry", "handleTextMatch", "registerAITextSearchProvider", "registerFileSearchProvider", "registerTextSearchProvider", "Secrets", "deletePassword", "getKeys", "getPassword", "secrets.delete", "secrets.get", "secrets.store", "setPassword", "Shim", "*", "Gate", "StatusBar", "$disposeStatusBarMessage", "$setStatusBarMessage", "$statusBar:dispose-message", "$statusBar:set-message", "Storage", "Storage.Get", "Storage.GetItems", "Storage.Set", "initializeExtensionStorage", "registerExtensionStorageKeysToSync", "setValue", "Task", "Task.Execute", "Task.Fetch", "Task.Terminate", "createTaskId", "customExecutionComplete", "executeTask", "fetchTasks", "getTaskExecution", "registerSupportedExecutions", "registerTaskSystem", "terminateTask", "terminate_task", "Terminal", "$terminal:activateLink", "$terminal:create", "$terminal:createContributedProfileTerminal", "$terminal:createTerminal", "$terminal:dispose", "$terminal:hide", "$terminal:provideLinks", "$terminal:provideTerminalCompletions", "$terminal:provideTerminalQuickFixes", "$terminal:registerProcessSupport", "$terminal:resize", "$terminal:sendProcessData", "$terminal:sendProcessExit", "$terminal:sendProcessProperty", "$terminal:sendProcessReady", "$terminal:sendText", "$terminal:setEnvironmentVariableCollection", "$terminal:show", "Terminal.ActivateLink", "Terminal.Create", "Terminal.CreateContributedProfileTerminal", "Terminal.CreateTerminal", "Terminal.Dispose", "Terminal.DisposeTerminal", "Terminal.GetProcessID", "Terminal.GetProcessId", "Terminal.GetProviders", "Terminal.Hide", "Terminal.HideTerminal", "Terminal.ProvideLinks", "Terminal.ProvideTerminalCompletions", "Terminal.ProvideTerminalQuickFixes", "Terminal.RegisterCompletionProvider", "Terminal.RegisterProcessSupport", "Terminal.RegisterProfileProvider", "Terminal.RegisterQuickFixProvider", "Terminal.Resize", "Terminal.SendProcessData", "Terminal.SendProcessExit", "Terminal.SendProcessProperty", "Terminal.SendProcessReady", "Terminal.SendText", "Terminal.SendTextToTerminal", "Terminal.SetEnvironmentVariableCollection", "Terminal.Show", "Terminal.ShowTerminal", "Terminal.StartLinkProvider", "Terminal.StartSendingCommandEvents", "Terminal.StartSendingDataEvents", "Terminal.StopLinkProvider", "Terminal.StopSendingCommandEvents", "Terminal.StopSendingDataEvents", "Terminal.UnregisterCompletionProvider", "Terminal.UnregisterProfileProvider", "Terminal.UnregisterQuickFixProvider", "registerCompletionProvider", "registerProcessSupport", "registerProfileProvider", "registerQuickFixProvider", "sendProcessData", "sendProcessExit", "sendProcessProperty", "sendProcessReady", "setEnvironmentVariableCollection", "startLinkProvider", "startSendingCommandEvents", "startSendingDataEvents", "stopLinkProvider", "stopSendingCommandEvents", "stopSendingDataEvents", "unregisterCompletionProvider", "unregisterProfileProvider", "unregisterQuickFixProvider", "TreeView", "$tree:dispose", "$tree:disposeTree", "$tree:logResolveTreeNodeFailure", "$tree:refresh", "$tree:register", "$tree:registerTreeDataProvider", "$tree:resolveDropFileData", "$tree:reveal", "$tree:setBadge", "$tree:setMessage", "$tree:setTitle", "$tree:unregister", "logResolveTreeNodeFailure", "resolveDropFileData", "tree.dispose", "tree.disposeTree", "tree.logResolveTreeNodeFailure", "tree.refresh", "tree.register", "tree.registerTreeDataProvider", "tree.resolveDropFileData", "tree.reveal", "tree.setBadge", "tree.setMessage", "tree.setTitle", "tree.unregister", "UserInterface", "UserInterface.ShowInputBox", "UserInterface.ShowMessage", "UserInterface.ShowOpenDialog", "UserInterface.ShowQuickPick", "UserInterface.ShowSaveDialog", "showErrorMessage", "showInformationMessage", "showInputBox", "showMessage", "showOpenDialog", "showQuickPick", "showSaveDialog", "showWarningMessage", "withProgress", "Webview", "$createWebviewPanel", "$disposeWebview", "$postMessage", "$registerCustomEditorProvider", "$registerSerializer", "$registerWebviewViewProvider", "$resolveCustomEditor", "$reveal", "$setHtml", "$setIconPath", "$setOptions", "$setTitle", "$setWebviewViewBadge", "$setWebviewViewDescription", "$setWebviewViewTitle", "$show", "$unregisterEditorProvider", "$unregisterSerializer", "$unregisterWebviewViewProvider", "$webview:create", "createWebviewPanel", "disposeWebview", "postMessage", "registerCustomEditorProvider", "registerSerializer", "registerWebviewViewProvider", "resolveCustomEditor", "reveal", "setHtml", "setIconPath", "setOptions", "setTitle", "setWebviewViewBadge", "setWebviewViewDescription", "setWebviewViewTitle", "show", "unregisterEditorProvider", "unregisterSerializer", "unregisterWebviewViewProvider", "webview.create", "webview.customEditor.create", "webview.customEditor.dispose", "webview.customEditor.disposeEdits", "webview.customEditor.redo", "webview.customEditor.resolve", "webview.customEditor.revert", "webview.customEditor.save", "webview.customEditor.saveAs", "webview.customEditor.undo", "webview.dispose", "webview.postMessage", "webview.registerCustomEditor", "webview.registerView", "webview.reveal", "webview.setHtml", "webview.setIconPath", "webview.setOptions", "webview.setTitle", "webview.setViewBadge", "webview.setViewDescription", "webview.setViewTitle", "webview.show", "webview.unregisterCustomEditor", "webview.unregisterView", "WindowUI", "MainThreadQuickOpenShape.dispose", "MainThreadQuickOpenShape.show", "Window.AsExternalUri", "Window.GetInitialState", "Window.OpenUri", "Window.RevealRange", "Window.ShowInputBox", "Window.ShowMessage", "Window.ShowOpenDialog", "Window.ShowQuickPick", "Window.ShowSaveDialog", "Window.ShowTextDocument", "createOrUpdate", "createOutputChannel", "createStatusBarItem", "dispose", "getInitialState", "input", "openUri", "output.create", "output.dispose", "output.replace", "output.show", "setError", "setItems", "setStatusBarMessage", "Workspace", "$updateWorkspaceFolders", "Workspace.GetWorkspaceFolderLocations", "Workspace.IsResourceTrusted", "Workspace.RequestResourceTrust", "Workspace.RequestWorkspaceTrust", "Workspace.Save", "Workspace.SaveAll", "Workspace.SaveAs", "Workspace.UpdateWorkspaceFolders", "applyEdit", "checkExists", "getWorkspaceFolderLocations", "isResourceTrusted", "loadCertificates", "lookupAuthorization", "lookupKerberosAuthorization", "registerCanonicalUriProvider", "registerEditSessionIdentityProvider", "requestResourceTrust", "requestWorkspaceTrust", "resolveDecoding", "resolveEncoding", "resolveProxy", "save", "saveAll", "showTextDocument", "unregisterCanonicalUriProvider", "unregisterEditSessionIdentityProvider", "updateWorkspaceFolders", "validateDetectedEncoding", "window.revealRange", "window.showTextDocument"];
+const STRINGS: &[&str] = &["Authentication", "Authentication.GetAccounts", "Exact", "Authentication.GetSession", "Authentication.OnSessionsChange", "ensureProvider", "getAccounts", "getSession", "getSessionsForDynamicAuthProvider", "promptForClientRegistration", "promptForResourceClientSecret", "registerAuthenticationProvider", "registerDynamicAuthenticationProvider", "removeSession", "sendDidChangeDynamicProviderInfo", "sendDidChangeSessions", "setSessionsForDynamicAuthProvider", "showContinueNotification", "showDeviceCodeModal", "unregisterAuthenticationProvider", "waitForUriHandler", "Clipboard", "Clipboard.Read", "Clipboard.Write", "readText", "writeText", "Commands", "Command.Execute", "Command.GetAll", "executeCommand", "fireCommandActivationEvent", "getCommands", "registerCommand", "unregisterCommand", "Configuration", "$removeConfigurationOption", "$updateConfigurationOption", "Configuration.Inspect", "Configuration.Update", "config.get", "config.update", "removeConfigurationOption", "updateConfigurationOption", "Debug", "Debug.RegisterConfigurationProvider", "Debug.Start", "Debug.Stop", "acceptDAError", "acceptDAExit", "acceptDAMessage", "appendDebugConsole", "customDebugAdapterRequest", "debug.dap-response", "getDebugProtocolBreakpoint", "registerBreakpoints", "registerDebugAdapterDescriptorFactory", "registerDebugConfigurationProvider", "registerDebugTypes", "registerDebugVisualizer", "registerDebugVisualizerTree", "sessionCached", "setDebugSessionName", "startDebugging", "stopDebugging", "unregisterBreakpoints", "unregisterDebugAdapterDescriptorFactory", "unregisterDebugConfigurationProvider", "unregisterDebugVisualizer", "unregisterDebugVisualizerTree", "Diagnostics", "Diagnostic.Clear", "Diagnostic.Set", "MainThreadDiagnosticsShape.clear", "changeMany", "clear", "Documents", "Document.Save", "Document.SaveAs", "tryCreateDocument", "tryOpenDocument", "trySaveDocument", "FileSystem", "FileSystem.Copy", "FileSystem.CreateDirectory", "FileSystem.Delete", "FileSystem.ReadDirectory", "FileSystem.ReadFile", "FileSystem.Rename", "FileSystem.Stat", "FileSystem.WriteFile", "ensureActivation", "onFileSystemChange", "openDocument", "readFile", "stat", "FileWatcher", "FileWatcher.Register", "FileWatcher.Unregister", "FileWatcher.Unwatch", "FileWatcher.Watch", "FileWatcher.WatchStatus", "unwatch", "watch", "Git", "$gitExec", "Grove", "grove:", "Prefix", "Keybinding", "Keybinding.GetResolved", "LanguageFeatures", "_provider", "Suffix", "register_", "Languages", "Languages.GetAll", "changeLanguage", "removeLanguageStatus", "setLanguageConfiguration", "setLanguageStatus", "MainThread", "cancelExtensionTestRun", "prepareCallHierarchy", "prepareDocumentPaste", "prepareRename", "prepareTypeHierarchy", "provideCallHierarchyIncomingCalls", "provideCallHierarchyOutgoingCalls", "provideCodeActions", "provideCodeLenses", "provideColorPresentations", "provideCompletionItems", "provideDeclaration", "provideDefinition", "provideDocumentColors", "provideDocumentFormattingEdits", "provideDocumentHighlights", "provideDocumentLinks", "provideDocumentOnDropEdits", "provideDocumentRangeFormattingEdits", "provideDocumentRangeSemanticTokens", "provideDocumentRangesFormattingEdits", "provideDocumentSemanticTokens", "provideDocumentSymbols", "provideEvaluatableExpression", "provideFoldingRanges", "provideHover", "provideImplementation", "provideInlayHints", "provideInlineCompletionItems", "provideInlineValues", "provideLinkedEditingRanges", "provideMultiDocumentHighlights", "provideNewSymbolNames", "provideOnTypeFormattingEdits", "providePasteEdits", "provideReferences", "provideRenameEdits", "provideSelectionRanges", "provideSemanticTokensFull", "provideSignatureHelp", "provideStructuralDiff", "provideTypeDefinition", "provideTypeHierarchySubtypes", "provideTypeHierarchySupertypes", "provideWorkspaceSymbols", "startAISettingsSearch", "NativeHost", "NativeHost.OpenExternal", "Search", "Search.TextSearch", "findFiles", "findTextInFiles", "handleFileMatch", "handleKeywordResult", "handleTelemetry", "handleTextMatch", "registerAITextSearchProvider", "registerFileSearchProvider", "registerTextSearchProvider", "Secrets", "deletePassword", "getKeys", "getPassword", "secrets.delete", "secrets.get", "secrets.store", "setPassword", "Shim", "*", "Gate", "StatusBar", "$disposeStatusBarMessage", "$setStatusBarMessage", "$statusBar:dispose-message", "$statusBar:set-message", "Storage", "Storage.Get", "Storage.GetItems", "Storage.Set", "initializeExtensionStorage", "registerExtensionStorageKeysToSync", "setValue", "Task", "Task.Execute", "Task.Fetch", "Task.Terminate", "createTaskId", "customExecutionComplete", "executeTask", "fetchTasks", "getTaskExecution", "registerSupportedExecutions", "registerTaskSystem", "terminateTask", "terminate_task", "Terminal", "$terminal:activateLink", "$terminal:create", "$terminal:createContributedProfileTerminal", "$terminal:createTerminal", "$terminal:dispose", "$terminal:hide", "$terminal:provideLinks", "$terminal:provideTerminalCompletions", "$terminal:provideTerminalQuickFixes", "$terminal:registerProcessSupport", "$terminal:resize", "$terminal:sendProcessData", "$terminal:sendProcessExit", "$terminal:sendProcessProperty", "$terminal:sendProcessReady", "$terminal:sendText", "$terminal:setEnvironmentVariableCollection", "$terminal:show", "Terminal.ActivateLink", "Terminal.Create", "Terminal.CreateContributedProfileTerminal", "Terminal.CreateTerminal", "Terminal.Dispose", "Terminal.DisposeTerminal", "Terminal.GetProcessID", "Terminal.GetProcessId", "Terminal.GetProviders", "Terminal.Hide", "Terminal.HideTerminal", "Terminal.ProvideLinks", "Terminal.ProvideTerminalCompletions", "Terminal.ProvideTerminalQuickFixes", "Terminal.RegisterCompletionProvider", "Terminal.RegisterProcessSupport", "Terminal.RegisterProfileProvider", "Terminal.RegisterQuickFixProvider", "Terminal.Resize", "Terminal.SendProcessData", "Terminal.SendProcessExit", "Terminal.SendProcessProperty", "Terminal.SendProcessReady", "Terminal.SendText", "Terminal.SendTextToTerminal", "Terminal.SetEnvironmentVariableCollection", "Terminal.Show", "Terminal.ShowTerminal", "Terminal.StartLinkProvider", "Terminal.StartSendingCommandEvents", "Terminal.StartSendingDataEvents", "Terminal.StopLinkProvider", "Terminal.StopSendingCommandEvents", "Terminal.StopSendingDataEvents", "Terminal.UnregisterCompletionProvider", "Terminal.UnregisterProfileProvider", "Terminal.UnregisterQuickFixProvider", "registerCompletionProvider", "registerProcessSupport", "registerProfileProvider", "registerQuickFixProvider", "sendProcessData", "sendProcessExit", "sendProcessProperty", "sendProcessReady", "setEnvironmentVariableCollection", "startLinkProvider", "startSendingCommandEvents", "startSendingDataEvents", "stopLinkProvider", "stopSendingCommandEvents", "stopSendingDataEvents", "unregisterCompletionProvider", "unregisterProfileProvider", "unregisterQuickFixProvider", "TreeView", "$tree:dispose", "$tree:disposeTree", "$tree:logResolveTreeNodeFailure", "$tree:refresh", "$tree:register", "$tree:registerTreeDataProvider", "$tree:resolveDropFileData", "$tree:reveal", "$tree:setBadge", "$tree:setMessage", "$tree:setTitle", "$tree:unregister", "logResolveTreeNodeFailure", "resolveDropFileData", "tree.dispose", "tree.disposeTree", "tree.logResolveTreeNodeFailure", "tree.refresh", "tree.register", "tree.registerTreeDataProvider", "tree.resolveDropFileData", "tree.reveal", "tree.setBadge", "tree.setMessage", "tree.setTitle", "tree.unregister", "UserInterface", "UserInterface.ShowInputBox", "UserInterface.ShowMessage", "UserInterface.ShowOpenDialog", "UserInterface.ShowQuickPick", "UserInterface.ShowSaveDialog", "showErrorMessage", "showInformationMessage", "showInputBox", "showMessage", "showOpenDialog", "showQuickPick", "showSaveDialog", "showWarningMessage", "withProgress", "Webview", "$createWebviewPanel", "$disposeWebview", "$postMessage", "$registerCustomEditorProvider", "$registerSerializer", "$registerWebviewViewProvider", "$resolveCustomEditor", "$reveal", "$setHtml", "$setIconPath", "$setOptions", "$setTitle", "$setWebviewViewBadge", "$setWebviewViewDescription", "$setWebviewViewTitle", "$show", "$unregisterEditorProvider", "$unregisterSerializer", "$unregisterWebviewViewProvider", "$webview:create", "createWebviewPanel", "disposeWebview", "postMessage", "registerCustomEditorProvider", "registerSerializer", "registerWebviewViewProvider", "resolveCustomEditor", "reveal", "setHtml", "setIconPath", "setOptions", "setTitle", "setWebviewViewBadge", "setWebviewViewDescription", "setWebviewViewTitle", "show", "unregisterEditorProvider", "unregisterSerializer", "unregisterWebviewViewProvider", "webview.create", "webview.customEditor.create", "webview.customEditor.dispose", "webview.customEditor.disposeEdits", "webview.customEditor.redo", "webview.customEditor.resolve", "webview.customEditor.revert", "webview.customEditor.save", "webview.customEditor.saveAs", "webview.customEditor.undo", "webview.dispose", "webview.postMessage", "webview.registerCustomEditor", "webview.registerView", "webview.reveal", "webview.setHtml", "webview.setIconPath", "webview.setOptions", "webview.setTitle", "webview.setViewBadge", "webview.setViewDescription", "webview.setViewTitle", "webview.show", "webview.unregisterCustomEditor", "webview.unregisterView", "WindowUI", "MainThreadQuickOpenShape.dispose", "MainThreadQuickOpenShape.show", "Window.AsExternalUri", "Window.GetInitialState", "Window.OpenUri", "Window.RevealRange", "Window.ShowInputBox", "Window.ShowMessage", "Window.ShowOpenDialog", "Window.ShowQuickPick", "Window.ShowSaveDialog", "Window.ShowTextDocument", "createOrUpdate", "createOutputChannel", "createStatusBarItem", "dispose", "getInitialState", "input", "openUri", "output.create", "output.dispose", "output.replace", "output.show", "setError", "setItems", "setStatusBarMessage", "Workspace", "$updateWorkspaceFolders", "Workspace.GetWorkspaceFolderLocations", "Workspace.IsResourceTrusted", "Workspace.RequestResourceTrust", "Workspace.RequestWorkspaceTrust", "Workspace.Save", "Workspace.SaveAll", "Workspace.SaveAs", "Workspace.UpdateWorkspaceFolders", "applyEdit", "checkExists", "getWorkspaceFolderLocations", "isResourceTrusted", "loadCertificates", "lookupAuthorization", "lookupKerberosAuthorization", "registerCanonicalUriProvider", "registerEditSessionIdentityProvider", "requestResourceTrust", "requestWorkspaceTrust", "resolveDecoding", "resolveEncoding", "resolveProxy", "save", "saveAll", "showTextDocument", "unregisterCanonicalUriProvider", "unregisterEditSessionIdentityProvider", "updateWorkspaceFolders", "validateDetectedEncoding", "window.revealRange", "window.showTextDocument"];
 
 /// Row domain index into STRINGS.
 const ROW_DOMAIN: &[u16] = &[
@@ -16,41 +16,24 @@ const ROW_DOMAIN: &[u16] = &[
     110, 110, 114, 114, 114, 114, 114, 120, 120, 120, 120, 120, 120, 120, 120, 120,
     120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
     120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
-    120, 435, 437, 437, 437, 437, 437, 437, 437, 437, 437, 437, 448, 448, 448, 448,
-    448, 448, 448, 456, 459, 459, 459, 459, 464, 464, 464, 464, 464, 464, 471, 471,
-    471, 471, 471, 471, 471, 471, 471, 471, 471, 471, 484, 484, 484, 484, 484, 484,
-    484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484,
-    484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484,
-    484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484,
-    484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484, 484,
-    484, 484, 484, 558, 558, 558, 558, 558, 558, 558, 558, 558, 558, 558, 558, 558,
-    558, 558, 558, 558, 558, 558, 558, 558, 558, 558, 558, 558, 558, 585, 585, 585,
-    585, 585, 585, 585, 585, 585, 585, 585, 585, 585, 585, 600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 665, 665, 665, 665, 665,
-    665, 665, 665, 665, 665, 665, 665, 665, 665, 665, 665, 665, 665, 665, 665, 665,
-    665, 665, 665, 665, 665, 665, 692, 692, 692, 692, 692, 692, 692, 692, 692, 692,
-    692, 692, 692, 692, 692, 692, 692, 692, 692, 692, 692, 692, 692, 692, 692, 692,
-    692, 692, 692, 692, 692, 692,
+    120, 120, 120, 120, 120, 167, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169,
+    180, 180, 180, 180, 180, 180, 180, 188, 191, 191, 191, 191, 196, 196, 196, 196,
+    196, 196, 203, 203, 203, 203, 203, 203, 203, 203, 203, 203, 203, 203, 216, 216,
+    216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216,
+    216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216,
+    216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216,
+    216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216, 216,
+    216, 216, 216, 216, 216, 216, 216, 290, 290, 290, 290, 290, 290, 290, 290, 290,
+    290, 290, 290, 290, 290, 290, 290, 290, 290, 290, 290, 290, 290, 290, 290, 290,
+    290, 317, 317, 317, 317, 317, 317, 317, 317, 317, 317, 317, 317, 317, 317, 332,
+    332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332,
+    332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332,
+    332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332,
+    332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 332, 397,
+    397, 397, 397, 397, 397, 397, 397, 397, 397, 397, 397, 397, 397, 397, 397, 397,
+    397, 397, 397, 397, 397, 397, 397, 397, 397, 397, 424, 424, 424, 424, 424, 424,
+    424, 424, 424, 424, 424, 424, 424, 424, 424, 424, 424, 424, 424, 424, 424, 424,
+    424, 424, 424, 424, 424, 424, 424, 424, 424, 424,
 ];
 
 /// Row method index into STRINGS.
@@ -64,41 +47,24 @@ const ROW_METHOD: &[u16] = &[
     111, 113, 115, 116, 117, 118, 119, 121, 122, 123, 124, 125, 126, 127, 128, 129,
     130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145,
     146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161,
-    162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177,
-    178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193,
-    194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
-    210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225,
-    226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241,
-    242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257,
-    258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
-    274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289,
-    290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305,
-    306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321,
-    322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337,
-    338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353,
-    354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369,
-    370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385,
-    386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401,
-    402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417,
-    418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433,
-    434, 436, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 449, 450, 451, 452,
-    453, 454, 455, 457, 460, 461, 462, 463, 465, 466, 467, 468, 469, 470, 472, 473,
-    474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 485, 486, 487, 488, 489, 490,
-    491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506,
-    507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522,
-    523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538,
-    539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554,
-    555, 556, 557, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571,
-    572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 586, 587, 588,
-    589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 601, 602, 603, 604, 605,
-    606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621,
-    622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637,
-    638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653,
-    654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 666, 667, 668, 669, 670,
-    671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
-    687, 688, 689, 690, 691, 636, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702,
-    703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718,
-    719, 720, 721, 722, 723, 724,
+    162, 163, 164, 165, 166, 168, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179,
+    181, 182, 183, 184, 185, 186, 187, 189, 192, 193, 194, 195, 197, 198, 199, 200,
+    201, 202, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 217, 218,
+    219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234,
+    235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250,
+    251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266,
+    267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282,
+    283, 284, 285, 286, 287, 288, 289, 291, 292, 293, 294, 295, 296, 297, 298, 299,
+    300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315,
+    316, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 333,
+    334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349,
+    350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365,
+    366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381,
+    382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 398,
+    399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414,
+    415, 416, 417, 418, 419, 420, 421, 422, 423, 368, 425, 426, 427, 428, 429, 430,
+    431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446,
+    447, 448, 449, 450, 451, 452, 453, 454, 455, 456,
 ];
 
 /// Row kind index into STRINGS.
@@ -113,6 +79,7 @@ const ROW_KIND: &[u16] = &[
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 190, 2, 2, 2, 2, 2, 2, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
@@ -128,33 +95,15 @@ const ROW_KIND: &[u16] = &[
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 458, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
 ];
 
-const fn Build_Rows() -> [(&'static str, &'static str, &'static str); 694] {
-    let mut Out:[(&'static str, &'static str, &'static str); 694] = [("", "", ""); 694];
+const fn Build_Rows() -> [(&'static str, &'static str, &'static str); 426] {
+    let mut Out:[(&'static str, &'static str, &'static str); 426] = [("", "", ""); 426];
 
     let mut Index = 0usize;
 
-    while Index < 694 {
+    while Index < 426 {
         Out[Index] = (STRINGS[ROW_DOMAIN[Index] as usize], STRINGS[ROW_METHOD[Index] as usize], STRINGS[ROW_KIND[Index] as usize]);
 
         Index += 1;
@@ -172,8 +121,8 @@ const EXACT_DOMAINS: &[&str] = &["Authentication", "Clipboard", "Commands", "Con
 
 /// Prefix offsets into EXACT_ROWS per exact domain.
 const EXACT_START: &[u16] = &[
-    0, 19, 23, 30, 38, 63, 68, 73, 86, 93, 94, 95, 100, 414, 415, 425,
-    432, 436, 442, 454, 527, 553, 567, 631, 658, 690,
+    0, 19, 23, 30, 38, 63, 68, 73, 86, 93, 94, 95, 100, 146, 147, 157,
+    164, 168, 174, 186, 259, 285, 299, 363, 390, 422,
 ];
 
 /// Row indices of exact claims grouped by domain.
@@ -188,48 +137,31 @@ const EXACT_ROWS: &[u16] = &[
     115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130,
     131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
     147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162,
-    163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178,
-    179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194,
-    195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
-    211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226,
-    227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242,
-    243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258,
-    259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274,
-    275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290,
-    291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306,
-    307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322,
-    323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338,
-    339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354,
-    355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370,
-    371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386,
-    387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402,
-    403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418,
-    419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434,
-    436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451,
-    452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467,
-    468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483,
-    484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499,
-    500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515,
-    516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531,
-    532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547,
-    548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563,
-    564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579,
-    580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595,
-    596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611,
-    612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627,
-    628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643,
-    644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659,
-    660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675,
-    676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691,
-    692, 693,
+    163, 164, 165, 166, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179,
+    180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195,
+    196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211,
+    212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227,
+    228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243,
+    244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259,
+    260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275,
+    276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291,
+    292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307,
+    308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323,
+    324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339,
+    340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355,
+    356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371,
+    372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387,
+    388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403,
+    404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419,
+    420, 421, 422, 423, 424, 425,
 ];
 
-const fn Build_Exact() -> [&'static str; 690] {
-    let mut Out:[&'static str; 690] = [""; 690];
+const fn Build_Exact() -> [&'static str; 422] {
+    let mut Out:[&'static str; 422] = [""; 422];
 
     let mut Index = 0usize;
 
-    while Index < 690 {
+    while Index < 422 {
         Out[Index] = Rows[EXACT_ROWS[Index] as usize].1;
 
         Index += 1;
@@ -246,8 +178,8 @@ const KIND_DOMAINS: &[&str] = &["Authentication", "Clipboard", "Commands", "Conf
 
 /// Prefix offsets into KIND_ROWS per claim domain.
 const KIND_START: &[u16] = &[
-    0, 19, 23, 30, 38, 63, 68, 73, 86, 93, 94, 95, 96, 98, 103, 417,
-    418, 428, 435, 436, 440, 446, 458, 531, 557, 571, 635, 662, 694,
+    0, 19, 23, 30, 38, 63, 68, 73, 86, 93, 94, 95, 96, 98, 103, 149,
+    150, 160, 167, 168, 172, 178, 190, 263, 289, 303, 367, 394, 426,
 ];
 
 /// Row indices of all claims grouped by domain.
@@ -278,32 +210,15 @@ const KIND_ROWS: &[u16] = &[
     368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383,
     384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399,
     400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415,
-    416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431,
-    432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447,
-    448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463,
-    464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479,
-    480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495,
-    496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511,
-    512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527,
-    528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543,
-    544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559,
-    560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575,
-    576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591,
-    592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607,
-    608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623,
-    624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639,
-    640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655,
-    656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
-    672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687,
-    688, 689, 690, 691, 692, 693,
+    416, 417, 418, 419, 420, 421, 422, 423, 424, 425,
 ];
 
-const fn Build_Kinds() -> [(&'static str, &'static str); 694] {
-    let mut Out:[(&'static str, &'static str); 694] = [("", ""); 694];
+const fn Build_Kinds() -> [(&'static str, &'static str); 426] {
+    let mut Out:[(&'static str, &'static str); 426] = [("", ""); 426];
 
     let mut Index = 0usize;
 
-    while Index < 694 {
+    while Index < 426 {
         let Row = Rows[KIND_ROWS[Index] as usize];
 
         Out[Index] = (Row.1, Row.2);

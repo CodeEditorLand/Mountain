@@ -1,11 +1,13 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Process: process and tunnel channels
+//! # LibraryMountain::IPC::WindServiceHandlers::Process: process channels
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the process-tunnel methods (`ProcessTunnel`), the remote
-//!   tunnel channel (`RemoteTunnel`), the Playwright automation channel
-//!   (`Playwright`), the utility process worker channel
-//!   (`UtilityProcessWorker`) and the MCP management channels (`MCP`).
+//! - `MUST` declare the Playwright automation channel (`Playwright`), the
+//!   utility process worker channel (`UtilityProcessWorker`) and the MCP
+//!   management channels (`MCP`). Remote and process tunnels are not exposed
+//!   as IPC channels: Land ships no tunnel service, tunnel CLI or GitHub
+//!   credentials, and the stock workbench owns extension tunnel providers
+//!   through `MainThreadTunnelService` over the Cocoon-backed ext-host RPC.
 //!
 //! ## Limits
 //!
@@ -20,12 +22,6 @@ pub mod MCP;
 
 /// Playwright automation channel (`playwright`).
 pub mod Playwright;
-
-/// Process tunnel methods on the `process` channel.
-pub mod ProcessTunnel;
-
-/// Remote tunnel channel (`remoteTunnel`).
-pub mod RemoteTunnel;
 
 /// Utility process worker channel (`utilityProcessWorker`).
 pub mod UtilityProcessWorker;

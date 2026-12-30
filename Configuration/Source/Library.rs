@@ -9,8 +9,9 @@
 //!   `Editor`, `Workspace`, `LandFixTier`, `Binary`, `Shim`, `Surface`, `Path`,
 //!   `Tile`, `TileSet`, `Route`, `Boundary`, `Relay`, `VSCode`, `Tables`,
 //!   `Generated`, `Generated_Transport`, `Generated_Fact_Keys`,
-//!   `Generated_ConfigurationModel`, `Generated_DTO`, `Override`, `VSCodeAPI`
-//!   and `ExtHostRPC`; owns `main`.
+//!   `Generated_ConfigurationModel`, `Generated_DecisionPolicy`,
+//!   `Generated_FeatureCore_ServicePlan`, `Generated_DTO`, `Override`,
+//!   `VSCodeAPI` and `ExtHostRPC`; owns `main`.
 //! - `Script` (`Script!`): includes one compiled script from
 //!   `OUT_DIR/<Path>.js` (the build's esbuild output).
 //! - `Tables` (`Tables::AgentDirectories`, `Tables::Constants`,
@@ -31,6 +32,12 @@
 //!   written by `Rest Inspect Fact`; Mountain's configuration provider projects
 //!   its default tree from these tables instead of re-walking extension
 //!   manifests.
+//! - `Generated_DecisionPolicy`: the typed operation-class decision policy
+//!   (`Configuration/Generated/DecisionPolicy/DecisionPolicy.rs`, written by
+//!   `Maintain DecisionPolicy`) compiled and reachable from the crate root.
+//! - `Generated_FeatureCore_ServicePlan`: the typed Rust-eligible service plan
+//!   (`Configuration/Generated/FeatureCore/ServicePlan.rs`, written by
+//!   `Maintain FeatureCore`) compiled and reachable from the crate root.
 //! - `Generated_DTO`: generated DTO aliases over
 //!   `Configuration/Generated/DTO/`.
 //! - `Override` (`Surface_Override`): the authored override tree over
@@ -274,10 +281,11 @@ pub mod Generated;
 pub mod Generated_Transport;
 
 /// Generated dispatch graph rows
-/// (`Configuration/Generated/Transport/DispatchGraph.rs`): one typed row per
-/// transport manifest entry plus the `Swallow/<pattern>` provider-policy rows
-/// the Track/Effect `Shim` domain and `Shim::SwallowMap` read instead of a
-/// second rule table.
+/// (`Configuration/Generated/Transport/DispatchGraph.rs`): the compact
+/// `SkyEvent/` rows plus the `Swallow/<pattern>` provider-policy rows the
+/// Track/Effect `Shim` domain and `Shim::SwallowMap` read instead of a second
+/// rule table. Every other transport manifest entry stays owned by
+/// `Generated_Transport` and is not repeated here.
 #[path = "../Generated/Transport/DispatchGraph.rs"]
 pub mod Generated_Transport_DispatchGraph;
 
@@ -293,6 +301,24 @@ pub mod Generated_Transport_DispatchGraph;
 /// exists in Mountain.
 #[path = "../Generated/FeatureCore/Manifest.rs"]
 pub mod Generated_FeatureCore;
+
+/// Generated Rust-eligible service plan
+/// (`Configuration/Generated/FeatureCore/ServicePlan.rs`, written by
+/// `Maintain FeatureCore`): typed `SERVICE_PLAN` rows with `Rows`, `Find` and
+/// `Rust_Eligible` lookups. Wired at the crate root so the generated projection
+/// is compiled and reachable as `LibraryMountain::Generated_FeatureCore_ServicePlan::*`.
+#[path = "../Generated/FeatureCore/ServicePlan.rs"]
+pub mod Generated_FeatureCore_ServicePlan;
+
+/// Generated operation-class decision policy
+/// (`Configuration/Generated/DecisionPolicy/DecisionPolicy.rs`, written by
+/// `Maintain DecisionPolicy`): the typed Rust projection of the authored
+/// `Hosted::Backoff::Policy` operation classes. Wired at the crate root so the
+/// generated projection is compiled and reachable as
+/// `LibraryMountain::Generated_DecisionPolicy::*`; no second operation-class
+/// table exists in Mountain.
+#[path = "../Generated/DecisionPolicy/DecisionPolicy.rs"]
+pub mod Generated_DecisionPolicy;
 
 /// Generated fact-derived key tables (`Configuration/Generated/Fact/Keys.rs`,
 /// written by `Maintain FactKeys`): the SCM protocol methods and the

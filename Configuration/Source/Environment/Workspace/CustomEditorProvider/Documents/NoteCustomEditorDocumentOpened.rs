@@ -1,6 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorDocumentOpened: leaf
 
-/// Records `ResourceOpened` and returns the new state.
+/// Records `ResourceOpened` (with the restore backup id when opening from a backup) and returns the new state.
 pub fn Fn(
 	ViewType:&str,
 
@@ -9,10 +9,14 @@ pub fn Fn(
 	Sidecar:&str,
 
 	IsEditable:bool,
+
+	BackupID:Option<String>,
 ) -> CustomEditorDocumentState {
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
-	let State = NewDocumentState(ViewType, Resource, Sidecar, IsEditable);
+	let mut State = NewDocumentState(ViewType, Resource, Sidecar, IsEditable);
+
+	State.BackupIdentifier = BackupID;
 
 	WithDocuments(|Documents| {
 		let _ = Documents.insert(Key, State.clone());

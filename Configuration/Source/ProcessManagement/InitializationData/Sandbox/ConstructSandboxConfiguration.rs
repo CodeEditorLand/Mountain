@@ -196,7 +196,7 @@ pub async fn Fn(
 	// else the value baked from the resolved profile/overlay env. Reading the
 	// raw process env here ignored the resolved variant whenever the packaged
 	// binary was launched without re-exporting `ProductFlavor`.
-	let Variant:String = crate::LandFixTier::Resolve("ProductFlavor")
+	let Variant:String = crate::LandFixTier::Baked.Resolve("ProductFlavor")
 		.filter(|Each| !Each.is_empty())
 		.unwrap_or_default();
 
@@ -226,7 +226,7 @@ pub async fn Fn(
 		M!(Take_Some_Or(
 			Frozen(Field),
 			Each,
-			M!(crate::LandFixTier::Resolve(Env_Key) |> Default)
+			M!(crate::LandFixTier::Baked.Resolve(Env_Key) |> Default)
 		))
 	};
 

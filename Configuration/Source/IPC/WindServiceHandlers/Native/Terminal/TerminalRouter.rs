@@ -13,7 +13,11 @@
 //! - `localPty:updateProperty` forwards property 2/3 (title) as
 //!   `$acceptTerminalTitleChange` and property 5 (shell type) as
 //!   `$acceptTerminalShellType` to Cocoon in addition to storing the value and
-//!   emitting `sky://terminal/property-changed`.
+//!   emitting `sky://terminal/property-changed`; the Cocoon notification is
+//!   fallback-only and suppressed while
+//!   `Cocoon::NativeExtensionHostRPC::IsActive()` (the stock renderer's
+//!   `MainThreadTerminalService` owns title/shell-type/active/shell-integration
+//!   forwarding on the native path).
 //! - `localPty:installAutoReply` accepts the object payload (`{ match, answer |
 //!   reply, useCustomAnswer }`) and the upstream positional `[match, reply,
 //!   useCustomAnswer?]` shape, ignores an empty match or answer, and stores the
@@ -55,23 +59,30 @@
 /// With the feature off the original direct
 /// `SendNotification::Fn(...).await` call is preserved and its result is
 /// ignored, exactly like the `let _ =` sites it replaces.
+///
+/// Under the native extension-host RPC relay the stock renderer's
+/// `MainThreadTerminalService` / `MainThreadTerminalShellIntegration` own these
+/// flows, so the macro expands to a no-op; the non-native fallback keeps the
+/// Cocoon notification.
 macro_rules! NotifyCocoon {
 
 	($Method:expr, $Payload:expr) => {{
-		#[cfg(feature = "ReactorBestEffort")]
-		{
-			crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify("cocoon-main", $Method, $Payload);
+		if !crate::IPC::WindServiceHandlers::ExtensionManagement::Cocoon::NativeExtensionHostRPC::IsActive() {
+			#[cfg(feature = "ReactorBestEffort")]
+			{
+				crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify("cocoon-main", $Method, $Payload);
+			}
+
+			#[cfg(not(feature = "ReactorBestEffort"))]
+			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+
+				$Method.to_string(),
+
+				$Payload,
+			)
+			.await;
 		}
-
-		#[cfg(not(feature = "ReactorBestEffort"))]
-		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
-
-			$Method.to_string(),
-
-			$Payload,
-		)
-		.await;
 	}};
 }
 

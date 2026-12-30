@@ -4,7 +4,7 @@
 /// overrides the generated environment table), lowercased and validated,
 /// falling back to the generated `ProductURLProtocol` identity constant.
 pub fn Fn() -> String {
-	let Candidate = crate::LandFixTier::Resolve("ProductURLProtocol")
+	let Candidate = crate::LandFixTier::Baked.Resolve("ProductURLProtocol")
 		.unwrap_or_else(|| {
 			Common::Generated::ProductIdentity::ProductURLProtocol.to_string()
 		});

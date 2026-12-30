@@ -18,7 +18,6 @@ fn Fn() {
 	);
 
 	for Name in [
-		"MainThreadChat",
 		"MainThreadLanguageModels",
 		"MainThreadNotebooks",
 		"MainThreadTesting",
@@ -43,17 +42,13 @@ fn Fn() {
 		}
 	}
 
-	assert!(!Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat",
-	).contains("fn HandleValue("));
-
 	let Testing = Read_Tree(
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadTesting",
 	);
 
-	assert!(!Testing.contains("fn RunStatusFromResults("));
+	assert!(Testing.contains("\"cancelExtensionTestRun\""));
 
-	assert!(Testing.contains("RunStatusFromResults,"));
+	assert!(!Testing.contains("\"registerTestController\""));
 
 	assert!(
 		Read_Tree("Configuration/Source/Environment/Runtime/TestProvider")
@@ -64,12 +59,40 @@ fn Fn() {
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
 	);
 
-	assert!(!Services.contains("fn EmitCommentsChanged("));
+	assert!(!Services.contains("\"setTunnelProvider\""));
+
+	assert!(!Services.contains("\"computeDocumentDiff\""));
+
+	let LanguageModels = Read_Tree(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels",
+	);
+
+	assert!(LanguageModels.contains("\"startAISettingsSearch\""));
+
+	assert!(!LanguageModels.contains("\"registerLanguageModelProvider\""));
+
+	let Notebooks = Read_Tree(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
+	);
+
+	assert!(!Notebooks.contains("\"tryOpenNotebook\""));
+
+	let Editors = Read_Tree(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors",
+	);
+
+	assert!(!Editors.contains("\"tryInsertSnippet\""));
 
 	assert!(
-		Services.contains(
-			"Environment::CommentsProvider::Emit::EmitCommentsChanged"
-		)
+		!std::path::Path::new(&Root()).join(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat.rs"
+		).exists()
+	);
+
+	assert!(
+		!std::path::Path::new(&Root()).join(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/CreateEffect.rs"
+		).exists()
 	);
 
 	let Auth = Read_Tree(
@@ -92,7 +115,6 @@ fn Fn() {
 	);
 
 	for Owned in [
-		"\"registerAgent\"",
 		"\"tryCreateNotebook\"",
 		"\"registerTestController\"",
 		"\"registerLanguageModelProvider\"",
@@ -100,7 +122,6 @@ fn Fn() {
 		"\"updateCommentThread\"",
 		"\"publishTestRunProfile\"",
 		"\"registerNotebookSerializer\"",
-		"\"provideCustomAgents\"",
 	] {
 		assert!(
 			!MainThread.contains(Owned),

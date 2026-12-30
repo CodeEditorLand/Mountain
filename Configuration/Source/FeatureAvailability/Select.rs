@@ -17,7 +17,7 @@
 //! ## Limits
 //!
 //! - Reads the runtime environment only through the generated `Runtime`
-//!   selectors and `LandFixTier::Resolve("ProductFlavor")`; it does not read
+//!   selectors and `LandFixTier::Baked.Resolve("ProductFlavor")`; it does not read
 //!   Cargo features directly (the generated compile-time feature constants are
 //!   the one gate reader).
 //! - Selection is a snapshot: environment changes after first access do not
@@ -41,7 +41,7 @@ pub struct Selection {
 
 /// Selects the generated profile snapshot for the running build.
 pub fn Fn() -> Selection {
-	let Flavor = crate::LandFixTier::Resolve("ProductFlavor");
+	let Flavor = crate::LandFixTier::Baked.Resolve("ProductFlavor");
 
 	match Runtime::Profile::Select(Flavor.as_deref()) {
 		Some(Selected) => {

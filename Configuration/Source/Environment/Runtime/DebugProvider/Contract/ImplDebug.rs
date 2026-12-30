@@ -12,6 +12,12 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal(
+				"Debug::RegisterDebugConfigurationProvider",
+			));
+		}
+
 		RegisterDebugConfigurationProvider::Fn(
 			self,
 			DebugType,
@@ -31,6 +37,12 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal(
+				"Debug::RegisterDebugAdapterDescriptorFactory",
+			));
+		}
+
 		RegisterDebugAdapterDescriptorFactory::Fn(
 			self,
 			DebugType,
@@ -48,6 +60,10 @@ impl Debug::Trait for MountainEnvironment {
 
 		Configuration:Value,
 	) -> Result<String, Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal("Debug::StartDebugging"));
+		}
+
 		let SessionID = StartDebugging::Fn::Fn(
 			self,
 			FolderURI.clone(),
@@ -87,6 +103,10 @@ impl Debug::Trait for MountainEnvironment {
 
 		Arguments:Value,
 	) -> Result<Value, Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal("Debug::SendCommand"));
+		}
+
 		SendCommand::Fn(self, SessionID, Command, Arguments).await
 	}
 
@@ -96,6 +116,10 @@ impl Debug::Trait for MountainEnvironment {
 
 		SessionID:String,
 	) -> Result<(), Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal("Debug::StopDebugging"));
+		}
+
 		let StoppedSidecar = self
 			.ApplicationState
 			.Feature
@@ -168,6 +192,10 @@ impl Debug::Trait for MountainEnvironment {
 
 	/// Returns every tracked debug session.
 	async fn GetDebugSessions(&self) -> Result<Vec<Value>, Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Ok(Vec::new());
+		}
+
 		let State = &self.ApplicationState.Feature.Debug;
 
 		let Active = State.GetActiveDebugSessionID();
@@ -190,6 +218,10 @@ impl Debug::Trait for MountainEnvironment {
 
 	/// Returns every stored breakpoint.
 	async fn GetBreakpoints(&self) -> Result<Vec<Value>, Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal("Debug::GetBreakpoints"));
+		}
+
 		Ok(self.ApplicationState.Feature.Debug.GetBreakpoints())
 	}
 
@@ -200,6 +232,10 @@ impl Debug::Trait for MountainEnvironment {
 
 		Breakpoints:Vec<Value>,
 	) -> Result<(), Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal("Debug::AddBreakpoints"));
+		}
+
 		let Entries = BreakpointEntries::Fn(&Breakpoints);
 
 		if Entries.is_empty() {
@@ -234,6 +270,10 @@ impl Debug::Trait for MountainEnvironment {
 
 		Breakpoints:Vec<Value>,
 	) -> Result<(), Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal("Debug::RemoveBreakpoints"));
+		}
+
 		let mut IDs:Vec<String> = Breakpoints
 			.iter()
 			.filter_map(|Each| {
@@ -312,6 +352,12 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal(
+				"Debug::RegisterDebugAdapterTrackerFactory",
+			));
+		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -342,6 +388,12 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal(
+				"Debug::RegisterDebugVisualizationProvider",
+			));
+		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.DebugVisualizers,
 			Insert(
@@ -368,6 +420,12 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal(
+				"Debug::RegisterDebugVisualizationTreeProvider",
+			));
+		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -401,6 +459,10 @@ impl Debug::Trait for MountainEnvironment {
 
 		Context:Option<String>,
 	) -> Result<Value, Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Err(StockDebugOwnerRefusal("Debug::Evaluate"));
+		}
+
 		let State = &self.ApplicationState.Feature.Debug;
 
 		if State.GetDebugSession(&SessionID).is_none()
@@ -460,6 +522,10 @@ impl Debug::Trait for MountainEnvironment {
 	async fn GetActiveDebugSession(
 		&self,
 	) -> Result<Option<Value>, Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Ok(None);
+		}
+
 		let State = &self.ApplicationState.Feature.Debug;
 
 		if let Some(ActiveID) = State.GetActiveDebugSessionID() {
@@ -504,6 +570,10 @@ impl Debug::Trait for MountainEnvironment {
 	async fn GetActiveStackItem(
 		&self,
 	) -> Result<Option<Value>, Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Ok(None);
+		}
+
 		let State = &self.ApplicationState.Feature.Debug;
 
 		let Some(Item) = State.GetActiveStackItem() else {
@@ -530,6 +600,10 @@ impl Debug::Trait for MountainEnvironment {
 	async fn GetActiveDebugConsole(
 		&self,
 	) -> Result<Option<Value>, Error_Common::Enum> {
+		if IsStockDebugOwner() {
+			return Ok(None);
+		}
+
 		let State = &self.ApplicationState.Feature.Debug;
 
 		if let Some(ActiveID) = State.GetActiveDebugSessionID() {
@@ -846,10 +920,12 @@ use super::super::{
 		SessionDTOOf::Fn as SessionDTOOf,
 		SessionValue::Fn as SessionValue,
 	},
+	IsStockDebugOwner,
 	RegisterDebugAdapterDescriptorFactory,
 	RegisterDebugConfigurationProvider,
 	SendCommand,
 	StartDebugging,
+	StockDebugOwnerRefusal,
 	StopDebugging,
 };
 use crate::{

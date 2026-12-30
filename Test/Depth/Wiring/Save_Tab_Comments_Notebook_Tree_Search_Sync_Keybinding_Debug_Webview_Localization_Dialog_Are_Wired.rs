@@ -39,20 +39,12 @@ fn Fn() {
 		],
 	);
 
-	Contains_All(
-		&Read_Tree(
+	assert!(
+		!Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors",
-		),
-		"MainThreadEditors.rs",
-		&[
-			"\"sky://editor/tab-close\"",
-			"\"sky://editor/tab-group-close\"",
-			"\"tabIDs\": Requested",
-			"\"tabs\": CloseEntries",
-			"\"groupIDs\": Requested",
-			"\"groups\": CloseGroups",
-			"\"preserveFocus\": PreserveFocus",
-		],
+		)
+		.contains("\"sky://editor/tab-close\""),
+		"stock renderer owns the tab close flow; the refused MainThreadEditors arms are gone"
 	);
 
 	Contains_All(
@@ -179,12 +171,14 @@ fn Fn() {
 		),
 		"MainThreadNotebooks.rs",
 		&[
-			"EmitNotebookEditorProperties::Fn",
-			"\"sky://notebook/editor-properties-changed\"",
-			"EmitNotebookDocumentChanged::Fn",
-			"\"sky://notebook/document-changed\"",
-			"\"rawEvents\": RawEvents",
-			"\"versionId\"",
+			"NotifyExtHost::Fn",
+			"\"ExtHostNotebook$acceptDocumentAndEditorsDelta\"",
+			"\"ExtHostNotebook$notebookToData\"",
+			"\"sky://workspace/save\"",
+			"SkyEvent::Enum::NotebookClosed.AsStr()",
+			"SkyEvent::Enum::NotebookCellStatusBar.AsStr()",
+			"\"ExtHostNotebookKernels$provideKernelSourceActions\"",
+			"\"ExtHostNotebookKernels$provideVariables\"",
 		],
 	);
 
@@ -192,12 +186,20 @@ fn Fn() {
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts"),
 		"InstallNotebooks.ts",
 		&[
-			"\"sky://notebook/editor-properties-changed\"",
-			"\"sky://notebook/document-changed\"",
-			"ForwardEditorProperties",
+			"IsNativeExtensionHostRPC()",
+			"NativeExtensionHostOwnsNotebooks",
+			"SkyEvent.NotebookOpened",
+			"SkyEvent.NotebookClosed",
+			"SkyEvent.NotebookCellStatusBar",
 			"ExtHostNotebookEditors$acceptEditorPropertiesChanged",
 			"ExtHostNotebookEditors$acceptEditorViewColumns",
 			"ExtHostNotebookDocuments$acceptModelChanged",
+			"NotebookCellsChangeKind.Output",
+			"NotebookCellsChangeKind.OutputItem",
+			"\"sky:notebook:closed\"",
+			"\"sky:notebook:provideKernelSourceActions\"",
+			"\"sky:notebook:provideVariables\"",
+			"\"sky:notebook:postRendererMessage\"",
 		],
 	);
 
@@ -402,16 +404,25 @@ fn Fn() {
 
 	Contains_All(
 		&Read(
+			"../Common/Configuration/Source/Domain/UpdateSignature/Verify.rs",
+		),
+		"Common UpdateSignature/Verify.rs",
+		&[
+			"LAND_UPDATE_PUBLIC_KEY",
+			"Invalid LAND_UPDATE_PUBLIC_KEY (base64)",
+			"ring::signature::{ED25519, UnparsedPublicKey}",
+			"UnparsedPublicKey::new(&ED25519, &PublicKey)",
+			"Update signature did not verify for {:?}",
+		],
+	);
+
+	Contains_All(
+		&Read(
 			"../Air/Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs",
 		),
-		"Air UpdateManager.rs",
+		"Air UpdateManager VerifySignature.rs",
 		&[
-			"async fn VerifySignature(",
-			"LAND_UPDATE_PUBLIC_KEY",
-			"refusing to verify a signed update",
-			"ring::signature::UnparsedPublicKey::new",
-			"&ring::signature::ED25519",
-			"Update signature did not verify for {:?}",
+			"Common::Domain::UpdateSignature::Verify::Fn(file_path, signature)",
 		],
 	);
 }

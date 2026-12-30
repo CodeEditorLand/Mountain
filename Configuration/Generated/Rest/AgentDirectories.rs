@@ -119,7 +119,7 @@ const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static s
 }
 
 const fn Build_Rows() -> [Row; 32] {
-	let mut Rows: [Row; 32] = [Row {
+	let mut Built: [Row; 32] = [Row {
 		Path: "",
 		Create: false,
 		Benign: "",
@@ -130,7 +130,7 @@ const fn Build_Rows() -> [Row; 32] {
 	let mut Index = 0usize;
 
 	while Index < 32 {
-		Rows[Index] = Row {
+		Built[Index] = Row {
 			Path: Text(STRINGS, ROW_PATH, Index),
 			Create: ROW_CREATE[Index],
 			Benign: Text(STRINGS, ROW_BENIGN, Index),
@@ -141,5 +141,5 @@ const fn Build_Rows() -> [Row; 32] {
 		Index += 1;
 	}
 
-	Rows
+	Built
 }

@@ -12,42 +12,35 @@ pub(crate) async fn Fn(
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match command {
-		// `debug:startDebugging` / Grove `debug.startDebugging`: run the
-		// shared Debug.Start effect (session registration and optional DAP
-		// adapter spawn). The colon wire still relays to Cocoon; the Grove
-		// dot wire is answered natively.
-		Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging
-		| "debug.startDebugging" => {
-			let IsRelay = command
-				== Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging;
+		// Grove dot wire `debug.startDebugging`: run the shared Debug.Start effect
+		// (session registration and optional DAP adapter spawn) and return its
+		// outcome. Under native extension-host RPC the provider boundary refuses
+		// Mountain-native debug sessions with a structured NotImplemented result
+		// (stock MainThreadDebugService owns debug there); the legacy colon IPC
+		// wire below only relays to Cocoon.
+		"debug.startDebugging" => {
+			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
-			let (Folder, Config) = if IsRelay {
-				(ArgStringOr(&Arguments, 0, ""), ArgVal(&Arguments, 1))
-			} else {
-				let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+			let Folder = Payload
+				.get("folderUri")
+				.or_else(|| Payload.get("folder"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
 
-				(
-					Payload
-						.get("folderUri")
-						.or_else(|| Payload.get("folder"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
-					Payload
-						.get("config")
-						.or_else(|| Payload.get("configuration"))
-						.cloned()
-						.or_else(|| Arguments.get(1).cloned())
-						.or_else(|| {
-							let LooksLikeConfig = Payload.get("type").is_some()
-								|| Payload.get("request").is_some()
-								|| Payload.get("name").is_some();
+			let Config = Payload
+				.get("config")
+				.or_else(|| Payload.get("configuration"))
+				.cloned()
+				.or_else(|| Arguments.get(1).cloned())
+				.or_else(|| {
+					let LooksLikeConfig = Payload.get("type").is_some()
+						|| Payload.get("request").is_some()
+						|| Payload.get("name").is_some();
 
-							LooksLikeConfig.then(|| Payload.clone())
-						})
-						.unwrap_or_else(|| json!({ "type": "node" })),
-				)
-			};
+					LooksLikeConfig.then(|| Payload.clone())
+				})
+				.unwrap_or_else(|| json!({ "type": "node" }));
 
 			let Outcome = match crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::Fn::<tauri::Wry>(
 				"Debug.Start",
@@ -59,60 +52,48 @@ pub(crate) async fn Fn(
 				Some(Err(Error)) => Err(Error),
 
 				None => Err(
-					"debug:startDebugging: Debug.Start effect unavailable"
+					"debug.startDebugging: Debug.Start effect unavailable"
 						.to_string(),
 				),
 			};
 
-			if IsRelay {
-				M!(&Outcome |> Best_Effort(|Error| dev_log!(
-					"exthost",
-
-					"warn: debug:startDebugging effect failed: {}",
-
-					Error
-				)));
-
-				Some(
-					super::ForwardToCocoon::Fn("debug", command, Arguments)
-						.await,
-				)
-			} else {
-				Some(Outcome.map(|_| json!(true)))
-			}
+			Some(Outcome.map(|_| json!(true)))
 		},
 
-		// `debug:stopDebugging` / Grove `debug.stopDebugging`: run the shared
-		// Debug.Stop effect (DAP disconnect, session teardown, Cocoon
-		// termination notice). The colon wire still relays to Cocoon.
-		Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging
-		| "debug.stopDebugging" => {
-			let IsRelay = command
-				== Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging;
+		// `debug:startDebugging`: legacy colon IPC wire, the ext-host relay. Stock
+		// `MainThreadDebugService` / Cocoon owns ext-host debug sessions, so the
+		// colon wire only forwards; the native `Debug.Start` effect belongs to the
+		// Grove dot wire above.
+		Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging => {
+			Some(
+				super::ForwardToCocoon::Fn("debug", command, Arguments)
+					.await,
+			)
+		},
 
-			let SessionID = if IsRelay {
-				ArgStringOr(&Arguments, 0, "")
-			} else {
-				let Primary =
-					super::PayloadText::Fn(&Arguments, "sessionId", 0);
+		// Grove dot wire `debug.stopDebugging`: run the shared Debug.Stop effect
+		// (DAP disconnect, session teardown, Cocoon termination notice); refused
+		// with a structured NotImplemented result under native extension-host RPC
+		// like `debug.startDebugging`.
+		"debug.stopDebugging" => {
+			let Primary = super::PayloadText::Fn(&Arguments, "sessionId", 0);
 
-				if Primary.is_empty() {
-					let Alt = super::PayloadText::Fn(&Arguments, "id", 0);
+			let SessionID = if Primary.is_empty() {
+				let Alt = super::PayloadText::Fn(&Arguments, "id", 0);
 
-					if Alt.is_empty() {
-						RunTime
-							.Environment
-							.ApplicationState
-							.Feature
-							.Debug
-							.GetActiveDebugSessionID()
-							.unwrap_or_default()
-					} else {
-						Alt
-					}
+				if Alt.is_empty() {
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.GetActiveDebugSessionID()
+						.unwrap_or_default()
 				} else {
-					Primary
+					Alt
 				}
+			} else {
+				Primary
 			};
 
 			let Outcome = match crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::Fn::<tauri::Wry>(
@@ -125,27 +106,21 @@ pub(crate) async fn Fn(
 				Some(Err(Error)) => Err(Error),
 
 				None => Err(
-					"debug:stopDebugging: Debug.Stop effect unavailable"
+					"debug.stopDebugging: Debug.Stop effect unavailable"
 						.to_string(),
 				),
 			};
 
-			if IsRelay {
-				M!(&Outcome |> Best_Effort(|Error| dev_log!(
-					"exthost",
+			Some(Outcome.map(|_| json!(null)))
+		},
 
-					"warn: debug:stopDebugging effect failed: {}",
-
-					Error
-				)));
-
-				Some(
-					super::ForwardToCocoon::Fn("debug", command, Arguments)
-						.await,
-				)
-			} else {
-				Some(Outcome.map(|_| json!(null)))
-			}
+		// `debug:stopDebugging`: legacy colon IPC wire, the ext-host relay; the
+		// native `Debug.Stop` effect belongs to the Grove dot wire above.
+		Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging => {
+			Some(
+				super::ForwardToCocoon::Fn("debug", command, Arguments)
+					.await,
+			)
 		},
 
 		// `debug:addBreakpoints`: delegate to the debug provider so the one
@@ -282,20 +257,22 @@ pub(crate) async fn Fn(
 			Some(Ok(super::SourceURI::Fn(&Source, &SessionID)))
 		},
 
-		// `debug:getSessions`: provider sessions when Mountain tracks any;
-		// otherwise relay to Cocoon for extension-host-owned sessions.
+		// `debug:getSessions`: stock `MainThreadDebugService` / Cocoon owns
+		// extension-host debug sessions, so relay first. Only when Cocoon returns
+		// no session list (disconnected or null) fall back to the Mountain
+		// provider's native sessions.
 		Store::Foundation::Vocabulary::IPC::Debug_Get_Sessions => {
-			match RunTime.Environment.GetDebugSessions().await {
-				Ok(Sessions) if !Sessions.is_empty() => {
-					Some(Ok(json!(Sessions)))
-				},
+			match super::ForwardToCocoon::Fn("debug", command, Arguments).await {
+				Ok(Value::Null) => Some(
+					RunTime
+						.Environment
+						.GetDebugSessions()
+						.await
+						.map(|Sessions| json!(Sessions))
+						.map_err(|Error| format!("{}: {:?}", command, Error)),
+				),
 
-				_ => {
-					Some(
-						super::ForwardToCocoon::Fn("debug", command, Arguments)
-							.await,
-					)
-				},
+				Other => Some(Other),
 			}
 		},
 
@@ -567,14 +544,4 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use Common::Debug::Trait as _;
 
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::{
-		CocoonPayload,
-		JSONValueHelpers::{
-			ArgStringOr::Fn as ArgStringOr,
-			ArgVal::Fn as ArgVal,
-		},
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

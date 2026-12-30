@@ -18,15 +18,18 @@ pub fn Fn() -> Option<PathBuf> {
 			continue;
 		}
 
-		// A `<name>.sha256` sidecar is verification metadata, never an
-		// installer, even when its name carries a version-like run.
-		// A `.<name>.<pid>.partial` file is an unfinished `Download_Asset`
-		// write, never a downloadable update either.
+		// A `<name>.sha256`, `<name>.asc` or `<name>.sig` sidecar is
+		// verification metadata, never an installer, even when its name
+		// carries a version-like run. A `.<name>.<pid>.partial` file is an
+		// unfinished `Download_Asset` write, never a downloadable update
+		// either.
 		if Path
 			.extension()
 			.and_then(|Extension| Extension.to_str())
 			.map(|Extension| {
 				Extension.eq_ignore_ascii_case("sha256")
+					|| Extension.eq_ignore_ascii_case("asc")
+					|| Extension.eq_ignore_ascii_case("sig")
 					|| Extension.eq_ignore_ascii_case("partial")
 			})
 			.unwrap_or(false)

@@ -173,8 +173,6 @@ impl Default for Struct {
 
 			LanguageStatusItems:Registry::new(),
 
-			QuickDiffProviders:Registry::new(),
-
 			QuickPickSessions:Registry::new(),
 
 			TerminalCompletionProviders:Registry::new(),

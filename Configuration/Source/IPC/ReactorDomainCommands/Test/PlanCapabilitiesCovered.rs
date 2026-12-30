@@ -188,8 +188,9 @@ fn Fn() {
 		);
 	}
 
-	// Provider-relay wires whose Echo arms forward to Cocoon (auth:*,
-	// scm:createSourceControl, the debug relay wires, decorations:get), the
+	// Provider-relay wires whose Echo arms await provider callbacks or forward
+	// to Cocoon (auth:*, scm:createSourceControl, the debug relay wires,
+	// decorations:get), the
 	// Task router wires without a Vocabulary/Channel constant
 	// (tasks:fetchTasks, tasks:taskExecutions) and the high-frequency
 	// shadowed wires stay outside this descriptor table.

@@ -13,12 +13,12 @@
 //!   for kernel source actions and notebook variables.
 //! - `PullKernelSourceActions::Fn`/`PullKernelVariables::Fn`: pull helpers that
 //!   store results in `Notebooks.KernelSourceActions`/`Notebooks.Variables`.
-//! - `NextVariablesRequestID::Static`: monotonic variable request id counter.
 //!
 //! ## Limits
 //!
 //! - Helpers read and update `ApplicationState.Feature.MainThread.Notebooks`;
-//!   kernel selection and execution remain workbench-owned.
+//!   kernel selection and execution are stock-renderer-owned (`MainThreadNotebookKernels`);
+//!   these entry points serve only Mountain-origin `sky:notebook:*` callers.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
@@ -46,7 +46,3 @@ pub mod PullKernelSourceActions;
 /// Kernel variable pull helper.
 #[path = "Kernel/PullKernelVariables.rs"]
 pub mod PullKernelVariables;
-
-/// Variable request id counter.
-#[path = "Kernel/NextVariablesRequestID.rs"]
-pub mod NextVariablesRequestID;

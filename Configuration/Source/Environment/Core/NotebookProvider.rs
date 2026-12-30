@@ -3,9 +3,15 @@
 //! ## Contract
 //!
 //! - `OpenNotebookDocument`: registers (or returns) the notebook document in
-//!   `ApplicationState.Feature.MainThread.Notebooks.Documents`, emits
+//!   `ApplicationState.Feature.MainThread.Notebooks.Documents`, announces a
+//!   newly created document to the extension host with
+//!   `ExtHostNotebook$acceptDocumentAndEditorsDelta` (`addedDocuments` built by
+//!   `MainThreadNotebooks::Document::NotebookModelAddData::Fn`), emits
 //!   `sky://notebook/opened` and `sky://editor/openDocument` and returns the
-//!   canonical `URL`.
+//!   canonical `URL`. This is the live Mountain-origin owner of the ext-host
+//!   open announcement: the MainThread notebook wire methods (`tryOpenNotebook`
+//!   and friends) are stock-renderer-owned and refused by the Mountain
+//!   ownership gate.
 //! - `SaveNotebookDocument`: serializes the stored document through its
 //!   matching serializer (`MainThreadNotebooks::Document::SaveNotebook::Fn` ->
 //!   `ExtHostNotebook$notebookToData`) and sends the real bytes to Sky's
@@ -14,15 +20,13 @@
 //!   run time it falls back to the local state update.
 //! - `ApplyNotebookDocumentChanges`: records the new version and the applied
 //!   changes on the document, marks it dirty with `state: "edited"`; creates a
-//!   minimal document when the notebook was not opened through this provider,
-//!   and clears the `synthetic` flag of a document created on demand by
-//!   `MainThreadNotebooks::CreateEffect::Fn` (`createExecution`) once real
-//!   cells arrive.
+//!   minimal document when the notebook was not opened through this provider
+//!   and clears the `synthetic` flag once real cells arrive.
 //! - Document lifecycle state is stored in `Document.state`: `opened`
 //!   (created), `hydrated` (serializer content stored by
 //!   `MainThreadNotebooks::Document::HydrateNotebookFromEnvironment::Fn`),
-//!   `edited` (`ApplyNotebookDocumentChanges` or execution output projection),
-//!   `saved` (`SaveNotebookDocument`) and removed by the
+//!   `edited` (`ApplyNotebookDocumentChanges`), `saved`
+//!   (`SaveNotebookDocument`) and removed by the
 //!   `MainThreadNotebooks::Kernel::CloseNotebook::Fn` effect.
 //! - `RegisterNotebookSerializer` / `RegisterNotebookController` /
 //!   `RegisterNotebookRenderer` / `RegisterNotebookCellStatusBarItemProvider` /
@@ -40,19 +44,20 @@
 //!
 //! ## Limits
 //!
-//! - Notebook execution and kernel lifecycle stay in the MainThread notebook
-//!   effect family; this provider exposes document state and registrations.
+//! - Notebook execution and kernel lifecycle are stock-renderer-owned
+//!   (`MainThreadNotebookKernels`); this provider exposes document state,
+//!   registrations and the Mountain-origin `sky:notebook:*` helpers.
 //! - Cell backing-document URIs are derived from the cell's `document`/
 //!   `documentUri`/`uri` field or synthesized as `<notebook>#cell-<index>`.
 //! - The `OnDid*` methods record listener handles in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
-//!   nothing; notebook delivery uses the channels emitted by
-//!   `MainThreadNotebooks`: `sky://notebook/opened`, `sky://notebook/closed`,
-//!   `sky://notebook/cell-status-bar`,
-//!   `sky://notebook/editor-properties-changed`,
-//!   `sky://notebook/document-changed` and the kernel lifecycle channels
-//!   `sky://notebook/kernel-registered`, `sky://notebook/kernel-updated`,
-//!   `sky://notebook/kernel-removed` and `sky://notebook/kernel-affinity`.
+//!   nothing; Mountain-origin notebook delivery uses the live channels
+//!   `sky://notebook/opened` (this provider and
+//!   `MainThreadNotebooks::Document::HydrateNotebookFromEnvironment::Fn`),
+//!   `sky://notebook/closed` (`Kernel::CloseNotebook::Fn`) and
+//!   `sky://notebook/cell-status-bar` (`Document::ProvideCellStatusBar::Fn`).
+//!   Stock `MainThreadNotebook*` owns the ext-host document/editor/kernel
+//!   channels in native extension-host RPC.
 //! - Serializer and cell-status-bar registrations are stored here; the reverse
 //!   `$dataToNotebook`/`$notebookToData`/ `$provideNotebookCellStatusBarItems`
 //!   calls are issued by `MainThreadNotebooks`'
@@ -102,7 +107,11 @@ impl Notebook::Trait for MountainEnvironment {
 
 		let State = &self.ApplicationState.Feature.MainThread.Notebooks;
 
+		let mut Added = false;
+
 		if !State.Documents.Contains(&Key) {
+			Added = true;
+
 			let Options = Options.unwrap_or_else(|| json!({}));
 
 			let ViewType = Options
@@ -138,6 +147,8 @@ impl Notebook::Trait for MountainEnvironment {
 
 		// Hydrate a file-backed notebook through the matching registered
 		// serializer (bytes read via the file service) before announcing it.
+		let URIValue = json!(Key);
+
 		{
 			let ViewType = State
 				.Documents
@@ -150,8 +161,6 @@ impl Notebook::Trait for MountainEnvironment {
 				})
 				.unwrap_or_default();
 
-			let URIValue = json!(Key);
-
 			let _ = crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::HydrateNotebookFromEnvironment::Fn(
 				self,
 
@@ -160,6 +169,31 @@ impl Notebook::Trait for MountainEnvironment {
 				&URIValue,
 
 				&ViewType,
+			)
+			.await;
+		}
+
+		// Announce a newly created document to the extension host so
+		// `onDidOpenNotebookDocument` fires there with the hydrated cells. The
+		// MainThread `tryOpenNotebook` arm that used to own this announcement is
+		// refused by the stock-renderer ownership gate; this provider is the live
+		// owner for the Mountain-origin `Notebook::Trait` path.
+		if Added {
+			let Document = State.Documents.Get(&Key).unwrap_or(Value::Null);
+
+			let _ = crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Transport::NotifyExtHost::Fn(
+				"ExtHostNotebook$acceptDocumentAndEditorsDelta",
+				json!({
+					"value": {
+						"addedDocuments": [
+							crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::NotebookModelAddData::Fn(
+								&Document,
+								&URIValue,
+								&Key,
+							)
+						],
+					},
+				}),
 			)
 			.await;
 		}

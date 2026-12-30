@@ -1422,10 +1422,10 @@ pub fn Fn<R:Runtime>(
 				// registry. Without this the registry stays empty and every
 				// later custom-editor effect (create/resolve/save/undo/...)
 				// fails `ValidateCustomEditorCall` with FeatureNotAvailable.
-				// The capability flags are stored with the options so
-				// `ResolveCustomEditorDetailed` can trigger outline/navigation
-				// resolution for providers that advertise them; the emitted
-				// Sky payload keeps the original options shape.
+				// The capability flags are stored with the options so the
+				// `resolveOutline`/`resolveNavigation` effects can validate
+				// providers that advertise them; the emitted Sky payload keeps
+				// the original options shape.
 				{
 					let provider:Arc<dyn CustomEditor::Trait> =
 						run_time.Environment.Require();

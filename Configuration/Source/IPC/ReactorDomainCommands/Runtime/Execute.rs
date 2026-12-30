@@ -8,8 +8,9 @@
 //!     reason `"Configuration:EventAck"` (`Value::Null`);
 //!   - `EnvironmentGet { key }` -> with a runtime, calls the existing
 //!     `Configuration::EnvironmentGet::Fn(RunTime, [key])` handler; detached,
-//!     reads `std::env::var(key)` and maps failures to `"Failed to get
-//!     environment variable: <error>"` and success to `json!(value)`;
+//!     reads `Hosted::Environment::Read::String(key)` and maps absence to
+//!     `"Failed to get environment variable: <error>"` and success to
+//!     `json!(value)`;
 //!   - `LocalPTYAcknowledgeDataEvent`, `LocalPTYOrphanQuestionReply`,
 //!     `LocalPTYReduceConnectionGraceTime`, `LocalPTYUpdateIcon` and
 //!     `LocalPTYUpdateTitle` -> `Ack::Fn` with reason
@@ -240,12 +241,14 @@
 //!   the missing handle instead of panicking. `Dispatch::TryWithContext` never
 //!   reaches this path: it returns `None` for a row whose `context` need the
 //!   carried context does not satisfy.
-//! - Provider-relay wires whose Echo arms forward to Cocoon or that await a
-//!   provider roundtrip stay on the default dispatcher: `auth:*` forwards to
-//!   Cocoon unconditionally; `scm:createSourceControl` forwards
-//!   unconditionally; `debug:startDebugging` and `debug:stopDebugging` run
-//!   their native effect and then always relay to Cocoon; `debug:getSessions`
-//!   relays to Cocoon whenever the native provider tracks no sessions;
+//! - Provider-relay wires whose Echo arms await a provider callback or forward
+//!   to Cocoon stay on the default dispatcher: `auth:*` is served natively
+//!   through `Authentication::Trait` (which may await the registered extension
+//!   provider); `scm:createSourceControl` forwards
+//!   unconditionally; `debug:startDebugging` and `debug:stopDebugging` only
+//!   relay to Cocoon (the Grove dot wires run the native effect);
+//!   `debug:getSessions` relays to Cocoon first and falls back to native
+//!   provider sessions only when Cocoon returns no list;
 //!   `decorations:get` queries a Cocoon decoration provider on a cache miss;
 //!   `quickInput:showInputBox` and `quickInput:showQuickPick` await the
 //!   user-interface provider roundtrip. `tasks:fetchTasks` and

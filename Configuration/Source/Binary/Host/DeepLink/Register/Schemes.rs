@@ -15,7 +15,7 @@ pub(crate) fn Fn() -> Vec<String> {
 	let mut Schemes =
 		vec![Common::Generated::URISchemeRegistry::Land.to_string()];
 
-	let Product = crate::LandFixTier::Resolve("ProductURLProtocol")
+	let Product = crate::LandFixTier::Baked.Resolve("ProductURLProtocol")
 		.unwrap_or_else(|| {
 			Common::Generated::ProductIdentity::ProductURLProtocol.to_string()
 		});

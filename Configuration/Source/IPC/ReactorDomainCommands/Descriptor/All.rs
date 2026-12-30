@@ -176,13 +176,16 @@
 //!   `WorkSpacesRouter::route` verbatim; the high-frequency
 //!   `workspaces:onDidChangeWorkspaceFolders` / `:onDidChangeWorkspaceName`
 //!   notifications stay on the short-circuit ack.
-//! - Provider-relay wires that cannot be served purely natively stay on the
-//!   default dispatcher: `auth:*` (`auth:getSessions`, `:createSession`,
-//!   `:removeSession`, `:validateToken`) forwards to Cocoon unconditionally;
-//!   `scm:createSourceControl` forwards unconditionally; `debug:startDebugging`
-//!   and `debug:stopDebugging` run their native effect and then always relay to
-//!   Cocoon; `debug:getSessions` relays to Cocoon whenever the native provider
-//!   tracks no sessions; `decorations:get` queries a Cocoon provider on a cache
+//! - Provider-relay wires that await a provider callback stay on the default
+//!   dispatcher: `auth:*` (`auth:getSessions`, `:createSession`,
+//!   `:removeSession`, `:validateToken`) is served natively through
+//!   `Authentication::Trait` (reverse-calling the extension provider when
+//!   needed); `scm:createSourceControl` forwards unconditionally;
+//!   `debug:startDebugging`
+//!   and `debug:stopDebugging` only relay to Cocoon (the Grove dot wires run
+//!   the native effect); `debug:getSessions` relays to Cocoon first and falls
+//!   back to native provider sessions only when Cocoon returns no list;
+//!   `decorations:get` queries a Cocoon provider on a cache
 //!   miss; `quickInput:showInputBox` and `quickInput:showQuickPick` await the
 //!   user-interface provider roundtrip. `tasks:fetchTasks` and
 //!   `tasks:taskExecutions` are claimed natively by the Task router but have no

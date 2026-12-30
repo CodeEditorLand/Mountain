@@ -12,6 +12,10 @@
 //!   completion to keep renderer RPC frames ordered.
 //! - `MUST` log notification failures and still return `Ok(Value::Null)`
 //!   (mechanism: `match` on the send's `Result`).
+//! - Marks `NativeExtensionHostRPC::MarkActive()` before forwarding: a frame
+//!   on this wire proves Wind installed the Cocoon-backed native extension-host
+//!   RPC relay, so the stock renderer's `MainThread*` implementations own the
+//!   ext-host flows (terminal lifecycle/shell notifications included).
 //!
 //! ## Limits
 //!
@@ -30,6 +34,8 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+	super::NativeExtensionHostRPC::MarkActive();
+
 	dev_log!(
 		"exthost",
 		"cocoon:extensionHostMessage bytes={}",

@@ -7,7 +7,7 @@
 //!   - `product:getProductConfiguration()`: the full `product.json` document
 //!     from the application root, overlaid with the identity fields resolved
 //!     from the frozen product descriptor (`Surface::Freezes`, preferring the
-//!     row matching `ProductFlavor`) and `LandFixTier::Resolve`
+//!     row matching `ProductFlavor`) and `LandFixTier::Baked.Resolve`
 //!     (`applicationName`, `commit`, `dataFolderName`, `embedderIdentifier`,
 //!     `nameLong`, `nameShort`, `quality`, `serverApplicationName`,
 //!     `sharedDataFolderName`, `urlProtocol`, `version`); the overlay object

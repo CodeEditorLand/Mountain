@@ -1,11 +1,12 @@
-//! # MountainComposition::Config::Environment: Emits the resolved environment rows as build directives and writes
+//! # MountainComposition::Config::Environment: Emits the resolved environment rows as build directives and writes the OUT_DIR snapshot table
 
-/// Emits the resolved environment rows as build directives and writes
-/// `Generated/Rest/Environment.rs`.
+/// Emits the resolved environment rows as build directives and writes the
+/// `OUT_DIR/EnvironmentSnapshot.rs` data table (`ALL`) that `LandFixTier`
+/// includes and binds through `Hosted::Environment::Baked::Snapshot`.
 ///
 /// # Errors
 ///
-/// Returns an error when the generated file cannot be written.
+/// Returns an error when the generated snapshot cannot be written.
 pub(crate) fn Fn(
 	Directives:&mut Build,
 
@@ -13,26 +14,22 @@ pub(crate) fn Fn(
 
 	Discovered:&BBTreeSet<String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	Out(
-		"Environment.rs",
-		&Compositional::Environment::Prewarm::Prewarm::Fn(
-			Directives,
-			Environment,
-			Discovered,
-		),
-	)?;
+	let Text = Compositional::Environment::Prewarm::Prewarm::Fn(
+		Directives,
+		Environment,
+		Discovered,
+	);
 
-	Ok(())
+	let Out_Directory = std::env::var("OUT_DIR")?;
+
+	let At = PathBuf::from(Out_Directory).join("EnvironmentSnapshot.rs");
+
+	Eliminate::Stage::Emit::Write(&At, &Text, "Mountain Build")
+		.map(|_| ())
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
 use Compositional::Build::Build::Struct as Build;
-
-use crate::Pipeline::{
-	Generated::Fn as Generated,
-	Out::Fn as Out,
-	Require_Fact::Fn as Require_Fact,
-	SourceGeneratedRoot::Const as SourceGeneratedRoot,
-};

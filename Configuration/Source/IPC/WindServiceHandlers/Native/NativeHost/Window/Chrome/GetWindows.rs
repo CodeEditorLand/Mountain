@@ -5,7 +5,7 @@
 //! - `Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String>`: returns a
 //!   one-element JSON array `[{ "id": 1, "title": <title>, "filename":
 //!   <active-document-uri> }]`; `title` is
-//!   `LandFixTier::Resolve("ProductNameShort")` from the generated environment
+//!   `LandFixTier::Baked.Resolve("ProductNameShort")` from the generated environment
 //!   table and `filename` is the workspace's active document URI.
 //! - `MUST` report exactly the single main window with `id` `1`; `MUST NOT`
 //!   enumerate additional windows.
@@ -20,7 +20,7 @@
 
 /// Returns the single main window with its title and active document URI.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Title = M!(crate::LandFixTier::Resolve("ProductNameShort") |> Default);
+	let Title = M!(crate::LandFixTier::Baked.Resolve("ProductNameShort") |> Default);
 
 	Ok(json!([{ "filename": M!(RunTime
 		.Environment

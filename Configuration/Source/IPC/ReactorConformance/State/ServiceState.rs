@@ -8,7 +8,7 @@
 //! - Representative registries run the complete CRUD/read/snapshot vocabulary:
 //!   `PowerSaveBlockers`, `MCPServers`, `URIOpeners`, `URIOpenAttempts` and
 //!   `LogEntries`.
-//! - `AllRegistries` walks all 83 service registries and asserts each one is an
+//! - `AllRegistries` walks all 82 service registries and asserts each one is an
 //!   independent reactor handle with fresh reads, insert, read-your-writes,
 //!   snapshot-sharing clones and remove.
 //! - `Counters` walks all 13 service counters and asserts each one starts at 1
@@ -304,10 +304,6 @@ pub fn Fn() -> Suite {
 									&State.DebugTrackerFactories,
 								),
 								(
-									"QuickDiffProviders",
-									&State.QuickDiffProviders,
-								),
-								(
 									"TerminalQuickFixProviders",
 									&State.TerminalQuickFixProviders,
 								),
@@ -355,7 +351,7 @@ pub fn Fn() -> Suite {
 								),
 							];
 
-							Smoke(&Registries, 83, "ServiceState").await;
+							Smoke(&Registries, 82, "ServiceState").await;
 						});
 					},
 				),

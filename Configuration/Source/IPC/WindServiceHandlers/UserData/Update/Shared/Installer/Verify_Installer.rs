@@ -1,14 +1,17 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Installer::Verify_Installer::Fn: Verify_Installer
 
-/// Verify that `Path` is a non-empty file inside the update cache and, when a
-/// `<name>.sha256` sidecar exists next to it, that its SHA-256 digest matches
-/// the sidecar's first whitespace-separated token.
+/// Verify that `Path` is a non-empty file inside the update cache, that its
+/// optional `<name>.sha256` sidecar matches, and that its platform code
+/// signature verifies through `Common::Domain::PlatformSignature::Verify::Fn`
+/// (Windows Authenticode, macOS Gatekeeper/pkgutil, Linux detached `.asc` or
+/// `.sig`).
 ///
 /// # Errors
 ///
-/// Returns `Err(String)` when the path is outside the cache, is a checksum
-/// sidecar or an unfinished `.partial` download, is unreadable, not a file,
-/// empty, or fails the optional sidecar digest check.
+/// Returns `Err(String)` when the path is outside the cache, is a checksum or
+/// signature sidecar or an unfinished `.partial` download, is unreadable, not
+/// a file, empty, fails the optional sidecar digest check, or fails platform
+/// signature verification.
 pub fn Fn(Path:&Path) -> Result<(), String> {
 	if !super::super::Cache::Is_Cached::Fn(Path) {
 		return Err(format!(
@@ -20,11 +23,15 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 	if Path
 		.extension()
 		.and_then(|Extension| Extension.to_str())
-		.map(|Extension| Extension.eq_ignore_ascii_case("sha256"))
+		.map(|Extension| {
+			Extension.eq_ignore_ascii_case("sha256")
+				|| Extension.eq_ignore_ascii_case("sig")
+				|| Extension.eq_ignore_ascii_case("asc")
+		})
 		.unwrap_or(false)
 	{
 		return Err(format!(
-			"update: {} is a checksum sidecar, not an installer",
+			"update: {} is a verification sidecar, not an installer",
 			Path.display()
 		));
 	}
@@ -88,6 +95,11 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 			));
 		}
 	}
+
+	Common::Domain::PlatformSignature::Verify::Fn(
+		Path,
+		Common::Domain::PlatformSignature::Detect::Fn(Path),
+	)?;
 
 	Ok(())
 }

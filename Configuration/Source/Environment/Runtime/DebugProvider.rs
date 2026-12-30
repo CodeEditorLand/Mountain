@@ -66,6 +66,25 @@
 //! - The active-session and custom-event fan-out notifications use the vanilla
 //!   `ExtHostDebugService` method names; Cocoon's reverse dispatcher must map
 //!   them to the ext-host proxy for delivery.
+//! - Native renderer ownership decision: extension-host debug sessions,
+//!   breakpoints, adapter descriptors, stack focus and DAP messages are owned by
+//!   stock `MainThreadDebugService` / `IDebugService` / `DebugAdapterManager` on
+//!   the native renderer path (`NativeExtensionHostRPC::IsActive()` is true once
+//!   Wind's native extension-host port relays a frame). On that path
+//!   Mountain-native debug sessions and the parallel Mountain session/breakpoint
+//!   store are explicitly unsupported: the `Debug::Trait` boundary answers
+//!   `StartDebugging`, `StopDebugging`, `SendCommand`, `Evaluate`,
+//!   configuration-provider/adapter-factory registration, tracker/visualizer
+//!   registration, `GetBreakpoints`, `AddBreakpoints` and `RemoveBreakpoints`
+//!   with a structured `NotImplemented` refusal, active-session/stack/console
+//!   reads return `None`, and the Debug-domain Track effects whose wire is a
+//!   generated stock-owned `MainThread` row are refused by the OwnerGate in
+//!   `CreateEffectForRequest/Debug/CreateEffect.rs`. Non-native shells (no
+//!   renderer relay) keep the full Mountain-native fallback (`Debug.Start`,
+//!   inline adapters, spawned/connected adapters, breakpoint store, DAP
+//!   `sky://debug/*` DOM mirrors) unchanged, so no build variant loses the
+//!   fallback functionality. This provider is therefore a fallback only and
+//!   never a second owner of the workbench debug model.
 //! - `ReactorProviders` classification: every `ExtHostDebugService$*` and
 //!   `ExtHostDebug$*` reverse request (configuration resolution, variable
 //!   substitution, adapter descriptor, session start/stop, legacy DAP request
@@ -131,3 +150,35 @@ pub mod Helpers;
 pub mod Methods;
 
 pub use Helpers::*;
+
+/// OwnerGate: whether the stock renderer's `MainThreadDebugService` owns the
+/// native renderer debug path.
+///
+/// The single ownership signal is `NativeExtensionHostRPC::IsActive()` (set by
+/// the existing `cocoon:extensionHostMessage` relay when Wind installed the
+/// native extension-host port), the same signal `TerminalProvider` uses. While
+/// active, the stock renderer owns debug sessions, breakpoints, adapter
+/// descriptors, focus and DAP messages; Mountain-native debug sessions and the
+/// parallel Mountain session/breakpoint store are explicitly unsupported and
+/// refuse with a structured `NotImplemented` result. Non-native shells (no
+/// renderer relay) keep the full fallback behavior. This predicate is the
+/// Debug owner-gate primitive to fold into the generalized `Surface<P>` /
+/// `OwnerGate` framework (task-29/task-52); it reads the existing ownership
+/// signal and generated `MainThreadOwnership` rows rather than a hand-defined
+/// method table.
+pub(crate) fn IsStockDebugOwner() -> bool {
+	crate::IPC::WindServiceHandlers::ExtensionManagement::Cocoon::NativeExtensionHostRPC::IsActive()
+}
+
+/// Structured `NotImplemented` refusal for the Mountain-native debug fallback
+/// while the stock renderer owns the native debug path.
+pub(crate) fn StockDebugOwnerRefusal(Feature:&str) -> Error_Common::Enum {
+	Error_Common::Enum::NotImplemented {
+		FeatureName: format!(
+			"{}: Mountain-native debug sessions and the parallel breakpoint/session store are unsupported while stock MainThreadDebugService owns the native renderer debug path",
+			Feature
+		),
+	}
+}
+
+use Common::Error::Common as Error_Common;

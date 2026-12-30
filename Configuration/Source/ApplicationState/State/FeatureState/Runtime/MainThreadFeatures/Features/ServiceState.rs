@@ -241,9 +241,6 @@ pub struct Struct {
 	/// Debug adapter tracker factory key -> `{ debugType, handle, sidecar }`.
 	pub DebugTrackerFactories:Registry,
 
-	/// Quick-diff provider handle -> quick-diff provider DTO.
-	pub QuickDiffProviders:Registry,
-
 	/// Terminal quick-fix provider handle -> `{ handle, sidecar }`.
 	pub TerminalQuickFixProviders:Registry,
 

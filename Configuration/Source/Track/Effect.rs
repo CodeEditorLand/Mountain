@@ -18,3 +18,6 @@ pub mod MappedEffectType;
 
 /// Central effect router: maps method names to effect constructors.
 pub mod CreateEffectForRequest;
+
+/// SurfaceDescriptor projection of the generated EffectClaims rows.
+pub mod SurfaceProjection;

@@ -16,6 +16,8 @@ pub mod Verify_Installer;
 
 pub mod Verify_Size;
 
+pub mod Select_Installer;
+
 pub mod Open_Installer;
 
 pub mod Open_Installer_Path;

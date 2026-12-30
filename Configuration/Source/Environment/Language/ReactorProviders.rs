@@ -31,8 +31,8 @@
 //!   report missing-provider lookups in the `Forward` request paths. With the
 //!   feature off those paths keep their original implementation unchanged.
 //! - The opt-in hooks in `Protocols` route `AuthenticationProvider`'s
-//!   `ExtHostAuthentication$*` requests, `LanguageModelProvider`'s
-//!   `ReverseRequest` protocol wires, `CommentsProvider`'s request senders and
+//!   `ExtHostAuthentication$*` requests, the language-model helpers'
+//!   reverse-request protocol wires (`CollectChatModelIDs`), `CommentsProvider`'s request senders and
 //!   the `MainThreadLanguageModels` AI settings-search `$startSearch` fan-out
 //!   through `Invoke_Protocol` / `Invoke_Protocol_Within`; with the feature off
 //!   those callers keep their original `ProxyCocoon` / `SendRequest` paths.

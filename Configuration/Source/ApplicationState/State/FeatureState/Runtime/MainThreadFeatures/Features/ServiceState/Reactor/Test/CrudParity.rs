@@ -90,7 +90,6 @@ fn Fn() {
 			("LanguageConfigurations", &State.LanguageConfigurations),
 			("TestFollowupProviders", &State.TestFollowupProviders),
 			("DebugTrackerFactories", &State.DebugTrackerFactories),
-			("QuickDiffProviders", &State.QuickDiffProviders),
 			("TerminalQuickFixProviders", &State.TerminalQuickFixProviders),
 			("TerminalCompletionProviders", &State.TerminalCompletionProviders),
 			("ChatCustomAgentProviders", &State.ChatCustomAgentProviders),
@@ -111,7 +110,7 @@ fn Fn() {
 
 		assert_eq!(
 			Registries.len(),
-			83,
+			82,
 			"every service-state registry must be covered"
 		);
 

@@ -34,11 +34,12 @@
 //!   handles the Grove dot registrations, active-session/console/stack and
 //!   source-URI queries, and breakpoints through `Debug::Trait`; the Task
 //!   router claims the native IPC task commands.
-//! - `Comments_Trait_Callers_Reach_Reverse_Senders`: `MainThreadServices.rs`
-//!   calls `SendCreateCommentThreadTemplate`,
-//!   `SendUpdateCommentThreadTemplate`, `SendDeleteCommentThread` and
-//!   `SendSetActiveComment` from the comment actions; `CommentsProvider.rs`
-//!   defines those senders.
+//! - `Comments_Trait_Callers_Reach_Reverse_Senders`: `CommentsProvider.rs`
+//!   defines the comment reverse senders (`SendCreateCommentThreadTemplate`,
+//!   `SendUpdateCommentThreadTemplate`, `SendDeleteCommentThread`,
+//!   `SendSetActiveComment`); the refused MainThread comment arms are gone from
+//!   `MainThreadServices` because stock `MainThreadComments` owns ext-host
+//!   comments.
 //! - `LanguageFeature_Metadata_Persists_Options`: `Metadata.rs` exposes
 //!   `CanonicalLegend`, `RegistrationMetadata` and
 //!   `NormalizeSemanticTokenReply`; the provider exposes registration metadata.
@@ -82,10 +83,10 @@
 //!   `useCustomAnswer` and protects a custom rule from a default overwrite;
 //!   `GalleryManifest.rs` serves
 //!   `getReadme`/`getChangelog`/`getAsset`/`getAssetUri` through
-//!   `resourceUrlTemplate` and refuses unsafe asset paths; and
-//!   `MainThreadServices.rs`'s `computeDocumentDiff` answers the full `{
-//!   changes, identical, moves, quitEarly }` DTO with inner ranges and the
-//!   LCS/coarse fallback helpers.
+//!   `resourceUrlTemplate` and refuses unsafe asset paths; the document-diff
+//!   LCS/coarse/moves helpers stay in `MainThreadServices/Support` and stock
+//!   `MainThreadWorkspace` owns the `computeDocumentDiff` wire method (the
+//!   refused MainThread arm is gone).
 //! - `Canonical_URI_EditSession_Terminal_Comments_QuickInput_Are_Wired`:
 //!   `WorkspaceProvider.rs` sends `ExtHostWorkspace$provideCanonicalUri` and
 //!   the three edit-session-identity routes with `registered -> requested ->
@@ -104,14 +105,16 @@
 //! - `Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_Localization_Dialog_Are_Wired`:
 //!   `Workspace.rs`/`InstallEditorAndOutput.ts`/`CELExposeAccessor.ts` target
 //!   `ITextFileService.save`/`saveAs` for `workspace.save(uri)`/`saveAs(uri)`;
-//!   `MainThreadEditors.rs` emits `sky://editor/tab-close`/
-//!   `sky://editor/tab-group-close` and `InstallEditorOperations.ts` closes
-//!   through `EditorGroups`; `DispatchMatch.rs` preserves Sky's tab `input`
+//!   `InstallEditorOperations.ts` listens for `sky://editor/tab-close`/
+//!   `sky://editor/tab-group-close` and closes through `EditorGroups`; the
+//!   refused MainThreadEditors tab-close arms are gone; `DispatchMatch.rs`
+//!   preserves Sky's tab `input`
 //!   descriptor and `EditorFlow.ts` maps `TabInputKind`;
 //!   `CommentsProvider.rs` builds `CommentsSnapshot` and `DispatchMatch.rs`
-//!   answers `sky:comments:snapshot`; `MainThreadNotebooks.rs` emits the
-//!   editor-properties/document-changed channels and `InstallNotebooks.ts`
-//!   forwards them; `Reverse.ts` preserves `{ light, dark }` tree icons and
+//!   answers `sky:comments:snapshot`; `InstallNotebooks.ts` keeps the three live
+//!   notebook lifecycle channels (opened/closed/cell-status-bar) and the dead
+//!   editor-properties/document-changed/kernel rows are gone; `Reverse.ts`
+//!   preserves `{ light, dark }` tree icons and
 //!   `InstallTreeView.ts` emits the pair; `SearchProvider.rs` sorts before
 //!   paginating; `KeybindingProvider.rs` recovers malformed entries per
 //!   entry; `SynchronizationProvider.rs` validates the `updatedAt`/`data`
@@ -138,12 +141,14 @@
 //!   asserts the deduplicated helpers (`ProviderIDParamOf`, `ResourceOf`) are
 //!   gone.
 //! - `MainThread_Families_Share_Utilities_And_Drop_Dead_Fallback_Arms`: source
-//!   gate over `MainThread/Utilities.rs`, the chat/language-model/notebook/
-//!   testing/service family files, `MainThread.rs`, `TestProvider.rs` and
+//!   gate over `MainThread/Utilities.rs`, the live family helper trees
+//!   (testing cancel, language-model AI settings search, notebook/editor/service
+//!   helpers), `MainThread.rs`, `TestProvider.rs` and
 //!   `AuthenticationProvider.rs`: the shared handle/argument/clock/reverse
-//!   helpers live once in `Utilities`, `RunStatusFromResults`, `SessionKey` and
-//!   `EmitCommentsChanged` are imported from their owner modules, and the
-//!   fallback match no longer duplicates family-owned arms.
+//!   helpers live once in `Utilities`; only `cancelExtensionTestRun` and
+//!   `startAISettingsSearch` remain as MainThread family arms; every refused
+//!   family arm and the chat family are gone; `MainThread.rs` no longer
+//!   duplicates family-owned arms.
 //! - `SemanticTokens_LegacyAudit_HostStubs_Are_Wired`: source gate over the
 //!   semantic-token, legacy-audit and host-stub edits:
 //!   `ProvideSemanticTokensFull`/`ProvideDocumentRangeSemanticTokens` and the
@@ -156,9 +161,10 @@
 //!   `TasksProvider` provenance corrected; the Tauri host stubs document their
 //!   `## Limits`; `Cocoon/Protocol/Relay.ts` documents the 120 s quick-open
 //!   waiter fallback; AI settings-search cancellation reaches the in-flight
-//!   `$startSearch` request; `MainThreadNotebooks` handles unknown-document
-//!   `createExecution` and `editType` 3 `executionSummary`; the native explorer
-//!   provider is gone; and the removed placeholder RPC modules stay absent.
+//!   `$startSearch` request; `MainThreadNotebooks` keeps only the live helper
+//!   set (notify/hydrate/save/close) and the deleted execution-projection
+//!   tokens stay absent; the native explorer provider is gone; and the removed
+//!   placeholder RPC modules stay absent.
 //!
 //! ## Limits
 //!

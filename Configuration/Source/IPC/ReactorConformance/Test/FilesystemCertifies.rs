@@ -105,7 +105,7 @@ fn Fn() {
 			);
 
 			assert!(
-				Wire_Checks.iter().all(|Check| Check.name.starts_with(Wire)),
+				Wire_Checks.iter().all(|Check| Check.name.starts_with(*Wire)),
 				"{Wire} check names must be namespaced by wire"
 			);
 

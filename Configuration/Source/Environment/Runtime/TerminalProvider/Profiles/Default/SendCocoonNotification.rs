@@ -11,6 +11,12 @@
 /// under `ReactorBestEffort` (bounded per-sidecar best-effort submit) and keeps
 /// the direct/offline-queue path otherwise; a non-accepted outcome is logged
 /// below, never silently discarded.
+///
+/// Under the native extension-host RPC relay the stock renderer's
+/// `MainThreadTerminalService` / `MainThreadTerminalShellIntegration` own these
+/// flows and emit the equivalent notifications, so this leaf is a no-op; the
+/// non-native fallback (no native relay) keeps sending so Cocoon's reverse
+/// terminal mirror records Mountain terminal ids.
 pub(crate) async fn Fn(
 	Provider:&Arc<dyn IPC::Provider::Trait>,
 
@@ -18,6 +24,10 @@ pub(crate) async fn Fn(
 
 	Payload:Value,
 ) {
+	if crate::IPC::WindServiceHandlers::ExtensionManagement::Cocoon::NativeExtensionHostRPC::IsActive() {
+		return;
+	}
+
 	M!(Provider
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),

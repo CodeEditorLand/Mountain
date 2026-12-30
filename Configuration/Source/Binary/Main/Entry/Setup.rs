@@ -133,7 +133,7 @@ pub fn Fn(
 		// profile/overlay env (`.env.Land*` + build overrides), then the
 		// default. A raw `env::var` here ignored the resolved env when the
 		// packaged binary was launched without re-exporting the build vars.
-		let MistDNSSetting = crate::LandFixTier::Resolve("MistDNS")
+		let MistDNSSetting = crate::LandFixTier::Baked.Resolve("MistDNS")
 			.unwrap_or_else(|| String::from("Disabled"));
 
 		if !Mist::Function::Enabled_Value::Fn(&MistDNSSetting) {
@@ -253,7 +253,7 @@ pub fn Fn(
 		// profile/overlay value baked into the generated Environment table,
 		// not a bare `option_env!` that only exists when build.rs happened to
 		// bake it.
-		let TierWebSocketSetting = crate::LandFixTier::Resolve("TierWebSocket")
+		let TierWebSocketSetting = crate::LandFixTier::Baked.Resolve("TierWebSocket")
 			.unwrap_or_else(|| String::from("Disabled"));
 
 		if TierWebSocketSetting == "Mist"

@@ -32,21 +32,22 @@ fn Fn() {
 
 	Contains_All(
 		&Read_Tree(
-			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support",
 		),
-		"MainThreadServices.rs",
+		"MainThreadServices/Support.rs",
 		&[
-			"\"computeDocumentDiff\"",
-			"\"changes\": Changes",
-			"\"identical\": Identical",
-			"\"moves\": []",
-			"\"quitEarly\": QuitEarly",
-			"\"innerChanges\": InnerChanges",
-			"\"modifiedRange\"",
-			"\"originalRange\"",
 			"DocumentDiffLcs::Fn",
 			"DocumentDiffCoarse::Fn",
+			"DocumentDiffMoves::Fn",
 		],
+	);
+
+	assert!(
+		!Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
+		)
+		.contains("\"computeDocumentDiff\""),
+		"stock renderer owns computeDocumentDiff; the refused MainThread arm is gone"
 	);
 }
 

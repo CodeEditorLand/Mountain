@@ -429,10 +429,12 @@ tauri-build = { workspace = true, features = [] }
 [dev-dependencies]
 TestSupport = { workspace = true }
 
-# Windows: `SystemParametersInfoW(SPI_GETSCREENREADER)` is the screen-reader
-# probe Electron's `app.accessibilitySupportEnabled` exposes; the sandbox
-# payload forwards it as `accessibilitySupport` (see
-# `InitializationData/Sandbox/SandboxAccessibilitySupport.rs`).
+# Screen-reader probe backing `accessibilitySupport` in the sandbox payload (see
+# `InitializationData/Sandbox/SandboxAccessibilitySupport.rs`): Windows uses
+# `SystemParametersInfoW(SPI_GETSCREENREADER)`; macOS reads the VoiceOver
+# preference through the system CoreFoundation framework; Linux uses the
+# Chromium environment variables plus the `gdbus`/`gsettings` queries through
+# `Hosted::Process` and needs no extra crate.
 [target."cfg(windows)".dependencies]
 windows-sys = { workspace = true, features = ["Win32_UI_WindowsAndMessaging"] }
 

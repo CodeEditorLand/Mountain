@@ -63,69 +63,6 @@ impl MountainEnvironment {
 			self.MirrorCustomEditorDocument(&State).await;
 		}
 
-		// Mirror upstream `MainThreadCustomEditors`: after a successful
-		// resolve, a custom-text-editor provider that advertises
-		// `supportsNavigation` gets its navigation controller resolved and
-		// awaited, and a custom (non-text) provider that advertises
-		// `supportsOutline` gets its outline resolved in the background. Both
-		// are best-effort: the resolve itself already succeeded, so a failure
-		// is only logged.
-		let Capabilities = ProviderCapabilitiesOf(&ViewType);
-
-		if Capabilities.SupportsNavigation {
-			M!(self
-			.ResolveCustomTextEditorNavigation(
-				ViewType.clone(),
-
-				ResourceURI.clone(),
-
-				WebviewPanelHandle.clone(),
-			)
-			.await |> Best_Effort(|Error| dev_log!(
-				"extensions",
-
-				"warn: [CustomEditorProvider] navigation resolve failed \
-				 for '{}' at '{}': {:?}",
-				ViewType,
-
-				Resource,
-
-				Error
-			)));
-		}
-
-		if Capabilities.SupportsOutline {
-			let Environment = self.clone();
-
-			let OutlineViewType = ViewType.clone();
-
-			let OutlineResource = ResourceURI.clone();
-
-			let OutlineHandle = WebviewPanelHandle.clone();
-
-			let _ = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-				M!(Environment
-				.ResolveCustomEditorOutline(
-					OutlineViewType,
-
-					OutlineResource,
-
-					OutlineHandle,
-				)
-				.await |> Best_Effort(|Error| dev_log!(
-					"extensions",
-
-					"warn: [CustomEditorProvider] outline resolve failed \
-					 for '{}' at '{}': {:?}",
-					ViewType,
-
-					Resource,
-
-					Error
-				)));
-			}).expect("Hosted::Execution spawn requires a Tokio runtime");
-		}
-
 		Ok(())
 	}
 }
@@ -152,7 +89,6 @@ use super::super::super::super::{
 		NormalizeCustomEditorInitData::Fn as NormalizeCustomEditorInitData,
 		ValidateCustomEditorCall::Fn as ValidateCustomEditorCall,
 	},
-	Registry::ProviderCapabilitiesOf::Fn as ProviderCapabilitiesOf,
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
 use crate::{

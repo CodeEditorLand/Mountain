@@ -13,24 +13,26 @@
 //!   `debug.registerDebugAdapterDescriptorFactory`,
 //!   `debug.registerDebugAdapterTrackerFactory` and their unregister spellings)
 //!   and the `debug.onDid*` subscriptions.
-//! - `debug:startDebugging` runs the `Debug.Start` effect then forwards to
-//!   Cocoon; `debug.addBreakpoints` and `debug:removeBreakpoints` delegate to
+//! - The Grove dot wires `debug.startDebugging` / `debug.stopDebugging` run the
+//!   `Debug.Start` / `Debug.Stop` effects (session registration, optional DAP
+//!   adapter spawn, teardown); the legacy colon wires `debug:startDebugging` /
+//!   `debug:stopDebugging` only relay to Cocoon because stock
+//!   `MainThreadDebugService` owns ext-host debug sessions.
+//!   `debug.addBreakpoints` and `debug:removeBreakpoints` delegate to
 //!   `Debug::Trait` (one shared breakpoint store and fan-out path);
 //!   `debug:getBreakpoints` and `debug:breakpoints` answer from the provider;
 //!   active-session/stack/console queries answer from the provider state; the
 //!   dot registration methods register through `Debug::Trait` or the debug
-//!   state; `debug:stopDebugging` runs `Debug.Stop` then forwards to Cocoon;
-//!   `debug:getSessions` answers from the provider with a Cocoon fallback only
-//!   when Mountain tracks no session.
-//! - The colon start/stop/session fallback and unclaimed debug wires forward to
-//!   Cocoon with a 10 s timeout and answer `null` when Cocoon is disconnected
-//!   or the RPC fails.
+//!   state; `debug:getSessions` relays to Cocoon (stock session list) and falls
+//!   back to the provider's native sessions only when Cocoon returns no list.
+//! - Unclaimed debug wires forward to Cocoon with a 10 s timeout and answer
+//!   `null` when Cocoon is disconnected or the RPC fails.
 //! - Refuses any other command with `None` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Colon effect build/run failures are logged and the command still relays;
-//!   dot start/stop return the effect error.
+//! - Colon start/stop are relay-only and return `null` when Cocoon is
+//!   disconnected; dot start/stop return the effect error.
 //! - Non-array breakpoint arguments are ignored locally and not forwarded.
 //! - `debug:asDebugSourceUri` handles `path` and `sourceReference` sources;
 //!   other DAP source fields are passed through as-is.

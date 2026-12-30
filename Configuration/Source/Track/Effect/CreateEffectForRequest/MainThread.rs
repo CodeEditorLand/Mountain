@@ -3,42 +3,24 @@
 //! ## Contract
 //!
 //! - `Matches::Fn(&str) -> bool`: true for every method the generated
-//!   `EffectClaims` table claims for `MainThread`: the MainThread shape methods
-//!   Relay forwards as bare camelCase wire names that no dedicated domain owns
-//!   (chat, notebook, testing, language-model, GitHub, power, tunnel,
-//!   text-editor, bulk-edit, progress and provider-registration families), plus
-//!   the `MainThreadLanguageFeaturesShape` camelCase registrations and support
-//!   methods that the `LanguageFeatures` domain cannot claim without widening
-//!   its `register_*_provider` predicate.
+//!   `EffectClaims` table claims for `MainThread`: the 44
+//!   `MainThreadLanguageFeaturesShape` camelCase support methods
+//!   (`prepare*`/`provide*`) plus the two live family methods
+//!   `cancelExtensionTestRun` and `startAISettingsSearch`.
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for every claimed method, or returns `None`
 //!   when the method is not handled.
 //! - MUST answer awaited calls with a typed result rather than an unknown
 //!   method error: every method claimed for `MainThread` is either refused by
 //!   the generated ownership gate before dispatch (its generated
-//!   `MountainForward` is false), owned by one of the stateful family modules,
-//!   or handled by the remaining uncovered language-feature support arms in
+//!   `MountainForward` is false), handled by the live testing/language-model
+//!   families, or handled by the language-feature support arms in
 //!   `CreateEffect`.
 //! - MUST delegate the uncovered `prepare*`/`provide*` language-feature support
-//!   methods to `LanguageFeatures::CreateSupportEffect::Fn`;
-//!   StockRenderer-owned camelCase language registrations are relayed only to
-//!   the stock renderer.
-//! - MUST consult the stateful family modules before the fallback match, in
-//!   this order: `Families::MainThreadTesting`,
-//!   `Families::MainThreadNotebooks`, `Families::MainThreadChat`,
-//!   `Families::MainThreadLanguageModels`, `Families::MainThreadEditors` and
-//!   `Families::MainThreadServices`. Those modules keep registries in
-//!   `ApplicationState.Feature.MainThread` (testing controllers/items/runs,
-//!   notebook documents/editors/kernels/executions, chat agents/sessions/
-//!   context, language-model providers/tools/requests, editor tabs/insets/
-//!   decorations, and power/tunnel/MCP/speech/timeline/localization/logger/
-//!   socket/comment/automation providers), fan lifecycle events out to the
-//!   existing `sky://tests/*` channels, and resolve URIs through those
-//!   registries before emitting editor channels. The power family
-//!   (`Families::MainThreadServices`) additionally polls the OS power state and
-//!   pushes `ExtHostPower$onDidChangeOnBatteryPower`,
-//!   `$onDidChangeThermalState`, `$onDidLockScreen`, `$onDidUnlockScreen`,
-//!   `$onDidSuspend` and `$onDidResume` to the extension host.
+//!   methods to `LanguageFeatures::CreateSupportEffect::Fn`.
+//! - MUST consult the live family modules before the fallback match, in this
+//!   order: `Families::MainThreadTesting` (`cancelExtensionTestRun`) and
+//!   `Families::MainThreadLanguageModels` (`startAISettingsSearch`).
 //! - Refuses a method outside the claimed set with `None` (mechanism: `match`
 //!   fall-through).
 //! - Declares only its children: `Matches`, `CreateEffect`, `URIText`, `URIAt`,
@@ -47,9 +29,12 @@
 //!
 //! ## Limits
 //!
-//! - Methods owned by the family modules are handled only there; the fallback
-//!   match no longer carries duplicate arms for chat, notebook, testing,
-//!   language-model, editor/tab/inset, comment or service methods.
+//! - Chat, notebooks, editors, services and every other language-model wire
+//!   method are stock-renderer-owned (`MountainForward=false`) and refused by
+//!   the generated ownership gate; their refused `Matches`/`CreateEffect`
+//!   leaves and EffectClaims rows were deleted. Their live helper/state
+//!   submodules stay declared by the family routers where other owners call
+//!   them.
 //! - Stock-owned local arms covered by a generated ownership row were deleted
 //!   from `CreateEffect`; the dispatcher refuses those methods before any
 //!   domain runs.
@@ -57,7 +42,6 @@
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
-
 /// MainThread method predicate.
 pub mod Matches;
 

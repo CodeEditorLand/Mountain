@@ -6,7 +6,8 @@
 //!   `ApplyUpdate`, `CheckForUpdates`, `DownloadUpdate`, `GetInitialState`,
 //!   `IsLatestVersion`, `QuitAndInstall` and private `Shared`.
 //! - Each public child owns one `update:*` wire method; `Shared` holds the
-//!   release-feed and update-cache helpers they call.
+//!   release-feed, update-cache, installer-verification and Air-client helpers
+//!   they call.
 //!
 //! ## Limits
 //!

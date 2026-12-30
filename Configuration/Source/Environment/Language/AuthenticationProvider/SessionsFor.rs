@@ -11,10 +11,32 @@ pub(crate) fn Fn(
 > {
 	let Prefix = format!("{}/", ProviderID);
 
+	Matching(State, |Key| Key.starts_with(&Prefix))
+}
+
+/// Reads every stored session across providers from `State`.
+pub(crate) fn All(
+	State:&ServiceState,
+) -> Result<
+	Vec<Authentication::DTO::Session::AuthenticationSession::Struct>,
+	Error_Common::Enum,
+> {
+	Matching(State, |_| true)
+}
+
+/// Reads the stored sessions whose registry key matches `Matches`.
+fn Matching(
+	State:&ServiceState,
+
+	Matches:impl Fn(&str) -> bool,
+) -> Result<
+	Vec<Authentication::DTO::Session::AuthenticationSession::Struct>,
+	Error_Common::Enum,
+> {
 	let mut Sessions = Vec::new();
 
 	for Key in State.AuthenticationSessions.Keys() {
-		if !Key.starts_with(&Prefix) {
+		if !Matches(Key.as_str()) {
 			continue;
 		}
 

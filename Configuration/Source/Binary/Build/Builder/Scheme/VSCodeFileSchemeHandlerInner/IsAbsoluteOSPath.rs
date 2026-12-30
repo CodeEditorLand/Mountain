@@ -13,7 +13,7 @@
 /// separator stripped: a known POSIX root, or on Windows a drive-letter path
 /// (`C:/...` / `c:/...`).
 pub(super) fn Fn(CleanPath:&str) -> bool {
-	if PosixAbsoluteRoots.iter().any(|Prefix| CleanPath.starts_with(Prefix)) {
+	if PosixAbsoluteRoots.iter().any(|Prefix| CleanPath.starts_with(*Prefix)) {
 		return true;
 	}
 

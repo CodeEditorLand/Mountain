@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `MainThreadTesting`, `MainThreadNotebooks`, `MainThreadChat`,
+//! - Declares `MainThreadTesting`, `MainThreadNotebooks`,
 //!   `MainThreadLanguageModels`, `MainThreadEditors` and `MainThreadServices`,
 //!   each read from its `<Root>/<Name>.rs` file beside this router.
 //! - `MUST` keep each family file at `<Root>/<Name>.rs`: the family router's
@@ -24,10 +24,6 @@ pub mod MainThreadTesting;
 /// Stateful notebook family (documents, editors, kernels, executions).
 #[path = "MainThreadNotebooks.rs"]
 pub mod MainThreadNotebooks;
-
-/// Stateful chat family (agents, sessions, context, debug, status, quotas).
-#[path = "MainThreadChat.rs"]
-pub mod MainThreadChat;
 
 /// Stateful language-model and tool family.
 #[path = "MainThreadLanguageModels.rs"]

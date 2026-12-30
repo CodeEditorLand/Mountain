@@ -103,6 +103,9 @@
 //! - `Parameters`: provider id, scopes, session options and dynamic-provider
 //!   argument readers.
 //! - `Secrets`: keyring namespace, secret keys and secret read/write helpers.
+//! - `Wire`: the native `auth:*` IPC wire contract over
+//!   `Common::Authentication::Trait` (array and object arguments), ready to
+//!   fold into the Surface framework descriptor rows (task-52).
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
@@ -126,3 +129,7 @@ pub mod Parameters;
 /// Authentication secret helpers.
 #[path = "Authentication/Secrets.rs"]
 pub mod Secrets;
+
+/// Native `auth:*` IPC wire contract.
+#[path = "Authentication/Wire.rs"]
+pub mod Wire;

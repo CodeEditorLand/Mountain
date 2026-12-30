@@ -7,8 +7,8 @@
 //!   plain path, `fsPath`, `path` or `file://` external), verifies it is an
 //!   existing file, copies it into the update cache when it is not already
 //!   there, verifies the staged package (containment, non-empty, optional
-//!   `.sha256` sidecar) and opens it with the platform opener; returns
-//!   `{ applied: true, packagePath }`.
+//!   `.sha256` sidecar and platform code signature) and opens it with the
+//!   platform opener; returns `{ applied: true, packagePath }`.
 //! - `MUST` stage a path outside the cache under its own file name in
 //!   `Cache_Directory()` so the staged package is verified and opened from the
 //!   cache (mechanism: `Is_Cached` + `tokio::fs::copy`).
@@ -23,7 +23,9 @@
 //!   action leaves the installer to close/replace the running build).
 //! - Does not compare the specific package's version with the running build (a
 //!   same-version reinstall is allowed), does not verify the package type and
-//!   relies on the optional `.sha256` sidecar for checksum verification.
+//!   relies on the optional `.sha256` sidecar for checksum verification and on
+//!   `Verify_Installer`'s platform code signature verification (Authenticode,
+//!   Gatekeeper/pkgutil, or Linux detached `.asc`/`.sig`).
 
 /// Stages the package named by slot 0, verifies and opens it, and returns its
 /// cache path.

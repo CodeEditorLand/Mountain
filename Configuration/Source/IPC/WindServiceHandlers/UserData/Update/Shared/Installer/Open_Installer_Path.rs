@@ -4,7 +4,8 @@
 ///
 /// Used by `_applySpecificUpdate` after the caller's package is staged in the
 /// cache, so a user-chosen reinstall of the same version is allowed while
-/// containment and the optional checksum sidecar still apply.
+/// containment, the optional checksum sidecar and the platform code signature
+/// (`Common::Domain::PlatformSignature::Verify::Fn`) still apply.
 ///
 /// # Errors
 ///

@@ -81,7 +81,7 @@ fn Fn() {
 
 		let Read_Only = ["read", "stat", "exists", "realpath"]
 			.iter()
-			.any(|Prefix| Verb.starts_with(Prefix));
+			.any(|Prefix| Verb.starts_with(*Prefix));
 
 		assert_eq!(
 			Descriptor.contract,

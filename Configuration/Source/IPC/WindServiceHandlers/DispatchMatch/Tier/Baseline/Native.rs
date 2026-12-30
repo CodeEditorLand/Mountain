@@ -13,8 +13,6 @@ pub mod TierNativeHost;
 
 pub mod TierTasks;
 
-pub mod TierAuth;
-
 pub mod TierEncryption;
 
 pub mod TierWebSocket;

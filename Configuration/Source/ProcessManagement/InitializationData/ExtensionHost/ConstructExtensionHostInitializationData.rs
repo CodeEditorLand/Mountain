@@ -348,12 +348,12 @@ pub async fn Fn(
 		"autoStart": false,
 
 		// Product version, commit and quality resolve through
-		// `LandFixTier::Resolve`, which prefers the runtime environment over
+		// `LandFixTier::Baked.Resolve`, which prefers the runtime environment over
 		// the baked `.env.Land` table. `Tauri's package_info().version` reads
 		// tauri.conf.json, which still carries a placeholder "0.0.1" - not
 		// trusted for extension compat checks. `ProductVersion` is the
 		// canonical value shared with Wind and Cocoon.
-		"commit": crate::LandFixTier::Resolve("ProductCommit")
+		"commit": crate::LandFixTier::Baked.Resolve("ProductCommit")
 			.unwrap_or_else(|| String::from("dev")),
 
 		"consoleForward": { "includeStack": true, "logNative": true },
@@ -418,7 +418,7 @@ pub async fn Fn(
 
 		"parentPID": std::process::id(),
 
-		"quality": crate::LandFixTier::Resolve("ProductQuality")
+		"quality": crate::LandFixTier::Baked.Resolve("ProductQuality")
 			.unwrap_or_else(|| String::from("development")),
 
 		"remote": {
@@ -445,7 +445,7 @@ pub async fn Fn(
 		// UIKind.Desktop
 		"uiKind": 1,
 
-		"version": crate::LandFixTier::Resolve("ProductVersion").unwrap_or_else(|| {
+		"version": crate::LandFixTier::Baked.Resolve("ProductVersion").unwrap_or_else(|| {
 			ApplicationHandle.package_info().version.to_string()
 		}),
 

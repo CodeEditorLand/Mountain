@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `{cat}` provider modules: `LanguageFeatureProvider`,
-//!   `LanguageModelProvider`, `LocalizationProvider`, `KeybindingProvider`,
-//!   `ChatProvider`, `CommentsProvider`, `AuthenticationProvider`,
+//!   `LocalizationProvider`, `KeybindingProvider`,
+//!   `CommentsProvider`, `AuthenticationProvider`,
 //!   `SecretProvider`.
 //! - `MUST` keep each provider at its declared module path; the module tree is
 //!   the provider registry.
@@ -19,10 +19,6 @@
 /// `LanguageFeatureProviderRegistry`: dispatches LSP-like language features.
 pub mod LanguageFeatureProvider;
 
-/// `LanguageModelProvider`: implements `LanguageModel::Trait` over the
-/// language-model, tool, embedding and ignore-provider registries.
-pub mod LanguageModelProvider;
-
 /// `LocalizationProvider`: implements `Localization::Trait` over the
 /// localization bundle registry and extension `l10n` directories.
 pub mod LocalizationProvider;
@@ -30,10 +26,6 @@ pub mod LocalizationProvider;
 /// `Keybinding::Trait`: resolves keybinding contributions and chord
 /// sequences.
 pub mod KeybindingProvider;
-
-/// `ChatProvider`: implements `Chat::Trait` over the MainThread chat and
-/// service registries.
-pub mod ChatProvider;
 
 /// `CommentsProvider`: implements `Comments::Trait` over the comment
 /// controller/thread registries.

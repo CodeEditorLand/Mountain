@@ -152,8 +152,10 @@
 //!   stays inline in the storage router. `tasks:fetchTasks` and
 //!   `tasks:taskExecutions` are claimed natively by the Task router but have no
 //!   Vocabulary/Channel constant, so they have no descriptor row.
-//!   Provider-relay wires (`auth:*`, `scm:createSourceControl`,
-//!   `debug:startDebugging`, `debug:stopDebugging`, `debug:getSessions`) and
+//!   Provider-relay wires (`auth:*` served natively through
+//!   `Authentication::Trait` but awaiting provider callbacks,
+//!   `scm:createSourceControl`, `debug:startDebugging`, `debug:stopDebugging`,
+//!   `debug:getSessions`) and
 //!   the high-frequency short-circuited wires (`output:append`,
 //!   `progress:report`, `themes:getColorTheme`,
 //!   `commands:registerCommand`/`unregisterCommand`/`onDidRegisterCommand`/
@@ -198,8 +200,9 @@
 //!   `TierSearch`, `TierTerminal`, `TierOutputChannel`, `TierDebug`,
 //!   `TierTasks` and `TierSCM`); every one of the 161 descriptor rows is
 //!   classified into its domain family and follows only its own tier gate.
-//!   Provider-relay wires that forward to Cocoon (`auth:*`,
-//!   `scm:createSourceControl`, `debug:startDebugging`/`:stopDebugging`/
+//!   Provider-relay wires that await provider callbacks or forward to Cocoon
+//!   (`auth:*`, `scm:createSourceControl`,
+//!   `debug:startDebugging`/`:stopDebugging`/
 //!   `:getSessions`, `decorations:get`) and uncovered wires without a
 //!   Vocabulary/Channel constant (`tasks:fetchTasks`, `tasks:taskExecutions`,
 //!   `git:status`, `progress:report`) stay on the Echo dispatcher.

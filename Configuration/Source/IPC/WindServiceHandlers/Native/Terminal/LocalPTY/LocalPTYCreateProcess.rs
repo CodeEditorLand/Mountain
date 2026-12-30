@@ -5,6 +5,15 @@
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: calls
 //!   `TerminalCreate` with `waitForStart: true` injected into the options
 //!   object and returns its `id` as a bare JSON number.
+//! - `NormalizeCreateArguments` folds the workbench positional arguments into
+//!   that options object: `cwd`, `cols`, `rows` and the merged `env`
+//!   (inherited workbench environment plus `shellLaunchConfig.env`), plus the
+//!   workbench launch options (`Arguments[7]`) shell-integration settings:
+//!   `shellIntegration.nonce` becomes `shellIntegrationNonce` (the stock
+//!   renderer's `ShellIntegrationAddon` compares OSC 633 reports against the
+//!   same nonce) and `shellIntegration.enabled` becomes
+//!   `shellIntegrationEnabled` so the provider skips script injection when the
+//!   user disabled shell integration.
 //! - `MUST` set `waitForStart: true` so the provider buffers PTY output until
 //!   `localPty:start` replays it, after the workbench has registered the PTY.
 //! - Refuses a response without a positive id when `id` is absent or not a
@@ -92,6 +101,9 @@ fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
 
 	let RowsArgument = Arguments.get(3).and_then(Value::as_u64);
 
+	let WorkbenchOptions =
+		Arguments.get(7).and_then(Value::as_object).cloned();
+
 	let Some(Value::Object(Options)) = Arguments.get_mut(0) else {
 		return;
 	};
@@ -136,6 +148,32 @@ fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
 
 	if !MergedEnvironment.is_empty() {
 		Options.insert("env".to_string(), Value::Object(MergedEnvironment));
+	}
+
+	if let Some(ShellIntegration) = WorkbenchOptions
+		.as_ref()
+		.and_then(|Workbench| Workbench.get("shellIntegration"))
+		.and_then(Value::as_object)
+	{
+		if let Some(Nonce) = ShellIntegration
+			.get("nonce")
+			.and_then(Value::as_str)
+			.filter(|Text| !Text.is_empty())
+		{
+			Options.insert(
+				"shellIntegrationNonce".to_string(),
+				Value::String(Nonce.to_string()),
+			);
+		}
+
+		if let Some(Enabled) =
+			ShellIntegration.get("enabled").and_then(Value::as_bool)
+		{
+			Options.insert(
+				"shellIntegrationEnabled".to_string(),
+				Value::Bool(Enabled),
+			);
+		}
 	}
 
 	Options.insert("waitForStart".to_string(), Value::Bool(true));
@@ -263,5 +301,69 @@ mod NormalizeCreateArgumentsTests {
 		} else {
 			assert_eq!(PathKeyCount(Environment), 2);
 		}
+	}
+
+	#[test]
+	fn NormalizeCreateArgumentsPropagatesWorkbenchShellIntegrationOptions() {
+		let mut Arguments = vec![
+			json!({ "shellPath": "powershell.exe" }),
+			json!(""),
+			json!(80),
+			json!(24),
+			json!(1),
+			json!({}),
+			json!({}),
+			json!({
+				"shellIntegration": {
+					"enabled": false,
+					"nonce": "nonce-from-workbench"
+				}
+			}),
+		];
+
+		NormalizeCreateArguments(&mut Arguments);
+
+		let Options = Arguments[0]
+			.as_object()
+			.expect("normalized options");
+
+		assert_eq!(
+			Options.get("shellIntegrationNonce").and_then(Value::as_str),
+			Some("nonce-from-workbench")
+		);
+
+		assert_eq!(
+			Options
+				.get("shellIntegrationEnabled")
+				.and_then(Value::as_bool),
+			Some(false)
+		);
+
+		assert_eq!(
+			Options.get("waitForStart").and_then(Value::as_bool),
+			Some(true)
+		);
+	}
+
+	#[test]
+	fn NormalizeCreateArgumentsSkipsEmptyWorkbenchNonce() {
+		let mut Arguments = vec![
+			json!({ "shellPath": "bash" }),
+			json!(""),
+			json!(80),
+			json!(24),
+			json!(1),
+			json!({}),
+			json!({}),
+			json!({ "shellIntegration": { "nonce": "" } }),
+		];
+
+		NormalizeCreateArguments(&mut Arguments);
+
+		let Options = Arguments[0]
+			.as_object()
+			.expect("normalized options");
+
+		assert_eq!(Options.get("shellIntegrationNonce"), None);
 	}
 }

@@ -34,13 +34,16 @@ fi
 autoload -Uz add-zsh-hook
 
 __land_preexec() {
+	# Explicit command line with the host nonce (OSC 633 ; E), then
+	# command executed (OSC 633 ; C), matching VS Code's zsh script.
+	__land_osc "E;$(__land_escape "${1:-}");${__land_nonce}"
 	__land_osc "C"
 }
 
 __land_precmd() {
 	local ExitCode=$?
 	__land_osc "D;${ExitCode}"
-	__land_osc "P;cwd=$(pwd)"
+	__land_osc "P;Cwd=$(__land_escape "$(pwd)");${__land_nonce}"
 	__land_osc "A"
 	if [[ -n "$__land_nonce" ]]; then
 		__land_osc "EnvSingleStart;1;${__land_nonce}"

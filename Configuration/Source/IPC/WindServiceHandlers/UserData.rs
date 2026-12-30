@@ -4,6 +4,11 @@
 //!
 //! - `MUST` declare the user-data handlers (`UserDataProfiles`, `UserDataSync`,
 //!   `UserDataSyncUtil`) and the update handlers (`Update`, `Download`).
+//! - `UserDataSync` and `UserDataSyncUtil` own the explicit Settings Sync
+//!   disable: `Element/Sky/Public/product.json` sets
+//!   `"configurationSync.store": null` so the stock workbench registers no
+//!   sync UI, and both handlers refuse sync operations with a clear disabled
+//!   error while reporting the upstream no-store bootstrap state.
 //!
 //! ## Limits
 //!
@@ -22,8 +27,9 @@ pub mod UserDataProfiles;
 
 /// User data sync family (`userDataSync`, `userDataSyncAccount`,
 /// `userDataSyncStoreManagement`, `userDataAutoSync`, `userDataSyncMachines`,
-/// `IUserDataSyncResourceProviderService`).
+/// `IUserDataSyncResourceProviderService`); explicitly disabled in Land.
 pub mod UserDataSync;
 
-/// User data sync util channel (`userDataSyncUtil`).
+/// User data sync util channel (`userDataSyncUtil`); refused while Settings
+/// Sync is disabled.
 pub mod UserDataSyncUtil;

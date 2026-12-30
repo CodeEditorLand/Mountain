@@ -28,7 +28,7 @@ impl MountainEnvironment {
 			json!([
 				json!({ "external": Resource }),
 				ViewType.clone(),
-				BackupID,
+				BackupID.clone(),
 				UntitledDocumentData.unwrap_or(Value::Null),
 				0
 			]),
@@ -42,6 +42,7 @@ impl MountainEnvironment {
 			&Resource,
 			&Sidecar,
 			Result.get("editable").and_then(Value::as_bool).unwrap_or(false),
+			BackupID,
 		);
 
 		#[cfg(not(feature = "ReactorDiagnostics"))]

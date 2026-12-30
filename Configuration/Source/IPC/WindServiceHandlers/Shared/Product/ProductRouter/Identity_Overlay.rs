@@ -7,7 +7,7 @@ pub(super) fn Fn() -> Map<String, Value> {
 
 	for (Field, Tier_Key) in super::Identity_Fields::Const {
 		if let Some(Resolved) = super::Frozen_Identity::Fn(Field)
-			.or_else(|| crate::LandFixTier::Resolve(*Tier_Key))
+			.or_else(|| crate::LandFixTier::Baked.Resolve(*Tier_Key))
 		{
 			Fields.insert((*Field).to_string(), Value::String(Resolved));
 		}

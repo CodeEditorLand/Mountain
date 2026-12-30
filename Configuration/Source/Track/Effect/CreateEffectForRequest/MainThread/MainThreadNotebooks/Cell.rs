@@ -1,17 +1,16 @@
-//! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Cell: notebook cell DTO, URI and handle helpers
+//! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Cell: notebook cell DTO and URI helpers
 //!
 //! ## Contract
 //!
 //! - `NotebookCellDTOOf::Fn(&Value, usize, &Value, &str) -> Value`: maps a
-//!   stored cell into the ext-host `NotebookCellDTO` shape.
+//!   stored cell into the ext-host `NotebookCellDTO` shape for
+//!   `Document::NotebookModelAddData::Fn`.
 //! - `CellURIOf::Fn(&Value, &Value, &str, usize) -> Value`: builds one cell's
 //!   `URIComponents`, preferring its stored URI and synthesizing otherwise.
 //! - `SourceLinesOf::Fn(&Value) -> Vec<String>`: splits a cell source into
 //!   lines.
 //! - `URIComponentsOfText::Fn(&str) -> Value`: parses a URI string into
 //!   `URIComponents`.
-//! - `CellIndexForHandle::Fn(&[Value], &str) -> Option<usize>`: finds the
-//!   stored cell index addressed by a cell handle.
 //!
 //! ## Limits
 //!
@@ -35,7 +34,3 @@ pub mod SourceLinesOf;
 /// URI components parser.
 #[path = "Cell/URIComponentsOfText.rs"]
 pub mod URIComponentsOfText;
-
-/// Cell handle index lookup.
-#[path = "Cell/CellIndexForHandle.rs"]
-pub mod CellIndexForHandle;

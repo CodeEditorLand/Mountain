@@ -116,14 +116,6 @@ fn Fn() {
 			"Does not sample V8 CPU",
 		),
 		(
-			"Configuration/Source/IPC/WindServiceHandlers/Process/ProcessTunnel.rs",
-			"Does not open or manage a network tunnel",
-		),
-		(
-			"Configuration/Source/IPC/WindServiceHandlers/Process/RemoteTunnel.rs",
-			"Does not connect to any tunnel service",
-		),
-		(
 			"Configuration/Source/IPC/WindServiceHandlers/Process/MCP.rs",
 			"Installed servers are process-local",
 		),
@@ -168,26 +160,38 @@ fn Fn() {
 	);
 
 	Contains_All(
-		&Read(
-			"Configuration/Source/Environment/Language/LanguageModelProvider.rs",
-		),
-		"LanguageModelProvider.rs",
-		&["links to the in-flight", "through Vine's cancellable send"],
-	);
-
-	Contains_All(
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
 		),
 		"MainThreadNotebooks.rs",
 		&[
-			"\"editType\"",
-			"\"executionState\"",
-			"\"executionSummary\".to_string()",
-			"\"synthetic\": true",
-			"A `createExecution` may arrive for a notebook the workbench",
+			"NotifyExtHost::Fn",
+			"\"ExtHostNotebook$acceptDocumentAndEditorsDelta\"",
+			"\"ExtHostNotebook$notebookToData\"",
+			"\"sky://workspace/save\"",
+			"SkyEvent::Enum::NotebookClosed.AsStr()",
+			"SkyEvent::Enum::NotebookCellStatusBar.AsStr()",
+			"\"ExtHostNotebookKernels$provideKernelSourceActions\"",
+			"\"ExtHostNotebookKernels$provideVariables\"",
 		],
 	);
+
+	let NotebookHelpers = Read_Tree(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
+	);
+
+	for Removed in [
+		"\"editType\"",
+		"\"executionState\"",
+		"\"executionSummary\".to_string()",
+		"\"synthetic\": true",
+		"A `createExecution` may arrive for a notebook the workbench",
+	] {
+		assert!(
+			!NotebookHelpers.contains(Removed),
+			"MainThreadNotebooks: deleted execution-projection token {Removed} stays absent"
+		);
+	}
 
 	let Bootstrap = Read("Configuration/Source/Command/Bootstrap.rs");
 

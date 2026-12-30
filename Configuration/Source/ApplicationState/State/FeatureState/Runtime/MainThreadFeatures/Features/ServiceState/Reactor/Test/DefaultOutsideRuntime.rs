@@ -145,8 +145,6 @@ fn Fn() {
 
 	assert!(State.DebugTrackerFactories.IsEmpty());
 
-	assert!(State.QuickDiffProviders.IsEmpty());
-
 	assert!(State.TerminalQuickFixProviders.IsEmpty());
 
 	assert!(State.TerminalCompletionProviders.IsEmpty());

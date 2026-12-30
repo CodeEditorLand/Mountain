@@ -544,13 +544,14 @@ pub async fn Fn(
 	// they stay native here exactly as they do there; `keybinding:*` and
 	// `notification:*` reach native routers and `decorations:*`/`progress:*`
 	// reach native handler atoms without any forward-to-Cocoon guard.
-	// The provider-relay wires whose Echo arms always or sometimes forward to
-	// Cocoon are never admitted: `auth:*` (all four wires forward
-	// unconditionally even when `TierAuth` is native),
+	// Provider-relay wires are never admitted to the fast path: `auth:*`
+	// (served natively through `Authentication::Trait`, but every wire may
+	// await the registered extension provider's reverse callback),
 	// `scm:createSourceControl` (forwards unconditionally),
-	// `debug:startDebugging` / `debug:stopDebugging` (run their native effect
-	// and then always relay to Cocoon), `debug:getSessions` (relays to Cocoon
-	// whenever the native provider tracks no sessions) and `decorations:get`
+	// `debug:startDebugging` / `debug:stopDebugging` (relay-only to Cocoon; the
+	// Grove dot wires run the native effect), `debug:getSessions` (relays to
+	// Cocoon first and falls back to native provider sessions only when Cocoon
+	// returns no list) and `decorations:get`
 	// (queries a Cocoon decoration provider on a cache miss, and has no
 	// descriptor row). The Task router's `tasks:fetchTasks` and
 	// `tasks:taskExecutions` are native when `TierTasks` is native but have no
@@ -909,13 +910,6 @@ pub async fn Fn(
 				&& TierRoutesToNode(TierTasks, "TierTasks") =>
 			{
 				forward_to_cocoon!("tasks", command, Arguments)
-			},
-
-			_ if command.starts_with("auth:")
-
-				&& TierRoutesToNode(TierAuth, "TierAuth") =>
-			{
-				forward_to_cocoon!("auth", command, Arguments)
 			},
 
 			_ if command.starts_with("encryption:")
@@ -1856,17 +1850,6 @@ pub async fn Fn(
 				})
 			},
 
-			// Remote tunnel channel: disconnected state.
-			command if command.starts_with("remoteTunnel:") => {
-				RemoteTunnel::Route(&command, &Arguments).unwrap_or_else(|| {
-					Err(format!(
-						"Method not found: remoteTunnel.{}",
-
-						command.trim_start_matches("remoteTunnel:")
-					))
-				})
-			},
-
 			// Playwright automation channel: no automation engine attached.
 			command if command.starts_with("playwright:") => {
 				Playwright::Route(&command, &Arguments).unwrap_or_else(|| {
@@ -1878,8 +1861,11 @@ pub async fn Fn(
 				})
 			},
 
-			// User data sync family: no provider/account configured; state-
-			// changing sync operations are refused, reads report empty state.
+			// User data sync family: Settings Sync is explicitly disabled in
+			// Land (product.json configurationSync.store is null); bootstrap
+			// reads report the upstream no-store state (uninitialized status,
+			// no account/store/machines), state changes are refused and the
+			// sync util channel is refused.
 			command
 				if command.starts_with("userDataSync:")
 
@@ -1902,7 +1888,8 @@ pub async fn Fn(
 				})
 			},
 
-			// User data sync util channel: documented defaults.
+			// User data sync util channel: refused while Settings Sync is
+			// disabled (no renderer-backed sync util service exists).
 			command if command.starts_with("userDataSyncUtil:") => {
 				UserDataSyncUtil::Route(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
@@ -2827,16 +2814,24 @@ pub async fn Fn(
 			// =====================================================================
 			"update:_getInitialState" => UpdateGetInitialState().await,
 
-			Store::Foundation::Vocabulary::IPC::Update_Is_Latest_Version => UpdateIsLatestVersion().await,
+			Store::Foundation::Vocabulary::IPC::Update_Is_Latest_Version => {
+				UpdateIsLatestVersion(RunTime.clone()).await
+			},
 
-			Store::Foundation::Vocabulary::IPC::Update_Check_For_Updates => UpdateCheckForUpdates().await,
+			Store::Foundation::Vocabulary::IPC::Update_Check_For_Updates => {
+				UpdateCheckForUpdates(RunTime.clone()).await
+			},
 
-			Store::Foundation::Vocabulary::IPC::Update_Download_Update => UpdateDownloadUpdate().await,
+			Store::Foundation::Vocabulary::IPC::Update_Download_Update => {
+				UpdateDownloadUpdate(RunTime.clone()).await
+			},
 
-			Store::Foundation::Vocabulary::IPC::Update_Apply_Update => UpdateApplyUpdate().await,
+			Store::Foundation::Vocabulary::IPC::Update_Apply_Update => {
+				UpdateApplyUpdate(RunTime.clone()).await
+			},
 
 			Store::Foundation::Vocabulary::IPC::Update_Quit_And_Install => {
-				UpdateQuitAndInstall(ApplicationHandle.clone()).await
+				UpdateQuitAndInstall(ApplicationHandle.clone(), RunTime.clone()).await
 			},
 
 			"update:_applySpecificUpdate" => {
@@ -3076,13 +3071,6 @@ pub async fn Fn(
 			// for the "About" dialog. Most values are also in
 			// ISandboxConfiguration but Wind may request them independently
 			// after boot.
-			"process:createTunnel"
-			| "process:startTunnel"
-			| "process:setAddress"
-			| "process:setTunnelInUse"
-			| "process:destroyTunnel" => ProcessTunnel::Route(&command, &Arguments)
-				.unwrap_or_else(|| Err(format!("Method not found: {command}"))),
-
 			Store::Foundation::Vocabulary::IPC::Process_Get_Platform => {
 				Ok(json!(match std::env::consts::OS {
 					"windows" => "win32",
@@ -3339,32 +3327,6 @@ pub async fn Fn(
 					&RunTime.Environment,
 				),
 			),
-
-			// `sky:chat:agents` - Sky's `InstallChatAgents` bridge asks for the
-			// current `MainThread.Chat.Agents` registrations on install (and
-			// after a renderer reload) so a participant registered before the
-			// `sky://chat/agent-registered` listener attached still appears on
-			// the workbench `IChatAgentService`. Each row is the stored agent
-			// entry `{ handle, extensionId, id, metadata, dynamicProps }`.
-			"sky:chat:agents" => {
-				let Agents = &RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.MainThread
-					.Chat
-					.Agents;
-
-				let mut Rows = Vec::new();
-
-				for Key in Agents.Keys() {
-					if let Some(Entry) = Agents.Get(&Key) {
-						Rows.push(Entry);
-					}
-				}
-
-				Ok(json!({ "agents": Rows }))
-			},
 
 			// `sky:notebook:closed` - Sky closed a notebook editor. Run the
 			// MainThreadNotebooks close effect so the document, its editors
@@ -4149,155 +4111,13 @@ pub async fn Fn(
 			// Fans to Cocoon as `$acceptTextEditorDiffInformationChanged`
 			// so subscribers of
 			// `vscode.window.onDidChangeTextEditorDiffInformation` fire.
+			// Quick-diff diff-information providers are owned by stock
+			// `MainThreadQuickDiff` (`$createSourceControlDiffInformation`
+			// subscribes the workbench `IQuickDiffModelService` and sends
+			// `ExtHostQuickDiff$acceptSourceControlDiffInformation` itself);
+			// Mountain keeps no parallel quick-diff handle registry.
 			"sky:editor:diffInformationChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
-
-				// Also feed quick-diff diff-information providers: every
-				// `createSourceControlDiffInformation` handle remembered in
-				// `Editors.DiffInformation` whose resource matches the diff
-				// editor's modified URI receives
-				// `ExtHostQuickDiff$acceptSourceControlDiffInformation`.
-				let ModifiedText = Payload
-					.get("modifiedUri")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
-
-				let mut QuickDiffNotifications:Vec<(String, Value)> = Vec::new();
-
-				if !ModifiedText.is_empty() {
-					let State = &RunTime
-						.Environment
-						.ApplicationState
-						.Feature
-						.MainThread
-						.Editors;
-
-					let RawChanges = Payload
-						.get("changes")
-						.and_then(Value::as_array)
-						.cloned()
-						.unwrap_or_default();
-
-					// Monaco `LineChange` (inclusive end line, 0 for an empty
-					// side) -> `ITextEditorChange` 4-tuple (exclusive end).
-					let Changes:Vec<Value> = RawChanges
-						.iter()
-						.map(|Change| {
-							let OriginalStart = Change
-								.get("originalStartLineNumber")
-								.and_then(Value::as_u64)
-								.unwrap_or(0) as i64;
-
-							let OriginalEnd = Change
-								.get("originalEndLineNumber")
-								.and_then(Value::as_u64)
-								.unwrap_or(0) as i64;
-
-							let ModifiedStart = Change
-								.get("modifiedStartLineNumber")
-								.and_then(Value::as_u64)
-								.unwrap_or(0) as i64;
-
-							let ModifiedEnd = Change
-								.get("modifiedEndLineNumber")
-								.and_then(Value::as_u64)
-								.unwrap_or(0) as i64;
-
-							let OriginalEndExclusive = if OriginalEnd >= OriginalStart
-							{
-								OriginalEnd + 1
-							} else {
-								OriginalStart
-							};
-
-							let ModifiedEndExclusive = if ModifiedEnd >= ModifiedStart
-							{
-								ModifiedEnd + 1
-							} else {
-								ModifiedStart
-							};
-
-							json!([
-								OriginalStart,
-
-								OriginalEndExclusive,
-
-								ModifiedStart,
-
-								ModifiedEndExclusive
-							])
-						})
-						.collect();
-
-					let Original = Payload
-						.get("originalUri")
-						.cloned()
-						.unwrap_or(Value::Null);
-
-					let Modified = Payload
-						.get("modifiedUri")
-						.cloned()
-						.unwrap_or(Value::Null);
-
-					let DocumentVersion = Payload
-						.get("documentVersion")
-						.and_then(Value::as_u64)
-						.unwrap_or(0);
-
-					for Key in State.DiffInformation.Keys() {
-						if !Key.starts_with("quickDiff:") {
-							continue;
-						}
-
-						let Some(Entry) = State.DiffInformation.Get(&Key) else {
-							continue;
-						};
-
-						let ResourceText = match Entry.get("uri") {
-							Some(Value::String(Text)) => Text.clone(),
-
-							Some(Value::Object(Object)) => Object
-								.get("external")
-								.or_else(|| Object.get("path"))
-								.and_then(Value::as_str)
-								.unwrap_or("")
-								.to_string(),
-
-							_ => String::new(),
-						};
-
-						if ResourceText.is_empty()
-
-							|| (!ModifiedText.ends_with(&ResourceText)
-								&& ResourceText != ModifiedText)
-
-						{
-							continue;
-						}
-
-						let Handle = Entry
-							.get("handle")
-							.and_then(Value::as_u64)
-							.unwrap_or(0);
-
-						QuickDiffNotifications.push((
-							"ExtHostQuickDiff$acceptSourceControlDiffInformation"
-								.to_string(),
-
-							json!([
-								Handle,
-
-								{
-									"changes": Changes.clone(),
-									"documentVersion": DocumentVersion,
-									"modified": Modified.clone(),
-									"original": Original.clone(),
-								}
-							]),
-						));
-					}
-				}
 
 				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
@@ -4309,16 +4129,6 @@ pub async fn Fn(
 
 							Payload
 						);
-
-						for (Method, Params) in QuickDiffNotifications {
-							NotifyCocoon!(
-								"cocoon-main".to_string(),
-
-								Method,
-
-								Params
-							);
-						}
 					}).expect("Hosted::Execution spawn requires a Tokio runtime");
 				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
@@ -4772,12 +4582,20 @@ pub async fn Fn(
 			},
 
 			// =====================================================================
-			// Authentication - forward to Cocoon's vscode.authentication
-			// namespace
+			// Authentication - served natively through Authentication::Trait
 			// =====================================================================
+			// The four `auth:*` wires are provider-relay requests: they answer
+			// from the Mountain session registry and reverse-call the registered
+			// extension provider (`ExtHostAuthentication$*`) when needed. No
+			// auth wire is forwarded to Cocoon (Cocoon has no `auth:*` route).
 			Store::Foundation::Vocabulary::IPC::Auth_Get_Sessions | Store::Foundation::Vocabulary::IPC::Auth_Create_Session
 			| Store::Foundation::Vocabulary::IPC::Auth_Remove_Session | Store::Foundation::Vocabulary::IPC::Auth_Validate_Token => {
-				forward_to_cocoon!("auth", command, Arguments)
+				crate::Track::Effect::CreateEffectForRequest::Authentication::Wire::Fn(
+					&command,
+					&Arguments,
+					RunTime.Environment.as_ref(),
+				)
+				.await
 			},
 
 			// Unknown-command fallback.
@@ -4844,7 +4662,7 @@ pub async fn Fn(
 				static TierIPCCache:OnceLock<String> = OnceLock::new();
 
 				let TierIPC:&str = TierIPCCache.get_or_init(|| {
-					crate::LandFixTier::Resolve("TierIPC")
+					crate::LandFixTier::Baked.Resolve("TierIPC")
 						.unwrap_or_else(|| "Mountain".into())
 				});
 
@@ -5363,7 +5181,6 @@ use super::super::{
 				TierTreeView::Const as TierTreeView,
 			},
 			Native::{
-				TierAuth::Const as TierAuth,
 				TierDebug::Const as TierDebug,
 				TierEncryption::Const as TierEncryption,
 				TierNativeHost::Const as TierNativeHost,
@@ -5597,12 +5414,14 @@ struct DomainFastPathTier {
 /// when the domain fast path does not own the wire at all.
 ///
 /// The prefix list matches the domain families of the Echo dispatcher below.
-/// Provider-relay wires whose Echo arms always or sometimes forward to Cocoon
-/// are excluded even though the rest of their family is native:
-/// `auth:*` (all four wires forward to Cocoon unconditionally, even when
-/// `TierAuth` is native), `debug:startDebugging` / `debug:stopDebugging` (run
-/// their native effect and then always relay to Cocoon), `debug:getSessions`
-/// (relays to Cocoon whenever the native provider tracks no sessions),
+/// Provider-relay wires whose Echo arms await a provider callback or forward to
+/// Cocoon are excluded even though the rest of their family is native:
+/// `auth:*` (served natively through `Authentication::Trait`, but the trait
+/// reverse-calls the registered extension provider), `debug:startDebugging` /
+/// `debug:stopDebugging`
+/// (relay-only to Cocoon; the Grove dot wires run the native effect),
+/// `debug:getSessions` (relays to Cocoon first and falls back to native
+/// provider sessions only when Cocoon returns no list),
 /// `scm:createSourceControl`, whose Echo arm forwards to Cocoon
 /// unconditionally (a provider roundtrip), and `decorations:get`, whose
 /// handler queries a Cocoon decoration provider on a cache miss and which
@@ -5621,18 +5440,18 @@ fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
 		return None;
 	}
 
-	// `auth:*` forwards to Cocoon unconditionally on the Echo path: the tier
-	// gate sends the whole family to Cocoon when `TierAuth` routes to Node
-	// (the baseline), and the four explicit Echo arms forward to Cocoon even
-	// when `TierAuth` is native. No auth wire is ever served purely natively.
+	// `auth:*` is served natively through `Authentication::Trait`, which may
+	// await the registered extension provider's reverse callback; it stays on
+	// the Echo path (no descriptor row) at every tier.
 	if Wire.starts_with("auth:") {
 		return None;
 	}
 
-	// `debug:startDebugging` and `debug:stopDebugging` run their native effect
-	// and then always relay to Cocoon; `debug:getSessions` relays to Cocoon
-	// whenever the native provider tracks no sessions. They have no descriptor
-	// row and stay on the Echo path at every tier.
+	// `debug:startDebugging` and `debug:stopDebugging` only relay to Cocoon
+	// (the Grove dot wires run the native effect); `debug:getSessions` relays to
+	// Cocoon first and falls back to native provider sessions only when Cocoon
+	// returns no list. They have no descriptor row and stay on the Echo path at
+	// every tier.
 	if Wire == Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging
 		|| Wire == Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging
 		|| Wire == Store::Foundation::Vocabulary::IPC::Debug_Get_Sessions
@@ -5737,10 +5556,12 @@ fn DomainFamilyStaysNative(
 /// forwarded `scm:createSourceControl` is never admitted. `decorations:get`
 /// is likewise never admitted because its handler falls back to a Cocoon
 /// provider on a cache miss and it has no descriptor row. `auth:*` is never
-/// admitted because its Echo arms forward to Cocoon unconditionally, and
+/// admitted because its Echo arm serves it through `Authentication::Trait`,
+/// which may await the registered extension provider's reverse callback, and
 /// `debug:startDebugging`, `debug:stopDebugging` and `debug:getSessions` are
 /// never admitted because they relay to Cocoon on the Echo path (always for
-/// the first two, on an empty native provider state for the third).
+/// the first two; first, with a native-provider fallback only when Cocoon
+/// returns no list, for the third).
 #[cfg(feature = "ReactorDomainCommands")]
 fn DomainFastPathApplies(Wire:&str, Tier:DomainFastPathTier) -> bool {
 	let Some(Family) = DomainFamilyTierOf(Wire) else {
@@ -6106,7 +5927,7 @@ mod DomainFastPathTest {
 	}
 
 	#[test]
-	fn provider_relay_wires_that_forward_to_cocoon_are_excluded() {
+	fn provider_relay_wires_that_await_provider_callbacks_are_excluded() {
 		for Excluded in [
 			Wire::Auth_Get_Sessions,
 			Wire::Auth_Create_Session,
@@ -6119,7 +5940,7 @@ mod DomainFastPathTest {
 			assert_eq!(
 				DomainFamilyTierOf(Excluded),
 				None,
-				"{Excluded} relays to Cocoon on the Echo path"
+				"{Excluded} awaits a provider callback on the Echo path"
 			);
 
 			for Mask in 0..128u8 {
@@ -6351,8 +6172,8 @@ mod DomainFastPathTest {
 
 		assert!(!DomainFastPathApplies("tasks:taskExecutions", Native));
 
-		// Provider-relay wires whose Echo arms forward to Cocoon are excluded
-		// from the classifier as well as from the descriptor table.
+		// Provider-relay wires whose Echo arms await provider callbacks are
+		// excluded from the classifier as well as from the descriptor table.
 		assert!(!DomainFastPathApplies("auth:getSessions", Native));
 
 		assert!(!DomainFastPathApplies("debug:startDebugging", Native));

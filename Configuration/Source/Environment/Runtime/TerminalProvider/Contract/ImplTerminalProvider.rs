@@ -19,7 +19,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		OptionsValue:Value,
 	) -> Result<Value, Error_Common::Enum> {
-		let (DefaultProfile, AutomationProfile) =
+		let (DefaultProfile, _) =
 			super::super::super::super::MountainEnvironment::EnvironmentProvider::Identity::ResolveTerminalProfiles::Fn(
 				self,
 			)
@@ -160,14 +160,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			SendEnvironmentVariableCollections(&IPCProvider).await;
 
-			AnnounceDefaultProfile(
-				self,
-				&DefaultProfile,
-				&AutomationProfile,
-				false,
-			)
-			.await;
-
+			// `$acceptDefaultProfile` is owned by the init/config-change
+			// announcements (`SendDefaultProfileAtInit`/`SendDefaultProfileChanged`)
+			// and, under native RPC, by the stock `MainThreadTerminalService`;
+			// a per-create announcement would re-send the same profile.
 			SendCocoonNotification(
 				&IPCProvider,
 				"$acceptTerminalOpened",
@@ -291,6 +287,15 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// one merge layer; no-op when the shell is unsupported or
 		// LAND_SHELL_INTEGRATION=0 is set.
 		//
+		// The workbench's `localPty:createProcess` options carry
+		// `shellIntegration.enabled`; `NormalizeCreateArguments` folds it into
+		// `shellIntegrationEnabled`. Respect a disabled setting the same way the
+		// stock pty host does (no script injection).
+		let ShellIntegrationEnabled = OptionsValue
+			.get("shellIntegrationEnabled")
+			.and_then(Value::as_bool)
+			.unwrap_or(true);
+
 		// A launch that already carries a non-interactive command switch
 		// (`-File`, `-Command`, `-c`, `/c`, ...) must not have the
 		// integration's `-NoExit -Command . script` appended: PowerShell and
@@ -298,15 +303,16 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// later `-Command` overrides `-File`), so a task command would never
 		// run. Skip injection for command-bearing launches; interactive
 		// profiles keep OSC 633 integration.
-		let ShellIntegration =
-			if HasCommandArguments(&TerminalState.ShellArguments) {
-				None
-			} else {
-				super::super::super::super::Terminal::Computation::Compute::Fn(
-					&self.ApplicationHandle,
-					&TerminalState.ShellPath,
-				)
-			};
+		let ShellIntegration = if !ShellIntegrationEnabled
+			|| HasCommandArguments(&TerminalState.ShellArguments)
+		{
+			None
+		} else {
+			super::super::super::super::Terminal::Computation::Compute::Fn(
+				&self.ApplicationHandle,
+				&TerminalState.ShellPath,
+			)
+		};
 
 		let IntegrationEnvironment:Vec<(String, String)> =
 			match &ShellIntegration {
@@ -316,14 +322,28 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			};
 
 		// Per-terminal shell-integration nonce. The injected scripts read
-		// `VSCODE_NONCE` and include it on OSC 633 env sequences; Sky stores
-		// the same value from the create payload and trusts only matching
-		// reports.
-		let ShellIntegrationNonce = format!(
-			"{:016x}{:016x}",
-			rand::random::<u64>(),
-			rand::random::<u64>()
-		);
+		// `VSCODE_NONCE` and include it on OSC 633 env sequences. The stock
+		// renderer's `ShellIntegrationAddon` compares those sequences against
+		// the nonce the workbench generated for its `TerminalProcessManager`
+		// and passed in `localPty:createProcess` options
+		// (`shellIntegration.nonce`, folded to `shellIntegrationNonce` by
+		// `NormalizeCreateArguments`). Reuse that nonce when supplied so the
+		// stock owner marks env/cwd/command reports trusted; generate one only
+		// for launches that do not carry a workbench nonce (direct
+		// `terminal:create` callers and the non-native fallback).
+		let ProvidedNonce = OptionsValue
+			.get("shellIntegrationNonce")
+			.and_then(Value::as_str)
+			.filter(|Text| !Text.is_empty())
+			.map(str::to_string);
+
+		let ShellIntegrationNonce = ProvidedNonce.unwrap_or_else(|| {
+			format!(
+				"{:016x}{:016x}",
+				rand::random::<u64>(),
+				rand::random::<u64>()
+			)
+		});
 
 		TerminalState.ShellIntegrationNonce = ShellIntegrationNonce.clone();
 
@@ -504,14 +524,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		SendEnvironmentVariableCollections(&IPCProvider).await;
 
-		AnnounceDefaultProfile(
-			self,
-			&DefaultProfile,
-			&AutomationProfile,
-			false,
-		)
-		.await;
-
+		// `$acceptDefaultProfile` is owned by the init/config-change
+		// announcements (`SendDefaultProfileAtInit`/`SendDefaultProfileChanged`)
+		// and, under native RPC, by the stock `MainThreadTerminalService`;
+		// a per-create announcement would re-send the same profile.
 		SendCocoonNotification(
 			&IPCProvider,
 			"$acceptTerminalOpened",
@@ -724,30 +740,32 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 								}
 							}
 
-							let Payload = TerminalProcessDataPayload(
-								TermIDForOutput,
-								DataString,
-							);
+							if !IsStockTerminalOwner() {
+								let Payload = TerminalProcessDataPayload(
+									TermIDForOutput,
+									DataString,
+								);
 
-							match IPCProvider
-								.SendNotificationToSideCar(
-									"cocoon-main".into(),
-									"$acceptTerminalProcessData".into(),
-									Payload,
-								)
-								.await
-							{
-								Err(Error) => {
-									dev_log!(
-										"terminal",
-										"warn: [TerminalProvider] Failed to send \
-										 process data for ID {}: {}",
-										TermIDForOutput,
-										Error
-									);
-								},
+								match IPCProvider
+									.SendNotificationToSideCar(
+										"cocoon-main".into(),
+										"$acceptTerminalProcessData".into(),
+										Payload,
+									)
+									.await
+								{
+									Err(Error) => {
+										dev_log!(
+											"terminal",
+											"warn: [TerminalProvider] Failed to send \
+											 process data for ID {}: {}",
+											TermIDForOutput,
+											Error
+										);
+									},
 
-								Ok(_) => {},
+									Ok(_) => {},
+								}
 							}
 						}
 
@@ -756,25 +774,27 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 							let Payload =
 								json!([TermIDForOutput, DataString.clone()]);
 
-							match IPCProvider
-								.SendNotificationToSideCar(
-									"cocoon-main".into(),
-									"$acceptTerminalProcessData".into(),
-									Payload,
-								)
-								.await
-							{
-								Err(Error) => {
-									dev_log!(
-										"terminal",
-										"warn: [TerminalProvider] Failed to send \
-										 process data for ID {}: {}",
-										TermIDForOutput,
-										Error
-									);
-								},
+							if !IsStockTerminalOwner() {
+								match IPCProvider
+									.SendNotificationToSideCar(
+										"cocoon-main".into(),
+										"$acceptTerminalProcessData".into(),
+										Payload,
+									)
+									.await
+								{
+									Err(Error) => {
+										dev_log!(
+											"terminal",
+											"warn: [TerminalProvider] Failed to send \
+											 process data for ID {}: {}",
+											TermIDForOutput,
+											Error
+										);
+									},
 
-								Ok(_) => {},
+									Ok(_) => {},
+								}
 							}
 
 							// Do not emit to Sky until `localPty:start` has
@@ -854,30 +874,32 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				StatusSummary
 			);
 
-			match {
-				let Eliminated:Arc<dyn IPC::Provider::Trait> =
-					EnvironmentClone.Require();
+			if !IsStockTerminalOwner() {
+				match {
+					let Eliminated:Arc<dyn IPC::Provider::Trait> =
+						EnvironmentClone.Require();
 
-				Eliminated
-			}
-			.SendNotificationToSideCar(
-				"cocoon-main".into(),
-				"$acceptTerminalProcessExit".into(),
-				json!([TermIDForExit]),
-			)
-			.await
-			{
-				Err(Error) => {
-					dev_log!(
-						"terminal",
-						"warn: [TerminalProvider] Failed to send process exit \
-						 notification for ID {}: {}",
-						TermIDForExit,
-						Error
-					);
-				},
+					Eliminated
+				}
+				.SendNotificationToSideCar(
+					"cocoon-main".into(),
+					"$acceptTerminalProcessExit".into(),
+					json!([TermIDForExit]),
+				)
+				.await
+				{
+					Err(Error) => {
+						dev_log!(
+							"terminal",
+							"warn: [TerminalProvider] Failed to send process exit \
+							 notification for ID {}: {}",
+							TermIDForExit,
+							Error
+						);
+					},
 
-				Ok(_) => {},
+					Ok(_) => {},
+				}
 			}
 
 			// Clean up the terminal from the state. The guard is scoped so
@@ -949,48 +971,50 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			// the direct `SendNotification` route and a transport failure is
 			// logged instead of silently discarded. The wire name and the
 			// `{ "id": <u64> }` payload are unchanged in both branches.
-			let ClosedPayload = serde_json::json!({ "id": TermIDForExit });
+			if !IsStockTerminalOwner() {
+				let ClosedPayload = serde_json::json!({ "id": TermIDForExit });
 
-			#[cfg(all(
-				feature = "ReactorProviders",
-				feature = "ReactorBestEffort"
-			))]
-			{
-				if let Some(Detail) =
-					crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
-						&crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
-						"$acceptTerminalClosed",
-						ClosedPayload,
-					),
-					)
+				#[cfg(all(
+					feature = "ReactorProviders",
+					feature = "ReactorBestEffort"
+				))]
 				{
-					dev_log!(
+					if let Some(Detail) =
+						crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
+							&crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
+							"$acceptTerminalClosed",
+							ClosedPayload,
+						),
+						)
+					{
+						dev_log!(
+							"terminal",
+							"warn: [TerminalProvider] $acceptTerminalClosed notify \
+							 not accepted for ID {}: {}",
+							TermIDForExit,
+							Detail
+						);
+					}
+				}
+
+				#[cfg(not(all(
+					feature = "ReactorProviders",
+					feature = "ReactorBestEffort"
+				)))]
+				{
+					M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"$acceptTerminalClosed".to_string(),
+						ClosedPayload,
+					)
+					.await |> Best_Effort(|Error| dev_log!(
 						"terminal",
 						"warn: [TerminalProvider] $acceptTerminalClosed notify \
-						 not accepted for ID {}: {}",
+						 failed for ID {}: {:?}",
 						TermIDForExit,
-						Detail
-					);
+						Error
+					)));
 				}
-			}
-
-			#[cfg(not(all(
-				feature = "ReactorProviders",
-				feature = "ReactorBestEffort"
-			)))]
-			{
-				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$acceptTerminalClosed".to_string(),
-					ClosedPayload,
-				)
-				.await |> Best_Effort(|Error| dev_log!(
-					"terminal",
-					"warn: [TerminalProvider] $acceptTerminalClosed notify \
-					 failed for ID {}: {:?}",
-					TermIDForExit,
-					Error
-				)));
 			}
 		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
@@ -1722,6 +1746,19 @@ fn TerminalProcessDataPayload(ID:u64, Data:std::borrow::Cow<'_, str>) -> Value {
 	Value::Array(vec![Value::from(ID), Value::String(Data.into_owned())])
 }
 
+/// Whether the stock renderer's `MainThreadTerminalService` owns terminal
+/// lifecycle and shell-integration notifications.
+///
+/// The ownership signal is `NativeExtensionHostRPC::IsActive()` (set by the
+/// existing `cocoon:extensionHostMessage` relay when Wind installed the native
+/// extension-host port). Mountain's direct Cocoon sends are fallback-only and
+/// suppressed while the stock renderer owns the flow, so the ext host receives
+/// exactly one `$acceptTerminalOpened`/`$acceptTerminalClosed` sender and the
+/// workbench instance id is never overwritten by Mountain's PTY id.
+fn IsStockTerminalOwner() -> bool {
+	crate::IPC::WindServiceHandlers::ExtensionManagement::Cocoon::NativeExtensionHostRPC::IsActive()
+}
+
 use std::{io::Write, sync::{Arc, OnceLock}};
 
 use Common::{
@@ -1765,7 +1802,6 @@ use super::super::{
 			SendCocoonNotification::Fn as SendCocoonNotification,
 		},
 		Launch::{
-			AnnounceDefaultProfile::Fn as AnnounceDefaultProfile,
 			RequireProviderHandle::Fn as RequireProviderHandle,
 			SendEnvironmentVariableCollections::Fn as SendEnvironmentVariableCollections,
 			StartExtensionTerminal::Fn as StartExtensionTerminal,

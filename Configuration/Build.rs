@@ -163,11 +163,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		println!("cargo:rerun-if-env-changed={Key}");
 	}
 
-	// Build-profile keys the runtime resolves through the generated
-	// `Environment` table (`LandFixTier::Resolve`) rather than through an
+	// Build-profile keys the runtime resolves through the baked environment
+	// snapshot (`LandFixTier::Baked.Resolve`) rather than through an
 	// `option_env!` occurrence. They are not found by the `option_env!` scan
 	// below, so watch them explicitly: a changed resolved value must rerun
-	// this script and regenerate `Configuration/Generated/Rest/Environment.rs`
+	// this script and rewrite the `OUT_DIR/EnvironmentSnapshot.rs` snapshot
 	// with the new profile/overlay value. Without this watch a plain
 	// `TierCommandEventBroadcast=On cargo build` (no feature change) would
 	// reuse a cached script output and keep the previous baked value.

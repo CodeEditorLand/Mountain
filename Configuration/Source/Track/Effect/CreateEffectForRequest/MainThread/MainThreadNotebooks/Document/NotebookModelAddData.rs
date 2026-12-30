@@ -2,7 +2,10 @@
 
 /// Builds the vanilla `INotebookModelAddData` for a stored document, mapping
 /// its stored cells into the ext-host `NotebookCellDTO` shape.
-pub(in super::super) fn Fn(
+///
+/// Public so `NotebookProvider::OpenNotebookDocument` can build the
+/// `addedDocuments` entry of `ExtHostNotebook$acceptDocumentAndEditorsDelta`.
+pub fn Fn(
 	Document:&Value,
 
 	URI:&Value,

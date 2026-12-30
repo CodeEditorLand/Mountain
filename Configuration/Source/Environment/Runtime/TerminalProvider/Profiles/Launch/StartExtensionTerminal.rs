@@ -2,6 +2,11 @@
 
 /// Sends `$startExtensionTerminal` and awaits the ext host's acknowledgement.
 ///
+/// Under the native extension-host RPC relay the stock renderer's
+/// `MainThreadTerminalService` requests the extension terminal start itself,
+/// so this leaf returns without sending; the non-native fallback keeps the
+/// request so Cocoon opens the extension pseudoterminal.
+///
 /// `ReactorProviders` classification: the transport manifest declares the bare
 /// wire `Reverse/$startExtensionTerminal/Request` on `ExtHostTerminalService`,
 /// so under `ReactorProviders` the request is admitted by the shared protocol
@@ -15,6 +20,10 @@ pub(crate) async fn Fn(
 
 	TerminalID:u64,
 ) {
+	if crate::IPC::WindServiceHandlers::ExtensionManagement::Cocoon::NativeExtensionHostRPC::IsActive() {
+		return;
+	}
+
 	if let Err(Error) = {
 		#[cfg(feature = "ReactorProviders")]
 		{

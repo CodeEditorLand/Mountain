@@ -2,40 +2,51 @@
 //!
 //! ## Contract
 //!
+//! - Settings Sync is explicitly disabled in Land: `Element/Sky/Public/product.json`
+//!   sets `"configurationSync.store": null`, so the stock workbench has no
+//!   sync store and registers no sync UI, and this handler owns the disabled
+//!   channel responses.
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
-//!   user data sync family with the no-provider state:
-//!   - `userDataSync:_getInitialData` → `["idle", [], null]` (the upstream
-//!     `SyncStatus` wire values are strings; `"idle"` with no conflicts and no
-//!     last sync time is the truthful no-provider state);
+//!   user data sync family with the disabled no-store state:
+//!   - `userDataSync:_getInitialData` → `["uninitialized", [], null]` (the
+//!     upstream `SyncStatus.Uninitialized` state a no-store
+//!     `UserDataSyncService` reports; never `"idle"`, which would claim sync
+//!     is ready and also un-hide the welcome walkthrough's sync steps, whose
+//!     `when: syncStatus != uninitialized` guards read this status);
 //!   - `resolveContent` → `null`; `hasPreviouslySynced`/`hasLocalData` →
 //!     `false`;
 //!   - `accept`/`replace`/`reset`/`resetRemote`/`resetLocal`/
 //!     `cleanUpRemoteData`/`getRemoteActivityData`/`extractActivityData`/
-//!     `createManualSyncTask`/`pull`/`turnOn` → `Err` naming the method and
-//!     stating that no sync provider, store account or token exists, so nothing
-//!     was changed;
-//!   - `stop`/`turnOff` → ack `null` (idempotent no-op: no sync is running);
-//!   - `userDataSyncAccount:_getInitialData` → `null` (no signed-in account);
+//!     `createManualSyncTask`/`manualSync/*` → `Err` naming the method and
+//!     stating that Settings Sync is disabled because no sync store, account
+//!     or token is configured, so nothing was changed (mechanism: `Refuse`);
+//!   - `userDataSyncAccount:_getInitialData`/`getAccount` → `null`;
 //!     `updateAccount` → `Err`;
 //!   - `userDataSyncStoreManagement:_getInitialData` → `null`;
-//!     `switch`/`getPreviousUserDataSyncStore` → `Err`;
-//!   - `userDataAutoSync:triggerSync` → ack `null` (upstream's auto-sync
-//!     service resolves a trigger as a no-op when auto-sync is disabled or no
-//!     account exists, so a provider-less host schedules nothing and changes no
-//!     state); `turnOn` → `Err`; `turnOff` → ack;
-//!   - `userDataSyncMachines:getMachines` → `[]`; `addCurrentMachine`/
-//!     `removeCurrentMachine`/`renameMachine`/`setEnablements` → `Err`;
+//!     `getPreviousUserDataSyncStore` → `null` (no store means no previous
+//!     store); `switch` → `Err`;
+//!   - `userDataAutoSync:triggerSync` → ack `null` (upstream's
+//!     `UserDataAutoSyncService.triggerSync` returns immediately when auto-sync
+//!     is disabled or no account exists, so a provider-less host schedules
+//!     nothing and changes no state); `turnOn` → `Err`; `turnOff` → ack
+//!     `null` (upstream's disabled turn-off clears enablement and local sync
+//!     state and succeeds without a store);
+//!   - `userDataSyncMachines:getMachines` → `[]` (no machine registrations);
+//!     `addCurrentMachine`/`removeCurrentMachine`/`renameMachine`/
+//!     `setEnablements` → `Err`;
 //!   - `IUserDataSyncResourceProviderService` list getters → `[]`,
 //!     `getMachineId`/`resolveContent` → `null`;
-//!   - unknown commands under these prefixes return `None`.
-//! - `MUST` report the no-account/no-provider state rather than inventing sync
+//!   - unknown commands under these prefixes return `None` (the dispatcher
+//!     reports `Method not found`); the non-upstream `userDataSync:pull`,
+//!     `turnOn`, `stop` and `turnOff` commands are not answered.
+//! - `MUST` report the disabled no-store state rather than inventing sync
 //!   data, accounts or machine registrations.
 //! - `MUST NOT` acknowledge a state-changing sync operation as success: a
-//!   provider-less host answers `Err` so the workbench surfaces a failure
-//!   instead of showing sync as enabled, merged or reset (mechanism: `Refuse`).
-//!   `triggerSync` is not a state change: upstream's `UserDataAutoSyncService`
-//!   resolves it immediately when auto-sync is disabled or no account exists,
-//!   so acknowledging it as a no-op neither enables sync nor claims data moved.
+//!   disabled host answers `Err` so the workbench surfaces a failure instead
+//!   of showing sync as enabled, merged or reset (mechanism: `Refuse`).
+//!   `triggerSync` and `turnOff` are not state changes that claim data moved:
+//!   upstream's disabled auto-sync resolves `triggerSync` immediately and
+//!   `turnOff` clears enablement without a store.
 //!
 //! ## Limits
 //!
@@ -44,19 +55,20 @@
 //!   services (`IUserDataSyncStoreService`, `IUserDataSyncAccountService`,
 //!   `IUserDataSyncService`, `IUserDataSyncMachinesService`,
 //!   `IUserDataAutoSyncService`, `IUserDataSyncResourceProviderService`) plus
-//!   an account token; Mountain has none of those yet.
+//!   an account token; Land ships none of those and deliberately disables the
+//!   feature.
 //! - The upstream `userDataSync` channel's `listen` events
 //!   (`onDidChangeStatus`, `onDidChangeConflicts`, `onDidChangeLocal`,
 //!   `onDidChangeLastSyncTime`, `onSyncErrors`, `onDidResetLocal`,
 //!   `onDidResetRemote`) are not emitted: no state ever changes here.
 //! - Arguments are ignored.
 
-/// Refuses a state-changing or sync operation that needs a provider.
-fn Refuse(Method:&str) -> Option<Result<Value, String>> {
-	Some(Err(format!(
-		"UserDataSync: {Method} is unavailable: Land has no sync provider, \
-		 store account or token, so nothing was changed"
-	)))
+/// Refuses a sync operation because Settings Sync is disabled in Land.
+pub(crate) fn Refuse(Method:&str) -> Result<Value, String> {
+	Err(format!(
+		"Settings Sync is disabled in Land: {Method} is unavailable because \
+		 no sync store, account or token is configured; nothing was changed"
+	))
 }
 
 /// Dispatches one user-data-sync-family command, or `None` when unknown.
@@ -65,8 +77,14 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+	if Command.starts_with("userDataSync:manualSync/") {
+		return Some(Refuse(Command));
+	}
+
 	match Command {
-		"userDataSync:_getInitialData" => Some(Ok(json!(["idle", [], null]))),
+		"userDataSync:_getInitialData" => {
+			Some(Ok(json!(["uninitialized", [], null])))
+		},
 
 		"userDataSync:resolveContent" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
@@ -80,34 +98,30 @@ pub fn Route(
 			Some(Ok(json!(false)))
 		},
 
-		"userDataSync:accept" => Refuse("accept"),
+		"userDataSync:accept" => Some(Refuse("accept")),
 
-		"userDataSync:replace" => Refuse("replace"),
+		"userDataSync:replace" => Some(Refuse("replace")),
 
-		"userDataSync:reset" => Refuse("reset"),
+		"userDataSync:reset" => Some(Refuse("reset")),
 
-		"userDataSync:resetRemote" => Refuse("resetRemote"),
+		"userDataSync:resetRemote" => Some(Refuse("resetRemote")),
 
-		"userDataSync:resetLocal" => Refuse("resetLocal"),
+		"userDataSync:resetLocal" => Some(Refuse("resetLocal")),
 
-		"userDataSync:cleanUpRemoteData" => Refuse("cleanUpRemoteData"),
+		"userDataSync:cleanUpRemoteData" => {
+			Some(Refuse("cleanUpRemoteData"))
+		},
 
-		"userDataSync:getRemoteActivityData" => Refuse("getRemoteActivityData"),
+		"userDataSync:getRemoteActivityData" => {
+			Some(Refuse("getRemoteActivityData"))
+		},
 
-		"userDataSync:extractActivityData" => Refuse("extractActivityData"),
+		"userDataSync:extractActivityData" => {
+			Some(Refuse("extractActivityData"))
+		},
 
-		"userDataSync:createManualSyncTask" => Refuse("createManualSyncTask"),
-
-		"userDataSync:pull" => Refuse("pull"),
-
-		"userDataSync:turnOn" => Refuse("turnOn"),
-
-		"userDataSync:stop" | "userDataSync:turnOff" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserData:Stop",
-				),
-			))
+		"userDataSync:createManualSyncTask" => {
+			Some(Refuse("createManualSyncTask"))
 		},
 
 		"userDataSyncAccount:_getInitialData" => {
@@ -126,7 +140,9 @@ pub fn Route(
 			))
 		},
 
-		"userDataSyncAccount:updateAccount" => Refuse("updateAccount"),
+		"userDataSyncAccount:updateAccount" => {
+			Some(Refuse("updateAccount"))
+		},
 
 		"userDataSyncStoreManagement:_getInitialData" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
@@ -136,10 +152,10 @@ pub fn Route(
 			))
 		},
 
-		"userDataSyncStoreManagement:switch" => Refuse("switch"),
+		"userDataSyncStoreManagement:switch" => Some(Refuse("switch")),
 
 		"userDataSyncStoreManagement:getPreviousUserDataSyncStore" => {
-			Refuse("getPreviousUserDataSyncStore")
+			Some(Ok(Value::Null))
 		},
 
 		// Upstream's `UserDataAutoSyncService.triggerSync` returns immediately
@@ -155,7 +171,7 @@ pub fn Route(
 			))
 		},
 
-		"userDataAutoSync:turnOn" => Refuse("turnOn"),
+		"userDataAutoSync:turnOn" => Some(Refuse("turnOn")),
 
 		"userDataAutoSync:turnOff" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
@@ -167,15 +183,21 @@ pub fn Route(
 
 		"userDataSyncMachines:getMachines" => Some(Ok(json!([]))),
 
-		"userDataSyncMachines:addCurrentMachine" => Refuse("addCurrentMachine"),
-
-		"userDataSyncMachines:removeCurrentMachine" => {
-			Refuse("removeCurrentMachine")
+		"userDataSyncMachines:addCurrentMachine" => {
+			Some(Refuse("addCurrentMachine"))
 		},
 
-		"userDataSyncMachines:renameMachine" => Refuse("renameMachine"),
+		"userDataSyncMachines:removeCurrentMachine" => {
+			Some(Refuse("removeCurrentMachine"))
+		},
 
-		"userDataSyncMachines:setEnablements" => Refuse("setEnablements"),
+		"userDataSyncMachines:renameMachine" => {
+			Some(Refuse("renameMachine"))
+		},
+
+		"userDataSyncMachines:setEnablements" => {
+			Some(Refuse("setEnablements"))
+		},
 
 		"IUserDataSyncResourceProviderService:getRemoteSyncedProfiles"
 		| "IUserDataSyncResourceProviderService:getLocalSyncedProfiles"
@@ -209,12 +231,12 @@ pub fn Route(
 #[cfg(test)]
 mod Test {
 	#[test]
-	fn UserDataSync_Reports_No_Provider() {
+	fn UserDataSync_Reports_Uninitialized_When_Disabled() {
 		assert_eq!(
 			Route("userDataSync:_getInitialData", &[])
 				.expect("initial arm")
 				.unwrap(),
-			json!(["idle", [], null])
+			json!(["uninitialized", [], null])
 		);
 
 		assert_eq!(
@@ -260,6 +282,16 @@ mod Test {
 		);
 
 		assert_eq!(
+			Route(
+				"userDataSyncStoreManagement:getPreviousUserDataSyncStore",
+				&[]
+			)
+			.expect("previous store arm")
+			.unwrap(),
+			Value::Null
+		);
+
+		assert_eq!(
 			Route("userDataSyncMachines:getMachines", &[])
 				.expect("machines arm")
 				.unwrap(),
@@ -296,9 +328,9 @@ mod Test {
 	}
 
 	/// State-changing and sync operations are refused rather than acknowledged
-	/// as success when no provider exists.
+	/// as success when Settings Sync is disabled.
 	#[test]
-	fn UserDataSync_Refuses_Provider_Operations() {
+	fn UserDataSync_Refuses_Disabled_Operations() {
 		for Command in [
 			"userDataSync:accept",
 			"userDataSync:replace",
@@ -309,11 +341,12 @@ mod Test {
 			"userDataSync:getRemoteActivityData",
 			"userDataSync:extractActivityData",
 			"userDataSync:createManualSyncTask",
-			"userDataSync:pull",
-			"userDataSync:turnOn",
+			"userDataSync:manualSync/merge",
+			"userDataSync:manualSync/apply",
+			"userDataSync:manualSync/stop",
+			"userDataSync:manualSync/dispose",
 			"userDataSyncAccount:updateAccount",
 			"userDataSyncStoreManagement:switch",
-			"userDataSyncStoreManagement:getPreviousUserDataSyncStore",
 			"userDataAutoSync:turnOn",
 			"userDataSyncMachines:addCurrentMachine",
 			"userDataSyncMachines:removeCurrentMachine",
@@ -328,19 +361,27 @@ mod Test {
 			});
 
 			assert!(
-				Error.contains("no sync provider"),
-				"{Command} refusal must name the missing provider: {Error}"
+				Error.contains("Settings Sync is disabled"),
+				"{Command} refusal must name the disabled feature: {Error}"
 			);
 		}
 	}
 
-	/// Auto-sync triggers are the same disabled no-op upstream resolves when
-	/// auto-sync is off or no account exists; they never claim a sync ran.
+	/// Auto-sync triggers and disabled turn-off are the same no-ops upstream
+	/// resolves when auto-sync is off or no account exists; they never claim a
+	/// sync ran or that sync was enabled.
 	#[test]
-	fn UserDataAutoSync_Trigger_Is_Noop_When_Disabled() {
+	fn UserDataAutoSync_Disabled_Noops() {
 		assert_eq!(
 			Route("userDataAutoSync:triggerSync", &[json!(["settingsEditor"])])
 				.expect("trigger arm")
+				.unwrap(),
+			Value::Null
+		);
+
+		assert_eq!(
+			Route("userDataAutoSync:turnOff", &[json!(false)])
+				.expect("turnOff arm")
 				.unwrap(),
 			Value::Null
 		);
@@ -350,19 +391,19 @@ mod Test {
 		);
 	}
 
-	/// Turning sync off or stopping it is an idempotent no-op when nothing
-	/// runs.
+	/// The removed non-upstream commands fail loudly as unknown methods rather
+	/// than silently acknowledging a no-op.
 	#[test]
-	fn UserDataSync_Accepts_Stop_When_Nothing_Runs() {
+	fn UserDataSync_Removed_Commands_Are_Unknown() {
 		for Command in [
+			"userDataSync:pull",
+			"userDataSync:turnOn",
 			"userDataSync:stop",
 			"userDataSync:turnOff",
-			"userDataAutoSync:turnOff",
 		] {
-			assert_eq!(
-				Route(Command, &[]).expect("stop arm").unwrap(),
-				Value::Null,
-				"{Command} must stay an idempotent no-op"
+			assert!(
+				Route(Command, &[]).is_none(),
+				"{Command} must not be answered by the disabled handler"
 			);
 		}
 	}

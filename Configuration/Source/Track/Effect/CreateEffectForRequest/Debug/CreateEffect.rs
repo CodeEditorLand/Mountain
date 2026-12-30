@@ -8,6 +8,13 @@
 //! - `debug.dap-response` MUST require a non-empty `sessionId` and emit
 //!   `sky://debug/dap-message` to the renderer; the emit result is ignored.
 //! - Refuses a method outside the list with `None` (mechanism: `match`).
+//! - Native renderer ownership: while `DebugProvider::IsStockDebugOwner()`
+//!   (`NativeExtensionHostRPC::IsActive()`) is true, the OwnerGate refuses
+//!   `debug.dap-response` and every method whose generated
+//!   `MainThreadOwnership::Row(MethodName)` has `MountainForward=false` with a
+//!   structured error instead of constructing a parallel effect; the refusal
+//!   set is derived from the generated upstream ownership table, not a hand
+//!   list. Non-native shells keep every effect.
 //!
 //! ## Limits
 //!
@@ -27,6 +34,26 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+	// OwnerGate: while stock `MainThreadDebugService` owns the native renderer
+	// debug path, any Debug-domain effect whose wire resolves to a generated
+	// stock-owned MainThread row (`MountainForward=false`) is refused before an
+	// effect is constructed. The ownership row comes from the upstream-derived
+	// generated `MainThreadOwnership` table, not a hand-maintained method list,
+	// so added/renamed MainThread debug methods are covered automatically.
+	// `debug.dap-response` is the legacy inline-adapter DAP effect and is also
+	// refused on that path (inline adapters are stock-owned there). Non-native
+	// shells keep the full fallback.
+	if crate::Environment::Runtime::DebugProvider::IsStockDebugOwner()
+		&& (MethodName == "debug.dap-response"
+			|| crate::MainThreadOwnership::Row(MethodName)
+				.is_some_and(|(_, _, MountainForward, _)| !MountainForward))
+	{
+		return Some(Err(format!(
+			"{}: owned by the stock renderer MainThreadDebugService (generated MainThread ownership: MountainForward=false); Mountain native debug fallback is unsupported on the native renderer path",
+			MethodName
+		)));
+	}
+
 	match MethodName {
 		// Cocoon's `Debug/Namespace.ts:63` sends `debug.dap-response` as a
 		// fire-and-forget notification carrying a DAP response message

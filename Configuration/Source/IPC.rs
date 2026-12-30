@@ -5,8 +5,8 @@
 //! - Declares the IPC surface: `Common`, `TauriIPCServer`, `ChannelServer`,
 //!   `AdvancedFeatures`, `Cancellation`, `ConfigurationBridge`,
 //!   `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`, `DevLog`,
-//!   `SkyEmit`, `WindServiceHandlers` and (behind `ReactorCommands`)
-//!   `ReactorCommands`.
+//!   `SkyEmit`, `Generated`, `WindServiceHandlers` and (behind
+//!   `ReactorCommands`) `ReactorCommands`.
 //! - `Cancellation` owns the correlation-id cooperative cancellation shared by
 //!   the invoke path (`mountain_ipc_invoke`) and the envelope path
 //!   (`mountain_ipc_receive_message`).
@@ -45,6 +45,11 @@ pub mod WindServiceAdapters;
 pub mod DevLog;
 
 pub mod SkyEmit;
+
+/// Maintain Codegen Sync generated IPC registry tables (handler registry and
+/// discard vocabulary); compiled so the generated rows are absorbed by the
+/// Mountain module tree.
+pub mod Generated;
 
 pub mod WindServiceHandlers;
 

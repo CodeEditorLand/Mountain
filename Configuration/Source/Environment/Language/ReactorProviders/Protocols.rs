@@ -13,7 +13,7 @@
 //!   `ForwardCancellable` timeout, the cancel-on-drop guard and the optional
 //!   request-id registration in `LanguageProviderCancellations`.
 //! - `Reverse_Request(environment, wire, parameters, timeout)` routes one
-//!   protocol wire used by `LanguageModelProvider` through the shared proactor
+//!   protocol wire used by the language-model helpers (`CollectChatModelIDs`) through the shared proactor
 //!   with the existing `Vine::Client::Dispatch::SendRequest` path as the
 //!   invoker. The proactor deadline is a backstop one second above the caller's
 //!   transport timeout, so the transport settles first with its native error
@@ -494,7 +494,7 @@ mod Test {
 		}
 	}
 
-	/// Every reverse wire sent by `LanguageModelProvider` is catalogued as a
+	/// Every reverse wire sent by the language-model helpers is catalogued as a
 	/// manifest request, so `ReverseRequest` admits it through the proactor.
 	/// Every request wire sent by `MainThreadLanguageModels` (including the
 	/// provider model-info collection and the chat/tool/embedding/related-info

@@ -1,7 +1,11 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Transport::NotifyExtHost: ext-host notebook notification sender
 
 /// Sends one notebook acceptance notification to the extension host.
-pub(in super::super) async fn Fn(Method:&str, Parameters:Value) {
+///
+/// Public so `NotebookProvider::OpenNotebookDocument` can announce
+/// `addedDocuments`; `CloseNotebook` and `SaveNotebook` also notify through
+/// this sender.
+pub async fn Fn(Method:&str, Parameters:Value) {
 	#[cfg(feature = "ReactorBestEffort")]
 	{
 		crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(

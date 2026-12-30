@@ -19,12 +19,15 @@ end
 set -gx LAND_SHELL_INTEGRATION_ACTIVE 1
 
 function __land_on_preexec --on-event fish_preexec
+    # Explicit command line with the host nonce (OSC 633 ; E), then
+    # command executed (OSC 633 ; C), matching VS Code's fish script.
+    __land_osc "E;$(__land_escape "$argv[1]");$__land_nonce"
     __land_osc "C"
 end
 
 function __land_on_postexec --on-event fish_postexec
     __land_osc "D;$status"
-    __land_osc "P;cwd=$(pwd)"
+    __land_osc "P;Cwd=$(__land_escape "$(pwd)");$__land_nonce"
     __land_osc "A"
     if test -n "$__land_nonce"
         set -l EscapedPath (__land_escape (string join ' ' $PATH))

@@ -4,7 +4,7 @@
 pub(crate) fn Fn(Key:&str) -> bool {
 	let Lower = Key.to_ascii_lowercase();
 
-	SensitiveKeyMarkers.iter().any(|Marker| Lower.contains(Marker))
+	SensitiveKeyMarkers.iter().any(|Marker| Lower.contains(*Marker))
 }
 
 use std::{io::{Read, Write}, path::PathBuf, sync::{

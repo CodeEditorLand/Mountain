@@ -180,11 +180,11 @@ fn Fn() {
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallSearch.ts"),
 		"InstallSearch.ts",
 		&[
-			"isCancellationRequested",
-			"onCancellationRequested",
-			"cancel: true",
-			"searchID: SearchID",
-			"startAISettingsSearch",
+			"IsNativeExtensionHostRPC",
+			"if (IsNativeExtensionHostRPC()) return;",
+			"search:findInFiles",
+			"search:findFiles",
+			"sky://search/progress",
 		],
 	);
 

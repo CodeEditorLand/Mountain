@@ -2,17 +2,12 @@
 
 #[test]
 fn Fn() {
-	Contains_All(
-		&Read_Tree(
+	assert!(
+		!Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
-		),
-		"MainThreadServices.rs",
-		&[
-			"SendCreateCommentThreadTemplate",
-			"SendUpdateCommentThreadTemplate",
-			"SendDeleteCommentThread",
-			"SendSetActiveComment",
-		],
+		)
+		.contains("SendCreateCommentThreadTemplate"),
+		"stock renderer owns the comment controller arms; the refused MainThread comment arms are gone"
 	);
 
 	Contains_All(

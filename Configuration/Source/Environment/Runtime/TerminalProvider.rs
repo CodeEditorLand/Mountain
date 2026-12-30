@@ -16,18 +16,28 @@
 //!   (`TERM=xterm-256color` on Unix, `TERM_PROGRAM`, `COLORTERM=truecolor`),
 //!   shell integration (bash/zsh/fish/PowerShell script injection) and a
 //!   per-terminal `VSCODE_NONCE` nonce, stores the state in `ActiveTerminals`,
-//!   and returns `{ id, name, pid }`. The `sky://terminal/create` payload
-//!   carries `shellIntegrationNonce` so Sky can mark OSC 633 env reports
-//!   trusted only when their nonce matches.
+//!   and returns `{ id, name, pid }`. When the launch options carry the
+//!   workbench's `shellIntegrationNonce` (folded from
+//!   `localPty:createProcess` `options.shellIntegration.nonce` by
+//!   `NormalizeCreateArguments`) the provider reuses it as `VSCODE_NONCE`, so
+//!   the stock renderer's `ShellIntegrationAddon` marks OSC 633 env/cwd/command
+//!   reports trusted; a launch without one (direct `terminal:create` callers
+//!   and the non-native fallback) gets a generated nonce. The
+//!   `sky://terminal/create` payload carries `shellIntegrationNonce` so the
+//!   fallback Sky bridge can apply the same match. `shellIntegration.enabled`
+//!   folded to `shellIntegrationEnabled` suppresses script injection when the
+//!   user disabled shell integration.
 //! - `CreateTerminal` accepts the workbench `extHostTerminalId` (injected into
 //!   the launch options by `Track::Effect::CreateEffectForRequest::Terminal`)
 //!   and reuses the existing host terminal id when a `localPty:createProcess`
 //!   follow-up for the same ext host terminal arrives. It emits
-//!   `$acceptDefaultProfile` (default shell path/args) and
 //!   `$acceptTerminalOpened` with `extHostTerminalId` plus the launch-config
 //!   fields (`executable`, `args`, `cwd`, `env`, `hideFromUser`,
-//!   `titleTemplate`) before returning, so the ext host resolves its
-//!   `ExtHostTerminal._id` before the create RPC completes.
+//!   `titleTemplate`) before returning, so the fallback ext host resolves its
+//!   `ExtHostTerminal._id` before the create RPC completes. `$acceptDefaultProfile`
+//!   is not re-sent per create: `SendDefaultProfileAtInit` and
+//!   `SendDefaultProfileChanged` own Mountain's announcements, and under native
+//!   RPC the stock `MainThreadTerminalService` owns them.
 //! - `CreateTerminal` detects `isExtensionCustomPtyTerminal`: it allocates an
 //!   id in `ExtensionTerminals` (no native PTY is spawned and the terminal is
 //!   not placed in `ActiveTerminals`), sends `$acceptTerminalOpened` with
@@ -65,11 +75,12 @@
 //!   (`$acceptDefaultProfile` was accepted by Cocoon). A failed send stays at
 //!   `ProfileSelected`; `DefaultProfilePhase` exposes the current phase.
 //! - `CreateContributedProfileTerminal` answers the built-in `land.default`
-//!   profile id by creating a native terminal with the resolved default profile
-//!   and a generated ext-host terminal id (no
-//!   `$createContributedProfileTerminal` request to the extension host); that
-//!   is the provider registered in the workbench for the default shell.
-//! - Before `$acceptDefaultProfile`, `CreateTerminal` seeds the extension host
+//!   profile id (non-native fallback only: Sky's `RegisterDefaultTerminalProfile`
+//!   is skipped under native RPC, where the stock workbench resolves the
+//!   default profile itself) by creating a native terminal with the resolved
+//!   default profile and a generated ext-host terminal id (no
+//!   `$createContributedProfileTerminal` request to the extension host).
+//! - Before `$acceptTerminalOpened`, `CreateTerminal` seeds the extension host
 //!   with the registered `TerminalEnvironmentCollection` snapshot as
 //!   `$initEnvironmentVariableCollections` (only when at least one collection
 //!   has mutations), so `vscode.window.environmentVariableCollection` reflects
@@ -117,6 +128,20 @@
 //!   `InvalidArgument`.
 //! - `MUST` treat `DisposeTerminal` as idempotent: an unknown id returns
 //!   `Ok(())` (mechanism: `match` on the removed entry).
+//! - Stock renderer ownership: `Cocoon::NativeExtensionHostRPC::IsActive()`
+//!   (set by the existing `cocoon:extensionHostMessage` relay when Wind
+//!   installed the native extension-host port) is the single ownership signal.
+//!   While it is active the stock renderer's `MainThreadTerminalService` and
+//!   `MainThreadTerminalShellIntegration` own terminal lifecycle and
+//!   shell-integration flows, so this provider suppresses its Mountain-origin
+//!   Cocoon notifications (`$acceptTerminalOpened`, `$acceptTerminalClosed`,
+//!   `$acceptTerminalProcessExit`, `$acceptTerminalProcessData`,
+//!   `$acceptProcessInput`/`$acceptProcessShutdown`/`$acceptProcessResize`,
+//!   `$acceptTerminalDimensions`, `$closeTerminal`,
+//!   `$initEnvironmentVariableCollections`, `$startExtensionTerminal`) and keeps
+//!   only the native PTY/shell/SkyEvent glue. In the non-native fallback the
+//!   notifications are sent so Cocoon's reverse terminal mirror records
+//!   Mountain's terminal ids.
 //! - `ReactorProviders` classification: the reverse requests
 //!   (`$startExtensionTerminal`, `$provideLinks`,
 //!   `$provideTerminalCompletions`, `$provideTerminalQuickFixes`,
@@ -145,9 +170,11 @@
 //! - Auto-reply rules match by substring on each output chunk.
 //! - Native terminals install shell integration through
 //!   `Environment::Terminal::Computation::Compute::Fn` (bash/zsh/fish scripts
-//!   plus the PowerShell script) and pass the generated `VSCODE_NONCE` to the
-//!   shell; the scripts must emit that nonce on OSC 633 env sequences for Sky
-//!   to mark them trusted. `ShellName` strips a trailing `.exe` and folds case,
+//!   plus the PowerShell script) and pass the workbench-supplied (or generated)
+//!   `VSCODE_NONCE` to the shell; the scripts must emit that nonce on OSC 633
+//!   env sequences for the stock renderer's shell integration addon (and the
+//!   fallback Sky bridge) to mark them trusted. `ShellName` strips a trailing
+//!   `.exe` and folds case,
 //!   so `bash.exe`, `PowerShell.EXE` and the other family spellings all get the
 //!   same injection; versioned names and unsupported shells still get none.
 //! - `SendDefaultProfileAtInit`/`SendDefaultProfileChanged` only know about
@@ -158,9 +185,13 @@
 //!   `ProviderRegistration`; it is resolved from the `defaultProfile` field of
 //!   `Terminal.GetProviders` by the Sky bridge, so it does not appear in the
 //!   extension provider list and cannot be unregistered.
-//! - The PowerShell script emits prompt/cwd/env sequences with the nonce but
-//!   does not install command-execution (`C`/`D`) hooks; bash/zsh/fish emit
-//!   those through their shell hooks.
+//! - Shell integration scripts (bundled under `scripts/shell-integration`)
+//!   emit OSC 633 `A`/`B`, trusted `P;Cwd=<path>;<nonce>`, `E;<command>;<nonce>`
+//!   and `C`/`D[;<exitCode>]` plus `EnvSingle*` with the host nonce. PowerShell
+//!   installs the `C`/`E`/`D` hooks through the `PSReadLine`
+//!   `PSConsoleHostReadLine` hook (ported from VS Code's shellIntegration.ps1)
+//!   and falls back to prompt-based `D` completion when PSReadLine is absent;
+//!   bash/zsh/fish emit the same sequences through their shell hooks.
 //! - This file also holds the replay-buffer helpers (`AppendTerminalOutput`,
 //!   `Fn`, `RemoveTerminalOutputBuffer`) and their statics beside the trait
 //!   impl.
@@ -173,22 +204,25 @@
 //!   Cocoon channel opens, so a restart does not leave stale rows from the dead
 //!   extension host.
 //! - Terminal state and process events are delivered out-of-band
-//!   (`$acceptTerminal*` to Cocoon and `sky://terminal/*` to Sky); the
-//!   `window.onDid*Terminal` subscriptions live in `WindowProvider` and record
-//!   handles in the reserved `SubscriptionProvider` registry (bookkeeping only,
-//!   no delivery).
+//!   (`sky://terminal/*` to Sky always; `$acceptTerminal*` to Cocoon only in
+//!   the non-native fallback, while the stock renderer owns the native path);
+//!   the `window.onDid*Terminal` subscriptions live in `WindowProvider` and
+//!   record handles in the reserved `SubscriptionProvider` registry
+//!   (bookkeeping only, no delivery).
 //! - Extension-owned pseudoterminals have no OS process: they stay out of
 //!   `ActiveTerminals` and the native PTY replay buffer, so
 //!   `GetTerminalProcessID` returns `None`, `localPty:listProcesses` does not
 //!   list them and `DisposeTerminal` is the only native-path operation that
 //!   touches the registry. `sky://terminal/create` for extension terminals
 //!   still uses the 20 ms deferral so the workbench `_ptys.set` wins the ready
-//!   race; the `$acceptTerminalOpened` notification is sent synchronously
-//!   instead.
-//! - Selection, title, shell-type and cwd-change notifications are emitted by
+//!   race; the fallback `$acceptTerminalOpened` notification is sent
+//!   synchronously instead.
+//! - Selection, title, shell-type and cwd-change notifications: under native
+//!   RPC the stock `MainThreadTerminalService` forwards them from the workbench;
+//!   the non-native fallback emits them from
 //!   `IPC::WindServiceHandlers::Native::Terminal::TerminalRouter` (native
 //!   terminal property updates) and the Sky bridge
-//!   (`onAnyInstanceSelectionChange`); this provider only owns the process
+//!   (`onAnyInstanceSelectionChange`). This provider only owns the process
 //!   input/resize/shutdown path.
 //! - This provider does not send `$acceptProcessAckDataEvent` or
 //!   `$acceptProcessRequestLatency`: the compiled

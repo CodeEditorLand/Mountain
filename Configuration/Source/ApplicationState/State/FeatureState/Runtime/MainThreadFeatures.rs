@@ -36,9 +36,12 @@
 //!   entries by `TestingState::RetainFinishedRuns` (their outputs, coverage and
 //!   messages are removed with them); callers invoke it after a run reaches a
 //!   terminal status.
-//! - Disposed kernels are removed together with their messages and source
-//!   actions by `MainThreadNotebooks::CreateEffect::Fn`, which also drops cell
-//!   and notebook executions whose `controllerID` matches the removed kernel.
+//! - Kernel lifecycle (add/update/remove, source actions, variables and
+//!   executions) is stock-renderer-owned (`MainThreadNotebookKernels`); the
+//!   Mountain `Notebooks.Kernels`/`KernelSourceActions`/`Executions` state is
+//!   written only by `NotebookProvider` registrations and the live
+//!   `sky:notebook:*` helpers, and no refused `MainThreadNotebooks` arm
+//!   evicts kernels.
 //! - Closed notebook documents are evicted by
 //!   `MainThreadNotebooks::Kernel::CloseNotebook::Fn` (Sky's
 //!   `sky:notebook:closed` IPC arm), which removes the document, its editors
@@ -266,4 +269,3 @@ use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use parking_lot::Mutex;
 use serde_json::{Value, json};
-

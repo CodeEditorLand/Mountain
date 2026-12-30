@@ -366,7 +366,7 @@ fn Descriptor_Contract(Wire:&str) -> Contract {
 
 	if ["read", "stat", "exists", "realpath"]
 		.iter()
-		.any(|Prefix| Verb.starts_with(Prefix))
+		.any(|Prefix| Verb.starts_with(*Prefix))
 	{
 		Contract::ReadOnlyRequest()
 	} else {

@@ -40,6 +40,9 @@ __land_in_command=0
 __land_preexec() {
 	if [[ "$__land_in_command" == "0" ]]; then
 		__land_in_command=1
+		# Explicit command line with the host nonce (OSC 633 ; E), then
+		# command executed (OSC 633 ; C), matching VS Code's bash script.
+		__land_osc "E;$(__land_escape "${BASH_COMMAND:-}");${__land_nonce}"
 		__land_osc "C"
 	fi
 }
@@ -50,8 +53,8 @@ __land_precmd() {
 		__land_in_command=0
 		__land_osc "D;${ExitCode}"
 	fi
-	# CWD property - URL-encode spaces; full encoding handled by VS Code.
-	__land_osc "P;cwd=$(pwd)"
+	# CWD property with the host nonce so the workbench trusts it.
+	__land_osc "P;Cwd=$(__land_escape "$(pwd)");${__land_nonce}"
 	# Prompt start
 	__land_osc "A"
 	# Environment report with the nonce injected by the host so the

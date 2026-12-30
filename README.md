@@ -342,16 +342,24 @@ writes into `Configuration/Generated/Rest/`.
     (Tauri 2.13 exposes no screenshot API) and models offline mode as provider
     state plus a content-script event. Chat and language-model state is not
     pushed to [Sky][Sky] 🌌: there is no `sky://chat/*` or
-    `sky://languageModel/*` channel because [Sky][Sky] 🌌 has no chat/LM UI
-    bridge; the workbench reads its own services and the extension-host path
-    runs through [Cocoon][Cocoon] 🦋 reverse routes (`ExtHostChatProvider$*`,
-    `ExtHostLanguageModelTools$*`, ...), with `sky://aiSettingsSearch/*` the one
-    LM family that has a live [Sky][Sky] 🌌 listener. Profile content and
-    custom-editor outline/inline-diff/side-by-side-diff/ navigation callbacks
-    are not wired end to end: `MainThreadServices`'s
-    `SendReadProfile`/`SendSaveProfile` have no caller, and
-    `CustomEditorProvider`'s outline/inline/side-by-side/navigation/reveal
-    helpers have no Sky/workbench consumer (see their Limits).
+    `sky://languageModel/*` channel. The stock renderer owns
+    `MainThreadChatAgents2`/`MainThreadChatSessions`/`MainThreadLanguageModels`/
+    `MainThreadLanguageModelTools`/`MainThreadEmbeddings` (Cocoon raw-relays the
+    ext-host frames), [Sky][Sky] 🌌 installs no chat bridge, and [Mountain][Mountain] ⛰️
+    keeps no chat family or chat/LM contract provider. The stock workbench
+    reads its own services and calls back into the extension host through
+    [Cocoon][Cocoon] 🦋 reverse routes (`ExtHostChatAgents2$*`,
+    `ExtHostChatProvider$*`, `ExtHostLanguageModelTools$*`, ...), with
+    `sky://aiSettingsSearch/*` the one LM family that has a live [Sky][Sky] 🌌
+    listener. Land ships no chat model backend or `defaultChatAgent`, so the
+    workbench keeps chat setup, entitlements and the chat view hidden unless an
+    installed extension contributes a participant with its own model provider.
+    Profile content is not wired end to end (`MainThreadServices`'s
+    `SendReadProfile`/`SendSaveProfile` have no caller), and
+    `CustomEditorProvider`'s inline-diff/side-by-side-diff helpers have no
+    Sky/workbench consumer; its outline, navigation, reveal and view-state
+    helpers are driven by Sky's custom-editor reviver through the
+    `webview.customEditor.*` effects (see their Limits).
 
 - **Lifecycle and Native Dialogs.**
 
@@ -489,9 +497,14 @@ writes into `Configuration/Generated/Rest/`.
     allows the app commands (the source of truth is the `invoke_handler` block
     in `Configuration/Source/Binary/Main/Entry/Window/Build.rs`); production
     `bundle.externalBin` points at `Binary/node` (Tauri bundles the staged
-    `Binary/node-<target-triple>`); `createUpdaterArtifacts` is `false`; and
-    `Configuration/Build.rs` uses the Cargo/Tauri defaults rather than custom
-    command manifests.
+    `Binary/node-<target-triple>`); the tracked `createUpdaterArtifacts` is
+    `false`, and `Maintain`'s `TauriConfigOverride` emits
+    `bundle.createUpdaterArtifacts: true` with `plugins.updater` (endpoints,
+    pubkey, passive Windows install mode) from the single `binary.updater`
+    owner in `.vscode/land-config.json` only when it is enabled with a non-empty
+    pubkey and endpoints, so unsigned builds never demand
+    `TAURI_SIGNING_PRIVATE_KEY`; and `Configuration/Build.rs` uses the
+    Cargo/Tauri defaults rather than custom command manifests.
 
 - **Projected Editor Primitives.**
 
@@ -504,8 +517,9 @@ writes into `Configuration/Generated/Rest/`.
 
 - **Tier Gating.**
 
-    Tier values arrive as build-time sentinels and are baked into
-    `Configuration/Generated/Rest/Environment.rs`. `LandFixTier` prints one
+    Tier values arrive as build-time sentinels and are baked into the
+    `OUT_DIR/EnvironmentSnapshot.rs` table bound by `LandFixTier::Baked` through
+    `Hosted::Environment::Baked::Snapshot`. `LandFixTier` prints one
     ISO-timestamped boot banner listing every tier key the build discovered. The
     `Shim` layer (`Gate`, `NativeBus`, `SwallowMap`) is gated behind the
     `TierShim` environment variable (default `None`, zero overhead). Tier
@@ -634,7 +648,7 @@ graph LR
 | Relay                       | `Configuration/Source/Relay.rs`                                    | Generic `Passthrough` relay tile: forwards a generated `Passthrough` row to [Cocoon][Cocoon] 🦋 over [Vine][Vine] 🌿, applied after Override and Generated `Native` replay.                                                                                                                                                                                                                                                                                                                           |
 | Boundary                    | `Configuration/Source/Boundary.rs`                                 | Product-plane boundary gate: forbidden research keys/deps/files/ledgers, silent nulls, Maintain Codegen Surface generated rows non-empty and 0 legacy candidate rows, Product plane declared.                                                                                                                                                                                                                                                                                                         |
 | Editor                      | `Configuration/Source/Editor.rs`                                   | Native editor primitives realised from the generated `Configuration/Generated/Rest/EditorModel.rs`.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| LandFixTier                 | `Configuration/Source/LandFixTier.rs`                              | Boot tier banner listing every tier key the build discovered (`Configuration/Generated/Rest/Environment.rs`).                                                                                                                                                                                                                                                                                                                                                                                         |
+| LandFixTier                 | `Configuration/Source/LandFixTier.rs`                              | Boot tier banner listing every tier key the build discovered (baked `OUT_DIR/EnvironmentSnapshot.rs` table bound through `Hosted::Environment::Baked::Snapshot`).                                                                                                                                                                                                                                                                                                                                   |
 | Build Pipeline              | `MountainComposition`, `Configuration/Build.rs` | Ordered pipeline in the `MountainComposition` leaf (`Element/Mountain/Composition/Configuration/Source/{Config,Fact,Model,Registry,Tauri,Pipeline}`); [Mountain][Mountain] ⛰️'s `Configuration/Build.rs` is the thin Tauri hook.                                                                                                                                                                                                                                                              |
 | Generated (Maintain)        | `Configuration/Generated/Surface/`                                 | `Contract.rs`, `ILanguageFeaturesService.rs`, `Module.rs`, `RPC.rs`, `Surfaces.rs` - emitted by Maintain Codegen Surface/Protocol/LanguageFeatureSurface, never edited by hand.                                                                                                                                                                                                                                                                                                                       |
 | Override                    | `Configuration/Override/Surface/`                                  | Authored override table `Surfaces.rs` emitted from the typed Maintain surface policy; wins over Generated.                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -680,7 +694,7 @@ Element/Mountain/
 │   │   ├── Relay.rs                # Generic Passthrough relay tile
 │   │   ├── Boundary.rs             # Product-plane boundary gate
 │   │   ├── Editor.rs               # Projected editor primitives (Generated/Rest/EditorModel.rs)
-│   │   ├── LandFixTier.rs          # Boot tier banner (Generated/Rest/Environment.rs)
+│   │   ├── LandFixTier.rs          # Boot tier banner (Hosted::Environment::Baked snapshot)
 │   │   ├── Wiring.rs               # Mountain-local $executeCommand wiring graph
 │   │   ├── AtlasNodes.rs           # Atlas manifest for the wiring graph
 │   │   ├── CLI.rs                  # CLI query surface
@@ -1074,7 +1088,7 @@ Route branches in the boot path:
 | **Hardened runtime**       | macOS bundle signs with `Entitlements.plist` and `hardenedRuntime: true`; `externalBin` is limited to `Binary/node`                                                  |
 | **Tier gating**            | The `Shim` interception layer is off unless `TierShim` is set at build time (default `None`)                                                                         |
 | **Workspace trust**        | `Workspace.RequestResourceTrust` / `IsResourceTrusted` gate extension capabilities per workspace                                                                     |
-| **Update integrity**       | [`Air`][Air] 🪁 downloads and verifies update artifacts (checksums and optional Ed25519 manifest signatures); signing keys and stored credentials stay in the daemon |
+| **Update integrity**       | [`Air`][Air] 🪁 downloads and verifies update artifacts (checksums, Ed25519 manifest signatures and the platform code signature through `Common::Domain::PlatformSignature`; fail closed); signing keys and stored credentials stay in the daemon |
 | **Telemetry**              | OTLP-only and dev-opt-in; release builds compile telemetry out                                                                                                       |
 
 ---

@@ -211,7 +211,7 @@ pub(crate) fn Fn(
 		// evaluator: `TierWebSocket` resolves to `Disabled` or an enabled
 		// transport value (`Mountain`/`Mist`), and only an enabled value opens
 		// the Cocoon WebSocket configuration.
-		let WebSocketTier = crate::LandFixTier::Resolve("TierWebSocket")
+		let WebSocketTier = crate::LandFixTier::Baked.Resolve("TierWebSocket")
 			.unwrap_or_else(|| String::from("Disabled"));
 
 		let Capability = [Hosted::Authorization::ProfileCapability {

@@ -186,7 +186,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	let _ = write!(
 		Text,
-		"const fn Build_Rows() -> [Row; {Count}] {{\n\tlet mut Rows: [Row; {Count}] = [Row {{\n\t\tPath: \"\",\n\t\tCreate: false,\n\t\tBenign: \"\",\n\t\tToggle: \"\",\n\t\tOrigin: \"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = Row {{\n\t\t\tPath: Text(STRINGS, ROW_PATH, Index),\n\t\t\tCreate: ROW_CREATE[Index],\n\t\t\tBenign: Text(STRINGS, ROW_BENIGN, Index),\n\t\t\tToggle: Text(STRINGS, ROW_TOGGLE, Index),\n\t\t\tOrigin: Text(STRINGS, ROW_ORIGIN, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n"
+		"const fn Build_Rows() -> [Row; {Count}] {{\n\tlet mut Built: [Row; {Count}] = [Row {{\n\t\tPath: \"\",\n\t\tCreate: false,\n\t\tBenign: \"\",\n\t\tToggle: \"\",\n\t\tOrigin: \"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tBuilt[Index] = Row {{\n\t\t\tPath: Text(STRINGS, ROW_PATH, Index),\n\t\t\tCreate: ROW_CREATE[Index],\n\t\t\tBenign: Text(STRINGS, ROW_BENIGN, Index),\n\t\t\tToggle: Text(STRINGS, ROW_TOGGLE, Index),\n\t\t\tOrigin: Text(STRINGS, ROW_ORIGIN, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tBuilt\n}}\n"
 	);
 
 	Ok(Text)

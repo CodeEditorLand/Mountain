@@ -12,8 +12,10 @@
 //!   a segment with no leading digits compares as `0`.
 //! - `Platform_Asset(&[Value]) -> Option<(String, String)>`: returns the
 //!   original-cased name and URL of the first installer asset whose name
-//!   contains a token for this OS and architecture; checksum and signature
-//!   sidecars (`*.sha256`, `*.sig`, `*.asc`) are skipped.
+//!   contains a token for this OS and architecture and whose extension is an
+//!   installer format for this OS (`exe`/`msi`, `dmg`/`pkg`, or
+//!   `deb`/`rpm`/`appimage`); checksum, signature and updater-bundle assets
+//!   never match.
 //! - `Cache_Directory() -> PathBuf`: `~/.fiddee/cache/updates`.
 //! - `Download_Asset(&str, &str) -> Result<PathBuf, String>`: fetches the URL
 //!   whole, writes it to a hidden `.partial` sibling and renames it onto the
@@ -28,14 +30,26 @@
 //! - `Version_From_Name(&str) -> Option<String>`: the first dotted numeric run
 //!   (at least two segments) in an installer file name.
 //! - `Verify_Installer(&Path) -> Result<(), String>`: refuses a path outside
-//!   the cache, a checksum sidecar passed as an installer, a
-//!   missing/non-file/empty installer, and a package whose optional
-//!   `<name>.sha256` sidecar does not match the file's SHA-256.
-//! - `Open_Installer() -> Result<PathBuf, String>`: selects the highest
-//!   versioned cached installer, refuses one whose parsed version is not newer
-//!   than `Current_Version`, verifies it and opens it with the platform opener;
-//!   refuses an empty cache, a non-newer installer, a failed verification or an
-//!   opener failure.
+//!   the cache, a checksum or signature sidecar passed as an installer, a
+//!   missing/non-file/empty installer, a package whose optional
+//!   `<name>.sha256` sidecar does not match the file's SHA-256, and a package
+//!   whose platform code signature fails
+//!   `Common::Domain::PlatformSignature::Verify::Fn` (Windows Authenticode,
+//!   macOS Gatekeeper/pkgutil, Linux detached `.asc`/`.sig`).
+//! - `Select_Installer() -> Result<(PathBuf, Option<String>), String>`:
+//!   selects the highest-version cached installer, verifies it and refuses one
+//!   whose parsed version is not newer than `Current_Version`.
+//! - `Open_Installer() -> Result<PathBuf, String>`: selects through
+//!   `Select_Installer` and opens the verified installer with the platform
+//!   opener; refuses an empty cache, a non-newer installer, a failed
+//!   verification or an opener failure.
+//! - `Air::Client`/`Air::Check`/`Air::Download`/`Air::Apply`: the Air updates
+//!   daemon client used by the `update:*` handlers when `AirIntegration` is
+//!   compiled and the daemon is healthy; the native GitHub feed is the
+//! - `Air::Client`/`Air::Check`/`Air::Download`/`Air::Apply`: the Air updates
+//!   daemon client used by the `update:*` handlers when `AirIntegration` is
+//!   compiled and the daemon is healthy; the native GitHub feed is the
+//!   fallback.
 //! - `Open_Installer_Path(&Path) -> Result<(), String>`: verifies a specific
 //!   cache path (no version comparison) and opens it; used by
 //!   `_applySpecificUpdate` after staging.
@@ -51,22 +65,23 @@
 //! - `Download_Asset` itself does not compare the body length with the release
 //!   asset's `size`; `DownloadUpdate` performs that comparison on the returned
 //!   file and removes a mismatched download.
-//! - `DownloadUpdate` fetches a release's optional `<asset>.sha256` sidecar
-//!   asset into the cache beside the installer so `Verify_Installer` can check
-//!   it at apply time; a release without that asset is only size-checked.
-//! - `Platform_Asset` matches by substring and takes the first hit; it does not
-//!   verify that the asset is a runnable installer beyond skipping metadata
-//!   sidecars.
+//! - `DownloadUpdate` fetches a release's optional `<asset>.sha256`,
+//!   `<asset>.asc` and `<asset>.sig` sidecar assets into the cache beside the
+//!   installer so `Verify_Installer` can check them, removes stale sidecars the
+//!   release no longer publishes, and refuses a download that fails
+//!   `Verify_Installer`.
+//! - `Platform_Asset` matches by substring plus the host's installer extension
+//!   and takes the first hit; it does not inspect file content.
 //! - `Cached_Installer` parses versions from file names; a release asset whose
 //!   name carries no dotted version falls back to modification-time ordering.
 //!   Unreadable entries are ignored.
-//! - Installer verification is the cache-containment/non-empty check plus an
-//!   optional `<name>.sha256` sidecar. The GitHub release feed carries no
-//!   manifest checksum or signature, so a package without a sidecar is not
-//!   cryptographically verified.
-//! - `Cached_Installer` and `Verify_Installer` ignore `.partial` files left by
-//!   an interrupted download; a later download of the same asset name replaces
-//!   them.
+//! - Installer verification is the cache-containment/non-empty check, an
+//!   optional `<name>.sha256` sidecar and the mandatory platform code signature
+//!   through `Common::Domain::PlatformSignature::Verify::Fn`; on Linux a
+//!   package with neither `.asc` nor `.sig` is refused.
+//! - `Cached_Installer` and `Verify_Installer` ignore `.partial` files and
+//!   `.sha256`/`.asc`/`.sig` sidecars left beside an installer; a later
+//!   download of the same asset name replaces them.
 
 pub mod Contract;
 
@@ -75,3 +90,5 @@ pub mod Version;
 pub mod Cache;
 
 pub mod Installer;
+
+pub mod Air;

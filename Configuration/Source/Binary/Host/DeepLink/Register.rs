@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: reads `RegisterProtocol` through `LandFixTier::Resolve` (`1`,
+//! - `Fn()`: reads `RegisterProtocol` through `LandFixTier::Baked.Resolve` (`1`,
 //!   `true`, `on`, `enabled`, `yes` enable it; anything else is a no-op). When
 //!   enabled on Windows it writes `HKCU\Software\Classes\<scheme>` and
 //!   `...\shell\open\command` for `land` and the resolved `ProductURLProtocol`
@@ -54,7 +54,7 @@ pub mod RegisterLinux;
 /// Registers the OS URI schemes when `RegisterProtocol` is explicitly enabled.
 pub fn Fn() {
 	if !Hosted::Text::Truthy::Fn(
-		&crate::LandFixTier::Resolve("RegisterProtocol").unwrap_or_default(),
+		&crate::LandFixTier::Baked.Resolve("RegisterProtocol").unwrap_or_default(),
 	) {
 		return;
 	}

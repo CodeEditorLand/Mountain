@@ -6,7 +6,7 @@
 /// dozen identity fields per product-configuration request, so a per-field
 /// read and allocation is pure waste.
 static Product_Flavor:LazyLock<String> = LazyLock::new(|| {
-	crate::LandFixTier::Resolve("ProductFlavor")
+	crate::LandFixTier::Baked.Resolve("ProductFlavor")
 		.filter(|Each| !Each.is_empty())
 		.unwrap_or_default()
 });

@@ -8,39 +8,29 @@
 //! - MUST answer awaited calls with a typed result rather than an unknown
 //!   method error: every method claimed for `MainThread` is either refused by
 //!   the generated ownership gate before dispatch (a row with
-//!   `MountainForward=false`), handled by one of the stateful family modules,
-//!   or delegated to `LanguageFeatures::CreateSupportEffect::Fn` (mechanism:
-//!   family predicates and the `match` arms below).
-//! - MUST consult the stateful family modules before the fallback match, in
-//!   this order: `Families::MainThreadTesting`,
-//!   `Families::MainThreadNotebooks`, `Families::MainThreadChat`,
-//!   `Families::MainThreadLanguageModels`, `Families::MainThreadEditors` and
-//!   `Families::MainThreadServices`. Those modules keep registries in
-//!   `ApplicationState.Feature.MainThread` (testing controllers/items/runs,
-//!   notebook documents/editors/kernels/executions, chat agents/sessions/
-//!   context, language-model providers/tools/requests, editor tabs/insets/
-//!   decorations, and power/tunnel/MCP/speech/timeline/localization/logger/
-//!   socket/comment/automation providers), fan lifecycle events out to the
-//!   existing `sky://tests/*` channels, and resolve URIs through those
-//!   registries before emitting editor channels. The power family
-//!   (`MainThreadServices`) additionally polls the OS power state and pushes
-//!   `ExtHostPower$onDidChangeOnBatteryPower`, `$onDidChangeThermalState`,
-//!   `$onDidLockScreen`, `$onDidUnlockScreen`, `$onDidSuspend` and
-//!   `$onDidResume` to the extension host.
+//!   `MountainForward=false`), handled by the two remaining live family
+//!   modules (`MainThreadTesting::cancelExtensionTestRun` and
+//!   `MainThreadLanguageModels::startAISettingsSearch`), or delegated to
+//!   `LanguageFeatures::CreateSupportEffect::Fn` (mechanism: family predicates
+//!   and the `match` arms below).
+//! - MUST consult the live family modules before the fallback match, in this
+//!   order: `Families::MainThreadTesting` and
+//!   `Families::MainThreadLanguageModels`. They keep the testing cancel
+//!   command and the AI settings-search trigger reachable; their state stays
+//!   in `ApplicationState.Feature.MainThread`.
 //! - Refuses a method outside the claimed set with `None` (mechanism: `match`
 //!   fall-through).
 //!
 //! ## Limits
 //!
-//! - Methods owned by the family modules are handled only there; the fallback
-//!   match no longer carries duplicate arms for chat, notebook, testing,
-//!   language-model, editor/tab/inset, comment or service methods.
+//! - The refused notebook, editor/tab/inset, service, chat and other
+//!   language-model families were deleted: every one of their wire methods is
+//!   stock-renderer-owned (`MountainForward=false`) and refused by the
+//!   generated ownership gate. Their helper/state submodules stay declared by
+//!   their family routers where other owners call them.
 //! - Stock-owned local arms covered by a generated MainThread ownership row
-//!   (`asBrowserUri`, `createAppUri`, the GitHub client methods,
-//!   `releaseClient`, `tryApplyWorkspaceEdit`/`tryApplyWorkspaceEditSequence`,
-//!   progress, `registerTextEditorProvider`, `download` and the two provider
-//!   file-data resolvers) were deleted; the ownership gate in
-//!   `CreateEffectForRequest::Fn` refuses those wire methods first.
+//!   were deleted; the ownership gate in `CreateEffectForRequest::Fn` refuses
+//!   those wire methods first.
 //! - The remaining language-feature support arms (`prepare*`/`provide*`) have
 //!   no MainThread protocol ownership row, so they stay reachable and delegate
 //!   to `LanguageFeatures::CreateSupportEffect::Fn`.
@@ -67,32 +57,8 @@ pub fn Fn<R:Runtime>(
 		);
 	}
 
-	if Families::MainThreadNotebooks::Matches::Fn(MethodName) {
-		return Families::MainThreadNotebooks::CreateEffect::Fn::<R>(
-			MethodName, Parameters,
-		);
-	}
-
-	if Families::MainThreadChat::Matches::Fn(MethodName) {
-		return Families::MainThreadChat::CreateEffect::Fn::<R>(
-			MethodName, Parameters,
-		);
-	}
-
 	if Families::MainThreadLanguageModels::Matches::Fn(MethodName) {
 		return Families::MainThreadLanguageModels::CreateEffect::Fn::<R>(
-			MethodName, Parameters,
-		);
-	}
-
-	if Families::MainThreadEditors::Matches::Fn(MethodName) {
-		return Families::MainThreadEditors::CreateEffect::Fn::<R>(
-			MethodName, Parameters,
-		);
-	}
-
-	if Families::MainThreadServices::Matches::Fn(MethodName) {
-		return Families::MainThreadServices::CreateEffect::Fn::<R>(
 			MethodName, Parameters,
 		);
 	}

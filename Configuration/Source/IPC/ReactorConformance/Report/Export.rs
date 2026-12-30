@@ -226,7 +226,7 @@ pub fn Store_Path() -> PathBuf {
 /// Publishes the current rows to the build-local store only when
 /// `LAND_CONFORMANCE_WRITE=1`.
 pub fn Write_Requested() -> Option<PathBuf> {
-	if std::env::var(Write_Environment).ok().as_deref() != Some("1") {
+	if Hosted::Environment::Read::String(Write_Environment).as_deref() != Some("1") {
 		return None;
 	}
 

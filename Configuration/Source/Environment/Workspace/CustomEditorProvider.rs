@@ -13,7 +13,8 @@
 //!   process-global registry and mirrored into
 //!   `ApplicationState.Feature.Markers.ActiveCustomDocuments` as a
 //!   `CustomDocumentStateDTO`. The state machine is
-//!   `ProviderRegistered(ViewType)` -> `ResourceOpened` -> `Resolved(Handle,
+//!   `ProviderRegistered(ViewType)` -> `ResourceOpened` (recording the restore
+//!   `backupId` when opening from a hot-exit backup) -> `Resolved(Handle,
 //!   InitData, Position)` -> `Edited` -> `Saved` ->
 //!   `Reverted`/`Undone`/`Redone` -> `Disposed`.
 //! - `NoteCustomEditorEdit`, `NoteCustomEditorContentChange`,
@@ -50,11 +51,14 @@
 //! ## Limits
 //!
 //! - The document state registry is process-global and not persisted; it is
-//!   rebuilt as documents are reopened. Custom-document backups
-//!   (`CustomDocumentBackup`/`backupId`) and hot-exit state are not persisted:
-//!   the ext-host `$onDidEdit`/`$onContentChange` relays carry no document
-//!   text, so there is nothing durable to write, and Sky's custom-editor model
-//!   reports `canHotExit: false` (`InstallWebView` Limits).
+//!   rebuilt as documents are reopened. `BackupIdentifier` records the restore
+//!   `backupId` passed to `$createCustomDocument` and mirrors it on the
+//!   `CustomDocumentStateDTO`. A fresh custom-document backup is taken by Sky's
+//!   fallback custom-editor model through Cocoon's
+//!   `ExtHostCustomEditors$backup` reverse route whenever the document is dirty
+//!   (no `webview.customEditor.backup` effect claim exists), so the backup
+//!   payload lives with the extension host and hot-exit restore passes the
+//!   serialized `backupId` back through `$createCustomDocument`.
 //! - `sky://editor/apply-text-edits` updates carry no text content because the
 //!   ext-host `$onDidEdit`/`$onContentChange` relays carry none; the emitted
 //!   `edits` array is empty and Sky's text-edit handler ignores it. The dirty
@@ -65,23 +69,26 @@
 //!   content itself is updated by the extension through the existing webview
 //!   message/HTML channels.
 //! - Outline and selection snapshots are stored in Mountain state and emitted
-//!   on `sky://editor/apply-text-edits`; there is no dedicated Sky outline UI.
+//!   on `sky://editor/apply-text-edits`; Sky's custom-editor reviver installs
+//!   them on the workbench `CustomEditorInput` (`outline`/`navigation`) through
+//!   the `webview.customEditor.*` effects below.
 //! - Reverse requests resolve the owning sidecar through
 //!   `LookupSidecarForViewType` when the method receives a `ViewType`, and
 //!   through `LookupSidecarForHandle` for handle-only navigation methods; both
 //!   fall back to `cocoon-main` when the view type/handle is unknown.
-//! - `ResolveCustomEditorOutline`, `ResolveCustomEditorInlineDiff`,
-//!   `ResolveCustomEditorSideBySideDiff`, `ResolveCustomTextEditorNavigation`,
-//!   `DisposeCustomTextEditorNavigation`, `RevealCustomTextEditorRange`,
+//! - `ResolveCustomEditorDetailed` only proxies `$resolveCustomEditor` and
+//!   records the resolved document; the caller drives outline/navigation
+//!   resolution through the `webview.customEditor.resolveOutline` /
+//!   `resolveNavigation` effects (Sky's custom-editor reviver does so for
+//!   providers advertising `supportsOutline` / `supportsNavigation`).
+//!   `RevealCustomEditorOutlineSymbol`, `RevealCustomTextEditorRange`,
 //!   `CaptureCustomTextEditorViewState`, `RestoreCustomTextEditorViewState`,
-//!   `ReleaseCustomTextEditorViewState` and `RevealCustomEditorOutlineSymbol`
-//!   are exposed helpers with no Sky/workbench caller yet (the workbench
-//!   custom-editor navigation surface is a proposed API): Mountain can send the
-//!   outline/inline-diff/side-by-side-diff/navigation/reveal requests to the
-//!   ext host, but no Sky UI flow consumes the returned outline, diff or
-//!   navigation controller or paints the navigation state. The custom-editor
-//!   outline and selection snapshots are still mirrored on
-//!   `sky://editor/apply-text-edits`.
+//!   `ReleaseCustomTextEditorViewState` and `DisposeCustomTextEditorNavigation`
+//!   are driven by Sky through the matching `webview.customEditor.*` effects,
+//!   which proxy the ext-host reverse routes and update
+//!   `CustomEditorNavigationState`. `ResolveCustomEditorInlineDiff` and
+//!   `ResolveCustomEditorSideBySideDiff` remain exposed helpers with no
+//!   Sky/workbench consumer yet: no Sky UI flow paints the returned diff.
 //!
 //! Cohesive mechanism: the provider registries, the document state registry,
 //! `NoteCustomEditor*`, the reverse helpers and the `CustomEditor::Trait` impl
