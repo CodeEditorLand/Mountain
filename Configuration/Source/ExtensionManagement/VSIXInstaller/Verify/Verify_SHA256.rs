@@ -28,7 +28,7 @@ pub fn Fn(Path:&Path, Expected:&str) -> Result<(), InstallError::Enum> {
 }
 
 use std::{
-	fs::{self, File},
+	fs::File,
 	io::{self, Read},
 	path::{Path, PathBuf},
 	sync::atomic::{AtomicU64, Ordering},
