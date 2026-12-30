@@ -31,7 +31,7 @@ use std::sync::{
 		atomic::{AtomicU64, Ordering},
 	};
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use parking_lot::Mutex;
 
 use crate::{
