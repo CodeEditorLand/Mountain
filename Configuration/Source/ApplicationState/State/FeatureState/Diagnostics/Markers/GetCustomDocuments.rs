@@ -31,7 +31,7 @@ use std::sync::{
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
 	};
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
