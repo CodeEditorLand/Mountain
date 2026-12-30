@@ -45,9 +45,10 @@
 //!   and executes through `Surface<RequestResponse>::Execute` (descriptor
 //!   validation, owner gate, scope, effect ledger, diagnostics).
 //! - Because `Surface::Execute` is synchronous and the keyring provider is
-//!   async, the provider call completes before entering the synchronous bridge
-//!   handler; the bridge still validates the descriptor, request codec, owner
-//!   gate, scope, effect ledger and response codec around the result.
+//!   async, `Run` validates the generated descriptor before the provider call,
+//!   then executes the result through the synchronous bridge handler; the
+//!   bridge still validates the descriptor, request codec, owner gate, scope,
+//!   effect ledger and response codec around the result.
 
 /// Handles the `secrets:workbench` wire for `Arguments`.
 ///
@@ -96,6 +97,8 @@ pub(crate) async fn Run(
 	>::New(Descriptor, "MountainIPCInvoke".to_string());
 
 	let Codec = Common::Surface::Runtime::JsonCodec;
+
+	Bridge.Surface().Validate()?;
 
 	let Encoded_Request = Codec.Encode(&Value::Array(Arguments.clone()))?;
 
