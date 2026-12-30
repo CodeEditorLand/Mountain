@@ -14,10 +14,8 @@ pub fn Fn(Path:&Path, Expected:&str) -> Result<(), InstallError::Enum> {
 		return Ok(());
 	}
 
-	let Bytes = fs::read(Path)
+	let (Actual, _) = Hosted::Digest::Stream::Read(Path)
 		.map_err(|Error| InstallError::Enum::FilesystemIO(Error.to_string()))?;
-
-	let Actual = Hosted::Digest::Bytes::Fn(&Bytes);
 
 	if !Actual.eq_ignore_ascii_case(Expected) {
 		return Err(InstallError::Enum::ChecksumMismatch {

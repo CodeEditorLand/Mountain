@@ -71,14 +71,12 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 		let Expected =
 			Text.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
 
-		let Bytes = std::fs::read(Path).map_err(|Error| {
+		let (Actual, _) = Hosted::Digest::Stream::Read(Path).map_err(|Error| {
 			format!(
 				"update: installer {} is unreadable: {Error}",
 				Path.display()
 			)
 		})?;
-
-		let Actual = Hosted::Digest::Bytes::Fn(&Bytes);
 
 		if Expected.is_empty() || Actual != Expected {
 			return Err(format!(

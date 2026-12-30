@@ -485,13 +485,11 @@ fn Source_Fingerprint(Workspace:&Path) -> Result<String, String> {
 		"Element/Mountain/Composition/Configuration/Source/Library.rs",
 	);
 
-	match std::fs::read(&Mountain) {
-		Ok(Bytes) => {
+	match Hosted::Digest::Stream::Read(&Mountain) {
+		Ok((Digest, _)) => {
 			Material.extend_from_slice(b"Maintain::Mountain::Root\0");
 
-			Material.extend_from_slice(
-				Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
-			);
+			Material.extend_from_slice(Digest.as_bytes());
 
 			Material.push(b'\n');
 		},
@@ -504,17 +502,15 @@ fn Source_Fingerprint(Workspace:&Path) -> Result<String, String> {
 	for Rel in ["Cargo.toml", "Cargo.lock", "Element/Maintain/Cargo.toml"] {
 		let At = Workspace.join(Rel);
 
-		match std::fs::read(&At) {
-			Ok(Bytes) => {
+		match Hosted::Digest::Stream::Read(&At) {
+			Ok((Digest, _)) => {
 				Material.extend_from_slice(b"manifest\0");
 
 				Material.extend_from_slice(Rel.as_bytes());
 
 				Material.push(0);
 
-				Material.extend_from_slice(
-					Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
-				);
+				Material.extend_from_slice(Digest.as_bytes());
 
 				Material.push(b'\n');
 			},
@@ -564,7 +560,7 @@ fn Hash_Tree(
 	for Rel in Files {
 		let At = Root.join(Rel);
 
-		let Bytes = std::fs::read(&At)
+		let (Digest, _) = Hosted::Digest::Stream::Read(&At)
 			.map_err(|Why| format!("{}: {Why}", At.display()))?;
 
 		Material.extend_from_slice(Label.as_bytes());
@@ -575,8 +571,7 @@ fn Hash_Tree(
 
 		Material.push(0);
 
-		Material
-			.extend_from_slice(Hosted::Digest::Bytes::Fn(&Bytes).as_bytes());
+		Material.extend_from_slice(Digest.as_bytes());
 
 		Material.push(b'\n');
 	}
@@ -620,11 +615,9 @@ pub(crate) fn Extra_Fingerprint(
 
 		let At = Workspace.join(Rel);
 
-		match std::fs::read(&At) {
-			Ok(Bytes) => {
-				Material.extend_from_slice(
-					Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
-				);
+		match Hosted::Digest::Stream::Read(&At) {
+			Ok((Digest, _)) => {
+				Material.extend_from_slice(Digest.as_bytes());
 
 				Material.push(b'\n');
 			},
@@ -1000,15 +993,11 @@ fn Capture(
 			return false;
 		};
 
-		let Ok(Bytes) = std::fs::read(&At) else {
+		let Ok((Digest, Size)) = Hosted::Digest::Stream::Read(&At) else {
 			return false;
 		};
 
-		let Size = Bytes.len() as u64;
-
-		let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
-
-		if !Hosted::Cache::Object::Store(&Context.Dir, &Digest, &Bytes) {
+		if !Hosted::Cache::Object::Store_Path(&Context.Dir, &Digest, &At) {
 			return false;
 		}
 
@@ -1053,4 +1042,3 @@ use Compositional::Build::Build::Struct as Build;
 mod Tests {
 	include!("Reactor/Tests.rs");
 }
-
