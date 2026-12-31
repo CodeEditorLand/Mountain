@@ -100,6 +100,7 @@ DebugREPL = ["ResearchPreview"]
 # `ResearchPreview=1`, `DebugREPL=1` or `Trace=research`/`all`.
 ResearchPreview = []
 ExtensionHostCocoon = []
+ExtensionHostGrove = ["dep:Grove"]
 # Opt-in registration of the `tauri-plugin-fs` IPC commands. Land's native
 # dialogs use `tauri_plugin_dialog`'s Rust-side `DialogExt` (which keeps the
 # dialog plugin state) and the frontend never invokes `plugin:fs|*`; plugin
@@ -316,6 +317,7 @@ Echo = { workspace = true }
 Mist = { workspace = true, optional = true }
 Reactor = { workspace = true }
 Vine = { workspace = true, features = ["multiplexer"] }
+Grove = { workspace = true, optional = true, features = ["grpc", "wasm"] }
 
 # --- External crates ---
 anyhow = { workspace = true }  # TODO: Added for error handling in CertificateManager

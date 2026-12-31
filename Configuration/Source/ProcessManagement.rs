@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Schema index: declares `CocoonManagement`, `ExtractDevTag`,
+//! - Schema index: declares `CocoonManagement`, `GroveManagement`, `ExtractDevTag`,
 //!   `InitializationData`, `NodeResolver` and (under `RouteServer`)
 //!   `ServerManagement`; holds no definition of its own.
 //!
@@ -16,6 +16,9 @@
 
 /// Cocoon sidecar lifecycle: launch, health, handshake and restart.
 pub mod CocoonManagement;
+
+/// Grove WASM extension host lifecycle: launch, health, handshake and restart.
+pub mod GroveManagement;
 
 /// Cocoon stdout-line tag extraction for dev-log dispatch.
 pub mod ExtractDevTag;
