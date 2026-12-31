@@ -422,7 +422,18 @@ impl Terminal::Provider::TerminalProviderTrait for MountainEnvironment {
 				}
 			})?;
 
-		TerminalState.OSProcessIdentifier = ChildProcess.process_id();
+		// Poll for the OS process identifier. On Windows with ConPTY the PID
+		// is not immediately available after spawn; wait until it is reported.
+		let mut CapturedPID:Option<u32> = None;
+		for _ in 0..100 {
+			if let Some(PID) = ChildProcess.process_id() {
+				CapturedPID = Some(PID);
+				break;
+			}
+			tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+		}
+
+		TerminalState.OSProcessIdentifier = CapturedPID;
 
 		// Keep a duplicated killer handle in state so `DisposeTerminal` can
 		// terminate the shell while the exit-watcher task still owns (and is
