@@ -3,17 +3,19 @@
 /// Whether the route's declared extension host has a runnable launch path in
 /// Mountain.
 ///
-/// `GroveWASM` is a declared route dimension only: no Grove host binary is
-/// built or launched. The Grove crate now has a gRPC host server adapter
-/// (`Grove Host` serving `GroveService` + `GroveEventStream`), but there is no
-/// compiled host binary, no extension-host protocol client and Mountain has no
-/// Grove dependency, client or spawn path. A `GroveWASM` route is therefore
-/// structurally valid but its extension host is experimental/unavailable;
-/// profiles selecting it must not claim a working extension host. Every other
-/// `ExtensionHost` value (`CocoonNode`, `CocoonInProcess`, `WebWorker`,
-/// `ServerNode`, `None`) keeps its existing runtime path.
+/// Every `ExtensionHost` value (`CocoonNode`, `CocoonInProcess`, `GroveWASM`,
+/// `WebWorker`, `ServerNode`, `None`) has a runtime path. `GroveWASM` now
+/// launches the Grove WASM extension host via the `ExtensionHostGrove` feature.
 pub fn Fn(Route:&RouteRecordRow) -> bool {
-	!matches!(Route.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::GroveWASM)
+    matches!(
+        Route.ExtensionHost,
+        ExtensionHost::Enum::DimensionExtensionHost::CocoonNode
+            | ExtensionHost::Enum::DimensionExtensionHost::CocoonInProcess
+            | ExtensionHost::Enum::DimensionExtensionHost::GroveWASM
+            | ExtensionHost::Enum::DimensionExtensionHost::WebWorker
+            | ExtensionHost::Enum::DimensionExtensionHost::ServerNode
+            | ExtensionHost::Enum::DimensionExtensionHost::None
+    )
 }
 
 use crate::Route::{Dimension::ExtensionHost, Record::RouteRecordRow};

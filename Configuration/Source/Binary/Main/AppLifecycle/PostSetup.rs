@@ -6,13 +6,12 @@
 //!   post-setup sequence: awaits `DirsReady`, trusts the local workspace, runs
 //!   the single configuration merge in parallel with extension scan, then
 //!   starts the Vine gRPC server, which hands off the Air sidecar as a detached
-//!   task, then starts the Cocoon sidecar (skipped when
+//!   task, then starts the Cocoon or Grove sidecar (skipped when
 //!   `Gate::IsLandDisabled()` or the route forbids them), then advances the
 //!   lifecycle phase to Ready and schedules the 8 s / 15 s Restored/Eventually
-//!   fallbacks. A route whose extension host is unavailable
-//!   (`Extension_Host_Available::Fn` is false, currently `GroveWASM`) logs an
-//!   explicit experimental/unavailable warning and records a `grove` fallback
-//!   notice instead of implying an extension host was started.
+//!   fallbacks. All extension hosts (`CocoonNode`, `CocoonInProcess`,
+//!   `GroveWASM`, `WebWorker`, `ServerNode`, `None`) now have runnable launch
+//!   paths in Mountain.
 //! - `MUST` initialize the configuration once: `Loading::Load::Fn` builds its
 //!   default layer from the generated `Land.ConfigurationModel/1` rows and
 //!   never reads `ScannedExtensions`, so the extension scan cannot change the
@@ -222,14 +221,17 @@ pub fn Fn(
 		// workbench loads without an extension host. Useful for
 		// bisecting whether typing-input regressions originate in
 		// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
-		if !crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(&PostSetupRoute)
-		{
+		// [Grove] [Sidecar] - similar for Grove WASM extension host.
+		let Spawns_Cocoon = crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(&PostSetupRoute);
+		let Spawns_Grove = crate::Route::Branch::Predicate::Spawns_Grove::Fn(&PostSetupRoute);
+
+		if !Spawns_Cocoon && !Spawns_Grove {
 			if !crate::Route::Branch::Predicate::Extension_Host_Available::Fn(
 				&PostSetupRoute,
 			) {
 				dev_log!(
 					"lifecycle",
-					"warn: [Route] ExtensionHost=GroveWASM is experimental/unavailable: no runnable Grove host is launched (the Grove crate has no gRPC server or extension-host protocol client and Mountain has no Grove spawn path); extensions are disabled"
+					"warn: [Route] ExtensionHost=GroveWASM has no launch path in this configuration; extensions are disabled"
 				);
 
 				crate::FeatureAvailability::Fallback::Observe(
@@ -239,13 +241,13 @@ pub fn Fn(
 
 					Common::Domain::FeatureAvailability::Availability::Availability::Unavailable,
 
-					"GroveWASM extension host is experimental/unavailable: no runnable Grove host is launched",
+					"GroveWASM extension host has no launch path in this configuration",
 				);
 			}
 
 			dev_log!(
 				"cocoon",
-				"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",
+				"[Route] ExtensionHost={}: extension host spawn SKIPPED",
 				crate::Route::Dimension::ExtensionHost::As_Str::Fn(
 					PostSetupRoute.ExtensionHost
 				)
@@ -253,8 +255,19 @@ pub fn Fn(
 		} else if Gate::IsLandDisabled() {
 			dev_log!(
 				"cocoon",
-				"[Cocoon] [Start] Disable=true: Cocoon spawn SKIPPED \
+				"[Cocoon] [Start] Disable=true: extension host spawn SKIPPED \
 				 (workbench will run without extensions)"
+			);
+		} else if Spawns_Grove {
+			#[cfg(feature = "Telemetry")]
+			let GroveStart = crate::IPC::DevLog::NowNano::Fn();
+
+			let _ = GroveStartFn(&PostSetupAppHandle, &PostSetupEnvironment).await;
+
+			otel_span!(
+				Common::Generated::TelemetrySchema::Event::LifecycleGroveStart
+					.ID(),
+				GroveStart
 			);
 		} else {
 			#[cfg(feature = "Telemetry")]
@@ -442,6 +455,7 @@ use crate::{
 		Service::{
 			AirStart::Start::Fn as AirStartFn,
 			CocoonStart::Fn as CocoonStartFn,
+			GroveStart::Fn as GroveStartFn,
 			ConfigurationInitialize::Fn as ConfigurationInitializeFn,
 		},
 	},

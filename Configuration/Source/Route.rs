@@ -36,8 +36,7 @@
 //! - Branches (`Branch`): `Server_Branch` (`Workbench=Server`),
 //!   `Embedded_Branch` (`Workbench=Embedded`), `Spawns_Cocoon` (`ExtensionHost`
 //!   is `CocoonNode` or `CocoonInProcess`), `Extension_Host_Available`
-//!   (`GroveWASM` has no runnable Grove host launch path, so it is
-//!   experimental/unavailable; every other extension host keeps its path),
+//!   (all extension hosts including `GroveWASM` now have runnable launch paths),
 //!   `Uses_Shims` (`Workbench` is `Static`, `Sky`, `Bundled` or `Embedded`;
 //!   `Server`/`RemoteWeb`/`None` skip the Wind/Sky shims), `Uses_Localhost`
 //!   (`Workbench` is not `Embedded`), `Opens_Window`, `Uses_Channel_Server`,

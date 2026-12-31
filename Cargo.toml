@@ -73,6 +73,7 @@ default = [
 	# the generated profile/flavor/shell/transport adapters at runtime.
 	"FeatureCore",
 	"ExtensionHostCocoon",
+	"ExtensionHostGrove",
 	"AirIntegration",
 	"terminals",
 	# Product build compiles the surface ProductTile generated tree and the
@@ -481,7 +482,7 @@ name = "FirstLaunch"
 path = "Test/FirstLaunch.rs"
 
 [[test]]
-name = "Grove"
+name = "GroveService"
 path = "Test/Grove.rs"
 
 [[test]]

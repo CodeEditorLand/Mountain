@@ -6,8 +6,8 @@ pub mod Branches_Select_The_Route_Actions;
 #[path = "Branches/Dev_URL_Overrides_The_Localhost_Window.rs"]
 pub mod Dev_URL_Overrides_The_Localhost_Window;
 
-#[path = "Branches/GroveWASM_Extension_Host_Is_Unavailable.rs"]
-pub mod GroveWASM_Extension_Host_Is_Unavailable;
+#[path = "Branches/GroveWASM_Extension_Host_Is_Available.rs"]
+pub mod GroveWASM_Extension_Host_Is_Available;
 
 #[path = "Branches/Initial_URL_Follows_The_Route.rs"]
 pub mod Initial_URL_Follows_The_Route;

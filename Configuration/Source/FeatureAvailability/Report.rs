@@ -457,22 +457,9 @@ pub fn Build_With(
 		));
 	}
 
-	// GroveWASM is a declared route dimension only: no Grove host binary is
-	// launched and the Grove crate exposes no gRPC server or extension-host
-	// protocol client. Report that honestly instead of implying a working host.
+	// GroveWASM now has a runnable launch path via the ExtensionHostGrove feature.
 	if Profile.ExtensionHost == "GroveWASM" {
-		Fallbacks.push(Fallback::New(
-			"grove",
-			Availability::Unavailable,
-			Availability::Unavailable,
-			"GroveWASM extension host is experimental/unavailable: no runnable Grove host is launched",
-		));
-
-		Warnings.push(format!(
-			"profile `{}`: ExtensionHost=GroveWASM is experimental/unavailable; no Grove WASM host is launched and extensions are disabled",
-
-			Profile.Name
-		));
+		// GroveWASM is now available - no fallback needed
 	}
 
 	let Counts = Counts::From_Body(
