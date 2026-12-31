@@ -89,6 +89,7 @@ pub async fn Fn(
 			// Storage - polled constantly by VS Code services
 			| Store::Foundation::Vocabulary::IPC::Storage_Get_Items
 			| Store::Foundation::Vocabulary::IPC::Storage_Update_Items
+			| Store::Foundation::Vocabulary::IPC::Storage_Compare_And_Swap
 			| Store::Foundation::Vocabulary::IPC::Storage_Keys
 			// Configuration - scoped-lookup hot path
 			| Store::Foundation::Vocabulary::IPC::Configuration_Lookup
