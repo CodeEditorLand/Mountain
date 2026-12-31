@@ -922,8 +922,6 @@ pub const REPORT_ORDER:&[&str] = &[
 	"Surface_Override",
 	"MistDNS",
 	"MistWebSocket",
-	"cocoon",
-	"grove",
 	"ReactorTerminal",
 	"ReactorConfiguration",
 	"ReactorCommands",
@@ -1105,10 +1103,6 @@ pub mod Runtime {
 		pub const TauriProfileACL:bool = cfg!(feature = "TauriProfileACL");
 		/// Compile-time constant for registry feature `trace`.
 		pub const trace:bool = cfg!(feature = "trace");
-		/// Compile-time constant for registry feature `cocoon`.
-		pub const cocoon:bool = cfg!(feature = "cocoon");
-		/// Compile-time constant for registry feature `grove`.
-		pub const grove:bool = cfg!(feature = "grove");
 		/// Compile-time constant for registry feature `Telemetry`.
 		pub const Telemetry:bool = cfg!(feature = "Telemetry");
 		/// Compile-time constant for registry feature `Test`.
@@ -1226,8 +1220,6 @@ pub mod Runtime {
 			("MistWebSocket", MistWebSocket),
 			("TauriProfileACL", TauriProfileACL),
 			("trace", trace),
-			("cocoon", cocoon),
-			("grove", grove),
 			("Telemetry", Telemetry),
 			("Test", Test),
 			("ReactorTerminal", ReactorTerminal),
@@ -1300,8 +1292,6 @@ pub mod Runtime {
 				"MistWebSocket" => MistWebSocket,
 				"TauriProfileACL" => TauriProfileACL,
 				"trace" => trace,
-				"cocoon" => cocoon,
-				"grove" => grove,
 				"Telemetry" => Telemetry,
 				"Test" => Test,
 				"ReactorTerminal" => ReactorTerminal,

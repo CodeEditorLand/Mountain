@@ -283,7 +283,7 @@ pub mod Generated_Transport;
 /// Generated canonical SurfaceDescriptor rows
 /// (`Configuration/Generated/Transport/SurfaceDescriptor.rs`, written by
 /// `Maintain Codegen Transport`): the typed projection over the single
-/// `Common::Surface::Descriptor::Struct` owner (`Rows`, `By_Kind`,
+/// `Common::Notice::NoticeBody` owner (`Rows`, `By_Kind`,
 /// `By_Family`, `Measurement`). Wired at the crate root so
 /// `Surface::Projection` and every migrated legacy family query read the one
 /// descriptor owner instead of a generated per-family table.

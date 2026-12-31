@@ -559,7 +559,11 @@ impl Struct {
 /// empty map, matching VS Code's graceful `loadKeyTargets` fallback.
 fn ParseTargetMarkers(Marker:&Value) -> BBTreeMap<String, Target> {
 	let Parsed:Option<Value> = match Marker {
-		Value::String(Raw) => serde_json::from_str::<Value>(Raw).ok(),
+		Value::String(Raw) => Hosted::Boundary::Decode::Fn(
+			Raw,
+			&Hosted::Boundary::Limit::Default(),
+		)
+		.ok(),
 
 		Other => Some(Other.clone()),
 	};

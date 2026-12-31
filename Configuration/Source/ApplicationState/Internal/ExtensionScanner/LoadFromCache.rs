@@ -137,16 +137,47 @@ pub async fn Fn(
 		return Ok(None);
 	}));
 
-	let Blob:CacheBlob::Struct =
-		M!(Take_Ok(serde_json::from_slice(&Bytes), B, E, {
+	let Text = match std::str::from_utf8(&Bytes) {
+		Ok(Text) => Text,
+
+		Err(Error) => {
 			dev_log!(
 				"extensions",
 				"warn: [ExtensionCache] Parse error: {}; falling back to live scan",
-				E
+				Error
 			);
 
 			return Ok(None);
-		}));
+		},
+	};
+
+	let Limit = Hosted::Boundary::Limit::Default();
+
+	let Blob:CacheBlob::Struct = match Hosted::Boundary::Decode::Fn(Text, &Limit) {
+		Ok(Value) => match <CacheBlob::Struct as serde::Deserialize>::deserialize(Value) {
+			Ok(Blob) => Blob,
+
+			Err(Error) => {
+				dev_log!(
+					"extensions",
+					"warn: [ExtensionCache] Parse error: {}; falling back to live scan",
+					Error
+				);
+
+				return Ok(None);
+			},
+		},
+
+		Err(Error) => {
+			dev_log!(
+				"extensions",
+				"warn: [ExtensionCache] Parse error: {}; falling back to live scan",
+				Error.Message
+			);
+
+			return Ok(None);
+		},
+	};
 
 	if Blob.version != 1 {
 		dev_log!(

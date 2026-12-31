@@ -391,81 +391,18 @@ pub mod Accounting {
 /// `ReactorBestEffort`.
 #[cfg(feature = "ReactorBestEffort")]
 pub mod Classify {
-	/// Telemetry event namespaces that are always fire-and-forget
-	/// notifications.
-	pub const NOTIFICATION_NAMESPACES:&[&str] =
-		&["telemetry", "telemetryAppender", "customEndpointTelemetry"];
-
-	/// Logger methods that emit an event instead of answering a query.
-	pub const LOGGER_EVENT_METHODS:&[&str] = &[
-		"log",
-		"info",
-		"debug",
-		"trace",
-		"warn",
-		"error",
-		"critical",
-		"flush",
-		"onDidChangeLogLevel",
-		"logLevelChanged",
-	];
-
 	/// Split `Command` into its leading namespace and trailing method segments.
 	pub fn Split(Command:&str) -> (&str, &str) {
-		let Namespace = match Command
-			.find(|Character| Character == ':' || Character == '.')
-		{
-			Some(Index) => &Command[..Index],
-
-			None => Command,
-		};
-
-		(
-			Namespace,
-			match Command
-				.rfind(|Character| Character == ':' || Character == '.')
-			{
-				Some(Index) => &Command[Index + 1..],
-
-				None => Command,
-			},
-		)
+		crate::IPC::Notification::Split(Command)
 	}
 
 	/// Whether `Command` is a notification/event rather than a request.
 	///
-	/// Delegates to `ReactorCoverage::Shape::IsNotification` when the coverage
-	/// feature is compiled in so both owners classify identically; otherwise
-	/// applies the same documented heuristic locally.
+	/// Delegates to `crate::IPC::Notification::Fn`, the single owner of the
+	/// heuristic in every build; no local copy of the telemetry/logger rules
+	/// exists.
 	pub fn IsNotification(Command:&str) -> bool {
-		#[cfg(feature = "ReactorCoverage")]
-		{
-			crate::IPC::ReactorCoverage::Shape::IsNotification::Fn(Command)
-		}
-
-		#[cfg(not(feature = "ReactorCoverage"))]
-		{
-			let (Namespace, Method) = Split(Command);
-
-			if NOTIFICATION_NAMESPACES.contains(&Namespace) {
-				return true;
-			}
-
-			if (Namespace == "logger" || Namespace == "log")
-				&& LOGGER_EVENT_METHODS.contains(&Method)
-			{
-				return true;
-			}
-
-			Method.starts_with("onDid")
-				|| Method.starts_with("$on")
-				|| Method.starts_with("notify")
-				|| Method.starts_with("emit")
-				|| Method.starts_with("fire")
-				|| Method.ends_with("Changed")
-				|| Method.ends_with("Event")
-				|| Method.ends_with("Notification")
-		}
+		crate::IPC::Notification::Fn(Command)
 	}
 }
 

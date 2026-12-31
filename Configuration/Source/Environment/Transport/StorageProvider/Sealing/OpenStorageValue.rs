@@ -23,7 +23,9 @@ pub(crate) async fn Fn(Key:&str, Stored:&Value) -> Option<Value> {
 		Ok(Plain) => {
 			match Plain.as_str() {
 				Some(Text) if !Text.is_empty() => {
-					match serde_json::from_str(Text) {
+					let Limit = Hosted::Boundary::Limit::Default();
+
+					match Hosted::Boundary::Decode::Fn(Text, &Limit) {
 						Ok(Value) => Some(Value),
 
 						Err(Error) => {
@@ -31,7 +33,7 @@ pub(crate) async fn Fn(Key:&str, Stored:&Value) -> Option<Value> {
 								"storage",
 								"warn: [StorageProvider] sealed value did not \
 								 decode as JSON; omitting: {}",
-								Error
+								Error.Message
 							);
 
 							None

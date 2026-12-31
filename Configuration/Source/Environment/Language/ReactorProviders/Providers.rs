@@ -37,11 +37,11 @@
 //!   `Reactor::Capability` coverage (each kind requires a capability with a
 //!   `Fallback::Legacy` policy) and the `Reactor::Routing` compatible/parity
 //!   reports of the descriptor plan.
-//! - `SurfaceDescriptor::Rows(&Catalog)` projects the catalog into the one
-//!   canonical `Common::Surface::Descriptor::Struct` primitive (`Provider`
-//!   kind, `ProviderRegistration` pattern) and `SurfaceDescriptor::Validate`
-//!   checks the rows and their universal contract graph; no parallel
-//!   descriptor table exists.
+//! - The provider kind and ExtHost protocol `Provider` rows are the canonical
+//!   `SurfaceDescriptor` rows emitted by `Maintain Codegen Transport`
+//!   (`DeriveTransport::Transport::Project::SurfaceDescriptor`, families
+//!   `LanguageFeaturesProvider` and `LanguageFeaturesProtocol`) from upstream
+//!   VS Code facts; this module keeps no local descriptor builder.
 //! - `Catalog::Current()` builds once per process behind `OnceLock`.
 //!
 //! ## Limits
@@ -71,5 +71,3 @@ pub mod Protocols;
 pub mod RegistrationWire;
 
 pub mod Summary;
-
-pub mod SurfaceDescriptor;

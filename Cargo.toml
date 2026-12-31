@@ -292,11 +292,7 @@ Surface_Generated = []
 Surface_Override = ["Surface_Generated"]
 
 # Tier-gating feature flags - each mirrors a FeatureCore feature row
-# (`Element/Maintain/FeatureCore/Source/Registry.rs`); the unreachable
-# `RPC::Service::Windows` tree that was the only consumer of `cocoon`/`grove`
-# is deleted. `grove` is declared-only/unavailable in FeatureCore.
-cocoon = []
-grove = []
+# (`Element/Maintain/FeatureCore/Source/Registry.rs`).
 Telemetry = []
 Test = []
 

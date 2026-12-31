@@ -67,7 +67,7 @@ pub async fn Fn(
 }
 
 /// The generated `SurfaceDescriptor` row for the `secrets:workbench` IPC entry.
-pub(crate) fn Descriptor() -> Result<Common::Surface::Descriptor::Struct, String> {
+pub(crate) fn Descriptor() -> Result<Common::Notice::NoticeBody, String> {
 	crate::Generated_Transport_SurfaceDescriptor::By_Kind(
 		Common::Surface::Kind::Enum::HostBoundaryIPC,
 	)

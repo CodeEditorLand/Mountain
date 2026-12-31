@@ -31,7 +31,10 @@ pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 		return;
 	}
 
-	let Parsed = serde_json::from_str::<serde_json::Value>(Line.trim());
+	let Parsed = Hosted::Boundary::Decode::Fn(
+		Line.trim(),
+		&Hosted::Boundary::Limit::Default(),
+	);
 
 	if !(match &Parsed {
 		Ok(Value) => {

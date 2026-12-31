@@ -22,30 +22,23 @@ fn Fn() {
 		Requested
 	);
 
-	let Mut_Unserved:Vec<&str> =
-		KnownUnserved::Const.iter().map(|Row| Row.0).collect();
+	let Unserved = KnownUnserved::Const();
 
-	let Renderer_Owned:Vec<&str> =
-		RendererChannels::Const.iter().map(|Row| Row.0).collect();
+	let Renderer_Owned = RendererChannels::Const();
 
-	let Mut_Gaps:Vec<&str> = Requested
-		.iter()
-		.map(String::as_str)
-		.filter(|Name| {
-			!HasChannel::Fn(Name)
-				&& !Renderer_Owned.contains(Name)
-				&& !Mut_Unserved.contains(Name)
-		})
-		.collect();
+	let Requested_Names:Vec<&str> =
+		Requested.iter().map(String::as_str).collect();
+
+	let Mut_Gaps:Vec<String> = Requested_Gaps(&Requested_Names);
 
 	assert!(
 		Mut_Gaps.is_empty(),
 		"undocumented workbench channels requested but not in Channels::Const, \
-		 RendererChannels::Const or KnownUnserved::Const: {:?}",
+		 RendererChannels::Const() or KnownUnserved::Const(): {:?}",
 		Mut_Gaps
 	);
 
-	for (Name, _) in KnownUnserved::Const {
+	for (Name, _) in &Unserved {
 		assert!(
 			!HasChannel::Fn(Name),
 			"KNOWN_UNSERVED channel {} must not be registered",
@@ -53,13 +46,18 @@ fn Fn() {
 		);
 	}
 
-	for (Name, _) in RendererChannels::Const {
+	for (Name, _) in &Renderer_Owned {
 		assert!(
 			!HasChannel::Fn(Name),
 			"renderer-owned channel {} must not be served by Mountain",
 			Name
 		);
 	}
+
+	assert!(
+		Requested_Classify("landUnclassifiedRequestedChannel").is_none(),
+		"an unclassified requested channel must not be classified"
+	);
 }
 
 use std::{
@@ -90,6 +88,7 @@ use LibraryMountain::IPC::ChannelServer::{
 		Method,
 		Prefix,
 		RendererChannels,
+		Requested::{Classify as Requested_Classify, Gaps as Requested_Gaps},
 	},
 	Server::{
 		Begin::Enum as Begin,

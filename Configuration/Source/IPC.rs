@@ -46,6 +46,9 @@ pub mod DevLog;
 
 pub mod SkyEmit;
 
+/// The one notification-versus-request heuristic every IPC consumer shares.
+pub mod Notification;
+
 /// Maintain Codegen Sync generated IPC registry tables (handler registry and
 /// discard vocabulary); compiled so the generated rows are absorbed by the
 /// Mountain module tree.

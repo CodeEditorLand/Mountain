@@ -11,9 +11,7 @@ pub(crate) fn Fn(
 	let Range = Stored.get("range").cloned().unwrap_or(Value::Null);
 
 	let CommentList = match Stored.get("comments") {
-		Some(Value::Array(Items)) => serde_json::from_value::<
-			Vec<Comments::DTO::Content::Comment::Struct>,
-		>(Value::Array(Items.clone()))
+		Some(Value::Array(Items)) => <Vec<Comments::DTO::Content::Comment::Struct> as serde::Deserialize>::deserialize(Value::Array(Items.clone()))
 		.map_err(|Error| {
 			Error_Common::Enum::SerializationError {
 				Description:format!(
@@ -29,9 +27,7 @@ pub(crate) fn Fn(
 	let CollapsibleState =
 		match Stored.get("collapsibleState") {
 			Some(Value_) if !Value_.is_null() => Some(
-				serde_json::from_value::<
-					Comments::DTO::Thread::CommentThreadCollapsibleState::Enum,
-				>(Value_.clone())
+				<Comments::DTO::Thread::CommentThreadCollapsibleState::Enum as serde::Deserialize>::deserialize(Value_.clone())
 				.map_err(|Error| {
 					Error_Common::Enum::SerializationError {
 						Description:format!(
@@ -48,9 +44,7 @@ pub(crate) fn Fn(
 	let State = match Stored.get("state") {
 		Some(Value_) if !Value_.is_null() => {
 			Some(
-				serde_json::from_value::<
-					Comments::DTO::Thread::CommentThreadState::Enum,
-				>(Value_.clone())
+				<Comments::DTO::Thread::CommentThreadState::Enum as serde::Deserialize>::deserialize(Value_.clone())
 				.map_err(|Error| {
 					Error_Common::Enum::SerializationError {
 						Description:format!(
@@ -79,9 +73,7 @@ pub(crate) fn Fn(
 		Applicability:match Stored.get("applicability") {
 			Some(Value_) if !Value_.is_null() => {
 				Some(
-					serde_json::from_value::<
-						Comments::DTO::Thread::CommentThreadApplicability::Enum,
-					>(Value_.clone())
+					<Comments::DTO::Thread::CommentThreadApplicability::Enum as serde::Deserialize>::deserialize(Value_.clone())
 					.map_err(|Error| {
 						Error_Common::Enum::SerializationError {
 							Description:format!(

@@ -117,16 +117,20 @@ pub const StatusBarSetMessageChannel:&str = SkyEvent::Wire::StatusBarSetMessage;
 pub const StatusBarDisposeMessageChannel:&str =
 	SkyEvent::Wire::StatusBarDisposeMessage;
 
-/// Every status-bar mutation channel in `SkyEvent` order.
-pub const StatusBarChannels:&[&str] = &[
-	StatusBarCreateChannel,
-	StatusBarDisposeChannel,
-	StatusBarDisposeEntryChannel,
-	StatusBarDisposeMessageChannel,
-	StatusBarSetEntryChannel,
-	StatusBarSetMessageChannel,
-	StatusBarUpdateChannel,
-];
+/// Every status-bar mutation channel in `SkyEvent` order, derived from the
+/// generated `SkyEvent` wire table (no hand channel list): every generated
+/// event wire under `sky://statusbar/`.
+pub fn StatusBarChannels() -> &'static [&'static str] {
+	static CHANNELS:OnceLock<Vec<&'static str>> = OnceLock::new();
+
+	CHANNELS.get_or_init(|| {
+		SkyEvent::Enum::All()
+			.iter()
+			.map(|Event| Event.Wire())
+			.filter(|Wire| Wire.starts_with("sky://statusbar/"))
+			.collect()
+	})
+}
 
 /// Sky's default transient-message id, used when a message payload carries no
 /// id (matches `InstallStatusbar.ts` `MessageID`).
@@ -165,7 +169,7 @@ pub fn Coalescable(Channel:&str) -> bool {
 
 /// Window a channel is delivered to, or `None` for the app-wide broadcast.
 pub fn TargetOf(Channel:&str) -> Option<&'static str> {
-	if StatusBarChannels.contains(&Channel) { Some(MainWindow) } else { None }
+	if StatusBarChannels().contains(&Channel) { Some(MainWindow) } else { None }
 }
 
 /// Emit one event immediately, targeting the channel's window when it has one.
@@ -833,7 +837,7 @@ mod Tests {
 
 	#[test]
 	fn StatusBarChannelsCoalesceAndTargetMain() {
-		for &Channel in StatusBarChannels {
+		for &Channel in StatusBarChannels() {
 			assert_eq!(TargetOf(Channel), Some(MainWindow));
 
 			assert!(Coalescable(Channel));
@@ -846,7 +850,7 @@ mod Tests {
 
 	#[test]
 	fn StatusBarChannelsNeverDeclineByShape() {
-		for &Channel in StatusBarChannels {
+		for &Channel in StatusBarChannels() {
 			for Payload in [
 				json!({}),
 				json!({ "id": "ext.status" }),

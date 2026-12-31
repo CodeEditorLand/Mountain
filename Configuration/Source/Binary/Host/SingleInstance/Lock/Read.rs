@@ -12,16 +12,23 @@
 
 /// Reads and parses the lockfile record.
 pub fn Fn(LockPath:&FSPath) -> Result<Record, ReadFailure> {
-	serde_json::from_slice::<Record>(&std::fs::read(LockPath).map_err(
-		|Error| {
-			match Error.kind() {
-				std::io::ErrorKind::NotFound => ReadFailure::Missing,
+	let Bytes = std::fs::read(LockPath).map_err(|Error| {
+		match Error.kind() {
+			std::io::ErrorKind::NotFound => ReadFailure::Missing,
 
-				_ => ReadFailure::Malformed,
-			}
-		},
-	)?)
-	.map_err(|_| ReadFailure::Malformed)
+			_ => ReadFailure::Malformed,
+		}
+	})?;
+
+	let Text = std::str::from_utf8(&Bytes).map_err(|_| ReadFailure::Malformed)?;
+
+	let Limit = Hosted::Boundary::Limit::Default();
+
+	let Value = Hosted::Boundary::Decode::Fn(Text, &Limit)
+		.map_err(|_| ReadFailure::Malformed)?;
+
+	<Record as serde::Deserialize>::deserialize(Value)
+		.map_err(|_| ReadFailure::Malformed)
 }
 
 use std::path::Path as FSPath;

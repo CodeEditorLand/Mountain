@@ -754,6 +754,77 @@ pub fn Fn() -> Suite {
 			},
 		));
 
+		// Descriptor coverage: every tree:* IPC/handler row, Handler/treeView,
+		// the createTreeView Surface row and the TreeView Service row are
+		// attributed to TreeView with the Mountain owner/native implementation;
+		// the capability query projects Instance<SurfaceSchema> rows and the
+		// universal ownership graph.
+		Checks.push(Verify(
+			"descriptor-capability-coverage",
+			"VSCode::TreeViews::Descriptor",
+			Family,
+			|| {
+				let Rows =
+					crate::Surface::Projection::Capability::Rows("TreeView");
+
+				assert!(!Rows.is_empty());
+
+				assert!(Rows.iter().any(|Row| {
+					Row.Family == "Service" && Row.Member == "TreeView"
+				}));
+
+				assert!(Rows.iter().any(|Row| {
+					Row.Shape == "IPC" && Row.Member == "tree:getChildren"
+				}));
+
+				assert!(Rows.iter().any(|Row| {
+					Row.Family == "Surface" && Row.Member.contains("createTreeView")
+				}));
+
+				for Row in &Rows {
+					if Row.Shape == "IPC" || Row.Shape == "Handler" {
+						assert_eq!(Row.Capability, "TreeView");
+
+						assert_eq!(Row.Owner, "Mountain");
+
+						assert_eq!(Row.Tier, "Mountain");
+
+						assert_eq!(
+							Row.Implementation,
+							Common::Surface::State::Implementation::Enum::Native
+						);
+
+						assert!(
+							Row.State
+								>= Common::Surface::State::Lifecycle::Enum::Implemented
+						);
+					}
+				}
+
+				let Count =
+					crate::Surface::Projection::Capability::Validate("TreeView")
+						.expect("capability rows validate");
+
+				assert_eq!(Count, Rows.len());
+
+				let Graph =
+					crate::Surface::Projection::Capability::Graph("TreeView");
+
+				assert_eq!(Graph.Nodes.len(), Rows.len());
+
+				assert!(!Graph.Edges.is_empty());
+
+				assert_eq!(
+					crate::Surface::Projection::Capability::Instances("TreeView")
+						.len(),
+					Rows.len()
+				);
+
+				let _ =
+					crate::Surface::Projection::Capability::Measurement("TreeView");
+			},
+		));
+
 		Suite::new("VSCode::TreeViews", Family, Checks)
 	}
 

@@ -67,9 +67,11 @@ fn Fn() {
 		&[
 			"pub(crate) fn IsStockDebugOwner() -> bool",
 			"NativeExtensionHostRPC::IsActive()",
-			"pub(crate) struct StockDebugOwnerGate",
-			"impl Common::Surface::Runtime::OwnerGate for StockDebugOwnerGate",
-			"fn Admit(&self, Owner:&str) -> Result<(), String>",
+			"const STOCK_DEBUG_DESCRIPTOR_ID:&str",
+			"MainThreadProtocol:MainThreadDebugServiceShape.$startDebugging",
+			"crate::Generated_Transport_SurfaceDescriptor::Owner_Of",
+			"crate::Generated_Transport_SurfaceDescriptor::Owner_Gate",
+			"Common::Surface::Runtime::OwnerGate::Admit",
 			"pub(crate) fn AdmitDebugFallback",
 			"pub(crate) fn RequireDebugFallback",
 			"Error_Common::Enum::NotImplemented",
@@ -121,6 +123,45 @@ fn Fn() {
 		!DebugProviderTree.contains("StockOwnedDebugMethods")
 			&& !DebugEffect.contains("StockOwnedDebugMethods"),
 		"the native debug refusal set must be derived from generated MainThread ownership rows, never a hand-maintained method list"
+	);
+
+	assert!(
+		!DebugProviderTree.contains("StockDebugOwnerGate")
+			&& !DebugProviderTree.contains("Owner != \"MainThreadDebugService\""),
+		"the local Debug owner-gate struct is deleted; the gate consumes generated SurfaceDescriptor lookups"
+	);
+
+	let DebugRow =
+		"MainThreadProtocol:MainThreadDebugServiceShape.$startDebugging";
+
+	assert!(
+		LibraryMountain::Generated_Transport_SurfaceDescriptor::Admit_Owner(
+			DebugRow, "StockRenderer"
+		)
+		.is_ok(),
+		"the generated SurfaceDescriptor debug row admits its descriptor owner"
+	);
+
+	assert!(
+		LibraryMountain::Generated_Transport_SurfaceDescriptor::Admit_Owner(
+			DebugRow, "Mountain"
+		)
+		.is_err(),
+		"a foreign owner is refused by the generated debug descriptor gate"
+	);
+
+	let StockGate =
+		LibraryMountain::Generated_Transport_SurfaceDescriptor::Owner_Gate(
+			"StockRenderer",
+		);
+
+	assert!(
+		Common::Surface::Runtime::OwnerGate::Admit(&StockGate, "StockRenderer")
+			.is_ok()
+	);
+
+	assert!(
+		Common::Surface::Runtime::OwnerGate::Admit(&StockGate, "Mountain").is_err()
 	);
 
 	Contains_All(

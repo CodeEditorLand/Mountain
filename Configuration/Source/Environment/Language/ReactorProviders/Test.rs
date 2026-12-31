@@ -1839,15 +1839,25 @@ fn shared_runtime_is_process_wide() {
 fn provider_catalog_projects_into_surface_descriptor_rows() {
 	let catalog = Catalog::Current();
 
-	let rows = super::Providers::SurfaceDescriptor::Rows(catalog);
+	let providers = crate::Generated_Transport_SurfaceDescriptor::By_Family(
+		"LanguageFeaturesProvider",
+	);
 
-	let expected_kinds = catalog.descriptors().len();
+	let protocols = crate::Generated_Transport_SurfaceDescriptor::By_Family(
+		"LanguageFeaturesProtocol",
+	);
 
-	let expected_protocols = catalog.protocols().len();
+	let mut rows = providers.clone();
 
-	assert_eq!(rows.len(), expected_kinds + expected_protocols);
+	rows.extend(protocols.clone());
 
-	let hover = rows
+	assert!(!providers.is_empty());
+
+	assert!(!protocols.is_empty());
+
+	assert_eq!(rows.len(), providers.len() + protocols.len());
+
+	let hover = providers
 		.iter()
 		.find(|row| row.Member == "Hover")
 		.expect("hover row");
@@ -1888,12 +1898,21 @@ fn provider_catalog_projects_into_surface_descriptor_rows() {
 
 	assert_eq!(hover.Tier, expected_tier);
 
-	assert_eq!(
-		super::Providers::SurfaceDescriptor::Validate(catalog).expect("validate"),
-		rows.len()
-	);
+	Common::Surface::Validate::Rows(&rows).expect("validate");
 
-	let graph = super::Providers::SurfaceDescriptor::Graph_Of(&rows);
+	for descriptor in catalog.descriptors() {
+		assert!(
+			providers.iter().any(|row| row.Member == descriptor.label),
+			"generated Provider row for {}",
+			descriptor.label
+		);
+	}
+
+	let graph = Common::Surface::Graph::Graph {
+		Nodes:Common::Surface::Graph::Surface_Nodes(&rows),
+
+		Edges:Vec::new(),
+	};
 
 	assert_eq!(graph.Nodes.len(), rows.len());
 
@@ -1913,9 +1932,9 @@ fn provider_catalog_projects_into_surface_descriptor_rows() {
 /// the canonical address or whose kind/pattern pair breaks the primitive.
 #[test]
 fn surface_descriptor_gate_refuses_a_hand_written_bridge_row() {
-	let catalog = Catalog::Current();
-
-	let mut rows = super::Providers::SurfaceDescriptor::Rows(catalog);
+	let mut rows = crate::Generated_Transport_SurfaceDescriptor::By_Family(
+		"LanguageFeaturesProvider",
+	);
 
 	let Some(first) = rows.first_mut() else {
 		return;

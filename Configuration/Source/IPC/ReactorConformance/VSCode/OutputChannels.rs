@@ -419,6 +419,80 @@ pub fn Fn() -> Suite {
 			},
 		));
 
+		// Descriptor coverage: the canonical SurfaceDescriptor projection
+		// attributes every output:* wire/handler row, the createOutputChannel
+		// Surface row and the OutputChannel Service row to the OutputChannel
+		// capability with the Mountain owner/native implementation; the
+		// capability query projects them into Instance<SurfaceSchema> rows and a
+		// universal ownership graph.
+		Checks.push(Verify(
+			"descriptor-capability-coverage",
+			"VSCode::OutputChannels::Descriptor",
+			Family,
+			|| {
+				let Rows =
+					crate::Surface::Projection::Capability::Rows("OutputChannel");
+
+				assert!(!Rows.is_empty());
+
+				assert!(Rows.iter().any(|Row| {
+					Row.Family == "Service" && Row.Member == "OutputChannel"
+				}));
+
+				assert!(Rows.iter().any(|Row| {
+					Row.Shape == "IPC" && Row.Member == "output:create"
+				}));
+
+				for Row in &Rows {
+					if Row.Shape == "IPC" || Row.Shape == "Handler" {
+						assert_eq!(Row.Capability, "OutputChannel");
+
+						assert_eq!(Row.Owner, "Mountain");
+
+						assert_eq!(Row.Tier, "Mountain");
+
+						assert_eq!(
+							Row.Implementation,
+							Common::Surface::State::Implementation::Enum::Native
+						);
+
+						assert!(
+							Row.State
+								>= Common::Surface::State::Lifecycle::Enum::Implemented
+						);
+					}
+				}
+
+				let Count =
+					crate::Surface::Projection::Capability::Validate(
+						"OutputChannel",
+					)
+					.expect("capability rows validate");
+
+				assert_eq!(Count, Rows.len());
+
+				let Graph =
+					crate::Surface::Projection::Capability::Graph("OutputChannel");
+
+				assert_eq!(Graph.Nodes.len(), Rows.len());
+
+				assert!(!Graph.Edges.is_empty());
+
+				assert_eq!(
+					crate::Surface::Projection::Capability::Instances(
+						"OutputChannel"
+					)
+					.len(),
+					Rows.len()
+				);
+
+				let _ =
+					crate::Surface::Projection::Capability::Measurement(
+						"OutputChannel",
+					);
+			},
+		));
+
 		Suite::new("VSCode::OutputChannels", Family, Checks)
 	}
 

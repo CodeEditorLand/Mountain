@@ -24,7 +24,9 @@ pub(crate) fn Fn(Stored:&Value) -> Option<Value> {
 
 	Decoder.read_to_end(&mut Plaintext).ok()?;
 
-	serde_json::from_slice(&Plaintext).ok()
+	let Text = std::str::from_utf8(&Plaintext).ok()?;
+
+	Hosted::Boundary::Decode::Fn(Text, &Hosted::Boundary::Limit::Default()).ok()
 }
 
 use std::{io::{Read, Write}, path::PathBuf, sync::{

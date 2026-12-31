@@ -34,10 +34,14 @@
 //!   `localFilesystem` -> `file`, `diagnostics` -> `diagnostic`, and refuses an
 //!   unknown channel with `Unknown channel: <name>`.
 //! - `Workbench_Requested_Channels_Are_Registered`: every channel Rest's
-//!   compiled workbench requests via `getChannel("<name>")` is registered in
-//!   `Channels::Const` (Mountain-served), listed in `RendererChannels::Const`
-//!   (renderer-registered) or documented in `KnownUnserved::Const` (no
-//!   undocumented gap).
+//!   compiled workbench requests via `getChannel("<name>")` is classified by
+//!   `Requested::Classify` over `Channels::Const` (Mountain-served),
+//!   `RendererChannels::Const()` (renderer-registered, projected from generated
+//!   `HandlerRegistry::STOCK_CHANNELS`) or `KnownUnserved::Const()`
+//!   (typed-disabled unserved stock channels) with no undocumented gap.
+//! - `Unclassified_Requested_Channel_Fails`: negative control proving an
+//!   unclassified requested channel is refused (`Requested::Classify` returns
+//!   `None` and `Requested::Gaps` reports it).
 //! - `Registry_Call_Is_Transport_Neutral`: `Registry::Call` takes `&dyn
 //!   RendererTransport` and the registry source never names `AppHandle`.
 //! - `Vanilla_IPCClient_Round_Trip`: drives Rest's real `IPCClient`/

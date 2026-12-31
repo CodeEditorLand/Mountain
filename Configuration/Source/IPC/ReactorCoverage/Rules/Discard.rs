@@ -6,14 +6,14 @@
 //!   `Common::IPC::Channel::Route::Swallow` row whose kind is `Discard`,
 //!   normalized by stripping a trailing `*` or keeping the `prefix:` form;
 //!   duplicate prefixes MUST appear once, in table order.
-//! - `Fn()` MUST then add the documented `NOTIFICATION_DISCARDS` rows, each a
-//!   prefix `DiscardAck` rule requiring `Flags::NOTIFICATION`, so a
-//!   request-shaped method is never discarded by those rows.
-//! - `NOTIFICATION_DISCARDS` documents each explicit prefix:
-//!   `telemetryAppender:` (telemetry appender log/flush events),
-//!   `customEndpointTelemetry:` (telemetry publicLog events) and `logger:`
-//!   (logger log-level/flush events). The `logger:` row only matches when
-//!   `Shape::IsNotification` marks the method as an event.
+//! - `Fn()` MUST then add one namespace `DiscardAck` rule requiring
+//!   `Flags::NOTIFICATION` for every telemetry namespace derived from the
+//!   generated Common channel policy wires (`Common::Generated::
+//!   TransportPolicy::CHANNEL_POLICIES` namespaces whose name contains
+//!   `telemetry`) and one for the `logger` namespace; no hand prefix list is
+//!   authored here. A request-shaped method is never discarded by those rows,
+//!   and the `logger` rule only matches when `Shape::IsNotification` marks the
+//!   method as an event.
 //!
 //! ## Limits
 //!
@@ -23,22 +23,6 @@
 //!   of the notification heuristic.
 
 use Reactor::Coverage::{Decision, Flags, Rule};
-
-/// Explicit notification-only discard prefixes with their documented reasons.
-pub const NOTIFICATION_DISCARDS:&[(&str, &str)] = &[
-	(
-		"telemetryAppender:",
-		"Telemetry appender log/flush events are high-frequency fire-and-forget calls",
-	),
-	(
-		"customEndpointTelemetry:",
-		"Custom endpoint telemetry publicLog events are fire-and-forget calls",
-	),
-	(
-		"logger:",
-		"Logger event methods (log/info/debug/trace/warn/error/critical/flush) are fire-and-forget calls",
-	),
-];
 
 /// Build the explicit discard rules.
 pub fn Fn() -> Vec<Rule> {
@@ -78,12 +62,46 @@ pub fn Fn() -> Vec<Rule> {
 		}
 	}
 
-	for &(prefix, reason) in NOTIFICATION_DISCARDS {
+	// Telemetry notification namespaces derived from the generated Common
+	// channel policy wires: every generated wire namespace whose name contains
+	// `telemetry` is discarded only when the method is a notification.
+	let mut seen_namespaces:Vec<&'static str> = Vec::new();
+
+	for Policy in Common::Generated::TransportPolicy::CHANNEL_POLICIES {
+		let Some((namespace, _)) = Policy.Wire.split_once(':') else {
+			continue;
+		};
+
+		if !crate::IPC::Notification::Is_Telemetry_Namespace(namespace) {
+			continue;
+		}
+
+		if seen_namespaces.contains(&namespace) {
+			continue;
+		}
+
+		seen_namespaces.push(namespace);
+
 		rules.push(
-			Rule::prefix(prefix, Decision::DiscardAck, reason)
-				.requiring(Flags::NOTIFICATION),
+			Rule::namespace(
+				namespace,
+				Decision::DiscardAck,
+				"Generated telemetry namespace: fire-and-forget notification events",
+			)
+			.requiring(Flags::NOTIFICATION),
 		);
 	}
+
+	// Logger event methods are fire-and-forget notifications; the single
+	// notification owner decides which logger methods are events.
+	rules.push(
+		Rule::namespace(
+			"logger",
+			Decision::DiscardAck,
+			"Logger event methods are fire-and-forget notifications",
+		)
+		.requiring(Flags::NOTIFICATION),
+	);
 
 	rules
 }

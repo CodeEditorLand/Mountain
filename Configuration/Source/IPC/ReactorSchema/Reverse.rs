@@ -76,7 +76,7 @@ pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 }
 
 /// The handler wire encoded in a descriptor row's type signature.
-pub(crate) fn Wire_Of(Row:&Common::Surface::Descriptor::Struct) -> String {
+pub(crate) fn Wire_Of(Row:&Common::Notice::NoticeBody) -> String {
 	let Prefix = format!("{}.{}(", Row.Shape, Row.Member);
 
 	if let Some(Rest) = Row.TypeSignature.strip_prefix(&Prefix) {

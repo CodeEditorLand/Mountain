@@ -231,18 +231,15 @@ mod Tests {
 	};
 
 	use super::{CompareVersions, DefaultAlias, MatchInstalled};
-
 	fn TempNvmDirectory(Tag:&str) -> PathBuf {
-		let Unique = std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Duration| Duration.as_nanos())
-			.unwrap_or(0);
+		let Unique = Hosted::Time::Now_Nanos::Fn();
 
 		let Directory = std::env::temp_dir().join(format!(
 			"mountain-trynvm-{}-{}-{}",
 			std::process::id(),
 			Tag,
 			Unique
+		));
 		));
 
 		let _ = std::fs::remove_dir_all(&Directory);

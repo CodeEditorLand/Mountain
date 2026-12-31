@@ -1886,7 +1886,9 @@ mod Active {
 								)
 							};
 
-							let Began = std::time::Instant::now();
+							let Clock = Hosted::Time::System_Clock::New();
+
+							let Began = Clock.Uptime();
 
 							let Settled = Runtime
 								.Invoke(
@@ -1900,7 +1902,7 @@ mod Active {
 
 							assert_eq!(Settled, Outcome::TimedOut);
 
-							assert!(Began.elapsed() < Duration::from_secs(2));
+							assert!(Clock.Uptime().saturating_sub(Began) < Duration::from_secs(2));
 
 							Eventually(|| Dropped.load(Ordering::SeqCst)).await;
 

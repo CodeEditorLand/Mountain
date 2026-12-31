@@ -628,6 +628,76 @@ pub fn Fn() -> Suite {
 			},
 		));
 
+		// Descriptor coverage: every model:*/textFile:* IPC/handler row and the
+		// Model Service row are attributed to Model with the Mountain
+		// owner/native implementation; the capability query projects
+		// Instance<SurfaceSchema> rows and the universal ownership graph.
+		Checks.push(Verify(
+			"descriptor-capability-coverage",
+			"VSCode::Documents::Descriptor",
+			Family,
+			|| {
+				let Rows =
+					crate::Surface::Projection::Capability::Rows("Model");
+
+				assert!(!Rows.is_empty());
+
+				assert!(Rows.iter().any(|Row| {
+					Row.Family == "Service" && Row.Member == "Model"
+				}));
+
+				assert!(Rows.iter().any(|Row| {
+					Row.Shape == "IPC" && Row.Member == "model:open"
+				}));
+
+				assert!(Rows.iter().any(|Row| {
+					Row.Shape == "IPC" && Row.Member == "textFile:read"
+				}));
+
+				for Row in &Rows {
+					if Row.Shape == "IPC" || Row.Shape == "Handler" {
+						assert_eq!(Row.Capability, "Model");
+
+						assert_eq!(Row.Owner, "Mountain");
+
+						assert_eq!(Row.Tier, "Mountain");
+
+						assert_eq!(
+							Row.Implementation,
+							Common::Surface::State::Implementation::Enum::Native
+						);
+
+						assert!(
+							Row.State
+								>= Common::Surface::State::Lifecycle::Enum::Implemented
+						);
+					}
+				}
+
+				let Count =
+					crate::Surface::Projection::Capability::Validate("Model")
+						.expect("capability rows validate");
+
+				assert_eq!(Count, Rows.len());
+
+				let Graph =
+					crate::Surface::Projection::Capability::Graph("Model");
+
+				assert_eq!(Graph.Nodes.len(), Rows.len());
+
+				assert!(!Graph.Edges.is_empty());
+
+				assert_eq!(
+					crate::Surface::Projection::Capability::Instances("Model")
+						.len(),
+					Rows.len()
+				);
+
+				let _ =
+					crate::Surface::Projection::Capability::Measurement("Model");
+			},
+		));
+
 		Suite::new("VSCode::Documents", Family, Checks)
 	}
 

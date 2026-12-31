@@ -40,7 +40,10 @@
 //! ## Categories
 //!
 //! - `Mapping` groups the channel table and lookup helpers: `Channels`,
-//!   `KnownUnserved`, `RendererChannels`, `Prefix`, `HasChannel` and `Method`.
+//!   `KnownUnserved`, `RendererChannels`, `Prefix`, `HasChannel`, `Method`
+//!   and `Requested`. `RendererChannels::Const()` and `KnownUnserved::Const()`
+//!   are projections over the generated `HandlerRegistry::STOCK_CHANNELS` rows;
+//!   `Requested::Classify`/`Requested::Gaps` own the requested-channel gate.
 //! - `Dispatch` groups reply shapes and dispatch: `Published`, `Reply`,
 //!   `ArgumentsOf` and `Call`.
 //!

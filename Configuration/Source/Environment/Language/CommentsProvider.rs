@@ -311,9 +311,7 @@ impl Comments::Trait for MountainEnvironment {
 			));
 		};
 
-		let Parsed = serde_json::from_value::<
-			Comments::DTO::Thread::CommentThreadUpdate::Struct,
-		>(Update)
+		let Parsed = <Comments::DTO::Thread::CommentThreadUpdate::Struct as serde::Deserialize>::deserialize(Update)
 		.map_err(|Error| {
 			Error_Common::Enum::SerializationError {
 				Description:format!("CommentThreadUpdate: {}", Error),

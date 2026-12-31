@@ -22,7 +22,9 @@
 //!   the average from kernel plus user time over the process creation-to-now
 //!   interval in 100 ns FILETIME units, so a multi-threaded process can report
 //!   more than 100 percent.
-//! - Shells out to `ps`/`tasklist` on macOS and Windows.
+//! - Shells out to `ps`/`tasklist` on macOS and Windows through the shared
+//!   `Hosted::Process::Run::Block` command runner (bounded capture, hidden
+//!   console, tree kill); no raw `std::process::Command`.
 //!
 //! Because: one probe feeds both process memory queries and status metrics.
 
@@ -35,5 +37,3 @@ pub mod ResidentMegabytes;
 /// CPUPercent.
 pub mod CPUPercent;
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
-use std::process::Command;

@@ -283,7 +283,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		);
 
 		let mut DeserializedState:BBTreeMap<String, Value> =
-			serde_json::from_value(FullState)?;
+			serde::Deserialize::deserialize(FullState)?;
 
 		// Reserved metadata supplied by the caller is dropped: the provider
 		// owns `$land.*`.

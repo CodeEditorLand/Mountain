@@ -450,3 +450,109 @@ pub mod Contract {
 		}
 	}
 }
+
+/// Capability-scoped queries projected from the canonical SurfaceDescriptor rows.
+pub mod Capability {
+	use super::*;
+	use Common::Surface::Schema::{Instance, SurfaceSchema};
+
+	/// Whether one canonical descriptor row belongs to `Capability`.
+	///
+	/// Attribution is derived from the descriptor's own `Capability` column,
+	/// the single IPC route-tier owner (`Common::IPC::Channel::Route::Tier`) for
+	/// wire members and handler wires, or the canonical capability name in a
+	/// `Surface` family member; no hand-maintained per-capability row list exists.
+	pub fn Matches(Capability:&str, Row:&Descriptor::Struct) -> bool {
+		if Row.Capability == Capability
+			|| Row.Capability == format!("Tier{Capability}")
+		{
+			return true;
+		}
+
+		if Row.Family.starts_with("Surface") && Row.Member.contains(Capability) {
+			return true;
+		}
+
+		Capability_Of_Wire(&Row.Member)
+			.or_else(|| Capability_Of_Wire(&Row.Shape))
+			.map(|Each| Each == Capability)
+			.unwrap_or(false)
+	}
+
+	fn Capability_Of_Wire(Wire:&str) -> Option<&'static str> {
+		let Prefix = Wire
+			.split(|Each:char| Each == ':' || Each == '.')
+			.next()
+			.unwrap_or("");
+
+		let Exact = Common::IPC::Channel::Route::Tier
+			.iter()
+			.find(|(Name, _)| *Name == Prefix)
+			.map(|(_, Capability)| *Capability);
+
+		if Exact.is_some() {
+			return Exact;
+		}
+
+		Common::IPC::Channel::Route::Tier
+			.iter()
+			.filter(|(Name, _)| !Name.is_empty() && Wire.starts_with(*Name))
+			.max_by_key(|(Name, _)| Name.len())
+			.map(|(_, Capability)| *Capability)
+	}
+
+	/// Every canonical descriptor row for `Capability`, in generated order.
+	pub fn Rows(Capability:&str) -> Vec<Descriptor::Struct> {
+		crate::Generated_Transport_SurfaceDescriptor::Rows()
+			.into_iter()
+			.filter(|Row| Matches(Capability, Row))
+			.collect()
+	}
+
+	/// The capability rows as typed `Instance<SurfaceSchema>` values.
+	pub fn Instances(Capability:&str) -> Vec<Instance<SurfaceSchema>> {
+		Rows(Capability)
+			.into_iter()
+			.map(|Row| Instance::New(Row.ID.clone(), Row))
+			.collect()
+	}
+
+	/// Validate every capability instance through the one Schema validator.
+	pub fn Validate(Capability:&str) -> Result<usize, String> {
+		let List = Rows(Capability);
+
+		if List.is_empty() {
+			return Err(format!(
+				"capability `{Capability}`: no SurfaceDescriptor rows"
+			));
+		}
+
+		for Row in &List {
+			Common::Surface::Validate::Descriptor(Row)?;
+		}
+
+		Ok(List.len())
+	}
+
+	/// The universal graph nodes and ownership edges for one capability.
+	pub fn Graph(
+		Capability:&str,
+	) -> Common::Surface::Graph::Graph<
+		Common::Surface::Graph::SurfaceNode,
+		Common::Surface::Graph::Owns,
+	> {
+		let List = Rows(Capability);
+
+		Common::Surface::Graph::Graph {
+			Nodes:Common::Surface::Graph::Surface_Nodes(&List),
+			Edges:Common::Surface::Graph::Surface_Owner_Edges(&List),
+		}
+	}
+
+	/// Measurement over the capability rows.
+	pub fn Measurement(
+		Capability:&str,
+	) -> Common::Surface::Measurement::Struct {
+		Common::Surface::Measurement::Struct::Count(&Rows(Capability))
+	}
+}

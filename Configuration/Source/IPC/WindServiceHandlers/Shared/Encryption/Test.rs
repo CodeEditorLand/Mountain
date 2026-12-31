@@ -65,6 +65,58 @@ fn RoundTripAndTamperedBlobAreDistinguished() {
 	});
 }
 
+#[test]
+fn DescriptorCapabilityCoverage() {
+	let Rows = crate::Surface::Projection::Capability::Rows("Encryption");
+
+	assert!(!Rows.is_empty());
+
+	assert!(Rows
+		.iter()
+		.any(|Row| Row.Family == "Service" && Row.Member == "Encryption"));
+
+	assert!(Rows
+		.iter()
+		.any(|Row| Row.Shape == "IPC" && Row.Member == "encryption:encrypt"));
+
+	for Row in &Rows {
+		if Row.Shape == "IPC" || Row.Shape == "Handler" {
+			assert_eq!(Row.Capability, "Encryption");
+
+			assert_eq!(Row.Owner, "Mountain");
+
+			assert_eq!(Row.Tier, "Mountain");
+
+			assert_eq!(
+				Row.Implementation,
+				Common::Surface::State::Implementation::Enum::Native
+			);
+
+			assert!(
+				Row.State >= Common::Surface::State::Lifecycle::Enum::Implemented
+			);
+		}
+	}
+
+	let Count = crate::Surface::Projection::Capability::Validate("Encryption")
+		.expect("capability rows validate");
+
+	assert_eq!(Count, Rows.len());
+
+	let Graph = crate::Surface::Projection::Capability::Graph("Encryption");
+
+	assert_eq!(Graph.Nodes.len(), Rows.len());
+
+	assert!(!Graph.Edges.is_empty());
+
+	assert_eq!(
+		crate::Surface::Projection::Capability::Instances("Encryption").len(),
+		Rows.len()
+	);
+
+	let _ = crate::Surface::Projection::Capability::Measurement("Encryption");
+}
+
 use serde_json::json;
 
 use super::{

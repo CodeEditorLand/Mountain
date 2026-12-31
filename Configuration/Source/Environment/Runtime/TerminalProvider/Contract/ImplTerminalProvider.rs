@@ -1257,20 +1257,14 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 				// On Windows dropping the ConPTY master does not reliably
 				// terminate the shell process; terminate the process tree
-				// explicitly (no console window), then use portable-pty's
+				// through the shared Hosted::Platform::Process owner (no
+				// taskkill child, no console window), then use portable-pty's
 				// killer handle as the fallback for every platform.
 				#[cfg(target_os = "windows")]
 				if let Some(PID) = ProcessID {
-					use std::{os::windows::process::CommandExt, process::{Command as ProcessCommand, Stdio}};
+					let Grace = Hosted::Process::Specification::New("").KillGrace;
 
-					let PIDText = PID.to_string();
-
-					let _ = ProcessCommand::new("taskkill")
-						.args(["/PID", PIDText.as_str(), "/T", "/F"])
-						.stdout(Stdio::null())
-						.stderr(Stdio::null())
-						.creation_flags(0x0800_0000)
-						.status();
+					let _ = Hosted::Platform::Process::Terminate_Tree(PID, Grace);
 				}
 
 				if let Some(Killer) = ProcessKiller {
@@ -1745,22 +1739,25 @@ mod TerminalDataEvent;
 fn TerminalProcessDataPayload(ID:u64, Data:std::borrow::Cow<'_, str>) -> Value {
 	Value::Array(vec![Value::from(ID), Value::String(Data.into_owned())])
 }
-
 /// Whether the stock renderer's `MainThreadTerminalService` owns terminal
 /// lifecycle and shell-integration notifications.
 ///
-/// The ownership signal is `NativeExtensionHostRPC::IsActive()` (set by the
-/// existing `cocoon:extensionHostMessage` relay when Wind installed the native
-/// extension-host port). Mountain's direct Cocoon sends are fallback-only and
+/// The runtime gate input is `NativeExtensionHostRPC::IsActive()` (set by the
+/// existing `cocoon:extensionHostMessage` relay when Wind installed the
+/// native extension-host port); the generated `SurfaceDescriptor` owner gate
+/// (`Admit_Owner`) confirms the stock `MainThreadTerminalService` row is the
+/// admitted owner. Mountain's direct Cocoon sends are fallback-only and
 /// suppressed while the stock renderer owns the flow, so the ext host receives
 /// exactly one `$acceptTerminalOpened`/`$acceptTerminalClosed` sender and the
 /// workbench instance id is never overwritten by Mountain's PTY id.
 fn IsStockTerminalOwner() -> bool {
 	crate::IPC::WindServiceHandlers::ExtensionManagement::Cocoon::NativeExtensionHostRPC::IsActive()
+		&& crate::Generated_Transport_SurfaceDescriptor::Admit_Owner(
+			"MainThreadProtocol:MainThreadTerminalServiceShape.$createTerminal",
+			"StockRenderer",
+		)
+		.is_ok()
 }
-
-use std::{io::Write, sync::{Arc, OnceLock}};
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
