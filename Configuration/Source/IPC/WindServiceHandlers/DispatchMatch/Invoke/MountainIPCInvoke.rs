@@ -1212,6 +1212,7 @@ pub async fn Fn(
 			| Store::Foundation::Vocabulary::IPC::Storage_Set
 			| Store::Foundation::Vocabulary::IPC::Storage_Get_Items
 			| Store::Foundation::Vocabulary::IPC::Storage_Update_Items
+			| Store::Foundation::Vocabulary::IPC::Storage_Compare_And_Swap
 			| Store::Foundation::Vocabulary::IPC::Storage_Optimize
 			| Store::Foundation::Vocabulary::IPC::Storage_Is_Used
 			| Store::Foundation::Vocabulary::IPC::Storage_Close
@@ -1254,6 +1255,20 @@ pub async fn Fn(
 					Store::Foundation::Vocabulary::IPC::Storage_Update_Items,
 
 					StorageUpdateItems,
+
+					Arguments
+				)
+			},
+
+			Store::Foundation::Vocabulary::IPC::Storage_Compare_And_Swap => {
+				call!(
+					rt,
+
+					"storage-verbose",
+
+					Store::Foundation::Vocabulary::IPC::Storage_Compare_And_Swap,
+
+					StorageCompareAndSwap,
 
 					Arguments
 				)
@@ -5152,6 +5167,7 @@ use crate::IPC::WindServiceHandlers::{
 			StorageKeys::Fn as StorageKeys,
 			StorageSet::Fn as StorageSet,
 			StorageUpdateItems::Fn as StorageUpdateItems,
+			StorageCompareAndSwap::Fn as StorageCompareAndSwap,
 		},
 	},
 	Workspace::{
