@@ -1950,3 +1950,52 @@ fn surface_descriptor_gate_refuses_a_hand_written_bridge_row() {
 
 	assert!(Common::Surface::Validate::Descriptor(first).is_err());
 }
+
+/// The legacy snake-case provider registration wires are derived: the
+/// generated `Const` table plus snake-case derivation from the canonical
+/// `SurfaceDescriptor` Provider rows; no hand wire table exists.
+#[test]
+fn provider_registration_wires_are_derived() {
+	use crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::Registration;
+
+	assert_eq!(
+		Registration::Provider("register_hover_provider"),
+		Some(ProviderType::Enum::Hover)
+	);
+
+	assert_eq!(
+		Registration::Provider("register_work_space_symbol_provider"),
+		Some(ProviderType::Enum::WorkspaceSymbol)
+	);
+
+	assert_eq!(
+		Registration::Provider("register_document_formatting_provider"),
+		Some(ProviderType::Enum::DocumentFormatting)
+	);
+
+	assert_eq!(
+		Registration::Provider("register_semantic_tokens_provider"),
+		Some(ProviderType::Enum::SemanticTokens)
+	);
+
+	assert_eq!(
+		Registration::Provider("register_inline_edit_provider"),
+		Some(ProviderType::Enum::InlineEdit)
+	);
+
+	assert_eq!(
+		Registration::Provider("register_debug_adapter"),
+		Some(ProviderType::Enum::DebugAdapter)
+	);
+
+	assert_eq!(
+		Registration::Provider("register_uri_handler"),
+		Some(ProviderType::Enum::URIHandler)
+	);
+
+	assert!(Registration::Is_Provider_Wire("register_task_provider"));
+
+	assert!(!Registration::Is_Provider_Wire("register_not_a_provider"));
+
+	assert!(!Registration::Is_Provider_Wire("hover"));
+}
