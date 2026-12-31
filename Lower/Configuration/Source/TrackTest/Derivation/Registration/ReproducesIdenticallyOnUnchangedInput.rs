@@ -18,8 +18,7 @@ fn Fn() {
 	for Each in [
 		"Configuration/Source/Track/Effect/CreateEffectForRequest.rs",
 		"Target/Knowledge.redb",
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/\
-		 LanguageFeatures/Registration.rs",
+		"Configuration/Generated/Surface/ILanguageFeaturesService.rs",
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/\
 		 LanguageFeatures/Matches.rs",
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/Shim/\

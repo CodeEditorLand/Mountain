@@ -13,7 +13,7 @@
 //!   custom endpoint telemetry and logger events.
 //! - `Delegate::Fn()` MUST derive ext-host namespace rules from `Swallow` rows
 //!   owned by `Cocoon` and from `Tier` rows whose capability is in
-//!   `Shape::ExtHost::TIER_CAPABILITIES`, then predicate rules for
+//!   `Shape::ExtHost::Tier_Capabilities()`, then predicate rules for
 //!   ext-host-owned EffectClaims domains and generated RPC `ExtHost` method
 //!   rows.
 //! - `Native::Fn()` MUST derive exact native rules from compiled

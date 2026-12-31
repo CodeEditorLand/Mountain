@@ -6,9 +6,11 @@
 //!   command, then its `:` bare segment, then its `.` bare segment, then its
 //!   `$`-stripped form, using `crate::EffectClaims::Domain`.
 //! - `IsExtHostOwned(command)` MUST be true only when `Domain(command)` is one
-//!   of `EXT_HOST_DOMAINS`.
-//! - `EXT_HOST_DOMAINS` is the explicit semantics table naming EffectClaims
-//!   domains served by the extension host (Cocoon).
+//!   of `Ext_Host_Domains()`.
+//! - `Ext_Host_Domains()` derives ext-host-owned EffectClaims domains from the
+//!   projected SurfaceDescriptor Effect rows (methods mapped through the Common
+//!   Route::Tier prefix table) and the FeatureCore service-plan policy in
+//!   `Shape::ExtHost::Tier_Capabilities()`; no hand domain list exists.
 //!
 //! ## Limits
 //!
@@ -17,16 +19,32 @@
 //! - A domain claim is evidence, not a guarantee: a delegated request that the
 //!   ext-host rejects returns a structured error and is recorded as a gap.
 
-/// EffectClaims domains served by the extension host.
-pub const EXT_HOST_DOMAINS:&[&str] = &[
-	"Authentication",
-	"Debug",
-	"Git",
-	"LanguageFeatures",
-	"Languages",
-	"SCM",
-	"Task",
-];
+/// EffectClaims domains served by the extension host, derived from the
+/// projected SurfaceDescriptor Effect rows whose method prefix maps through
+/// `Route::Tier` to an ext-host-owned FeatureCore capability.
+pub fn Ext_Host_Domains() -> Vec<&'static str> {
+	let Capabilities = super::ExtHost::Tier_Capabilities();
+
+	let mut Out:Vec<&'static str> = Vec::new();
+
+	for &(Domain, Method, _) in crate::Surface::Projection::EffectClaims::All() {
+		let Prefix = Method
+			.split(|Each:char| Each == ':' || Each == '.')
+			.next()
+			.unwrap_or("");
+
+		if let Some((_, Capability)) = Common::IPC::Channel::Route::Tier
+			.iter()
+			.find(|(Name, _)| *Name == Prefix)
+		{
+			if Capabilities.contains(Capability) && !Out.contains(&Domain) {
+				Out.push(Domain);
+			}
+		}
+	}
+
+	Out
+}
 
 /// The EffectClaims domain claiming `command`, if any.
 pub fn Domain(command:&str) -> Option<&'static str> {
@@ -58,7 +76,7 @@ pub fn Domain(command:&str) -> Option<&'static str> {
 /// Whether an ext-host-owned EffectClaims domain claims `command`.
 pub fn IsExtHostOwned(command:&str) -> bool {
 	match Domain(command) {
-		Some(domain) => EXT_HOST_DOMAINS.contains(&domain),
+		Some(domain) => Ext_Host_Domains().contains(&domain),
 
 		None => false,
 	}

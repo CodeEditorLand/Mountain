@@ -2377,4 +2377,15 @@ const fn Build_Native_Host_Methods() -> [NativeHostMethod; 126] {
 
 /// Every upstream nativeHost method owner row, sorted by method.
 pub const NATIVE_HOST_METHODS: &[NativeHostMethod] = &Build_Native_Host_Methods();
+/// State-changing notification methods (derived from the GenericNotification dispatcher result signatures and the generated RPC method facts).
+pub const STATE_CHANGING_NOTIFICATIONS: &[&str] = &[
+	"deletePassword",
+	"deleteSecret",
+	"registerCommand",
+	"setPassword",
+	"storeSecret",
+	"unregisterCommand",
+	"writeFile",
+];
+
 

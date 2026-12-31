@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Predicate only; the registration table lives in `Registration::Const`.
+//! - Predicate only; the registration table is the generated `Registration::Const`.
 
 /// Returns `true` when `MethodName` is claimed by the `LanguageFeatures`
 /// domain.

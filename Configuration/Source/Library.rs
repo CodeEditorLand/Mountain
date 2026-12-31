@@ -271,6 +271,12 @@ pub mod Tables;
 #[path = "Library/Generated.rs"]
 pub mod Generated;
 
+/// Generated language-feature surface rows compiled in every build
+/// (`Configuration/Generated/Surface/ILanguageFeaturesService.rs`): the
+/// `ProviderType` -> VS Code surface map (under `Surface_Generated`) and the
+/// derived legacy snake-case registration wire table (`Const`).
+pub mod GeneratedSurface;
+
 /// Generated transport manifest rows
 /// (`Configuration/Generated/Transport/Manifest.rs`): `Entries()`,
 /// `Channels()`, the packed `ENTRY_COLUMNS`/`CHANNEL_COLUMNS` tables and

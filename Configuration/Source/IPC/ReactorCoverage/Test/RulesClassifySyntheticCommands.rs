@@ -4,12 +4,14 @@
 //!
 //! - Alias rows MUST classify `localFilesystem:stat` as `Alias("file")` and
 //!   `localGit:exec` as `Alias("git")`.
-//! - Ext-host namespaces derived from Swallow/Tier MUST classify `language:*`,
-//!   `languages:*`, `scm:*`, `debug:*`, `tasks:*`, `auth:*`, `git:*` and
-//!   `extensionHostStarter:*` as `Delegate`.
-//! - EffectClaims and generated RPC predicate rules MUST classify a bare
-//!   claimed method (`startDebugging`) and a generated RPC ExtHost surface as
-//!   `Delegate`.
+//! - Ext-host namespaces derived from Swallow owner Cocoon and the FeatureCore
+//!   service-plan policy MUST classify `tasks:*`, `scm:*` and `$scm:*` as
+//!   `Delegate`; `language:*`, `languages:*`, `debug:*`, `auth:*`, `git:*`,
+//!   `extensionHostStarter:*` and `extensionhostdebugservice:*` are Mountain
+//!   RustHost (or non-ext-host) and MUST NOT classify as `Delegate`.
+//! - EffectClaims and generated RPC predicate rules MUST classify only a method
+//!   claimed by an ext-host-owned EffectClaims domain as `Delegate`; a Debug
+//!   domain method such as `startDebugging` is not ext-host owned.
 //! - Explicit telemetry/logger event rows MUST classify as `DiscardAck`; a
 //!   logger request and an unknown logger method MUST NOT be discarded.
 //! - Unknown methods MUST classify as `Unavailable` with the fallback reason.
@@ -47,19 +49,9 @@ fn Fn() {
 		Decision::Alias("extensions")
 	);
 
-	// Ext-host namespaces derived from Common Swallow/Tier tables.
-	for command in [
-		"language:provideHover",
-		"languages:getAll",
-		"scm:createSourceControl",
-		"$scm:onDidChange",
-		"debug:startDebugging",
-		"tasks:executeTask",
-		"auth:getSessions",
-		"git:exec",
-		"extensionHostStarter:start",
-		"extensionhostdebugservice:attachSession",
-	] {
+	// Ext-host namespaces: Tasks (FeatureCore TierDefault Node/External) and the
+	// Swallow owner Cocoon rows scm:/$scm: remain Delegate.
+	for command in ["tasks:executeTask", "scm:createSourceControl", "$scm:onDidChange"] {
 		let classification = Classify(command);
 
 		assert_eq!(
@@ -72,12 +64,33 @@ fn Fn() {
 		);
 	}
 
-	// EffectClaims predicate: bare method claimed by the Debug domain.
+	// Reclassified Mountain RustHost families (Auth/Debug/SCM tier capability/
+	// LanguageFeatures) and non-ext-host prefixes must NOT be Delegate.
+	for command in [
+		"language:provideHover",
+		"languages:getAll",
+		"debug:startDebugging",
+		"auth:getSessions",
+		"git:exec",
+		"extensionHostStarter:start",
+		"extensionhostdebugservice:attachSession",
+	] {
+		let classification = Classify(command);
+
+		assert_ne!(
+			classification.decision(),
+			Decision::Delegate,
+			"{} must not be ext-host Delegate ({})",
+			command,
+			classification.reason()
+		);
+	}
+
+	// EffectClaims predicate: the Debug domain is Mountain RustHost, so a bare
+	// Debug-claimed method is not ext-host Delegate.
 	let claimed = Classify("startDebugging");
 
-	assert_eq!(claimed.decision(), Decision::Delegate);
-
-	assert!(claimed.reason().contains("EffectClaims"));
+	assert_ne!(claimed.decision(), Decision::Delegate);
 
 	// Generated RPC predicate: ExtHost-side method surface.
 	let surface =
@@ -204,5 +217,59 @@ fn Fn() {
 	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		let _ = dispatch;
+	}
+}
+
+#[test]
+fn Derived_Ext_Host_Ownership_Reconciles_With_FeatureCore_Policy() {
+	// External/Node capability (Tasks) is ext-host owned.
+	let Capabilities = Shape::ExtHost::Tier_Capabilities();
+
+	assert!(
+		Capabilities.contains(&"Tasks"),
+		"Tasks (TierDefault Node/External) must be ext-host owned: {Capabilities:?}"
+	);
+
+	// Routed Mountain capabilities, PinnedNative NativeHost and Unrouted Auth
+	// are not ext-host owned.
+	for Capability in [
+		"Auth",
+		"Debug",
+		"SCM",
+		"LanguageFeatures",
+		"NativeHost",
+		"Terminal",
+		"FileSystem",
+		"OutputChannel",
+		"Storage",
+	] {
+		assert!(
+			!Capabilities.contains(&Capability),
+			"{Capability} must not be ext-host owned: {Capabilities:?}"
+		);
+	}
+
+	// Ext-host EffectClaims domains derive from the projected Effect rows mapped
+	// through Route::Tier: only the Task domain follows the ext-host Tasks
+	// capability; Mountain-owned domains stay native.
+	let Domains = Shape::Claim::Ext_Host_Domains();
+
+	assert!(
+		Domains.contains(&"Task"),
+		"Task domain must be ext-host owned: {Domains:?}"
+	);
+
+	for Domain in [
+		"Authentication",
+		"Debug",
+		"Git",
+		"LanguageFeatures",
+		"Languages",
+		"SCM",
+	] {
+		assert!(
+			!Domains.contains(&Domain),
+			"{Domain} must not be ext-host owned: {Domains:?}"
+		);
 	}
 }

@@ -21,13 +21,17 @@
 //!   and no longer forwards them to Mountain, so the former
 //!   `MainThreadRegistration`/`CreateMainThreadRegistration` lookup and effect
 //!   are deleted.
-//! - `Registration::Const` MUST be the single declaration mapping the
-//!   snake-case notification wire names to `ProviderType::Enum`; `Lower::Track`
-//!   derives `Track::Projection` from it. The camelCase MainThread wires are
-//!   StockRenderer-owned generated facts (`MainThreadOwnership::Rows`); the
-//!   language reactor provider catalog derives them and their provider kinds
-//!   from those generated rows plus `Registration::Const` and the generated
-//!   generated facts, so no parallel hand camelCase wire table exists here.
+//! - `Registration::Const` re-exports the generated legacy snake-case
+//!   notification wire table (`Maintain Codegen LanguageFeatureSurface` emits
+//!   it from upstream VS Code facts and the owned legacy wire policy);
+//!   `Lower::Track` reads the same generated table and derives
+//!   `Track::Projection` from it. `Registration::Provider` also derives
+//!   non-language provider kinds by snake-casing the canonical generated
+//!   `SurfaceDescriptor` Provider rows. The camelCase MainThread wires are
+//!   StockRenderer-owned generated facts (`SurfaceDescriptor` MainThreadProtocol
+//!   rows); the language reactor provider catalog derives them and their
+//!   provider kinds from those generated rows plus the generated registration
+//!   table, so no parallel hand wire table exists here.
 //! - Registration MUST store the provider under the extension-host handle
 //!   (`ApplicationState.Extension.ProviderRegistration`) with sidecar
 //!   `"cocoon-main"`, so the reverse `$provide*` call carries the handle Cocoon

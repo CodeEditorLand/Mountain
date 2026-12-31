@@ -28,7 +28,7 @@ pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 	Write(&Base.join("LanguageFeatures").join("Matches.rs"), MATCHES_MODULE);
 
 	Write(
-		&Base.join("LanguageFeatures").join("Registration.rs"),
+		&Root.join("Configuration/Generated/Surface/ILanguageFeaturesService.rs"),
 		REGISTRATION_MODULE,
 	);
 

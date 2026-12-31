@@ -11,7 +11,8 @@
 //!   `Target/Knowledge.redb` once and pass them to `Matches`, because the
 //!   domains' `Matches::Fn` predicates delegate to `EffectClaims::Claims`/
 //!   `Matches`; the store path is declared in `Input`.
-//! - `MUST` read `LanguageFeatures/Registration.rs` for the provider rows and
+//! - `MUST` read the generated language-feature surface table
+//!   (`Configuration/Generated/Surface/ILanguageFeaturesService.rs`) for the provider rows and
 //!   as the `LanguageFeatures` domain's operations, and
 //!   `LanguageFeatures/Matches.rs` for the registration predicate; every file
 //!   read is declared in `Input`.

@@ -6,12 +6,12 @@
 //!   `Common::IPC::Channel::Route::Swallow` rows with kind `Native` and owner
 //!   `Cocoon` (for example `scm:` and `$scm:`) and from
 //!   `Common::IPC::Channel::Route::Tier` rows whose capability is in
-//!   `Shape::ExtHost::TIER_CAPABILITIES` (for example `language`, `languages`,
+//!   `Shape::ExtHost::Tier_Capabilities()` (for example `language`, `languages`,
 //!   `debug`, `tasks`, `auth`, `git`, `extensionHostStarter` and
 //!   `extensionhostdebugservice`).
 //! - Duplicate namespaces MUST appear once, in first-seen order.
 //! - `Fn()` MUST then add a predicate rule for `Shape::Claim::IsExtHostOwned`
-//!   (EffectClaims domains in `Shape::Claim::EXT_HOST_DOMAINS`) and a predicate
+//!   (EffectClaims domains in `Shape::Claim::Ext_Host_Domains()`) and a predicate
 //!   rule for `Protocol::ExtHostMethod::Fn` (generated RPC ExtHost-side method
 //!   rows).
 //! - Namespace and claim rules MUST use `Confidence::Probable` because they are
@@ -63,7 +63,7 @@ pub fn Fn() -> Vec<Rule> {
 	}
 
 	for &(prefix, capability) in Common::IPC::Channel::Route::Tier {
-		if Shape::ExtHost::TIER_CAPABILITIES.contains(&capability) {
+		if Shape::ExtHost::Tier_Capabilities().contains(&capability) {
 			push_namespace(prefix, &mut namespaces);
 		}
 	}
@@ -75,7 +75,7 @@ pub fn Fn() -> Vec<Rule> {
 
 				Decision::Delegate,
 
-				"Common Route tables: ext-host-owned namespace (Swallow owner Cocoon or Tier capability in Shape::ExtHost::TIER_CAPABILITIES)",
+				"Common Route tables: ext-host-owned namespace (Swallow owner Cocoon or Tier capability in Shape::ExtHost::Tier_Capabilities())",
 			)
 			.with_confidence(Confidence::Probable),
 		);

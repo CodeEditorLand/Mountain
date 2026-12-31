@@ -3,8 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Method, Params, Service) -> bool`: maps a `register_*_provider` method
-//!   string to its `ProviderType` variant, registers it via
-//!   `super::Register::Fn`, and returns `true`.
+//!   string to its `ProviderType` variant through
+//!   `LanguageFeatures::Registration::Provider` (the generated snake-case table
+//!   plus the snake-case derivation from the canonical `SurfaceDescriptor`
+//!   Provider rows), registers it via `super::Register::Fn`, and returns
+//!   `true`; no inline lookup table exists.
 //! - `Fn` also handles the legacy snake_case file-system provider
 //!   notifications: `register_file_system_provider` records the scheme → handle
 //!   entry in `Environment::FileSystemProvider::Registry` via
@@ -19,9 +22,9 @@
 //!   their snake-case/qualified aliases) and removes it on the matching
 //!   `unregister*` method. Positional `[handle, label|scheme]` and named
 //!   `{handle, ...}` payloads are both accepted.
-//! - `MUST` support every provider method name in the `Compositional::Lookup!`
-//!   table, plus `register_authentication_provider` and
-//!   `register_task_provider`, which build their own selector/options shape
+//! - `MUST` support every provider method name `LanguageFeatures::
+//!   Registration::Provider` recognizes, plus `register_authentication_provider`
+//!   and `register_task_provider`, which build their own selector/options shape
 //!   (authentication keyed by provider id, task keyed by task type).
 //!   `register_task_provider` uses the payload's real extHost `handle` (or the
 //!   handle already stored for that type in
@@ -29,7 +32,8 @@
 //!   handle there; only the `ProviderRegistration` fallback uses the derived
 //!   x31 handle when no extHost handle is known.
 //! - Refuses an unrecognised method by returning `false` without registering
-//!   (mechanism: `Compositional::Lookup!` `Fallback: return false`).
+//!   (mechanism: `Registration::Provider` returns `None` and `Fn` returns
+//!   `false`).
 //!
 //! ## Limits
 //!
@@ -277,121 +281,15 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 		_ => {},
 	}
 
-	super::Register::Fn(
-		Params,
-		Service,
-		Compositional::Lookup! {
-			Match: Method,
+	if let Some(Provider) =
+		crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::Registration::Provider(Method)
+	{
+		super::Register::Fn(Params, Service, Provider);
 
-			Rows: {
-				"register_hover_provider" => ProviderType::Enum::Hover,
+		return true;
+	}
 
-				"register_completion_item_provider" => ProviderType::Enum::Completion,
-
-				"register_definition_provider" => ProviderType::Enum::Definition,
-
-				"register_reference_provider" => ProviderType::Enum::References,
-
-				"register_code_actions_provider" => ProviderType::Enum::CodeAction,
-
-				"register_document_highlight_provider" => ProviderType::Enum::DocumentHighlight,
-
-				"register_document_symbol_provider" => ProviderType::Enum::DocumentSymbol,
-
-				"register_work_space_symbol_provider" => ProviderType::Enum::WorkspaceSymbol,
-
-				"register_rename_provider" => ProviderType::Enum::Rename,
-
-				"register_document_formatting_provider" => ProviderType::Enum::DocumentFormatting,
-
-				"register_document_range_formatting_provider" => ProviderType::Enum::DocumentRangeFormatting,
-
-				"register_on_type_formatting_provider" => ProviderType::Enum::OnTypeFormatting,
-
-				"register_signature_help_provider" => ProviderType::Enum::SignatureHelp,
-
-				"register_code_lens_provider" => ProviderType::Enum::CodeLens,
-
-				"register_folding_range_provider" => ProviderType::Enum::FoldingRange,
-
-				"register_selection_range_provider" => ProviderType::Enum::SelectionRange,
-
-				"register_semantic_tokens_provider" => ProviderType::Enum::SemanticTokens,
-
-				"register_inlay_hints_provider" => ProviderType::Enum::InlayHint,
-
-				"register_type_hierarchy_provider" => ProviderType::Enum::TypeHierarchy,
-
-				"register_call_hierarchy_provider" => ProviderType::Enum::CallHierarchy,
-
-				"register_linked_editing_range_provider" => ProviderType::Enum::LinkedEditingRange,
-
-				"register_document_link_provider" => ProviderType::Enum::DocumentLink,
-
-				"register_color_provider" => ProviderType::Enum::Color,
-
-				"register_implementation_provider" => ProviderType::Enum::Implementation,
-
-				"register_type_definition_provider" => ProviderType::Enum::TypeDefinition,
-
-				"register_declaration_provider" => ProviderType::Enum::Declaration,
-
-				"register_evaluatable_expression_provider" => ProviderType::Enum::EvaluatableExpression,
-
-				"register_inline_values_provider" => ProviderType::Enum::InlineValues,
-
-				"register_inline_completion_item_provider" => ProviderType::Enum::InlineCompletion,
-
-				"register_inline_completion_provider" => ProviderType::Enum::InlineCompletion,
-
-				"register_document_range_semantic_tokens_provider" => ProviderType::Enum::DocumentRangeSemanticTokens,
-
-				"register_new_symbol_names_provider" => ProviderType::Enum::NewSymbolNames,
-
-				"register_structural_diff_provider" => ProviderType::Enum::StructuralDiff,
-
-				"register_debug_adapter" => ProviderType::Enum::DebugAdapter,
-
-				"register_debug_configuration_provider" => ProviderType::Enum::DebugConfiguration,
-
-				"register_document_drop_edit_provider" => ProviderType::Enum::DocumentDropEdit,
-
-				"register_document_paste_edit_provider" => ProviderType::Enum::DocumentPasteEdit,
-
-				"register_external_uri_opener" => ProviderType::Enum::ExternalURIOpener,
-
-				"register_file_decoration_provider" => ProviderType::Enum::FileDecoration,
-
-				"register_file_system_provider" => ProviderType::Enum::FileSystem,
-
-				"register_inline_edit_provider" => ProviderType::Enum::InlineEdit,
-
-				"register_mapped_edits_provider" => ProviderType::Enum::MappedEdits,
-
-				"register_multi_document_highlight_provider" => ProviderType::Enum::MultiDocumentHighlight,
-
-				"register_notebook_content_provider" => ProviderType::Enum::NotebookContent,
-
-				"register_notebook_serializer" => ProviderType::Enum::NotebookSerializer,
-
-				"register_remote_authority_resolver" => ProviderType::Enum::RemoteAuthorityResolver,
-
-				"register_resource_label_formatter" => ProviderType::Enum::ResourceLabelFormatter,
-
-				"register_terminal_link_provider" => ProviderType::Enum::TerminalLink,
-
-				"register_terminal_profile_provider" => ProviderType::Enum::TerminalProfile,
-
-				"register_text_document_content_provider" => ProviderType::Enum::TextDocumentContent,
-
-				"register_uri_handler" => ProviderType::Enum::URIHandler,
-			},
-
-			Fallback: return false,
-		},
-	);
-
-	true
+	false
 }
 
 /// `ReactorTasks` mode: stores the extHost task provider handle asynchronously

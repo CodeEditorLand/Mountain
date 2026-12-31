@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(&str) -> Option<ProviderType::Enum>`: looks up the provider kind
-//!   registered under `MethodName` in `Registration::Const`.
+//!   registered under `MethodName` in the generated `Registration::Const` table
+//!   (Maintain Codegen LanguageFeatureSurface).
 //!
 //! ## Limits
 //!
-//! - Table lookup only.
+//! - Table lookup only; non-language legacy wires are resolved by
+//!   `Registration::Provider`.
 
 /// Looks up the provider kind registered under `MethodName` in
 /// `Registration::Const`.

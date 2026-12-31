@@ -15,7 +15,10 @@
 //!   `Err(Status::internal("Notification '<method>' failed: <error>"))` so a
 //!   state-changing failure is never silently swallowed.
 //! - `IsStateChanging(method)` MUST be true for the notification names whose
-//!   handlers mutate durable state.
+//!   handlers mutate durable state; the set is the generated
+//!   `HandlerRegistry::STATE_CHANGING_NOTIFICATIONS` table derived from the
+//!   GenericNotification dispatcher result signatures and the generated RPC
+//!   method facts, never a hand list.
 //!
 //! ## Limits
 //!
@@ -36,16 +39,12 @@ use Vine::Generated::Empty;
 
 use super::{Classify::Kind, Observe::Outcome};
 
-/// Methods whose notification handler mutates durable state.
-pub const STATE_CHANGING:&[&str] = &[
-	"storeSecret",
-	"deleteSecret",
-	"writeFile",
-	"setPassword",
-	"deletePassword",
-	"registerCommand",
-	"unregisterCommand",
-];
+/// Methods whose notification handler mutates durable state, derived from the
+/// generated `HandlerRegistry::STATE_CHANGING_NOTIFICATIONS` table (Maintain
+/// Codegen Sync derives it from the GenericNotification dispatcher result
+/// signatures and the generated RPC method facts; no hand list).
+pub const STATE_CHANGING:&[&str] =
+	crate::IPC::Generated::HandlerRegistry::STATE_CHANGING_NOTIFICATIONS;
 
 /// Whether `method` names a state-changing notification.
 pub fn IsStateChanging(method:&str) -> bool { STATE_CHANGING.contains(&method) }

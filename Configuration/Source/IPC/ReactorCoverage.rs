@@ -13,7 +13,7 @@
 //!   (generated RPC method/dispatch/gap rows, behind `Surface_Generated`) and
 //!   `crate::IPC::ReactorCommands::Descriptor` (behind `ReactorCommands`). The
 //!   only explicit tables are the documented semantics in
-//!   `Shape::IsNotification`, `Shape::Claim::EXT_HOST_DOMAINS`,
+//!   `Shape::IsNotification`, `Shape::Claim::Ext_Host_Domains()`,
 //!   `Shape::ExtHost::TIER_CAPABILITIES` and `Rules::Discard`.
 //! - `Plan::Current::Fn()` MUST build the process-wide plan once from
 //!   `Rules::Build::Fn()` and `Plan::Available::Fn()`.

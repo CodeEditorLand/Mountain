@@ -477,6 +477,21 @@ fn DegradedNotificationIsRecordedWithoutGap() {
 	assert!(!Notification::IsStateChanging(
 		"reactor-rpc-test.not-state-changing"
 	));
+
+	// Negative control: read-only secret/file notifications and unknown names
+	// are never state-changing, and the set is the generated table.
+	for Read_Only in ["getPassword", "secrets.get", "getKeys", "readFile", ""] {
+		assert!(
+			!Notification::IsStateChanging(Read_Only),
+			"{Read_Only} must not be state-changing"
+		);
+	}
+
+	assert_eq!(
+		Notification::STATE_CHANGING,
+		crate::IPC::Generated::HandlerRegistry::STATE_CHANGING_NOTIFICATIONS,
+		"state-changing set must be the generated table"
+	);
 }
 
 #[cfg(feature = "Surface_Generated")]

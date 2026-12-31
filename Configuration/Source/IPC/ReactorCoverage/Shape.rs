@@ -19,10 +19,10 @@
 //!   segment, its `.` bare segment and its `$`-stripped form against
 //!   `crate::EffectClaims::Domain` in that order.
 //! - `Claim::IsExtHostOwned(command)` MUST be true only when that domain is one
-//!   of the explicit `EXT_HOST_DOMAINS`.
+//!   of the explicit `Ext_Host_Domains()`.
 //! - `ExtHost::Namespace(namespace)` MUST be true when a
 //!   `Common::IPC::Channel::Route::Tier` row maps the namespace to one of the
-//!   explicit ext-host `TIER_CAPABILITIES`.
+//!   explicit ext-host `Tier_Capabilities()`.
 //!
 //! ## Limits
 //!
