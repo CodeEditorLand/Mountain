@@ -6,9 +6,9 @@
 //!   `Configuration/Generated/Surface/ILanguageFeaturesService.rs` (written by
 //!   `Maintain Codegen LanguageFeatureSurface`) in every build so the derived
 //!   legacy snake-case registration wire table (`Const: &[(wire,
-//!   ProviderType::DTOProviderType)]`) is available without the `Surface_Generated`
-//!   feature; the generated surface functions stay `#[cfg(feature =
-//!   "Surface_Generated")]`.
+//!   ProviderType::DTOProviderType)]`) is available without the
+//!   `Surface_Generated` feature; the generated surface functions stay
+//!   `#[cfg(feature = "Surface_Generated")]`.
 //! - `MUST NOT` edit the generated file by hand: `Maintain Codegen
 //!   LanguageFeatureSurface` owns it.
 //!

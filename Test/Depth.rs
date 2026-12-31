@@ -30,10 +30,10 @@
 //!   missing one, and sends `$acceptDebugSessionNameChanged`.
 //! - `Debug_And_Task_IPC_Routes_Delegate_To_Providers`: `DispatchMatch.rs`
 //!   delegates `debug:*`/`debug.*` to `WindServiceHandlers::Debug::route` and
-//!   forwards `tasks:*`/`tasks.*` to the stock TS/Node Tasks owner; the Debug router
-//!   handles the Grove dot registrations, active-session/console/stack and
-//!   source-URI queries, and breakpoints through `Debug::Trait`; Mountain keeps
-//!   no native IPC task router.
+//!   forwards `tasks:*`/`tasks.*` to the stock TS/Node Tasks owner; the Debug
+//!   router handles the Grove dot registrations, active-session/console/stack
+//!   and source-URI queries, and breakpoints through `Debug::Trait`; Mountain
+//!   keeps no native IPC task router.
 //! - `Comments_Trait_Callers_Reach_Reverse_Senders`: `CommentsProvider.rs`
 //!   defines the comment reverse senders (`SendCreateCommentThreadTemplate`,
 //!   `SendUpdateCommentThreadTemplate`, `SendDeleteCommentThread`,
@@ -138,12 +138,11 @@
 //!   file-system read/write/stat/directory/delete/rename/copy/activation/change
 //!   arms with the scheme-bridge `ResolveSchemePair`/`Bridge` paths, watcher
 //!   register/watch/status/unwatch with provider-scheme `Bridge::Watch` and
-//!   `$onFileEvent` delivery. Also
-//!   asserts the deduplicated helpers (`ProviderIDParamOf`, `ResourceOf`) are
-//!   gone.
+//!   `$onFileEvent` delivery. Also asserts the deduplicated helpers
+//!   (`ProviderIDParamOf`, `ResourceOf`) are gone.
 //! - `MainThread_Families_Share_Utilities_And_Drop_Dead_Fallback_Arms`: source
-//!   gate over `MainThread/Utilities.rs`, the live family helper trees
-//!   (testing cancel, language-model AI settings search, notebook/editor/service
+//!   gate over `MainThread/Utilities.rs`, the live family helper trees (testing
+//!   cancel, language-model AI settings search, notebook/editor/service
 //!   helpers), `MainThread.rs`, `TestProvider.rs` and
 //!   `AuthenticationProvider.rs`: the shared handle/argument/clock/reverse
 //!   helpers live once in `Utilities`; only `cancelExtensionTestRun` and
@@ -158,13 +157,13 @@
 //!   method takes none), `Cocoon/Protocol/Reverse.ts` re-states both semantic
 //!   token routes with the string-to-adapter-id coercion, and Sky's
 //!   `InstallLanguageFeatures` caches the handle-scoped result id; the legacy
-//!   typed gRPC handler families are marked `## Legacy` with the contract;
-//!   the Tauri host stubs document their
-//!   `## Limits`; `Cocoon/Protocol/Relay.ts` documents the 120 s quick-open
-//!   waiter fallback; AI settings-search cancellation reaches the in-flight
-//!   `$startSearch` request; `MainThreadNotebooks` keeps only the live helper
-//!   set (notify/hydrate/save/close) and the deleted execution-projection
-//!   tokens stay absent; the native explorer provider is gone; and the removed
+//!   typed gRPC handler families are marked `## Legacy` with the contract; the
+//!   Tauri host stubs document their `## Limits`; `Cocoon/Protocol/Relay.ts`
+//!   documents the 120 s quick-open waiter fallback; AI settings-search
+//!   cancellation reaches the in-flight `$startSearch` request;
+//!   `MainThreadNotebooks` keeps only the live helper set
+//!   (notify/hydrate/save/close) and the deleted execution-projection tokens
+//!   stay absent; the native explorer provider is gone; and the removed
 //!   placeholder RPC modules stay absent.
 //!
 //! ## Limits

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `main()`: run the MountainComposition leaf's Mountain build composition
-//!   (`MountainComposition::Fn`) and then `tauri_build::build()` unless this is a
-//!   doc build or a Tauri dev run.
+//!   (`MountainComposition::Fn`) and then `tauri_build::build()` unless this is
+//!   a doc build or a Tauri dev run.
 //! - `Build/Scripts.rs` (`Scripts::Fn() -> Result<(), Box<dyn Error>>`):
 //!   compiles every `.ts`/`.cts` under `Configuration/Source` with the OXC
 //!   pipeline into `OUT_DIR/<relative>.js`, watching each source, so the crate
@@ -26,10 +26,10 @@
 //!   (`Reactor::Fn(<Source>, <Target>)`) replaces the walk with an incremental
 //!   typed lane: per-unit content digests, `Hosted::Cache::Manager` records
 //!   under `Hosted::Cache::Layout::Directory(Target, Kind::Mountain_Script)`
-//!   (`<main-workspace>/Target/build-reactor/land-build-reactor`), skip-unchanged,
-//!   bounded parallel transpile, atomic write-if-changed, and removal of
-//!   outputs whose source is gone. `LAND_BUILD_TRACE=1` prints one timing line
-//!   to stderr. The default feature-off path is still `Walk::Fn`.
+//!   (`<main-workspace>/Target/build-reactor/land-build-reactor`),
+//!   skip-unchanged, bounded parallel transpile, atomic write-if-changed, and
+//!   removal of outputs whose source is gone. `LAND_BUILD_TRACE=1` prints one
+//!   timing line to stderr. The default feature-off path is still `Walk::Fn`.
 //! - Watches the Source module-tree directories and surface tables read by
 //!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
 //!   `Configuration/Source/ExtHostRPC`, `Configuration/Source/VSCode`,
@@ -38,9 +38,8 @@
 //!   Cargo treats a watched missing path as stale on every build.
 //! - `MUST` keep only the Tauri build hook here; generation and Tauri config
 //!   composition live in `MountainComposition` (mechanism: one call).
-//! - `MUST` emit `cargo:rerun-if-changed=tauri.conf.json` when the file
-//!   exists, and a `cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH=<hash>` of the
-//!   authored
+//! - `MUST` emit `cargo:rerun-if-changed=tauri.conf.json` when the file exists,
+//!   and a `cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH=<hash>` of the authored
 //!   config: `tauri::generate_context!` reads it at compile time without Cargo
 //!   tracking that read, and the build script never rewrites it (its `version`
 //!   is owned by `Maintain.Codegen.Identity` from the product version and the
@@ -63,9 +62,9 @@
 //!   `TierTerminal`, `TierTreeView`, `TierWebSocket`) when the resolved build
 //!   environment sets it, and watch it with `cargo:rerun-if-env-changed`; an
 //!   absent key stays unset so the consumer's `option_env!` fallback applies.
-//! - `MUST` watch every `Hosted::Environment::Registry` row with
-//!   `Scope::Baked` (`MistDNS`, `TierCommandEventBroadcast`) so a changed
-//!   build-only input reruns this script and rewrites the generated
+//! - `MUST` watch every `Hosted::Environment::Registry` row with `Scope::Baked`
+//!   (`MistDNS`, `TierCommandEventBroadcast`) so a changed build-only input
+//!   reruns this script and rewrites the generated
 //!   `OUT_DIR/EnvironmentSnapshot.rs` snapshot; product identity and tier
 //!   capabilities resolve through their generated owners and are not baked.
 //! - `MUST` emit `cargo:rustc-env=LAND_BUILD_ROUTE=<preset>` from the build's
@@ -77,8 +76,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not emit generated files or Tauri config itself; `MountainComposition`
-//!   owns the composition (mechanism: `MountainComposition::Fn`).
+//! - Does not emit generated files or Tauri config itself;
+//!   `MountainComposition` owns the composition (mechanism:
+//!   `MountainComposition::Fn`).
 //! - The config hash uses `Hosted::Digest::Fnv64::Fn` (fixed FNV-1a 64-bit,
 //!   stable across toolchains) as a change detector, not a cryptographic
 //!   digest.
@@ -119,7 +119,8 @@ mod Transpile;
 #[path = "Build/Walk.rs"]
 mod Walk;
 
-/// Run the MountainComposition leaf's Mountain composition, then Tauri's build hook.
+/// Run the MountainComposition leaf's Mountain composition, then Tauri's build
+/// hook.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
@@ -196,9 +197,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// environment instead. Baking them fingerprinted Mountain for a log line
 	// and split artifact reuse between variants that differ only in `Pack`
 	// (`debug-bundled` vs `debug-bundled-all`).
-	const OWNED:&[&str] = &["TierShim", "Trace", "Emit", "Pipe", "Capture"];
+	const OWNED: &[&str] = &["TierShim", "Trace", "Emit", "Pipe", "Capture"];
 
-	const DIAGNOSTIC:&[&str] = &["Bundle", "Compiler", "Pack", "Profile"];
+	const DIAGNOSTIC: &[&str] = &["Bundle", "Compiler", "Pack", "Profile"];
 
 	for Key in Option_Env_Keys(&Root.join("Configuration/Source")) {
 		if OWNED.contains(&Key.as_str()) || DIAGNOSTIC.contains(&Key.as_str()) {
@@ -277,7 +278,7 @@ use std::path::Path;
 
 /// Emit a `rerun-if-changed` directive only for an existing path: Cargo treats
 /// a watched missing path as stale on every build.
-fn Watch_If_Exists(At:&Path) {
+fn Watch_If_Exists(At: &Path) {
 	if At.exists() {
 		println!("cargo:rerun-if-changed={}", At.display());
 	}
@@ -287,7 +288,7 @@ fn Watch_If_Exists(At:&Path) {
 /// and deduplicated. A plain scan keeps the build script free of a regex
 /// dependency; a `option_env!` mentioned in a doc comment is harmless because
 /// a key is only baked when the build environment actually sets it.
-fn Option_Env_Keys(At:&Path) -> Vec<String> {
+fn Option_Env_Keys(At: &Path) -> Vec<String> {
 	let mut Out = BBTreeSet::new();
 
 	let mut Pending = vec![At.to_path_buf()];
@@ -365,7 +366,7 @@ fn Option_Env_Keys(At:&Path) -> Vec<String> {
 }
 
 /// First occurrence of `Needle` in `Haystack`.
-fn Find(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
+fn Find(Haystack: &[u8], Needle: &[u8]) -> Option<usize> {
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }
 

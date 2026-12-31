@@ -15,9 +15,9 @@
 /// Compile every discovered `.ts`/`.cts` into `Target`, watching directories
 /// and files.
 pub(super) fn Fn(
-	Source:&Path,
+	Source: &Path,
 
-	Target:&Path,
+	Target: &Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Tree = super::Discover::Fn(Source)?;
 

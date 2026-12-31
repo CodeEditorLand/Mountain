@@ -32,9 +32,9 @@
 
 /// Run the incremental script-transpile lane.
 pub(super) fn Fn(
-	Source:&Path,
+	Source: &Path,
 
-	Target:&Path,
+	Target: &Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Clock = Hosted::Time::System_Clock::New();
 
@@ -52,7 +52,7 @@ pub(super) fn Fn(
 
 	let Counters = Hosted::Cache::Metrics::Counters::default();
 
-	let mut Stale:Vec<usize> = Vec::new();
+	let mut Stale: Vec<usize> = Vec::new();
 
 	for (Index, Each) in Units.iter().enumerate() {
 		if let Some(Entry) = Previous.get(&Each.Rel) {
@@ -86,7 +86,7 @@ pub(super) fn Fn(
 
 	let Write_Started = Clock.Uptime();
 
-	let mut Next:BBTreeMap<String, Manifest::Entry> = BBTreeMap::new();
+	let mut Next: BBTreeMap<String, Manifest::Entry> = BBTreeMap::new();
 
 	let mut Written = 0usize;
 
@@ -118,7 +118,10 @@ pub(super) fn Fn(
 
 		Next.insert(
 			Each.Rel.clone(),
-			Manifest::Entry { Unit:Each.Digest.clone(), Output:Output_Digest },
+			Manifest::Entry {
+				Unit: Each.Digest.clone(),
+				Output: Output_Digest,
+			},
 		);
 	}
 
@@ -127,7 +130,7 @@ pub(super) fn Fn(
 	// A rename that keeps the `.js` path (e.g. `C.ts` -> `C.cts`) leaves a
 	// stale manifest key pointing at an output the current units still
 	// produce. Never remove a path that is still produced.
-	let Produced:BBTreeSet<PathBuf> =
+	let Produced: BBTreeSet<PathBuf> =
 		Units.iter().map(|Each| Each.Out.clone()).collect();
 
 	for Rel in Previous.keys() {
@@ -185,24 +188,24 @@ pub(super) fn Fn(
 /// One discovered script unit with its relative path, source bytes and
 /// content digest.
 struct Unit {
-	Rel:String,
+	Rel: String,
 
-	Path:PathBuf,
+	Path: PathBuf,
 
-	Out:PathBuf,
+	Out: PathBuf,
 
-	Text:String,
+	Text: String,
 
-	Digest:String,
+	Digest: String,
 }
 
 /// Build one unit per discovered script, reading each source once and
 /// digesting it; the shared `Build::Discover` tree already sorted the files by
 /// their forward-slash relative path.
 fn Discover(
-	Tree:&super::Discover::Tree,
+	Tree: &super::Discover::Tree,
 
-	Target:&Path,
+	Target: &Path,
 ) -> Result<Vec<Unit>, Box<dyn std::error::Error>> {
 	let mut Units = Vec::with_capacity(Tree.Files.len());
 
@@ -230,9 +233,9 @@ fn Discover(
 		Units.push(Unit {
 			Rel,
 
-			Out:Target.join(Relative).with_extension("js"),
+			Out: Target.join(Relative).with_extension("js"),
 
-			Path:Path.clone(),
+			Path: Path.clone(),
 
 			Text,
 

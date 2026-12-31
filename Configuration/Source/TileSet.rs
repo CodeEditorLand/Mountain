@@ -19,8 +19,8 @@
 //!   Override -> Generated; `None` when no layer serves it.
 //! - `MUST` keep every layer's rows in its owning table
 //!   (`Tile::Registry::Tiles::Const`, `Generated::RPC::HANDLERS`,
-//!   `Surface::Projection::Surfaces::Override_Rows()`, `Surface::Projection::Surfaces::Rows()`),
-//!   never a copied list.
+//!   `Surface::Projection::Surfaces::Override_Rows()`,
+//!   `Surface::Projection::Surfaces::Rows()`), never a copied list.
 //! - Refuses an unknown surface by returning `None` (mechanism: `Option`).
 //!
 //! ## Limits

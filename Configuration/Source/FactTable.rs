@@ -5,8 +5,8 @@
 //! - `Contract::Trait::Trait`: `const NAME`, `type Row` and `rows() -> &'static
 //!   [Self::Row]`.
 //! - `Tables::Rest::AgentDirectories::Struct`,
-//!   `Tables::Rest::Constants::Struct`, `Tables::Rest::TauriConfig::Struct`
-//!   and `Tables::Rest::Lifecycle::Struct`: marker types implementing
+//!   `Tables::Rest::Constants::Struct`, `Tables::Rest::TauriConfig::Struct` and
+//!   `Tables::Rest::Lifecycle::Struct`: marker types implementing
 //!   `Contract::Trait::Trait` for the four direct Rest-fact tables re-exported
 //!   from `Tables`.
 //! - `Tables::Generated::Freezes::Struct`: marker for the `Table!`-generated

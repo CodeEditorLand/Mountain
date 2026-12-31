@@ -57,16 +57,20 @@ use Common::Domain::Route::Presets;
 
 /// The former compile-time gate policy, expressed independently from raw
 /// dimensions so a drift in the runtime predicates fails this test.
-fn former_gate_selected(Route:&Route_Record, Gate:&str) -> bool {
+fn former_gate_selected(Route: &Route_Record, Gate: &str) -> bool {
 	match Gate {
-		"RouteServer" => Route.Workbench == Workbench::Enum::DimensionWorkbench::Server,
+		"RouteServer" => {
+			Route.Workbench == Workbench::Enum::DimensionWorkbench::Server
+		},
 
 		"RouteWindow" => {
 			Route.Shell == Shell::Enum::DimensionShell::Tauri
 				&& Route.Workbench != Workbench::Enum::DimensionWorkbench::None
 		},
 
-		"RouteEmbedded" => Route.Workbench == Workbench::Enum::DimensionWorkbench::Embedded,
+		"RouteEmbedded" => {
+			Route.Workbench == Workbench::Enum::DimensionWorkbench::Embedded
+		},
 
 		"RouteIPC" => {
 			matches!(
@@ -92,7 +96,7 @@ fn former_gate_selected(Route:&Route_Record, Gate:&str) -> bool {
 	}
 }
 
-fn former_gates(Route:&Route_Record) -> Vec<&'static str> {
+fn former_gates(Route: &Route_Record) -> Vec<&'static str> {
 	["RouteServer", "RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"]
 		.into_iter()
 		.filter(|Gate| former_gate_selected(Route, Gate))
@@ -155,7 +159,7 @@ fn FeatureCore_Is_Default_And_Implies_Route_Capabilities() {
 /// Read the quoted string items of one `Name = [ ... ]` feature list from the
 /// `[features]` block text. Dependency-free so this test needs no
 /// dev-dependency.
-fn Feature_List(Block:&str, Name:&str) -> Option<Vec<String>> {
+fn Feature_List(Block: &str, Name: &str) -> Option<Vec<String>> {
 	let mut Lines = Block.lines();
 
 	while let Some(Line) = Lines.next() {
@@ -194,7 +198,7 @@ fn Feature_List(Block:&str, Name:&str) -> Option<Vec<String>> {
 		}
 
 		return Some({
-			let Eliminated:Vec<String> = Body
+			let Eliminated: Vec<String> = Body
 				.split(',')
 				.filter_map(|Each| {
 					let Trimmed = Each.trim().trim_start_matches('[').trim();
@@ -218,7 +222,7 @@ fn Runtime_Predicates_Match_Former_Compile_Gates() {
 	for Row in Presets::Const {
 		let Route = Preset::Fn(Row.0).expect("preset exists");
 
-		let Actual:Vec<&'static str> = Required_Features::Fn(&Route);
+		let Actual: Vec<&'static str> = Required_Features::Fn(&Route);
 
 		assert_eq!(
 			Actual,

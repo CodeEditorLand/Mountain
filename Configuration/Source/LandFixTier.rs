@@ -21,8 +21,8 @@
 //!   <Key>=<Value>` line per generated FeatureCore capability
 //!   (`Tier<Capability>`) and per remaining baked `Tier*` build-only row,
 //!   preferring the runtime environment over the selected profile/baked value.
-//! - `MUST` iterate `Generated_FeatureCore::CAPABILITIES` and `Baked.Tiers()` so
-//!   a new capability or build-only key is logged without code changes.
+//! - `MUST` iterate `Generated_FeatureCore::CAPABILITIES` and `Baked.Tiers()`
+//!   so a new capability or build-only key is logged without code changes.
 //!
 //! ## Limits
 //!
@@ -50,7 +50,10 @@ pub const Baked: Hosted::Environment::Baked::Snapshot =
 /// at launch still overrides without a rebuild.
 pub fn LogResolvedTiers() {
 	for Row in crate::Generated_FeatureCore::CAPABILITIES {
-		let Resolved = crate::Generated_FeatureCore::Runtime::Capability::Resolve(Row.Name)
+		let Resolved =
+			crate::Generated_FeatureCore::Runtime::Capability::Resolve(
+				Row.Name,
+			)
 			.unwrap_or_else(|| Row.Default.to_string());
 
 		dev_log!("lifecycle", "[LandFix:Tier] Tier{}={}", Row.Name, Resolved);

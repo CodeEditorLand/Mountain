@@ -90,7 +90,6 @@ pub mod ReactorCodecs;
 #[cfg(feature = "ReactorObservation")]
 pub mod ReactorObservation;
 
-
 /// Opt-in single-owner notification/progress actor with coalescing, dedup,
 /// lazy expiry, cancellation and bounded history.
 #[cfg(feature = "ReactorNotificationProgress")]

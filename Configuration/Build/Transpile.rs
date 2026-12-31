@@ -24,7 +24,7 @@
 
 /// Compile one TypeScript script to JavaScript with the shared OXC pipeline.
 #[cfg_attr(feature = "ReactorBuild", allow(dead_code))]
-pub(super) fn Fn(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
+pub(super) fn Fn(File: &Path) -> Result<String, Box<dyn std::error::Error>> {
 	let Text = std::fs::read_to_string(File)?;
 
 	Source(&Text, File)
@@ -34,9 +34,9 @@ pub(super) fn Fn(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 /// pipeline and store its compact form. `File` supplies the path and
 /// extension used by the shared source-type map and diagnostics.
 pub(super) fn Source(
-	Text:&str,
+	Text: &str,
 
-	File:&Path,
+	File: &Path,
 ) -> Result<String, Box<dyn std::error::Error>> {
 	let FilePath = File.display().to_string();
 

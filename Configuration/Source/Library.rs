@@ -291,8 +291,8 @@ pub mod Generated_Transport;
 /// Generated canonical SurfaceDescriptor rows
 /// (`Configuration/Generated/Transport/SurfaceDescriptor.rs`, written by
 /// `Maintain Codegen Transport`): the typed projection over the single
-/// canonical `Common::Notice::Row<Common::Notice::SurfaceKind>` (`Container<SurfaceKind>`)
-/// owner (`Rows`, `By_Kind`,
+/// canonical `Common::Notice::Row<Common::Notice::SurfaceKind>`
+/// (`Container<SurfaceKind>`) owner (`Rows`, `By_Kind`,
 /// `By_Family`, `Measurement`). Wired at the crate root so
 /// `Surface::Projection` and every migrated legacy family query read the one
 /// descriptor owner instead of a generated per-family table.
@@ -316,7 +316,8 @@ pub mod Generated_FeatureCore;
 /// (`Configuration/Generated/FeatureCore/ServicePlan.rs`, written by
 /// `Maintain FeatureCore`): typed `SERVICE_PLAN` rows with `Rows`, `Find` and
 /// `Rust_Eligible` lookups. Wired at the crate root so the generated projection
-/// is compiled and reachable as `LibraryMountain::Generated_FeatureCore_ServicePlan::*`.
+/// is compiled and reachable as
+/// `LibraryMountain::Generated_FeatureCore_ServicePlan::*`.
 #[path = "../Generated/FeatureCore/ServicePlan.rs"]
 pub mod Generated_FeatureCore_ServicePlan;
 

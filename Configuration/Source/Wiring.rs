@@ -31,11 +31,12 @@
 //! - Node names use `.` separators because `Node::Check` refuses `:` and `|`.
 //! - Compiled only with `Surface_Generated`, the gate of the chain it declares.
 //!
-//! - `Descriptor` owns the canonical `Row<WiringNodeKind>`/`Row<WiringEdgeKind>` rows
-//!   (`NODES`/`EDGES` typed bodies, `Nodes()`/`Edges()` rows, `Vocabulary_Nodes()`/
-//!   `Vocabulary_Connections()` projection to the shared Compositional graph vocabulary and
-//!   `Atlas_Text()` for `AtlasNodes::NODES`); `Constants` re-exports the node names and
-//!   `Topology` projects the canonical rows.
+//! - `Descriptor` owns the canonical
+//!   `Row<WiringNodeKind>`/`Row<WiringEdgeKind>` rows (`NODES`/`EDGES` typed
+//!   bodies, `Nodes()`/`Edges()` rows, `Vocabulary_Nodes()`/
+//!   `Vocabulary_Connections()` projection to the shared Compositional graph
+//!   vocabulary and `Atlas_Text()` for `AtlasNodes::NODES`); `Constants`
+//!   re-exports the node names and `Topology` projects the canonical rows.
 //!
 //! ## Hierarchy
 //!
