@@ -8,6 +8,9 @@ pub const GrovegRPCPort: u16 = 50053;
 /// Default listen address for the Grove host server.
 pub const GroveListenAddress: &str = "127.0.0.1:50053";
 
+/// Interval between Grove health checks (seconds).
+pub const HealthCheckIntervalSeconds: u64 = 10;
+
 /// Initial backoff for Grove restart (milliseconds).
 pub const InitialRestartBackoffMs: u64 = 1000;
 

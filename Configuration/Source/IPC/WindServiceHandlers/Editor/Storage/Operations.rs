@@ -31,3 +31,6 @@ pub mod StorageSet;
 
 #[path = "Operations/StorageUpdateItems.rs"]
 pub mod StorageUpdateItems;
+
+#[path = "Operations/StorageCompareAndSwap.rs"]
+pub mod StorageCompareAndSwap;
