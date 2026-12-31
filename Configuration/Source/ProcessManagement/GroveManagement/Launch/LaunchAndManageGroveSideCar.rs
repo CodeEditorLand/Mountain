@@ -143,7 +143,7 @@ pub(crate) async fn Fn(
         "--gRPCAddress".to_string(),
         format!(
             "http://127.0.0.1:{}",
-            crate::ProcessManagement::CocoonManagement::Contract::MountaingRPCPort::Const
+            crate::ProcessManagement::GroveManagement::Contract::MountainGRPCPort
         ),
         "--Transport".to_string(),
         "grpc".to_string(),

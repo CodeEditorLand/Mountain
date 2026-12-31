@@ -28,3 +28,6 @@ pub const GroveBinaryName: &str = "Grove";
 
 /// Grove host mode verb.
 pub const GroveHostVerb: &str = "Host";
+
+/// Mountain gRPC port (for Grove to connect to Mountain).
+pub const MountainGRPCPort: u16 = 50051;
