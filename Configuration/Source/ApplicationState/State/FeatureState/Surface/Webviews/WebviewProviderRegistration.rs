@@ -2,7 +2,7 @@
 
 /// One registered webview view provider or panel serializer.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct WebviewsWebviewProviderRegistration {
 	/// Provider handle minted by Mountain or supplied by the extension host.
 	pub Handle:u32,
 
@@ -18,6 +18,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,
 };

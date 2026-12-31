@@ -15,10 +15,10 @@
 use Reactor::Conformance::Check;
 use serde_json::json;
 
-use super::{super::Runtime::TempDir, Compare};
+use super::{super::Runtime::TempDirectory, Compare};
 
 /// Builds every `file:stat` differential check.
-pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
+pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileStatNative::Fn as FileStatNative;
 
 	let mut Checks = Vec::new();

@@ -51,9 +51,9 @@
 /// can await it instead of polling at 100 ms intervals.
 #[cfg(not(feature = "ReactorLifecycle"))]
 #[derive(Clone)]
-pub struct Struct {
+pub struct RuntimeLifecyclePhaseRow {
 	/// Current lifecycle phase, starting at `Starting`.
-	CurrentPhase:Arc<Mutex<Phase::Type>>,
+	CurrentPhase:Arc<Mutex<Phase::LifecyclePhasePhaseType>>,
 
 	/// Fired (notify_waiters) on every forward phase transition.
 	pub PhaseNotify:Arc<Notify>,
@@ -65,7 +65,7 @@ pub struct Struct {
 /// and `PhaseNotify` fires every time the actor applies a forward transition.
 #[cfg(feature = "ReactorLifecycle")]
 #[derive(Clone)]
-pub struct Struct {
+pub struct RuntimeLifecyclePhaseRow {
 	/// Handle to the typed lifecycle reactor; reads borrow the latest
 	/// immutable snapshot and writes are typed commands.
 	Handle:Reactor::Handle::Handle,

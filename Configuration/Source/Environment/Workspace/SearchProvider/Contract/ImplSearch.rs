@@ -8,7 +8,7 @@ mod Reactor;
 
 #[cfg(not(feature = "ReactorSearch"))]
 #[async_trait]
-impl Search::Trait for MountainEnvironment {
+impl Search::WorkbenchSearch for MountainEnvironment {
 	/// Runs a text search over the open workspace folders and returns the
 	/// matching files as a JSON array of `FileMatch` objects.
 	///
@@ -22,7 +22,7 @@ impl Search::Trait for MountainEnvironment {
 		QueryValue:Value,
 
 		OptionsValue:Value,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Query:TextSearchQuery = serde_json::from_value(QueryValue)?;
 
 		let Options:TextSearchOptions =
@@ -53,7 +53,7 @@ impl Search::Trait for MountainEnvironment {
 		};
 
 		let Matcher = Builder.build(&CompiledPattern).map_err(|Error| {
-			Error_Common::Enum::InvalidArgument {
+			Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"pattern".into(),
 				Reason:Error.to_string(),
 			}
@@ -161,7 +161,7 @@ impl Search::Trait for MountainEnvironment {
 
 				let Handle = self.ApplicationHandle.clone();
 
-				Some(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Some(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					let mut Emitted = 0usize;
 
 					loop {
@@ -233,7 +233,7 @@ impl Search::Trait for MountainEnvironment {
 		// whole search AND make the task abort in `search:cancel`
 		// meaningless. `spawn_blocking` moves it to the blocking pool.
 
-		match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+		match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 			for FolderPath in Folders {
 				if CancelFlag.as_ref().is_some_and(|F| F.Is_Cancelled()) {
 					break;
@@ -452,7 +452,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use Hosted::Time::Cancellation;
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
@@ -475,11 +475,11 @@ use super::super::{
 	super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	Helpers::Folder_Path::Fn as Folder_Path,
 	Types::{
-		FileMatch::Struct as FileMatch,
-		PerFileSink::Struct as PerFileSink,
-		SearchResults::Struct as SearchResults,
-		TextSearchOptions::Struct as TextSearchOptions,
-		TextSearchQuery::Struct as TextSearchQuery,
+		FileMatch::TypesFileMatchRowType as FileMatch,
+		PerFileSink::TypesPerFileSink as PerFileSink,
+		SearchResults::TypesSearchResultsRow as SearchResults,
+		TextSearchOptions::TypesTextSearchOptionsRowType as TextSearchOptions,
+		TextSearchQuery::TypesTextSearchQueryRowType as TextSearchQuery,
 	},
 };
 use crate::dev_log;

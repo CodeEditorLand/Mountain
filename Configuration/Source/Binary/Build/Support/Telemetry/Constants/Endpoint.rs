@@ -4,7 +4,7 @@
 //!
 //! - `Const`: the compile-time `Pipe` value, defaulting in the repository
 //!   `.env.Land.Telemetry` to the local Jaeger HTTP receiver from
-//!   `Land/Container/Compose.yaml`.
+//!   `Land/TelemetryStack/Compose.yaml`.
 //! - `HydrateRuntimeEnvironment::Fn` copies it to the runtime `Pipe`
 //!   environment variable when that variable is unset.
 //! - Refuses a runtime override (mechanism: `option_env!`); a build that did

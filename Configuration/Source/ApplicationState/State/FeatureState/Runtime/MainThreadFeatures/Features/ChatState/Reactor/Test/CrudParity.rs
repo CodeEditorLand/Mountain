@@ -317,8 +317,8 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-	Core::Registry::Struct as Registry,
-	Features::ChatState::Struct as ChatState,
+	Core::Registry::CoreRegistryRowType as Registry,
+	Features::ChatState::FeaturesChatState as ChatState,
 };
 
 use serde_json::json;

@@ -32,10 +32,10 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::{
-				DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+				DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 				State::ExtensionState::ScannedExtensions::{
 					Reactor::Handle::Handle as ScannedHandle,
-					Struct as ScannedExtensions,
+					ExtensionStateScannedExtensionsRow as ScannedExtensions,
 				},
 			},
 			IPC::ReactorConformance::Runtime::Run,
@@ -663,7 +663,7 @@ pub fn Fn() -> Suite {
 							for Index in 0..12usize {
 								let Handle = State.ScannedExtensions.clone();
 
-								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 									let Identifier = format!(
 										"scanned.concurrent.{Index:02}"
 									);

@@ -1,6 +1,6 @@
 //! # LibraryMountain::FileSystem::Struct::CreateTreeItemDTO: tree item builder
 
-impl super::Struct {
+impl super::MountainFileSystem {
 	/// Builds one VS Code-shaped tree item for a file or directory.
 	pub(in crate::FileSystem) fn CreateTreeItemDTO(
 		&self,
@@ -9,12 +9,12 @@ impl super::Struct {
 
 		URI:&Url,
 
-		FileType:Type::Enum,
+		FileType:Type::ContractDTOEnum,
 	) -> Value {
 		json!({
 			// 1 = collapsed, 0 = leaf.
-			"collapsibleState": if FileType == Type::Enum::Directory { 1 } else { 0 },
-			"command": if FileType == Type::Enum::File {
+			"collapsibleState": if FileType == Type::ContractDTOEnum::Directory { 1 } else { 0 },
+			"command": if FileType == Type::ContractDTOEnum::File {
 				Some(json!({
 					"arguments": [json!({ "external": URI.to_string() })],
 					"id": "vscode.open",

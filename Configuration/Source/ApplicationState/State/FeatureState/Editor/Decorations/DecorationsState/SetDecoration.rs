@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::SetDecoration: SetDecoration
 
-impl Struct {
+impl DecorationsDecorationsState {
 	/// Store or overwrite the decoration for a URI.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn SetDecoration(&self, URI:&str, Decoration:Value) {
@@ -43,4 +43,4 @@ use serde_json::Value;
 
 use crate::dev_log;
 
-use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::DecorationsDecorationsState;

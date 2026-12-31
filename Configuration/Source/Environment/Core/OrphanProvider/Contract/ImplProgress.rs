@@ -1,15 +1,15 @@
 //! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplProgress: leaf
 
 #[async_trait]
-impl Progress::Trait for MountainEnvironment {
+impl Progress::WorkbenchProgress for MountainEnvironment {
 	/// Begins a progress report and returns its handle.
 	async fn BeginProgress(
 		&self,
 
-		Location:Progress::DTO::ProgressLocation::Enum,
+		Location:Progress::DTO::ProgressLocation::DTOProgressLocation,
 
 		Options:Value,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		let Services = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Handle = crate::MainThreadNext!(Services.NextProgressID) as u32;
@@ -58,7 +58,7 @@ impl Progress::Trait for MountainEnvironment {
 		Handle:u32,
 
 		Report:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Message =
 			Report.get("message").and_then(Value::as_str).unwrap_or("");
 
@@ -102,7 +102,7 @@ impl Progress::Trait for MountainEnvironment {
 	}
 
 	/// Removes the stored progress report and closes it in Sky.
-	async fn EndProgress(&self, Handle:u32) -> Result<(), Error_Common::Enum> {
+	async fn EndProgress(&self, Handle:u32) -> Result<(), Error_Common::ErrorCommon> {
 		let Removed = crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.ProgressReports,
 			Remove(&Handle.to_string())
@@ -143,6 +143,6 @@ use Common::{
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };

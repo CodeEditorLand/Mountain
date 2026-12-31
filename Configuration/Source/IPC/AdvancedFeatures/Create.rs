@@ -45,8 +45,8 @@ use tauri::Manager;
 
 use crate::{
 	IPC::AdvancedFeatures::{
-		CollaborationPermissions::Struct as CollaborationPermissions,
-		Features::Struct as Features,
+		CollaborationPermissions::AdvancedFeaturesCollaborationPermissions as CollaborationPermissions,
+		Features::AdvancedFeaturesFeatures as Features,
 	},
 	dev_log,
 };

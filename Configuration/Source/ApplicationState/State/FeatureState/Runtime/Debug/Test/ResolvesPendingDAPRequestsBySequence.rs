@@ -74,6 +74,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct as DebugState,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow as DebugState,
 	dev_log,
 };

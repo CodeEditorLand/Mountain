@@ -28,13 +28,13 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Position::Struct,
+	position_dto:Position::DTOPosition,
 
 	new_name:String,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::super::super::Forward::Request::Fn(
 		Environment,
-		ProviderType::Enum::Rename,
+		ProviderType::DTOProviderType::Rename,
 		&document_uri,
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),

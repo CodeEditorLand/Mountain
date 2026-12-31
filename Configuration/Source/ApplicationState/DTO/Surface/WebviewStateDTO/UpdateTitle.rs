@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::UpdateTitle: UpdateTitle
 
-impl Struct {
+impl SurfaceWebviewStateDTO {
 	/// Updates the Webview title with validation.
 	///
 	/// # Errors
@@ -25,6 +25,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Surface::WebviewStateDTO::{
-	Struct,
+	SurfaceWebviewStateDTO,
 	Support::MaxTitleLength::Const as MaxTitleLength,
 };

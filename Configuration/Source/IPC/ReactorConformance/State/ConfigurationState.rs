@@ -23,7 +23,7 @@ pub fn Fn() -> Suite {
 		use serde_json::json;
 
 		use crate::{
-			ApplicationState::State::ConfigurationState::Struct as ConfigurationState,
+			ApplicationState::State::ConfigurationState::StateConfigurationState as ConfigurationState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 		use super::Check::Fn as Verify;

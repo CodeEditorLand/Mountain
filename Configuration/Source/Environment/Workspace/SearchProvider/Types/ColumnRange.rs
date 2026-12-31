@@ -12,7 +12,7 @@
 /// for columns; the SkyBridge consumer adds the +1 line offset there.
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
+pub(crate) struct TypesColumnRangeRowType {
 	/// 0-based UTF-8 character offset where the match starts.
 	pub(crate) start:u64,
 
@@ -26,7 +26,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::{Captures as _, Matcher};

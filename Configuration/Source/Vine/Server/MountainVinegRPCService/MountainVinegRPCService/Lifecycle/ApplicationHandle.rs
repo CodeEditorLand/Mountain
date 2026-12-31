@@ -9,7 +9,7 @@
 //!
 //! - Thin read only; atoms should never mutate the handle.
 
-impl Struct {
+impl MountainVinegRPCServiceMountainVinegRPCService {
 	/// Accessor for Tauri `AppHandle` - used by the per-wire-method atoms
 	/// in `Vine::Server::Notification::*` that need to emit
 	/// `sky://` / `cocoon:*` events downstream. Kept as a thin read so the
@@ -20,4 +20,4 @@ impl Struct {
 
 use tauri::AppHandle;
 
-use super::super::Struct;
+use super::super::MountainVinegRPCServiceMountainVinegRPCService;

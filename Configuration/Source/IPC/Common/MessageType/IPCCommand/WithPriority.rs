@@ -1,6 +1,6 @@
-impl Struct {
+impl MessageTypeIPCCommandRow {
 	/// Set the command priority.
-	pub fn WithPriority(mut self, Priority:MessagePriority::Enum) -> Self {
+	pub fn WithPriority(mut self, Priority:MessagePriority::MessageTypeMessagePriorityEnumType) -> Self {
 		self.Priority = Priority;
 
 		self

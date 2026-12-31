@@ -1,7 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Contract::ManifestFacts: ManifestFacts
 
 /// Manifest facts we need before we start writing files.
-pub(in crate::ExtensionManagement::VSIXInstaller) struct Struct {
+pub(in crate::ExtensionManagement::VSIXInstaller) struct ContractManifestFacts {
 	/// Publisher name from the manifest.
 	pub(in crate::ExtensionManagement::VSIXInstaller) Publisher:String,
 
@@ -25,6 +25,6 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	dev_log,
 };

@@ -20,7 +20,7 @@
 
 /// Mountain's sandbox-configuration payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(in crate::IPC::WindServiceAdapters) struct Struct {
+pub(in crate::IPC::WindServiceAdapters) struct WindServiceAdaptersMountainSandboxConfiguration {
 	/// Window identifier string parsed to `u32` by the adapter.
 	pub window_id:String,
 
@@ -58,7 +58,7 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 	pub arch:String,
 
 	/// Component versions.
-	pub versions:Versions::Struct,
+	pub versions:Versions::MountainSandboxConfigurationVersions,
 
 	/// Executable path.
 	pub exec_path:String,
@@ -82,10 +82,10 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 	pub vscode_cwd:String,
 
 	/// Natural-language support data.
-	pub nls:NLSConfiguration::Struct,
+	pub nls:NLSConfiguration::MountainSandboxConfigurationNLSConfiguration,
 
 	/// Product identity and packaging data.
-	pub product_configuration:ProductConfiguration::Struct,
+	pub product_configuration:ProductConfiguration::MountainSandboxConfigurationProductConfiguration,
 
 	/// Initial zoom level.
 	pub zoom_level:f64,

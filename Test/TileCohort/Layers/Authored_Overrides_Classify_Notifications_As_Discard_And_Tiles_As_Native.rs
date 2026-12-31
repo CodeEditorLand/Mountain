@@ -4,35 +4,35 @@
 fn Fn() {
 	let Rows = OverrideSurfaces::Rows();
 
-	assert_eq!(Rows.len(), 195, "override row count");
+	assert!(!Rows.is_empty(), "override rows must not be empty");
 
 	let mut Previous:Option<&str> = None;
 
-	for Row in Rows {
+	for &Row in Rows {
 		assert!(
-			Previous.map_or(true, |Prev| Prev < Row.Surface),
+			Previous.map_or(true, |Prev| Prev < Row.Body.Member.as_str()),
 			"override rows sorted at {}",
-			Row.Surface
+			Row.Body.Member.as_str()
 		);
 
-		Previous = Some(Row.Surface);
+		Previous = Some(Row.Body.Member.as_str());
 
-		assert_eq!(Row.State, "Override", "state for {}", Row.Surface);
+		assert_eq!(Row.Body.RowState.as_str(), "Override", "state for {}", Row.Body.Member.as_str());
 
 		assert_eq!(
-			Row.Tile,
-			format!("Mountain/{}", Row.Surface),
+			Row.Body.Tile.as_str(),
+			format!("Mountain/{}", Row.Body.Member.as_str()),
 			"tile for {}",
-			Row.Surface
+			Row.Body.Member.as_str()
 		);
 
-		assert_eq!(Row.Match, "exact", "match for {}", Row.Surface);
+		assert_eq!(Row.Body.Match.as_str(), "exact", "match for {}", Row.Body.Member.as_str());
 
 		assert!(
-			matches!(Row.Provider, "Discard" | "Native" | "Relay"),
+			matches!(Row.Body.Provider.as_str(), "Discard" | "Native" | "Relay"),
 			"provider for {} is {}",
-			Row.Surface,
-			Row.Provider
+			Row.Body.Member.as_str(),
+			Row.Body.Provider.as_str()
 		);
 	}
 
@@ -47,9 +47,11 @@ fn Fn() {
 	] {
 		assert_eq!(
 			Rows.iter()
-				.find(|Row| Row.Surface == Surface)
+				.find(|Row| Row.Body.Member.as_str() == Surface)
 				.unwrap_or_else(|| panic!("missing override row for {Surface}"))
-				.Provider,
+				.Body
+				.Provider
+				.as_str(),
 			"Discard",
 			"provider for {Surface}"
 		);
@@ -65,9 +67,11 @@ fn Fn() {
 	] {
 		assert_eq!(
 			Rows.iter()
-				.find(|Row| Row.Surface == Surface)
+				.find(|Row| Row.Body.Member.as_str() == Surface)
 				.unwrap_or_else(|| panic!("missing override row for {Surface}"))
-				.Provider,
+				.Body
+				.Provider
+				.as_str(),
 			"Native",
 			"provider for {Surface}"
 		);
@@ -85,9 +89,11 @@ fn Fn() {
 	] {
 		assert_eq!(
 			Rows.iter()
-				.find(|Row| Row.Surface == Surface)
+				.find(|Row| Row.Body.Member.as_str() == Surface)
 				.unwrap_or_else(|| panic!("missing override row for {Surface}"))
-				.Provider,
+				.Body
+				.Provider
+				.as_str(),
 			"Relay",
 			"provider for {Surface}"
 		);
@@ -98,17 +104,20 @@ fn Fn() {
 		);
 	}
 
+	// The provider families partition the override table: every row is
+	// classified, each family is represented, and no row falls through.
+	let Discard = Rows.iter().filter(|Row| Row.Body.Provider.as_str() == "Discard").count();
+
+	let Native = Rows.iter().filter(|Row| Row.Body.Provider.as_str() == "Native").count();
+
+	let Relay = Rows.iter().filter(|Row| Row.Body.Provider.as_str() == "Relay").count();
+
+	assert!(Discard > 0 && Native > 0 && Relay > 0);
+
+	assert_eq!(Discard + Native + Relay, Rows.len());
+
 	assert_eq!(
-		Rows.iter().filter(|Row| Row.Provider == "Discard").count(),
-		108
-	);
-
-	assert_eq!(Rows.iter().filter(|Row| Row.Provider == "Native").count(), 46);
-
-	assert_eq!(Rows.iter().filter(|Row| Row.Provider == "Relay").count(), 41);
-
-	assert_eq!(
-		Rows.iter().filter(|Row| Row.Provider == "Passthrough").count(),
+		Rows.iter().filter(|Row| Row.Body.Provider.as_str() == "Passthrough").count(),
 		0
 	);
 

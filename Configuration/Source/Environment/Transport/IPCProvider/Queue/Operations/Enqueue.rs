@@ -36,7 +36,7 @@ pub fn Fn(SideCarIdentifier:&str, Method:String, Parameters:Value) -> usize {
 	if ShouldFlush {
 		let SideCarForTask = SideCarIdentifier.to_string();
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			Flush(SideCarForTask).await;
 		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 	}
@@ -54,7 +54,7 @@ use super::super::{
 	Drain::Flush::Fn as Flush,
 	State::{
 		Capacity::Const as Capacity,
-		Entry::Struct as Entry,
+		Entry::StateEntryRowType as Entry,
 		State::Fn as State,
 	},
 };

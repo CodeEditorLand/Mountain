@@ -1,4 +1,4 @@
-impl Struct {
+impl IPCConfigurationBridge {
 	/// Validate configuration data
 	///
 	/// Returns `false` unless `config` is a JSON object with non-empty keys and

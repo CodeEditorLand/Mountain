@@ -78,6 +78,6 @@ use super::super::super::super::{
 	Utility,
 };
 use crate::{
-	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,
 };

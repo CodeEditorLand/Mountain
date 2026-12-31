@@ -1,4 +1,4 @@
-impl Struct {
+impl IPCConfigurationBridge {
 	/// Get configuration status
 	///
 	/// # Errors
@@ -30,4 +30,4 @@ impl Struct {
 }
 
 use super::*;
-use crate::IPC::ConfigurationBridge::ConfigurationStatus::Struct as ConfigurationStatus;
+use crate::IPC::ConfigurationBridge::ConfigurationStatus::ConfigurationBridgeConfigurationStatus as ConfigurationStatus;

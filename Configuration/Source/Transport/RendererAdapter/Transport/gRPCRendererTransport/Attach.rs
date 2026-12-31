@@ -10,12 +10,12 @@
 //! - Replaces any previously attached emitter.
 
 #[cfg(feature = "RouteCocoon")]
-impl Struct {
+impl TransportgRPCRendererTransport {
 	/// Attaches the emitter that fans events to the open renderer streams.
-	pub fn Attach(&self, Emitter:gRPCEmitter::Type) {
+	pub fn Attach(&self, Emitter:gRPCEmitter::ContractgRPCEmitter) {
 		*self.Attached.write() = Some(Emitter);
 	}
 }
 
-use super::Struct;
+use super::TransportgRPCRendererTransport;
 use crate::Transport::RendererAdapter::Contract::gRPCEmitter;

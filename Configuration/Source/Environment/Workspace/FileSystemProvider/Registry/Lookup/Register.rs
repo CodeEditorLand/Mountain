@@ -33,7 +33,7 @@ use parking_lot::RwLock;
 use serde_json::{Value, json};
 
 use crate::{
-	Environment::Workspace::FileSystemProvider::Registry::Types::Registration::Struct as Registration,
+	Environment::Workspace::FileSystemProvider::Registry::Types::Registration::TypesRegistration as Registration,
 	dev_log,
 };
 use super::RegisterWithExtension::Fn as RegisterWithExtension;

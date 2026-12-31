@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::GetByOwnerAndResource: GetByOwnerAndResource
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
-impl Struct {
+impl DiagnosticsDiagnostics {
 	/// Gets all diagnostics for a specific owner and resource.
 	pub fn GetByOwnerAndResource(
 		&self,
@@ -15,7 +15,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDiagnostics")]
-impl Struct {
+impl DiagnosticsDiagnostics {
 	/// Gets all diagnostics for a specific owner and resource.
 	pub fn GetByOwnerAndResource(
 		&self,
@@ -36,9 +36,9 @@ impl Struct {
 
 use std::sync::Arc;
 
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::{
-	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct,
+	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::DiagnosticsDiagnostics,
 	dev_log,
 };

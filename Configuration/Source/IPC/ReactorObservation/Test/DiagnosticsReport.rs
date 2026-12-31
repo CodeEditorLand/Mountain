@@ -27,11 +27,11 @@ fn Fn() {
 
 	assert!(Report.notifications >= 1);
 
-	assert!(Report.surfaces.len() <= 256);
+	assert!(Report.endpoints.len() <= 256);
 
 	assert!(Report.failures.len() <= 64);
 
-	assert!(Report.surfaces.iter().any(|(Name, _)| Name == Command));
+	assert!(Report.endpoints.iter().any(|(Name, _)| Name == Command));
 
 	assert_eq!(Report.failure_gaps, Snapshot::Fn().failure_gaps);
 

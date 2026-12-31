@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RegisterDebugConfigurationProvider: RegisterDebugConfigurationProvider
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Registers a debug configuration provider.
 	pub fn RegisterDebugConfigurationProvider(
 		&self,
@@ -19,17 +19,10 @@ impl Struct {
 			return Err(Refusal.Message);
 		}
 
-		let Registration = DebugConfigurationProviderRegistration {
-			HasProvideMethod:false,
-
-			HasResolve2Method:false,
-
-			HasResolveMethod:false,
-
-			ProviderHandle:provider_handle,
-
-			SideCarIdentifier:sidecar_identifier,
-		};
+		let Registration = DebugConfigurationProviderRegistration::New(
+			provider_handle,
+			sidecar_identifier,
+		);
 
 		let _ = self
 			.DebugConfigurationProviders
@@ -40,7 +33,7 @@ impl Struct {
 			.read(&debug_type, |_, Providers| Providers.clone())
 			.unwrap_or_default();
 
-		Providers.retain(|Provider| Provider.ProviderHandle != provider_handle);
+		Providers.retain(|Provider| Provider.Body.ProviderHandle != provider_handle);
 
 		Providers.push(Registration);
 
@@ -52,7 +45,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Registers a debug configuration provider.
 	pub async fn RegisterDebugConfigurationProvider(
 		&self,
@@ -91,8 +84,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration,
-		DebugState::Struct,
+		DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
+		DebugState::DebugDebugStateRow,
 	},
 	dev_log,
 };

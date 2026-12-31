@@ -6,16 +6,17 @@
 ///
 /// Returns `Invalid_Route: <Field>=<value>: ...` for an unknown preset,
 /// profile or dimension value.
-pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
+pub fn Fn(Values:&[(&str, &str)]) -> Result<RouteRecordRow, String> {
 	let Lookup = |Key:&str| -> Option<&str> {
 		Values.iter().find(|Row| Row.0 == Key).map(|Row| Row.1)
 	};
 
-	let mut Route = match Lookup("LandRoute") {
+	let mut Route = match Lookup(Common::Domain::Route::Environment::Route) {
 		Some(Name) => {
 			Preset::Fn(Name).ok_or_else(|| {
 				format!(
-					"Invalid_Route: LandRoute={}: unknown route preset (known: {})",
+					"Invalid_Route: {}={}: unknown route preset (known: {})",
+					Common::Domain::Route::Environment::Route,
 					Name,
 					Presets::Const
 						.iter()
@@ -27,11 +28,12 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
 		},
 
 		None => {
-			match Lookup("LandProfile") {
+			match Lookup(Common::Domain::Route::Environment::Profile) {
 				Some(Profile) => {
 					Profile_Route::Fn(Profile).ok_or_else(|| {
 						format!(
-							"Invalid_Route: LandProfile={}: unknown profile (known: {})",
+							"Invalid_Route: {}={}: unknown profile (known: {})",
+							Common::Domain::Route::Environment::Profile,
 							Profile,
 							Profiles::Const
 								.iter()
@@ -54,47 +56,55 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
 		},
 	};
 
-	if let Some(Text) = Lookup("LandShell") {
+	if let Some(Text) = Lookup(Common::Domain::Route::Environment::Shell) {
 		Route.Shell = Shell::From_Str::Fn(Text).ok_or_else(|| {
 			format!(
-				"Invalid_Route: LandShell={}: unknown shell (allowed: Tauri, Browser, Node, Electron)",
+				"Invalid_Route: {}={}: unknown shell (allowed: Tauri, Browser, Node, Electron)",
+
+				Common::Domain::Route::Environment::Shell,
 
 				Text
 			)
 		})?;
 	}
 
-	if let Some(Text) = Lookup("LandWorkbench") {
+	if let Some(Text) = Lookup(Common::Domain::Route::Environment::Workbench) {
 		Route.Workbench = Workbench::From_Str::Fn(Text).ok_or_else(|| {
 			format!(
-				"Invalid_Route: LandWorkbench={}: unknown workbench (allowed: Server, Static, Bundled, Sky, Embedded, RemoteWeb, Desktop, None)",
+				"Invalid_Route: {}={}: unknown workbench (allowed: Server, Static, Bundled, Sky, Embedded, RemoteWeb, Desktop, None)",
+
+				Common::Domain::Route::Environment::Workbench,
 
 				Text
 			)
 		})?;
 	}
 
-	if let Some(Text) = Lookup("LandExtensionHost") {
+	if let Some(Text) = Lookup(Common::Domain::Route::Environment::ExtensionHost) {
 		Route.ExtensionHost = ExtensionHost::From_Str::Fn(Text).ok_or_else(|| {
 			format!(
-				"Invalid_Route: LandExtensionHost={}: unknown extension host (allowed: ServerNode, CocoonNode, CocoonInProcess, GroveWASM, WebWorker, None)",
+				"Invalid_Route: {}={}: unknown extension host (allowed: ServerNode, CocoonNode, CocoonInProcess, GroveWASM, WebWorker, None)",
+
+				Common::Domain::Route::Environment::ExtensionHost,
 
 				Text
 			)
 		})?;
 	}
 
-	if let Some(Text) = Lookup("LandTransport") {
+	if let Some(Text) = Lookup(Common::Domain::Route::Environment::Transport) {
 		Route.Transport = Transport::From_Str::Fn(Text).ok_or_else(|| {
 			format!(
-				"Invalid_Route: LandTransport={}: unknown transport (allowed: ServerWS, TauriIPC, TauriChannel, TauriEvents, WebSocketDirect, VinegRPC, VinegRPCWeb, ElectronIPC, None)",
+				"Invalid_Route: {}={}: unknown transport (allowed: ServerWS, TauriIPC, TauriChannel, TauriEvents, WebSocketDirect, VinegRPC, VinegRPCWeb, ElectronIPC, None)",
+
+				Common::Domain::Route::Environment::Transport,
 
 				Text
 			)
 		})?;
 	}
 
-	if let Some(Text) = Lookup("LandCompile") {
+	if let Some(Text) = Lookup(Common::Domain::Route::Environment::Compile) {
 		Route.Compile = Text
 			.split(',')
 			.map(str::trim)
@@ -111,6 +121,6 @@ use Common::Domain::Route::{Presets, Profiles};
 use crate::Route::{
 	Dimension::{ExtensionHost, Shell, Transport, Workbench},
 	Lookup::{Preset, Profile_Route},
-	Record::Struct,
+	Record::RouteRecordRow,
 	Table::Default_Route,
 };

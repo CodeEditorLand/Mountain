@@ -11,7 +11,7 @@
 
 /// Parse one `defaults read` value as the declared kind.
 #[cfg(target_os = "macos")]
-pub(super) fn Fn(Text:&str, Kind:Kind::Enum) -> Option<Value> {
+pub(super) fn Fn(Text:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() {
@@ -21,12 +21,12 @@ pub(super) fn Fn(Text:&str, Kind:Kind::Enum) -> Option<Value> {
 	use serde_json::json;
 
 	match Kind {
-		Kind::Enum::Boolean => {
+		Kind::PolicyKindEnum::Boolean => {
 			Hosted::Text::Flag::Parse(Trimmed.trim_matches('"'))
 				.map(Value::Bool)
 		},
 
-		Kind::Enum::Number => {
+		Kind::PolicyKindEnum::Number => {
 			match Trimmed.parse::<i64>() {
 				Ok(Number) => Some(json!(Number)),
 
@@ -40,7 +40,7 @@ pub(super) fn Fn(Text:&str, Kind:Kind::Enum) -> Option<Value> {
 			}
 		},
 
-		Kind::Enum::String => {
+		Kind::PolicyKindEnum::String => {
 			Some(Value::String(Trimmed.trim_matches('"').to_string()))
 		},
 	}

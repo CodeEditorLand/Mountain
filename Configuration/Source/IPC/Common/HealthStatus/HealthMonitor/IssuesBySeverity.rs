@@ -1,11 +1,11 @@
-impl Struct {
+impl HealthStatusHealthMonitor {
 	/// Return the recorded issues whose severity equals `Severity`, in
 	/// insertion order.
 	pub fn IssuesBySeverity(
 		&self,
 
-		Severity:SeverityLevel::Enum,
-	) -> Vec<&HealthIssue::Enum> {
+		Severity:SeverityLevel::HealthStatusSeverityLevelEnumType,
+	) -> Vec<&HealthIssue::HealthStatusHealthIssue> {
 		self.Issues
 			.iter()
 			.filter(|(_, S)| *S == Severity)

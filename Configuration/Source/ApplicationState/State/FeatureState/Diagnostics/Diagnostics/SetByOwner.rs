@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::SetByOwner: SetByOwner
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
-impl Struct {
+impl DiagnosticsDiagnostics {
 	/// Sets all diagnostics for a specific owner.
 	pub fn SetByOwner(
 		&self,
@@ -24,7 +24,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDiagnostics")]
-impl Struct {
+impl DiagnosticsDiagnostics {
 	/// Sets all diagnostics for a specific owner.
 	///
 	/// # Reactor mode
@@ -52,9 +52,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::{
-	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct,
+	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::DiagnosticsDiagnostics,
 	dev_log,
 };

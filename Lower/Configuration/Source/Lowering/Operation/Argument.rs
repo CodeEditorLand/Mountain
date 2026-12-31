@@ -20,8 +20,8 @@ pub(crate) fn Fn(
 use proc_macro2::TokenStream as Token;
 use quote::quote;
 
-use crate::Model::Expression::Expression::Enum as Expression;
+use crate::Model::Expression::Expression::ExpressionExpression as Expression;
 use super::super::{
-	Contract::Context::Struct as Context,
+	Contract::Context::ContractContextRow as Context,
 	Statement::Value::Fn as Value_,
 };

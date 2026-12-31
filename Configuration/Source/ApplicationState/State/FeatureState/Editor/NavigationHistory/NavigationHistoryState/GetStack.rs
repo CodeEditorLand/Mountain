@@ -1,13 +1,13 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::GetStack: GetStack
 
 #[cfg(not(feature = "ReactorNavigation"))]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Return all URIs in the stack (oldest first).
 	pub fn GetStack(&self) -> Vec<String> { self.Inner.lock().Stack.clone() }
 }
 
 #[cfg(feature = "ReactorNavigation")]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Return all URIs in the stack (oldest first).
 	///
 	/// Reactor mode: synchronous clone of the stack from the latest immutable
@@ -24,4 +24,4 @@ use parking_lot::Mutex;
 
 use crate::dev_log;
 
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow;

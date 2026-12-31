@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::GetTrustStatus: GetTrustStatus
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
-impl Struct {
+impl WorkspaceStateWorkspaceStateRow {
 	/// Gets the current workspace trust status.
 	pub fn GetTrustStatus(&self) -> bool {
 		self.IsTrusted.load(AtomicOrdering::Relaxed)
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorWorkspaceState")]
-impl Struct {
+impl WorkspaceStateWorkspaceStateRow {
 	/// Gets the current workspace trust status from the latest immutable
 	/// workspace snapshot.
 	pub fn GetTrustStatus(&self) -> bool {
@@ -27,10 +27,10 @@ use parking_lot::Mutex;
 use crate::{
 	ApplicationState::{
 		DTO::{
-			Surface::WindowStateDTO::Struct as WindowStateDTO,
-			Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+			Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		},
-		State::WorkspaceState::WorkspaceState::Struct,
+		State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 	},
 	dev_log,
 };

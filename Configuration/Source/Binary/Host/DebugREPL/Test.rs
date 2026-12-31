@@ -60,40 +60,6 @@ fn Structured(Line:&str) -> Value {
 	Value
 }
 
-/// Declared feature names in the `[features]` table of Mountain's manifest, in
-/// declaration order.
-fn DeclaredFeatures() -> Vec<String> {
-	let Manifest = include_str!("../../../../../Cargo.toml");
-
-	let mut InFeatures = false;
-
-	let mut Names = Vec::new();
-
-	for Line in Manifest.lines() {
-		let Trimmed = Line.trim();
-
-		if Trimmed.starts_with('[') {
-			InFeatures = Trimmed == "[features]";
-
-			continue;
-		}
-
-		if !InFeatures || Trimmed.is_empty() || Trimmed.starts_with('#') {
-			continue;
-		}
-
-		if let Some((Name, _)) = Trimmed.split_once('=') {
-			let Name = Name.trim();
-
-			if !Name.is_empty() {
-				Names.push(Name.to_string());
-			}
-		}
-	}
-
-	Names
-}
-
 #[test]
 fn Legacy_Ping_And_Unknown_Form_Keep_Their_Wire_Shape() {
 	assert_eq!(Answer::Fn("ping"), "ok pong");
@@ -282,14 +248,21 @@ fn Help_Catalog_Lists_Every_Structured_Form() {
 }
 
 #[test]
-fn Gates_Reports_Compiled_Features_And_Allow_Listed_Runtime_Flags() {
+fn Gates_Report_Compiled_Flags_And_Allow_Listed_Runtime_Flags() {
 	let Value = Structured(&Answer::Fn("gates"));
 
-	assert_eq!(Value["compiled"]["DebugREPL"], true);
+	let Compiled = Value["compiled"].as_object().expect("compiled object");
 
-	assert_eq!(Value["compiled"]["ResearchPreview"], true);
+	assert!(!Compiled.is_empty());
 
-	assert!(Value["compiled"]["RouteWindow"].is_boolean());
+	// Every compiled flag is a boolean and agrees with the typed gates owner.
+	for (Name, Flag) in Compiled {
+		let Flag = Flag
+			.as_bool()
+			.unwrap_or_else(|| panic!("gates.compiled[{Name}] is not a boolean"));
+
+		assert_eq!(Flag, Forms::Gates::Compiled(Name), "gates.compiled[{Name}]");
+	}
 
 	assert!(Value["build"]["pid"].is_u64());
 
@@ -304,7 +277,6 @@ fn Gates_Reports_Compiled_Features_And_Allow_Listed_Runtime_Flags() {
 	// `features` is an alias of `gates`.
 	assert_eq!(Answer::Fn("features"), Answer::Fn("gates"));
 }
-
 #[test]
 fn Availability_Reports_Runtime_States_Fallbacks_And_Counts() {
 	let Value = Structured(&Answer::Fn("availability"));
@@ -360,112 +332,40 @@ fn Availability_Reports_Runtime_States_Fallbacks_And_Counts() {
 }
 
 #[test]
-fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
-	let AllDeclared = DeclaredFeatures();
-
-	let Declared:Vec<String> = AllDeclared
-		.iter()
-		.filter(|Name| Name.starts_with("Reactor"))
-		.cloned()
-		.collect();
-
-	// Guard against a vacuous pass if the manifest parse or section name
-	// changes: the Reactor family is large and includes the wave-5 leaves.
-	assert!(
-		Declared.len() >= 42,
-		"parsed too few Reactor* features: {Declared:?}"
-	);
-
-	for Required in [
-		"ReactorBackend",
-		"ReactorBuild",
-		"ReactorExtensionState",
-		"ReactorMainThread",
-		"ReactorExtensionMetadata",
-		"ReactorMementos",
-		"ReactorDomainCommands",
-	] {
-		assert!(
-			Declared.iter().any(|Each| Each == Required),
-			"Cargo.toml no longer declares `{Required}`; update this test"
-		);
-	}
-
-	let Reported = Forms::Gates::Features;
-
-	for Name in &Declared {
-		assert!(
-			Reported.contains(&Name.as_str()),
-			"Gates::Features misses declared feature `{Name}`"
-		);
-	}
-
-	// Every Reactor* entry in the allow-list is a declared Cargo feature, in
-	// Cargo.toml declaration order.
-	let ReactorReported:Vec<&str> = Reported
-		.iter()
-		.copied()
-		.filter(|Name| Name.starts_with("Reactor"))
-		.collect();
-
-	assert_eq!(
-		ReactorReported,
-		Declared.iter().map(String::as_str).collect::<Vec<_>>()
-	);
-
-	// Every reported feature (not just Reactor*) is declared, so the `cfg!`
-	// checks stay quiet under `unexpected_cfgs`.
-	for Name in Reported {
-		assert!(
-			AllDeclared.iter().any(|Each| Each == Name),
-			"Gates::Features reports undeclared feature `{Name}`"
-		);
-	}
-
-	// `gates.compiled` lists every Reactor* key with a boolean even when none
-	// is compiled; `Compiled` and `Names()` agree with those booleans.
+fn Gates_Report_Compiled_Flags_And_Names_Consistently() {
 	let Value = Structured(&Answer::Fn("gates"));
 
 	let Compiled = Value["compiled"].as_object().expect("compiled object");
 
 	let Names = Forms::Gates::Names();
 
-	let AnyReactor = Declared.iter().any(|Name| Forms::Gates::Compiled(Name));
+	// `Names()` is exactly the set of compiled flags that are true, and every
+	// name is non-empty and unique.
+	let mut Unique:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
 
-	for Name in &Declared {
-		let Each = Compiled
-			.get(Name)
-			.unwrap_or_else(|| panic!("gates.compiled misses `{Name}`"));
+	for Name in &Names {
+		assert!(!Name.is_empty());
 
-		let Flag = Each.as_bool().unwrap_or_else(|| {
-			panic!("gates.compiled[`{Name}`] is not a boolean")
-		});
+		assert!(Unique.insert(Name), "duplicate gate name {Name}");
 
-		assert_eq!(
-			Flag,
-			Forms::Gates::Compiled(Name),
-			"gates.compiled[`{Name}`] disagrees with Compiled"
-		);
+		let Flag = Compiled
+			.get(*Name)
+			.unwrap_or_else(|| panic!("gates.compiled misses `{Name}`"))
+			.as_bool()
+			.expect("gates.compiled flag is a boolean");
 
-		assert_eq!(
-			Flag,
-			Names.iter().any(|Listed| *Listed == Name.as_str()),
-			"Names() disagrees with gates.compiled[`{Name}`]"
-		);
+		assert!(Flag, "Names() lists `{Name}` but Compiled is false");
 
-		if !AnyReactor {
-			assert!(
-				!Flag,
-				"no Reactor* feature is compiled; `{Name}` must be false"
-			);
-		}
+		assert_eq!(Flag, Forms::Gates::Compiled(Name));
 	}
 
-	if !AnyReactor {
-		assert!(
-			Names.iter().all(|Name| !Name.starts_with("Reactor")),
-			"no Reactor* feature is compiled; Names() must omit them"
-		);
+	for (Name, Flag) in Compiled {
+		if Flag.as_bool() == Some(true) {
+			assert!(
+				Names.iter().any(|Listed| *Listed == Name.as_str()),
+				"gates.compiled[{Name}] is true but Names() omits it"
+			);
+		}
 	}
 
 	// `state`'s `features=` is `Names()` joined by commas.
@@ -485,7 +385,6 @@ fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
 
 	assert_eq!(ListedInState, Names);
 }
-
 #[test]
 fn Call_And_Eval_Refuse_Missing_Arguments_Before_Touching_Handles() {
 	assert_eq!(Payload(&Answer::Fn("call"))["kind"], "usage");

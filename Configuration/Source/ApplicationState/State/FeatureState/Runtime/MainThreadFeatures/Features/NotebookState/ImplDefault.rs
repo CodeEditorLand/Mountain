@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::ImplDefault: ImplDefault
 
-impl Default for Struct {
+impl Default for FeaturesNotebookState {
 	fn default() -> Self {
 		Self {
 			CellStatusBarEvents:Registry::new(),
@@ -57,8 +57,8 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::FeaturesNotebookState;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::CoreRegistryRowType as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::CoreIDCounterRow as IDCounter;

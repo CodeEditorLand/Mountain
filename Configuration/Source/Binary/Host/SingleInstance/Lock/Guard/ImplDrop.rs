@@ -8,8 +8,8 @@
 //!
 //! - Release errors are ignored by `Release::Fn`.
 
-impl Drop for Struct {
+impl Drop for LockGuard {
 	fn drop(&mut self) { Release::Fn(); }
 }
 
-use super::{super::Release, Struct};
+use super::{super::Release, LockGuard};

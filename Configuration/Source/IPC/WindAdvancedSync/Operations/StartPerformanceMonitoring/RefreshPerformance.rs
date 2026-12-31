@@ -60,4 +60,4 @@ use std::{
 
 use serde_json::Value;
 
-use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
+use crate::IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::GetProvidersForLanguage: GetProvidersForLanguage
 
-impl Struct {
+impl ExtensionStateProviderRegistrationRow {
 	/// Gets all providers for a specific language.
 	///
 	/// Language-only convenience query: delegates to
@@ -20,8 +20,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		State::ExtensionState::ProviderRegistration::Struct,
+		DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow,
 	},
 	dev_log,
 };

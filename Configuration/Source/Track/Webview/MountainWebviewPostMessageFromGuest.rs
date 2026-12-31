@@ -32,7 +32,7 @@ pub async fn MountainWebviewPostMessageFromGuest(
 	Message:Value,
 ) -> Result<(), String> {
 	match {
-		let Eliminated:Arc<dyn IPC::Provider::Trait> = {
+		let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = {
 			let RunTime = ApplicationHandle
 				.state::<Arc<ApplicationRunTime>>()
 				.inner()
@@ -70,15 +70,15 @@ pub async fn MountainWebviewPostMessageFromGuest(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	IPC,
-	IPC::Provider::Trait as _,
+	IPC::Provider::IPCProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, command};
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

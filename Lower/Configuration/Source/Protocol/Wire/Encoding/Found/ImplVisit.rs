@@ -16,4 +16,4 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 	}
 }
 
-use super::{super::Keys::Fn as Keys, Struct::Struct as Found};
+use super::{super::Keys::Fn as Keys, Struct::EncodingFoundRow as Found};

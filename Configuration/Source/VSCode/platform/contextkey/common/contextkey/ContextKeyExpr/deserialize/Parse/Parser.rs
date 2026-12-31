@@ -7,7 +7,7 @@
 //!   `ParseOperand`, `ParseNumber`: single-method impls in child modules.
 
 /// Recursive-descent parser over a tokenized when clause.
-pub(super) struct Struct {
+pub(super) struct ParseParser {
 	/// Token stream.
 	pub(super) Tokens:Vec<Token>,
 
@@ -39,4 +39,4 @@ pub mod ParseUnary;
 #[path = "Parser/Peek.rs"]
 pub mod Peek;
 
-use super::super::Contract::Token::Enum as Token;
+use super::super::Contract::Token::ContractTokenEnum as Token;

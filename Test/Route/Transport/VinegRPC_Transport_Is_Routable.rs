@@ -3,20 +3,20 @@
 #[test]
 fn Fn() {
 	assert_eq!(
-		Transport::As_Str::Fn(Transport::Enum::Enum::VinegRPC),
+		Transport::As_Str::Fn(Transport::Enum::DimensionTransportEnum::VinegRPC),
 		"VinegRPC"
 	);
 
 	assert_eq!(
 		Transport::From_Str::Fn("VinegRPC"),
-		Some(Transport::Enum::Enum::VinegRPC)
+		Some(Transport::Enum::DimensionTransportEnum::VinegRPC)
 	);
 
 	for (Preset_Name, Workbench_Value) in [
-		("Sidecar", Workbench::Enum::Enum::Static),
-		("Bundled", Workbench::Enum::Enum::Bundled),
-		("Sky", Workbench::Enum::Enum::Sky),
-		("Embedded", Workbench::Enum::Enum::Embedded),
+		("Sidecar", Workbench::Enum::DimensionWorkbench::Static),
+		("Bundled", Workbench::Enum::DimensionWorkbench::Bundled),
+		("Sky", Workbench::Enum::DimensionWorkbench::Sky),
+		("Embedded", Workbench::Enum::DimensionWorkbench::Embedded),
 	] {
 		let Route = Resolution::From_Pairs::Fn(&[
 			("LandRoute", Preset_Name),
@@ -26,7 +26,7 @@ fn Fn() {
 
 		assert_eq!(
 			Route.Transport,
-			Transport::Enum::Enum::VinegRPC,
+			Transport::Enum::DimensionTransportEnum::VinegRPC,
 			"{Preset_Name}"
 		);
 

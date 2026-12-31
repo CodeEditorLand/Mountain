@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Types::Injection: leaf
 
 /// Describes how a shell integration script should be injected.
-pub struct Struct {
+pub struct TypesInjection {
 	/// Additional environment variables to set before spawning the shell.
 	pub EnvironmentVariables:Vec<(String, String)>,
 

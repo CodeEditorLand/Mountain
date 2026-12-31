@@ -11,7 +11,7 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 use super::{
 	TypeKeyCommand::Command,
 	TypeKeyReactor::TypeKeyReactor,
-	TypeKeySnapshot::Type as SnapshotSet,
+	TypeKeySnapshot::ReactorTypeKeySnapshot as SnapshotSet,
 };
 
 /// Bounded capacity of the decoration type-key actor's command mailbox.

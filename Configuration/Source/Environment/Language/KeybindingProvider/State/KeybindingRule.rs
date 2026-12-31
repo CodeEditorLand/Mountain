@@ -3,7 +3,7 @@
 /// One keybinding rule as stored in the resolved map.
 #[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
+pub(crate) struct StateKeybindingRule {
 	/// Key combination string from the contribution or registration.
 	pub(crate) key:String,
 
@@ -27,11 +27,11 @@ pub(crate) struct Struct {
 use std::sync::Arc;
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 	Keybinding,
-	Keybinding::Trait as _,
+	Keybinding::WorkbenchKeybinding as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -40,10 +40,10 @@ use tauri::{Emitter, Manager};
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
-		KeybindingEntry::Struct as KeybindingEntry,
-		ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+		KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
+		ResolvedKeybindingStamp::KeybindingsResolvedKeybindingStamp as ResolvedKeybindingStamp,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,
 };

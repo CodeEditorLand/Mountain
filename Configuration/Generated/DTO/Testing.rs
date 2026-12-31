@@ -20,10 +20,10 @@ pub mod Environment {
     pub mod Runtime {
         pub mod TestProvider {
             pub mod TestResult {
-                pub type Struct = Common::Testing::DTO::Run::TestResult::Struct;
+                pub type TestProviderTestResultRow = Common::Testing::DTO::Run::TestResult::RunTestResult;
             }
             pub mod TestRunStatus {
-                pub type Enum = Common::Testing::DTO::Item::TestResultState::Enum;
+                pub type TestProviderTestRunStatusEnum = Common::Testing::DTO::Item::TestResultState::ItemTestResultState;
             }
         }
     }

@@ -1,4 +1,4 @@
-impl Struct {
+impl IPCConfigurationBridge {
 	/// Get Wind-compatible desktop configuration
 	///
 	/// # Errors

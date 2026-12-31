@@ -4,16 +4,16 @@
   "Domain": "Maintain.CommandWire",
   "Generator": "Maintain CommandWire",
   "Version": "command-wire/1",
-  "Input": "3febb09b5c68beadceb17a67c0e3d8d145a04b744676b08205aaaadbaa65b1ea",
-  "Key": "3febb09b5c68beadceb17a67c0e3d8d145a04b744676b08205aaaadbaa65b1ea",
+  "Input": "d6794fe49f3cea49c9fd5865ea283a49824c155bf0454fb80932c7143b73b12e",
+  "Key": "d6794fe49f3cea49c9fd5865ea283a49824c155bf0454fb80932c7143b73b12e",
   "Dependencies": [],
   "Stages": [],
   "Inputs": [
     {
       "Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
       "Kind": "File",
-      "SHA256": "0641892029d2ab889d52a792c482c12bdc5de27787e0751b0205630f7e0ea138",
-      "Bytes": 53284
+      "SHA256": "150664a1d71522b78aab7ed2da07c94330df5d37566f575fe704db260bf006e4",
+      "Bytes": 56817
     },
     {
       "Path": "Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
@@ -22,42 +22,42 @@
       "Bytes": 2502
     },
     {
-      "Path": "Element/Mountain/Configuration/Source/IPC/ReactorCommands/Command.rs",
+      "Path": "Element/Mountain/Configuration/Source/IPC/CommandDescriptor/DomainRows.rs",
       "Kind": "File",
-      "SHA256": "4b9d8c4432cd12976880cc2c43b59b63c59bf996b3dadfbb5e93a24a87b29d4f",
-      "Bytes": 2659
+      "SHA256": "d788bed3527656da3618f46a58f573d8e9d3d2fb5f2ac6872be8c1efed51269f",
+      "Bytes": 75111
     },
     {
-      "Path": "Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
+      "Path": "Element/Mountain/Configuration/Source/IPC/CommandDescriptor/FileRows.rs",
       "Kind": "File",
-      "SHA256": "f1c1d2130d6e26f766b7b06a8b47e241e13486f680c47c9dd399cb34c5a4558c",
-      "Bytes": 6797
+      "SHA256": "02d388558a3a33d19ecab99ebb6cb0ae05c5e0417cb673ecf1b784017e1f1019",
+      "Bytes": 7747
     },
     {
-      "Path": "Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Command.rs",
+      "Path": "Element/Mountain/Configuration/Source/IPC/CommandRuntime/Command/Domain.rs",
       "Kind": "File",
-      "SHA256": "20a151f97727e0b2a178cc0eeb5348bea05f87b0110b0be949062400e7a9ffe1",
-      "Bytes": 37270
+      "SHA256": "dfcb8abef59d04157bf75525e68328fb2b8e517f340a4f6bee8219bd99534109",
+      "Bytes": 23831
     },
     {
-      "Path": "Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
+      "Path": "Element/Mountain/Configuration/Source/IPC/CommandRuntime/Command/File.rs",
       "Kind": "File",
-      "SHA256": "f9344b899eace917f81f5dffe031ba4c9df52e5dcb5a069e050703544c70e941",
-      "Bytes": 76539
+      "SHA256": "79b275b615c4b0ab1dab1b34d301ee8785fd2a4bf60f7b21f425d1ff187b9715",
+      "Bytes": 2667
     },
     {
       "Path": "Substrate/Store/Source/Foundation/Vocabulary.rs",
       "Kind": "File",
-      "SHA256": "ca2b110ce3257600006b60bbe753d0821469df666b575614274a35d64bb3a4c3",
-      "Bytes": 109972
+      "SHA256": "f0c2b441efbe346fdfb834a6884f46d69e4d15a0de85c5932ec25758fa051e76",
+      "Bytes": 110819
     }
   ],
   "Outputs": [
     {
       "Path": "Element/Mountain/Configuration/Generated/IPC/CommandWire.rs",
       "Kind": "File",
-      "SHA256": "0fee1595049e8c7098c326c0ed6ae97d46883172b36cba6295f3b4be67a3fe90",
-      "Bytes": 51588,
+      "SHA256": "417a9b7d6f2bd97984c51c70d2679174799c96efe12bc36d52941aeeea47d13a",
+      "Bytes": 50973,
       "Policy": "CheckedIn"
     }
   ],
@@ -76,7 +76,7 @@
     {
       "ID": "Tables",
       "Ok": true,
-      "Detail": "tables=2 rows=173"
+      "Detail": "tables=2 rows=170"
     }
   ],
   "Regen": "cargo run -q -p Maintain -- CommandWire",
@@ -90,7 +90,7 @@
         "Table": "ReactorCommands"
       },
       {
-        "Rows": 161,
+        "Rows": 158,
         "Table": "ReactorDomainCommands"
       }
     ],

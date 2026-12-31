@@ -12,7 +12,7 @@ pub enum Command {
 		id:String,
 
 		/// Reply channel transferred into the actor's pending map.
-		sender:oneshot::Sender<Result<Value, Error_Common::Enum>>,
+		sender:oneshot::Sender<Result<Value, Error_Common::ErrorCommon>>,
 
 		/// Completes after the new id snapshot has been published.
 		reply:oneshot::Sender<()>,
@@ -25,7 +25,7 @@ pub enum Command {
 
 		/// Carries the removed sender back to the caller.
 		reply: oneshot::Sender<
-			Option<oneshot::Sender<Result<Value, Error_Common::Enum>>>,
+			Option<oneshot::Sender<Result<Value, Error_Common::ErrorCommon>>>,
 		>,
 	},
 

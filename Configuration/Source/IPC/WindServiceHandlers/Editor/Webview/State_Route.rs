@@ -14,7 +14,7 @@ pub(crate) fn Fn(
 			);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Webview:MenuShortcuts",
 				),
 			))
@@ -27,7 +27,7 @@ pub(crate) fn Fn(
 			);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Webview:ContextMenu",
 				),
 			))
@@ -41,7 +41,7 @@ pub(crate) fn Fn(
 			}
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Webview:ReferenceShown",
 				),
 			))
@@ -55,7 +55,7 @@ pub(crate) fn Fn(
 			}
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Webview:ReferenceHidden",
 				),
 			))

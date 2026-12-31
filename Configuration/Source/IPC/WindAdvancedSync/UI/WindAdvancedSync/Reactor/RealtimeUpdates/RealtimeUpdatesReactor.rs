@@ -8,7 +8,7 @@ use ::Reactor::{
 };
 
 use super::Command::Command;
-use crate::IPC::WindAdvancedSync::UI::RealTimeUpdateManager::Struct as RealTimeUpdateManager;
+use crate::IPC::WindAdvancedSync::UI::RealTimeUpdateManager::UIRealTimeUpdateManager as RealTimeUpdateManager;
 
 /// Typed reactor that solely owns the real-time updates manager aggregate.
 ///

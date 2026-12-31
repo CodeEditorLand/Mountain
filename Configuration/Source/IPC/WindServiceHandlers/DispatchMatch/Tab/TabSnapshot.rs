@@ -3,7 +3,7 @@
 /// One tab in the mirrored tab model: the stable ext-host tab id plus the
 /// fields carried by vanilla `ITabDTO`.
 #[derive(Clone)]
-pub(in crate::IPC::WindServiceHandlers::DispatchMatch) struct Struct {
+pub(in crate::IPC::WindServiceHandlers::DispatchMatch) struct TabTabSnapshot {
 	pub(super) ID:String,
 
 	pub(super) Label:String,

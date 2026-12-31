@@ -51,7 +51,7 @@ use LibraryMountain::Route::{
 	},
 	Dimension::{ExtensionHost, Shell, Transport, Workbench},
 	Lookup::Preset,
-	Record::Struct as Route_Record,
+	Record::RouteRecordRow as Route_Record,
 };
 use Common::Domain::Route::Presets;
 
@@ -59,32 +59,32 @@ use Common::Domain::Route::Presets;
 /// dimensions so a drift in the runtime predicates fails this test.
 fn former_gate_selected(Route:&Route_Record, Gate:&str) -> bool {
 	match Gate {
-		"RouteServer" => Route.Workbench == Workbench::Enum::Enum::Server,
+		"RouteServer" => Route.Workbench == Workbench::Enum::DimensionWorkbench::Server,
 
 		"RouteWindow" => {
-			Route.Shell == Shell::Enum::Enum::Tauri
-				&& Route.Workbench != Workbench::Enum::Enum::None
+			Route.Shell == Shell::Enum::DimensionShell::Tauri
+				&& Route.Workbench != Workbench::Enum::DimensionWorkbench::None
 		},
 
-		"RouteEmbedded" => Route.Workbench == Workbench::Enum::Enum::Embedded,
+		"RouteEmbedded" => Route.Workbench == Workbench::Enum::DimensionWorkbench::Embedded,
 
 		"RouteIPC" => {
 			matches!(
 				Route.Transport,
-				Transport::Enum::Enum::TauriChannel
-					| Transport::Enum::Enum::TauriIPC
-			) && Route.Workbench != Workbench::Enum::Enum::Sky
+				Transport::Enum::DimensionTransportEnum::TauriChannel
+					| Transport::Enum::DimensionTransportEnum::TauriIPC
+			) && Route.Workbench != Workbench::Enum::DimensionWorkbench::Sky
 		},
 
 		"RouteCocoon" => {
 			matches!(
 				Route.ExtensionHost,
-				ExtensionHost::Enum::Enum::CocoonNode
-					| ExtensionHost::Enum::Enum::CocoonInProcess
+				ExtensionHost::Enum::DimensionExtensionHost::CocoonNode
+					| ExtensionHost::Enum::DimensionExtensionHost::CocoonInProcess
 			) || matches!(
 				Route.Transport,
-				Transport::Enum::Enum::VinegRPC
-					| Transport::Enum::Enum::VinegRPCWeb
+				Transport::Enum::DimensionTransportEnum::VinegRPC
+					| Transport::Enum::DimensionTransportEnum::VinegRPCWeb
 			)
 		},
 

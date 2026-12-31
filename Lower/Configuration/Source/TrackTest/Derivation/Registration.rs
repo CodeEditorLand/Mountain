@@ -4,7 +4,7 @@
 //!
 //! - Declares the registration assertions:
 //!   `StatesTheRegistrationPredicateAsAConjunction`,
-//!   `DerivesAllThirtySevenRegistrationsInSourceOrder`,
+//!   `DerivesRegistrationsInSourceOrder`,
 //!   `ReadsTheRegistrationTableAsTheDeclaredOperations`,
 //!   `EmitsValidRustWithEveryRegistration`,
 //!   `ReproducesIdenticallyOnUnchangedInput` and
@@ -12,7 +12,7 @@
 
 pub mod StatesTheRegistrationPredicateAsAConjunction;
 
-pub mod DerivesAllThirtySevenRegistrationsInSourceOrder;
+pub mod DerivesRegistrationsInSourceOrder;
 
 pub mod ReadsTheRegistrationTableAsTheDeclaredOperations;
 

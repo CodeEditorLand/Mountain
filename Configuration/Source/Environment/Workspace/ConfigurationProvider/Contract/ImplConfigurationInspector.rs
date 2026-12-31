@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Contract::ImplConfigurationInspector: leaf
 
 #[async_trait]
-impl Configuration::Inspector::Trait
+impl Configuration::Inspector::ConfigurationInspector
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
 	/// Inspects a configuration value for `Key` with `Overrides`.
@@ -10,8 +10,8 @@ impl Configuration::Inspector::Trait
 
 		Key:String,
 
-		Overrides:Overrides::Struct,
-	) -> Result<Option<InspectResult::Struct>, Error_Common::Enum> {
+		Overrides:Overrides::DTOOverrides,
+	) -> Result<Option<InspectResult::DTOInspectResult>, Error_Common::ErrorCommon> {
 		InspectValue::InspectConfigurationValue(self, Key, Overrides).await
 	}
 }
@@ -20,8 +20,8 @@ use Common::{
 	Configuration,
 	Configuration::{
 		DTO::{InspectResult, Overrides, Target},
-		Inspector::Trait as _,
-		Provider::Trait as _,
+		Inspector::ConfigurationInspector as _,
+		Provider::ConfigurationProvider as _,
 	},
 	Error::Common as Error_Common,
 };

@@ -18,4 +18,4 @@ pub fn Fn(LockPath:&FSPath) {
 
 use std::path::Path as FSPath;
 
-use super::{Read, ReadFailure::Enum as ReadFailure};
+use super::{Read, ReadFailure::LockReadFailure as ReadFailure};

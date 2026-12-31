@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCModelContentChangeDTO::New: New
 
-impl Struct {
+impl DocumentRPCModelContentChangeDTORowType {
 	/// Creates a new `Struct`; `Text` may be empty for a
 	/// deletion.
 	///
@@ -16,6 +16,6 @@ impl Struct {
 use serde::Deserialize;
 
 use crate::ApplicationState::DTO::Document::{
-	RPCModelContentChangeDTO::Struct,
-	RPCRangeDTO::Struct as RPCRangeDTO,
+	RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType,
+	RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 };

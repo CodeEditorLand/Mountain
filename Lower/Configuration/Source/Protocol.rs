@@ -13,7 +13,7 @@
 //! - Nothing at this level: declaration file; the children own their
 //!   derivations.
 //!
-//! Because: the four `FileSystem.Stat` realisations differ in link policy,
+//! Because: the two `FileSystem.Stat` realisations differ in link policy,
 //! authority checks and response shape, so the matrix is derived rather than
 //! assumed.
 //!

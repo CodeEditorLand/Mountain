@@ -50,10 +50,10 @@ pub fn Fn<R:Runtime>(
 			let MethodNameOwned = MethodName.to_string();
 
 			effect!(run_time, {
-				let _workspace:Arc<dyn Workspace::Provider::Trait> =
+				let _workspace:Arc<dyn Workspace::Provider::WorkspaceProviderTrait> =
 					run_time.Environment.Require();
 
-				let provider:Arc<dyn Search::Trait> =
+				let provider:Arc<dyn Search::WorkbenchSearch> =
 					run_time.Environment.Require();
 
 				// Accept three call shapes:
@@ -131,7 +131,7 @@ pub fn Fn<R:Runtime>(
 
 		"Search.TextSearch" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Search::Trait> =
+				let provider:Arc<dyn Search::WorkbenchSearch> =
 					run_time.Environment.Require();
 
 				let query = ValAt(&Parameters, 0);
@@ -170,7 +170,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Search",
 					),
 				)
@@ -190,7 +190,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Search",
 					),
 				)
@@ -246,7 +246,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Search",
 					),
 				)
@@ -262,17 +262,17 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Search,
-	Search::Trait as _,
+	Search::WorkbenchSearch as _,
 	Workspace,
-	Workspace::Provider::Trait as _,
+	Workspace::Provider::WorkspaceProviderTrait as _,
 };
 
 use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::Value::ValAt::Fn as ValAt,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

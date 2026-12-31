@@ -131,5 +131,5 @@ use super::{
 };
 use crate::{
 	Environment::Runtime::TerminalProvider::Extensions::IsExtensionTerminal::Fn as IsExtensionTerminal,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

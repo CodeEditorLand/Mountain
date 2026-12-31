@@ -58,8 +58,8 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::{
-				DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-				State::ExtensionState::ProviderRegistration::Struct as ProviderRegistrationState,
+				DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+				State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow as ProviderRegistrationState,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
@@ -73,7 +73,7 @@ pub fn Fn() -> Suite {
 
 		let Provider = |Handle:u32,
 
-		                Type:ProviderType::Enum,
+		                Type:ProviderType::DTOProviderType,
 
 		                Selector:Value|
 		 -> ProviderRegistrationDTO {
@@ -137,7 +137,7 @@ pub fn Fn() -> Suite {
 							1,
 							Provider(
 								1,
-								ProviderType::Enum::Hover,
+								ProviderType::DTOProviderType::Hover,
 								json!([{ "language": "typescript" }]),
 							),
 						)
@@ -148,7 +148,7 @@ pub fn Fn() -> Suite {
 							2,
 							Provider(
 								2,
-								ProviderType::Enum::Definition,
+								ProviderType::DTOProviderType::Definition,
 								json!([{ "language": "rust" }]),
 							),
 						)
@@ -159,7 +159,7 @@ pub fn Fn() -> Suite {
 							3,
 							Provider(
 								3,
-								ProviderType::Enum::DocumentSymbol,
+								ProviderType::DTOProviderType::DocumentSymbol,
 								json!([{ "language": "typescript" }]),
 							),
 						)
@@ -181,7 +181,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(First.Handle, 1);
 
-					assert_eq!(First.ProviderType, ProviderType::Enum::Hover);
+					assert_eq!(First.ProviderType, ProviderType::DTOProviderType::Hover);
 
 					assert_eq!(
 						First.Selector,
@@ -223,7 +223,7 @@ pub fn Fn() -> Suite {
 							1,
 							Provider(
 								1,
-								ProviderType::Enum::Hover,
+								ProviderType::DTOProviderType::Hover,
 								json!([{ "language": "typescript" }]),
 							),
 						)
@@ -234,7 +234,7 @@ pub fn Fn() -> Suite {
 							2,
 							Provider(
 								2,
-								ProviderType::Enum::Definition,
+								ProviderType::DTOProviderType::Definition,
 								json!([{ "language": "rust" }]),
 							),
 						)
@@ -292,7 +292,7 @@ pub fn Fn() -> Suite {
 							1,
 							Provider(
 								1,
-								ProviderType::Enum::Hover,
+								ProviderType::DTOProviderType::Hover,
 								json!([{ "language": "typescript" }]),
 							),
 						)
@@ -303,7 +303,7 @@ pub fn Fn() -> Suite {
 							1,
 							Provider(
 								1,
-								ProviderType::Enum::Definition,
+								ProviderType::DTOProviderType::Definition,
 								json!([{ "language": "rust" }]),
 							),
 						)
@@ -322,7 +322,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Replaced.ProviderType,
-						ProviderType::Enum::Definition
+						ProviderType::DTOProviderType::Definition
 					);
 
 					assert_eq!(
@@ -366,7 +366,7 @@ pub fn Fn() -> Suite {
 							1,
 							Provider(
 								1,
-								ProviderType::Enum::Hover,
+								ProviderType::DTOProviderType::Hover,
 								json!([{ "language": "typescript" }]),
 							),
 						)
@@ -377,7 +377,7 @@ pub fn Fn() -> Suite {
 							2,
 							Provider(
 								2,
-								ProviderType::Enum::Definition,
+								ProviderType::DTOProviderType::Definition,
 								json!([{ "language": "rust" }]),
 							),
 						)
@@ -388,7 +388,7 @@ pub fn Fn() -> Suite {
 							3,
 							Provider(
 								3,
-								ProviderType::Enum::DocumentSymbol,
+								ProviderType::DTOProviderType::DocumentSymbol,
 								json!([{ "language": ["rust", "go"] }]),
 							),
 						)
@@ -399,7 +399,7 @@ pub fn Fn() -> Suite {
 							4,
 							Provider(
 								4,
-								ProviderType::Enum::Completion,
+								ProviderType::DTOProviderType::Completion,
 								json!("typescript"),
 							),
 						)
@@ -410,7 +410,7 @@ pub fn Fn() -> Suite {
 							5,
 							Provider(
 								5,
-								ProviderType::Enum::CodeLens,
+								ProviderType::DTOProviderType::CodeLens,
 								json!({ "language": "*" }),
 							),
 						)
@@ -457,13 +457,13 @@ pub fn Fn() -> Suite {
 				let URI = "file:///testbed/file.fb";
 
 				let Plain =
-					Provider(1, ProviderType::Enum::Hover, json!("farboo"));
+					Provider(1, ProviderType::DTOProviderType::Hover, json!("farboo"));
 
 				assert!(Plain.MatchesSelector(URI, "farboo"));
 
 				assert!(!Plain.MatchesSelector(URI, "other"));
 
-				let Wild = Provider(1, ProviderType::Enum::Hover, json!("*"));
+				let Wild = Provider(1, ProviderType::DTOProviderType::Hover, json!("*"));
 
 				assert!(Wild.MatchesSelector(URI, "farboo"));
 
@@ -475,7 +475,7 @@ pub fn Fn() -> Suite {
 
 				let Object = Provider(
 					1,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					json!({ "language": "farboo" }),
 				);
 
@@ -485,7 +485,7 @@ pub fn Fn() -> Suite {
 
 				let Any = Provider(
 					1,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					json!([{ "language": "*" }]),
 				);
 
@@ -511,7 +511,7 @@ pub fn Fn() -> Suite {
 
 				let SchemeFile = Provider(
 					1,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					json!([{ "language": "farboo", "scheme": "file" }]),
 				);
 
@@ -526,7 +526,7 @@ pub fn Fn() -> Suite {
 
 				let SchemeHTTP = Provider(
 					1,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					json!({ "language": "farboo", "scheme": "http" }),
 				);
 
@@ -539,7 +539,7 @@ pub fn Fn() -> Suite {
 
 				let Pattern = Provider(
 					1,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					json!({ "pattern": "**/*.fb" }),
 				);
 
@@ -549,7 +549,7 @@ pub fn Fn() -> Suite {
 
 				let PatternFile = Provider(
 					1,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					json!([{ "pattern": "**/*.fb", "scheme": "file" }]),
 				);
 
@@ -559,7 +559,7 @@ pub fn Fn() -> Suite {
 
 				let GitJavaScript = Provider(
 					1,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					json!({ "language": "javascript", "scheme": "git" }),
 				);
 
@@ -591,7 +591,7 @@ pub fn Fn() -> Suite {
 
 				let Mixed = Provider(
 					1,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					json!([
 						json!({ "language": "farboo", "scheme": "file" }),
 						Fail
@@ -605,7 +605,7 @@ pub fn Fn() -> Suite {
 				assert!(
 					!Provider(
 						1,
-						ProviderType::Enum::Hover,
+						ProviderType::DTOProviderType::Hover,
 						json!([Fail, Fail])
 					)
 					.MatchesSelector(File, "farboo")
@@ -613,7 +613,7 @@ pub fn Fn() -> Suite {
 
 				let LanguageThenWildcard = Provider(
 					1,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					json!(["farboo", "*"]),
 				);
 
@@ -623,7 +623,7 @@ pub fn Fn() -> Suite {
 
 				let WildcardThenLanguage = Provider(
 					1,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					json!(["*", "farboo"]),
 				);
 

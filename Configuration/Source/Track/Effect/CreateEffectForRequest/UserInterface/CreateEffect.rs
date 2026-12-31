@@ -37,7 +37,7 @@ pub fn Fn<R:Runtime>(
 	match MethodName {
 		"UserInterface.ShowQuickPick" | "showQuickPick" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::Trait> =
+				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
 				let items = M!(Parameters
@@ -51,14 +51,14 @@ pub fn Fn<R:Runtime>(
 						if v.is_string() { json!({ "label": v }) } else { v };
 
 					serde_json::from_value::<
-						Common::UserInterface::DTO::QuickPickItem::Struct,
+						Common::UserInterface::DTO::QuickPickItem::DTOQuickPickItem,
 					>(v)
 					.ok()
 				})
 				.collect::<Vec<_>>();
 
 				let options = super::Parameters::DialogOptionsOf::Fn::<
-					Common::UserInterface::DTO::QuickPick::Struct,
+					Common::UserInterface::DTO::QuickPick::DTOQuickPick,
 				>(
 					&Parameters.get(1).cloned().unwrap_or(Value::Null),
 					"QuickPick::Struct",
@@ -74,11 +74,11 @@ pub fn Fn<R:Runtime>(
 
 		"UserInterface.ShowInputBox" | "showInputBox" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::Trait> =
+				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
 				let options = super::Parameters::DialogOptionsOf::Fn::<
-					Common::UserInterface::DTO::InputBox::Struct,
+					Common::UserInterface::DTO::InputBox::DTOInputBoxRowType,
 				>(&Parameters, "InputBox::Struct");
 
 				M!(provider
@@ -91,12 +91,12 @@ pub fn Fn<R:Runtime>(
 
 		"UserInterface.ShowOpenDialog" | "showOpenDialog" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::Trait> =
+				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
 				let options =
 					super::Parameters::DialogOptionsOf::Fn::<
-						Common::UserInterface::DTO::OpenDialog::Struct,
+						Common::UserInterface::DTO::OpenDialog::DTOOpenDialog,
 					>(&Parameters, "OpenDialog::Struct");
 
 				M!(provider
@@ -109,12 +109,12 @@ pub fn Fn<R:Runtime>(
 
 		"UserInterface.ShowSaveDialog" | "showSaveDialog" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::Trait> =
+				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
 				let options =
 					super::Parameters::DialogOptionsOf::Fn::<
-						Common::UserInterface::DTO::SaveDialog::Struct,
+						Common::UserInterface::DTO::SaveDialog::DTOSaveDialog,
 					>(&Parameters, "SaveDialog::Struct");
 
 				M!(provider
@@ -131,7 +131,7 @@ pub fn Fn<R:Runtime>(
 		// title.
 		"UserInterface.ShowMessage" | "showMessage" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::Trait> =
+				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
 				let (Severity_, Message, mut Options) = if Parameters
@@ -200,7 +200,7 @@ pub fn Fn<R:Runtime>(
 
 					None => {
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:UserInterface",
 							),
 						)
@@ -217,15 +217,15 @@ pub fn Fn<R:Runtime>(
 			let MethodNameOwned = MethodName.to_string();
 
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::Trait> =
+				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
 				let Message = StringAt(&Parameters, 0);
 
 				let Severity_ = match MethodNameOwned.as_str() {
-					"showWarningMessage" => Severity::Enum::Warning,
-					"showErrorMessage" => Severity::Enum::Error,
-					_ => Severity::Enum::Info,
+					"showWarningMessage" => Severity::DTOSeverityEnum::Warning,
+					"showErrorMessage" => Severity::DTOSeverityEnum::Error,
+					_ => Severity::DTOSeverityEnum::Info,
 				};
 
 				let Items:Vec<Value> = Parameters
@@ -298,7 +298,7 @@ mod Test {
 	#[test]
 	fn DialogOptionsOf_Deserializes_And_Falls_Back_To_Default() {
 		let Options = super::super::Parameters::DialogOptionsOf::Fn::<
-			Common::UserInterface::DTO::QuickPick::Struct,
+			Common::UserInterface::DTO::QuickPick::DTOQuickPick,
 		>(
 			&json!([{ "canPickMany": true, "title": "Pick" }]),
 			"QuickPick::Struct",
@@ -311,7 +311,7 @@ mod Test {
 
 		// Malformed field types fall back to the DTO default.
 		let Fallback = super::super::Parameters::DialogOptionsOf::Fn::<
-			Common::UserInterface::DTO::QuickPick::Struct,
+			Common::UserInterface::DTO::QuickPick::DTOQuickPick,
 		>(
 			&json!([{ "canPickMany": "yes" }]),
 			"QuickPick::Struct",
@@ -322,7 +322,7 @@ mod Test {
 
 		assert!(
 			super::super::Parameters::DialogOptionsOf::Fn::<
-				Common::UserInterface::DTO::QuickPick::Struct,
+				Common::UserInterface::DTO::QuickPick::DTOQuickPick,
 			>(&json!(["not-an-object"]), "QuickPick::Struct",)
 			.is_none()
 		);
@@ -363,7 +363,7 @@ mod Test {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	UserInterface::{DTO::Severity, Provider},
 };
 
@@ -378,6 +378,6 @@ use crate::{
 	},
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 };

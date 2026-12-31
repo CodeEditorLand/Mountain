@@ -60,4 +60,4 @@ pub fn Fn(
 
 use std::sync::Arc;
 
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;

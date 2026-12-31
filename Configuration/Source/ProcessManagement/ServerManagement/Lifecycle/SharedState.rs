@@ -9,8 +9,8 @@
 //! - Lazily initialized once; private to `ServerManagement`.
 
 /// Shared vanilla-server process state.
-pub(crate) static Const:Lazy<Arc<Mutex<ServerState::Struct>>> =
-	Lazy::new(|| Arc::new(Mutex::new(ServerState::Struct::default())));
+pub(crate) static Const:Lazy<Arc<Mutex<ServerState::LifecycleServerState>>> =
+	Lazy::new(|| Arc::new(Mutex::new(ServerState::LifecycleServerState::default())));
 
 use std::sync::{Arc, Mutex};
 

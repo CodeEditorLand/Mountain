@@ -41,4 +41,4 @@ pub fn Fn(Method:&str) -> EchoPriority {
 	}
 }
 
-use Echo::Task::Priority::Enum as EchoPriority;
+use Echo::Task::Priority::TaskPriorityEnum as EchoPriority;

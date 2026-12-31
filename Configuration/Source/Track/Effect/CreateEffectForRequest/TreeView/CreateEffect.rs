@@ -60,7 +60,7 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let provider:Arc<dyn TreeView::Provider::Trait> =
+				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
 					run_time.Environment.Require();
 
 				let first = StrAt(&Parameters, 0);
@@ -107,7 +107,7 @@ pub fn Fn<R:Runtime>(
 
 				if ViewID.is_empty() {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:TreeView",
 						),
 					);
@@ -115,7 +115,7 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!("tree-view", "[TreeView] unregister view={}", ViewID);
 
-				let provider:Arc<dyn TreeView::Provider::Trait> =
+				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
 					run_time.Environment.Require();
 
 				let Result =
@@ -173,7 +173,7 @@ pub fn Fn<R:Runtime>(
 					)
 				};
 
-				let provider:Arc<dyn TreeView::Provider::Trait> =
+				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
 					run_time.Environment.Require();
 
 				match provider.RevealTreeItem(ViewID, ItemHandle, Options).await
@@ -190,7 +190,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:TreeView",
 					),
 				)
@@ -207,7 +207,7 @@ pub fn Fn<R:Runtime>(
 					.cloned()
 					.filter(|Value_| !Value_.is_null());
 
-				let provider:Arc<dyn TreeView::Provider::Trait> =
+				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
 					run_time.Environment.Require();
 
 				provider
@@ -228,7 +228,7 @@ pub fn Fn<R:Runtime>(
 					.and_then(Value::as_str)
 					.map(str::to_string);
 
-				let provider:Arc<dyn TreeView::Provider::Trait> =
+				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
 					run_time.Environment.Require();
 
 				provider
@@ -254,7 +254,7 @@ pub fn Fn<R:Runtime>(
 					.and_then(Value::as_str)
 					.map(str::to_string);
 
-				let provider:Arc<dyn TreeView::Provider::Trait> =
+				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
 					run_time.Environment.Require();
 
 				provider
@@ -275,7 +275,7 @@ pub fn Fn<R:Runtime>(
 					.cloned()
 					.filter(|Value_| !Value_.is_null());
 
-				let provider:Arc<dyn TreeView::Provider::Trait> =
+				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
 					run_time.Environment.Require();
 
 				provider
@@ -347,7 +347,7 @@ pub fn Fn<R:Runtime>(
 							Error
 						);
 
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:TreeView"))
+						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Effect:TreeView"))
 					},
 				}
 			})
@@ -359,7 +359,7 @@ pub fn Fn<R:Runtime>(
 		| "logResolveTreeNodeFailure" => {
 			effect!(_run_time, {
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:TreeView",
 					),
 				)
@@ -373,10 +373,10 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	IPC::SkyEvent,
 	TreeView,
-	TreeView::Provider::Trait as _,
+	TreeView::Provider::TreeViewProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -387,7 +387,7 @@ use crate::{
 			Text::{StrAt::Fn as StrAt, StringAt::Fn as StringAt},
 			Value::ValAt::Fn as ValAt,
 		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

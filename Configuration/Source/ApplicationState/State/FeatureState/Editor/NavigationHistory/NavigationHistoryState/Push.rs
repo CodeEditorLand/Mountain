@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Push: Push
 
 #[cfg(not(feature = "ReactorNavigation"))]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Push a URI onto the navigation stack. Truncates any forward history
 	/// beyond the current index.
 	pub fn Push(&self, URI:String) {
@@ -30,7 +30,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorNavigation")]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Push a URI onto the navigation stack. Truncates any forward history
 	/// beyond the current index.
 	///
@@ -43,7 +43,7 @@ impl Struct {
 	pub async fn Push(&self, URI:String) { self.Handle.Push(URI).await; }
 }
 
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow;
 
 #[cfg(not(feature = "ReactorNavigation"))]
 use std::sync::Arc;
@@ -54,7 +54,7 @@ use parking_lot::Mutex;
 #[cfg(not(feature = "ReactorNavigation"))]
 use crate::{
 	ApplicationState::State::FeatureState::Editor::NavigationHistory::{
-		History::Struct as History,
+		History::NavigationHistoryHistory as History,
 	},
 	dev_log,
 };

@@ -58,7 +58,7 @@ use tauri::{AppHandle, State};
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	ProcessManagement::InitializationData,
 	dev_log,
 };

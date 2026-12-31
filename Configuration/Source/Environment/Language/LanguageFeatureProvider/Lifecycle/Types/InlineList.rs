@@ -2,7 +2,7 @@
 
 /// One inline-completion list entry.
 #[derive(Clone, Debug)]
-pub(crate) struct Struct {
+pub(crate) struct TypesInlineList {
 	/// Request id that produced the list, when the caller supplied one.
 	pub(crate) RequestID:Option<String>,
 
@@ -16,5 +16,5 @@ use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
 use crate::dev_log;
-use super::Phase::Enum as Phase;
+use super::Phase::TypesPhaseEnum as Phase;
 

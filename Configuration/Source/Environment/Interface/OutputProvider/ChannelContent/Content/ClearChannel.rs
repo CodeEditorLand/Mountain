@@ -5,7 +5,7 @@ pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Clearing channel: '{}'",
@@ -43,7 +43,7 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };

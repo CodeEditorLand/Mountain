@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Shape_For_ArgKind` maps every `ReactorCommands::Descriptor::ArgKind`
+//! - `Shape_For_ArgKind` maps every `CommandDescriptor::ArgKind`
 //!   variant and `Shape_For_Domain_ArgKind` maps every
-//!   `ReactorDomainCommands::Descriptor::ArgKind` variant to the structural
+//!   `CommandDescriptor::ArgKind` variant to the structural
 //!   shape its decoded value has. Both functions share one shape table:
 //!   - `Path` -> `string | { fsPath: string } | { path: string } |
 //!     { external: string }`: a plain path string or a URI-like object carrying
@@ -45,9 +45,9 @@
 use Reactor::Codec::Shape;
 
 #[cfg(feature = "ReactorCommands")]
-use crate::IPC::ReactorCommands::Descriptor::ArgKind;
+use crate::IPC::CommandDescriptor::ArgKind;
 #[cfg(feature = "ReactorDomainCommands")]
-use crate::IPC::ReactorDomainCommands::Descriptor::ArgKind as Domain_ArgKind;
+use crate::IPC::CommandDescriptor::ArgKind as Domain_ArgKind;
 
 /// Structural shape for one `Path` argument.
 fn Path_Shape() -> Shape {
@@ -77,36 +77,36 @@ fn Content_Shape() -> Shape {
 
 /// Structural shape for one declared `ReactorCommands` argument kind.
 #[cfg(feature = "ReactorCommands")]
-pub fn Shape_For_ArgKind(Kind:ArgKind::Enum) -> Shape {
+pub fn Shape_For_ArgKind(Kind:ArgKind::ArgumentKind) -> Shape {
 	match Kind {
-		ArgKind::Enum::Path => Path_Shape(),
+		ArgKind::ArgumentKind::Path => Path_Shape(),
 
-		ArgKind::Enum::String => Shape::String,
+		ArgKind::ArgumentKind::String => Shape::String,
 
-		ArgKind::Enum::JSON => Shape::Any,
+		ArgKind::ArgumentKind::JSON => Shape::Any,
 
-		ArgKind::Enum::Bool => Shape::Boolean,
+		ArgKind::ArgumentKind::Bool => Shape::Boolean,
 
-		ArgKind::Enum::Number => Shape::Number,
+		ArgKind::ArgumentKind::Number => Shape::Number,
 
-		ArgKind::Enum::Content => Content_Shape(),
+		ArgKind::ArgumentKind::Content => Content_Shape(),
 	}
 }
 
 /// Structural shape for one declared `ReactorDomainCommands` argument kind.
 #[cfg(feature = "ReactorDomainCommands")]
-pub fn Shape_For_Domain_ArgKind(Kind:Domain_ArgKind::Enum) -> Shape {
+pub fn Shape_For_Domain_ArgKind(Kind:Domain_ArgKind::ArgumentKind) -> Shape {
 	match Kind {
-		Domain_ArgKind::Enum::Path => Path_Shape(),
+		Domain_ArgKind::ArgumentKind::Path => Path_Shape(),
 
-		Domain_ArgKind::Enum::String => Shape::String,
+		Domain_ArgKind::ArgumentKind::String => Shape::String,
 
-		Domain_ArgKind::Enum::JSON => Shape::Any,
+		Domain_ArgKind::ArgumentKind::JSON => Shape::Any,
 
-		Domain_ArgKind::Enum::Bool => Shape::Boolean,
+		Domain_ArgKind::ArgumentKind::Bool => Shape::Boolean,
 
-		Domain_ArgKind::Enum::Number => Shape::Number,
+		Domain_ArgKind::ArgumentKind::Number => Shape::Number,
 
-		Domain_ArgKind::Enum::Content => Content_Shape(),
+		Domain_ArgKind::ArgumentKind::Content => Content_Shape(),
 	}
 }

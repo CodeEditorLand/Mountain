@@ -16,7 +16,7 @@
 //!   accepted, matching the canonical validator.
 //! - The handle is stateless; it keeps no command registry or validation cache.
 /// Command validation handle delegating to the canonical validator.
-pub struct Struct;
+pub struct CommandsCommandValidation;
 
 pub mod New;
 

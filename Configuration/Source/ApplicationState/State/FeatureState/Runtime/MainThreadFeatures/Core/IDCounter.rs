@@ -16,11 +16,11 @@
 //! - `Struct` is `Legacy`, the original relaxed atomic counter.
 
 #[cfg(not(feature = "ReactorMainThread"))]
-pub type Struct = Legacy;
+pub type CoreIDCounterRow = Legacy;
 
 /// `ReactorMainThread` mode: `Core::IDCounter::Struct` is the counter handle.
 #[cfg(feature = "ReactorMainThread")]
-pub type Struct =
+pub type CoreIDCounterRow =
 	crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Reactor::IDCounterHandle::Handle;
 
 /// Relaxed monotonic counter for minting identifiers.

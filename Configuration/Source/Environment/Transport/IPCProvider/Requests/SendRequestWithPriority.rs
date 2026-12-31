@@ -12,7 +12,7 @@ pub(crate) async fn Fn(
 	TimeoutMilliseconds:u64,
 
 	Priority:u8,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	let Permit = AcquirePrioritySlot(SideCarIdentifier, Priority).await?;
 
 	let Outcome = SendRequestRaw(
@@ -35,7 +35,7 @@ use std::sync::{
 		atomic::{AtomicU64, Ordering},
 	};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};

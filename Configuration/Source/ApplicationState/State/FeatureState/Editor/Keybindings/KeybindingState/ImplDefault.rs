@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorKeybindings"))]
-impl Default for Struct {
+impl Default for KeybindingsKeybindingStateRow {
 	fn default() -> Self {
 		dev_log!(
 			"keybinding",
@@ -25,7 +25,7 @@ impl Default for Struct {
 /// here, so `default()` stays valid outside a Tokio runtime; the actor starts
 /// lazily on the first async write.
 #[cfg(feature = "ReactorKeybindings")]
-impl Default for Struct {
+impl Default for KeybindingsKeybindingStateRow {
 	fn default() -> Self {
 		dev_log!(
 			"keybinding",
@@ -48,9 +48,9 @@ use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-	ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct,
+	ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow,
 	dev_log,
 };
 
 #[cfg(not(feature = "ReactorKeybindings"))]
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::Keybindings::Struct as Keybindings;
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::Keybindings::KeybindingsKeybindings as Keybindings;

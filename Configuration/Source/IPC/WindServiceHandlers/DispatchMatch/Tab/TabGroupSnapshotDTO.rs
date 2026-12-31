@@ -21,6 +21,6 @@ pub(super) fn Fn(
 use serde_json::{Value, json};
 
 use super::{
-	TabSnapshot::Struct as TabSnapshot,
+	TabSnapshot::TabTabSnapshot as TabSnapshot,
 	TabSnapshotDTO::Fn as TabSnapshotDTO,
 };

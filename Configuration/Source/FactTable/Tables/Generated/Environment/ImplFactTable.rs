@@ -1,6 +1,6 @@
 //! # LibraryMountain::FactTable::Tables::Generated::Environment::ImplFactTable
 
-impl crate::FactTable::Contract::Trait::Trait for super::Struct {
+impl crate::FactTable::Contract::Trait::FactTableContract for super::GeneratedEnvironment {
 	const NAME:&'static str = "Environment";
 
 	type Row = (&'static str, &'static str);

@@ -12,7 +12,7 @@
 //!   `FolderQuery` from it.
 
 /// The workspace the boot path resolved before state and window creation.
-pub struct Struct {
+pub struct CLIParseOutcomeRow {
 
 	/// Resolved single-folder directories; empty in workspace-file mode.
 	pub Folders:Vec<std::path::PathBuf>,
@@ -22,7 +22,7 @@ pub struct Struct {
 
 	/// Folders parsed from `WorkspaceFile`; empty in single-folder mode.
 	pub WorkspaceFolders:Vec<
-		crate::Environment::Workspace::WorkspaceProvider::ToWorkspaceFolders::Folder::Struct,
+		crate::Environment::Workspace::WorkspaceProvider::ToWorkspaceFolders::Folder::ToWorkspaceFoldersFolder,
 
 	>,
 

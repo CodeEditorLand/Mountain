@@ -16,4 +16,4 @@ pub(crate) fn Fn() -> &'static Mutex<Option<Owned>> {
 
 use parking_lot::Mutex;
 
-use super::{Owned::Struct as Owned, OwnedCell::Static as OwnedCell};
+use super::{Owned::StateOwned as Owned, OwnedCell::Static as OwnedCell};

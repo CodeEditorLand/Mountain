@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Identifiers: Identifiers
 
-impl Struct {
+impl TerminalsTerminalState {
 	/// Returns every active terminal identifier in ascending id order.
 	///
 	/// Synchronous in both modes: default mode scans the locked map; reactor
@@ -37,8 +37,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::TerminalState::Struct,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState,
 	},
 	dev_log,
 };

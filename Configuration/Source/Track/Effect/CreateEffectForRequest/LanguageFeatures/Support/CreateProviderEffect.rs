@@ -20,7 +20,7 @@
 pub fn Fn(
 	Parameters:&Value,
 
-	ProviderKind:ProviderType::Enum,
+	ProviderKind:ProviderType::DTOProviderType,
 ) -> Option<Result<MappedEffect, String>> {
 	let (Handle, Selector, ExtensionID, Options) = match Parameters {
 		Value::Object(Object) => {
@@ -114,7 +114,7 @@ pub fn Fn(
 			.await;
 
 		if let Some(LifecycleKind) =
-			Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)
+			Lifecycle::Types::Kind::TypesKindEnum::FromProvider(ProviderKind)
 		{
 			Lifecycle::Registry::Lifecycle::ProviderRegistered::Fn(
 				Handle,
@@ -137,8 +137,8 @@ use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::{Value, json};
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
-	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
+	Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	dev_log,
 };

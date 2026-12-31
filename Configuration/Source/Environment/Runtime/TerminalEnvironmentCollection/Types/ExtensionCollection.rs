@@ -5,7 +5,7 @@
 /// Each extension gets one `ExtensionCollection` holding its mutations along
 /// with persistence and description metadata.
 #[derive(Clone, Default)]
-pub struct Struct {
+pub struct TypesExtensionCollection {
 	/// Whether these mutations survive a window reload.
 	pub Persistent:bool,
 
@@ -21,4 +21,4 @@ use std::sync::OnceLock;
 use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 
-use super::Mutator::Struct as Mutator;
+use super::Mutator::TypesMutator as Mutator;

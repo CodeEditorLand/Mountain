@@ -9,12 +9,12 @@
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Provider:ProviderType::Enum,
+	Provider:ProviderType::DTOProviderType,
 
 	Item:&Value,
 
 	Method:&str,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::super::super::super::ProviderLookup::Lookup::ReconcileLifecycle::Fn(Environment);
 
 	let SessionID = Item
@@ -86,7 +86,7 @@ pub(crate) async fn Fn(
 		return Ok(None);
 	};
 
-	if let Some(Kind) = super::super::super::super::super::Lifecycle::Types::Kind::Enum::FromProvider(Provider) {
+	if let Some(Kind) = super::super::super::super::super::Lifecycle::Types::Kind::TypesKindEnum::FromProvider(Provider) {
 		super::super::super::super::super::Lifecycle::EnsureProvider(Registration.Handle, Kind);
 	}
 
@@ -106,5 +106,5 @@ use Common::{
 use serde_json::Value;
 use url::Url;
 
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;
 use super::{TextOf::Fn as TextOf, URLOf::Fn as URLOf};

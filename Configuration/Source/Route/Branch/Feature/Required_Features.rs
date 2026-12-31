@@ -7,7 +7,7 @@
 /// `Server_Branch` → `RouteServer`, `Opens_Window` → `RouteWindow`,
 /// `Embedded_Branch` → `RouteEmbedded`, `Uses_Channel_Server` → `RouteIPC`,
 /// `Spawns_Cocoon` or `Uses_gRPC_Renderer` → `RouteCocoon`.
-pub fn Fn(Route:&Struct) -> Vec<&'static str> {
+pub fn Fn(Route:&RouteRecordRow) -> Vec<&'static str> {
 	let mut Features:Vec<&'static str> = Vec::new();
 
 	if Server_Branch::Fn(Route) {
@@ -42,4 +42,4 @@ pub fn Fn(Route:&Struct) -> Vec<&'static str> {
 	Features
 }
 
-use crate::Route::Record::Struct;
+use crate::Route::Record::RouteRecordRow;

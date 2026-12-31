@@ -10,7 +10,7 @@ pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	entry_identifier:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Disposing entry: {}",
@@ -54,18 +54,18 @@ pub(crate) async fn Fn(
 		json!({ "id": entry_identifier }),
 	)
 	.map_err(|error| {
-		Error_Common::Enum::UserInterfaceInteraction { Reason:error }
+		Error_Common::ErrorCommon::UserInterfaceInteraction { Reason:error }
 	})
 }
 
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-	StatusBar::DTO::Struct,
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
+	StatusBar::DTO::StatusBarDTORow,
 };
 use serde_json::{Value, json};
 

@@ -1,6 +1,6 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::RegisterOperation: operation registration
 
-impl Struct {
+impl CocoonCocoonService {
 	/// Registers `request_id` and returns its cancellation token.
 	pub async fn RegisterOperation(
 		&self,
@@ -22,4 +22,4 @@ impl Struct {
 }
 
 use crate::dev_log;
-use super::super::Struct;
+use super::super::CocoonCocoonService;

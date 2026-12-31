@@ -2,7 +2,7 @@
 
 use crate::Generated::RPC::{Dispatch as Dispatch_Row, HANDLERS};
 
-use super::Outcome::Enum as Outcome;
+use super::Outcome::DispatchOutcomeEnum as Outcome;
 
 /// Resolves a shape-level handler row for `Shape` and attaches `Dispatch`.
 pub(super) fn Fn(

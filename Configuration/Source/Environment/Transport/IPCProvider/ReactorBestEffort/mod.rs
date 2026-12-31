@@ -78,7 +78,7 @@ pub use BestEffortMetrics_Impl::BestEffortMetrics;
 #[path = "Config.rs"]
 mod Config_Impl;
 
-pub use Config_Impl::Config;
+pub use Config_Impl::Configuration;
 
 pub mod Diagnostics;
 

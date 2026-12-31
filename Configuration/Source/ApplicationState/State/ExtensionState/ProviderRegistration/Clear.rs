@@ -16,7 +16,7 @@
 //!   extension host is launched so language providers registered by the dead
 //!   host are never returned to the next session.
 
-impl Struct {
+impl ExtensionStateProviderRegistrationRow {
 	/// Removes every registered language provider.
 	///
 	/// Default mode only: synchronous in-place removal of every handle.
@@ -79,6 +79,6 @@ impl Struct {
 }
 
 use crate::{
-	ApplicationState::State::ExtensionState::ProviderRegistration::Struct,
+	ApplicationState::State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow,
 	dev_log,
 };

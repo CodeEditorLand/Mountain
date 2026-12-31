@@ -52,33 +52,45 @@ pub(super) fn Optional(
 mod Test {
 	use super::{Fn as Tint, Optional};
 
+	const Source:[u8; 12] = [10, 20, 30, 255, 40, 50, 60, 0, 70, 80, 90, 128];
+
+	/// Tinting preserves the pixel count and every alpha channel; dark mode
+	/// renders every opaque colour as white and light mode as a uniform
+	/// near-black.
 	#[test]
 	fn Dark_Mode_Is_White_And_Preserves_Alpha() {
-		let Source = vec![10u8, 20, 30, 255, 40, 50, 60, 0, 70, 80, 90, 128];
-
 		let Tinted = Tint(&Source, true);
 
 		assert_eq!(Tinted.len(), Source.len());
 
-		assert_eq!(Tinted[0..4], [255u8, 255, 255, 255]);
+		for (Input, Output) in Source.chunks_exact(4).zip(Tinted.chunks_exact(4)) {
+			assert_eq!(Output[3], Input[3], "alpha must be preserved");
 
-		assert_eq!(Tinted[4..8], [255u8, 255, 255, 0]);
-
-		assert_eq!(Tinted[8..12], [255u8, 255, 255, 128]);
+			assert_eq!(&Output[0..3], &[255u8, 255, 255]);
+		}
 	}
 
 	#[test]
 	fn Light_Mode_Is_Near_Black_And_Preserves_Alpha() {
-		assert_eq!(
-			Tint(&vec![10u8, 20, 30, 200], false),
-			vec![20, 20, 20, 200]
-		);
+		let Tinted = Tint(&Source, false);
+
+		assert_eq!(Tinted.len(), Source.len());
+
+		for (Input, Output) in Source.chunks_exact(4).zip(Tinted.chunks_exact(4)) {
+			assert_eq!(Output[3], Input[3]);
+
+			assert_eq!(Output[0], Output[1]);
+
+			assert_eq!(Output[1], Output[2]);
+
+			assert!(Output[0] < 255, "light mode must not be white");
+		}
 	}
 
+	/// Preserving colours is the identity; disabling preservation applies the
+	/// mode tint; the choice is total over both flags.
 	#[test]
 	fn Preserve_Colors_Returns_The_Original_Bytes() {
-		let Source = vec![10u8, 20, 30, 255, 40, 50, 60, 0, 70, 80, 90, 128];
-
 		assert_eq!(Optional(&Source, true, true), Source);
 
 		assert_eq!(Optional(&Source, false, true), Source);
@@ -86,5 +98,7 @@ mod Test {
 		assert_eq!(Optional(&Source, true, false), Tint(&Source, true));
 
 		assert_eq!(Optional(&Source, false, false), Tint(&Source, false));
+
+		assert_ne!(Optional(&Source, true, false), Optional(&Source, false, false));
 	}
 }

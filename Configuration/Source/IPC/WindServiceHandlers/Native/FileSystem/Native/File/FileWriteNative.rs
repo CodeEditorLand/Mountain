@@ -49,7 +49,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Start = Clock.Uptime();
 
-	Async::Adapter::New(Local::Struct::New())
+	Async::Adapter::New(Local::PortLocal::New())
 		.Write(std::path::Path::new(&Path), &Bytes)
 		.await
 		.map_err(|E| format!("Failed to write file: {} (path: {})", E, Path))?;
@@ -74,7 +74,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		)
 	});
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelSaved".to_string(),
@@ -125,7 +125,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
-use Hosted::File::Port::{Async, Async::Trait as _, Local};
+use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,

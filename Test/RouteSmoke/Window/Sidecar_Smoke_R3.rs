@@ -3,9 +3,9 @@
 #[test]
 fn Fn() {
 	for (Name, Workbench_Value) in [
-		("Sidecar", Workbench::Enum::Enum::Static),
-		("Sky", Workbench::Enum::Enum::Sky),
-		("Bundled", Workbench::Enum::Enum::Bundled),
+		("Sidecar", Workbench::Enum::DimensionWorkbench::Static),
+		("Sky", Workbench::Enum::DimensionWorkbench::Sky),
+		("Bundled", Workbench::Enum::DimensionWorkbench::Bundled),
 	] {
 		let Route = Route::Lookup::Preset::Fn(Name)
 			.unwrap_or_else(|| panic!("preset {Name}"));
@@ -16,17 +16,17 @@ fn Fn() {
 			"{Name} must validate"
 		);
 
-		assert_eq!(Route.Shell, Shell::Enum::Enum::Tauri, "{Name}");
+		assert_eq!(Route.Shell, Shell::Enum::DimensionShell::Tauri, "{Name}");
 
 		assert_eq!(Route.Workbench, Workbench_Value, "{Name}");
 
 		assert_eq!(
 			Route.ExtensionHost,
-			ExtensionHost::Enum::Enum::CocoonNode,
+			ExtensionHost::Enum::DimensionExtensionHost::CocoonNode,
 			"{Name}"
 		);
 
-		assert_eq!(Route.Transport, Transport::Enum::Enum::TauriIPC, "{Name}");
+		assert_eq!(Route.Transport, Transport::Enum::DimensionTransportEnum::TauriIPC, "{Name}");
 
 		assert_eq!(
 			Route.Compile,
@@ -48,7 +48,7 @@ fn Fn() {
 		// Sky keeps the legacy TauriMainProcessService bridge; the vanilla
 		// TauriIPC workbench routes (Sidecar/Bundled) use the R5 channel
 		// server.
-		if Workbench_Value == Workbench::Enum::Enum::Sky {
+		if Workbench_Value == Workbench::Enum::DimensionWorkbench::Sky {
 			assert!(
 				!Route::Branch::Predicate::Uses_Channel_Server::Fn(&Route),
 				"{Name}"
@@ -112,7 +112,7 @@ use LibraryMountain::{
 };
 
 use crate::Support::{
-	ChildGuard::Struct::Struct as Child_Guard,
+	ChildGuard::Struct::SupportChildGuard as Child_Guard,
 	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
 	Rest_File::Fn as Rest_File,
 };

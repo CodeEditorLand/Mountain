@@ -2,7 +2,7 @@
 
 /// The process-local lifecycle registry.
 #[derive(Default)]
-pub(crate) struct Struct {
+pub(crate) struct TypesRegistryRow {
 	/// Registered providers by handle.
 	pub(crate) Providers:bbtree::unsync::BBTreeMap<u32, Provider>,
 
@@ -20,8 +20,8 @@ use serde_json::Value;
 
 use crate::dev_log;
 use super::{
-	InlineList::Struct as InlineList,
-	Kind::Enum as Kind,
-	Provider::Struct as Provider,
-	Session::Struct as Session,
+	InlineList::TypesInlineList as InlineList,
+	Kind::TypesKindEnum as Kind,
+	Provider::TypesProvider as Provider,
+	Session::TypesSession as Session,
 };

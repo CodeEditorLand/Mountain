@@ -44,8 +44,8 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 
 		if let Some(Options) = OptionsOf::Fn(&DTO) {
 			match DTO.ProviderType {
-				ProviderType::Enum::SemanticTokens
-				| ProviderType::Enum::DocumentRangeSemanticTokens => {
+				ProviderType::DTOProviderType::SemanticTokens
+				| ProviderType::DTOProviderType::DocumentRangeSemanticTokens => {
 					if let Some(Legend) = LegendOf::Fn(Options) {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object.insert("legend".to_string(), Legend);
@@ -53,7 +53,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 					}
 				},
 
-				ProviderType::Enum::Completion => {
+				ProviderType::DTOProviderType::Completion => {
 					let Triggers = TriggerCharactersOf::Fn(Options);
 
 					for Trigger in &Triggers {
@@ -70,7 +70,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 					}
 				},
 
-				ProviderType::Enum::SignatureHelp => {
+				ProviderType::DTOProviderType::SignatureHelp => {
 					let (Triggers, Retriggers) =
 						SignatureMetadataOf::Fn(Options);
 
@@ -99,7 +99,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 					}
 				},
 
-				ProviderType::Enum::OnTypeFormatting => {
+				ProviderType::DTOProviderType::OnTypeFormatting => {
 					let Triggers = TriggerCharactersOf::Fn(Options);
 
 					for Trigger in &Triggers {
@@ -116,7 +116,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 					}
 				},
 
-				ProviderType::Enum::DocumentDropEdit => {
+				ProviderType::DTOProviderType::DocumentDropEdit => {
 					if let Some(Metadata) = MetadataObjectOf::Fn(Options) {
 						let MIMEs =
 							StringsOf::Fn(Metadata.get("dropMimeTypes"));
@@ -153,7 +153,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 					}
 				},
 
-				ProviderType::Enum::DocumentPasteEdit => {
+				ProviderType::DTOProviderType::DocumentPasteEdit => {
 					if let Some(Metadata) = MetadataObjectOf::Fn(Options) {
 						let PasteMIMEs =
 							StringsOf::Fn(Metadata.get("pasteMimeTypes"));
@@ -202,7 +202,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 					}
 				},
 
-				ProviderType::Enum::CodeAction => {
+				ProviderType::DTOProviderType::CodeAction => {
 					if let Some(Metadata) = MetadataObjectOf::Fn(Options) {
 						let Kinds = StringsOf::Fn(
 							Metadata
@@ -265,7 +265,7 @@ use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
 use super::{

@@ -28,7 +28,7 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 
 	let connection_id = connection_id.to_string();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut interval = tokio::time::interval(Duration::from_secs(30));
 
 		loop {
@@ -72,5 +72,5 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 
 use std::time::Duration;
 
-use super::super::Connection::ConnectionPool::Struct as ConnectionPool;
+use super::super::Connection::ConnectionPool::ConnectionConnectionPool as ConnectionPool;
 use crate::dev_log;

@@ -21,7 +21,7 @@ pub fn Fn() -> Suite {
 	{
 
 		use crate::{
-			ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct as DiagnosticsState,
+			ApplicationState::State::FeatureState::Diagnostics::Diagnostics::DiagnosticsDiagnostics as DiagnosticsState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 		use super::Check::Fn as Verify;
@@ -348,6 +348,6 @@ pub fn Fn() -> Suite {
 	}
 }
 
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use bbtree::unsync::BBTreeMap;

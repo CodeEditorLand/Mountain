@@ -94,7 +94,7 @@
 //!   invoke the same routes directly through `cocoon:request`.
 
 #[async_trait]
-impl Notebook::Trait for MountainEnvironment {
+impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	/// Opens (or returns) the notebook document at `URI`.
 	async fn OpenNotebookDocument(
 		&self,
@@ -102,7 +102,7 @@ impl Notebook::Trait for MountainEnvironment {
 		URI:Url,
 
 		Options:Option<Value>,
-	) -> Result<Url, Error_Common::Enum> {
+	) -> Result<Url, Error_Common::ErrorCommon> {
 		let Key = URI.to_string();
 
 		let State = &self.ApplicationState.Feature.MainThread.Notebooks;
@@ -238,7 +238,7 @@ impl Notebook::Trait for MountainEnvironment {
 		&self,
 
 		URI:Url,
-	) -> Result<bool, Error_Common::Enum> {
+	) -> Result<bool, Error_Common::ErrorCommon> {
 		let Key = URI.to_string();
 
 		if let Some(RunTime) = self
@@ -252,7 +252,7 @@ impl Notebook::Trait for MountainEnvironment {
 				&json!(Key),
 			)
 			.await
-			.map_err(|Error| Error_Common::Enum::IPCError {
+			.map_err(|Error| Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Notebook.SaveNotebookDocument failed: {}",
 
@@ -290,7 +290,7 @@ impl Notebook::Trait for MountainEnvironment {
 		Version:i64,
 
 		Changes:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Key = URI.to_string();
 
 		let State = &self.ApplicationState.Feature.MainThread.Notebooks;
@@ -353,7 +353,7 @@ impl Notebook::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 
 		Options:Option<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
 			.Feature
@@ -364,7 +364,7 @@ impl Notebook::Trait for MountainEnvironment {
 				&format!("serializer:{}", ProviderHandle),
 				&SideCarIdentifier,
 			) {
-			return Err(Error_Common::Enum::ProviderRegistration {
+			return Err(Error_Common::ErrorCommon::ProviderRegistration {
 				ProviderType:"NotebookSerializer".to_string(),
 
 				Reason:Refusal.Message,
@@ -397,7 +397,7 @@ impl Notebook::Trait for MountainEnvironment {
 		ControllerID:String,
 
 		Label:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
 			.Feature
@@ -408,7 +408,7 @@ impl Notebook::Trait for MountainEnvironment {
 				&format!("controller:{}", ControllerID),
 				"Mountain/Notebooks",
 			) {
-			return Err(Error_Common::Enum::ProviderRegistration {
+			return Err(Error_Common::ErrorCommon::ProviderRegistration {
 				ProviderType:"NotebookController".to_string(),
 
 				Reason:Refusal.Message,
@@ -437,7 +437,7 @@ impl Notebook::Trait for MountainEnvironment {
 		RendererID:String,
 
 		Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
 			.Feature
@@ -448,7 +448,7 @@ impl Notebook::Trait for MountainEnvironment {
 				&format!("renderer:{}", RendererID),
 				"Mountain/Notebooks",
 			) {
-			return Err(Error_Common::Enum::ProviderRegistration {
+			return Err(Error_Common::ErrorCommon::ProviderRegistration {
 				ProviderType:"NotebookRenderer".to_string(),
 
 				Reason:Refusal.Message,
@@ -476,7 +476,7 @@ impl Notebook::Trait for MountainEnvironment {
 		NotebookType:String,
 
 		ProviderHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
 			.Feature
@@ -487,7 +487,7 @@ impl Notebook::Trait for MountainEnvironment {
 				&format!("statusbar:{}", ProviderHandle),
 				"Mountain/Notebooks",
 			) {
-			return Err(Error_Common::Enum::ProviderRegistration {
+			return Err(Error_Common::ErrorCommon::ProviderRegistration {
 				ProviderType:"NotebookCellStatusBarProvider".to_string(),
 
 				Reason:Refusal.Message,
@@ -519,7 +519,7 @@ impl Notebook::Trait for MountainEnvironment {
 		NotebookType:String,
 
 		ProviderHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
 			.Feature
@@ -530,7 +530,7 @@ impl Notebook::Trait for MountainEnvironment {
 				&format!("kernel:{}", ProviderHandle),
 				"Mountain/Notebooks",
 			) {
-			return Err(Error_Common::Enum::ProviderRegistration {
+			return Err(Error_Common::ErrorCommon::ProviderRegistration {
 				ProviderType:"NotebookKernelSourceActionProvider".to_string(),
 
 				Reason:Refusal.Message,
@@ -560,7 +560,7 @@ impl Notebook::Trait for MountainEnvironment {
 		&self,
 
 		RendererID:String,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Notebooks;
 
 		let Handle = crate::MainThreadNext!(State.NextMessagingID) as u32;
@@ -583,7 +583,7 @@ impl Notebook::Trait for MountainEnvironment {
 	/// Returns every open notebook document.
 	async fn GetNotebookDocuments(
 		&self,
-	) -> Result<Vec<NotebookDocument>, Error_Common::Enum> {
+	) -> Result<Vec<NotebookDocument>, Error_Common::ErrorCommon> {
 		let Registry =
 			&self.ApplicationState.Feature.MainThread.Notebooks.Documents;
 
@@ -606,7 +606,7 @@ impl Notebook::Trait for MountainEnvironment {
 		&self,
 
 		URI:Url,
-	) -> Result<Option<NotebookDocument>, Error_Common::Enum> {
+	) -> Result<Option<NotebookDocument>, Error_Common::ErrorCommon> {
 		let Key = URI.to_string();
 
 		let Path = URI.path().to_string();
@@ -658,7 +658,7 @@ impl Notebook::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onDidOpenNotebookDocument",
 			ListenerHandle,
@@ -672,7 +672,7 @@ impl Notebook::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onDidChangeNotebookDocument",
 			ListenerHandle,
@@ -686,7 +686,7 @@ impl Notebook::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onWillSaveNotebookDocument",
 			ListenerHandle,
@@ -700,7 +700,7 @@ impl Notebook::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onDidSaveNotebookDocument",
 			ListenerHandle,
@@ -714,7 +714,7 @@ impl Notebook::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onDidCloseNotebookDocument",
 			ListenerHandle,
@@ -728,7 +728,7 @@ impl Notebook::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onDidChangeNotebookCellExecutionState",
 			ListenerHandle,
@@ -749,7 +749,7 @@ impl Notebook::Trait for MountainEnvironment {
 		ViewTypeFileTargets:Value,
 
 		OtherViewTypeFileTargets:Value,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			"ExtHostNotebook$searchInNotebooks".to_string(),
@@ -763,7 +763,7 @@ impl Notebook::Trait for MountainEnvironment {
 		)
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Notebook.SearchInNotebooks failed: {}",
 					Error
@@ -781,7 +781,7 @@ impl Notebook::Trait for MountainEnvironment {
 		NotebookURI:String,
 
 		CellHandles:Vec<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			"ExtHostNotebookKernels$executeCells".to_string(),
@@ -791,7 +791,7 @@ impl Notebook::Trait for MountainEnvironment {
 		.await
 		.map(|_| ())
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!("Notebook.ExecuteCells failed: {}", Error),
 			}
 		})
@@ -806,7 +806,7 @@ impl Notebook::Trait for MountainEnvironment {
 		NotebookURI:String,
 
 		CellHandles:Vec<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
 			"ExtHostNotebookKernels$cancelCells".to_string(),
@@ -816,7 +816,7 @@ impl Notebook::Trait for MountainEnvironment {
 		.await
 		.map(|_| ())
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!("Notebook.CancelCells failed: {}", Error),
 			}
 		})
@@ -835,10 +835,10 @@ use Common::{
 	Notebook,
 	Notebook::DTO::{
 		Cell::{
-			NotebookCell::Struct as NotebookCell,
-			NotebookCellKind::Enum as NotebookCellKind,
+			NotebookCell::CellNotebookCell as NotebookCell,
+			NotebookCellKind::CellNotebookCellKind as NotebookCellKind,
 		},
-		Document::NotebookDocument::Struct as NotebookDocument,
+		Document::NotebookDocument::DocumentNotebookDocument as NotebookDocument,
 	},
 };
 use async_trait::async_trait;
@@ -847,4 +847,4 @@ use tauri::Manager;
 use url::Url;
 
 use super::{MountainEnvironment, SubscriptionProvider};
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

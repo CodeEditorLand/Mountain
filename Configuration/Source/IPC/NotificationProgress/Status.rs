@@ -98,10 +98,10 @@ pub enum HistoryKind {
 	/// Explicit `Cancel`.
 	Cancelled,
 
-	/// Lazy expiry past `Config::TtlMs`.
+	/// Lazy expiry past `Configuration::TtlMs`.
 	Expired,
 
-	/// Evicted to stay within `Config::MaxActive`.
+	/// Evicted to stay within `Configuration::MaxActive`.
 	Evicted,
 
 	/// Restarted by a duplicate `Begin` for the same id.

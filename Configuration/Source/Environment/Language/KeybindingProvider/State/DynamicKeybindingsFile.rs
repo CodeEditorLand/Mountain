@@ -14,11 +14,11 @@ pub(crate) const Schema:&str = "dynamic-keybindings";
 use std::sync::Arc;
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 	Keybinding,
-	Keybinding::Trait as _,
+	Keybinding::WorkbenchKeybinding as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -27,10 +27,10 @@ use tauri::{Emitter, Manager};
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
-		KeybindingEntry::Struct as KeybindingEntry,
-		ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+		KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
+		ResolvedKeybindingStamp::KeybindingsResolvedKeybindingStamp as ResolvedKeybindingStamp,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,
 };

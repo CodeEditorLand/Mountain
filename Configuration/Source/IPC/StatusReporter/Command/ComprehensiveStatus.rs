@@ -52,8 +52,8 @@ use tauri::Manager;
 
 use crate::{
 	IPC::StatusReporter::{
-		ComprehensiveStatusReport::Struct as ComprehensiveStatusReport,
-		Reporter::{Generate, Read, Struct as Reporter},
+		ComprehensiveStatusReport::ReportComprehensiveStatusReport as ComprehensiveStatusReport,
+		Reporter::{Generate, Read, StatusReporterReporter as Reporter},
 	},
 	dev_log,
 };

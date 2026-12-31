@@ -27,4 +27,4 @@ fn Fn() {
 	assert!(!Session.Cancel(7), "completed ids are unknown");
 }
 
-use super::{super::Admission::Struct as Table, Admit};
+use super::{super::Admission::SessionAdmissionRow as Table, Admit};

@@ -22,8 +22,8 @@ pub async fn Fn(
 
 	WorkSpaceConfigurationPath:Option<std::path::PathBuf>,
 
-	Route:crate::Route::Record::Struct,
-) -> Option<super::Prepared::Struct> {
+	Route:crate::Route::Record::RouteRecordRow,
+) -> Option<super::Prepared::StatePrepared> {
 	// ---------------------------------------------------------------------
 	// [Boot] [Telemetry] Hydrate runtime env from compile-baked
 	// Constants so spawned children (Cocoon Node, Sky webview)
@@ -38,7 +38,7 @@ pub async fn Fn(
 	// span enrichment and emits the session-start span. No-op in
 	// release builds or when the OTLP gate is closed.
 	// ---------------------------------------------------------------------
-	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Mountain)
+	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::TelemetryTier::Mountain)
 		.await;
 
 	// ---------------------------------------------------------------------
@@ -59,7 +59,7 @@ pub async fn Fn(
 	// extension host receive the same workspace identity. See CLIParse::Fn.
 	// -------------------------------------------------------------------
 	{
-		use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+		use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO;
 
 		let Launch = crate::Binary::Initialize::CLIParse::Fn(
 			InitialFolders,
@@ -221,7 +221,7 @@ pub async fn Fn(
 
 	let LocalhostURL = BuildPortURL(ServerPort);
 
-	Some(super::Prepared::Struct {
+	Some(super::Prepared::StatePrepared {
 		AppStateArc:AppStateArcForClosure,
 		Scheduler,
 		ServerPort,
@@ -233,14 +233,14 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Echo::Scheduler::{
-	Builder::Struct as SchedulerBuilder,
-	Struct as Scheduler,
+	Builder::SchedulerBuilder as SchedulerBuilder,
+	EchoScheduler as Scheduler,
 };
 
 use crate::{
 	ApplicationState::State::ApplicationState::{
-		SharedApplicationState::Type as SharedApplicationState,
-		Struct as ApplicationState,
+		SharedApplicationState::ApplicationStateSharedApplicationState as SharedApplicationState,
+		StateApplicationState as ApplicationState,
 	},
 	Binary::Initialize::PortSelector::{
 		BuildURL::Fn as BuildPortURL,

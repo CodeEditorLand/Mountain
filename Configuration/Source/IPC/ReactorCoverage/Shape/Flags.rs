@@ -14,7 +14,7 @@
 //!   tables; arguments are never inspected.
 
 use Reactor::Coverage::Flags;
-use Common::IPC::Channel::Priority::Enum as Lane;
+use Common::IPC::Channel::Priority::ChannelPriorityEnum as Lane;
 
 /// Build the metadata flags for `command`.
 pub fn Fn(command:&str) -> Flags {

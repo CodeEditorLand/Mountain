@@ -113,10 +113,10 @@ pub(crate) fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use serde_json::{Value, json};
 use tauri::Emitter;

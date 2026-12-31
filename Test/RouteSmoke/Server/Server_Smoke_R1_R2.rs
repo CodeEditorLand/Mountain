@@ -12,7 +12,7 @@ fn Fn() {
 			"{Name} must validate"
 		);
 
-		assert_eq!(Route.Workbench, Workbench::Enum::Enum::Server, "{Name}");
+		assert_eq!(Route.Workbench, Workbench::Enum::DimensionWorkbench::Server, "{Name}");
 
 		assert!(Route::Branch::Predicate::Server_Branch::Fn(&Route), "{Name}");
 
@@ -170,7 +170,7 @@ use LibraryMountain::{
 };
 
 use crate::Support::{
-	ChildGuard::Struct::Struct as Child_Guard,
+	ChildGuard::Struct::SupportChildGuard as Child_Guard,
 	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
 	Rest_File::Fn as Rest_File,
 };

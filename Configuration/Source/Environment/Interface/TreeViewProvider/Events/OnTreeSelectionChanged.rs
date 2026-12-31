@@ -28,7 +28,7 @@ pub(crate) async fn Fn(
 	view_identifier:String,
 
 	selected_handles:Vec<String>,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Selection changed in view '{}': {} items selected",
@@ -37,7 +37,7 @@ pub(crate) async fn Fn(
 	);
 
 	if !env.ApplicationState.Feature.TreeViews.Contains(&view_identifier) {
-		return Err(Error_Common::Enum::TreeViewProviderNotFound {
+		return Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
 			ViewIdentifier:view_identifier,
 		});
 	}
@@ -65,7 +65,7 @@ pub(crate) async fn Fn(
 			}),
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::UserInterfaceInteraction {
+			Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:format!(
 					"Failed to emit selection changed event: {}",
 					Error

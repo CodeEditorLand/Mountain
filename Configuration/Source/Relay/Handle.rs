@@ -6,7 +6,8 @@
 pub fn Fn(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	if crate::Surface::Projection::Surfaces::Rows()
 		.iter()
-		.find(|Row| Row.Surface == Surface)?
+		.find(|Row| Row.Body.Member == Surface)?
+		.Body
 		.Provider
 		!= "Passthrough"
 	{

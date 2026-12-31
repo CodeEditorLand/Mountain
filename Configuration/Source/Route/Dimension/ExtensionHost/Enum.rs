@@ -1,23 +1,4 @@
-//! # LibraryMountain::Route::Dimension::ExtensionHost::Enum: extension-host values
+//! # LibraryMountain::Route::Dimension::ExtensionHost::Enum: ExtensionHost dimension values (canonical Common enum re-export)
 
-/// Extension-host values.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
-	/// Vanilla `extensionHostProcess.js` forked by the vanilla server.
-	ServerNode,
-
-	/// Vanilla `extensionHostProcess.js` spawned by the Cocoon shim.
-	CocoonNode,
-
-	/// Cocoon shim imports the vanilla extension host in-process.
-	CocoonInProcess,
-
-	/// Grove WASM extension host (optional, parity unfinished).
-	GroveWASM,
-
-	/// `extensionHostWorker.js` (web extensions only).
-	WebWorker,
-
-	/// No extension host.
-	None,
-}
+/// The ExtensionHost dimension enum, owned by Common::Domain::Route::Dimension::ExtensionHost.
+pub use Common::Domain::Route::Dimension::ExtensionHost::Enum as Enum;

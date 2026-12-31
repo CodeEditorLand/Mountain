@@ -64,7 +64,7 @@ pub(in crate::Command::LanguageFeature) async fn ProvideCodeActionsImpl(
 
 use Common::{
 	Error::Common as Error_Common,
-	LanguageFeature::Registry::Trait as _,
+	LanguageFeature::Registry::ContractRegistryTrait as _,
 };
 use serde_json::Value;
 use tauri::{AppHandle, Wry};

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::UIState::RemovePendingRequest: RemovePendingRequest
 
 #[cfg(not(feature = "ReactorUIState"))]
-impl Struct {
+impl StateUIState {
 	/// Removes a pending user interface request by its ID.
 	pub fn RemovePendingRequest(
 		&self,
@@ -9,7 +9,7 @@ impl Struct {
 		id:&str,
 	) -> Option<
 		tokio::sync::oneshot::Sender<
-			Result<serde_json::Value, Error_Common::Enum>,
+			Result<serde_json::Value, Error_Common::ErrorCommon>,
 		>,
 	> {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
@@ -21,7 +21,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorUIState")]
-impl Struct {
+impl StateUIState {
 	/// Removes a pending user interface request by its ID.
 	///
 	/// # Reactor mode
@@ -36,7 +36,7 @@ impl Struct {
 		id:&str,
 	) -> Option<
 		tokio::sync::oneshot::Sender<
-			Result<serde_json::Value, Error_Common::Enum>,
+			Result<serde_json::Value, Error_Common::ErrorCommon>,
 		>,
 	> {
 		dev_log!("window", "[UIState] Pending UI request removed: {}", id);
@@ -52,5 +52,5 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 use Common::Error::Common as Error_Common;
 
-use crate::{ApplicationState::State::UIState::Struct, dev_log};
+use crate::{ApplicationState::State::UIState::StateUIState, dev_log};
 

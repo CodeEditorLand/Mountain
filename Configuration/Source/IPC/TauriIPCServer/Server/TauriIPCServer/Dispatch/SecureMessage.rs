@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerTauriIPCServer {
 	/// Deserialises an encrypted message, decrypts it on a fresh
 	/// `SecureMessageChannel` and dispatches it.
 	///

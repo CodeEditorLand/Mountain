@@ -16,7 +16,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 
 	_log_prefix:&str,
 ) -> Result<Value, String> {
-	let provider:Arc<dyn Configuration::Provider::Trait> =
+	let provider:Arc<dyn Configuration::Provider::ConfigurationProvider> =
 		run_time.Environment.Require();
 
 	// Initialized -> ValueUpdated: the provider persists the value (or updates
@@ -39,10 +39,10 @@ use std::sync::Arc;
 
 use Common::{
 	Configuration,
-	Configuration::Provider::Trait as _,
-	Environment::Requires::Trait as _,
+	Configuration::Provider::ConfigurationProvider as _,
+	Environment::Requires::EnvironmentRequires as _,
 };
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-use super::super::Request::ConfigurationRequest::Struct as ConfigurationRequest;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
+use super::super::Request::ConfigurationRequest::RequestConfigurationRequest as ConfigurationRequest;

@@ -35,10 +35,10 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Message
 	})?;
 
-	let Parsed:Vec<Common::Agent::Directory::Type::Row::Struct> = Typed
+	let Parsed:Vec<Common::Agent::Directory::Type::Row::TypeRowRow> = Typed
 		.into_iter()
 		.map(|Each| {
-			Common::Agent::Directory::Type::Row::Struct {
+			Common::Agent::Directory::Type::Row::TypeRowRow {
 				Family:Each.Family,
 
 				Name:Each.Name,
@@ -220,7 +220,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 use quote::quote;
 
 use crate::{

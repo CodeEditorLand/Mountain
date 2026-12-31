@@ -75,6 +75,6 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use crate::ApplicationState::State::ExtensionState::ExtensionRegistry::Struct as ExtensionRegistry;
+use crate::ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow as ExtensionRegistry;
 
 use bbtree::unsync::BBTreeMap;

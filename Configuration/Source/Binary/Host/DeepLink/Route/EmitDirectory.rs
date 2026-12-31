@@ -76,9 +76,9 @@ use tauri::AppHandle;
 use url::Url;
 
 use crate::ApplicationState::{
-	DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	State::{
-		ApplicationState::Struct as ApplicationState,
+		ApplicationState::StateApplicationState as ApplicationState,
 		WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
 	},
 };

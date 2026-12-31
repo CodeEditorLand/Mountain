@@ -12,7 +12,7 @@
 //! - The CA is not used to sign this certificate; key generation, parsing and
 //!   config-build failures propagate as `anyhow::Error`.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Generate a self-signed server certificate for `hostname`
 	///
 	/// The CA is not used to sign this certificate. The certificate includes:
@@ -163,8 +163,8 @@ use anyhow::Result;
 use rustls::ServerConfig;
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;
 use crate::{
-	Binary::Build::Support::CertificateManager::ServerCertData::Struct as ServerCertData,
+	Binary::Build::Support::CertificateManager::ServerCertData::CertificateManagerServerCertData as ServerCertData,
 	dev_log,
 };

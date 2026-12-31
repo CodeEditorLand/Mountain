@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::AddBreakpoints: AddBreakpoints
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Inserts or replaces breakpoints from a `debug:addBreakpoints` call.
 	/// The stored `raw` field is returned by `GetBreakpoints` for
 	/// round-tripping the payload shape VS Code expects.
@@ -13,7 +13,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Inserts or replaces breakpoints from a `debug:addBreakpoints` call.
 	/// The stored `raw` field is returned by `GetBreakpoints` for
 	/// round-tripping the payload shape VS Code expects.
@@ -31,8 +31,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		BreakpointEntry::Struct as BreakpointEntry,
-		DebugState::Struct,
+		BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+		DebugState::DebugDebugStateRow,
 	},
 	dev_log,
 };

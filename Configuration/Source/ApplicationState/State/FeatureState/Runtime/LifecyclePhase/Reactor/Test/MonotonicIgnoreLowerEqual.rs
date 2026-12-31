@@ -76,7 +76,7 @@ fn Fn() {
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::{
 		Phase::Label as PhaseLabel,
-		Struct as Lifecycle,
+		RuntimeLifecyclePhaseRow as Lifecycle,
 	},
 	Lifecycle::{Eventually, Ready, Restored, Starting},
 };

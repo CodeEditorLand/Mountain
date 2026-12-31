@@ -4,7 +4,7 @@ use Hosted::ExtHostRPC::Split::Fn as Split;
 
 use crate::Generated::RPC::{Find_Dispatch, GAPS, HANDLERS, METHODS};
 
-use super::Outcome::Enum as Outcome;
+use super::Outcome::DispatchOutcomeEnum as Outcome;
 
 /// Classifies an exact `ExtHostRPC/<Shape>` or
 /// `ExtHostRPC/<Shape>/$<method>` surface.

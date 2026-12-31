@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Contains: Contains
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Checks if a webview exists.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Contains(&self, id:&str) -> bool {
@@ -20,8 +20,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-		State::FeatureState::Surface::Webviews::WebviewState::Struct,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewState::WebviewsWebviewState,
 	},
 	dev_log,
 };

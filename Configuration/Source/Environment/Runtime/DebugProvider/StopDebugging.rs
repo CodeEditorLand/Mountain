@@ -26,7 +26,7 @@ pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	SessionID:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"exthost",
 		"[DebugProvider] StopDebugging request for session '{}'",
@@ -42,7 +42,7 @@ pub(crate) async fn Fn(
 
 	match SessionEntry.as_ref() {
 		Some(Entry) => {
-			match Entry.StdinSender.as_ref() {
+			match Entry.Body.StdinSender.Sender() {
 				Some(Sender) => {
 					let DisconnectRequest = json!({
 						"arguments": { "restart": false, "terminateDebuggee": true },
@@ -91,7 +91,7 @@ pub(crate) async fn Fn(
 	{
 		let TargetSidecar = SessionEntry
 			.as_ref()
-			.map(|Entry| Entry.SideCarIdentifier.clone())
+			.map(|Entry| Entry.Body.SideCarIdentifier.clone())
 			.unwrap_or_else(|| "cocoon-main".to_string());
 
 		let StopMethod = format!(
@@ -101,7 +101,7 @@ pub(crate) async fn Fn(
 
 		match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 			&{
-				let Eliminated:Arc<dyn IPC::Provider::Trait> =
+				let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> =
 					Environment.Require();
 
 				Eliminated
@@ -159,14 +159,14 @@ pub(crate) async fn Fn(
 
 	let TerminationSidecar = SessionEntry
 		.as_ref()
-		.map(|Entry| Entry.SideCarIdentifier.clone())
+		.map(|Entry| Entry.Body.SideCarIdentifier.clone())
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
 	let TerminationDTO = match SessionEntry.as_ref() {
 		Some(Entry) => {
 			json!({
 				"id": SessionID.clone(),
-				"type": Entry.DebugType.clone(),
+				"type": Entry.Body.DebugType.clone(),
 			})
 		},
 
@@ -174,7 +174,7 @@ pub(crate) async fn Fn(
 	};
 
 	match {
-		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
 
 		Eliminated
 	}
@@ -222,10 +222,10 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use serde_json::json;
 use tauri::Emitter;

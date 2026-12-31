@@ -22,7 +22,7 @@ pub mod Description;
 
 /// A tagged health issue with a human-readable description.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum Enum {
+pub enum HealthStatusHealthIssue {
 	/// High latency, carrying its description.
 	HighLatency(String),
 

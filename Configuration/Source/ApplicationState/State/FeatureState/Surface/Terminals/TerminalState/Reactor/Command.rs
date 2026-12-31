@@ -24,10 +24,10 @@ use std::{path::PathBuf, sync::Arc};
 
 use tokio::sync::oneshot;
 
-use super::StartOutcome::Struct as StartOutcome;
+use super::StartOutcome::ReactorStartOutcome as StartOutcome;
 use crate::ApplicationState::{
-	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-	State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule,
+	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
 };
 
 /// Typed commands accepted by the terminal registry reactor.

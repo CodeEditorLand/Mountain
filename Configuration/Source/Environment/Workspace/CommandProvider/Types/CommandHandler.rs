@@ -5,7 +5,7 @@
 /// Commands are either implemented as native Rust functions or
 /// delegated to extension sidecar processes via RPC.
 #[Rail::gated]
-pub enum Enum<R:Runtime + 'static> {
+pub enum TypesCommandHandler<R:Runtime + 'static> {
 	/// A command handled by a native, asynchronous Rust function.
 	Native(
 		/// The native handler function.
@@ -43,7 +43,7 @@ pub enum Enum<R:Runtime + 'static> {
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use Common::{
-	Command::{Executor, Executor::Trait as _},
+	Command::{Executor, Executor::CommandExecutor as _},
 	Error::Common as Error_Common,
 	IPC::DTO::Target,
 };
@@ -54,8 +54,8 @@ use Vine::Client;
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 #[Rail::when("Capability/CommandRelay")]
-use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
+use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;

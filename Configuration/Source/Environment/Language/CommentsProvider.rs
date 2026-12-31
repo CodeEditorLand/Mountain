@@ -95,7 +95,7 @@
 //!   `$acceptCommentThreads` has no compiled ext-host method.
 
 #[async_trait]
-impl Comments::Trait for MountainEnvironment {
+impl Comments::ContractComments for MountainEnvironment {
 	/// Creates a comment controller and returns its handle.
 	async fn CreateCommentController(
 		&self,
@@ -103,7 +103,7 @@ impl Comments::Trait for MountainEnvironment {
 		ID:String,
 
 		Label:String,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		if ID.is_empty() {
 			return Err(Invalid::Fn(
 				"ID",
@@ -118,7 +118,7 @@ impl Comments::Trait for MountainEnvironment {
 		if let Err(Refusal) =
 			State.Registrations.Register_Comment(&Handle.to_string(), &ID)
 		{
-			return Err(Error_Common::Enum::ProviderRegistration {
+			return Err(Error_Common::ErrorCommon::ProviderRegistration {
 				ProviderType:"CommentController".to_string(),
 
 				Reason:Refusal.Message,
@@ -163,7 +163,7 @@ impl Comments::Trait for MountainEnvironment {
 		&self,
 
 		Handle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let HandleText = Handle.to_string();
@@ -233,7 +233,7 @@ impl Comments::Trait for MountainEnvironment {
 		Range:Value,
 
 		Comments:Vec<Value>,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let ControllerText = ControllerHandle.to_string();
@@ -301,7 +301,7 @@ impl Comments::Trait for MountainEnvironment {
 		ThreadHandle:u32,
 
 		Update:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Key) = ThreadKeyForHandle::Fn(State, ThreadHandle) else {
@@ -311,9 +311,9 @@ impl Comments::Trait for MountainEnvironment {
 			));
 		};
 
-		let Parsed = <Comments::DTO::Thread::CommentThreadUpdate::Struct as serde::Deserialize>::deserialize(Update)
+		let Parsed = <Comments::DTO::Thread::CommentThreadUpdate::ThreadCommentThreadUpdate as serde::Deserialize>::deserialize(Update)
 		.map_err(|Error| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:format!("CommentThreadUpdate: {}", Error),
 			}
 		})?;
@@ -328,7 +328,7 @@ impl Comments::Trait for MountainEnvironment {
 			Patch.push((
 				"comments",
 				serde_json::to_value(&CommentList).map_err(|Error| {
-					Error_Common::Enum::SerializationError {
+					Error_Common::ErrorCommon::SerializationError {
 						Description:format!(
 							"CommentThreadUpdate.comments: {}",
 							Error
@@ -342,7 +342,7 @@ impl Comments::Trait for MountainEnvironment {
 			Patch.push((
 				"collapsibleState",
 				serde_json::to_value(&Collapsible).map_err(|Error| {
-					Error_Common::Enum::SerializationError {
+					Error_Common::ErrorCommon::SerializationError {
 						Description:format!(
 							"CommentThreadUpdate.collapsibleState: {}",
 							Error
@@ -356,7 +356,7 @@ impl Comments::Trait for MountainEnvironment {
 			Patch.push((
 				"state",
 				serde_json::to_value(&State_).map_err(|Error| {
-					Error_Common::Enum::SerializationError {
+					Error_Common::ErrorCommon::SerializationError {
 						Description:format!(
 							"CommentThreadUpdate.state: {}",
 							Error
@@ -370,7 +370,7 @@ impl Comments::Trait for MountainEnvironment {
 			Patch.push((
 				"applicability",
 				serde_json::to_value(&Applicability).map_err(|Error| {
-					Error_Common::Enum::SerializationError {
+					Error_Common::ErrorCommon::SerializationError {
 						Description:format!(
 							"CommentThreadUpdate.applicability: {}",
 							Error
@@ -415,7 +415,7 @@ impl Comments::Trait for MountainEnvironment {
 		&self,
 
 		ThreadHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if let Some(Key) = ThreadKeyForHandle::Fn(State, ThreadHandle) {
@@ -440,7 +440,7 @@ impl Comments::Trait for MountainEnvironment {
 		ViewID:String,
 
 		ControllerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if ViewID.is_empty() {
 			return Err(Invalid::Fn(
 				"ViewID",
@@ -492,8 +492,8 @@ impl Comments::Trait for MountainEnvironment {
 
 		ControllerHandle:u32,
 	) -> Result<
-		Vec<Comments::DTO::Thread::CommentThread::Struct>,
-		Error_Common::Enum,
+		Vec<Comments::DTO::Thread::CommentThread::ThreadCommentThread>,
+		Error_Common::ErrorCommon,
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -530,8 +530,8 @@ impl Comments::Trait for MountainEnvironment {
 
 		ThreadHandle:u32,
 
-		State_:Comments::DTO::Thread::CommentThreadCollapsibleState::Enum,
-	) -> Result<(), Error_Common::Enum> {
+		State_:Comments::DTO::Thread::CommentThreadCollapsibleState::ThreadCommentThreadCollapsibleState,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Key) = ThreadKeyForHandle::Fn(State, ThreadHandle) else {
@@ -542,7 +542,7 @@ impl Comments::Trait for MountainEnvironment {
 		};
 
 		let Serialized = serde_json::to_value(&State_).map_err(|Error| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:format!("CommentThreadCollapsibleState: {}", Error),
 			}
 		})?;
@@ -573,7 +573,7 @@ impl Comments::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"comments.onDidChangeCommentThreads",
 			ListenerHandle,
@@ -587,7 +587,7 @@ impl Comments::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"comments.onDidChangeActiveCommentThread",
 			ListenerHandle,
@@ -614,8 +614,8 @@ use tauri::{Emitter, Manager};
 use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
 
 pub use Support::*;

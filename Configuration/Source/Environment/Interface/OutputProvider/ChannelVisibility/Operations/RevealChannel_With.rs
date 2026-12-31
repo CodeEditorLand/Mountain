@@ -10,7 +10,7 @@ pub(crate) fn Fn<F>(
 	PreserveFocus:bool,
 
 	Emit:F,
-) -> Result<(), Error_Common::Enum>
+) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	// One visible output channel at a time: hide every other row before marking
@@ -44,7 +44,7 @@ where
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {
-					Error_Common::Enum::UserInterfaceInteraction {
+					Error_Common::ErrorCommon::UserInterfaceInteraction {
 						Reason:Error,
 					}
 				});
@@ -74,7 +74,7 @@ pub(crate) async fn Fn<F>(
 	PreserveFocus:bool,
 
 	Emit:F,
-) -> Result<(), Error_Common::Enum>
+) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	match {
@@ -91,7 +91,7 @@ where
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {
-					Error_Common::Enum::UserInterfaceInteraction {
+					Error_Common::ErrorCommon::UserInterfaceInteraction {
 						Reason:Error,
 					}
 				});
@@ -112,17 +112,17 @@ where
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };
-use super::super::Types::ChannelsState::Type as ChannelsState;
+use super::super::Types::ChannelsState::TypesChannelsStateTypeType as ChannelsState;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::ClearHandles: ClearHandles
 
-impl Struct {
+impl SurfaceTerminalStateDTO {
 	/// Clears the runtime handles (useful when terminating terminal).
 	pub fn ClearHandles(&mut self) {
 		self.PTYInputTransmitter = None;
@@ -30,5 +30,5 @@ use tokio::{
 	task::JoinHandle,
 };
 
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO;
 

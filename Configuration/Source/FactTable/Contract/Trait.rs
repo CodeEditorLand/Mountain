@@ -1,7 +1,7 @@
 //! # LibraryMountain::FactTable::Contract::Trait: a Rest-derived fact table
 
 /// A Rest-derived fact table with a stable name and a row slice.
-pub trait Trait {
+pub trait FactTableContract {
 	/// Stable table name.
 	const NAME:&'static str;
 

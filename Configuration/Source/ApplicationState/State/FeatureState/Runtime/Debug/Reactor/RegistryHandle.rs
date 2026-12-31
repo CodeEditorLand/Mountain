@@ -17,8 +17,8 @@ use super::{
 };
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
-		DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration,
+		DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
+		DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
 	},
 	dev_log,
 };

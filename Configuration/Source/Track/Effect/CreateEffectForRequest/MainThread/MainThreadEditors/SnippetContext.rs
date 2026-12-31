@@ -25,7 +25,7 @@
 //! method modules own the `impl` blocks.
 
 /// Document context available to snippet variables.
-pub(crate) struct Struct {
+pub(crate) struct MainThreadEditorsSnippetContext {
 	/// Editor URI used to derive the file name, base name and directory.
 	URI:String,
 }

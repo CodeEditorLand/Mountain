@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetGlobalValue: SetGlobalValue
 
 #[cfg(not(feature = "ReactorConfiguration"))]
-impl Struct {
+impl StateConfigurationState {
 	/// Sets a value in the global configuration at a dot-separated path,
 	/// creating nested objects as needed.
 	///
@@ -47,7 +47,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorConfiguration")]
-impl Struct {
+impl StateConfigurationState {
 	/// Sets a value in the global configuration at a dot-separated path,
 	/// creating nested objects as needed.
 	///
@@ -103,8 +103,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		State::ConfigurationState::Struct,
+		DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
+		State::ConfigurationState::StateConfigurationState,
 	},
 	dev_log,
 };

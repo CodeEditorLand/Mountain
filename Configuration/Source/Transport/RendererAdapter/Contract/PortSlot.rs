@@ -11,7 +11,7 @@
 
 /// The process-wide port slot.
 pub(in super::super) fn Fn()
--> &'static RwLock<Option<Arc<dyn RendererTransport::Trait>>> {
+-> &'static RwLock<Option<Arc<dyn RendererTransport::ContractRendererTransport>>> {
 	Port::Const.get_or_init(|| RwLock::new(None))
 }
 

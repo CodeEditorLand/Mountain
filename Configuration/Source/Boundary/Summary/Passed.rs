@@ -1,7 +1,7 @@
 //! # LibraryMountain::Boundary::Summary::Passed: boundary pass predicate
 
 #[cfg(feature = "Surface_Generated")]
-impl super::Struct {
+impl super::BoundarySummaryRow {
 	/// Whether every product-plane boundary condition holds.
 	pub fn Passed(&self) -> bool {
 		Common::Boundary::Report::Passed_Base::Fn(

@@ -16,13 +16,13 @@
 ///
 /// # Errors
 /// Never returns `Err`; the `Result` matches the shared reader shape.
-pub(crate) async fn Fn(Reporter:&Struct) -> Result<ServiceRegistry, String> {
+pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<ServiceRegistry, String> {
 	let Registry = Reporter.service_registry.read().await;
 
 	Ok(Registry.clone())
 }
 
 use crate::IPC::StatusReporter::{
-	Health::ServiceRegistry::Struct as ServiceRegistry,
-	Reporter::Struct,
+	Health::ServiceRegistry::HealthServiceRegistryRow as ServiceRegistry,
+	Reporter::StatusReporterReporter,
 };

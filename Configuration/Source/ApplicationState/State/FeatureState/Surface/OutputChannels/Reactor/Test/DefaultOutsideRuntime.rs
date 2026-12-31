@@ -24,5 +24,5 @@ fn Fn() {
 
 use crate::ApplicationState::State::FeatureState::Surface::OutputChannels::{
 	Reactor::Handle::Handle,
-	Struct as OutputChannels,
+	SurfaceOutputChannels as OutputChannels,
 };

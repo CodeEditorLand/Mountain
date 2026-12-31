@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::Create: Create
 
-impl Struct {
+impl DocumentDocumentStateDTO {
 	/// Creates a new `Struct` from its initial content with
 	/// validation.
 	///
@@ -15,10 +15,10 @@ impl Struct {
 		LanguageIdentifier:Option<String>,
 
 		Content:String,
-	) -> Result<Self, Error_Common::Enum> {
+	) -> Result<Self, Error_Common::ErrorCommon> {
 		// Validate URI is not empty
 		if URI.as_str().is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"URI".into(),
 				Reason:"URI cannot be empty".into(),
 			});
@@ -29,7 +29,7 @@ impl Struct {
 
 		// Validate language identifier length
 		if LanguageID.len() > MaxLanguageIDLength {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"LanguageIdentifier".into(),
 				Reason:format!(
 					"Language identifier exceeds maximum length of {} bytes",
@@ -42,7 +42,7 @@ impl Struct {
 
 		// Validate document line count
 		if Lines.len() > MaxDocumentLines {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Content".into(),
 				Reason:format!(
 					"Document exceeds maximum line count of {}",
@@ -54,7 +54,7 @@ impl Struct {
 		// Validate individual line lengths
 		for (Index, Line) in Lines.iter().enumerate() {
 			if Line.len() > MaxLineLength {
-				return Err(Error_Common::Enum::InvalidArgument {
+				return Err(Error_Common::ErrorCommon::InvalidArgument {
 					ArgumentName:"Content".into(),
 					Reason:format!(
 						"Line {} exceeds maximum length of {} bytes",
@@ -96,15 +96,15 @@ use crate::{
 	ApplicationState::{
 		DTO::Document::{
 			DocumentStateDTO::{
-				Struct,
+				DocumentDocumentStateDTO,
 				Support::{
 					MaxDocumentLines::Const as MaxDocumentLines,
 					MaxLanguageIDLength::Const as MaxLanguageIDLength,
 					MaxLineLength::Const as MaxLineLength,
 				},
 			},
-			RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO,
-			RPCRangeDTO::Struct as RPCRangeDTO,
+			RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType as RPCModelContentChangeDTO,
+			RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 		},
 		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	},

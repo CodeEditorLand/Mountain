@@ -82,5 +82,5 @@ pub(crate) use Profiles::{
 	ResolveDefaultProfile::Fn as ResolveDefaultProfile,
 	StringArrayOf::Fn as StringArrayOf,
 };
-pub(crate) use Types::Injection::Struct as Injection;
+pub(crate) use Types::Injection::TypesInjection as Injection;
 pub(crate) use Common::Terminal::Resolve::Resolved as ResolvedProfile;

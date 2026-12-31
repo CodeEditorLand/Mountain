@@ -32,7 +32,7 @@ impl ApplicationRunTime {
 		for (_RequestIdentifier, Sender) in
 			std::mem::take(&mut *PendingRequestsGuard)
 		{
-			let _ = Sender.send(Err(Error_Common::Enum::Unknown {
+			let _ = Sender.send(Err(Error_Common::ErrorCommon::Unknown {
 				Description:"Application shutting down".to_string(),
 			}));
 		}
@@ -48,7 +48,7 @@ impl ApplicationRunTime {
 				.RemovePendingRequest(&RequestIdentifier)
 				.await
 			{
-				let _ = Sender.send(Err(Error_Common::Enum::Unknown {
+				let _ = Sender.send(Err(Error_Common::ErrorCommon::Unknown {
 					Description:"Application shutting down".to_string(),
 				}));
 			}
@@ -64,6 +64,6 @@ impl ApplicationRunTime {
 use Common::Error::Common as Error_Common;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

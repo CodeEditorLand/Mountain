@@ -1,6 +1,6 @@
 /// Security context for permission validation
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct SecuritySecurityContext {
 	pub user_id:String,
 
 	pub roles:Vec<String>,
@@ -33,7 +33,7 @@ use tokio::{
 };
 
 use crate::{
-	IPC::TauriIPCServer::Security::SecurityContext::Struct as SecurityContext,
+	IPC::TauriIPCServer::Security::SecurityContext::SecuritySecurityContext as SecurityContext,
 	dev_log,
 };
 

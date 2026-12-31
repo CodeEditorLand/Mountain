@@ -89,7 +89,7 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 			// `reg query` exits non-zero when the key or value does not exist;
 			// the workbench treats that as an absent value.
 			return Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"NativeHost:WindowsGetStringRegKey:Absent",
 				),
 			);

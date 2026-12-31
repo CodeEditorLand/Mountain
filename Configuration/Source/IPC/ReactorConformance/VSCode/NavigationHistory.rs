@@ -32,7 +32,7 @@ pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorNavigation")]
 	{
 		use crate::{
-			ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct as NavigationHistoryState,
+			ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow as NavigationHistoryState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 

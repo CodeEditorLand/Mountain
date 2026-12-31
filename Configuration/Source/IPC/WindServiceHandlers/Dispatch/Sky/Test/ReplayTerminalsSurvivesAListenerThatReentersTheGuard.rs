@@ -45,6 +45,6 @@ use serde_json::json;
 
 use super::{super::ReplayTerminals::Fn as ReplayTerminals, Support::Bound};
 use crate::ApplicationState::{
-	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-	State::FeatureState::Surface::Terminals::TerminalState::Struct as TerminalState,
+	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+	State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState as TerminalState,
 };

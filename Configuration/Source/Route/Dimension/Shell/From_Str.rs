@@ -1,18 +1,6 @@
-//! # LibraryMountain::Route::Dimension::Shell::From_Str: env parsing
+//! # LibraryMountain::Route::Dimension::Shell::From_Str: env parsing (canonical enum parser)
 
-/// Parses the env spelling.
-pub fn Fn(Text:&str) -> Option<Enum> {
-	match Text {
-		"Tauri" => Some(Enum::Tauri),
+use super::Enum::DimensionShell;
 
-		"Browser" => Some(Enum::Browser),
-
-		"Node" => Some(Enum::Node),
-
-		"Electron" => Some(Enum::Electron),
-
-		_ => None,
-	}
-}
-
-use super::Enum::Enum;
+/// Parses the env spelling; delegates to the canonical enum From_Str.
+pub fn Fn(Text:&str) -> Option<DimensionShell> { DimensionShell::From_Str(Text) }

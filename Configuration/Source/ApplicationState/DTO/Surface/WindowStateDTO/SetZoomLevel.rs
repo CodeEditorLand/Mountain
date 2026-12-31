@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::SetZoomLevel: SetZoomLevel
 
-impl Struct {
+impl SurfaceWindowStateDTORowType {
 	/// Sets the zoom level with validation.
 	///
 	/// # Errors
@@ -23,7 +23,7 @@ impl Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::ApplicationState::DTO::Surface::WindowStateDTO::{
-	Struct,
+	SurfaceWindowStateDTORowType,
 	Support::{
 		MaxZoomLevel::Const as MaxZoomLevel,
 		MinZoomLevel::Const as MinZoomLevel,

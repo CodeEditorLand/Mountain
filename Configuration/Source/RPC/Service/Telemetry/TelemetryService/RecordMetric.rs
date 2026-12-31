@@ -1,12 +1,12 @@
 //! # LibraryMountain::RPC::Service::Telemetry::TelemetryService::RecordMetric: record a metric
 
-impl Struct {
+impl TelemetryTelemetryService {
 	/// Records one metric snapshot when the gate is open.
 	///
 	/// With the `Telemetry` feature the snapshot is also forwarded to the
 	/// `Diagnostics::Emit::EmitMetric` OTLP pipe; without it only the local
 	/// `telemetry` dev-log line is written.
-	pub fn RecordMetric(&self, Metric:&ServiceMetrics::Struct) {
+	pub fn RecordMetric(&self, Metric:&ServiceMetrics::TelemetryServiceMetricsRow) {
 		if !self.Enabled {
 			return;
 		}
@@ -41,4 +41,4 @@ impl Struct {
 }
 
 use crate::dev_log;
-use super::{super::ServiceMetrics, Struct};
+use super::{super::ServiceMetrics, TelemetryTelemetryService};

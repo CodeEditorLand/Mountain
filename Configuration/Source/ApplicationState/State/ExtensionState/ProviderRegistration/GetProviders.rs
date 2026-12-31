@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::GetProviders: GetProviders
 
-impl Struct {
+impl ExtensionStateProviderRegistrationRow {
 	/// Gets all registered language providers.
 	pub fn GetProviders(&self) -> BBTreeMap<u32, ProviderRegistrationDTO> {
 		self.LanguageProviders
@@ -16,8 +16,8 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		State::ExtensionState::ProviderRegistration::Struct,
+		DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow,
 	},
 	dev_log,
 };

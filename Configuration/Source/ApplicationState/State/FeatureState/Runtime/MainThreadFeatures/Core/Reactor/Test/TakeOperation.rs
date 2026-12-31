@@ -79,7 +79,7 @@ fn Fn() {
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::{
 	Legacy as LegacyRegistry,
-	Struct as Registry,
+	CoreRegistryRowType as Registry,
 };
 
 use serde_json::json;

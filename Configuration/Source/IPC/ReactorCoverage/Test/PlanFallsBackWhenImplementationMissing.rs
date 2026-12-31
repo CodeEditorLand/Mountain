@@ -171,19 +171,19 @@ fn Fn() {
 
 	let report = full.report(&samples);
 
-	assert_eq!(report.total(), 4);
+	assert_eq!(report.total().Value(), 4);
 
-	assert_eq!(report.covered(), 3);
+	assert_eq!(report.covered().Value(), 3);
 
-	assert_eq!(report.gap_count(), 1);
+	assert_eq!(report.gap_count().Value(), 1);
 
-	assert_eq!(report.count(Decision::Alias("file")), 1);
+	assert_eq!(report.count(Decision::Alias("file")).Value(), 1);
 
-	assert_eq!(report.count(Decision::Delegate), 1);
+	assert_eq!(report.count(Decision::Delegate).Value(), 1);
 
-	assert_eq!(report.count(Decision::DiscardAck), 1);
+	assert_eq!(report.count(Decision::DiscardAck).Value(), 1);
 
-	assert_eq!(report.count(Decision::Unavailable), 1);
+	assert_eq!(report.count(Decision::Unavailable).Value(), 1);
 
 	assert_eq!(report.missing(), &["totallyUnknown:method".to_string()]);
 
@@ -191,17 +191,17 @@ fn Fn() {
 
 	let counts = report.counts();
 
-	assert_eq!(counts.alias, 1);
+	assert_eq!(counts.alias.Value(), 1);
 
-	assert_eq!(counts.delegate, 1);
+	assert_eq!(counts.delegate.Value(), 1);
 
-	assert_eq!(counts.discard_ack, 1);
+	assert_eq!(counts.discard_ack.Value(), 1);
 
-	assert_eq!(counts.unavailable, 1);
+	assert_eq!(counts.unavailable.Value(), 1);
 
-	assert_eq!(counts.total(), 4);
+	assert_eq!(counts.total().Value(), 4);
 
-	assert_eq!(counts.covered(), 3);
+	assert_eq!(counts.covered().Value(), 3);
 
 	assert_eq!(counts.missing(), 1);
 

@@ -1,7 +1,7 @@
 /// R5 channel server connection state.
 #[derive(Clone, Debug, Default)]
-pub struct Struct {
-	Context:Option<VQL::Model::Value::Enum>,
+pub struct ServerServer {
+	Context:Option<VQL::Model::Value::ModelValueEnum>,
 
 	Initialized:bool,
 
@@ -32,14 +32,14 @@ use serde_json::Value;
 use crate::IPC::ChannelServer::{
 	Protocol::{
 		self,
-		Shape::{Frame::Enum as Frame, RequestType, ResponseType},
+		Shape::{Frame::ShapeFrame as Frame, RequestType, ResponseType},
 	},
 	Registry,
 	Server::{
-		Begin::Enum as Begin,
-		CallKind::Enum as CallKind,
-		Listener::Struct as Listener,
-		Server::Struct as Server,
+		Begin::ServerBegin as Begin,
+		CallKind::ServerCallKind as CallKind,
+		Listener::ServerListener as Listener,
+		Server::ServerServer as Server,
 	},
 	VQL,
 };

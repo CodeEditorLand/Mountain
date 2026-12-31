@@ -130,7 +130,7 @@ pub(crate) fn Proactor_Work(
 		None => {
 			let (Identifier, Version, TargetPlatform) = Gallery_Target(&Args)?;
 
-			let Options = crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(
+			let Options = crate::ExtensionManagement::Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(
 				&Args,
 			);
 
@@ -227,7 +227,7 @@ async fn Run(
 
 	let Some(Plan) = Prepare_Install(&Args).await? else {
 		return Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"Extension:ExtensionInstall",
 			),
 		);
@@ -250,7 +250,7 @@ pub(crate) async fn Prepare_Install(
 	let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Options =
-		crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(Args);
+		crate::ExtensionManagement::Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(Args);
 
 	let ExpectedChecksum = Expected_Checksum(Args);
 
@@ -440,7 +440,7 @@ pub(crate) async fn Commit_Install(
 
 	let InstallRoot = UserExtensionDirectory();
 
-	let Joined = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+	let Joined = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 		VSIXInstaller::Install::InstallVSIX_WithPlatform::Fn(
 			&VSIXPath,
 
@@ -573,7 +573,7 @@ pub(crate) async fn Commit_Install(
 				let Previous_Path_For_Blocking = Previous_Path.clone();
 
 				// swallow-policy: justified: cleanup of the replaced extension path is best-effort; join result is informational
-				let _ = Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+				let _ = Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 					VSIXInstaller::Install::UninstallExtension::Fn(
 						&Previous_Path_For_Blocking,
 					)
@@ -801,7 +801,7 @@ use crate::{
 		UserExtensionDirectory::Fn as UserExtensionDirectory,
 		VSIXPathFromArgs::Fn as VSIXPathFromArgs,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	VSCode::base::common::uri::URI::file::Fn as URIFromFilePath,
 	dev_log,
 };

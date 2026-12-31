@@ -140,7 +140,7 @@ use super::{
 		WatchResourceURI::Fn as WatchResourceURI,
 	},
 	Provider::{
-		ProviderWatch::Struct as ProviderWatch,
+		ProviderWatch::ProviderProviderWatch as ProviderWatch,
 		ProviderWatchMap::Fn as ProviderWatchMap,
 	},
 };

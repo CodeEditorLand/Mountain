@@ -1,11 +1,11 @@
-impl Struct {
+impl ServiceInfoServiceInfo {
 	/// Record a heartbeat; while `Running`, update `Uptime` from `StateSince`.
 	pub fn RecordHeartbeat(&mut self) {
 		let Now = self.Clock.Uptime();
 
 		self.LastHeartbeat = Some(Now);
 
-		if self.State == ServiceState::Enum::Running {
+		if self.State == ServiceState::ServiceInfoServiceStateEnum::Running {
 			self.Uptime = Now.saturating_sub(self.StateSince);
 		}
 	}

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Contains: Contains
 
-impl Struct {
+impl TerminalsTerminalState {
 	/// Checks if a terminal exists.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Contains(&self, id:u64) -> bool {
@@ -24,8 +24,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::TerminalState::Struct,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState,
 	},
 	dev_log,
 };

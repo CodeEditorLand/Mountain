@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::HasInputChannel: HasInputChannel
 
-impl Struct {
+impl SurfaceTerminalStateDTO {
 	/// Checks if the terminal has an active PTY input channel.
 	pub fn HasInputChannel(&self) -> bool { self.PTYInputTransmitter.is_some() }
 }
@@ -16,5 +16,5 @@ use tokio::{
 	task::JoinHandle,
 };
 
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO;
 

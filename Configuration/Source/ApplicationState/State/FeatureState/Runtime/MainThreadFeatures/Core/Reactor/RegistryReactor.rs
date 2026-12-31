@@ -8,7 +8,7 @@ use ::Reactor::{
 };
 use serde_json::{Value, json};
 
-use super::{Command::Command, Snapshot::Type as SnapshotMap};
+use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 
 /// Typed reactor that solely owns one MainThread JSON registry.
 ///

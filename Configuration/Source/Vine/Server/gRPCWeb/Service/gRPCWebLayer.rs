@@ -15,4 +15,4 @@ pub mod ImplLayer;
 /// Tower layer that adapts gRPC-Web/HTTP1 requests to the tonic router and
 /// adds CORS headers.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct Struct;
+pub struct ServicegRPCWebLayer;

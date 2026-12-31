@@ -39,7 +39,7 @@ pub fn Fn() -> Suite {
 		use serde_json::json;
 
 		use crate::{
-			ApplicationState::State::ConfigurationState::Struct as ConfigurationState,
+			ApplicationState::State::ConfigurationState::StateConfigurationState as ConfigurationState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 		use super::Check::Fn as Verify;
@@ -413,9 +413,9 @@ pub fn Fn() -> Suite {
 				use std::sync::{Arc, Mutex};
 
 				use crate::ApplicationState::State::ConfigurationState::MementoChange::{
-					Event::Struct as MementoEvent,
-					Kind::Enum as Kind,
-					Scope::Enum as Scope,
+					Event::MementoChangeEventRow as MementoEvent,
+					Kind::MementoChangeKindEnum as Kind,
+					Scope::MementoChangeScopeEnum as Scope,
 					Target::Enum as Target,
 				};
 
@@ -457,23 +457,23 @@ pub fn Fn() -> Suite {
 
 				assert_eq!(Captured.len(), 2);
 
-				assert_eq!(Captured[0].Scope, Scope::Global);
+				assert_eq!(Captured[0].Body.Scope, Scope::Global);
 
-				assert_eq!(Captured[0].Key.as_deref(), Some("test.change"));
+				assert_eq!(Captured[0].Body.Key.as_deref(), Some("test.change"));
 
-				assert_eq!(Captured[0].Target, Some(Target::Machine));
+				assert_eq!(Captured[0].Body.Target, Some(Target::Machine));
 
-				assert!(Captured[0].External);
+				assert!(Captured[0].Body.External);
 
-				assert_eq!(Captured[0].Kind, Kind::Set);
+				assert_eq!(Captured[0].Body.Kind, Kind::Set);
 
-				assert_eq!(Captured[0].NewValue, Some(json!(1)));
+				assert_eq!(Captured[0].Body.NewValue, Some(json!(1)));
 
-				assert_eq!(Captured[1].Kind, Kind::Clear);
+				assert_eq!(Captured[1].Body.Kind, Kind::Clear);
 
-				assert_eq!(Captured[1].NewValue, None);
+				assert_eq!(Captured[1].Body.NewValue, None);
 
-				assert!(!Captured[1].External);
+				assert!(!Captured[1].Body.External);
 			},
 		));
 

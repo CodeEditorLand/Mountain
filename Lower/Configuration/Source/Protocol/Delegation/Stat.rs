@@ -1,8 +1,8 @@
-//! # Protocol::Delegation::Stat: the four realisations of `FileSystem.Stat`
+//! # Protocol::Delegation::Stat: the two realisations of `FileSystem.Stat`
 //!
 //! ## Contract
 //!
-//! - `Sources::Const`: the four files, by realisation name.
+//! - `Sources::Const`: the two files, by realisation name.
 //! - `Subject::Const`: the function each realisation's policy is read from.
 //! - `Fn::Fn(Root) -> Result<Vec<Realization::Struct>, Vec<String>>`: reads
 //!   each file in `Sources::Const`, collects the path segments named in its

@@ -29,7 +29,7 @@ use serde_json::json;
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderContainingResource,
 };
 use super::Check::Fn as Verify;
@@ -142,7 +142,7 @@ pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorWorkspaceState")]
 	{
 		use crate::{
-			ApplicationState::State::WorkspaceState::WorkspaceState::Struct as WorkspaceState,
+			ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 

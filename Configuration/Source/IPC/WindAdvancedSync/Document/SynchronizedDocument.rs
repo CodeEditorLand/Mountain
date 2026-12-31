@@ -1,6 +1,6 @@
 /// Single synchronized document
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct DocumentSynchronizedDocument {
 	/// Stable document identifier and map key.
 	pub document_id:String,
 
@@ -28,13 +28,13 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 		WindAdvancedSync::Document::{
-			SyncState::Enum as SyncState,
-			SynchronizedDocument::Struct as SynchronizedDocument,
+			SyncState::DocumentSyncState as SyncState,
+			SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

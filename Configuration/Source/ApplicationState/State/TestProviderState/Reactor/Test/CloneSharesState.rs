@@ -55,5 +55,5 @@ use std::sync::Arc;
 
 use crate::ApplicationState::State::TestProviderState::{
 	Reactor::TestHelpers::{Controller, Run},
-	Struct as TestProviderState,
+	StateTestProviderState as TestProviderState,
 };

@@ -15,9 +15,11 @@
 //! - `Script` (`Script!`): includes one compiled script from
 //!   `OUT_DIR/<Path>.js` (the build's esbuild output).
 //! - `Tables` (`Tables::AgentDirectories`, `Tables::Constants`,
-//!   `Tables::TauriConfig`, `Tables::Lifecycle`, `Tables::EffectClaims`,
-//!   `Tables::Walk`, `Tables::Find`): Rest-fact tables compiled into the binary
-//!   from `Configuration/Generated/Rest/`.
+//!   `Tables::TauriConfig`, `Tables::Lifecycle`, `Tables::Walk`,
+//!   `Tables::Find`): Rest-fact tables compiled into the binary from
+//!   `Configuration/Generated/Rest/`; `Tables::EffectClaims` and
+//!   `Tables::MainThreadOwnership` project the canonical
+//!   `Container<SurfaceKind>` rows instead of storing generated tables.
 //! - `Generated` (`Surface_Generated`): the Maintain-generated tile tree
 //!   (`Configuration/Generated/Surface/`), declared over the generated files.
 //! - `Generated_Transport`: generated transport manifest rows over
@@ -289,7 +291,8 @@ pub mod Generated_Transport;
 /// Generated canonical SurfaceDescriptor rows
 /// (`Configuration/Generated/Transport/SurfaceDescriptor.rs`, written by
 /// `Maintain Codegen Transport`): the typed projection over the single
-/// `Common::Notice::NoticeBody` owner (`Rows`, `By_Kind`,
+/// canonical `Common::Notice::Row<Common::Notice::SurfaceKind>` (`Container<SurfaceKind>`)
+/// owner (`Rows`, `By_Kind`,
 /// `By_Family`, `Measurement`). Wired at the crate root so
 /// `Surface::Projection` and every migrated legacy family query read the one
 /// descriptor owner instead of a generated per-family table.

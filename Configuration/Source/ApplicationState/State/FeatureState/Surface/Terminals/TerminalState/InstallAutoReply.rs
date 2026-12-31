@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::InstallAutoReply: InstallAutoReply
 
 #[cfg(feature = "ReactorTerminalState")]
-impl Struct {
+impl TerminalsTerminalState {
 	/// Installs an auto-reply rule through the registry reactor.
 	///
 	/// Applies the same precedence as the default closure path: a custom rule
@@ -20,10 +20,10 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 		State::FeatureState::Surface::Terminals::{
-			AutoReplyRule::Struct as AutoReplyRule,
-			TerminalState::Struct,
+			AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
+			TerminalState::TerminalsTerminalState,
 		},
 	},
 	dev_log,

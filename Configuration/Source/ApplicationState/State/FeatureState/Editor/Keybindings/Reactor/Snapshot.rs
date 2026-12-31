@@ -6,7 +6,7 @@
 /// latest published `Arc<Struct>` and clone only the entries or cached rules
 /// they need.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ReactorSnapshotRowType {
 	/// Registered keybinding entries in insertion order.
 	pub(crate) Entries:Vec<KeybindingEntry>,
 
@@ -19,7 +19,7 @@ pub struct Struct {
 	pub(crate) ResolvedCache:Option<ResolvedKeybindingCache>,
 }
 
-impl Struct {
+impl ReactorSnapshotRowType {
 	/// Empty keybinding aggregate: no entries, revision zero and no resolved
 	/// cache.
 	pub fn new() -> Self {
@@ -28,6 +28,6 @@ impl Struct {
 }
 
 use super::super::{
-	KeybindingEntry::Struct as KeybindingEntry,
-	ResolvedKeybindingCache::Struct as ResolvedKeybindingCache,
+	KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
+	ResolvedKeybindingCache::KeybindingsResolvedKeybindingCache as ResolvedKeybindingCache,
 };

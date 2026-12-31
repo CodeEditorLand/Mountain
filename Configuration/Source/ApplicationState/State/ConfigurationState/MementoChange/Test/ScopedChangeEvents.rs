@@ -126,19 +126,19 @@ fn Fn() {
 
 			let Event = Events.first().expect("matching event");
 
-			assert_eq!(Event.Scope, Scope::WorkSpace);
+			assert_eq!(Event.Body.Scope, Scope::WorkSpace);
 
-			assert_eq!(Event.Key.as_deref(), Some("testChange"));
+			assert_eq!(Event.Body.Key.as_deref(), Some("testChange"));
 
-			assert_eq!(Event.Target, Some(Target::Machine));
+			assert_eq!(Event.Body.Target, Some(Target::Machine));
 
-			assert_eq!(Event.External, false);
+			assert_eq!(Event.Body.External, false);
 
-			assert_eq!(Event.OldValue, Some(json!("foobar")));
+			assert_eq!(Event.Body.OldValue, Some(json!("foobar")));
 
-			assert_eq!(Event.NewValue, Some(json!("changed")));
+			assert_eq!(Event.Body.NewValue, Some(json!("changed")));
 
-			assert_eq!(Event.Kind, Kind::Set);
+			assert_eq!(Event.Body.Kind, Kind::Set);
 		}
 
 		KeySubscription.Unsubscribe();
@@ -177,9 +177,10 @@ fn Fn() {
 					.expect("events lock")
 					.iter()
 					.find(|Event| {
-						Event.Key.as_deref() == Some("testExternalChange")
+						Event.Body.Key.as_deref() == Some("testExternalChange")
 					})
 					.expect("external event")
+					.Body
 					.External,
 				true
 			);
@@ -202,8 +203,9 @@ fn Fn() {
 					.lock()
 					.expect("events lock")
 					.iter()
-					.find(|Event| Event.Key.as_deref() == Some("testChange3"))
+					.find(|Event| Event.Body.Key.as_deref() == Some("testChange3"))
 					.expect("internal event")
+					.Body
 					.External,
 				false
 			);
@@ -225,16 +227,16 @@ fn Fn() {
 
 			assert!(Events.len() >= 2, "removals plus the synced key");
 
-			assert!(Events.iter().all(|Event| Event.External));
+			assert!(Events.iter().all(|Event| Event.Body.External));
 
 			let Added = Events
 				.iter()
-				.find(|Event| Event.Key.as_deref() == Some("synced"))
+				.find(|Event| Event.Body.Key.as_deref() == Some("synced"))
 				.expect("synced event");
 
-			assert_eq!(Added.Kind, Kind::Set);
+			assert_eq!(Added.Body.Kind, Kind::Set);
 
-			assert_eq!(Added.NewValue, Some(json!(1)));
+			assert_eq!(Added.Body.NewValue, Some(json!(1)));
 		}
 
 		SourceSubscription.Unsubscribe();
@@ -272,17 +274,17 @@ fn Fn() {
 
 			let Event = Events.first().expect("clear event");
 
-			assert_eq!(Event.Kind, Kind::Clear);
+			assert_eq!(Event.Body.Kind, Kind::Clear);
 
-			assert_eq!(Event.Key.as_deref(), Some("removable"));
+			assert_eq!(Event.Body.Key.as_deref(), Some("removable"));
 
-			assert_eq!(Event.Target, None);
+			assert_eq!(Event.Body.Target, None);
 
-			assert_eq!(Event.External, false);
+			assert_eq!(Event.Body.External, false);
 
-			assert_eq!(Event.OldValue, Some(json!(1)));
+			assert_eq!(Event.Body.OldValue, Some(json!(1)));
 
-			assert_eq!(Event.NewValue, None);
+			assert_eq!(Event.Body.NewValue, None);
 		}
 
 		// Clearing a missing key emits nothing.
@@ -322,15 +324,15 @@ fn Fn() {
 
 			let Event = Events.first().expect("clear-all event");
 
-			assert_eq!(Event.Kind, Kind::ClearAll);
+			assert_eq!(Event.Body.Kind, Kind::ClearAll);
 
-			assert_eq!(Event.Key, None);
+			assert_eq!(Event.Body.Key, None);
 
-			assert_eq!(Event.Target, None);
+			assert_eq!(Event.Body.Target, None);
 
-			assert_eq!(Event.OldValue, None);
+			assert_eq!(Event.Body.OldValue, None);
 
-			assert_eq!(Event.NewValue, None);
+			assert_eq!(Event.Body.NewValue, None);
 		}
 
 		// Clear-all on an empty scope emits nothing.
@@ -373,12 +375,12 @@ use serde_json::json;
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Event::Struct as Event,
-		Kind::Enum as Kind,
-		Scope::Enum as Scope,
+		Event::MementoChangeEventRow as Event,
+		Kind::MementoChangeKindEnum as Kind,
+		Scope::MementoChangeScopeEnum as Scope,
 		Target::Enum as Target,
 	},
-	Struct as ConfigurationState,
+	StateConfigurationState as ConfigurationState,
 };
 
 use bbtree::unsync::BBTreeMap;

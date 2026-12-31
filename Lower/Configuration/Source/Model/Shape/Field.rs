@@ -2,7 +2,7 @@
 
 /// One owned field.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct ShapeField {
 	/// The field name, in upstream spelling.
 	pub(crate) Name:String,
 

@@ -12,7 +12,7 @@
 
 /// Vine gRPC service connection status.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum Enum {
+pub enum VineVineServiceStatus {
 	/// The service is connected.
 	Connected,
 

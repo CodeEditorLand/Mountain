@@ -74,5 +74,5 @@ use serde_json::json;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Tasks::{
 	MaxRetainedDefinitions::Const as MaxRetainedDefinitions,
-	Struct as Tasks,
+	RuntimeTasksRow as Tasks,
 };

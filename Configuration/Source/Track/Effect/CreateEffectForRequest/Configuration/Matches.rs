@@ -17,5 +17,5 @@
 /// `updateConfigurationOption` / `removeConfigurationOption` pair and their
 /// `$`-prefixed aliases).
 pub fn Fn(MethodName:&str) -> bool {
-	crate::EffectClaims::Claims("Configuration").contains(&MethodName)
+	crate::EffectClaims::Claimed_Exact("Configuration", MethodName)
 }

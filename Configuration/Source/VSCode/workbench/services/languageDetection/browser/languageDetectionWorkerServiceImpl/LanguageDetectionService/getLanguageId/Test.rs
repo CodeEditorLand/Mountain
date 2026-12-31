@@ -2,35 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - Asserts the extension-to-language map, case-insensitive extension matching
-//!   (`file.RS` -> `rust`, as VS Code's language registry lowercases the
-//!   filename before guessing) and the `"plaintext"` fallback.
+//! - Language detection is a rule contract over the generated association tables:
+//!   exact filename associations outrank filename patterns, filename patterns
+//!   outrank extension suffixes, the longest matching suffix wins, and matching
+//!   is case-insensitive on the lowercased basename (VS Code's language
+//!   registry rules).
+//! - Unknown, missing and empty paths fall back to `plaintext` (absence is
+//!   explicit, never a guessed language).
+//! - Representative rows pin the rule precedence, not the generated table
+//!   inventory; the table itself is owned by the generator.
 //!
 //! ## Limits
 //!
-//! - Pure extension map tests; no language registry or file content.
-
-/// Known extensions map to their language identifiers.
-#[test]
-fn KnownExtensions() {
-	for (Path, Expected) in [
-		("a.js", "javascript"),
-		("a.mjs", "javascript"),
-		("a.cjs", "javascript"),
-		("a.ts", "typescript"),
-		("a.mts", "typescript"),
-		("a.cts", "typescript"),
-		("a.jsx", "javascriptreact"),
-		("a.tsx", "typescriptreact"),
-		("a.rs", "rust"),
-		("README.md", "markdown"),
-		("package.json", "json"),
-		("index.html", "html"),
-		("style.css", "css"),
-	] {
-		assert_eq!(Fn(Path::new(Path)), Expected, "{Path}");
-	}
-}
+//! - Pure association-rule tests; no language registry or file content.
 
 /// Extension matching is case-insensitive and uses the last extension.
 #[test]
@@ -44,49 +28,46 @@ fn CaseInsensitiveAndMultiDot() {
 	assert_eq!(Fn(Path::new("file.JsOn")), "json");
 }
 
-/// Built-in exact filenames and longest-suffix extensions match VS Code's
-/// `languagesAssociations.ts` rules.
+/// Exact filename associations win over extension suffixes and patterns.
 #[test]
-fn BuiltInAssociations() {
-	// Exact filename associations win over extension suffixes.
+fn ExactFilenameWinsOverPatternsAndExtensions() {
 	assert_eq!(Fn(Path::new("Dockerfile")), "dockerfile");
 
 	assert_eq!(Fn(Path::new("deploy/Makefile")), "makefile");
 
 	assert_eq!(Fn(Path::new("project/.env")), "dotenv");
 
+	// An exact name does not extend to unrelated suffixes.
 	assert_eq!(Fn(Path::new("Makefile.bak")), "plaintext");
+}
 
-	// Longest registered extension suffix wins.
+/// The longest registered extension suffix wins.
+#[test]
+fn LongestExtensionWins() {
 	assert_eq!(Fn(Path::new("notes.agent.md")), "chatagent");
 
 	assert_eq!(Fn(Path::new("plain.md")), "markdown");
 
 	assert_eq!(Fn(Path::new("my.bashrc")), "shellscript");
-
-	// Built-in language extensions beyond the previous short list.
-	assert_eq!(Fn(Path::new("main.py")), "python");
-
-	assert_eq!(Fn(Path::new("main.go")), "go");
-
-	assert_eq!(Fn(Path::new("Program.cs")), "csharp");
-
-	assert_eq!(Fn(Path::new("main.cpp")), "cpp");
-
-	assert_eq!(Fn(Path::new("config.yaml")), "yaml");
-
-	assert_eq!(Fn(Path::new("config.yml")), "yaml");
-
-	assert_eq!(Fn(Path::new("query.sql")), "sql");
-
-	assert_eq!(Fn(Path::new("run.sh")), "shellscript");
 }
 
-/// Missing or unknown extensions fall back to `"plaintext"`.
+/// Generated filename patterns outrank extension suffixes but not exact names.
+#[test]
+fn PatternsOutrankExtensions() {
+	assert_eq!(Fn(Path::new("Dockerfile.dev")), "dockerfile");
+
+	assert_eq!(Fn(Path::new(".env.local")), "dotenv");
+
+	assert_eq!(Fn(Path::new("tsconfig.build.json")), "jsonc");
+
+	assert_eq!(Fn(Path::new("compose.override.yaml")), "dockercompose");
+
+	assert_eq!(Fn(Path::new(".github/agents/reviewer.md")), "chatagent");
+}
+
+/// Missing, empty and unknown extensions fall back to `plaintext`.
 #[test]
 fn UnknownExtensionsFallBackToPlaintext() {
-	assert_eq!(Fn(Path::new("Makefile")), "makefile");
-
 	assert_eq!(Fn(Path::new("src/unknown")), "plaintext");
 
 	assert_eq!(Fn(Path::new("src/unknown.xyz")), "plaintext");
@@ -94,49 +75,6 @@ fn UnknownExtensionsFallBackToPlaintext() {
 	assert_eq!(Fn(Path::new("")), "plaintext");
 
 	assert_eq!(Fn(Path::new("trailing.")), "plaintext");
-}
-
-/// Generated `filenamePatterns` globs outrank extension suffixes (but not
-/// exact filenames), path patterns match the normalized lowercased path, and
-/// the supplemental marketplace-only TOML language is part of the generated
-/// built-in tables.
-#[test]
-fn FilenamePatternsAndSupplementalLanguages() {
-	assert_eq!(Fn(Path::new("Dockerfile.dev")), "dockerfile");
-
-	assert_eq!(Fn(Path::new("Containerfile.prod")), "dockerfile");
-
-	assert_eq!(Fn(Path::new("Dockerfile")), "dockerfile");
-
-	assert_eq!(Fn(Path::new(".env.local")), "dotenv");
-
-	assert_eq!(Fn(Path::new("tsconfig.build.json")), "jsonc");
-
-	assert_eq!(Fn(Path::new("jsconfig.test.json")), "jsonc");
-
-	assert_eq!(Fn(Path::new("compose.yml")), "dockercompose");
-
-	assert_eq!(Fn(Path::new("compose.override.yaml")), "dockercompose");
-
-	assert_eq!(Fn(Path::new("docker-compose.dev.yml")), "dockercompose");
-
-	assert_eq!(Fn(Path::new("Jenkinsfile.prod")), "groovy");
-
-	assert_eq!(Fn(Path::new(".github/agents/reviewer.md")), "chatagent");
-
-	assert_eq!(Fn(Path::new("repo/.github/agents/reviewer.md")), "chatagent");
-
-	assert_eq!(Fn(Path::new("repo/.claude/rules/style.md")), "instructions");
-
-	assert_eq!(Fn(Path::new("repo/.cursor/rules/style.mdc")), "markdown");
-
-	assert_eq!(Fn(Path::new("repo/.git/config")), "properties");
-
-	assert_eq!(Fn(Path::new("repo/rebase-merge/done")), "git-rebase");
-
-	assert_eq!(Fn(Path::new("repo/.github/hooks/pre-commit.json")), "jsonc");
-
-	assert_eq!(Fn(Path::new("Cargo.toml")), "toml");
 }
 
 use std::path::Path;

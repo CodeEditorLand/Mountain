@@ -63,7 +63,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 
-	Severity:Severity::Enum,
+	Severity:Severity::DTOSeverityEnum,
 ) -> Response<GenericResponse> {
 	// The `VSCodeAPI/window/showInformationMessage` tile owns message/items
 	// extraction; this arm keeps the caller's severity and the dialog result.
@@ -127,7 +127,7 @@ pub async fn Fn(
 
 use serde_json::{Value, json};
 use tonic::Response;
-use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
+use Common::UserInterface::{DTO::Severity, Provider::UserInterfaceProviderTrait as _};
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

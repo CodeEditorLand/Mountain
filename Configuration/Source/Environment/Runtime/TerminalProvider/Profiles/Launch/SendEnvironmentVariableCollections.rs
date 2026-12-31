@@ -2,7 +2,7 @@
 
 /// Seeds the extension host with the registered environment-variable
 /// collections (`$initEnvironmentVariableCollections`) when any exist.
-pub(crate) async fn Fn(Provider:&Arc<dyn IPC::Provider::Trait>) {
+pub(crate) async fn Fn(Provider:&Arc<dyn IPC::Provider::IPCProviderTrait>) {
 	let Collections = super::super::super::super::super::TerminalEnvironmentCollection::Apply::Serialize::Fn();
 
 	let HasEntries =
@@ -24,12 +24,12 @@ use std::{
 };
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
 use async_trait::async_trait;
 use parking_lot::Mutex;
@@ -50,8 +50,8 @@ use super::super::{
 };
 use crate::{
 	ApplicationState::DTO::{
-		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,

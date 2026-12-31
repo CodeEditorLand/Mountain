@@ -158,7 +158,7 @@ pub async fn Fn(
 			match crate::Shim::SwallowMap::ShouldSwallow::Fn(&command) {
 				true => {
 					match crate::Shim::SwallowMap::GetRedirectTarget::Fn(&command) {
-			crate::Shim::SwallowMap::RedirectTarget::Enum::Mountain => {
+			crate::Shim::SwallowMap::RedirectTarget::SwallowMapRedirectTarget::Mountain => {
 							// Handle directly in Rust - bypass Cocoon gRPC
 							match crate::Shim::NativeBus::Handle::Fn(
 								&ApplicationHandle,
@@ -187,7 +187,7 @@ pub async fn Fn(
 							}
 						},
 
-			crate::Shim::SwallowMap::RedirectTarget::Enum::None => {
+			crate::Shim::SwallowMap::RedirectTarget::SwallowMapRedirectTarget::None => {
 							// Intentional discard: keep the default silent ack
 							// but make the telemetry drop observable with the
 							// command and rule reason (never arguments).
@@ -479,11 +479,15 @@ pub async fn Fn(
 			&Arguments,
 		) {
 		if let Some(Outcome) =
-			crate::IPC::ReactorCommands::Dispatch::TryWithContext::Fn(
+			crate::IPC::CommandRuntime::Dispatch::TryWithContext::Fn::<
+				crate::IPC::CommandRuntime::Slice::File,
+			>(
 				command.as_str(),
 				&Arguments,
-				crate::IPC::ReactorCommands::Plan::Current::Fn(),
-				&crate::IPC::ReactorCommands::ExecutionContext::Struct::Create(
+				crate::IPC::CommandRuntime::Plan::Current::Fn::<
+					crate::IPC::CommandRuntime::Slice::File,
+				>(),
+				&crate::IPC::CommandRuntime::ExecutionContext::Struct::Create(
 					RunTime.clone(),
 					ApplicationHandle.clone(),
 				),
@@ -579,14 +583,18 @@ pub async fn Fn(
 		},
 	) {
 		if let Some(Outcome) =
-			crate::IPC::ReactorDomainCommands::Dispatch::TryWithContext::Fn(
+			crate::IPC::CommandRuntime::Dispatch::TryWithContext::Fn::<
+				crate::IPC::CommandRuntime::Slice::Domain,
+			>(
 				command.as_str(),
 
 				&Arguments,
 
-				crate::IPC::ReactorDomainCommands::Plan::Current::Fn(),
+				crate::IPC::CommandRuntime::Plan::Current::Fn::<
+					crate::IPC::CommandRuntime::Slice::Domain,
+				>(),
 
-				&crate::IPC::ReactorDomainCommands::ExecutionContext::Struct::Create(
+				&crate::IPC::CommandRuntime::ExecutionContext::Struct::Create(
 				RunTime.clone(),
 
 				ApplicationHandle.clone(),
@@ -1686,9 +1694,9 @@ pub async fn Fn(
 				))
 			},
 
-			// StubRows channels served from Mountain so Wind can drop the
-			// inert rows: keyboardLayout, externalTerminal, sign,
-			// userDataProfiles, watcher, urlHandler and the MCP channels.
+			// Former stub channels now served from Mountain: keyboardLayout,
+			// externalTerminal, sign, userDataProfiles, watcher, urlHandler and
+			// the MCP channels.
 			command if command.starts_with("keyboardLayout:") => {
 				KeyboardLayout::Route::Fn(&command, &Arguments).unwrap_or_else(|| {
 					Err(format!(
@@ -3027,7 +3035,7 @@ pub async fn Fn(
 						}),
 					));
 
-					use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
+					use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;
 
 					for Scheme in &Schemes {
 						RunTime
@@ -3349,7 +3357,7 @@ pub async fn Fn(
 					_ => {},
 				}
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					match Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 
@@ -3589,7 +3597,7 @@ pub async fn Fn(
 						"sky:test:refresh requires a controllerID".to_string()
 					)
 				} else {
-					match Common::Testing::Trait::RefreshTestController(
+					match Common::Testing::QualityTesting::RefreshTestController(
 						&*RunTime.Environment,
 
 						ControllerID,
@@ -3678,8 +3686,8 @@ pub async fn Fn(
 				// pane number in split-editor layouts.
 				let Payload = json!({ "uri": URI, "selections": Selections, "viewColumn": ViewColumn });
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -3719,7 +3727,7 @@ pub async fn Fn(
 								let mut AppliedAny = false;
 
 								let mut UpdateBatches = |_:&str,
-								                         Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct| {
+								                         Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO| {
 									for (BatchVersion, Changes) in &Batches {
 										let ZeroBased =
 											ToZeroBasedModelChanges(Changes);
@@ -3730,11 +3738,11 @@ pub async fn Fn(
 
 											true,
 										) {
-											Ok(crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::Enum::Applied) => {
+											Ok(crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::DocumentStateDTOApplyOutcome::Applied) => {
 												AppliedAny = true;
 											}
 
-											Ok(crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::Enum::Stale) => {
+											Ok(crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::DocumentStateDTOApplyOutcome::Stale) => {
 												dev_log!(
 													"model",
 
@@ -3822,7 +3830,7 @@ pub async fn Fn(
 											})
 											.collect();
 
-										Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+										Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 											// Send in order: later batches'
 											// ranges assume earlier ones
 											// applied to Cocoon's model.
@@ -3863,7 +3871,7 @@ pub async fn Fn(
 								// Cocoon is told comes from that state, not a
 								// literal.
 								let mut UpdateContent = |_:&str,
-								                         Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct| {
+								                         Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO| {
 									Document.Version = Version;
 
 									Document.Lines.clear();
@@ -3918,7 +3926,7 @@ pub async fn Fn(
 									)
 								]);
 
-								Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+								Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 									NotifyCocoon!(
 										"cocoon-main".to_string(),
 
@@ -3975,8 +3983,8 @@ pub async fn Fn(
 				let _ = ApplicationHandle
 					.emit("sky://editor/active-changed", Payload.clone());
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4056,8 +4064,8 @@ pub async fn Fn(
 			"sky:editor:visibleChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4103,8 +4111,8 @@ pub async fn Fn(
 
 				let Notifications = ApplySkyTabSnapshot(State, &Groups);
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						for (Method, Body) in Notifications {
 							NotifyCocoon!(
 								"cocoon-main".to_string(),
@@ -4131,8 +4139,8 @@ pub async fn Fn(
 			"sky:editor:visibleRangesChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4157,8 +4165,8 @@ pub async fn Fn(
 			"sky:editor:optionsChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4187,8 +4195,8 @@ pub async fn Fn(
 			"sky:editor:diffInformationChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4213,8 +4221,8 @@ pub async fn Fn(
 			"sky:editor:viewColumnChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
@@ -4277,7 +4285,7 @@ pub async fn Fn(
 
 						match url::Url::parse(&URIStr) {
 							Ok(URI) => {
-								let Position = Position::Struct {
+								let Position = Position::DTOPosition {
 									LineNumber:Line as u32,
 
 									Column:Character as u32,
@@ -4808,7 +4816,7 @@ pub async fn Fn(
 		// all continuations. The returned `JoinHandle` is detached because
 		// the oneshot receiver below owns result delivery.
 		let _LaneTask = crate::RunTime::Execute::ReactorLanes::Submit::Fn(
-			crate::RunTime::Execute::ReactorLanes::Lane::Enum::from(
+			crate::RunTime::Execute::ReactorLanes::Lane::ReactorLanesLaneEnum::from(
 				CommandPriority,
 			),
 			Dispatch,
@@ -4909,20 +4917,20 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc};
 
 use Common::{
-	Command::{Executor, Executor::Trait as _},
+	Command::{Executor, Executor::CommandExecutor as _},
 	Configuration::{
 		DTO::{Overrides, Target},
-		Inspector::Trait as _,
-		Provider::Trait as _,
+		Inspector::ConfigurationInspector as _,
+		Provider::ConfigurationProvider as _,
 	},
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	ExtensionManagement,
-	ExtensionManagement::Trait as _,
+	ExtensionManagement::ContractExtensionManagement as _,
 	FileSystem::{Reader, Writer},
 	IPC::SkyEvent,
-	LanguageFeature::{DTO::Position, Registry::Trait as _},
-	Storage::Provider::Trait as _,
+	LanguageFeature::{DTO::Position, Registry::ContractRegistryTrait as _},
+	Storage::Provider::StorageProviderTrait as _,
 };
 
 use Sky::Fn::Fn as SkyReplayEvents;
@@ -4953,18 +4961,9 @@ use Extensions::{
 use FileSystem::{
 	Managed::{
 		Read::{
-			FileExists::Fn as FileExists,
-			FileRead::Fn as FileRead,
 			FileReadBinary::Fn as FileReadBinary,
-			FileReaddir::Fn as FileReaddir,
-			FileStat::Fn as FileStat,
 		},
 		Write::{
-			FileCopy::Fn as FileCopy,
-			FileDelete::Fn as FileDelete,
-			FileMkdir::Fn as FileMkdir,
-			FileMove::Fn as FileMove,
-			FileWrite::Fn as FileWrite,
 			FileWriteBinary::Fn as FileWriteBinary,
 		},
 	},
@@ -5129,9 +5128,9 @@ use Utilities::{
 	},
 };
 
-use Echo::Task::Priority::Enum as EchoPriority;
+use Echo::Task::Priority::TaskPriorityEnum as EchoPriority;
 
-use Store::Foundation::Discard::{self, Reason::Struct as Reason};
+use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
 
 use serde_json::{Value, json};
 
@@ -5176,13 +5175,13 @@ use crate::IPC::WindServiceHandlers::{
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::{
-			ApplicationState::Struct as ApplicationState,
+			ApplicationState::StateApplicationState as ApplicationState,
 			WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast::Fn as UpdateWorkSpaceFoldersAndBroadcast,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 
@@ -5546,7 +5545,7 @@ fn DomainFamilyStaysNative(
 /// `keybinding:`, `decorations:`, `notification:`, `progress:` and
 /// `git:`) are eligible; every other wire returns `false` and keeps the
 /// existing Echo dispatcher. A wire in one of those families is still only
-/// eligible when `Descriptor::Find::Fn` has a row for it, so a prefix without
+/// eligible when `CommandDescriptor::Find::Fn` has a row for it, so a prefix without
 /// descriptor rows is never intercepted (`git:status` and `progress:report`
 /// have no row). `tasks:*`/`tasks.*` are owned by the stock TypeScript/Node
 /// Tasks service and are never admitted at any tier.
@@ -5579,7 +5578,7 @@ fn DomainFastPathApplies(Wire:&str, Tier:DomainFastPathTier) -> bool {
 		return false;
 	};
 
-	if crate::IPC::ReactorDomainCommands::Descriptor::Find::Fn(Wire).is_none() {
+	if crate::IPC::CommandDescriptor::Find::Fn(Wire).is_none() {
 		return false;
 	}
 
@@ -6033,7 +6032,7 @@ mod DomainFastPathTest {
 	#[test]
 	fn every_descriptor_row_is_classified_and_follows_only_its_own_tier_gate() {
 		let Descriptors =
-			crate::IPC::ReactorDomainCommands::Descriptor::All::Fn();
+			crate::IPC::CommandDescriptor::All::Domain::Fn();
 
 		assert!(
 			!Descriptors.is_empty(),

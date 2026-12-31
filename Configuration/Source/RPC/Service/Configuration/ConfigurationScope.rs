@@ -14,7 +14,7 @@
 
 /// Configuration scope: Global, Workspace, or Folder.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
+pub enum ConfigurationConfigurationScopeEnumType {
 	/// Global configuration scope.
 	Global,
 

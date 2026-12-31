@@ -13,4 +13,4 @@ fn Fn() {
 	assert!(State.GetPendingRequests().is_empty());
 }
 
-use crate::ApplicationState::State::UIState::Struct as UIState;
+use crate::ApplicationState::State::UIState::StateUIState as UIState;

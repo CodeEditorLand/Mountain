@@ -44,6 +44,6 @@ pub async fn mountain_start_ipc_status_reporting(
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::Reporter::{Start, Struct as Reporter},
+	IPC::StatusReporter::Reporter::{Start, StatusReporterReporter as Reporter},
 	dev_log,
 };

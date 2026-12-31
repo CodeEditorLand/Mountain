@@ -15,4 +15,4 @@
 //!   source text.
 
 /// One form a domain's `Matches` accepts.
-pub type Enum = Hosted::Predicate::Enum;
+pub type TrackPredicateEnum = Hosted::Predicate::HostedPredicateEnum;

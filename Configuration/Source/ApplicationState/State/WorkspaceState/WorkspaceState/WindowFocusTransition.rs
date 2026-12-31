@@ -2,7 +2,7 @@
 
 /// Outcome of one main-window focus event.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct WorkspaceStateWindowFocusTransition {
 	/// Updated main-window state.
 	pub State:WindowStateDTO,
 
@@ -23,10 +23,10 @@ use parking_lot::Mutex;
 use crate::{
 	ApplicationState::{
 		DTO::{
-			Surface::WindowStateDTO::Struct as WindowStateDTO,
-			Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+			Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		},
-		State::WorkspaceState::WorkspaceState::Struct as State,
+		State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as State,
 	},
 	dev_log,
 };

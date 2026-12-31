@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::State: State
 
 /// Aggregate MainThread feature state stored in `FeatureState::State`.
-pub struct Struct {
+pub struct CoreStateRow {
 	/// Testing registries.
 	pub Testing:TestingState,
 
@@ -34,14 +34,14 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::Struct as TestingState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::TestingTestingState as TestingState;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::Struct as NotebookState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::FeaturesNotebookState as NotebookState;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::FeaturesChatState as ChatState;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::FeaturesLanguageModelState as LanguageModelState;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::Struct as EditorState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::FeaturesEditorState as EditorState;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState;

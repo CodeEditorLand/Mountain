@@ -33,10 +33,10 @@ pub(crate) async fn Fn(
 	ranges_dto:Value,
 
 	data_transfer_dto:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::Forward::Request_Method::Fn(
 		Environment,
-		ProviderType::Enum::DocumentPasteEdit,
+		ProviderType::DTOProviderType::DocumentPasteEdit,
 		&document_uri,
 		"$prepareDocumentPaste",
 		vec![

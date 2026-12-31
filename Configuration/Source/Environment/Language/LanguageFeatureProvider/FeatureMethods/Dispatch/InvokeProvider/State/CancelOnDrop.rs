@@ -2,7 +2,7 @@
 
 /// Flips the watch signal on drop unless disarmed, so a dropped forward
 /// future still cancels the in-flight side-car request.
-pub(crate) struct Struct {
+pub(crate) struct StateCancelOnDrop {
 	/// Watch sender whose `true` value cancels the forward.
 	pub(crate) Sender:watch::Sender<bool>,
 
@@ -20,11 +20,11 @@ use serde_json::{Value, json};
 use tokio::sync::watch;
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };

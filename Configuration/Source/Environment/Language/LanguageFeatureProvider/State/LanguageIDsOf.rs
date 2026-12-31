@@ -5,7 +5,7 @@
 /// deduplicated. Reads the borrowed scanned-extension snapshot through `scan`
 /// (no extension description is cloned).
 pub(crate) fn Fn(
-	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
+	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow,
 ) -> Vec<String> {
 	let mut Languages:Vec<String> =
 		BuiltinLanguageIDs.iter().map(|Text| (*Text).to_string()).collect();

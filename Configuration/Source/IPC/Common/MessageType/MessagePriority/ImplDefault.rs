@@ -1,4 +1,4 @@
-impl Default for Enum {
+impl Default for MessageTypeMessagePriorityEnumType {
 	fn default() -> Self { Self::Normal }
 }
 

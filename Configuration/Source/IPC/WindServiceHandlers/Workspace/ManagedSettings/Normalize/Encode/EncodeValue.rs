@@ -4,12 +4,12 @@
 pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(
 	Value:&Value,
 
-	Kind:Encode::Enum,
+	Kind:Encode::ContractEncode,
 ) -> Option<Value> {
 	match Kind {
-		Encode::Enum::Pass => Some(Value.clone()),
+		Encode::ContractEncode::Pass => Some(Value.clone()),
 
-		Encode::Enum::Array => {
+		Encode::ContractEncode::Array => {
 			match Value.is_array() {
 				true => Some(Value.clone()),
 
@@ -17,7 +17,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 			}
 		},
 
-		Encode::Enum::Object => {
+		Encode::ContractEncode::Object => {
 			match Value.is_object() {
 				true => Some(Value.clone()),
 
@@ -25,7 +25,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 			}
 		},
 
-		Encode::Enum::StringMap => {
+		Encode::ContractEncode::StringMap => {
 			match Value.as_object() {
 				Some(Map) => {
 					let mut Out = Map::new();
@@ -71,7 +71,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 			}
 		},
 
-		Encode::Enum::ExtraMarketplaces => super::EncodeMarketplaces::Fn(Value),
+		Encode::ContractEncode::ExtraMarketplaces => super::EncodeMarketplaces::Fn(Value),
 	}
 }
 

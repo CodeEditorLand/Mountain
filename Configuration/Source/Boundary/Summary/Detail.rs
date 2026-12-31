@@ -1,7 +1,7 @@
 //! # LibraryMountain::Boundary::Summary::Detail: boundary detail line
 
 #[cfg(feature = "Surface_Generated")]
-impl super::Struct {
+impl super::BoundarySummaryRow {
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {
 		format!(

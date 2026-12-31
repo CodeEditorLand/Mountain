@@ -14,7 +14,7 @@ use super::{
 
 /// Asserts the dense-token contract: exact UTF-16 coverage, non-empty tokens,
 /// in-range foreground indices and only defined font-style bits.
-fn Dense(Source:&str, Result:&SyntaxHighlighting::Struct) {
+fn Dense(Source:&str, Result:&SyntaxHighlighting::DTOSyntaxHighlighting) {
 	let Total:u64 =
 		Result.Tokens.iter().map(|Each| u64::from(Each.Length)).sum();
 
@@ -48,7 +48,7 @@ fn Dense(Source:&str, Result:&SyntaxHighlighting::Struct) {
 fn ColorAt(
 	Source:&str,
 
-	Result:&SyntaxHighlighting::Struct,
+	Result:&SyntaxHighlighting::DTOSyntaxHighlighting,
 
 	Needle:&str,
 ) -> (u32, u8) {
@@ -77,7 +77,7 @@ fn ColorAt(
 fn AssertColor(
 	Source:&str,
 
-	Result:&SyntaxHighlighting::Struct,
+	Result:&SyntaxHighlighting::DTOSyntaxHighlighting,
 
 	Needle:&str,
 
@@ -94,7 +94,7 @@ fn AssertColor(
 fn AssertStyle(
 	Source:&str,
 
-	Result:&SyntaxHighlighting::Struct,
+	Result:&SyntaxHighlighting::DTOSyntaxHighlighting,
 
 	Needle:&str,
 

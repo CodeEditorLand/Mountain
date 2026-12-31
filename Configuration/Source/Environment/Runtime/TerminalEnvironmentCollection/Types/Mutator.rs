@@ -4,7 +4,7 @@
 ///
 /// Carries the variable name, the value to apply, and the mutation strategy.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct TypesMutator {
 	/// The name of the environment variable to mutate.
 	pub Variable:String,
 
@@ -19,4 +19,4 @@ use std::sync::OnceLock;
 
 use serde_json::{Value, json};
 
-use super::MutatorType::Enum as MutatorType;
+use super::MutatorType::TypesMutatorType as MutatorType;

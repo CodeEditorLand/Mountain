@@ -34,7 +34,7 @@ pub fn Fn() -> Suite {
 		use crate::{
 			ApplicationState::State::FeatureState::Runtime::LifecyclePhase::{
 				Phase::Label as PhaseLabel,
-				Struct as Lifecycle,
+				RuntimeLifecyclePhaseRow as Lifecycle,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 			Lifecycle::{Eventually, Ready, Restored, Starting},

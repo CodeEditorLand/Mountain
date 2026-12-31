@@ -1,8 +1,8 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Session::UnknownSession: fn
 
 /// Builds the `InvalidArgument` error for an unknown session handle.
-pub(crate) fn Fn(Kind:&str, SessionID:u32) -> Error_Common::Enum {
-	Error_Common::Enum::InvalidArgument {
+pub(crate) fn Fn(Kind:&str, SessionID:u32) -> Error_Common::ErrorCommon {
+	Error_Common::ErrorCommon::InvalidArgument {
 		ArgumentName:"SessionID".to_string(),
 
 		Reason:format!("Unknown {} session {}", Kind, SessionID),
@@ -11,7 +11,7 @@ pub(crate) fn Fn(Kind:&str, SessionID:u32) -> Error_Common::Enum {
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

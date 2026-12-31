@@ -8,12 +8,12 @@
 //!
 //! - Constructs the wrapper only; no request adaptation happens here.
 
-impl<S> Layer<S> for Struct {
-	type Service = gRPCWeb::Struct<S>;
+impl<S> Layer<S> for ServicegRPCWebLayer {
+	type Service = gRPCWeb::ServicegRPCWeb<S>;
 
-	fn layer(&self, Inner:S) -> Self::Service { gRPCWeb::Struct { Inner } }
+	fn layer(&self, Inner:S) -> Self::Service { gRPCWeb::ServicegRPCWeb { Inner } }
 }
 
 use tower::Layer;
 
-use super::{super::gRPCWeb, Struct};
+use super::{super::gRPCWeb, ServicegRPCWebLayer};

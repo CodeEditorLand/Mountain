@@ -92,9 +92,9 @@ fn LedgerSurfacesAreBounded() {
 	let After = Snapshot::Fn();
 
 	assert!(
-		After.surfaces.len() <= 256,
+		After.endpoints.len() <= 256,
 		"retained {} surfaces",
-		After.surfaces.len()
+		After.endpoints.len()
 	);
 
 	assert!(
@@ -106,14 +106,14 @@ fn LedgerSurfacesAreBounded() {
 
 	assert!(
 		After
-			.surfaces
+			.endpoints
 			.iter()
 			.any(|(Name, _)| Name == "ReactorObservationTest:bounded-299")
 	);
 
 	assert!(
 		!After
-			.surfaces
+			.endpoints
 			.iter()
 			.any(|(Name, _)| Name == "ReactorObservationTest:bounded-0")
 	);

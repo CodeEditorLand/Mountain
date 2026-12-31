@@ -14,7 +14,7 @@ use super::{
 	PerformanceStatsReactor::PerformanceStatsReactor,
 };
 use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 	dev_log,
 };
 

@@ -6,7 +6,7 @@
 /// not known to be dirty - claiming otherwise is a literal, not state.
 pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 	Document:Option<
-		&crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct,
+		&crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO,
 	>,
 ) -> bool {
 	Document.map(|D| D.IsDirty).unwrap_or(false)

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::ImplDefault: ImplDefault
 
-impl Default for Struct {
+impl Default for FeaturesChatState {
 	fn default() -> Self {
 		Self {
 			ActiveChatSession:Registry::new(),
@@ -75,6 +75,6 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::FeaturesChatState;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::CoreRegistryRowType as Registry;

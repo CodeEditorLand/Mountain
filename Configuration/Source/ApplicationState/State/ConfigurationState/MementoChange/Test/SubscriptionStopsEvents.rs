@@ -100,6 +100,6 @@ use std::sync::{
 use serde_json::json;
 
 use crate::ApplicationState::State::ConfigurationState::{
-	MementoChange::{Scope::Enum as Scope, Target::Enum as Target},
-	Struct as ConfigurationState,
+	MementoChange::{Scope::MementoChangeScopeEnum as Scope, Target::Enum as Target},
+	StateConfigurationState as ConfigurationState,
 };

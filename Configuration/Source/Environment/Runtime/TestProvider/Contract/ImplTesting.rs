@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Contract::ImplTesting: leaf
 
 #[async_trait]
-impl Testing::Trait for MountainEnvironment {
+impl Testing::QualityTesting for MountainEnvironment {
 	/// Registers a test controller owned by `cocoon-main` and emits
 	/// `TestRegistered`.
 	///
@@ -14,7 +14,7 @@ impl Testing::Trait for MountainEnvironment {
 		ControllerID:String,
 
 		Label:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
 			"[TestProvider] Registering test controller '{}' with label '{}'",
@@ -22,7 +22,7 @@ impl Testing::Trait for MountainEnvironment {
 			Label
 		);
 
-		let ControllerState = TestControllerState::Struct {
+		let ControllerState = TestControllerState::TestProviderTestControllerState {
 			ControllerIdentifier:ControllerID.clone(),
 
 			IsActive:true,
@@ -44,7 +44,7 @@ impl Testing::Trait for MountainEnvironment {
 			.Registrations
 			.Register_Test(&ControllerID, "cocoon-main")
 		{
-			return Err(Error_Common::Enum::ProviderRegistration {
+			return Err(Error_Common::ErrorCommon::ProviderRegistration {
 				ProviderType:"TestController".to_string(),
 
 				Reason:Refusal.Message,
@@ -96,7 +96,7 @@ impl Testing::Trait for MountainEnvironment {
 				json!({ "ControllerIdentifier": ControllerID }),
 			)
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to emit test registration event: {}",
 						Error
@@ -138,7 +138,7 @@ impl Testing::Trait for MountainEnvironment {
 		ControllerIdentifier:String,
 
 		TestRunRequest:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
 			"[TestProvider] Running tests for controller '{}': {:?}",
@@ -177,7 +177,7 @@ impl Testing::Trait for MountainEnvironment {
 						.Get(&ControllerIdentifier)
 					{
 						Some(Record) => {
-							TestControllerState::Struct {
+							TestControllerState::TestProviderTestControllerState {
 								ControllerIdentifier:ControllerIdentifier
 									.clone(),
 
@@ -204,7 +204,7 @@ impl Testing::Trait for MountainEnvironment {
 
 						None => {
 							return Err(
-								Error_Common::Enum::TestControllerNotFound {
+								Error_Common::ErrorCommon::TestControllerNotFound {
 									ControllerIdentifier:ControllerIdentifier
 										.clone(),
 								},
@@ -251,7 +251,7 @@ impl Testing::Trait for MountainEnvironment {
 			.and_then(Value::as_bool)
 			.unwrap_or(false);
 
-		let TestRunRecord = TestRun::Struct {
+		let TestRunRecord = TestRun::TestProviderTestRun {
 			ControllerIdentifier:ControllerIdentifier.clone(),
 
 			Results:bbtree::unsync::BBTreeMap::new(),
@@ -260,7 +260,7 @@ impl Testing::Trait for MountainEnvironment {
 
 			StartedAt:NowMillis(),
 
-			Status:TestRunStatus::Enum::Queued,
+			Status:TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
 		};
 
 		#[cfg(not(feature = "ReactorTestProvider"))]
@@ -344,7 +344,7 @@ impl Testing::Trait for MountainEnvironment {
 				Remove(&RunIdentifier)
 			);
 
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Failed to emit test run started event: {}",
 					Error
@@ -384,7 +384,7 @@ impl Testing::Trait for MountainEnvironment {
 				Remove(&RunIdentifier)
 			);
 
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Failed to emit test run started event: {}",
 
@@ -417,7 +417,7 @@ impl Testing::Trait for MountainEnvironment {
 				let _ = Self::UpdateRunStatus(
 					self,
 					&RunIdentifier,
-					TestRunStatus::Enum::Skipped,
+					TestRunStatus::TestProviderTestRunStatusEnumType::Skipped,
 				)
 				.await;
 
@@ -495,7 +495,7 @@ impl Testing::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
 			.TestProviderState
@@ -505,7 +505,7 @@ impl Testing::Trait for MountainEnvironment {
 				&format!("followup:{}", ProviderHandle),
 				&SideCarIdentifier,
 			) {
-			return Err(Error_Common::Enum::ProviderRegistration {
+			return Err(Error_Common::ErrorCommon::ProviderRegistration {
 				ProviderType:"TestFollowupProvider".to_string(),
 
 				Reason:Refusal.Message,
@@ -537,7 +537,7 @@ impl Testing::Trait for MountainEnvironment {
 				}),
 			)
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to emit test follow-up provider event: {}",
 						Error
@@ -555,9 +555,9 @@ impl Testing::Trait for MountainEnvironment {
 		ControllerID:String,
 
 		Request:Value,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		if !ControllerKnown(self, &ControllerID) {
-			return Err(Error_Common::Enum::TestControllerNotFound {
+			return Err(Error_Common::ErrorCommon::TestControllerNotFound {
 				ControllerIdentifier:ControllerID,
 			});
 		}
@@ -609,7 +609,7 @@ impl Testing::Trait for MountainEnvironment {
 		) {
 			crate::MainThreadWrite!(State.Runs, Remove(&RunKey));
 
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Failed to emit test run started event: {}",
 					Error
@@ -621,13 +621,13 @@ impl Testing::Trait for MountainEnvironment {
 	}
 
 	/// Ends the numeric-handle test run identified by `RunID`.
-	async fn EndTestRun(&self, RunID:u32) -> Result<(), Error_Common::Enum> {
+	async fn EndTestRun(&self, RunID:u32) -> Result<(), Error_Common::ErrorCommon> {
 		let RunKey = TestRunKey(RunID);
 
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let Some(Run) = State.Runs.Get(&RunKey) else {
-			return Err(Error_Common::Enum::TestRunNotFound {
+			return Err(Error_Common::ErrorCommon::TestRunNotFound {
 				RunIdentifier:RunKey,
 			});
 		};
@@ -691,7 +691,7 @@ impl Testing::Trait for MountainEnvironment {
 		self.RetainFinishedRunsAndDispose().await;
 
 		EmitResult.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Failed to emit test run ended event: {}",
 					Error
@@ -709,13 +709,13 @@ impl Testing::Trait for MountainEnvironment {
 		RunID:u32,
 
 		Results:Vec<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let RunKey = TestRunKey(RunID);
 
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let Some(Run) = State.Runs.Get(&RunKey) else {
-			return Err(Error_Common::Enum::TestRunNotFound {
+			return Err(Error_Common::ErrorCommon::TestRunNotFound {
 				RunIdentifier:RunKey,
 			});
 		};
@@ -806,7 +806,7 @@ impl Testing::Trait for MountainEnvironment {
 					}),
 				)
 				.map_err(|Error| {
-					Error_Common::Enum::IPCError {
+					Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"Failed to emit test result event: {}",
 							Error
@@ -837,9 +837,9 @@ impl Testing::Trait for MountainEnvironment {
 		ControllerID:String,
 
 		Items:Vec<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if !ControllerKnown(self, &ControllerID) {
-			return Err(Error_Common::Enum::TestControllerNotFound {
+			return Err(Error_Common::ErrorCommon::TestControllerNotFound {
 				ControllerIdentifier:ControllerID,
 			});
 		}
@@ -872,7 +872,7 @@ impl Testing::Trait for MountainEnvironment {
 				}),
 			)
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to emit test items update event: {}",
 						Error
@@ -884,7 +884,7 @@ impl Testing::Trait for MountainEnvironment {
 	}
 
 	/// Returns the stored test runs and per-test results.
-	async fn GetTestResults(&self) -> Result<Value, Error_Common::Enum> {
+	async fn GetTestResults(&self) -> Result<Value, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let RunIDs = State.Runs.Keys();
@@ -933,7 +933,7 @@ impl Testing::Trait for MountainEnvironment {
 		let ProviderRuns:Vec<Value> = {
 			let MapRuns = |ActiveRuns:&bbtree::unsync::BBTreeMap<
 				String,
-				TestRun::Struct,
+				TestRun::TestProviderTestRun,
 			>| {
 				ActiveRuns
 					.iter()
@@ -983,11 +983,11 @@ impl Testing::Trait for MountainEnvironment {
 		&self,
 
 		ControllerID:String,
-	) -> Result<Vec<Testing::DTO::Item::TestItem::Struct>, Error_Common::Enum>
+	) -> Result<Vec<Testing::DTO::Item::TestItem::ItemTestItem>, Error_Common::ErrorCommon>
 	{
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
-		let mut Items:Vec<Testing::DTO::Item::TestItem::Struct> = Vec::new();
+		let mut Items:Vec<Testing::DTO::Item::TestItem::ItemTestItem> = Vec::new();
 
 		for Key in State.Items.Keys() {
 			let Some(Stored) = State.Items.Get(&Key) else {
@@ -1005,7 +1005,7 @@ impl Testing::Trait for MountainEnvironment {
 		}
 
 		if Items.is_empty() && !ControllerKnown(self, &ControllerID) {
-			return Err(Error_Common::Enum::TestControllerNotFound {
+			return Err(Error_Common::ErrorCommon::TestControllerNotFound {
 				ControllerIdentifier:ControllerID,
 			});
 		}
@@ -1019,9 +1019,9 @@ impl Testing::Trait for MountainEnvironment {
 		&self,
 
 		ControllerID:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if !ControllerKnown(self, &ControllerID) {
-			return Err(Error_Common::Enum::TestControllerNotFound {
+			return Err(Error_Common::ErrorCommon::TestControllerNotFound {
 				ControllerIdentifier:ControllerID,
 			});
 		}
@@ -1108,7 +1108,7 @@ impl Testing::Trait for MountainEnvironment {
 					}),
 				)
 				.map_err(|Error| {
-					Error_Common::Enum::IPCError {
+					Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"Failed to emit test controller refresh event: {}",
 							Error
@@ -1167,7 +1167,7 @@ impl Testing::Trait for MountainEnvironment {
 				}),
 			);
 
-			return Err(Error_Common::Enum::IPCError { Description });
+			return Err(Error_Common::ErrorCommon::IPCError { Description });
 		}
 
 		if MainThreadControllers.Contains(&ControllerID) {
@@ -1210,7 +1210,7 @@ impl Testing::Trait for MountainEnvironment {
 				}),
 			)
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to emit test controller refresh event: {}",
 						Error
@@ -1224,11 +1224,11 @@ impl Testing::Trait for MountainEnvironment {
 	/// Returns the numeric-handle runs stored in the MainThread testing state.
 	async fn GetTestRuns(
 		&self,
-	) -> Result<Vec<Testing::DTO::Run::TestRun::Struct>, Error_Common::Enum>
+	) -> Result<Vec<Testing::DTO::Run::TestRun::RunTestRun>, Error_Common::ErrorCommon>
 	{
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
-		let mut Runs:Vec<Testing::DTO::Run::TestRun::Struct> = Vec::new();
+		let mut Runs:Vec<Testing::DTO::Run::TestRun::RunTestRun> = Vec::new();
 
 		for Key in State.Runs.Keys() {
 			let Some(Run) = State.Runs.Get(&Key) else {
@@ -1244,7 +1244,7 @@ impl Testing::Trait for MountainEnvironment {
 			let IsDebug =
 				Run.get("isDebug").and_then(Value::as_bool).unwrap_or(false);
 
-			Runs.push(Testing::DTO::Run::TestRun::Struct {
+			Runs.push(Testing::DTO::Run::TestRun::RunTestRun {
 				Completed:Run.get("finishedAt").is_some()
 					|| matches!(
 						Run.get("status").and_then(Value::as_str).unwrap_or(""),
@@ -1274,7 +1274,7 @@ impl Testing::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidChangeTestItems",
 			ListenerHandle,
@@ -1288,7 +1288,7 @@ impl Testing::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidCreateTestRun",
 			ListenerHandle,
@@ -1302,7 +1302,7 @@ impl Testing::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidEndTestRun",
 			ListenerHandle,
@@ -1316,7 +1316,7 @@ impl Testing::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidChangeTestResults",
 			ListenerHandle,
@@ -1329,11 +1329,11 @@ impl Testing::Trait for MountainEnvironment {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	Testing,
-	Testing::Trait as _,
+	Testing::QualityTesting as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -1360,6 +1360,6 @@ use super::super::{
 	TestRunStatus,
 };
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

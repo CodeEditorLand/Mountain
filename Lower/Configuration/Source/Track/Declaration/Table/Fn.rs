@@ -8,7 +8,7 @@
 /// Returns a message when the `Const` const (the `REGISTRATION` table) is
 /// missing, is not an array, has a malformed row, names a duplicate wire, or
 /// declares no row.
-pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
+pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::ModelProvider>, String> {
 	let Array = match Constant(Source)? {
 		syn::Expr::Reference(Each) => {
 			match &*Each.expr {
@@ -23,7 +23,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 		_ => return Err("`REGISTRATION` is not an array".to_string()),
 	};
 
-	let mut Rows:Vec<Provider::Struct> = Vec::new();
+	let mut Rows:Vec<Provider::ModelProvider> = Vec::new();
 
 	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
@@ -91,7 +91,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 			false => return Err(format!("duplicate wire: {Wire}")),
 		}
 
-		Rows.push(Provider::Struct {
+		Rows.push(Provider::ModelProvider {
 			Provider:Kind,
 
 			Realization:"CreateProviderEffect".to_string(),

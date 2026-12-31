@@ -23,7 +23,7 @@ pub fn Fn() -> Suite {
 		use serde_json::json;
 
 		use crate::{
-			ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Struct as DecorationsState,
+			ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::DecorationsDecorationsState as DecorationsState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 

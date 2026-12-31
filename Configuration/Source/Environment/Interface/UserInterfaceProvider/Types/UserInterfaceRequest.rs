@@ -2,7 +2,7 @@
 
 #[derive(Serialize, Clone)]
 /// Wire envelope pairing a UI request id with its payload.
-pub(crate) struct Struct<TPayload:Serialize + Clone> {
+pub(crate) struct TypesUserInterfaceRequest<TPayload:Serialize + Clone> {
 	/// UUID of this request.
 	pub RequestIdentifier:String,
 

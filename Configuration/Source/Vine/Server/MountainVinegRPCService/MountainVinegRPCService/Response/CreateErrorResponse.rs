@@ -9,7 +9,7 @@
 //!
 //! - `data` defaults to an empty byte vector; result is empty.
 
-impl Struct {
+impl MountainVinegRPCServiceMountainVinegRPCService {
 	/// Creates a JSON-RPC compliant error response.
 	pub(in super::super) fn CreateErrorResponse(
 		RequestIdentifier:u64,
@@ -32,4 +32,4 @@ impl Struct {
 
 use Vine::Generated::{GenericResponse, RPCError};
 
-use super::super::Struct;
+use super::super::MountainVinegRPCServiceMountainVinegRPCService;

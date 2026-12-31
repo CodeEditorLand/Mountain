@@ -11,29 +11,29 @@
 //! - Unknown values default to Info.
 
 /// Maps a severity string or numeric enum to the provider's severity.
-pub(crate) fn Fn(Value_:&Value) -> Severity::Enum {
+pub(crate) fn Fn(Value_:&Value) -> Severity::DTOSeverityEnum {
 	match Value_ {
 		Value::Number(Number) => {
 			match Number.as_u64() {
-				Some(2) => Severity::Enum::Warning,
+				Some(2) => Severity::DTOSeverityEnum::Warning,
 
-				Some(3) => Severity::Enum::Error,
+				Some(3) => Severity::DTOSeverityEnum::Error,
 
-				_ => Severity::Enum::Info,
+				_ => Severity::DTOSeverityEnum::Info,
 			}
 		},
 
 		Value::String(Text) => {
 			match Text.as_str() {
-				"warning" | "warn" => Severity::Enum::Warning,
+				"warning" | "warn" => Severity::DTOSeverityEnum::Warning,
 
-				"error" => Severity::Enum::Error,
+				"error" => Severity::DTOSeverityEnum::Error,
 
-				_ => Severity::Enum::Info,
+				_ => Severity::DTOSeverityEnum::Info,
 			}
 		},
 
-		_ => Severity::Enum::Info,
+		_ => Severity::DTOSeverityEnum::Info,
 	}
 }
 

@@ -22,7 +22,7 @@ pub mod ApplicationState {
             pub mod Runtime {
                 pub mod Debug {
                     pub mod BreakpointEntry {
-                        pub type Struct = Common::Debug::DTO::Breakpoint::BreakpointEntry::Struct;
+                        pub type DebugBreakpointEntryRow = Common::Debug::DTO::Breakpoint::BreakpointEntry::BreakpointBreakpointEntry;
                     }
                 }
             }

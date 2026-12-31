@@ -157,39 +157,27 @@ pub(crate) async fn Fn(
 
 					let StdinSender = Existing
 						.as_ref()
-						.and_then(|Each| Each.StdinSender.clone());
+						.and_then(|Each| Each.Body.StdinSender.Sender());
 
 					let ChildPID = PID.or_else(|| {
-						Existing.as_ref().and_then(|Each| Each.ChildPID)
+						Existing.as_ref().and_then(|Each| Each.Body.ChildPID)
 					});
 
 					#[cfg(not(feature = "ReactorDebug"))]
 					// swallow-policy: justified: RegisterDebugSession returns Ok(()) in both state modes; no failure path
 					let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
-						crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct {
-							SessionID:SessionID.clone(),
-							DebugType,
-							SideCarIdentifier:SubID,
-							StdinSender,
-							ChildPID,
-						},
+						crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::New(SessionID.clone(), DebugType, SubID, StdinSender, ChildPID),
 					);
 
 					#[cfg(feature = "ReactorDebug")]
 					// swallow-policy: justified: RegisterDebugSession returns Ok(()) in both state modes; no failure path
 					let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
-						crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct {
-							SessionID:SessionID.clone(),
-							DebugType,
-							SideCarIdentifier:SubID,
-							StdinSender,
-							ChildPID,
-						},
+						crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::New(SessionID.clone(), DebugType, SubID, StdinSender, ChildPID),
 					)
 					.await;
 				}
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("ExtensionHost:ExtensionHostRouter")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("ExtensionHost:ExtensionHostRouter")))
 			},
 
 			Store::Foundation::Vocabulary::IPC::Extensionhostdebugservice_Terminate_Session => {
@@ -222,7 +210,7 @@ pub(crate) async fn Fn(
 						.await;
 				}
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("ExtensionHost:ExtensionHostRouter")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("ExtensionHost:ExtensionHostRouter")))
 			},
 
 			// Extension-development host atoms: no second extension host or
@@ -233,7 +221,7 @@ pub(crate) async fn Fn(
 			| "extensionhostdebugservice:openExtensionDevelopmentHostWindow" => {
 				dev_log!("exthost", "{} (acknowledged)", command);
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("ExtensionHost:ExtensionHostRouter")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("ExtensionHost:ExtensionHostRouter")))
 			},
 		},
 
@@ -265,6 +253,6 @@ use crate::{
 			ArgU64::Fn as ArgU64,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -90,6 +90,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
-	KeybindingState::Struct as KeybindingState,
+	KeybindingState::KeybindingsKeybindingStateRow as KeybindingState,
 	Reactor::Handle::Handle as KeybindingsHandle,
 };

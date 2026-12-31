@@ -5,7 +5,7 @@ pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Disposing WebviewPanel: {}",
@@ -58,7 +58,7 @@ pub(crate) async fn Fn(
 			json!({ "Handle": handle }),
 		)
 		.map_err(|error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Failed to emit Webview disposal event: {}",
 					error
@@ -78,6 +78,6 @@ use super::super::super::super::super::{
 	Utility,
 };
 use crate::{
-	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,
 };

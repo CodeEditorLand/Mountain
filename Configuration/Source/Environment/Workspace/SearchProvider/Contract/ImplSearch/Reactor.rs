@@ -46,7 +46,7 @@
 //! - Only compiled with `ReactorSearch`.
 
 #[async_trait]
-impl Search::Trait for MountainEnvironment {
+impl Search::WorkbenchSearch for MountainEnvironment {
 	/// Runs a text search over the open workspace folders and returns the
 	/// matching files as a JSON array of `FileMatch` objects.
 	///
@@ -60,7 +60,7 @@ impl Search::Trait for MountainEnvironment {
 		QueryValue:Value,
 
 		OptionsValue:Value,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Query:TextSearchQuery = serde_json::from_value(QueryValue)?;
 
 		let Options:TextSearchOptions =
@@ -91,7 +91,7 @@ impl Search::Trait for MountainEnvironment {
 		};
 
 		let Matcher = Builder.build(&CompiledPattern).map_err(|Error| {
-			Error_Common::Enum::InvalidArgument {
+			Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"pattern".into(),
 				Reason:Error.to_string(),
 			}
@@ -216,7 +216,7 @@ impl Search::Trait for MountainEnvironment {
 
 				let Handle = self.ApplicationHandle.clone();
 
-				Some(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Some(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					loop {
 						tokio::time::sleep(Duration::from_millis(200)).await;
 
@@ -264,7 +264,7 @@ impl Search::Trait for MountainEnvironment {
 		#[cfg(feature = "ReactorBestEffort")]
 		let PatternForWalker = Query.pattern.clone();
 
-		match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+		match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 			for FolderPath in Folders {
 				if CancelFlag.as_ref().is_some_and(|F| F.Is_Cancelled()) {
 					break;
@@ -600,7 +600,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use Hosted::Time::Cancellation;
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
@@ -616,11 +616,11 @@ use crate::{
 		Workspace::SearchProvider::{
 			Helpers::{Folder_Path::Fn as Folder_Path, SearchLane::SearchLane},
 			Types::{
-				FileMatch::Struct as FileMatch,
-				PerFileSink::Struct as PerFileSink,
-				SearchResults::Struct as SearchResults,
-				TextSearchOptions::Struct as TextSearchOptions,
-				TextSearchQuery::Struct as TextSearchQuery,
+				FileMatch::TypesFileMatchRowType as FileMatch,
+				PerFileSink::TypesPerFileSink as PerFileSink,
+				SearchResults::TypesSearchResultsRow as SearchResults,
+				TextSearchOptions::TypesTextSearchOptionsRowType as TextSearchOptions,
+				TextSearchQuery::TypesTextSearchQueryRowType as TextSearchQuery,
 			},
 		},
 	},

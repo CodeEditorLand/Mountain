@@ -1,4 +1,4 @@
-impl Struct {
+impl AdvancedFeaturesFeatures {
 	/// Add `participant` to `session_id` once (duplicates are ignored) and
 	/// refresh `last_activity`.
 	///

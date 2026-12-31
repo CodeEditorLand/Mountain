@@ -1,6 +1,6 @@
 /// Document change
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct DocumentDocumentChange {
 	/// Identifier of this change.
 	pub change_id:String,
 
@@ -25,13 +25,13 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 		WindAdvancedSync::Document::{
-			ChangeType::Enum as ChangeType,
-			DocumentChange::Struct as DocumentChange,
+			ChangeType::DocumentChangeType as ChangeType,
+			DocumentChange::DocumentDocumentChange as DocumentChange,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

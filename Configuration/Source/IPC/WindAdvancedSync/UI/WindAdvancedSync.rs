@@ -18,7 +18,7 @@ pub mod Reactor;
 /// immutable `Arc` snapshots published to `Reactor::Latest` and writes are
 /// typed commands.
 #[derive(Clone)]
-pub struct Struct {
+pub struct UIWindAdvancedSync {
 	pub(in crate::IPC::WindAdvancedSync) runtime:Arc<ApplicationRunTime>,
 
 	#[cfg(not(feature = "ReactorWindSync"))]
@@ -62,14 +62,14 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 		WindAdvancedSync::{
 			Document::{
-				DocumentChange::Struct as DocumentChange,
-				DocumentSynchronization::Struct as DocumentSynchronization,
-				SyncState::Enum as SyncState,
-				SyncStatus::Struct as SyncStatus,
-				SynchronizedDocument::Struct as SynchronizedDocument,
+				DocumentChange::DocumentDocumentChange as DocumentChange,
+				DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+				SyncState::DocumentSyncState as SyncState,
+				SyncStatus::DocumentSyncStatus as SyncStatus,
+				SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
 			},
 			Operations::{
 				ApplyDocumentChange,
@@ -84,14 +84,14 @@ use crate::{
 				UpdateSyncStatus,
 			},
 			UI::{
-				RealTimeUpdate::Struct as RealTimeUpdate,
-				RealTimeUpdateManager::Struct as RealTimeUpdateManager,
-				UIStateSynchronization::Struct as UIStateSynchronization,
-				WindAdvancedSync::Struct as WindAdvancedSync,
+				RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
+				RealTimeUpdateManager::UIRealTimeUpdateManager as RealTimeUpdateManager,
+				UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization,
+				WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 			},
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

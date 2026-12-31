@@ -11,7 +11,7 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 use super::{
 	Command::Command,
 	ScannedExtensionsReactor::ScannedExtensionsReactor,
-	Snapshot::Type as SnapshotMap,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
 };
 
 /// Bounded capacity of the scanned extensions actor's command mailbox.
@@ -259,7 +259,7 @@ impl Handle {
 }
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	dev_log,
 };
 

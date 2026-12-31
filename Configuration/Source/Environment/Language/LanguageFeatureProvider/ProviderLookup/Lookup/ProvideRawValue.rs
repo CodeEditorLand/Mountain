@@ -15,12 +15,12 @@
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Provider:ProviderType::Enum,
+	Provider:ProviderType::DTOProviderType,
 
 	DocumentURI:&Url,
 
 	Parameters:Vec<serde_json::Value>,
-) -> Result<Option<serde_json::Value>, Error_Common::Enum> {
+) -> Result<Option<serde_json::Value>, Error_Common::ErrorCommon> {
 	super::super::super::Support::FeatureMethods::Forward::Request::Fn(
 		Environment,
 		Provider,
@@ -38,7 +38,7 @@ use Common::{
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };

@@ -25,4 +25,4 @@ fn Fn() {
 	assert!(!Window.IsFullScreen);
 }
 
-use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct as WorkspaceState;
+use crate::ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState;

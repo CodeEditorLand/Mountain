@@ -25,4 +25,4 @@ pub fn Fn(State:&Arc<ApplicationState>) -> Result<String, String> {
 
 use std::sync::Arc;
 
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;

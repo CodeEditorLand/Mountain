@@ -31,7 +31,7 @@ pub(crate) async fn Fn(
 	view_identifier:String,
 
 	element_handle:Option<String>,
-) -> Result<Vec<Value>, Error_Common::Enum> {
+) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Getting children for view '{}', handle: {:?}",
@@ -60,7 +60,7 @@ pub(crate) async fn Fn(
 							return serde_json::from_value::<Vec<Value>>(
 								{
 									let Eliminated:Arc<
-										dyn IPC::Provider::Trait,
+										dyn IPC::Provider::IPCProviderTrait,
 									> = env.Require();
 
 									Eliminated
@@ -80,7 +80,7 @@ pub(crate) async fn Fn(
 								)
 								.await?,
 							)
-							.map_err(Error_Common::Enum::from);
+							.map_err(Error_Common::ErrorCommon::from);
 						},
 
 						_ => {},
@@ -92,7 +92,7 @@ pub(crate) async fn Fn(
 		None => {},
 	}
 
-	Err(Error_Common::Enum::TreeViewProviderNotFound {
+	Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
 	})
 }
@@ -100,10 +100,10 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use serde_json::Value;
 

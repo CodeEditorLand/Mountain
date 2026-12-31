@@ -8,9 +8,9 @@
 //!
 //! - Constant only.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Renewal threshold (renew if expiring within 30 days)
 	pub const RenewalThresholdDays:i64 = 30;
 }
 
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;

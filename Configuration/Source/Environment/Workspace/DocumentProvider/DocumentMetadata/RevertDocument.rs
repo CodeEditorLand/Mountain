@@ -13,12 +13,12 @@ impl crate::Environment::MountainEnvironment::MountainEnvironment {
 		&self,
 
 		URI:&url::Url,
-	) -> Result<bool, Common::Error::Common::Enum> {
+	) -> Result<bool, Common::Error::Common::ErrorCommon> {
 		Metadata::RevertDocument::Fn(self, URI).await
 	}
 }
 
-use Common::{Document, Document::Provider::Trait as _};
+use Common::{Document, Document::Provider::DocumentProviderTrait as _};
 use async_trait::async_trait;
 
 use super::super::Metadata;

@@ -72,8 +72,8 @@ impl ApplicationRunTime {
 	/// Returns the last IPC error when no attempt succeeds.
 	pub async fn ShutdownCocoonWithRetry(
 		&self,
-	) -> Result<(), Error_Common::Enum> {
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> =
+	) -> Result<(), Error_Common::ErrorCommon> {
+		let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> =
 			self.Environment.Require();
 
 		// Mark this exit as deliberate before any frame is sent: a monitor
@@ -87,7 +87,7 @@ impl ApplicationRunTime {
 
 		let mut GracefulOk = false;
 
-		let mut LastError:Option<Error_Common::Enum> = None;
+		let mut LastError:Option<Error_Common::ErrorCommon> = None;
 
 		// Whether a host was running before the notification; gates the Sky
 		// lifecycle events so a no-host shutdown stays silent.
@@ -228,7 +228,7 @@ impl ApplicationRunTime {
 			Ok(())
 		} else {
 			Err(LastError.unwrap_or_else(|| {
-				Error_Common::Enum::Unknown {
+				Error_Common::ErrorCommon::Unknown {
 					Description:"Failed to shutdown Cocoon after maximum \
 					             retries"
 						.to_string(),
@@ -241,10 +241,10 @@ impl ApplicationRunTime {
 use std::{sync::Arc, time::Duration};
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::Provider::Trait as _,
+	IPC::Provider::IPCProviderTrait as _,
 };
 
 use crate::{
@@ -252,6 +252,6 @@ use crate::{
 		Lifecycle::{HardKillCocoon, PollCocoonExit, SuppressRestart},
 		State::{GetCocoonPID, Last_Exit},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

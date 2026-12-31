@@ -22,35 +22,9 @@
 //!   process and the next boot owns them.
 
 /// The five reload/restart flows that share the ordered lifecycle phases.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Flow {
-	/// Reload the renderer webview (`workbench.action.reloadWindow`).
-	Window_Reload,
-
-	/// Restart the Cocoon extension host (`extensionHostStarter:kill`).
-	Extension_Host_Restart,
-
-	/// Reload the extension host through the debug-service wire
-	/// (`extensionhostdebugservice:reload`).
-	Debug_Service_Reload,
-
-	/// Restart the whole application after an update (`nativeHost:relaunch`).
-	Update_Restart,
-
-	/// Switch the active workspace (`.code-workspace` enter).
-	Workspace_Reload,
-}
+Common::Notice::Define_Closed_Enum!(Flow, Labels = ["window-reload", "extension-host-restart", "debug-service-reload", "update-restart", "workspace-reload"], Window_Reload, Extension_Host_Restart, Debug_Service_Reload, Update_Restart, Workspace_Reload);
 
 impl Flow {
-	/// Every flow in stable declaration order.
-	pub const ALL:[Flow; 5] = [
-		Self::Window_Reload,
-		Self::Extension_Host_Restart,
-		Self::Debug_Service_Reload,
-		Self::Update_Restart,
-		Self::Workspace_Reload,
-	];
-
 	/// Stable lowercase label used in lifecycle logs and records.
 	pub const fn Label(&self) -> &'static str {
 		match self {

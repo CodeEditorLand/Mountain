@@ -37,6 +37,6 @@ pub async fn mountain_attempt_recovery(
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::Reporter::{Attempt, Struct as Reporter},
+	IPC::StatusReporter::Reporter::{Attempt, StatusReporterReporter as Reporter},
 	dev_log,
 };

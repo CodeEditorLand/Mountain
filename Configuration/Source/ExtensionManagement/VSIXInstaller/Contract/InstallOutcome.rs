@@ -2,7 +2,7 @@
 
 /// Everything an IPC handler needs after a successful install.
 #[derive(Debug)]
-pub struct Struct {
+pub struct ContractInstallOutcome {
 	/// `<publisher>.<name>` - the canonical identifier string.
 	pub Identifier:String,
 
@@ -29,6 +29,6 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	dev_log,
 };

@@ -30,7 +30,7 @@ pub fn Fn() -> Suite {
 			ApplicationState::State::FeatureState::Runtime::LifecyclePhase::{
 				Phase::Label as PhaseLabel,
 				Reactor::Handle::Handle as LifecycleHandle,
-				Struct as Lifecycle,
+				RuntimeLifecyclePhaseRow as Lifecycle,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 			Lifecycle::{Eventually, Ready, Restored, Starting},

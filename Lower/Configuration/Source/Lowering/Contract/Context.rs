@@ -1,7 +1,7 @@
 //! # Lowering::Contract::Context: what a lowering needs to know about the type being emitted.
 
 /// What a lowering needs to know about the type being emitted.
-pub(crate) struct Struct<'a> {
+pub(crate) struct ContractContextRow<'a> {
 	/// The selected type's name.
 	pub(crate) Owner:&'a str,
 
@@ -21,4 +21,4 @@ pub(crate) struct Struct<'a> {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Model::Shape::{Field::Struct as Field, Type::Struct as Type};
+use crate::Model::Shape::{Field::ShapeField as Field, Type::ModelShapeRow as Type};

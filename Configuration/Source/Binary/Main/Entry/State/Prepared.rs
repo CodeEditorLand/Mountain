@@ -9,7 +9,7 @@
 //! - Carries data only; no behaviour.
 
 /// The boot values prepared before Tauri builder construction.
-pub struct Struct {
+pub struct StatePrepared {
 	/// Shared application state managed by Tauri.
 	pub AppStateArc:SharedApplicationState,
 
@@ -23,11 +23,11 @@ pub struct Struct {
 	pub LocalhostURL:String,
 
 	/// The resolved build-organization route record.
-	pub Route:crate::Route::Record::Struct,
+	pub Route:crate::Route::Record::RouteRecordRow,
 }
 
 use std::sync::Arc;
 
-use Echo::Scheduler::Struct as Scheduler;
+use Echo::Scheduler::EchoScheduler as Scheduler;
 
-use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Type as SharedApplicationState;
+use crate::ApplicationState::State::ApplicationState::SharedApplicationState::ApplicationStateSharedApplicationState as SharedApplicationState;

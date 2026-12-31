@@ -24,7 +24,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	if Fd == 0 {
 		return Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"FileSystem:FileCloseFd",
 			),
 		);
@@ -35,7 +35,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	dev_log!("vfs", "file:close fd={} removed={}", Fd, Removed);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"FileSystem:FileCloseFd",
 		),
 	)

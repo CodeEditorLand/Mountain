@@ -50,4 +50,4 @@ use std::sync::Arc;
 
 use tauri::Manager;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

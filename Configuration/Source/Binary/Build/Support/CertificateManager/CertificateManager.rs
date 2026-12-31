@@ -38,7 +38,7 @@ mod Test;
 ///
 /// Manages a root CA certificate and generates server certificates as needed.
 /// The CA certificate is persisted in the OS keyring for security.
-pub struct Struct {
+pub struct CertificateManagerCertificateManager {
 	/// Application identifier for keyring storage
 	app_id:String,
 
@@ -56,4 +56,4 @@ use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 
-use super::ServerCertData::Struct as ServerCertData;
+use super::ServerCertData::CertificateManagerServerCertData as ServerCertData;

@@ -22,10 +22,10 @@ impl MountainEnvironment {
 		RangeDTO:Value,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let _ = (DocumentURI, RangeDTO, ContextDTO);
 
-		Err(Error_Common::Enum::NotImplemented {
+		Err(Error_Common::ErrorCommon::NotImplemented {
 			FeatureName:"LanguageFeature::ProvideInlineEdits (no vanilla \
 			              ExtHostLanguageFeatures.$provideInlineEdits method \
 			              exists in the compiled extension host)"
@@ -50,7 +50,7 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use async_trait::async_trait;

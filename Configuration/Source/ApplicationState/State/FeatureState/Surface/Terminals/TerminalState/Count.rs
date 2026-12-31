@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Count: Count
 
-impl Struct {
+impl TerminalsTerminalState {
 	/// Gets the count of active terminals.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Count(&self) -> usize {
@@ -32,8 +32,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::TerminalState::Struct,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState,
 	},
 	dev_log,
 };

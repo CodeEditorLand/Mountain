@@ -10,7 +10,7 @@ pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Closing channel: '{}'",
@@ -52,16 +52,16 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };

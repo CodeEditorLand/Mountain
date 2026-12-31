@@ -12,7 +12,7 @@ use std::{sync::Arc, time::Duration};
 
 use tokio::sync::Semaphore;
 
-use super::super::{Handle::Handle, Lane::Enum as Lane};
+use super::super::{Handle::Handle, Lane::ReactorLanesLaneEnum as Lane};
 
 #[tokio::test]
 async fn AdmissionIsBoundedPerLaneAndIndependentAcrossLanes() {

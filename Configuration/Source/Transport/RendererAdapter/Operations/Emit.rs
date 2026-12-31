@@ -27,6 +27,6 @@ pub fn Fn(Channel:&str, Payload:Value) -> Result<(), String> {
 use serde_json::Value;
 
 use super::{
-	super::Contract::{RendererTransport, RendererTransport::Trait as _},
+	super::Contract::{RendererTransport, RendererTransport::ContractRendererTransport as _},
 	Active,
 };

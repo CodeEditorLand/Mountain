@@ -26,7 +26,7 @@
 
 use Vine::{
 	Client,
-	Error::{Delivery::Enum as Delivery, VineError::Enum as VineError},
+	Error::{Delivery::ErrorDelivery as Delivery, VineError::ErrorVineError as VineError},
 };
 
 use super::{super::Queue, Gap, Job, Transport};

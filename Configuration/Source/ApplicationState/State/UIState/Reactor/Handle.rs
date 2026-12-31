@@ -74,7 +74,7 @@ impl Handle {
 
 		id:String,
 
-		sender:oneshot::Sender<Result<Value, Error_Common::Enum>>,
+		sender:oneshot::Sender<Result<Value, Error_Common::ErrorCommon>>,
 	) {
 		let Actor = self.Actor().await;
 
@@ -99,7 +99,7 @@ impl Handle {
 		&self,
 
 		id:&str,
-	) -> Option<oneshot::Sender<Result<Value, Error_Common::Enum>>> {
+	) -> Option<oneshot::Sender<Result<Value, Error_Common::ErrorCommon>>> {
 		let Actor = self.Actor().await;
 
 		let (Reply, Answer) = oneshot::channel();

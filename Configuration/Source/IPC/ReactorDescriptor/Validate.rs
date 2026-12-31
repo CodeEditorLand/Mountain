@@ -108,7 +108,7 @@ pub const fn Capability_Valid(
 }
 
 /// Whether the declared argument specs satisfy the table's structural policy.
-pub const fn Args_Valid(Args:&[ArgSpec::Struct]) -> bool {
+pub const fn Args_Valid(Args:&[ArgSpec::ArgumentSpec]) -> bool {
 	let mut Index = 0;
 
 	let mut Optional_Seen = false;
@@ -131,19 +131,19 @@ pub const fn Args_Valid(Args:&[ArgSpec::Struct]) -> bool {
 		}
 
 		match Argument.source {
-			ArgSource::Enum::Positional(Position) => {
+			ArgSource::ArgumentSource::Positional(Position) => {
 				if Position != Index {
 					return false;
 				}
 			},
 
-			ArgSource::Enum::Named(Key) => {
+			ArgSource::ArgumentSource::Named(Key) => {
 				if !Non_Empty(Key) {
 					return false;
 				}
 			},
 
-			ArgSource::Enum::Field { index, key } => {
+			ArgSource::ArgumentSource::Field { index, key } => {
 				if index != Index || !Non_Empty(key) {
 					return false;
 				}

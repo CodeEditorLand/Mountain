@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorSurfaceState"))]
-impl Default for Struct {
+impl Default for WebviewsWebviewState {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -26,7 +26,7 @@ impl Default for Struct {
 /// spawns nothing, so `default()` stays valid outside a Tokio runtime; the
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorSurfaceState")]
-impl Default for Struct {
+impl Default for WebviewsWebviewState {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -48,8 +48,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-		State::FeatureState::Surface::Webviews::WebviewState::Struct,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewState::WebviewsWebviewState,
 	},
 	dev_log,
 };

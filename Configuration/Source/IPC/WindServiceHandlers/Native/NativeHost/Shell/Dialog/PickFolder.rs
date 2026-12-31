@@ -66,7 +66,7 @@ pub async fn Fn(
 	let Handle = ApplicationHandle.clone();
 
 	let _ = Hosted::Execution::Spawn::Tauri_Blocking(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		move || {
 			match if CanSelectFolders {
 				Handle.dialog().file().blocking_pick_folder()
@@ -130,7 +130,7 @@ pub async fn Fn(
 												let ApplicationState =
 													State.inner().clone();
 	
-												Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, 
+												Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, 
 													async move {
 														UpdateWorkSpaceFoldersAndBroadcast(
 															&BroadcastHandle,
@@ -261,7 +261,7 @@ pub async fn Fn(
 	use tauri_plugin_dialog::DialogExt;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"NativeHost:PickFolder",
 		),
 	)
@@ -275,9 +275,9 @@ use tauri::{AppHandle, Manager};
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::{
-			ApplicationState::Struct as ApplicationState,
+			ApplicationState::StateApplicationState as ApplicationState,
 			WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast::Fn as UpdateWorkSpaceFoldersAndBroadcast,
 		},
 	},

@@ -9,11 +9,11 @@
 //!   resources and marker lists with previous snapshots.
 
 /// Immutable diagnostics snapshot keyed by owner then resource URI.
-pub type Type = bbtree::unsync::BBTreeMap<
+pub type ReactorSnapshotTypeType = bbtree::unsync::BBTreeMap<
 	String,
 	std::sync::Arc<
 		bbtree::unsync::BBTreeMap<String, std::sync::Arc<Vec<MarkerDataDTO>>>,
 	>,
 >;
 
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;

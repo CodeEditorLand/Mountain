@@ -23,12 +23,12 @@
 //! - Tagging applies to stdout only; stderr classification is substring-based.
 
 /// Per-launch Cocoon log classifier and forwarder.
-pub(crate) struct Struct {
+pub(crate) struct LaunchForwardCocoonLogs {
 	/// Whether the previous stderr line opened a suppressed stack trace.
 	Suppress_Stack:bool,
 }
 
-impl Struct {
+impl LaunchForwardCocoonLogs {
 	/// A fresh classifier with no suppressed stderr stack.
 	pub(crate) fn New() -> Self { Self { Suppress_Stack:false } }
 

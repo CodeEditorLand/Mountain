@@ -1,15 +1,15 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::TypeFromBits: fn
 
 /// Maps VS Code `FileType` bits to the Common elementary `Type::Enum`.
-pub fn Fn(Bits:u8) -> Type::Enum {
+pub fn Fn(Bits:u8) -> Type::ContractDTOEnum {
 	if Bits & Type::Bits::SymbolicLink != 0 {
-		Type::Enum::SymbolicLink
+		Type::ContractDTOEnum::SymbolicLink
 	} else if Bits & Type::Bits::Directory != 0 {
-		Type::Enum::Directory
+		Type::ContractDTOEnum::Directory
 	} else if Bits & Type::Bits::File != 0 {
-		Type::Enum::File
+		Type::ContractDTOEnum::File
 	} else {
-		Type::Enum::Unknown
+		Type::ContractDTOEnum::Unknown
 	}
 }
 

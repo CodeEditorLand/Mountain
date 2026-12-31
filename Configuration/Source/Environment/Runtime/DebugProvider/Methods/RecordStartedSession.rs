@@ -18,7 +18,7 @@ impl MountainEnvironment {
 			.Feature
 			.Debug
 			.GetDebugSession(SessionID)
-			.map(|Session| Session.DebugType);
+			.map(|Session| Session.Body.DebugType);
 
 		let DebugType = TrackedType.as_deref().unwrap_or(
 			Configuration.get("type").and_then(Value::as_str).unwrap_or(""),
@@ -102,7 +102,7 @@ impl MountainEnvironment {
 			.Feature
 			.Debug
 			.GetDebugSession(SessionID)
-			.map(|Session| Session.DebugType);
+			.map(|Session| Session.Body.DebugType);
 
 		let DebugType = TrackedType.as_deref().unwrap_or(
 			Configuration.get("type").and_then(Value::as_str).unwrap_or(""),
@@ -171,11 +171,11 @@ use std::sync::Arc;
 
 use Common::{
 	Debug,
-	Debug::Trait as _,
-	Environment::Requires::Trait as _,
+	Debug::ContractDebug as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -188,10 +188,10 @@ use super::super::{
 };
 use crate::{
 	ApplicationState::State::{
-		ApplicationState::Struct as ApplicationState,
+		ApplicationState::StateApplicationState as ApplicationState,
 		FeatureState::Runtime::Debug::{
-			BreakpointEntry::Struct as BreakpointEntry,
-			DebugSessionEntry::Struct as DebugSessionEntry,
+			BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+			DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
 		},
 	},
 	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,

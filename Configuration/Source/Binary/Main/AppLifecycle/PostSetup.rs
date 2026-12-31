@@ -33,14 +33,14 @@ pub fn Fn(
 
 	PostSetupEnvironment:Arc<MountainEnvironment>,
 
-	PostSetupRoute:crate::Route::Record::Struct,
+	PostSetupRoute:crate::Route::Record::RouteRecordRow,
 
 	DirsReady:tokio::task::JoinHandle<()>,
 ) {
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [PostSetup] Async initialization work
 	// -------------------------------------------------------------------------
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		dev_log!("lifecycle", "[Lifecycle] [PostSetup] Starting...");
 
 		// Unified core: `RouteCocoon` is compiled in every flavor, so the
@@ -59,7 +59,7 @@ pub fn Fn(
 		// transport. State that explicitly instead of implying an Electron host
 		// was started.
 		if PostSetupRoute.Shell
-			== crate::Route::Dimension::Shell::Enum::Enum::Electron
+			== crate::Route::Dimension::Shell::Enum::DimensionShell::Electron
 		{
 			dev_log!(
 				"lifecycle",
@@ -199,7 +199,7 @@ pub fn Fn(
 
 			let AirEnvironment = PostSetupEnvironment.clone();
 
-			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 				#[cfg(feature = "Telemetry")]
 				let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
 
@@ -328,7 +328,7 @@ pub fn Fn(
 		let AppHandleForPhase = PostSetupAppHandle.clone();
 
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				tokio::time::sleep(tokio::time::Duration::from_millis(8_000))
 					.await;

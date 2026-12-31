@@ -3,7 +3,7 @@
 /// Finds the registered link-presentation provider handle whose provider id
 /// (or registry key) matches `ProviderID`.
 pub(crate) fn Fn(
-	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct,
+	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState,
 
 	ProviderID:&str,
 ) -> Option<u32> {

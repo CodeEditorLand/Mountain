@@ -2,7 +2,7 @@
 
 use crate::Generated::RPC::{Dispatch_Method, GAPS, METHODS};
 
-use super::Outcome::Enum as Outcome;
+use super::Outcome::DispatchOutcomeEnum as Outcome;
 
 /// Classifies a `MainThread*Shape` or `ExtHost*Shape` method pair.
 pub fn Fn(Shape:&str, Method:&str) -> Outcome {

@@ -4,7 +4,7 @@
 fn Fn() {
 	let Grove = Lookup::Preset::Fn("Grove").expect("grove preset");
 
-	assert_eq!(Grove.ExtensionHost, ExtensionHost::Enum::Enum::GroveWASM);
+	assert_eq!(Grove.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::GroveWASM);
 
 	assert!(
 		!Route::Branch::Predicate::Extension_Host_Available::Fn(&Grove),
@@ -13,7 +13,7 @@ fn Fn() {
 
 	let GroveWeb = Lookup::Preset::Fn("GroveWeb").expect("grove web preset");
 
-	assert_eq!(GroveWeb.ExtensionHost, ExtensionHost::Enum::Enum::GroveWASM);
+	assert_eq!(GroveWeb.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::GroveWASM);
 
 	assert!(
 		!Route::Branch::Predicate::Extension_Host_Available::Fn(&GroveWeb),

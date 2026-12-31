@@ -36,7 +36,7 @@ pub fn Fn(Outcome:Outcome, Shape:&str, Method:Option<&str>) {
 use LibraryMountain::{
 	Generated,
 	RPC::Dispatch::{
-		Outcome::Enum as Outcome,
+		Outcome::DispatchOutcomeEnum as Outcome,
 		Resolve::Fn as Resolve,
 		Resolve_Method::Fn as Resolve_Method,
 	},

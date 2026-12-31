@@ -7,7 +7,7 @@ pub(crate) async fn Fn(env:&MountainEnvironment, Items:Vec<Value>) {
 	}
 
 	if let Err(Error) = {
-		let Eliminated:Arc<dyn IPC::Provider::Trait> = env.Require();
+		let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = env.Require();
 
 		Eliminated
 	}
@@ -32,11 +32,11 @@ pub(crate) async fn Fn(env:&MountainEnvironment, Items:Vec<Value>) {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-	StatusBar::DTO::Struct,
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
+	StatusBar::DTO::StatusBarDTORow,
 };
 use serde_json::{Value, json};
 use tauri::Emitter;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::New: New
 
-impl Struct {
+impl DocumentRPCRangeDTORowType {
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -56,5 +56,5 @@ use serde::Deserialize;
 use crate::ApplicationState::DTO::Document::RPCRangeDTO::{
 	MaxColumnNumber::Const as MaxColumnNumber,
 	MaxLineNumber::Const as MaxLineNumber,
-	Struct,
+	DocumentRPCRangeDTORowType,
 };

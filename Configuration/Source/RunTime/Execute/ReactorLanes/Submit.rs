@@ -23,4 +23,4 @@ use std::future::Future;
 
 use tokio::task::JoinHandle;
 
-use super::{Global, Lane::Enum as Lane};
+use super::{Global, Lane::ReactorLanesLaneEnum as Lane};

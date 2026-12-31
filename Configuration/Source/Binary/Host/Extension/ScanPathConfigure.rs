@@ -572,6 +572,6 @@ use std::path::PathBuf;
 use Common::Probe::ExtensionScan;
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };

@@ -8,10 +8,10 @@
 /// `Configuration/Generated/Surface/Surfaces.rs` is unreadable, or when a
 /// scanned source file is unreadable or the silent-null scan refuses it.
 #[cfg(feature = "Surface_Generated")]
-pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
+pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
 	let Configuration = MountainRoot.join("Configuration");
 
-	let mut Summary = Struct::default();
+	let mut Summary = BoundarySummaryRow::default();
 
 	let mut Files:Vec<PathBuf> = Vec::new();
 
@@ -115,7 +115,7 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 
 	Summary.Generated_Candidate_Rows = Surfaces
 		.iter()
-		.filter(|Each| Each.RowState == "Generated")
+		.filter(|Each| Each.Body.RowState == "Generated")
 		.count();
 
 	Summary.Plane_Declared =
@@ -130,6 +130,6 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 #[cfg(feature = "Surface_Generated")]
 use std::path::{Path, PathBuf};
 
-use crate::Boundary::Summary::Struct;
+use crate::Boundary::Summary::BoundarySummaryRow;
 #[cfg(feature = "Surface_Generated")]
 use crate::RPC::Gate;

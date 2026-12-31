@@ -9,7 +9,7 @@
 pub fn Fn(
 	Root:&Path,
 
-	Provider:&[Provider::Struct],
+	Provider:&[Provider::ModelProvider],
 ) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
 	let Declared = Declared(Root)?;
 

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::IsEmpty: IsEmpty
 
-impl Struct {
+impl DocumentRPCRangeDTORowType {
 	/// Checks if this is an empty range (start equals end).
 	pub fn IsEmpty(&self) -> bool {
 		self.StartLineNumber == self.EndLineNumber
@@ -10,4 +10,4 @@ impl Struct {
 
 use serde::Deserialize;
 
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::DocumentRPCRangeDTORowType;

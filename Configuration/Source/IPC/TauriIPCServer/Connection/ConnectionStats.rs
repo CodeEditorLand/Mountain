@@ -1,6 +1,6 @@
 /// Snapshot of connection pool counters.
 #[derive(Debug, Clone, Default)]
-pub struct Struct {
+pub struct ConnectionConnectionStats {
 	/// Number of handles currently in the active map.
 	pub total_connections:usize,
 
@@ -38,7 +38,7 @@ use tokio::{
 };
 
 use crate::{
-	IPC::TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
+	IPC::TauriIPCServer::Connection::ConnectionStats::ConnectionConnectionStats as ConnectionStats,
 	dev_log,
 };
 

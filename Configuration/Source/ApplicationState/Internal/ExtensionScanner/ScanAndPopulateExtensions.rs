@@ -47,8 +47,8 @@
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
-	_State:&crate::ApplicationState::State::ExtensionState::State::Struct,
-) -> Result<(), Error_Common::Enum> {
+	_State:&crate::ApplicationState::State::ExtensionState::State::ExtensionStateStateRow,
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!("extensions", "[ExtensionScanner] Starting extension scan...");
 
 	// --- Fast path: pre-baked manifest cache ---
@@ -191,7 +191,7 @@ pub async fn Fn(
 									let ScannedExtensions =
 										_State.ScannedExtensions.clone();
 
-									Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+									Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 										// One metadata snapshot for every
 										// user-writable root scanned in this
 										// pass; each directory scan overlays
@@ -570,7 +570,7 @@ pub async fn Fn(
 /// Kept as a plain function so the state update can never be swallowed by a
 /// disabled `dev_log!` argument tuple.
 async fn InstallScanned(
-	State:&crate::ApplicationState::State::ExtensionState::State::Struct,
+	State:&crate::ApplicationState::State::ExtensionState::State::ExtensionStateStateRow,
 
 	Extensions:BBTreeMap<String, ExtensionDescriptionStateDTO>,
 ) -> (usize, usize) {
@@ -597,7 +597,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	ExtensionManagement,
 	IPC::WindServiceHandlers::ExtensionManagement::{
 		Extension::NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions,

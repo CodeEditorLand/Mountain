@@ -4,7 +4,7 @@
 fn Fn() {
 	assert_eq!(
 		First::Fn(Tile::Registry::Tiles::Const[0]),
-		Some(Layer::Enum::Manual)
+		Some(Layer::TileSetLayerEnum::Manual)
 	);
 
 	assert_eq!(
@@ -15,7 +15,7 @@ fn Fn() {
 				.expect("rpc-only surface")
 				.Surface
 		),
-		Some(Layer::Enum::RPC)
+		Some(Layer::TileSetLayerEnum::RPC)
 	);
 
 	#[cfg(feature = "Surface_Override")]
@@ -25,15 +25,17 @@ fn Fn() {
 				Surface::Projection::Surfaces::Override_Rows()
 					.iter()
 					.find(|Row| {
-						!Tile::Registry::Known::Fn(Row.Surface)
-							&& !Row.Surface.starts_with(
+						!Tile::Registry::Known::Fn(Row.Body.Member.as_str())
+							&& !Row.Body.Member.starts_with(
 								LibraryMountain::RPC::Family::PREFIX::Const,
 							)
 					})
 					.expect("override-only surface")
-					.Surface
+					.Body
+					.Member
+					.as_str()
 			),
-			Some(Layer::Enum::Override)
+			Some(Layer::TileSetLayerEnum::Override)
 		);
 
 		use LibraryMountain::Override;
@@ -44,8 +46,8 @@ fn Fn() {
 			Surface::Projection::Surfaces::Rows()
 				.iter()
 				.find(|Row| {
-					if Tile::Registry::Known::Fn(Row.Surface)
-						|| Row.Surface.starts_with(
+					if Tile::Registry::Known::Fn(Row.Body.Member.as_str())
+						|| Row.Body.Member.starts_with(
 							LibraryMountain::RPC::Family::PREFIX::Const,
 						) {
 						return false;
@@ -54,7 +56,9 @@ fn Fn() {
 					#[cfg(feature = "Surface_Override")]
 					if LibraryMountain::Surface::Projection::Surfaces::Override_Rows()
 						.iter()
-						.any(|Override_Row| Override_Row.Surface == Row.Surface)
+						.any(|Override_Row| {
+							Override_Row.Body.Member == Row.Body.Member
+						})
 					{
 						return false;
 					}
@@ -62,9 +66,11 @@ fn Fn() {
 					true
 				})
 				.expect("generated-only surface")
-				.Surface
+				.Body
+				.Member
+				.as_str()
 		),
-		Some(Layer::Enum::Generated)
+		Some(Layer::TileSetLayerEnum::Generated)
 	);
 
 	assert_eq!(First::Fn("VSCodeAPI/unknown/x"), None);
@@ -80,6 +86,6 @@ use LibraryMountain::{
 		Manual,
 		Query::Find,
 		RPC,
-		Trait::Trait as TileSet_Trait,
+		Trait::MountainTileSet as TileSet_Trait,
 	},
 };

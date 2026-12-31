@@ -8,7 +8,7 @@ pub(crate) async fn Fn(
 	handle:String,
 
 	message:Value,
-) -> Result<bool, Error_Common::Enum> {
+) -> Result<bool, Error_Common::ErrorCommon> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = PostMessageToWebviewInner(env, handle.clone(), message).await;

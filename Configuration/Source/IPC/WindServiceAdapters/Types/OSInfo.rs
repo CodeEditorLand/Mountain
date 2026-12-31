@@ -13,7 +13,7 @@
 
 /// Minimal OS slice surfaced to Wind.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TypesOSInfo {
 	/// OS identifier string, for example `macos`; the adapter sets it from
 	/// `std::env::consts::OS`.
 	pub release:String,

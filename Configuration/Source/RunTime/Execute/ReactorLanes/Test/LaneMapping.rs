@@ -7,20 +7,20 @@
 //! - Default capacities are 64/128/32 and `Handle::Capacity` reports the
 //!   configured value per lane.
 
-use super::super::{Capacity, Handle::Handle, Lane::Enum as Lane};
+use super::super::{Capacity, Handle::Handle, Lane::ReactorLanesLaneEnum as Lane};
 
 #[test]
 fn EchoPrioritiesMapToTypedLanes() {
-	assert_eq!(Lane::from(Echo::Task::Priority::Enum::High), Lane::Interactive);
+	assert_eq!(Lane::from(Echo::Task::Priority::TaskPriorityEnum::High), Lane::Interactive);
 
-	assert_eq!(Lane::from(Echo::Task::Priority::Enum::Normal), Lane::Normal);
+	assert_eq!(Lane::from(Echo::Task::Priority::TaskPriorityEnum::Normal), Lane::Normal);
 
-	assert_eq!(Lane::from(Echo::Task::Priority::Enum::Low), Lane::Background);
+	assert_eq!(Lane::from(Echo::Task::Priority::TaskPriorityEnum::Low), Lane::Background);
 }
 
 #[test]
 fn ChannelPrioritiesMapToTypedLanes() {
-	use Common::IPC::Channel::Priority::Enum as ChannelPriority;
+	use Common::IPC::Channel::Priority::ChannelPriorityEnum as ChannelPriority;
 
 	assert_eq!(Lane::from(ChannelPriority::High), Lane::Interactive);
 

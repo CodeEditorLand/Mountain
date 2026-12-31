@@ -11,9 +11,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Preferred:&str,
 
-	Options:&Query_Options::Struct,
+	Options:&Query_Options::OptionsQuery_Options,
 ) -> Vec<Value> {
-	let Candidates:Vec<Version_Candidate::Struct> =
+	let Candidates:Vec<Version_Candidate::CandidateVersion_Candidate> =
 		Version_Candidates::Fn(Entry)
 			.into_iter()
 			.filter(|Each| Candidate_Accepted::Fn(Each, Options))

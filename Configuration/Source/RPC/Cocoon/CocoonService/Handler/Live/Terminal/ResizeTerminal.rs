@@ -23,7 +23,7 @@
 
 /// Resizes the PTY and emits `sky://terminal/resize` for the Sky panel.
 pub async fn Fn(
-	Service:&Struct,
+	Service:&CocoonCocoonService,
 
 	Request:ResizeTerminalRequest,
 ) -> Result<Response<Empty>, Status> {
@@ -44,7 +44,7 @@ pub async fn Fn(
 	// Resize the actual PTY (sends SIGWINCH so readline/zsh repaint).
 
 	match {
-		let Eliminated:std::sync::Arc<dyn Terminal::Provider::Trait> =
+		let Eliminated:std::sync::Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 			Service.Environment.Require();
 
 		Eliminated
@@ -77,9 +77,9 @@ pub async fn Fn(
 use serde_json::json;
 use tonic::{Response, Status};
 use Common::{
-	Environment::Requires::Trait as _,
-	Services::Surface::{Terminal, Terminal::Provider::Trait as _},
+	Environment::Requires::EnvironmentRequires as _,
+	Services::Surface::{Terminal, Terminal::Provider::TerminalProviderTrait as _},
 };
 use Vine::Generated::{Empty, ResizeTerminalRequest};
 
-use crate::{RPC::CocoonService::Struct, dev_log};
+use crate::{RPC::CocoonService::CocoonCocoonService, dev_log};

@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerTauriIPCServer {
 	/// Appends `callback` to the listeners registered for `channel`.
 	///
 	/// # Errors

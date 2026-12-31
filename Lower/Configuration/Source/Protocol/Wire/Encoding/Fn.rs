@@ -22,4 +22,4 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 
 use std::path::Path;
 
-use super::{Found::Struct::Struct as Found, Source::Const as SOURCE};
+use super::{Found::Struct::EncodingFoundRow as Found, Source::Const as SOURCE};

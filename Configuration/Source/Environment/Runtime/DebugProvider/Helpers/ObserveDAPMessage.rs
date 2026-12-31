@@ -147,7 +147,7 @@ pub(crate) async fn Fn(
 		.Feature
 		.Debug
 		.GetDebugSession(SessionID)
-		.map(|Session| Session.SideCarIdentifier)
+		.map(|Session| Session.Body.SideCarIdentifier)
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
 	let Method = format!(
@@ -156,7 +156,7 @@ pub(crate) async fn Fn(
 	);
 
 	if let Err(Error) = {
-		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
 
 		Eliminated
 	}
@@ -186,11 +186,11 @@ use std::sync::Arc;
 
 use Common::{
 	Debug,
-	Debug::Trait as _,
-	Environment::Requires::Trait as _,
+	Debug::ContractDebug as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -199,10 +199,10 @@ use url::Url;
 
 use crate::{
 	ApplicationState::State::{
-		ApplicationState::Struct as ApplicationState,
+		ApplicationState::StateApplicationState as ApplicationState,
 		FeatureState::Runtime::Debug::{
-			BreakpointEntry::Struct as BreakpointEntry,
-			DebugSessionEntry::Struct as DebugSessionEntry,
+			BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+			DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
 		},
 	},
 	Environment::MountainEnvironment::MountainEnvironment,

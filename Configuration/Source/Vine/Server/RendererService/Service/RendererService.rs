@@ -21,16 +21,16 @@ pub mod Operations;
 
 /// Generic renderer gRPC service mounted on Mountain's Vine server.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ServiceRendererService {
 	/// Host handle used for the shared dispatch path and Tauri fallback.
 	ApplicationHandle:AppHandle,
 
 	/// Shared gRPC renderer transport: dispatch handle and attachable emitter.
-	Transport:Arc<gRPCRendererTransport::Struct>,
+	Transport:Arc<gRPCRendererTransport::TransportgRPCRendererTransport>,
 
 	/// Per-connection state keyed by `ChannelID`; `0` is always the unary
 	/// connection.
-	Connections:Arc<RwLock<BBTreeMap<u64, Arc<RendererConnection::Struct>>>>,
+	Connections:Arc<RwLock<BBTreeMap<u64, Arc<RendererConnection::ContractRendererConnection>>>>,
 
 	/// Next stream channel id; `0` is reserved for the unary connection.
 	NextChannelID:Arc<AtomicU64>,

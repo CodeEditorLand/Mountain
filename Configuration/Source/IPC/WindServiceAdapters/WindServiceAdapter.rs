@@ -36,7 +36,7 @@ pub mod GetStorageService;
 pub mod GetConfigurationService;
 
 /// Factory for Wind's service interfaces over Mountain's runtime.
-pub struct Struct {
+pub struct WindServiceAdaptersWindServiceAdapter {
 	/// Runtime whose environment resolves the required providers.
 	pub(in crate::IPC::WindServiceAdapters) runtime:Arc<ApplicationRunTime>,
 }
@@ -45,23 +45,23 @@ use std::sync::Arc;
 
 use Common::{
 	Configuration,
-	Configuration::Provider::Trait as _,
-	Environment::Requires::Trait as _,
+	Configuration::Provider::ConfigurationProvider as _,
+	Environment::Requires::EnvironmentRequires as _,
 	FileSystem::{Reader, Writer},
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 
 use crate::{
 	IPC::WindServiceAdapters::{
-		MountainSandboxConfiguration::Struct as MountainSandboxConfiguration,
-		Types::{OSInfo::Struct as OSInfo, Profiles::Struct as Profiles},
-		WindConfigurationService::Struct as WindConfigurationService,
-		WindDesktopConfiguration::Struct as WindDesktopConfiguration,
-		WindEnvironmentService::Struct as WindEnvironmentService,
-		WindFileService::Struct as WindFileService,
-		WindStorageService::Struct as WindStorageService,
+		MountainSandboxConfiguration::WindServiceAdaptersMountainSandboxConfiguration as MountainSandboxConfiguration,
+		Types::{OSInfo::TypesOSInfo as OSInfo, Profiles::TypesProfiles as Profiles},
+		WindConfigurationService::WindServiceAdaptersWindConfigurationService as WindConfigurationService,
+		WindDesktopConfiguration::WindServiceAdaptersWindDesktopConfiguration as WindDesktopConfiguration,
+		WindEnvironmentService::WindServiceAdaptersWindEnvironmentService as WindEnvironmentService,
+		WindFileService::WindServiceAdaptersWindFileService as WindFileService,
+		WindStorageService::WindServiceAdaptersWindStorageService as WindStorageService,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

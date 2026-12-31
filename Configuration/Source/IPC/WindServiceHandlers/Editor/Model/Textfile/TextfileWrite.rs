@@ -56,7 +56,7 @@ pub async fn Fn(
 		std::path::Path::new(&Path),
 	);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelSaved".to_string(),
@@ -78,7 +78,7 @@ pub async fn Fn(
 	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("IPC:TextfileWrite"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("IPC:TextfileWrite"),
 	)
 }
 
@@ -86,4 +86,4 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

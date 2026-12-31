@@ -12,18 +12,18 @@
 
 /// Reads the raw value for one declared argument, if present.
 pub fn Fn<'a>(
-	Spec:&ArgSpec::Struct,
+	Spec:&ArgSpec::ArgumentSpec,
 
 	Arguments:&'a [Value],
 ) -> Option<&'a Value> {
 	match Spec.source {
-		ArgSource::Enum::Positional(Index) => Arguments.get(Index),
+		ArgSource::ArgumentSource::Positional(Index) => Arguments.get(Index),
 
-		ArgSource::Enum::Named(Key) => {
+		ArgSource::ArgumentSource::Named(Key) => {
 			Arguments.first().and_then(|Argument| Argument.get(Key))
 		},
 
-		ArgSource::Enum::Field { index, key } => {
+		ArgSource::ArgumentSource::Field { index, key } => {
 			Arguments.get(index).and_then(|Argument| Argument.get(key))
 		},
 	}

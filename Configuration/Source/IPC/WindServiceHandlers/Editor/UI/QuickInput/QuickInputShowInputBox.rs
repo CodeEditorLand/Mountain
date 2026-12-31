@@ -30,7 +30,7 @@ pub async fn Fn(
 
 	let Result = RunTime
 		.Environment
-		.ShowInputBox(Some(InputBox::Struct {
+		.ShowInputBox(Some(InputBox::DTOInputBoxRowType {
 			IgnoreFocusOut:Some(M!(
 				Arguments
 					|> First
@@ -86,7 +86,7 @@ pub async fn Fn(
 			format!("quickInput:showInputBox failed: {}", Error)
 		})?;
 
-	use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
+	use Common::UserInterface::{DTO::InputBox, Provider::UserInterfaceProviderTrait as _};
 
 	Ok(Result.map(|S| json!(S)).unwrap_or(Value::Null))
 }
@@ -109,4 +109,4 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

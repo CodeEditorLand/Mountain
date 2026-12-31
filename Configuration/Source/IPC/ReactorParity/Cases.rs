@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn()` emits one `Case` per compiled generated fact row, in table order:
-//!   every `EffectClaims::Rows` row, every `Generated::RPC::METHODS` row, every
+//!   every `EffectClaims::All()` row, every `Generated::RPC::METHODS` row, every
 //!   `DISPATCH` row, every `HANDLERS` row, every `GAPS` row (all gated behind
 //!   `Surface_Generated`) and every `ReactorCommands` descriptor row (gated
 //!   behind `ReactorCommands`).
@@ -24,8 +24,11 @@ use super::{Case::Case, Source::Source};
 pub fn Fn() -> Vec<Case> {
 	let mut Cases = Vec::new();
 
-	for &(_, Method, _) in crate::EffectClaims::Rows {
-		Cases.push(Case::new(Method, Source::EffectClaim));
+	for &Row in crate::EffectClaims::All() {
+		Cases.push(Case::new(
+			crate::EffectClaims::Method_Of(Row).0,
+			Source::EffectClaim,
+		));
 	}
 
 	#[cfg(feature = "Surface_Generated")]
@@ -49,7 +52,7 @@ pub fn Fn() -> Vec<Case> {
 
 	#[cfg(feature = "ReactorCommands")]
 	{
-		for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+		for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 			Cases.push(Case::new(Descriptor.wire, Source::Descriptor));
 		}
 	}

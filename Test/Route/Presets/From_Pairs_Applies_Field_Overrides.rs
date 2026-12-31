@@ -12,9 +12,9 @@ fn Fn() {
 
 	assert_eq!(Route.Route, "Sidecar");
 
-	assert_eq!(Route.Workbench, Workbench::Enum::Enum::Embedded);
+	assert_eq!(Route.Workbench, Workbench::Enum::DimensionWorkbench::Embedded);
 
-	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::Enum::None);
+	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::None);
 
 	assert_eq!(Route.Compile, vec!["Static".to_string()]);
 
@@ -26,7 +26,7 @@ fn Fn() {
 
 	assert_eq!(By_Profile.Route, "Server");
 
-	assert_eq!(By_Profile.Workbench, Workbench::Enum::Enum::Server);
+	assert_eq!(By_Profile.Workbench, Workbench::Enum::DimensionWorkbench::Server);
 
 	assert_eq!(Resolution::Validate::Fn(&By_Profile), Ok(()));
 
@@ -35,7 +35,7 @@ fn Fn() {
 
 	assert_eq!(By_Preset.Route, "IPC");
 
-	assert_eq!(By_Preset.Transport, Transport::Enum::Enum::TauriChannel);
+	assert_eq!(By_Preset.Transport, Transport::Enum::DimensionTransportEnum::TauriChannel);
 
 	assert_eq!(By_Preset.Compile, vec!["IPC".to_string()]);
 

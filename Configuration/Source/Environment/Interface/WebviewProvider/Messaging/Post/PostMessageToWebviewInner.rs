@@ -7,7 +7,7 @@ pub(crate) async fn Fn(
 	handle:String,
 
 	message:Value,
-) -> Result<bool, Error_Common::Enum> {
+) -> Result<bool, Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Posting message to Webview: {}",
@@ -48,7 +48,7 @@ pub(crate) async fn Fn(
 					Payload,
 				)
 				.map_err(|error| {
-					Error_Common::Enum::IPCError {
+					Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"Failed to post message to Webview: {}",
 							error
@@ -113,7 +113,7 @@ use tauri::{Emitter, Listener, Manager};
 use super::{
 	super::{
 		super::super::super::super::MountainEnvironment::MountainEnvironment,
-		Types::WebviewMessage::Struct as WebviewMessage,
+		Types::WebviewMessage::TypesWebviewMessage as WebviewMessage,
 	},
 	SplitWebviewMessage::Fn as SplitWebviewMessage,
 };

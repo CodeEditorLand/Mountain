@@ -9,7 +9,7 @@
 //!
 //! - Subsequent detaches only decrement the stream counter.
 
-impl Struct {
+impl ServiceRendererService {
 	/// Detaches the emitter and restores the Tauri transport when the last
 	/// stream closes.
 	pub(in super::super) fn Detach_Transport(&self) {
@@ -23,7 +23,7 @@ impl Struct {
 
 		Install::Fn({
 			let Eliminated:Arc<dyn RendererTransport> =
-				Arc::new(TauriRendererTransport::Struct::New(
+				Arc::new(TauriRendererTransport::TransportTauriRendererTransport::New(
 					self.ApplicationHandle.clone(),
 				));
 
@@ -40,9 +40,9 @@ impl Struct {
 
 use std::sync::Arc;
 
-use super::super::Struct;
+use super::super::ServiceRendererService;
 use crate::Transport::RendererAdapter::{
-	Contract::RendererTransport::Trait as RendererTransport,
+	Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 	Operations::Install,
 	Transport::TauriRendererTransport,
 };

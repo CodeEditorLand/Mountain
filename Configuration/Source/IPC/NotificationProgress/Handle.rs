@@ -20,7 +20,7 @@
 //!
 //! - The actor task is detached: it ends when every handle clone is dropped and
 //!   queued commands drain. `Shutdown` clears active state and closes the actor
-//!   to writes; armed timers fire within `Config::Window` and are then ignored
+//!   to writes; armed timers fire within `Configuration::Window` and are then ignored
 //!   as stale.
 //! - The handle must be used inside a Tokio runtime once the actor is started.
 //! - One process-wide handle exists per process; tests use `With_Emitter` to
@@ -40,7 +40,7 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 use super::{
 	Actor::NotificationProgressActor,
 	Command::Command,
-	Config::Config,
+	Config::Configuration,
 	Event::Event,
 	Outcome::{
 		BeginOutcome,
@@ -81,7 +81,7 @@ pub struct Handle {
 	WriteGate:Arc<AsyncMutex<()>>,
 
 	/// Bounds and coalescing policy applied when the actor starts.
-	Config:Config,
+	Config:Configuration,
 
 	/// Renderer emitter owned by the actor sink.
 	Emitter:Emitter,
@@ -99,11 +99,11 @@ impl Handle {
 			);
 		});
 
-		Self::With_Emitter(Config::default(), Emitter)
+		Self::With_Emitter(Configuration::default(), Emitter)
 	}
 
-	/// Creates a handle with explicit `Config` and renderer `Emitter`.
-	pub fn With_Emitter(Config:Config, Emitter:Emitter) -> Self {
+	/// Creates a handle with explicit `Configuration` and renderer `Emitter`.
+	pub fn With_Emitter(Config:Configuration, Emitter:Emitter) -> Self {
 		Self {
 			Status:Latest::new(Arc::new(Status::default())),
 
@@ -217,7 +217,7 @@ impl Handle {
 
 	/// Returns the actor handle, starting the actor on first use.
 	async fn Actor(&self) -> &ReactorHandle<Command> {
-		let Config = self.Config;
+		let Configuration = self.Config;
 
 		let Status = self.Status.clone();
 
@@ -229,8 +229,8 @@ impl Handle {
 			.get_or_init(move || {
 				async move {
 					let (Actor, _Task) = spawn(
-						NotificationProgressActor::new(Config, Status),
-						Config.CommandCapacity,
+						NotificationProgressActor::new(Configuration, Status),
+						Configuration.CommandCapacity,
 						move |Event:Event| {
 							match Event {
 								Event::Emit { Channel, Payload, .. } => {
@@ -240,7 +240,7 @@ impl Handle {
 								Event::ArmFlush { ID, Generation, After } => {
 									let ActorRef = Arc::clone(&ActorRef);
 
-									Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+									Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 										tokio::time::sleep(After).await;
 
 										if let Some(Actor) = ActorRef.get() {

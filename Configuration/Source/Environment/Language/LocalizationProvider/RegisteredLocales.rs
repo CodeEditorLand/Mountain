@@ -28,9 +28,9 @@ pub(crate) fn Fn(State:&ServiceState) -> Vec<String> {
 }
 
 use Common::{
-	Environment::Values::Trait as _,
+	Environment::Values::EnvironmentValues as _,
 	Error::Common as Error_Common,
-	ExtensionManagement::Trait as _,
+	ExtensionManagement::ContractExtensionManagement as _,
 	Localization,
 };
 
@@ -42,4 +42,4 @@ use url::Url;
 
 use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState;

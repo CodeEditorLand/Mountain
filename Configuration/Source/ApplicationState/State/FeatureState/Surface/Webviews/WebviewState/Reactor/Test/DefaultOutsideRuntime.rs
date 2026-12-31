@@ -39,5 +39,5 @@ fn Fn() {
 
 use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::{
 	Reactor::Handle::Handle,
-	Struct as WebviewState,
+	WebviewsWebviewState as WebviewState,
 };

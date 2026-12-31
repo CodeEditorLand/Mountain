@@ -55,6 +55,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-	Core::State::Struct as MainThreadState,
-	Features::NotebookState::Struct as NotebookState,
+	Core::State::CoreStateRow as MainThreadState,
+	Features::NotebookState::FeaturesNotebookState as NotebookState,
 };

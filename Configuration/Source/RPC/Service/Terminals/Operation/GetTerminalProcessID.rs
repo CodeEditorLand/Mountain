@@ -1,6 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::GetTerminalProcessID: read a terminal process id
 
-impl Struct {
+impl ServiceTerminalsRow {
 	/// Reads a terminal's process id through the attached provider.
 	///
 	/// # Errors
@@ -10,7 +10,7 @@ impl Struct {
 		&self,
 
 		TerminalID:u64,
-	) -> Result<Option<u32>, Error_Common::Enum> {
+	) -> Result<Option<u32>, Error_Common::ErrorCommon> {
 		match &self.Provider {
 			Some(Provider) => Provider.GetTerminalProcessID(TerminalID).await,
 
@@ -21,7 +21,7 @@ impl Struct {
 
 use Common::{
 	Error::Common as Error_Common,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
 
-use super::super::Struct;
+use super::super::ServiceTerminalsRow;

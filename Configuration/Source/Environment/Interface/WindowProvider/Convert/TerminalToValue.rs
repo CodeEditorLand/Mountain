@@ -2,7 +2,7 @@
 
 /// Converts a terminal record to the opaque terminal payload shape.
 pub(crate) fn Fn(
-	Terminal:&crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct,
+	Terminal:&crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO,
 ) -> Value {
 	json!({
 		"cwd": Terminal
@@ -28,7 +28,7 @@ pub(crate) fn Fn(
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

@@ -17,8 +17,8 @@ use super::{
 };
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		BreakpointEntry::Struct as BreakpointEntry,
-		DebugSessionEntry::Struct as DebugSessionEntry,
+		BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+		DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
 	},
 	dev_log,
 };

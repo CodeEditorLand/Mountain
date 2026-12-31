@@ -191,6 +191,6 @@ use tauri::Emitter;
 use Common::Generated::Contract::CrossLanguage::OutputCreateDTO;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };

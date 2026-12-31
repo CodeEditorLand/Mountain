@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::SetProvidedConfigurations: SetProvidedConfigurations
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Caches the configurations provided for `DebugType`.
 	pub fn SetProvidedConfigurations(
 		&self,
@@ -18,7 +18,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Caches the configurations provided for `DebugType`.
 	pub async fn SetProvidedConfigurations(
 		&self,
@@ -41,6 +41,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

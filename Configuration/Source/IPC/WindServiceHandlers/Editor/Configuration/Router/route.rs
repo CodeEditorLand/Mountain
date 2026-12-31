@@ -35,7 +35,7 @@ pub(crate) async fn Fn(
 		// leak a pending promise.
 		Store::Foundation::Vocabulary::IPC::Configuration_On_Did_Change => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Configuration:Router",
 				),
 			))
@@ -56,7 +56,7 @@ pub(crate) async fn Fn(
 
 			let Key = M!(Arguments |> Key(0) |> Texted |> Default);
 
-			let Inspector:Arc<dyn Configuration::Inspector::Trait> =
+			let Inspector:Arc<dyn Configuration::Inspector::ConfigurationInspector> =
 				RunTime.Environment.Require();
 
 			let Overrides = Arguments
@@ -64,7 +64,7 @@ pub(crate) async fn Fn(
 				.filter(|Each| Each.is_object())
 				.cloned()
 				.and_then(|Each| {
-					serde_json::from_value::<Overrides::Struct>(Each).ok()
+					serde_json::from_value::<Overrides::DTOOverrides>(Each).ok()
 				})
 				.unwrap_or_default();
 
@@ -129,10 +129,10 @@ use std::sync::Arc;
 use Common::{
 	Configuration,
 	Configuration::{
-		DTO::{Overrides, Overrides::Struct},
-		Inspector::Trait as _,
+		DTO::{Overrides, Overrides::DTOOverrides},
+		Inspector::ConfigurationInspector as _,
 	},
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 };
 use serde_json::{Value, json};
 
@@ -143,6 +143,6 @@ use crate::{
 		Update::Fn as ConfigurationUpdate,
 		Workbench::Fn as WorkbenchConfiguration,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

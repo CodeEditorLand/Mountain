@@ -75,7 +75,7 @@ fn Fn() {
 
 		// Every descriptor wire has all three policy checks when compiled.
 		#[cfg(feature = "ReactorCommands")]
-		for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+		for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 			let Wire = Descriptor.wire;
 
 			for Suffix in [
@@ -187,7 +187,7 @@ fn Fn() {
 		#[cfg(feature = "ReactorCommands")]
 		{
 			let Descriptor_Surfaces:BBTreeSet<&'static str> =
-				crate::IPC::ReactorCommands::Descriptor::All::Fn()
+				crate::IPC::CommandDescriptor::All::File::Fn()
 					.iter()
 					.map(|Descriptor| Descriptor.wire)
 					.collect();

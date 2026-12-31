@@ -1,12 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::ApplicationState::GetWorkSpaceIdentifier: GetWorkSpaceIdentifier
 
-impl Struct {
+impl StateApplicationState {
 	/// Gets a stable identifier for the current workspace instance.
 	/// Derived from the workspace configuration path or the first
 	/// workspace folder URI so it remains constant across callers for
 	/// the same workspace, enabling deduplication in recently-opened
 	/// lists, per-workspace storage paths, and window-title derivation.
-	pub fn GetWorkSpaceIdentifier(&self) -> Result<String, Error_Common::Enum> {
+	pub fn GetWorkSpaceIdentifier(&self) -> Result<String, Error_Common::ErrorCommon> {
 		// Prefer the configuration file path when present; otherwise hash
 		// the first workspace folder URI. Falling back to a fixed sentinel
 		// keeps the result deterministic across restarts with no workspace.
@@ -41,13 +41,13 @@ use Common::Error::Common as Error_Common;
 
 use crate::{
 	ApplicationState::State::{
-		ApplicationState::Struct,
-		ConfigurationState::Struct as ConfigurationState,
-		ExtensionState::State::Struct as ExtensionState,
-		FeatureState::State::Struct as FeatureState,
-		TestProviderState::Struct as TestProviderState,
-		UIState::Struct as UIState,
-		WorkspaceState::WorkspaceState::Struct as WorkspaceState,
+		ApplicationState::StateApplicationState,
+		ConfigurationState::StateConfigurationState as ConfigurationState,
+		ExtensionState::State::ExtensionStateStateRow as ExtensionState,
+		FeatureState::State::FeatureStateStateRow as FeatureState,
+		TestProviderState::StateTestProviderState as TestProviderState,
+		UIState::StateUIState as UIState,
+		WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState,
 	},
 	dev_log,
 };

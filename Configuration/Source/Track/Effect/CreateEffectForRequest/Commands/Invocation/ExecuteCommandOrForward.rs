@@ -17,11 +17,11 @@
 pub(crate) async fn Fn(
 	run_time:&Arc<ApplicationRunTime>,
 
-	Invocation:super::super::CommandInvocation::Struct,
+	Invocation:super::super::CommandInvocation::CommandsCommandInvocation,
 
 	LogLabel:&str,
 ) -> Result<Value, String> {
-	let command_executor:Arc<dyn Executor::Trait> =
+	let command_executor:Arc<dyn Executor::CommandExecutor> =
 		run_time.Environment.Require();
 
 	let CommandID = Invocation.CommandID;
@@ -56,14 +56,14 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Command::{Executor, Executor::Trait as _},
-	Environment::Requires::Trait as _,
+	Command::{Executor, Executor::CommandExecutor as _},
+	Environment::Requires::EnvironmentRequires as _,
 	IPC::DTO::Target,
 };
 use serde_json::Value;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 	dev_log,
 };

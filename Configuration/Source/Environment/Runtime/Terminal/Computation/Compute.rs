@@ -180,5 +180,5 @@ use tauri::{AppHandle, Manager};
 use crate::dev_log;
 use super::super::{
 	Discovery::{ScriptPath::Fn as ScriptPath, ShellName::Fn as ShellName},
-	Types::Injection::Struct as Injection,
+	Types::Injection::TypesInjection as Injection,
 };

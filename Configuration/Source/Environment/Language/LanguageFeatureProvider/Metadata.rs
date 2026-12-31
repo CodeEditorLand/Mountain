@@ -60,6 +60,6 @@ pub use Registration::*;
 pub use Reply::*;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };

@@ -11,7 +11,7 @@
 //!
 //! - Never returns an error; a failed insert is ignored.
 
-impl Struct {
+impl ServiceRegistryServiceRegistry {
 	/// Registers a service with optional TLS settings.
 	///
 	/// An existing registration with the same `name` is overwritten.
@@ -109,8 +109,8 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ServiceRegistryServiceRegistry;
 use crate::{
-	Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService,
+	Binary::Build::Builder::ServiceRegistry::LocalService::ServiceRegistryLocalService as LocalService,
 	dev_log,
 };

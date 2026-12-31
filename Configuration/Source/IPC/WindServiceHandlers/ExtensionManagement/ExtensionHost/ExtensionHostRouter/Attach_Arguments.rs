@@ -101,6 +101,6 @@ use crate::{
 			ArgU64::Fn as ArgU64,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

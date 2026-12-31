@@ -5,4 +5,4 @@ pub fn Fn() -> Node {
 	Node::Binding(crate::Wiring::Constants::Graph::Methods::Const.to_string())
 }
 
-use Compositional::Graph::Vocabulary::Node::Enum as Node;
+use Compositional::Graph::Vocabulary::Node::VocabularyNode as Node;

@@ -20,10 +20,10 @@ pub mod RPC {
     pub mod Service {
         pub mod Configuration {
             pub mod ConfigurationScope {
-                pub type Enum = Common::Configuration::DTO::ProviderScope::Enum;
+                pub type ConfigurationConfigurationScopeEnum = Common::Configuration::DTO::ProviderScope::DTOProviderScope;
             }
             pub mod ConfigurationUpdate {
-                pub type Struct = Common::Configuration::DTO::Update::Struct;
+                pub type ConfigurationConfigurationUpdateRow = Common::Configuration::DTO::Update::DTOUpdateRow;
             }
         }
     }

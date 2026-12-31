@@ -6,8 +6,8 @@ pub(crate) fn Fn(
 
 	ProviderID:&str,
 ) -> Result<
-	Vec<Authentication::DTO::Session::AuthenticationSession::Struct>,
-	Error_Common::Enum,
+	Vec<Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession>,
+	Error_Common::ErrorCommon,
 > {
 	let Prefix = format!("{}/", ProviderID);
 
@@ -18,8 +18,8 @@ pub(crate) fn Fn(
 pub(crate) fn All(
 	State:&ServiceState,
 ) -> Result<
-	Vec<Authentication::DTO::Session::AuthenticationSession::Struct>,
-	Error_Common::Enum,
+	Vec<Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession>,
+	Error_Common::ErrorCommon,
 > {
 	Matching(State, |_| true)
 }
@@ -30,8 +30,8 @@ fn Matching(
 
 	Matches:impl Fn(&str) -> bool,
 ) -> Result<
-	Vec<Authentication::DTO::Session::AuthenticationSession::Struct>,
-	Error_Common::Enum,
+	Vec<Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession>,
+	Error_Common::ErrorCommon,
 > {
 	let mut Sessions = Vec::new();
 
@@ -46,10 +46,10 @@ fn Matching(
 
 		Sessions.push(
 			serde_json::from_value::<
-				Authentication::DTO::Session::AuthenticationSession::Struct,
+				Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
 			>(Stored)
 			.map_err(|Error| {
-				Error_Common::Enum::SerializationError {
+				Error_Common::ErrorCommon::SerializationError {
 					Description:format!(
 						"AuthenticationSessions['{}']: {}",
 						Key, Error
@@ -75,7 +75,7 @@ use tauri::Manager;
 use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };

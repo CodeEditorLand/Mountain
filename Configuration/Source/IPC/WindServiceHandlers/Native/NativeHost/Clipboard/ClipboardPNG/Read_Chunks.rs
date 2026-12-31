@@ -39,4 +39,4 @@ pub(super) fn Fn(PNG:&[u8]) -> Option<Vec<Chunk_View>> {
 	Some(Out)
 }
 
-use super::Chunk_View::Struct as Chunk_View;
+use super::Chunk_View::ClipboardPNGChunk_View as Chunk_View;

@@ -60,4 +60,4 @@ pub(in super::super) fn Fn(
 
 use serde_json::Value;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::Struct as NotebookState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::FeaturesNotebookState as NotebookState;

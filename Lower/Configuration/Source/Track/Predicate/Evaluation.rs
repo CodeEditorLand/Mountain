@@ -12,4 +12,4 @@
 //!   `Derive` compares it.
 
 /// The answer an evaluation can give.
-pub type Type = Hosted::Predicate::Evaluation::Enum;
+pub type PredicateEvaluation = Hosted::Predicate::Evaluation::PredicateEvaluationEnum;

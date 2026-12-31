@@ -2,7 +2,7 @@
 
 /// One named value in a record literal.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct ExpressionRecordField {
 	/// The key, in upstream spelling.
 	pub(crate) Name:String,
 
@@ -12,4 +12,4 @@ pub(crate) struct Struct {
 
 use serde::Deserialize;
 
-use super::Expression::Enum as Expression;
+use super::Expression::ExpressionExpression as Expression;

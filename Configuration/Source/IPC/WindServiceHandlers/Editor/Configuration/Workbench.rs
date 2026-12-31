@@ -46,19 +46,19 @@ pub async fn Fn(
 		_ => None,
 	};
 
-	let provider:Arc<dyn Configuration::Provider::Trait> =
+	let provider:Arc<dyn Configuration::Provider::ConfigurationProvider> =
 		RunTime.Environment.Require();
 
 	dev_log!("config", "workbench config retrieved");
 
 	use Common::{
 		Configuration,
-		Configuration::{DTO::Overrides::Struct, Provider::Trait as _},
-		Environment::Requires::Trait as _,
+		Configuration::{DTO::Overrides::DTOOverrides, Provider::ConfigurationProvider as _},
+		Environment::Requires::EnvironmentRequires as _,
 	};
 
 	Ok(provider
-		.GetConfigurationValue(Key, Overrides::Struct::default())
+		.GetConfigurationValue(Key, Overrides::DTOOverrides::default())
 		.await
 		.map_err(|Error| {
 			format!("Failed to get workbench configuration: {}", Error)
@@ -71,6 +71,6 @@ use Common::Configuration::DTO::Overrides;
 use serde_json::Value;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

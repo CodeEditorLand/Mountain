@@ -1,6 +1,6 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseUnary: negation or primary
 
-impl Struct {
+impl ParseParser {
 	/// `term := '!' (KEY | true | false | '(' expression ')') | primary`
 	///
 	/// Mirrors VS Code's `Parser._term`: `!` binds only to a key, a boolean
@@ -56,8 +56,8 @@ impl Struct {
 
 use super::{
 	super::super::Contract::{
-		Token::Enum as Token,
-		WhenExpression::Enum as WhenExpression,
+		Token::ContractTokenEnum as Token,
+		WhenExpression::ContractWhenExpression as WhenExpression,
 	},
-	Struct,
+	ParseParser,
 };

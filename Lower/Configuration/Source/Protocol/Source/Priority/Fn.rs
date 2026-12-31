@@ -1,7 +1,7 @@
 //! # Protocol::Source::Priority::Fn: the explicit lane assignments, in source order.
 
 /// The explicit lane assignments, in source order.
-pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
+pub fn Fn(Root:&Path) -> Result<Vec<SourcePriorityRow>, Vec<String>> {
 	let Parsed = crate::Track::Syntax::Read::Fn(&Root.join(SOURCE))?;
 
 	let Function = M!(Take_Some_Or(
@@ -34,7 +34,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 		}))
 	};
 
-	let mut Out:Vec<Struct> = Vec::new();
+	let mut Out:Vec<SourcePriorityRow> = Vec::new();
 
 	for Arm in &Match.arms {
 		let Lane = match &*Arm.body {
@@ -68,7 +68,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 		};
 
 		for Method in Patterns::Fn(&Arm.pat) {
-			Out.push(Struct { Lane:Lane.clone(), Method });
+			Out.push(SourcePriorityRow { Lane:Lane.clone(), Method });
 		}
 	}
 
@@ -81,5 +81,5 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 
 use std::path::Path;
 
-use super::{Source::Const as SOURCE, Struct::Struct};
+use super::{Source::Const as SOURCE, Struct::SourcePriorityRow};
 use crate::Track::Syntax::Patterns;

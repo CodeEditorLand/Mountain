@@ -1,12 +1,12 @@
 //! # Protocol::Delegation::Service::Fn: derive the delegation surface from one Mountain root.
 
 /// Derive the delegation surface from one Mountain root.
-pub fn Fn(Root:&Path) -> Result<Vec<Delegate::Struct>, Vec<String>> {
+pub fn Fn(Root:&Path) -> Result<Vec<Delegate::DelegationDelegate>, Vec<String>> {
 	let Parsed = crate::Track::Syntax::Read::Fn(&Root.join(SOURCE))?;
 
 	let Impl = Impl(&Parsed)?;
 
-	let mut Out:Vec<Delegate::Struct> = Vec::new();
+	let mut Out:Vec<Delegate::DelegationDelegate> = Vec::new();
 
 	for Each in &Impl.items {
 		let syn::ImplItem::Fn(Value) = Each else {
@@ -25,7 +25,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Delegate::Struct>, Vec<String>> {
 
 		let (Kind, Call) = Shape(&Value.block);
 
-		Out.push(Delegate::Struct { Call, Kind, Name, Request, Response });
+		Out.push(Delegate::DelegationDelegate { Call, Kind, Name, Request, Response });
 	}
 
 	match Out.is_empty() {

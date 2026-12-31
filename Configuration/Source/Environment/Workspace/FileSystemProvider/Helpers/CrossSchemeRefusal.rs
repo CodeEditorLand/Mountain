@@ -7,8 +7,8 @@ pub(crate) fn Fn(
 	SourceScheme:&str,
 
 	TargetScheme:&str,
-) -> Error_Common::Enum {
-	Error_Common::Enum::InvalidArgument {
+) -> Error_Common::ErrorCommon {
+	Error_Common::ErrorCommon::InvalidArgument {
 		ArgumentName:"Target".to_string(),
 
 		Reason:format!(

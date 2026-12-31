@@ -46,8 +46,8 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::{
-				DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-				State::ExtensionState::ScannedExtensions::Struct as ScannedExtensionsState,
+				DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+				State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensionsState,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};

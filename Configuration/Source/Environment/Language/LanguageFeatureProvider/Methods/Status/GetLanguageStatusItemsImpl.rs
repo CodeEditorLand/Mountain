@@ -4,7 +4,7 @@ impl MountainEnvironment {
 	/// Returns every language status item.
 	pub(crate) async fn GetLanguageStatusItemsImpl(
 		&self,
-	) -> Result<Vec<LanguageStatusItem::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<LanguageStatusItem::DTOLanguageStatusItem>, Error_Common::ErrorCommon> {
 		let Items = self
 			.ApplicationState
 			.Feature
@@ -17,7 +17,7 @@ impl MountainEnvironment {
 
 		for Item in Items {
 			if let Ok(Parsed) =
-				serde_json::from_value::<LanguageStatusItem::Struct>(Item)
+				serde_json::from_value::<LanguageStatusItem::DTOLanguageStatusItem>(Item)
 			{
 				Result.push(Parsed);
 			}
@@ -43,7 +43,7 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use async_trait::async_trait;

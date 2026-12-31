@@ -16,7 +16,7 @@ pub mod ImplDefault;
 /// Configuration controlling how `BuildWithConfig` constructs application
 /// state.
 #[derive(Debug)]
-pub struct Struct {
+pub struct StateBuildConfiguration {
 	/// Run `ValidateCapabilities` before building state.
 	pub strict_validation:bool,
 

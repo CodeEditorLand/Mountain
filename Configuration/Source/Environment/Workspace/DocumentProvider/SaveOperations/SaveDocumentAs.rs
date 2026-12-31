@@ -12,7 +12,7 @@ pub(crate) async fn Fn(
 	original_uri:Url,
 
 	new_target_uri:Option<Url>,
-) -> Result<Option<Url>, Error_Common::Enum> {
+) -> Result<Option<Url>, Error_Common::ErrorCommon> {
 	dev_log!(
 		"model",
 		"[DocumentProvider] Saving document as: {}",
@@ -30,7 +30,7 @@ pub(crate) async fn Fn(
 
 		None => {
 			runtime
-				.Run(ShowSaveDialog(Some(SaveDialog::Struct::default())))
+				.Run(ShowSaveDialog(Some(SaveDialog::DTOSaveDialog::default())))
 				.await?
 		},
 	};
@@ -40,7 +40,7 @@ pub(crate) async fn Fn(
 	}));
 
 	let new_uri = Url::from_file_path(&new_path).map_err(|_| {
-		Error_Common::Enum::InvalidArgument {
+		Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"NewPath".into(),
 			Reason:"Could not convert new path to URI".into(),
 		}
@@ -53,7 +53,7 @@ pub(crate) async fn Fn(
 		.OpenDocuments
 		.read(original_uri.as_str(), |_, doc| doc.GetText())
 		.ok_or_else(|| {
-			Error_Common::Enum::FileSystemNotFound(PathBuf::from(
+			Error_Common::ErrorCommon::FileSystemNotFound(PathBuf::from(
 				original_uri.path(),
 			))
 		})?;
@@ -152,7 +152,7 @@ pub(crate) async fn Fn(
 use std::{path::PathBuf, sync::Arc};
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::WriteFileBytes::Fn as WriteFileBytes,
 	IPC::SkyEvent,
@@ -163,7 +163,7 @@ use tauri::{Emitter, Manager};
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

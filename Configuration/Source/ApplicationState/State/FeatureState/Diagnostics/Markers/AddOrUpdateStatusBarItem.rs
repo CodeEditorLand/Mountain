@@ -3,7 +3,7 @@
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
 	/// Adds or updates a status bar item.
-	pub fn AddOrUpdateStatusBarItem(&self, id:String, item:Struct) {
+	pub fn AddOrUpdateStatusBarItem(&self, id:String, item:StatusBarDTORow) {
 		let _ = self.ActiveStatusBarItems.insert(id, item);
 
 		dev_log!("extensions", "[MarkerState] Status bar item added/updated");
@@ -19,7 +19,7 @@ impl MarkerState {
 	/// Under `ReactorDiagnostics` this is an `async fn`: it awaits the typed
 	/// `AddOrUpdateStatusBarItem` command's reply after the new snapshot is
 	/// published.
-	pub async fn AddOrUpdateStatusBarItem(&self, id:String, item:Struct) {
+	pub async fn AddOrUpdateStatusBarItem(&self, id:String, item:StatusBarDTORow) {
 		self.Handle.AddOrUpdateStatusBarItem(id, item).await;
 
 		dev_log!("extensions", "[MarkerState] Status bar item added/updated");
@@ -31,12 +31,12 @@ use std::sync::{
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
 	};
 
-use Common::StatusBar::DTO::Struct;
+use Common::StatusBar::DTO::StatusBarDTORow;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-		State::FeatureState::Diagnostics::Markers::Struct as MarkerState,
+		DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
+		State::FeatureState::Diagnostics::Markers::DiagnosticsMarkers as MarkerState,
 	},
 	dev_log,
 };

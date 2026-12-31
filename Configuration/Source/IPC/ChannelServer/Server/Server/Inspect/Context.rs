@@ -1,6 +1,6 @@
-impl Struct {
+impl ServerServer {
 	/// Stored client context, once the first frame arrived.
-	pub fn Context(&self) -> Option<&VQL::Model::Value::Enum> {
+	pub fn Context(&self) -> Option<&VQL::Model::Value::ModelValueEnum> {
 		self.Context.as_ref()
 	}
 }

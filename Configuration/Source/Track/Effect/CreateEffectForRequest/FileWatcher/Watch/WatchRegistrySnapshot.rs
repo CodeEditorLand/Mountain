@@ -2,7 +2,7 @@
 
 /// Reads the live watcher registry into primary and alias handle lists.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
-	run_time:&crate::RunTime::ApplicationRunTime::Struct,
+	run_time:&crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime,
 ) -> (Vec<String>, Vec<(String, String)>) {
 	let State = WatcherState::Get(run_time.Environment.as_ref());
 
@@ -30,4 +30,4 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 	})
 }
 
-use crate::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState::Struct as WatcherState;
+use crate::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState::WatchersWatcherState as WatcherState;

@@ -9,7 +9,7 @@
 //! - An aborted (dropped) task releases the permit and slab entry and counts
 //!   `Dropped`.
 
-use super::super::{Handle::Handle, Lane::Enum as Lane};
+use super::super::{Handle::Handle, Lane::ReactorLanesLaneEnum as Lane};
 
 #[tokio::test]
 async fn CompletionReleasesPermitAndTracking() {

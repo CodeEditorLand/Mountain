@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::GoBack: GoBack
 
 #[cfg(not(feature = "ReactorNavigation"))]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Decrement the history index (go back). Returns the URI now active, or
 	/// `None` if already at the beginning.
 	pub fn GoBack(&self) -> Option<String> {
@@ -29,7 +29,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorNavigation")]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Decrement the history index (go back). Returns the URI now active, or
 	/// `None` if already at the beginning.
 	///
@@ -43,7 +43,7 @@ impl Struct {
 	pub async fn GoBack(&self) -> Option<String> { self.Handle.GoBack().await }
 }
 
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow;
 
 #[cfg(not(feature = "ReactorNavigation"))]
 use std::sync::Arc;
@@ -54,7 +54,7 @@ use parking_lot::Mutex;
 #[cfg(not(feature = "ReactorNavigation"))]
 use crate::{
 	ApplicationState::State::FeatureState::Editor::NavigationHistory::{
-		History::Struct as History,
+		History::NavigationHistoryHistory as History,
 	},
 	dev_log,
 };

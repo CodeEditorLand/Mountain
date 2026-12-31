@@ -2,7 +2,7 @@
 
 /// One type the consumer emits.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct ModelShapeRow {
 	/// The type name.
 	pub(crate) Name:String,
 
@@ -27,8 +27,8 @@ pub(crate) struct Struct {
 use serde::Deserialize;
 
 use super::{
-	Field::Struct as Field,
-	Service::Struct as Service,
-	Variant::Struct as Variant,
+	Field::ShapeField as Field,
+	Service::ShapeService as Service,
+	Variant::ShapeVariant as Variant,
 };
-use crate::Model::Operation::Operation::Struct as Operation;
+use crate::Model::Operation::Operation::OperationOperationRow as Operation;

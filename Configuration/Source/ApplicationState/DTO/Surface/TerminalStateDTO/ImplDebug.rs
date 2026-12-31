@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::ImplDebug: ImplDebug
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for SurfaceTerminalStateDTO {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("TerminalStateDTO")
@@ -51,5 +51,5 @@ use tokio::{
 	task::JoinHandle,
 };
 
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO;
 

@@ -63,7 +63,7 @@ use Vine::Client;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::FolderToWire::Fn as FolderToWire,
 	},
 	IPC::SkyEmit::LogSkyEmit,

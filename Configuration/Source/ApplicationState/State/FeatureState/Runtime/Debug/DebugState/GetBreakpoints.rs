@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetBreakpoints: GetBreakpoints
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns the raw JSON values for all stored breakpoints, suitable for
 	/// returning directly from `debug:getBreakpoints`.
 	pub fn GetBreakpoints(&self) -> Vec<serde_json::Value> {
@@ -18,7 +18,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns the raw JSON values for all stored breakpoints, suitable for
 	/// returning directly from `debug:getBreakpoints`.
 	pub fn GetBreakpoints(&self) -> Vec<serde_json::Value> {
@@ -40,6 +40,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

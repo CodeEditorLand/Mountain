@@ -20,4 +20,4 @@ pub(crate) fn Fn(State:&LanguageModelState) -> Vec<Value> {
 
 use serde_json::Value;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::FeaturesLanguageModelState as LanguageModelState;

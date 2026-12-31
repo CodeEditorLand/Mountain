@@ -36,10 +36,10 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::{
-				DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+				DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 				State::ExtensionState::ProviderRegistration::{
 					Reactor::Handle::Handle as ProviderHandle,
-					Struct as ProviderRegistration,
+					ExtensionStateProviderRegistrationRow as ProviderRegistration,
 				},
 			},
 			IPC::ReactorConformance::Runtime::Run,
@@ -64,7 +64,7 @@ pub fn Fn() -> Suite {
 
 				Options:None,
 
-				ProviderType:ProviderType::Enum::Hover,
+				ProviderType:ProviderType::DTOProviderType::Hover,
 
 				Selector:json!([{ "language": Language }]),
 
@@ -558,7 +558,7 @@ pub fn Fn() -> Suite {
 							for Index in 0..12u32 {
 								let Handle = State.LanguageProviders.clone();
 
-								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 									let Handle_Number = 100 + Index;
 
 									let Language = if Index % 2 == 0 {

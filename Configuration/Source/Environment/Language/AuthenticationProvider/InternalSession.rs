@@ -6,13 +6,13 @@ pub(crate) fn Fn(
 	ProviderID:&str,
 
 	Scopes:&[String],
-) -> Authentication::DTO::Session::AuthenticationSession::Struct {
-	Authentication::DTO::Session::AuthenticationSession::Struct {
+) -> Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession {
+	Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession {
 		ID:"fake-session".to_string(),
 
 		AccessToken:"fake-access-token".to_string(),
 
-		Account:Authentication::DTO::Account::AuthenticationAccount::Struct {
+		Account:Authentication::DTO::Account::AuthenticationAccount::AccountAuthenticationAccount {
 			ID:ProviderID.to_string(),
 
 			Label:"Language Models".to_string(),
@@ -35,7 +35,7 @@ use tauri::Manager;
 use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };

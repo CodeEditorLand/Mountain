@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Append: Append
 
-impl Struct {
+impl SurfaceOutputChannelStateDTO {
 	/// Appends content to the buffer with size validation.
 	///
 	/// # Errors
@@ -14,7 +14,7 @@ impl Struct {
 			));
 		}
 
-		let mut Out = Hosted::Text::Builder::Struct::New();
+		let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 		Out.Text(&self.Buffer);
 
@@ -29,6 +29,6 @@ impl Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::{
-	Struct,
+	SurfaceOutputChannelStateDTO,
 	Support::MaxBufferSize::Const as MaxBufferSize,
 };

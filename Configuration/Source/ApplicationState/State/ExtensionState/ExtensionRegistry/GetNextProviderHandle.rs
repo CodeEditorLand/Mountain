@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::GetNextProviderHandle: GetNextProviderHandle
 
 #[cfg(not(feature = "ReactorRegistry"))]
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Gets the next available unique identifier for a provider registration.
 	///
 	/// Default mode only: synchronous relaxed atomic fetch-add. Under
@@ -24,7 +24,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorRegistry")]
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Gets the next available unique identifier for a provider registration.
 	///
 	/// # Reactor mode
@@ -63,8 +63,8 @@ use parking_lot::Mutex;
 use tauri::Wry;
 
 use crate::{
-	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
+	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
 #[cfg(not(feature = "ReactorRegistry"))]
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

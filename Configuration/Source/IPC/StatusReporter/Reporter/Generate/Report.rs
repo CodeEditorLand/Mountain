@@ -27,7 +27,7 @@
 /// # Errors
 /// Returns a string error when the IPC server is not attached, a server status
 /// call fails or a shared lock is poisoned.
-pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
+pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<IPCStatusReport, String> {
 	dev_log!("lifecycle", "Generating IPC status report");
 
 	let Server =
@@ -117,10 +117,10 @@ use std::{sync::atomic::Ordering, time::SystemTime};
 
 use crate::{
 	IPC::StatusReporter::{
-		ConnectionStatus::Struct as ConnectionStatus,
-		IPCStatusReport::Struct as IPCStatusReport,
-		MessageStats::Struct as MessageStats,
-		Reporter::Struct,
+		ConnectionStatus::ReportConnectionStatusRow as ConnectionStatus,
+		IPCStatusReport::ReportIPCStatusReport as IPCStatusReport,
+		MessageStats::ReportMessageStats as MessageStats,
+		Reporter::StatusReporterReporter,
 	},
 	dev_log,
 };

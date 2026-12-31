@@ -53,7 +53,7 @@ use super::{
 	Notification,
 	Observe::{Outcome, Registry},
 	Request,
-	Snapshot,
+	Snapshot::{self, DiagnosticsSnapshotQuery},
 };
 
 /// Per-method statistics from a ledger report, or zeroed defaults.
@@ -61,10 +61,10 @@ fn Stats(
 	report:&Reactor::Routing::ObservationReport,
 
 	method:&str,
-) -> Reactor::Routing::SurfaceStats {
-	report
-		.surfaces
-		.iter()
+	) -> Reactor::Routing::EndpointStats {
+		report
+			.endpoints
+			.iter()
 		.find(|(name, _)| name == method)
 		.map(|(_, stats)| stats.clone())
 		.unwrap_or_default()
@@ -243,7 +243,7 @@ fn UnknownRequestNullBecomesStructuredError() {
 
 	assert_eq!(snapshot.gap_count(method), 1);
 
-	let stats = Stats(&snapshot.requests, method);
+	let stats = Stats(&snapshot.Body.requests, method);
 
 	assert_eq!(stats.gaps, 1);
 
@@ -282,7 +282,7 @@ fn UnknownRequestEmptyResultBecomesStructuredError() {
 
 	let snapshot = Snapshot::Fn();
 
-	assert_eq!(Stats(&snapshot.requests, method).failed, 1);
+	assert_eq!(Stats(&snapshot.Body.requests, method).failed, 1);
 
 	assert_eq!(snapshot.gap_count(method), 0);
 }
@@ -334,11 +334,11 @@ fn ExistingStructuredErrorsArePreserved() {
 
 	let snapshot = Snapshot::Fn();
 
-	assert_eq!(Stats(&snapshot.requests, unknown_method).gaps, 1);
+	assert_eq!(Stats(&snapshot.Body.requests, unknown_method).gaps, 1);
 
 	assert_eq!(snapshot.gap_count(unknown_method), 1);
 
-	let failed_stats = Stats(&snapshot.requests, failed_method);
+	let failed_stats = Stats(&snapshot.Body.requests, failed_method);
 
 	assert_eq!(failed_stats.failed, 1);
 
@@ -375,9 +375,9 @@ fn NullSuccessForDispatchedOrKnownMethodIsPreserved() {
 
 	let snapshot = Snapshot::Fn();
 
-	assert_eq!(Stats(&snapshot.requests, dispatched_method).delivered, 1);
+	assert_eq!(Stats(&snapshot.Body.requests, dispatched_method).delivered, 1);
 
-	assert_eq!(Stats(&snapshot.requests, known_method).delivered, 1);
+	assert_eq!(Stats(&snapshot.Body.requests, known_method).delivered, 1);
 }
 
 #[test]
@@ -390,7 +390,7 @@ fn UnknownNotificationIsDegradedAndCounted() {
 
 	let snapshot = Snapshot::Fn();
 
-	let stats = Stats(&snapshot.notifications, method);
+	let stats = Stats(&snapshot.Body.notifications, method);
 
 	assert_eq!(stats.degraded, 1);
 
@@ -401,6 +401,7 @@ fn UnknownNotificationIsDegradedAndCounted() {
 	assert_eq!(snapshot.gap_count(method), 1);
 
 	let entry = snapshot
+		.Body
 		.gaps
 		.iter()
 		.find(|entry| entry.method == method)
@@ -430,7 +431,7 @@ fn StateChangingNotificationFailurePropagates() {
 
 	let snapshot = Snapshot::Fn();
 
-	let stats = Stats(&snapshot.notifications, method);
+	let stats = Stats(&snapshot.Body.notifications, method);
 
 	assert_eq!(stats.failed, 1);
 
@@ -445,7 +446,7 @@ fn StateChangingNotificationFailurePropagates() {
 
 	let snapshot = Snapshot::Fn();
 
-	let stats = Stats(&snapshot.notifications, method);
+	let stats = Stats(&snapshot.Body.notifications, method);
 
 	assert_eq!(stats.failed, 1);
 
@@ -460,7 +461,7 @@ fn DegradedNotificationIsRecordedWithoutGap() {
 
 	let snapshot = Snapshot::Fn();
 
-	let stats = Stats(&snapshot.notifications, method);
+	let stats = Stats(&snapshot.Body.notifications, method);
 
 	assert_eq!(stats.degraded, 1);
 
@@ -505,7 +506,7 @@ fn GeneratedGapNotificationIsAcknowledgedAsGap() {
 
 	let snapshot = Snapshot::Fn();
 
-	let stats = Stats(&snapshot.notifications, gap.Surface);
+	let stats = Stats(&snapshot.Body.notifications, gap.Surface);
 
 	assert_eq!(stats.gaps, 1);
 
@@ -514,6 +515,7 @@ fn GeneratedGapNotificationIsAcknowledgedAsGap() {
 	assert_eq!(snapshot.gap_count(gap.Surface), 1);
 
 	let entry = snapshot
+		.Body
 		.gaps
 		.iter()
 		.find(|entry| entry.method == gap.Surface)
@@ -540,29 +542,29 @@ fn BoundedRegistryKeepsCapsAndCountsEvictions() {
 
 	let snapshot = registry.snapshot();
 
-	assert_eq!(snapshot.request_capacity, 4);
+	assert_eq!(snapshot.Body.request_capacity.Value() as usize, 4);
 
-	assert_eq!(snapshot.notification_capacity, 4);
+	assert_eq!(snapshot.Body.notification_capacity.Value() as usize, 4);
 
-	assert_eq!(snapshot.gap_capacity, 3);
+	assert_eq!(snapshot.Body.gap_capacity.Value() as usize, 3);
 
-	assert_eq!(snapshot.requests.total, 10);
+	assert_eq!(snapshot.Body.requests.total, 10);
 
-	assert_eq!(snapshot.requests.len(), 4);
+	assert_eq!(snapshot.Body.requests.len(), 4);
 
-	assert_eq!(snapshot.requests.evicted, 6);
+	assert_eq!(snapshot.Body.requests.evicted, 6);
 
-	assert_eq!(snapshot.requests.gaps, 10);
+	assert_eq!(snapshot.Body.requests.gaps, 10);
 
-	assert_eq!(snapshot.gap_total, 10);
+	assert_eq!(snapshot.Body.gap_total.Value(), 10);
 
-	assert_eq!(snapshot.gap_evicted, 7);
+	assert_eq!(snapshot.Body.gap_evicted.Value(), 7);
 
-	assert_eq!(snapshot.gaps.len(), 3);
+	assert_eq!(snapshot.Body.gaps.len(), 3);
 
-	assert!(snapshot.requests.len() <= snapshot.request_capacity);
+	assert!(snapshot.Body.requests.len() <= snapshot.Body.request_capacity.Value() as usize);
 
-	assert!(snapshot.gaps.len() <= snapshot.gap_capacity);
+	assert!(snapshot.Body.gaps.len() <= snapshot.Body.gap_capacity.Value() as usize);
 
 	for index in 0..5 {
 		let method = format!("reactor-rpc-test.bounded.notification.{}", index);
@@ -579,21 +581,21 @@ fn BoundedRegistryKeepsCapsAndCountsEvictions() {
 
 	let snapshot = registry.snapshot();
 
-	assert_eq!(snapshot.notifications.total, 5);
+	assert_eq!(snapshot.Body.notifications.total, 5);
 
-	assert_eq!(snapshot.notifications.len(), 4);
+	assert_eq!(snapshot.Body.notifications.len(), 4);
 
-	assert_eq!(snapshot.notifications.evicted, 1);
+	assert_eq!(snapshot.Body.notifications.evicted, 1);
 
-	assert_eq!(snapshot.notifications.degraded, 5);
+	assert_eq!(snapshot.Body.notifications.degraded, 5);
 
-	assert_eq!(snapshot.gap_total, 15);
+	assert_eq!(snapshot.Body.gap_total.Value(), 15);
 
-	assert_eq!(snapshot.gap_evicted, 12);
+	assert_eq!(snapshot.Body.gap_evicted.Value(), 12);
 
-	assert_eq!(snapshot.gaps.len(), 3);
+	assert_eq!(snapshot.Body.gaps.len(), 3);
 
-	assert_eq!(snapshot.gap_capacity, 3);
+	assert_eq!(snapshot.Body.gap_capacity.Value() as usize, 3);
 }
 
 #[test]
@@ -604,9 +606,9 @@ fn DefaultCapacitiesAreBounded() {
 
 	let snapshot = Snapshot::Fn();
 
-	assert_eq!(snapshot.gap_capacity, Capacity::GAP);
+	assert_eq!(snapshot.Body.gap_capacity.Value() as usize, Capacity::GAP);
 
-	assert_eq!(snapshot.request_capacity, Capacity::LEDGER);
+	assert_eq!(snapshot.Body.request_capacity.Value() as usize, Capacity::LEDGER);
 
-	assert_eq!(snapshot.notification_capacity, Capacity::LEDGER);
+	assert_eq!(snapshot.Body.notification_capacity.Value() as usize, Capacity::LEDGER);
 }

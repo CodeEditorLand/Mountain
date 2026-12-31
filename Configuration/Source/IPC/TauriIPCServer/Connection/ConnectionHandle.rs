@@ -8,7 +8,7 @@ pub mod IsAlive;
 
 /// One tracked IPC connection handle.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ConnectionConnectionHandle {
 	/// Unique handle id (UUID v4).
 	pub id:String,
 
@@ -46,7 +46,7 @@ use tokio::{
 };
 
 use crate::{
-	IPC::TauriIPCServer::Connection::ConnectionHandle::Struct as ConnectionHandle,
+	IPC::TauriIPCServer::Connection::ConnectionHandle::ConnectionConnectionHandle as ConnectionHandle,
 	dev_log,
 };
 

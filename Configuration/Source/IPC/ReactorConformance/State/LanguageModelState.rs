@@ -36,8 +36,8 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-				Core::Registry::Struct as Registry,
-				Features::LanguageModelState::Struct as LanguageModelState,
+				Core::Registry::CoreRegistryRowType as Registry,
+				Features::LanguageModelState::FeaturesLanguageModelState as LanguageModelState,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};

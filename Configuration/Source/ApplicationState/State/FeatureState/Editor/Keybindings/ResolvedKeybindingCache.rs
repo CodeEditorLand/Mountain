@@ -2,7 +2,7 @@
 
 /// Cached resolved rule list paired with the stamp it was built from.
 #[derive(Clone)]
-pub(crate) struct Struct {
+pub(crate) struct KeybindingsResolvedKeybindingCache {
 	pub(crate) Stamp:ResolvedKeybindingStamp,
 
 	pub(crate) Rules:serde_json::Value,
@@ -22,4 +22,4 @@ use serde::Serialize;
 
 use crate::dev_log;
 
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp;
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::KeybindingsResolvedKeybindingStamp as ResolvedKeybindingStamp;

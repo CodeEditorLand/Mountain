@@ -1,7 +1,7 @@
 /// Result of one storage channel call: the JSON reply plus the change list
 /// for `onDidChangeStorage` publication.
 #[derive(Clone, Debug, Default)]
-pub struct Struct {
+pub struct StorageChannelOutcomeRow {
 	/// Reply value returned to the caller.
 	pub Value:Value,
 
@@ -10,18 +10,18 @@ pub struct Struct {
 }
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::Manager;
 
 use crate::{
-	IPC::ChannelServer::StorageChannel::Outcome::Struct as Outcome,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	IPC::ChannelServer::StorageChannel::Outcome::StorageChannelOutcomeRow as Outcome,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 		Operations::DispatchRendererMethod,
 	},
 };

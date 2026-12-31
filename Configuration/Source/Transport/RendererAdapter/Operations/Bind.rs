@@ -17,7 +17,7 @@ pub fn Fn(Handle:&AppHandle) {
 
 	if Slot.is_none() {
 		*Slot =
-			Some(Arc::new(TauriRendererTransport::Struct::New(Handle.clone())));
+			Some(Arc::new(TauriRendererTransport::TransportTauriRendererTransport::New(Handle.clone())));
 	}
 }
 

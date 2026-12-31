@@ -43,7 +43,7 @@ pub async fn Fn(
 
 	// No caller snapshot: evaluate against the provider's live state context
 	// (workspace trust, folder count, open documents, terminals).
-	let Provider:Arc<dyn Common::Keybinding::Trait> =
+	let Provider:Arc<dyn Common::Keybinding::WorkbenchKeybinding> =
 		RunTime.Environment.Require();
 
 	Ok(json!(
@@ -62,10 +62,10 @@ pub async fn Fn(
 
 use std::sync::Arc;
 
-use Common::{Environment::Requires::Trait as _, Keybinding::Trait as _};
+use Common::{Environment::Requires::EnvironmentRequires as _, Keybinding::WorkbenchKeybinding as _};
 use serde_json::{Value, json};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 };

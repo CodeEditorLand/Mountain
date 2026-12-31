@@ -31,6 +31,6 @@ pub fn dns_test_resolution(
 use tauri::State;
 
 use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Builder::Scheme::DNSPort::SchemeDNSPort as DNSPort,
 	Support::DNSCommands::Command::Resolve::dns_resolve,
 };

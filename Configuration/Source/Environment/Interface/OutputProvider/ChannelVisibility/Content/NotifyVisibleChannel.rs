@@ -6,7 +6,7 @@ pub(crate) async fn Fn(
 
 	channel_identifier:Option<&str>,
 ) {
-	let IPCProvider:Arc<dyn IPC::Provider::Trait> = env.Require();
+	let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = env.Require();
 
 	let Channel:Value = match channel_identifier {
 		Some(Channel) => Value::String(Channel.to_string()),
@@ -38,16 +38,16 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };

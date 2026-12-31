@@ -9,7 +9,7 @@
 //!
 //! - Method-name limit comes from `ServiceConfig::MaxMethodNameLength::Const`.
 
-impl Struct {
+impl MountainVinegRPCServiceMountainVinegRPCService {
 	/// Validates a generic request before processing.
 	///
 	/// # Errors
@@ -47,4 +47,4 @@ impl Struct {
 use tonic::Status;
 use Vine::Generated::GenericRequest;
 
-use super::super::{super::ServiceConfig, Struct};
+use super::super::{super::ServiceConfig, MountainVinegRPCServiceMountainVinegRPCService};

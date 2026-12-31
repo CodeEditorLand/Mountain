@@ -16,7 +16,7 @@ pub(crate) async fn Fn(
 		json!([json!({ "$mid": 1, "external": uri.to_string() }), value]);
 
 	match {
-		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
 
 		Eliminated
 	}
@@ -44,9 +44,9 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	IPC,
-	IPC::Provider::Trait as _,
+	IPC::Provider::IPCProviderTrait as _,
 };
 use serde_json::{Value, json};
 use url::Url;

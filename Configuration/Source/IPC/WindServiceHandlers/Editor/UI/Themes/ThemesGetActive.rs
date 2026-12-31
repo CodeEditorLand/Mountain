@@ -33,7 +33,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.GetConfigurationValue(
 			Some("workbench.colorTheme".to_string()),
 
-			Overrides::Struct::default(),
+			Overrides::DTOOverrides::default(),
 		)
 		.await
 		|> Context("themes:getActive failed"))?;
@@ -50,7 +50,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		("dark", 2u8)
 	};
 
-	use Common::Configuration::{DTO::Overrides::Struct, Provider::Trait as _};
+	use Common::Configuration::{DTO::Overrides::DTOOverrides, Provider::ConfigurationProvider as _};
 
 	Ok(json!({
 		"id": ID,
@@ -66,4 +66,4 @@ use std::sync::Arc;
 use Common::Configuration::DTO::Overrides;
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

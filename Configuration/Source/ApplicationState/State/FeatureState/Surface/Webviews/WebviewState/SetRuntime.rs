@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::SetRuntime: SetRuntime
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Stores the runtime entry for `ID`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn SetRuntime(&self, ID:String, Runtime:WebviewRuntime) {
@@ -23,10 +23,10 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 		State::FeatureState::Surface::Webviews::{
-			WebviewRuntime::Struct as WebviewRuntime,
-			WebviewState::Struct,
+			WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
+			WebviewState::WebviewsWebviewState,
 		},
 	},
 	dev_log,

@@ -68,6 +68,6 @@ impl ApplicationRunTime {
 use tauri::Emitter;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

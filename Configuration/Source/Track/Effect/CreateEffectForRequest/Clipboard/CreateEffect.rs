@@ -30,7 +30,7 @@ pub fn Fn<R:Runtime>(
 	match MethodName {
 		"Clipboard.Read" | "readText" => {
 			effect!(_run_time, {
-				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background,
+				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background,
 					|| -> Result<String, String> {
 						crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Read_Text()
 					},
@@ -60,7 +60,7 @@ pub fn Fn<R:Runtime>(
 
 				let text_len = text.len();
 
-				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background,
+				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background,
 					move || -> Result<(), String> {
 						crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Write_Text(&text)
 					},
@@ -91,7 +91,7 @@ use tauri::Runtime;
 use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

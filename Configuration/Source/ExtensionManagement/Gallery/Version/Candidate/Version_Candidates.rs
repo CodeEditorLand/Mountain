@@ -4,8 +4,8 @@
 /// array), falling back to the entry's own `version`.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Entry:&Value,
-) -> Vec<Version_Candidate::Struct> {
-	let mut Out:Vec<Version_Candidate::Struct> = Vec::new();
+) -> Vec<Version_Candidate::CandidateVersion_Candidate> {
+	let mut Out:Vec<Version_Candidate::CandidateVersion_Candidate> = Vec::new();
 
 	match Entry.get("allVersions") {
 		Some(Value::Object(All)) => {

@@ -108,6 +108,6 @@ use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 
 use super::{
-	super::Contract::{RendererTransport, RendererTransport::Trait as _},
+	super::Contract::{RendererTransport, RendererTransport::ContractRendererTransport as _},
 	Active,
 };

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetWorkSpaceMementoKeysForTarget: GetWorkSpaceMementoKeysForTarget
 
-impl Struct {
+impl StateConfigurationState {
 	/// Returns the keys present in workspace memento storage whose recorded
 	/// storage target is `target`, ascending.
 	pub fn GetWorkSpaceMementoKeysForTarget(
@@ -14,8 +14,8 @@ impl Struct {
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Scope::Enum as MementoScope,
+		Scope::MementoChangeScopeEnum as MementoScope,
 		Target::Enum as MementoTarget,
 	},
-	Struct,
+	StateConfigurationState,
 };

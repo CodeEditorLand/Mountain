@@ -22,4 +22,4 @@ pub mod GetAppRoot;
 pub mod GetUserDataPath;
 
 /// Wind-shaped environment-variable accessor.
-pub struct Struct {}
+pub struct WindServiceAdaptersWindEnvironmentService {}

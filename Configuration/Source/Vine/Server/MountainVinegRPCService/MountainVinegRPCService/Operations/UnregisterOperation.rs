@@ -9,7 +9,7 @@
 //!
 //! - Idempotent; removing an unknown id is a no-op.
 
-impl Struct {
+impl MountainVinegRPCServiceMountainVinegRPCService {
 	/// Unregisters an operation after completion.
 	/// Must be called on both success and error paths for any operation
 	/// that called RegisterOperation.
@@ -26,5 +26,5 @@ impl Struct {
 	}
 }
 
-use super::super::Struct;
+use super::super::MountainVinegRPCServiceMountainVinegRPCService;
 use crate::dev_log;

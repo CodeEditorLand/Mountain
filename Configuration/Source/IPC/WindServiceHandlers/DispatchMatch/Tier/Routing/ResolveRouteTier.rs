@@ -37,4 +37,4 @@ pub(super) fn Fn(Capability:&'static str) -> RouteTier {
 	Tier
 }
 
-use super::{RouteTier::Enum as RouteTier, RouteTiers::Const as RouteTiers};
+use super::{RouteTier::RoutingRouteTier as RouteTier, RouteTiers::Const as RouteTiers};

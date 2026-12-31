@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetWorkSpaceMementoValue: GetWorkSpaceMementoValue
 
-impl Struct {
+impl StateConfigurationState {
 	/// Gets a value from workspace memento storage.
 	///
 	/// Default mode reads the shared concurrent map; `ReactorMementos` reads
@@ -22,4 +22,4 @@ impl Struct {
 	}
 }
 
-use crate::ApplicationState::State::ConfigurationState::Struct;
+use crate::ApplicationState::State::ConfigurationState::StateConfigurationState;

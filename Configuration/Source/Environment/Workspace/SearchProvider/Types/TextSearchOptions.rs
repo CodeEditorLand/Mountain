@@ -5,7 +5,7 @@
 /// filtering and the max results cap.
 #[derive(Deserialize, Debug, Default)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
+pub(crate) struct TypesTextSearchOptionsRowType {
 	/// Glob patterns to include (e.g. `"**/*.ts"` or `["**/*.ts"]`). If
 	/// absent, all files are searched. VS Code sends a single string or an
 	/// array; both forms are accepted via `DeGlobList`.
@@ -90,7 +90,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::{Captures as _, Matcher};

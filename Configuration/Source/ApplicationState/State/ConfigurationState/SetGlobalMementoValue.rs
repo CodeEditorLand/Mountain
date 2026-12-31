@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetGlobalMementoValue: SetGlobalMementoValue
 
-impl Struct {
+impl StateConfigurationState {
 	/// Sets a value in global memento storage.
 	///
 	/// Default mode inserts into the shared concurrent map. `ReactorMementos`
@@ -53,8 +53,8 @@ impl Struct {
 
 use crate::{
 	ApplicationState::State::ConfigurationState::{
-		MementoChange::Scope::Enum as MementoScope,
-		Struct,
+		MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
+		StateConfigurationState,
 	},
 	dev_log,
 };

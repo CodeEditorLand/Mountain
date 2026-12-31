@@ -29,7 +29,7 @@
 
 /// Active webviews state containing webviews by ID.
 #[derive(Clone)]
-pub struct Struct {
+pub struct WebviewsWebviewState {
 	/// Active webviews organized by ID.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub ActiveWebviews:Arc<BBTreeMap<String, WebviewStateDTO>>,
@@ -126,10 +126,10 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 		State::FeatureState::Surface::Webviews::{
-			WebviewProviderRegistration::Struct as WebviewProviderRegistration,
-			WebviewRuntime::Struct as WebviewRuntime,
+			WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+			WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
 		},
 	},
 	dev_log,

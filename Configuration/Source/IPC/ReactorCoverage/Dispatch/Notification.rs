@@ -24,7 +24,7 @@
 
 use serde_json::Value;
 use Reactor::Coverage::Decision;
-use Store::Foundation::Discard::{self, Reason::Struct as Reason};
+use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
 
 use crate::IPC::ReactorCoverage::Gap;
 

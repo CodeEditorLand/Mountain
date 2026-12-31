@@ -33,13 +33,13 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Position::Struct,
+	position_dto:Position::DTOPosition,
 
 	other_documents_dto:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::super::super::Forward::Request_Method::Fn(
 		Environment,
-		ProviderType::Enum::MultiDocumentHighlight,
+		ProviderType::DTOProviderType::MultiDocumentHighlight,
 		&document_uri,
 		"$provideMultiDocumentHighlights",
 		vec![

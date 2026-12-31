@@ -45,12 +45,12 @@ pub mod ImplDefault;
 
 /// Aggregate health state for one component.
 #[derive(Debug, Clone, Serialize)]
-pub struct Struct {
+pub struct HealthStatusHealthMonitor {
 	/// Current health score, clamped to 0-100.
 	pub HealthScore:u8,
 
 	/// Recorded issues paired with the severity they scored at.
-	pub Issues:Vec<(HealthIssue::Enum, SeverityLevel::Enum)>,
+	pub Issues:Vec<(HealthIssue::HealthStatusHealthIssue, SeverityLevel::HealthStatusSeverityLevelEnumType)>,
 
 	/// Number of recovery attempts made so far.
 	pub RecoveryAttempts:u32,

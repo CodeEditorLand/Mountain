@@ -3,7 +3,7 @@
 /// One lowered step of an operation body.
 #[derive(Deserialize)]
 #[serde(tag = "Kind")]
-pub(crate) enum Enum {
+pub(crate) enum OperationInstruction {
 	/// Return one expression.
 	Return {
 		/// The returned expression.
@@ -47,10 +47,10 @@ pub(crate) enum Enum {
 		Condition:Expression,
 
 		/// The steps taken when it holds.
-		Then:Vec<Enum>,
+		Then:Vec<OperationInstruction>,
 
 		/// The steps taken when it does not.
-		Otherwise:Vec<Enum>,
+		Otherwise:Vec<OperationInstruction>,
 	},
 
 	/// Append one value to an array.
@@ -68,10 +68,10 @@ pub(crate) enum Enum {
 		Condition:Expression,
 
 		/// The steps of one iteration.
-		Body:Vec<Enum>,
+		Body:Vec<OperationInstruction>,
 	},
 }
 
 use serde::Deserialize;
 
-use crate::Model::Expression::Expression::Enum as Expression;
+use crate::Model::Expression::Expression::ExpressionExpression as Expression;

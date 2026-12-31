@@ -1,4 +1,4 @@
-impl Struct {
+impl CommonConnectionStatus {
 	/// Create a default status: `Disconnected`, zero attempts, zero uptime.
 	pub fn new() -> Self { Self::default() }
 
@@ -15,7 +15,7 @@ impl Struct {
 
 			last_error:None,
 
-			state:ConnectionState::Enum::Disconnected,
+			state:ConnectionState::ConnectionStatusConnectionState::Disconnected,
 
 			state_since:Duration::ZERO,
 

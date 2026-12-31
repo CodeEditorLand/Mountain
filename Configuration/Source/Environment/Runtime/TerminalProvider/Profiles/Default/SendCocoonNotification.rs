@@ -18,7 +18,7 @@
 /// non-native fallback (no native relay) keeps sending so Cocoon's reverse
 /// terminal mirror records Mountain terminal ids.
 pub(crate) async fn Fn(
-	Provider:&Arc<dyn IPC::Provider::Trait>,
+	Provider:&Arc<dyn IPC::Provider::IPCProviderTrait>,
 
 	Method:&str,
 
@@ -53,12 +53,12 @@ use std::{
 };
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
 use async_trait::async_trait;
 use parking_lot::Mutex;
@@ -79,8 +79,8 @@ use super::super::super::super::super::{
 };
 use crate::{
 	ApplicationState::DTO::{
-		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,

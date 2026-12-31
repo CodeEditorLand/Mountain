@@ -10,11 +10,11 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 	StateName:&str,
 
-	Candidates:&[OpenerCandidate::Struct],
+	Candidates:&[OpenerCandidate::ContractOpenerCandidate],
 
-	Evaluations:&[OpenerEvaluation::Struct],
+	Evaluations:&[OpenerEvaluation::ContractOpenerEvaluation],
 
-	Chosen:Option<&OpenerEvaluation::Struct>,
+	Chosen:Option<&OpenerEvaluation::ContractOpenerEvaluation>,
 
 	TargetURI:Option<&str>,
 
@@ -71,4 +71,4 @@ use super::super::{
 	Contract::{OpenerCandidate, OpenerEvaluation},
 	URI::NowMillis,
 };
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

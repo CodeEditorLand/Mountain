@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindFileService {
 	/// Reads the bytes of the file at `path`.
 	///
 	/// # Errors

@@ -22,8 +22,8 @@ pub fn Fn() -> Suite {
 	{
 		use crate::{
 			ApplicationState::{
-				DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-				State::FeatureState::Surface::OutputChannels::Struct as OutputChannels,
+				DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
+				State::FeatureState::Surface::OutputChannels::SurfaceOutputChannels as OutputChannels,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};

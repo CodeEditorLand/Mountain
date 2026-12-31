@@ -44,14 +44,14 @@ pub mod Update;
 pub mod Fn;
 
 /// Shared `IPC` status aggregator handed to the `mountain_*` status commands.
-pub struct Struct {
+pub struct StatusReporterReporter {
 	/// Application runtime used to reach the Tauri application handle.
 	pub(super) runtime:Arc<ApplicationRunTime>,
 
 	/// Attached IPC server handle; `None` until `Reporter::Set::Server`
 	/// writes it.
 	pub(super) ipc_server:
-		Option<Arc<crate::IPC::TauriIPCServer::Server::TauriIPCServer::Struct>>,
+		Option<Arc<crate::IPC::TauriIPCServer::Server::TauriIPCServer::ServerTauriIPCServer>>,
 
 	/// Generated reports, oldest first, capped at 100 by
 	/// `Reporter::Generate::Report`.
@@ -84,12 +84,12 @@ use tokio::sync::RwLock;
 
 use crate::{
 	IPC::StatusReporter::{
-		HealthMonitor::Struct as HealthMonitor,
-		IPCStatusReport::Struct as IPCStatusReport,
-		PerformanceMetrics::Struct as PerformanceMetrics,
-		ServiceRegistry::Struct as ServiceRegistry,
+		HealthMonitor::HealthHealthMonitorRow as HealthMonitor,
+		IPCStatusReport::ReportIPCStatusReport as IPCStatusReport,
+		PerformanceMetrics::ReportPerformanceMetricsRow as PerformanceMetrics,
+		ServiceRegistry::HealthServiceRegistryRow as ServiceRegistry,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

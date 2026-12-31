@@ -119,7 +119,7 @@ fn Fn() {
 
 	#[cfg(feature = "ReactorCommands")]
 	{
-		Synthesized += crate::IPC::ReactorCommands::Descriptor::All::Fn()
+		Synthesized += crate::IPC::CommandDescriptor::All::File::Fn()
 			.iter()
 			.filter(|Command| {
 				!Support::Earlier_Than_Descriptors().contains(Command.wire)
@@ -129,7 +129,7 @@ fn Fn() {
 
 	#[cfg(feature = "ReactorDomainCommands")]
 	{
-		Synthesized += crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+		Synthesized += crate::IPC::CommandDescriptor::All::Domain::Fn()
 			.iter()
 			.filter(|Command| {
 				!Support::Earlier_Than_Domain().contains(Command.wire)

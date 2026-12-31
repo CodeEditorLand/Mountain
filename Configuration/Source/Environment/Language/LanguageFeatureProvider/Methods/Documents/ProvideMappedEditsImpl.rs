@@ -29,10 +29,10 @@ impl MountainEnvironment {
 		CodeBlocks:Vec<String>,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let _ = (DocumentURI, CodeBlocks, ContextDTO);
 
-		Err(Error_Common::Enum::NotImplemented {
+		Err(Error_Common::ErrorCommon::NotImplemented {
 			FeatureName:"LanguageFeature::ProvideMappedEdits (no vanilla \
 			              ExtHostLanguageFeatures.$provideMappedEdits method; \
 			              mapped edits use ExtHostCodeMapper.$mapCode with its \
@@ -58,7 +58,7 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use async_trait::async_trait;

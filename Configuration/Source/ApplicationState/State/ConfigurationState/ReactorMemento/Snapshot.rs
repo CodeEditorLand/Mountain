@@ -9,4 +9,4 @@
 //!   for every write.
 
 /// Immutable memento snapshot keyed by storage key.
-pub type Type = bbtree::BBTreeMap<String, serde_json::Value>;
+pub type ReactorMementoSnapshotType = bbtree::BBTreeMap<String, serde_json::Value>;

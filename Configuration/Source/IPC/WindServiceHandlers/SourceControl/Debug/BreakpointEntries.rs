@@ -4,7 +4,7 @@
 /// records.
 pub(crate) fn Fn(
 	RawBreakpoints:&[Value],
-) -> Vec<crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct>{
+) -> Vec<crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::DebugBreakpointEntryRowType>{
 	RawBreakpoints
 		.iter()
 		.filter_map(|Raw| {
@@ -39,7 +39,7 @@ pub(crate) fn Fn(
 				|> Default);
 
 			Some(
-				crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct {
+				crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::DebugBreakpointEntryRowType {
 					column:M!(Raw |> Key("column") |> Numbered),
 					enabled:M!(Raw |> Key("enabled") |> Flagged |> Or(true)),
 					id:ID,

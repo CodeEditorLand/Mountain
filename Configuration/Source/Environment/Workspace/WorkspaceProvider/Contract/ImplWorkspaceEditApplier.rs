@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceEditApplier: leaf
 
 #[async_trait]
-impl Workspace::EditApplier::Trait for MountainEnvironment {
+impl Workspace::EditApplier::WorkspaceEditApplier for MountainEnvironment {
 	/// Applies a workspace edit. Two-tier behaviour:
 	///
 	///   1. Emit `sky://editor/applyEdits` per URI so the workbench's
@@ -25,8 +25,8 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 	async fn ApplyWorkSpaceEdit(
 		&self,
 
-		Edit:Struct,
-	) -> Result<bool, Error_Common::Enum> {
+		Edit:RuntimeDTO,
+	) -> Result<bool, Error_Common::ErrorCommon> {
 		dev_log!(
 			"workspaces",
 			"[WorkSpaceEditApplier] Applying workspace edit"
@@ -119,13 +119,13 @@ use std::{path::PathBuf, sync::{
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	DTO::Struct,
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
+	DTO::RuntimeDTO,
 	Error::Common as Error_Common,
-	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
-	Storage::Provider::Trait as _,
+	LanguageFeature::{DTO::ProviderType, Registry::ContractRegistryTrait as _},
+	Storage::Provider::StorageProviderTrait as _,
 	Workspace,
-	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
+	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
 };
 
 use async_trait::async_trait;
@@ -143,7 +143,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 
 use crate::{
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::LinePosToOffset,
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractGlobPattern,

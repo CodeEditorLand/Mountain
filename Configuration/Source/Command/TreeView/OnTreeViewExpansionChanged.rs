@@ -52,7 +52,7 @@ pub async fn OnTreeViewExpansionChanged(
 
 	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
 
-	let TreeProvider:Arc<dyn TreeView::Provider::Trait> = Environment.Require();
+	let TreeProvider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> = Environment.Require();
 
 	match TreeProvider
 		.OnTreeNodeExpanded(ViewID.clone(), ElementHandle, IsExpanded)
@@ -76,16 +76,16 @@ pub async fn OnTreeViewExpansionChanged(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	TreeView,
-	TreeView::Provider::Trait as _,
+	TreeView::Provider::TreeViewProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -1,6 +1,6 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::SnippetContext::FileBaseName: file name without extension
 
-impl Struct {
+impl MainThreadEditorsSnippetContext {
 	/// The file name without its final extension.
 	pub(crate) fn FileBaseName(&self) -> String {
 		let Name = self.FileName();
@@ -13,4 +13,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::MainThreadEditorsSnippetContext;

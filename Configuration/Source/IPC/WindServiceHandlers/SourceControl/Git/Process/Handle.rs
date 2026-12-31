@@ -412,7 +412,7 @@ impl Handle {
 		// swallow-policy: justified: detached teardown task spawn; failure to
 		// spawn is safe to ignore during cleanup
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			Worker {
 				Actor,
 

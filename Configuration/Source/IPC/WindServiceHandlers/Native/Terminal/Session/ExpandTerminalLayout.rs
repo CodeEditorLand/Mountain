@@ -125,6 +125,6 @@ pub(crate) fn Fn(
 use serde_json::{Value, json};
 
 use super::TerminalProcessDetails::Fn as TerminalProcessDetails;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO;
 
 use bbtree::unsync::BBTreeMap;

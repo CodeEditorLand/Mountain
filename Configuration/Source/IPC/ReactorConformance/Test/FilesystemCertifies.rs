@@ -17,7 +17,7 @@ fn Fn() {
 
 	#[cfg(feature = "ReactorCommands")]
 	{
-		let Descriptors = crate::IPC::ReactorCommands::Descriptor::All::Fn();
+		let Descriptors = crate::IPC::CommandDescriptor::All::File::Fn();
 
 		// The table holds at least the six original context-free wires; new
 		// descriptors are expected to carry their own oracle.

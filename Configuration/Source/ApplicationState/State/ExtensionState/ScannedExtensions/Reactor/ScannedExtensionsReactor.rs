@@ -7,7 +7,7 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{Command::Command, Snapshot::Type as SnapshotMap};
+use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 
 /// Typed reactor that solely owns the scanned-extension table.
 ///

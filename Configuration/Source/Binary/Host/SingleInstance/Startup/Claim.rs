@@ -202,7 +202,7 @@ pub fn Fn() -> ClaimOutcome {
 							Port
 						);
 
-						return ClaimOutcome::Primary(Lock::Guard::Struct);
+						return ClaimOutcome::Primary(Lock::Guard::LockGuard);
 					},
 
 					Ok(false) => {},
@@ -276,18 +276,18 @@ mod Tests {
 
 use std::{ffi::OsString, net::TcpListener, time::Duration};
 
-use super::{ClaimOutcome::Enum as ClaimOutcome, IsDisabled, IsQueryFlag};
+use super::{ClaimOutcome::StartupClaimOutcome as ClaimOutcome, IsDisabled, IsQueryFlag};
 use crate::{
 	Binary::Host::{
 		DeepLink::Parse,
 		SingleInstance::{
 			Forward,
-			Forward::SendFailure::Enum as SendFailure,
+			Forward::SendFailure::ForwardSendFailure as SendFailure,
 			Listen,
 			Lock,
 			Lock::{
-				ReadFailure::Enum as ReadFailure,
-				Record::Struct as Record,
+				ReadFailure::LockReadFailure as ReadFailure,
+				Record::LockRecordRow as Record,
 			},
 		},
 	},

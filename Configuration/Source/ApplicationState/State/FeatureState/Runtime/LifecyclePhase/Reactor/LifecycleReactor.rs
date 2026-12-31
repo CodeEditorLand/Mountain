@@ -10,7 +10,7 @@ use tokio::sync::Notify;
 
 use super::{Command::Command, Snapshot::Snapshot, Transition::Transition};
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::Type as Phase,
+	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase,
 	dev_log,
 };
 

@@ -32,7 +32,7 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 
 use super::{
-	Collector::Struct::Struct as Collector,
+	Collector::Struct::DispatchCollectorRow as Collector,
 	Read::VocabularyAt::Fn as VocabularyAt,
 	Source::Const as SOURCE,
 	Vocabulary::Const as VOCABULARY,

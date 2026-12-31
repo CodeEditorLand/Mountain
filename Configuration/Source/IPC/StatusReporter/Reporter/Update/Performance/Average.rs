@@ -1,6 +1,6 @@
 /// Mean processing time across the ten newest reports.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
-	Reporter:&Struct,
+	Reporter:&StatusReporterReporter,
 ) -> f64 {
 	let History =
 		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
@@ -10,7 +10,7 @@ pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
 	}
 
 	let Recent:Vec<
-		&crate::IPC::StatusReporter::Report::IPCStatusReport::Struct,
+		&crate::IPC::StatusReporter::Report::IPCStatusReport::ReportIPCStatusReport,
 	> = History.iter().rev().take(10).collect();
 
 	let Total:f64 = Recent
@@ -29,8 +29,8 @@ use std::time::SystemTime;
 
 use crate::{
 	IPC::{
-		StatusReporter::Reporter::{Read, Struct},
-		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
+		StatusReporter::Reporter::{Read, StatusReporterReporter},
+		TauriIPCServer::Connection::ConnectionStats::ConnectionConnectionStats as ConnectionStats,
 	},
 	dev_log,
 };

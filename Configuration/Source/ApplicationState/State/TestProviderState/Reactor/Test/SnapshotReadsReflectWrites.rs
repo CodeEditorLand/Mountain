@@ -60,7 +60,7 @@ fn Fn() {
 
 		assert_eq!(
 			Handle.Run("test-run-1").map(|Run| Run.Status),
-			Some(TestRunStatus::Enum::Queued)
+			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Queued)
 		);
 
 		let AfterRun = Handle.Snapshot();
@@ -73,25 +73,25 @@ fn Fn() {
 
 		assert!(
 			Handle
-				.UpdateRunStatus("test-run-1", TestRunStatus::Enum::Running)
+				.UpdateRunStatus("test-run-1", TestRunStatus::TestProviderTestRunStatusEnumType::Running)
 				.await
 		);
 
 		assert_eq!(
 			Handle.Run("test-run-1").map(|Run| Run.Status),
-			Some(TestRunStatus::Enum::Running)
+			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Running)
 		);
 
 		assert_eq!(
 			AfterRun.ActiveRuns.get("test-run-1").map(|Run| Run.Status),
-			Some(TestRunStatus::Enum::Queued)
+			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Queued)
 		);
 
 		assert!(
 			Handle
 				.StoreTestResults(
 					"test-run-1",
-					vec![ResultRecord("test-a", TestRunStatus::Enum::Failed)],
+					vec![ResultRecord("test-a", TestRunStatus::TestProviderTestRunStatusEnumType::Failed)],
 				)
 				.await
 		);
@@ -106,7 +106,7 @@ fn Fn() {
 				.Run("test-run-1")
 				.and_then(|Run| Run.Results.get("test-a").cloned())
 				.map(|Result| Result.Status),
-			Some(TestRunStatus::Enum::Failed)
+			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Failed)
 		);
 
 		assert_eq!(
@@ -132,7 +132,7 @@ use std::sync::Arc;
 use crate::{
 	ApplicationState::State::TestProviderState::{
 		Reactor::TestHelpers::{Controller, ResultRecord, Run},
-		Struct as TestProviderState,
+		StateTestProviderState as TestProviderState,
 	},
 	Environment::TestProvider::TestRunStatus,
 };

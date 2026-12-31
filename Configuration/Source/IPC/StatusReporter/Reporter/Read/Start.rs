@@ -11,6 +11,6 @@
 //!   that the instant is in the past.
 
 /// Returns the reporter's start instant in epoch milliseconds.
-pub(crate) fn Fn(Reporter:&Struct) -> u64 { Reporter.start_time }
+pub(crate) fn Fn(Reporter:&StatusReporterReporter) -> u64 { Reporter.start_time }
 
-use crate::IPC::StatusReporter::Reporter::Struct;
+use crate::IPC::StatusReporter::Reporter::StatusReporterReporter;

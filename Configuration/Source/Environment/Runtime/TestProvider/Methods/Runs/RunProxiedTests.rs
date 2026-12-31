@@ -19,7 +19,7 @@ impl MountainEnvironment {
 		RunIdentifier:&str,
 
 		TestRunRequest:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
 			"[TestProvider] Running proxied tests for run '{}' on sidecar '{}'",
@@ -30,7 +30,7 @@ impl MountainEnvironment {
 		let _ = Self::UpdateRunStatus(
 			self,
 			RunIdentifier,
-			TestRunStatus::Enum::Running,
+			TestRunStatus::TestProviderTestRunStatusEnumType::Running,
 		)
 		.await;
 
@@ -67,7 +67,7 @@ impl MountainEnvironment {
 			"TestRunRequest": HostRequest,
 		});
 
-		let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
+		let IPCProvider:Arc<dyn Common::IPC::Provider::IPCProviderTrait> =
 			run_time.Environment.Require();
 
 		let Response = IPCProvider
@@ -112,7 +112,7 @@ impl MountainEnvironment {
 
 		match &Response {
 			Ok(ResponseValue) => {
-				match serde_json::from_value::<Vec<TestResult::Struct>>(
+				match serde_json::from_value::<Vec<TestResult::TestProviderTestResultRowType>>(
 					ResponseValue.clone(),
 				) {
 					Ok(Results) => {
@@ -235,13 +235,13 @@ impl MountainEnvironment {
 		};
 
 		let FinalStatus = match StatusName {
-			"errored" => TestRunStatus::Enum::Errored,
+			"errored" => TestRunStatus::TestProviderTestRunStatusEnumType::Errored,
 
-			"failed" => TestRunStatus::Enum::Failed,
+			"failed" => TestRunStatus::TestProviderTestRunStatusEnumType::Failed,
 
-			"skipped" => TestRunStatus::Enum::Skipped,
+			"skipped" => TestRunStatus::TestProviderTestRunStatusEnumType::Skipped,
 
-			_ => TestRunStatus::Enum::Passed,
+			_ => TestRunStatus::TestProviderTestRunStatusEnumType::Passed,
 		};
 
 		let _ = Self::UpdateRunStatus(self, RunIdentifier, FinalStatus).await;
@@ -302,7 +302,7 @@ impl MountainEnvironment {
 		);
 
 		if let Err(Error) = Response {
-			return Err(Error_Common::Enum::IPCError { Description:Error });
+			return Err(Error_Common::ErrorCommon::IPCError { Description:Error });
 		}
 
 		Ok(())
@@ -312,11 +312,11 @@ impl MountainEnvironment {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	Testing,
-	Testing::Trait as _,
+	Testing::QualityTesting as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -336,6 +336,6 @@ use super::super::super::super::{
 	TestRunStatus,
 };
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -28,7 +28,7 @@ use tokio::sync::oneshot;
 use super::{
 	Actor::NotificationProgressActor,
 	Command::Command,
-	Config::Config,
+	Config::Configuration,
 	Event::{EmitKind, Event},
 	Handle::{Emitter, Handle},
 	Outcome::{
@@ -41,8 +41,8 @@ use super::{
 	Status::{HistoryKind, Status},
 };
 
-fn Small_Config() -> Config {
-	Config {
+fn Small_Config() -> Configuration {
+	Configuration {
 		Window:Duration::from_millis(16),
 
 		TtlMs:1000,
@@ -56,7 +56,7 @@ fn Small_Config() -> Config {
 }
 
 fn New_Actor(
-	Settings:Config,
+	Settings:Configuration,
 ) -> (NotificationProgressActor, Latest<Arc<Status>>) {
 	let LatestStatus = Latest::new(Arc::new(Status::default()));
 
@@ -434,7 +434,7 @@ async fn UnknownIDsReturnPassthroughWithoutEvents() {
 #[tokio::test]
 async fn ExpiredItemsFlushPendingAndEmitEnd() {
 	let (mut Actor, LatestStatus) =
-		New_Actor(Config { TtlMs:1000, ..Small_Config() });
+		New_Actor(Configuration { TtlMs:1000, ..Small_Config() });
 
 	Begin(&mut Actor, "progress-4", "Indexing", false, 0).await;
 
@@ -494,7 +494,7 @@ async fn ExpiredItemsFlushPendingAndEmitEnd() {
 #[tokio::test]
 async fn MaxActiveEvictsOldestWithEndEvent() {
 	let (mut Actor, LatestStatus) =
-		New_Actor(Config { MaxActive:2, ..Small_Config() });
+		New_Actor(Configuration { MaxActive:2, ..Small_Config() });
 
 	Begin(&mut Actor, "a", "A", false, 1).await;
 
@@ -633,7 +633,7 @@ async fn ShutdownClearsStateAndRefusesFurtherWrites() {
 #[tokio::test]
 async fn HistoryIsBounded() {
 	let (mut Actor, LatestStatus) =
-		New_Actor(Config { MaxHistory:2, ..Small_Config() });
+		New_Actor(Configuration { MaxHistory:2, ..Small_Config() });
 
 	for (Index, ID) in ["h1", "h2", "h3"].into_iter().enumerate() {
 		let Now = 1000 + Index as u64;
@@ -718,7 +718,7 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 	});
 
 	let State = Handle::With_Emitter(
-		Config {
+		Configuration {
 			Window:Duration::from_millis(10),
 
 			TtlMs:60_000,

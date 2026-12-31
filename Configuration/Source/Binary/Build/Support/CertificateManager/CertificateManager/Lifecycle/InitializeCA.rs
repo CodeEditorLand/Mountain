@@ -11,7 +11,7 @@
 //! - Keyring access, CA generation or storage failures propagate as
 //!   `anyhow::Error`.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Initialize or load the CA certificate
 	///
 	/// Attempts to load the CA certificate from the keyring.
@@ -69,5 +69,5 @@ impl Struct {
 
 use anyhow::Result;
 
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;
 use crate::dev_log;

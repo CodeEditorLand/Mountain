@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::AppendDebugConsole: AppendDebugConsole
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Appends one line to `SessionID`'s debug console buffer and returns the
 	/// updated `{ sessionId, lines }` snapshot.
 	pub fn AppendDebugConsole(
@@ -53,7 +53,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Appends one line to `SessionID`'s debug console buffer and returns the
 	/// updated `{ sessionId, lines }` snapshot.
 	pub async fn AppendDebugConsole(
@@ -77,6 +77,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

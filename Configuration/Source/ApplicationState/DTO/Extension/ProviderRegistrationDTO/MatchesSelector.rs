@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::MatchesSelector: MatchesSelector
 
-impl Struct {
+impl ExtensionProviderRegistrationDTO {
 	/// Checks whether this provider's selector accepts `DocumentURI` for
 	/// `LanguageIdentifier`.
 	///
@@ -43,5 +43,5 @@ use serde_json::Value;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{
 	SelectorEntryMatches::Fn as SelectorEntryMatches,
-	Struct,
+	ExtensionProviderRegistrationDTO,
 };

@@ -10,7 +10,7 @@
 //! - Initializes `Watched::Const` once; later calls return the same table.
 
 /// The watched definition table, seeded with the upstream control definitions.
-pub fn Fn() -> &'static Mutex<BBTreeMap<String, Kind::Enum>> {
+pub fn Fn() -> &'static Mutex<BBTreeMap<String, Kind::PolicyKindEnum>> {
 	Watched::Const.get_or_init(|| {
 		let mut Table = BBTreeMap::new();
 

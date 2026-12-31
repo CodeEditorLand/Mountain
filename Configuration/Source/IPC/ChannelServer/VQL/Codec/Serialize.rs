@@ -9,5 +9,5 @@ pub fn Fn(Value:&Value) -> Vec<u8> {
 
 use crate::IPC::ChannelServer::VQL::{
 	Codec::SerializeInto::Fn as Serialize_Into,
-	Model::Value::Enum as Value,
+	Model::Value::ModelValueEnum as Value,
 };

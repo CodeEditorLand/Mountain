@@ -82,7 +82,7 @@ pub fn Load(StorageFilePath:&Path) -> BBTreeMap<String, Value> {
 /// Fallible memento load returning the entry map.
 pub fn Load_Result(
 	StorageFilePath:&Path,
-) -> Result<BBTreeMap<String, Value>, Error_Common::Enum> {
+) -> Result<BBTreeMap<String, Value>, Error_Common::ErrorCommon> {
 	let Store = Store_Of(StorageFilePath)?;
 
 	let Loaded =
@@ -96,7 +96,7 @@ pub fn Save(
 	StorageFilePath:&Path,
 
 	Data:&BBTreeMap<String, Value>,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	let Store = Store_Of(StorageFilePath)?;
 
 	Store
@@ -140,7 +140,7 @@ pub fn Queue(StorageFilePath:&Path, Map:Arc<bbtree::BBTreeMap<String, Value>>) {
 }
 
 /// Flushes any queued snapshot for `StorageFilePath` now.
-pub fn Flush(StorageFilePath:&Path) -> Result<(), Error_Common::Enum> {
+pub fn Flush(StorageFilePath:&Path) -> Result<(), Error_Common::ErrorCommon> {
 	let Store = Store_Of(StorageFilePath)?;
 
 	Store.Flush().map(|_| ()).map_err(|Cause| Map_Error(Cause, StorageFilePath))
@@ -157,24 +157,24 @@ pub fn Flush_All() {
 	}
 }
 
-fn Store_Of(StorageFilePath:&Path) -> Result<HostedStore, Error_Common::Enum> {
+fn Store_Of(StorageFilePath:&Path) -> Result<HostedStore, Error_Common::ErrorCommon> {
 	HostedStore::Open(StorageFilePath, HostedOptions::New(Schema))
 		.map_err(|Cause| Map_Error(Cause, StorageFilePath))
 }
 
-fn Map_Error(Cause:HostedError, Path:&Path) -> Error_Common::Enum {
+fn Map_Error(Cause:HostedError, Path:&Path) -> Error_Common::ErrorCommon {
 	let Description = Cause.to_string();
 
 	match Cause {
 		HostedError::FileSystemIO { .. } => {
-			Error_Common::Enum::FileSystemIO {
+			Error_Common::ErrorCommon::FileSystemIO {
 				Description,
 
 				Path:Path.to_path_buf(),
 			}
 		},
 
-		_ => Error_Common::Enum::SerializationError { Description },
+		_ => Error_Common::ErrorCommon::SerializationError { Description },
 	}
 }
 

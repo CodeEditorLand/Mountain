@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RemoveBreakpoints: RemoveBreakpoints
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Removes breakpoints by id. IDs not present are silently skipped.
 	pub fn RemoveBreakpoints(&self, IDs:&[String]) {
 		for ID in IDs {
@@ -11,7 +11,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Removes breakpoints by id. IDs not present are silently skipped.
 	pub async fn RemoveBreakpoints(&self, IDs:&[String]) {
 		self.Sessions.RemoveBreakpoints(IDs.to_vec()).await;
@@ -26,6 +26,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

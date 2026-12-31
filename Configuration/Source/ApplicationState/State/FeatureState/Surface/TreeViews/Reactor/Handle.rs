@@ -10,7 +10,7 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
 	Command::Command,
-	Snapshot::Type as SnapshotMap,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
 	TreeViewsReactor::TreeViewsReactor,
 };
 
@@ -177,6 +177,6 @@ impl Handle {
 }
 
 use crate::{
-	ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
+	ApplicationState::DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
 	dev_log,
 };

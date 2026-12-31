@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::with_active_mut: with_active_mut
 
-impl Struct {
+impl TerminalsTerminalState {
 	/// Runs `f` with the active-terminals map for mutation while `Inner` is
 	/// locked.
 	pub fn with_active_mut<R>(
@@ -21,8 +21,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::TerminalState::Struct,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState,
 	},
 	dev_log,
 };

@@ -19,7 +19,7 @@ pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
 		return;
 	}
 
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		loop {
 			let FocusRequested = FocusPending.swap(false, Ordering::SeqCst);
 
@@ -110,6 +110,6 @@ use super::{
 	Started::Static as Started,
 };
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };

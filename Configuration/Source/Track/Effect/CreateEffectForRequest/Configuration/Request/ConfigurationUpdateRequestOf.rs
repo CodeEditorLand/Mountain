@@ -57,7 +57,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 use serde_json::Value;
 
 use super::{
-	ConfigurationRequest::Struct as ConfigurationRequest,
+	ConfigurationRequest::RequestConfigurationRequest as ConfigurationRequest,
 	LegacyRequestOf::Fn as LegacyRequestOf,
 	MainThreadRequestOf::Fn as MainThreadRequestOf,
 };

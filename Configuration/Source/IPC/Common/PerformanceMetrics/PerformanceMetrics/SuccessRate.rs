@@ -1,4 +1,4 @@
-impl Struct {
+impl PerformanceMetricsPerformanceMetrics {
 	/// Success fraction; `1.0` when `TotalMessages` is zero.
 	pub fn SuccessRate(&self) -> f64 {
 		if self.TotalMessages == 0 {

@@ -15,16 +15,16 @@
 ///
 /// The ext host serialises the item text as `label` and sends the VS Code
 /// `Severity` discriminant (1 Information, 2 Warning, 3 Error).
-pub(crate) fn Fn(Status:&Value) -> LanguageStatusItem::Struct {
+pub(crate) fn Fn(Status:&Value) -> LanguageStatusItem::DTOLanguageStatusItem {
 	let Severity = match Status.get("severity").and_then(Value::as_u64) {
-		Some(3) => LanguageStatusItem::LanguageStatusSeverity::Enum::Error,
+		Some(3) => LanguageStatusItem::LanguageStatusSeverity::LanguageStatusItemLanguageStatusSeverity::Error,
 
-		Some(2) => LanguageStatusItem::LanguageStatusSeverity::Enum::Warning,
+		Some(2) => LanguageStatusItem::LanguageStatusSeverity::LanguageStatusItemLanguageStatusSeverity::Warning,
 
-		_ => LanguageStatusItem::LanguageStatusSeverity::Enum::Information,
+		_ => LanguageStatusItem::LanguageStatusSeverity::LanguageStatusItemLanguageStatusSeverity::Information,
 	};
 
-	LanguageStatusItem::Struct {
+	LanguageStatusItem::DTOLanguageStatusItem {
 		AccessibilityInformation:Status
 			.get("accessibilityInformation")
 			.or_else(|| Status.get("accessibilityInfo"))

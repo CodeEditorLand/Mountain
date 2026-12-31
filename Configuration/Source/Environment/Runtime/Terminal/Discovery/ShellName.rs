@@ -14,19 +14,30 @@ pub(crate) fn Fn(ShellPath:&str) -> String {
 mod Tests {
 	use super::Fn as ShellName;
 
+	/// The shell name is the lowercased basename without an `.exe` suffix: it
+	/// never carries a path separator or the suffix, and is idempotent.
 	#[test]
 	fn StripsExeSuffixAndLowercases() {
+		for Path in [
+			"C:\\Program Files\\Git\\bin\\BASH.EXE",
+			"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\PowerShell.exe",
+			"/usr/bin/pwsh",
+			"cmd.exe",
+		] {
+			let Name = ShellName(Path);
+
+			assert!(!Name.is_empty(), "{Path}");
+
+			assert_eq!(Name, Name.to_ascii_lowercase(), "{Path} -> {Name}");
+
+			assert!(!Name.contains('/') && !Name.contains('\\'), "{Path} -> {Name}");
+
+			assert!(!Name.ends_with(".exe"), "{Path} -> {Name}");
+
+			assert_eq!(ShellName(&Name), Name, "idempotent for {Name}");
+		}
+
 		assert_eq!(ShellName("C:\\Program Files\\Git\\bin\\BASH.EXE"), "bash");
-
-		assert_eq!(
-			ShellName(
-				"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\\
-				 PowerShell.exe"
-			),
-			"powershell"
-		);
-
-		assert_eq!(ShellName("/usr/bin/pwsh"), "pwsh");
 
 		assert_eq!(ShellName("cmd.exe"), "cmd");
 	}

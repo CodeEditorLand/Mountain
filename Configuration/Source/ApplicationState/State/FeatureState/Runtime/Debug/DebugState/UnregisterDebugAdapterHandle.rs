@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::UnregisterDebugAdapterHandle: UnregisterDebugAdapterHandle
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Removes the ext-host debug adapter handle for `SessionID`.
 	pub fn UnregisterDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
 		self.DebugAdapterHandles.remove(SessionID)
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Removes the ext-host debug adapter handle for `SessionID`.
 	pub async fn UnregisterDebugAdapterHandle(
 		&self,
@@ -28,6 +28,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

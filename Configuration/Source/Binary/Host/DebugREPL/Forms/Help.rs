@@ -159,7 +159,7 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 }
 
 /// Answers `help [form]`.
-pub fn Fn(Request:&Request::Struct) -> String {
+pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 	let Topic = match &Request.JSON {
 		Some(JSON) => {
 			JSON.get("topic")

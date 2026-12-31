@@ -9,7 +9,7 @@ pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 
 		None => {
 			return Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"NativeHost:WindowExtras",
 				),
 			);
@@ -21,7 +21,7 @@ pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 
 		Err(_) => {
 			return Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"NativeHost:WindowExtras",
 				),
 			);
@@ -33,7 +33,7 @@ pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 
 		Err(_) => {
 			return Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"NativeHost:WindowExtras",
 				),
 			);
@@ -56,5 +56,5 @@ use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

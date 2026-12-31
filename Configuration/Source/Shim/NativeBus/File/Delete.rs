@@ -39,7 +39,7 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 	// If the file doesn't exist, silently succeed (idempotent delete)
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("Shim:NativeBus"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Shim:NativeBus"),
 	)
 }
 

@@ -16,7 +16,7 @@
 
 use ::Reactor::Ring;
 
-use super::{Config, Gap, GapKind, Lane::Lane};
+use super::{Configuration, Gap, GapKind, Lane::Lane};
 
 /// The proactor state protected by one mutex.
 pub(super) struct State {
@@ -53,7 +53,7 @@ pub(super) struct State {
 
 impl State {
 	/// Build empty state for `config`.
-	pub(super) fn new(config:Config) -> Self {
+	pub(super) fn new(config:Configuration) -> Self {
 		Self {
 			lanes:BBTreeMap::new(),
 

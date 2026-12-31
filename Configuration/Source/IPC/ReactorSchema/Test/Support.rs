@@ -90,9 +90,9 @@ pub fn Dts_Only_IDs() -> BBTreeSet<String> {
 
 /// Unique method ids of the generated effect claim table.
 pub fn Effect_Methods() -> BBTreeSet<String> {
-	crate::EffectClaims::Rows
+	crate::EffectClaims::All()
 		.iter()
-		.map(|&(_, Method, _)| Method.to_string())
+		.map(|&Row| crate::EffectClaims::Method_Of(Row).0.to_string())
 		.collect()
 }
 
@@ -143,7 +143,7 @@ pub fn RPC_Surfaces() -> BBTreeSet<String> {
 /// Every compiled command descriptor wire.
 #[cfg(feature = "ReactorCommands")]
 pub fn Descriptor_Wires() -> BBTreeSet<String> {
-	crate::IPC::ReactorCommands::Descriptor::All::Fn()
+	crate::IPC::CommandDescriptor::All::File::Fn()
 		.iter()
 		.map(|Command| Command.wire.to_string())
 		.collect()
@@ -154,7 +154,7 @@ pub fn Descriptor_Wires() -> BBTreeSet<String> {
 pub fn Domain_Wires() -> BBTreeSet<String> {
 	#[cfg(feature = "ReactorDomainCommands")]
 	{
-		crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+		crate::IPC::CommandDescriptor::All::Domain::Fn()
 			.iter()
 			.map(|Command| Command.wire.to_string())
 			.collect()
@@ -216,7 +216,7 @@ pub fn New_Descriptor_Wires() -> BBTreeSet<String> {
 pub fn Reverse_IDs() -> BBTreeSet<String> {
 	crate::Generated_Transport_SurfaceDescriptor::By_Family("Reverse")
 		.into_iter()
-		.map(|Row| format!("{}/{}", Row.Shape, Row.Member))
+		.map(|Row| format!("{}/{}", Row.Body.Shape, Row.Body.Member))
 		.collect()
 }
 
@@ -271,7 +271,7 @@ pub fn Expected_Events() -> usize {
 	{
 		let Earlier = Earlier_Than_Domain();
 
-		for Command in crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+		for Command in crate::IPC::CommandDescriptor::All::Domain::Fn()
 		{
 			if Command.contract.kind == Reactor::Routing::Kind::Event
 				&& !Earlier.contains(Command.wire)

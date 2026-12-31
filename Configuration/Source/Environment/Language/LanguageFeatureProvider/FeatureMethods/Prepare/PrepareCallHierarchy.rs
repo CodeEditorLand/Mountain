@@ -34,12 +34,12 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Position::Struct,
-) -> Result<Option<Value>, Error_Common::Enum> {
+	position_dto:Position::DTOPosition,
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	let (Handle, Response) =
 		super::super::Forward::Request_Method_With_Handle::Fn(
 			Environment,
-			ProviderType::Enum::CallHierarchy,
+			ProviderType::DTOProviderType::CallHierarchy,
 			&document_uri,
 			"$prepareCallHierarchy",
 			vec![
@@ -51,7 +51,7 @@ pub(crate) async fn Fn(
 
 	Ok(Response.map(|Reply| {
 		super::super::Resolve::RecordAndAnnotate::Fn(
-			ProviderType::Enum::CallHierarchy,
+			ProviderType::DTOProviderType::CallHierarchy,
 			Handle,
 			Reply,
 		)

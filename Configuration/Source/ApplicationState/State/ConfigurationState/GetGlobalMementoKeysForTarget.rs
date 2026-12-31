@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetGlobalMementoKeysForTarget: GetGlobalMementoKeysForTarget
 
-impl Struct {
+impl StateConfigurationState {
 	/// Returns the keys present in global memento storage whose recorded
 	/// storage target is `target`, ascending.
 	pub fn GetGlobalMementoKeysForTarget(
@@ -14,8 +14,8 @@ impl Struct {
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Scope::Enum as MementoScope,
+		Scope::MementoChangeScopeEnum as MementoScope,
 		Target::Enum as MementoTarget,
 	},
-	Struct,
+	StateConfigurationState,
 };

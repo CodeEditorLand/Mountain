@@ -172,7 +172,7 @@ use bbtree::unsync::BBTreeMap;
 
 use super::Register;
 use crate::ApplicationState::State::{
-	ApplicationState::Struct as ApplicationState,
+	ApplicationState::StateApplicationState as ApplicationState,
 	ConfigurationState::MementoChange::Target::Enum as Target,
 };
 

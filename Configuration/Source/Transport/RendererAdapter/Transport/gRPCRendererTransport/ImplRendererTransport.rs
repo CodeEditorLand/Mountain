@@ -12,7 +12,7 @@
 //!   attached.
 
 #[cfg(feature = "RouteCocoon")]
-impl Trait for Struct {
+impl ContractRendererTransport for TransportgRPCRendererTransport {
 	fn Application_Handle(&self) -> Option<AppHandle> {
 		Some(self.Handle.clone())
 	}
@@ -32,5 +32,5 @@ impl Trait for Struct {
 use serde_json::Value;
 use tauri::AppHandle;
 
-use super::Struct;
-use crate::Transport::RendererAdapter::Contract::RendererTransport::Trait;
+use super::TransportgRPCRendererTransport;
+use crate::Transport::RendererAdapter::Contract::RendererTransport::ContractRendererTransport;

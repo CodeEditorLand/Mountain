@@ -55,6 +55,6 @@ use std::time::Duration;
 use Hosted::Time::Clock as _;
 
 use super::{
-	super::{Environment::IsTTY::Fn as IsTTY, State::Probe::Struct as Probe},
+	super::{Environment::IsTTY::Fn as IsTTY, State::Probe::StateProbe as Probe},
 	DefaultShell::Fn as DefaultShell,
 };

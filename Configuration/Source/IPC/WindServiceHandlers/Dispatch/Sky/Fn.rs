@@ -167,7 +167,7 @@ pub async fn Fn(
 			}),
 			}));
 
-			use crate::Environment::Workspace::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+			use crate::Environment::Workspace::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
 
 			std::ops::ControlFlow::Continue(())
 		});
@@ -433,6 +433,6 @@ use super::{
 	ReplayTerminals::Fn as ReplayTerminals,
 };
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

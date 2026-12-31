@@ -6,7 +6,7 @@
 /// # Errors
 ///
 /// Returns `InstallError::Enum::FilesystemIO` when removal fails.
-pub fn Fn(InstallDir:&Path) -> Result<(), InstallError::Enum> {
+pub fn Fn(InstallDir:&Path) -> Result<(), InstallError::ContractInstallError> {
 	if !InstallDir.exists() {
 		dev_log!(
 			"extensions",
@@ -28,7 +28,7 @@ pub fn Fn(InstallDir:&Path) -> Result<(), InstallError::Enum> {
 	};
 
 	Result
-		.map_err(|Error| InstallError::Enum::FilesystemIO(Error.to_string()))?;
+		.map_err(|Error| InstallError::ContractInstallError::FilesystemIO(Error.to_string()))?;
 
 	dev_log!(
 		"extensions",
@@ -52,7 +52,7 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::RemoveKeybinding: RemoveKeybinding
 
 #[cfg(not(feature = "ReactorKeybindings"))]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Remove all dynamic keybindings for a command.
 	pub fn RemoveKeybinding(&self, CommandID:&str) {
 		let mut Guard = self.Inner.lock();
@@ -23,7 +23,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorKeybindings")]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Remove all dynamic keybindings for a command.
 	///
 	/// # Reactor mode
@@ -61,4 +61,4 @@ use serde::Serialize;
 
 use crate::dev_log;
 
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow;

@@ -71,7 +71,7 @@ pub async fn Fn(
 	ScanPaths:&[PathBuf],
 ) -> Result<
 	Option<BBTreeMap<String, ExtensionDescriptionStateDTO>>,
-	Error_Common::Enum,
+	Error_Common::ErrorCommon,
 > {
 	// Probe 1: alongside the binary (dev / repo run).
 	let DevCachePath = BinaryDir.join("extensions.manifest.json");
@@ -104,7 +104,7 @@ pub async fn Fn(
 		tokio::fs::metadata(&CachePath)
 			.await
 			.map_err(|_| {
-				Error_Common::Enum::Unknown {
+				Error_Common::ErrorCommon::Unknown {
 					Description:"cache stat failed".into(),
 				}
 			})?
@@ -153,8 +153,8 @@ pub async fn Fn(
 
 	let Limit = Hosted::Boundary::Limit::Default();
 
-	let Blob:CacheBlob::Struct = match Hosted::Boundary::Decode::Fn(Text, &Limit) {
-		Ok(Value) => match <CacheBlob::Struct as serde::Deserialize>::deserialize(Value) {
+	let Blob:CacheBlob::LoadFromCacheCacheBlob = match Hosted::Boundary::Decode::Fn(Text, &Limit) {
+		Ok(Value) => match <CacheBlob::LoadFromCacheCacheBlob as serde::Deserialize>::deserialize(Value) {
 			Ok(Blob) => Blob,
 
 			Err(Error) => {
@@ -446,7 +446,7 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 		Internal::ExtensionScanner::LoadFromCache::MaxCacheAge::Const as MaxCacheAge,
 	},
 	dev_log,

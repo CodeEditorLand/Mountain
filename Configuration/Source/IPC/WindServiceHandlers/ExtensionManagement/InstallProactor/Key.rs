@@ -135,7 +135,7 @@ impl fmt::Display for FlightKey {
 }
 
 /// Fold every version-selection option that can change the resolved VSIX.
-pub fn Options_Fingerprint(options:&Query_Options::Struct) -> String {
+pub fn Options_Fingerprint(options:&Query_Options::OptionsQuery_Options) -> String {
 	format!(
 		"pv={};pd={};pre={};compat={}",
 		options.ProductVersion,

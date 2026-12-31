@@ -7,12 +7,12 @@ use ::Reactor::{
 	Latest,
 };
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use super::{
 	Command::Command,
 	DiagnosticsReactor::DiagnosticsReactor,
-	Snapshot::Type as SnapshotMap,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
 };
 
 /// Bounded capacity of the diagnostics actor's command mailbox.

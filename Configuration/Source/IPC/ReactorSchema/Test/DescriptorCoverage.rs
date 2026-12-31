@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Every row of `ReactorCommands::Descriptor::All::Fn()` resolves under its
+//! - Every row of `CommandDescriptor::All::File::Fn()` resolves under its
 //!   `wire` with plane `Wind`, mechanism `Descriptor`, split namespace/name,
 //!   contract inferred from the wire verb, the descriptor's capability and
 //!   fallback, handler target as provider and source
-//!   `ReactorCommands::Descriptor`.
+//!   `CommandDescriptor::File`.
 //! - The synthesized signature lists one parameter per declared `ArgSpec` in
 //!   declaration order with the argument's name, declared kind label and
 //!   optional flag, the `result_layout` as return text and its classified
@@ -22,7 +22,7 @@ use Reactor::{
 	Schema::{Mechanism, Plane, ReturnKind, Signature},
 };
 
-use crate::IPC::ReactorCommands::Descriptor::All;
+use crate::IPC::CommandDescriptor::All::File as All;
 use super::{
 	super::{
 		Canonical::Canonical,
@@ -70,7 +70,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.provider, Command.target);
 
-		assert_eq!(Descriptor.source, "ReactorCommands::Descriptor");
+		assert_eq!(Descriptor.source, "CommandDescriptor::File");
 
 		assert_eq!(Descriptor.capability, Some(Command.capability));
 

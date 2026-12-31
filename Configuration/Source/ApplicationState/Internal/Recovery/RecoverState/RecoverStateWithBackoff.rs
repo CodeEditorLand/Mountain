@@ -30,9 +30,9 @@ pub async fn Fn<F, T>(
 	MaxAttempts:u32,
 
 	OperationName:&str,
-) -> Result<T, Error_Common::Enum>
+) -> Result<T, Error_Common::ErrorCommon>
 where
-	F: Fn() -> Result<T, Error_Common::Enum> + Send, {
+	F: Fn() -> Result<T, Error_Common::ErrorCommon> + Send, {
 	let mut Attempt = 0;
 
 	let mut DelayMs:u64 = 100;
@@ -66,7 +66,7 @@ where
 		}
 	}
 
-	Err(Error_Common::Enum::Unknown {
+	Err(Error_Common::ErrorCommon::Unknown {
 		Description:format!(
 			"Failed to recover state for '{}' after {} attempts",
 			OperationName, MaxAttempts

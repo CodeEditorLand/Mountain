@@ -40,7 +40,7 @@ pub enum Outcome {
 
 /// Bounded per-session admission and cancellation table.
 #[derive(Debug)]
-pub struct Struct {
+pub struct SessionAdmissionRow {
 	/// Maximum number of admitted in-flight requests.
 	Capacity:usize,
 
@@ -52,7 +52,7 @@ pub struct Struct {
 		BBTreeMap<u64, tokio_util::sync::CancellationToken>,
 }
 
-impl Struct {
+impl SessionAdmissionRow {
 	/// Builds an open session admitting at most `Capacity` requests (minimum
 	/// one).
 	pub fn New(Capacity:usize) -> Self {

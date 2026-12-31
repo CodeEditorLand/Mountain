@@ -17,7 +17,7 @@
 ///
 /// # Errors
 /// Returns a string error when the performance-metrics lock is poisoned.
-pub(crate) fn Fn(Reporter:&Struct) -> Result<PerformanceMetrics, String> {
+pub(crate) fn Fn(Reporter:&StatusReporterReporter) -> Result<PerformanceMetrics, String> {
 	let Metrics = Reporter.performance_metrics.lock().map_err(|Error| {
 		format!("Failed to access performance metrics: {}", Error)
 	})?;
@@ -26,6 +26,6 @@ pub(crate) fn Fn(Reporter:&Struct) -> Result<PerformanceMetrics, String> {
 }
 
 use crate::IPC::StatusReporter::{
-	Report::PerformanceMetrics::Struct as PerformanceMetrics,
-	Reporter::Struct,
+	Report::PerformanceMetrics::ReportPerformanceMetricsRow as PerformanceMetrics,
+	Reporter::StatusReporterReporter,
 };

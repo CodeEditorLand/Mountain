@@ -24,8 +24,8 @@ impl ApplicationRunTime {
 	/// terminals whose disposal failed.
 	pub async fn DisposeTerminalsSafely(
 		&self,
-	) -> Result<(), Error_Common::Enum> {
-		let Capability:Arc<dyn Terminal::Provider::Trait> =
+	) -> Result<(), Error_Common::ErrorCommon> {
+		let Capability:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 			self.Environment.Require();
 
 		let TerminalIdentifiers:Vec<u64> =
@@ -60,7 +60,7 @@ impl ApplicationRunTime {
 		}
 
 		if !DisposalErrors.is_empty() {
-			Err(Error_Common::Enum::Unknown {
+			Err(Error_Common::ErrorCommon::Unknown {
 				Description:format!(
 					"Terminal disposal completed with {} errors: {:?}",
 					DisposalErrors.len(),
@@ -76,12 +76,12 @@ impl ApplicationRunTime {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	Services::Surface::{Terminal, Terminal::Provider::Trait as _},
+	Services::Surface::{Terminal, Terminal::Provider::TerminalProviderTrait as _},
 };
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

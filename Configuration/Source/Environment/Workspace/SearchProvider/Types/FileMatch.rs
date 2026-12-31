@@ -3,7 +3,7 @@
 /// All matches for one file, keyed by its `file://` URI.
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
+pub(crate) struct TypesFileMatchRowType {
 	/// URI of the matched file.
 	pub(crate) resource:String,
 
@@ -17,7 +17,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::{Captures as _, Matcher};
@@ -37,6 +37,6 @@ use tauri::Emitter;
 
 use super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
-	TextMatch::Struct as TextMatch,
+	TextMatch::TypesTextMatchRowType as TextMatch,
 };
 use crate::dev_log;

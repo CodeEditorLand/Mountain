@@ -15,7 +15,7 @@
 //!      `namespace.name`, plane `RendererExtHost`, mechanism `VSCodeAPI`, no
 //!      signature, contract `Event` when the name starts with `onDid`,
 //!      otherwise the conservative unknown contract, source `vscode.d.ts`.
-//!   3. `EffectClaims::Rows` (generated Rest table): id = `Method`; absent ids
+//!   3. `EffectClaims::All()` (projected from the canonical SurfaceDescriptor Effect rows): id = `Method`; absent ids
 //!      become plane `Unknown`, mechanism `EffectClaim`, namespace = `Domain`,
 //!      name = `Method`, conservative unknown contract, source
 //!      `effectClaims.json`.
@@ -29,7 +29,7 @@
 //!      `Generated::RPC::<TABLE>`. Provider is the row side for `METHODS`, the
 //!      handler `Provider` for `HANDLERS`, `MainThread` for `DISPATCH` and
 //!      empty for `GAPS`.
-//!   5. `ReactorCommands::Descriptor::All::Fn()` (`ReactorCommands`): id =
+//!   5. `CommandDescriptor::All::File::Fn()` (`ReactorCommands`): id =
 //!      `wire`, plane `Wind`, mechanism `Descriptor`, namespace/name split at
 //!      the first `:` (or last `.`), signature synthesized from the declared
 //!      `ArgSpec` rows (parameter name verbatim, type = declared `ArgKind`
@@ -37,15 +37,15 @@
 //!      classified from that layout), contract `ReadOnlyRequest` when the wire
 //!      verb starts with `read`, `stat`, `exists` or `realpath`, otherwise
 //!      `Request`, capability/fallback from the descriptor, provider = handler
-//!      `target`, source `ReactorCommands::Descriptor`.
-//!   6. `ReactorDomainCommands::Descriptor::All::Fn()`
+//!      `target`, source `CommandDescriptor::File`.
+//!   6. `CommandDescriptor::All::Domain::Fn()`
 //!      (`ReactorDomainCommands`): id = `wire`, plane `Wind`, mechanism
 //!      `Descriptor`, namespace/name split at the first `:` (or last `.`), a
 //!      signature synthesized from the declared `ArgSpec` rows (parameter name
 //!      verbatim, type = declared `ArgKind` label, optional = not required) and
 //!      `result_layout` (return kind classified from that layout), contract/
 //!      capability/fallback copied verbatim from the descriptor, empty provider
-//!      and source `ReactorDomainCommands::Descriptor`.
+//!      and source `CommandDescriptor::Domain`.
 //!   7. `Generated_Transport::Entries()` reverse rows (always compiled): id =
 //!      manifest row `ID` (`Reverse/<Key>/<Request|Notification>`), plane
 //!      `ExtHostRPC`, mechanism `ExtHostRPC`, namespace = row `Shape.Name`,
@@ -95,7 +95,7 @@
 //! - `ReactorCommands` descriptor signatures are synthesized metadata (typed
 //!   argument names and kinds from generated `ArgSpec` rows), not verbatim
 //!   `vscode.d.ts` text; domain descriptor signatures are synthesized the same
-//!   way from `ReactorDomainCommands::Descriptor` rows.
+//!   way from `CommandDescriptor::Domain` rows.
 //! - Declared metadata is not behavioural proof; see `Reactor::Schema` limits.
 //!
 //! Schema index: this file declares its children and holds no definition of its

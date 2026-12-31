@@ -30,7 +30,7 @@ pub mod Record {
 	//!   global.
 
 	/// One dedup slot: last key plus its repeat count.
-	pub struct Struct {
+	pub struct DedupStateRecordRow {
 		/// Last logged dedup key.
 		pub LastKey:String,
 
@@ -40,7 +40,7 @@ pub mod Record {
 }
 
 /// Shared dedup state locked by `dev_log!` and flushed by `FlushDedup`.
-pub static Const:Mutex<Record::Struct> =
-	Mutex::new(Record::Struct { Count:0, LastKey:String::new() });
+pub static Const:Mutex<Record::DedupStateRecordRow> =
+	Mutex::new(Record::DedupStateRecordRow { Count:0, LastKey:String::new() });
 
 use std::sync::Mutex;

@@ -65,7 +65,7 @@ fn Fn() {
 
 		assert_eq!(After.evicted, 0);
 
-		assert!(After.surfaces.is_empty());
+		assert!(After.endpoints.is_empty());
 	}
 
 	Record::Invoke("ReactorObservationTest:after-reset", true, None);
@@ -74,7 +74,7 @@ fn Fn() {
 
 	assert!(
 		Reopened
-			.surfaces
+			.endpoints
 			.iter()
 			.any(|(Name, _)| Name == "ReactorObservationTest:after-reset")
 	);

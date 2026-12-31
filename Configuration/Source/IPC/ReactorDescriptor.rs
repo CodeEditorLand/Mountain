@@ -6,8 +6,8 @@
 //!   scheduling/result/cancellation vocabulary (`Lane`, `ResultKind`,
 //!   `CancelPolicy`), the raw argument reader (`Argument`) and the descriptor
 //!   validation policy (`Validate`).
-//! - `ReactorCommands` and `ReactorDomainCommands` re-export these modules and
-//!   keep only their family-specific row, command and dispatch shapes.
+//! - `IPC::CommandRuntime` and `IPC::CommandDescriptor` consume these modules;
+//!   the family-specific rows, commands and dispatch live in `CommandRuntime`.
 //!
 //! ## Limits
 //!

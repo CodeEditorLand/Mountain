@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::AppendOutput: AppendOutput
 
 #[cfg(feature = "ReactorTerminalState")]
-impl Struct {
+impl TerminalsTerminalState {
 	/// Buffers a pre-start PTY output chunk through the registry reactor, or
 	/// reports the terminal's started bit.
 	///
@@ -22,8 +22,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::TerminalState::Struct,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState,
 	},
 	dev_log,
 };

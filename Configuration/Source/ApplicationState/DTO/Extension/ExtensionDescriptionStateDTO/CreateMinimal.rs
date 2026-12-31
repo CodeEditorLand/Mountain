@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::CreateMinimal: CreateMinimal
 
-impl Struct {
+impl ExtensionExtensionDescriptionStateDTO {
 	/// Creates a minimal extension description for testing or placeholder use.
 	///
 	/// # Errors
@@ -113,4 +113,4 @@ impl Struct {
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO;

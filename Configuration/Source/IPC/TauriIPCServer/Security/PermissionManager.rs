@@ -17,7 +17,7 @@ pub mod GetAuditLog;
 pub mod InitializeDefaults;
 
 /// Permission manager for IPC operations
-pub struct Struct {
+pub struct SecurityPermissionManager {
 	pub(in crate::IPC::TauriIPCServer) roles:Arc<BBTreeMap<String, Role>>,
 
 	pub(in crate::IPC::TauriIPCServer) permissions:
@@ -50,11 +50,11 @@ use tokio::{
 
 use crate::{
 	IPC::TauriIPCServer::Security::{
-		Permission::Struct as Permission,
-		PermissionManager::Struct as PermissionManager,
-		Role::Struct as Role,
-		SecurityContext::Struct as SecurityContext,
-		SecurityEvent::Struct as SecurityEvent,
+		Permission::SecurityPermission as Permission,
+		PermissionManager::SecurityPermissionManager as PermissionManager,
+		Role::SecurityRoleRow as Role,
+		SecurityContext::SecuritySecurityContext as SecurityContext,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
 	},
 	dev_log,
 };

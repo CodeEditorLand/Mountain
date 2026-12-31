@@ -9,7 +9,7 @@ pub(crate) async fn Fn(
 	URIString:&str,
 
 	TextEdits:&[Value],
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	// A `file://` URI must be decoded through `URL::to_file_path` so percent
 	// escapes and the Windows `/C:/...` drive form become a native path; a
 	// bare absolute path is accepted as-is.
@@ -21,7 +21,7 @@ pub(crate) async fn Fn(
 	{
 		PathBuf::from(URIString)
 	} else {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"uri".into(),
 			Reason:format!(
 				"ApplyWorkSpaceEdit: unsupported scheme in {}",
@@ -33,7 +33,7 @@ pub(crate) async fn Fn(
 	let Path = RawPath.as_path();
 
 	let Original = tokio::fs::read_to_string(Path).await.map_err(|Error| {
-		Error_Common::Enum::FromStandardIOError(
+		Error_Common::ErrorCommon::FromStandardIOError(
 			Error,
 			Path.to_path_buf(),
 			"ApplyWorkSpaceEdit.Read",
@@ -100,7 +100,7 @@ pub(crate) async fn Fn(
 	));
 
 	tokio::fs::write(&TempPath, Mutated.as_bytes()).await.map_err(|Error| {
-		Error_Common::Enum::FromStandardIOError(
+		Error_Common::ErrorCommon::FromStandardIOError(
 			Error,
 			TempPath.clone(),
 			"ApplyWorkSpaceEdit.Write",
@@ -108,7 +108,7 @@ pub(crate) async fn Fn(
 	})?;
 
 	tokio::fs::rename(&TempPath, Path).await.map_err(|Error| {
-		Error_Common::Enum::FromStandardIOError(
+		Error_Common::ErrorCommon::FromStandardIOError(
 			Error,
 			Path.to_path_buf(),
 			"ApplyWorkSpaceEdit.Rename",
@@ -129,13 +129,13 @@ use std::{path::PathBuf, sync::{
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	DTO::Struct,
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
+	DTO::RuntimeDTO,
 	Error::Common as Error_Common,
-	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
-	Storage::Provider::Trait as _,
+	LanguageFeature::{DTO::ProviderType, Registry::ContractRegistryTrait as _},
+	Storage::Provider::StorageProviderTrait as _,
 	Workspace,
-	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
+	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
 };
 
 use async_trait::async_trait;
@@ -153,7 +153,7 @@ use url::Url;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 use crate::{
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::LinePosToOffset,
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractGlobPattern,

@@ -57,7 +57,7 @@
 /// Extension registry containing command registry and provider handle state.
 #[cfg(not(feature = "ReactorRegistry"))]
 #[derive(Clone)]
-pub struct Struct {
+pub struct ExtensionStateExtensionRegistryRow {
 	/// Registered commands keyed by name.
 	pub CommandRegistry:Arc<BBTreeMap<String, CommandHandler<Wry>>>,
 
@@ -81,7 +81,7 @@ pub struct Struct {
 /// `State`.
 #[cfg(feature = "ReactorRegistry")]
 #[derive(Clone)]
-pub struct Struct {
+pub struct ExtensionStateExtensionRegistryRow {
 	/// Handle to the command registry reactor; reads borrow the latest
 	/// immutable command-map snapshot and writes are typed commands.
 	pub CommandRegistry:Reactor::CommandRegistryHandle::CommandRegistryHandle,
@@ -137,6 +137,6 @@ use tauri::Wry;
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::{
-	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
+	Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler,
 	dev_log,
 };

@@ -19,4 +19,4 @@
 /// Seeds the standard permissions and roles through `Seed_Defaults`.
 pub(crate) async fn Fn(Manager:&PermissionManager) { Manager.Seed_Defaults(); }
 
-use super::super::Security::PermissionManager::Struct as PermissionManager;
+use super::super::Security::PermissionManager::SecurityPermissionManager as PermissionManager;

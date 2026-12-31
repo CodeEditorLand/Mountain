@@ -2,7 +2,7 @@
 
 use tokio::sync::oneshot;
 
-use crate::IPC::WindAdvancedSync::UI::RealTimeUpdate::Struct as RealTimeUpdate;
+use crate::IPC::WindAdvancedSync::UI::RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate;
 
 /// Typed commands accepted by the real-time updates reactor.
 pub enum Command {

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::TestProviderState::New: new
 
 #[cfg(not(feature = "ReactorTestProvider"))]
-impl Struct {
+impl StateTestProviderState {
 	/// Creates a new empty `TestProviderState`.
 	pub fn new() -> Self {
 		Self {
@@ -18,7 +18,7 @@ impl Struct {
 /// spawns nothing, so `new()` stays valid outside a Tokio runtime; the actor
 /// starts lazily on the first async write.
 #[cfg(feature = "ReactorTestProvider")]
-impl Struct {
+impl StateTestProviderState {
 	/// Creates a new empty `TestProviderState` backed by a lazily started
 	/// test-provider reactor handle.
 	pub fn new() -> Self {
@@ -30,7 +30,7 @@ impl Struct {
 	}
 }
 
-use crate::ApplicationState::State::TestProviderState::Struct;
+use crate::ApplicationState::State::TestProviderState::StateTestProviderState;
 #[cfg(not(feature = "ReactorTestProvider"))]
 use crate::Environment::TestProvider::{TestControllerState, TestRun};
 

@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindServiceAdapter {
 	/// Builds the Wind configuration service from the runtime's configuration
 	/// provider.
 	///
@@ -12,7 +12,7 @@ impl Struct {
 		);
 
 		Ok(WindConfigurationService::new({
-			let Eliminated:Arc<dyn Configuration::Provider::Trait> =
+			let Eliminated:Arc<dyn Configuration::Provider::ConfigurationProvider> =
 				self.runtime.Environment.Require();
 
 			Eliminated

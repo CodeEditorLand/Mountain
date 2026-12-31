@@ -9,7 +9,7 @@
 //!
 //! - Compile-time feature selection only; no runtime override.
 
-impl Default for Struct {
+impl Default for StateBuildConfiguration {
 	fn default() -> Self {
 		Self {
 			enable_snapshots:false,
@@ -29,4 +29,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::StateBuildConfiguration;

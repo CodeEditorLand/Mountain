@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::with_workspace: with_workspace
 
-impl Struct {
+impl StateConfigurationState {
 	/// Runs `Access` with the current workspace configuration tree (no clone).
 	///
 	/// Synchronous in both modes. Default mode holds the shared tree's lock
@@ -32,8 +32,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		State::ConfigurationState::Struct,
+		DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
+		State::ConfigurationState::StateConfigurationState,
 	},
 	dev_log,
 };

@@ -16,10 +16,10 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost) fn F
 		.Feature
 		.Debug
 		.GetDebugSession(SessionID)
-		.map(|Session| Session.SideCarIdentifier)
+		.map(|Session| Session.Body.SideCarIdentifier)
 		.filter(|SideCar| !SideCar.is_empty())
 		.unwrap_or_else(|| DefaultSideCar::Const.to_string())
 }
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
 use super::DefaultSideCar;

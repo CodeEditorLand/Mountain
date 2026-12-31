@@ -22,5 +22,5 @@ fn Fn() {
 
 use crate::ApplicationState::State::FeatureState::State::{
 	ExternalURIOpenersReactor::Handle::Handle,
-	Struct as FeatureState,
+	FeatureStateStateRow as FeatureState,
 };

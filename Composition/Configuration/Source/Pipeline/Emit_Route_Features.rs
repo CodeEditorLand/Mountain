@@ -44,5 +44,5 @@ pub(crate) fn Fn(
 
 use std::path::{Path, PathBuf};
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 

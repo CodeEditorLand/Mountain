@@ -185,7 +185,7 @@ pub async fn Fn(
 	// Clone what the spawned task needs before moving into the closure.
 	let Environment = RunTime.Environment.clone();
 
-	let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		Environment.TextSearch(QueryValue, OptionsValue).await
 	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
@@ -231,7 +231,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorSearch")]
 	RunTime.Environment.ApplicationState.Feature.Search.Finish(SearchID).await;
 
-	use Common::{Search, Search::Trait as _};
+	use Common::{Search, Search::WorkbenchSearch as _};
 
 	match Result {
 		Ok(Ok(Value)) => Ok(Value),
@@ -257,6 +257,6 @@ use super::NormalizeGlobArgument::Fn as NormalizeGlobArgument;
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgBool::Fn as ArgBool,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

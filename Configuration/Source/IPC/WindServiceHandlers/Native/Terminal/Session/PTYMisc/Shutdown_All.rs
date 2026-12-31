@@ -16,10 +16,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		let _ = RunTime.Environment.DisposeTerminal(ID).await;
 	}
 
-	use Common::Services::Surface::Terminal::Provider::Trait as _;
+	use Common::Services::Surface::Terminal::Provider::TerminalProviderTrait as _;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Terminal:PTYMisc"),
 	)
 }
 
@@ -27,4 +27,4 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

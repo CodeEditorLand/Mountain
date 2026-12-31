@@ -8,7 +8,7 @@ use ::Reactor::{
 };
 
 use super::Command::Command;
-use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
+use crate::IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats;
 
 /// Typed reactor that solely owns the performance-stats aggregate.
 ///

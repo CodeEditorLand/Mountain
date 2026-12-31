@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::Create: Create
 
-impl Struct {
+impl SurfaceTerminalStateDTO {
 	/// Creates a new `Struct` by parsing terminal options from a
 	/// `serde_json::Value` with validation.
 	///
@@ -143,7 +143,7 @@ use tokio::{
 };
 
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::{
-	Struct,
+	SurfaceTerminalStateDTO,
 	Support::{
 		MaxArgumentLength::Const as MaxArgumentLength,
 		MaxShellArguments::Const as MaxShellArguments,

@@ -85,6 +85,6 @@ use crate::{
 		Path::PathExtraction::Fn::Fn as extract_path_from_arg,
 		Wire::MetadataEncoding::Fn as metadata_to_istat,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

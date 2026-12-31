@@ -28,16 +28,16 @@
 
 /// Returns nvm's active Node binary, the installed version selected by
 /// `alias/default`, or the highest installed version.
-pub fn Fn() -> Option<ResolvedNode::Struct> {
+pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 	if let Some(ActiveBin) =
 		ToolInstall::Query::FirstDir::Fn(ToolInstall::Environment::Nvm::Const)
 	{
 		let Candidate = ActiveBin.join(NodeExecutableName::Fn());
 
 		if Candidate.exists() {
-			return Some(ResolvedNode::Struct {
+			return Some(ResolvedNode::ContractResolvedNode {
 				Path:Candidate,
-				Source:NodeSource::Enum::Nvm,
+				Source:NodeSource::ContractNodeSource::Nvm,
 			});
 		}
 	}
@@ -85,7 +85,7 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 		},
 	})
 	.map(|(_, Path)| {
-		ResolvedNode::Struct { Path, Source:NodeSource::Enum::Nvm }
+		ResolvedNode::ContractResolvedNode { Path, Source:NodeSource::ContractNodeSource::Nvm }
 	})
 }
 

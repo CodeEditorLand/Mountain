@@ -55,7 +55,7 @@
 /// `ExtensionLocation`, `IsBuiltin`) default to their zero values.
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ExtensionExtensionDescriptionStateDTO {
 	// --- Core Metadata ---
 	/// Extension identifier: { value: string, uuid?: string }
 	/// Not present in package.json - constructed from publisher.name after

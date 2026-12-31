@@ -6,23 +6,19 @@
 #[tokio::test]
 async fn retains_bounded_console_lines_and_drops_on_unregister() {
 	use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-		DebugSessionEntry::Struct as DebugSessionEntry,
-		DebugState::{MaxRetainedConsoleLines, Struct as DebugState},
+		DebugSessionEntry,
+		DebugState::{MaxRetainedConsoleLines, DebugDebugStateRow as DebugState},
 	};
 
 	let State = DebugState::default();
 
-	let Entry = DebugSessionEntry {
-		ChildPID:None,
-
-		DebugType:"node".to_string(),
-
-		SessionID:"bounded".to_string(),
-
-		SideCarIdentifier:"cocoon-main".to_string(),
-
-		StdinSender:None,
-	};
+	let Entry = DebugSessionEntry::New(
+		"bounded".to_string(),
+		"node".to_string(),
+		"cocoon-main".to_string(),
+		None,
+		None,
+	);
 
 	#[cfg(not(feature = "ReactorDebug"))]
 	let Registered = State.RegisterDebugSession(Entry);

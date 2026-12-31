@@ -1,6 +1,6 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options::From_Object: From_Object
 
-impl Struct {
+impl OptionsQuery_Options {
 	/// Reads `productVersion`, `preRelease`/`includePreRelease` and
 	/// `compatible` from one options object (or an extension envelope's
 	/// `properties`).
@@ -86,4 +86,4 @@ impl Struct {
 
 use serde_json::{Map, Value};
 
-use super::Struct;
+use super::OptionsQuery_Options;

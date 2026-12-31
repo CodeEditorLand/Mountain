@@ -23,7 +23,7 @@
 use Reactor::Conformance::Suite;
 use url::Url;
 
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO;
 use super::Check::Fn as Verify;
 
 /// Builds the `VSCode::WorkspaceFolders` behavioural suite.

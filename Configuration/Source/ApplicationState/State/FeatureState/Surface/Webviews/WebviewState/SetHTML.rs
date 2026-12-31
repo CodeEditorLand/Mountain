@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::SetHTML: SetHTML
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Stores the webview `id`'s last HTML content; answers whether the id
 	/// was present.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
@@ -29,8 +29,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-		State::FeatureState::Surface::Webviews::WebviewState::Struct,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewState::WebviewsWebviewState,
 	},
 	dev_log,
 };

@@ -35,7 +35,7 @@
 
 /// Tile implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
-pub struct Struct;
+pub struct executeCommand;
 
 #[path = "$executeCommand/Contract.rs"]
 pub mod Contract;

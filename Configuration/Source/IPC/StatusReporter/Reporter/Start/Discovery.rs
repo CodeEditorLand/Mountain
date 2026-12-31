@@ -20,7 +20,7 @@
 ///
 /// # Errors
 /// Never returns `Err`; the `Result` matches the Tauri command call shape.
-pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
+pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 	dev_log!("lifecycle", "Starting periodic service discovery");
 
 	let Registry = Reporter.service_registry.read().await;
@@ -31,7 +31,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	let Reporter = Clone::Fn(Reporter);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut Interval =
 			tokio::time::interval(Duration::from_millis(Interval));
 
@@ -59,6 +59,6 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 use std::time::Duration;
 
 use crate::{
-	IPC::StatusReporter::Reporter::{Clone, Discover, Struct},
+	IPC::StatusReporter::Reporter::{Clone, Discover, StatusReporterReporter},
 	dev_log,
 };

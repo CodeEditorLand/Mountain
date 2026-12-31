@@ -1,6 +1,6 @@
 /// Grid layout
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct UIGridLayout {
 	/// Grid row count.
 	pub rows:u32,
 
@@ -22,10 +22,10 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-		WindAdvancedSync::UI::GridLayout::Struct as GridLayout,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
+		WindAdvancedSync::UI::GridLayout::UIGridLayout as GridLayout,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

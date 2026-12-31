@@ -3,7 +3,7 @@
 /// Builds a browser-tab DTO from its stored record.
 pub(crate) fn Fn(
 	Stored:&Value,
-) -> Option<Window::DTO::Session::BrowserTab::Struct> {
+) -> Option<Window::DTO::Session::BrowserTab::SessionBrowserTab> {
 	let URL =
 		Stored.get("url").and_then(Value::as_str).unwrap_or("").to_string();
 
@@ -20,7 +20,7 @@ pub(crate) fn Fn(
 
 	let Active = Stored.get("active").and_then(Value::as_bool).unwrap_or(false);
 
-	Some(Window::DTO::Session::BrowserTab::Struct {
+	Some(Window::DTO::Session::BrowserTab::SessionBrowserTab {
 		ID:Stored.get("id").and_then(Value::as_str)?.to_string(),
 		URL,
 		Title,
@@ -32,7 +32,7 @@ pub(crate) fn Fn(
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

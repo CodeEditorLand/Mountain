@@ -33,14 +33,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// Mountain?" diagnostics. The handler itself stays cheap.
 	dev_log!("vfs", "readdir: {}", Path);
 
-	let Port = Async::Adapter::New(Local::Struct::New());
+	let Port = Async::Adapter::New(Local::PortLocal::New());
 
 	let Entries = Port
 		.Read_Directory(std::path::Path::new(&Path))
 		.await
 		.map_err(|Error| {
 			match Error {
-				Error @ Hosted::File::Port::Error::Enum::Not_Found(_) => {
+				Error @ Hosted::File::Port::Error::PortErrorEnum::Not_Found(_) => {
 					format!("readdir: {} resource not found ({})", Path, Error)
 				},
 
@@ -52,11 +52,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		.into_iter()
 		.map(|Each| {
 			let FileType = match Each.Kind {
-				Entry_Kind::Enum::Symbolic_Link => 64,
+				Entry_Kind::PortEntry_Kind::Symbolic_Link => 64,
 
-				Entry_Kind::Enum::Directory => 2,
+				Entry_Kind::PortEntry_Kind::Directory => 2,
 
-				Entry_Kind::Enum::File | Entry_Kind::Enum::Unknown => 1,
+				Entry_Kind::PortEntry_Kind::File | Entry_Kind::PortEntry_Kind::Unknown => 1,
 			};
 
 			(Each.Name, FileType)
@@ -76,7 +76,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
-use Hosted::File::Port::{Async, Async::Trait as _, Entry_Kind, Local};
+use Hosted::File::Port::{Async, Async::PortAsync as _, Entry_Kind, Local};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,

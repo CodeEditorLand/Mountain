@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::GetText: GetText
 
-impl Struct {
+impl DocumentDocumentStateDTO {
 	/// Reconstructs the full text content of the document from its lines.
 	pub fn GetText(&self) -> String { self.Lines.join(&self.EOL) }
 }
@@ -13,9 +13,9 @@ use url::Url;
 use crate::{
 	ApplicationState::{
 		DTO::Document::{
-			DocumentStateDTO::Struct,
-			RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO,
-			RPCRangeDTO::Struct as RPCRangeDTO,
+			DocumentStateDTO::DocumentDocumentStateDTO,
+			RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType as RPCModelContentChangeDTO,
+			RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 		},
 		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	},

@@ -2,8 +2,8 @@
 
 /// Whether the route loads the embedded Tauri asset protocol
 /// (`Workbench=Embedded`).
-pub fn Fn(Route:&Struct) -> bool {
-	Route.Workbench == Workbench::Enum::Enum::Embedded
+pub fn Fn(Route:&RouteRecordRow) -> bool {
+	Route.Workbench == Workbench::Enum::DimensionWorkbench::Embedded
 }
 
-use crate::Route::{Dimension::Workbench, Record::Struct};
+use crate::Route::{Dimension::Workbench, Record::RouteRecordRow};

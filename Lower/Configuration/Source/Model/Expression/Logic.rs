@@ -2,7 +2,7 @@
 
 /// A boolean connective the consumer has a lowering for.
 #[derive(Deserialize)]
-pub(crate) enum Enum {
+pub(crate) enum ExpressionLogic {
 	/// `a && b`
 	And,
 

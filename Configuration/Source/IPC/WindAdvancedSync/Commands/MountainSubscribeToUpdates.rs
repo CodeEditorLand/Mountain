@@ -30,10 +30,10 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-		WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
+		WindAdvancedSync::UI::WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

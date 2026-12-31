@@ -23,10 +23,10 @@ pub mod Outcome;
 /// # Errors
 ///
 /// Never returns an error today; the signature keeps the dispatcher shape.
-pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
+pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 	match Verb {
 		None => {
-			Ok(Outcome::Enum::Launch {
+			Ok(Outcome::RunOutcomeEnum::Launch {
 				Folder:Vec::new(),
 				Workspace:None,
 				UserDataDir:None,
@@ -37,7 +37,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 			})
 		},
 
-		Some(Enum::Open {
+		Some(CLIVerbEnum::Open {
 			Folder,
 			Workspace,
 			UserDataDir,
@@ -46,7 +46,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 			Locale,
 			DisableExtensions,
 		}) => {
-			Ok(Outcome::Enum::Launch {
+			Ok(Outcome::RunOutcomeEnum::Launch {
 				Folder,
 				Workspace,
 				UserDataDir,
@@ -59,4 +59,4 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 	}
 }
 
-use crate::CLI::Verb::Enum;
+use crate::CLI::Verb::CLIVerbEnum;

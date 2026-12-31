@@ -125,7 +125,7 @@ pub(crate) async fn route(
 			}
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Search:SearchRouter",
 				),
 			))
@@ -141,7 +141,7 @@ pub(crate) async fn route(
 			);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Search:CacheCleared",
 				),
 			))
@@ -155,7 +155,7 @@ pub(crate) async fn route(
 			);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Search:EventAck",
 				),
 			))
@@ -175,6 +175,6 @@ use crate::{
 		FindFiles::Fn as SearchFindFiles,
 		FindInFiles::Fn::Fn as SearchFindInFiles,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

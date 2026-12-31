@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Every row of `ReactorDomainCommands::Descriptor::All::Fn()` is registered
+//! - Every row of `CommandDescriptor::All::Domain::Fn()` is registered
 //!   under id = `wire`, plane `Wind`, mechanism `Descriptor`, namespace/name
 //!   split at the first `:` (falling back to the last `.`), a signature
 //!   synthesized from the descriptor's declared `ArgSpec` rows (parameter name
 //!   verbatim, type = declared `ArgKind` label, optional = not required, never
 //!   rest) and its `result_layout` as the verbatim return text, contract,
 //!   capability and fallback copied verbatim from the descriptor, empty
-//!   provider and source `ReactorDomainCommands::Descriptor`.
+//!   provider and source `CommandDescriptor::Domain`.
 //! - The signature's return kind is `ReturnKind::Classify(result_layout)` and
 //!   `raw` is the synthesized text `wire(params): result_layout`.
 //! - Rows are inserted through `Merge`, so the first descriptor registered for
@@ -53,7 +53,7 @@ use super::Merge::Merge;
 /// Register every compiled domain command descriptor into `Into` (first id
 /// wins). Records no routing provenance.
 pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
-	for Command in crate::IPC::ReactorDomainCommands::Descriptor::All::Fn() {
+	for Command in crate::IPC::CommandDescriptor::All::Domain::Fn() {
 		let (Namespace, Name) = Split_Wire(Command.wire);
 
 		Merge(
@@ -69,7 +69,7 @@ pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 				capability:Some(Command.capability),
 				fallback:Some(Command.fallback),
 				provider:String::new(),
-				source:"ReactorDomainCommands::Descriptor".to_string(),
+				source:"CommandDescriptor::Domain".to_string(),
 			},
 		);
 	}
@@ -91,28 +91,28 @@ pub fn Split_Wire(Wire:&str) -> (String, String) {
 
 /// The declared type label of one domain argument kind.
 pub fn Arg_Type(
-	Kind:crate::IPC::ReactorDomainCommands::Descriptor::ArgKind::Enum,
+	Kind:crate::IPC::CommandDescriptor::ArgKind::ArgumentKind,
 ) -> &'static str {
-	use crate::IPC::ReactorDomainCommands::Descriptor::ArgKind::Enum;
+	use crate::IPC::CommandDescriptor::ArgKind::ArgumentKind;
 
 	match Kind {
-		Enum::Path => "path",
+		ArgumentKind::Path => "path",
 
-		Enum::String => "string",
+		ArgumentKind::String => "string",
 
-		Enum::JSON => "json",
+		ArgumentKind::JSON => "json",
 
-		Enum::Bool => "bool",
+		ArgumentKind::Bool => "bool",
 
-		Enum::Number => "number",
+		ArgumentKind::Number => "number",
 
-		Enum::Content => "content",
+		ArgumentKind::Content => "content",
 	}
 }
 
 /// Synthesize the typed signature of one compiled domain command descriptor.
 pub fn Signature_Of(
-	Command:&crate::IPC::ReactorDomainCommands::Descriptor::CommandDescriptor::Struct,
+	Command:&crate::IPC::CommandDescriptor::CommandDescriptor::CommandDescriptor,
 ) -> Signature {
 	let Params:Vec<Param> = Command
 		.args

@@ -40,7 +40,7 @@ mod Test;
 
 /// Live descriptor of one registered service.
 #[derive(Clone, Serialize)]
-pub struct Struct {
+pub struct ServiceInfoServiceInfo {
 	/// Registered service name; also the registry key.
 	pub Name:String,
 
@@ -48,7 +48,7 @@ pub struct Struct {
 	pub Version:String,
 
 	/// Current lifecycle state.
-	pub State:ServiceState::Enum,
+	pub State:ServiceState::ServiceInfoServiceStateEnum,
 
 	/// Monotonic uptime when the current state was entered (not serialised).
 	#[serde(skip)]
@@ -65,17 +65,17 @@ pub struct Struct {
 	pub Dependencies:Vec<String>,
 
 	/// Request/error counters and average response latency.
-	pub Performance:ServicePerformance::Struct,
+	pub Performance:ServicePerformance::ServiceInfoServicePerformance,
 
 	/// Optional network endpoint.
-	pub Endpoint:Option<ServiceEndpoint::Struct>,
+	pub Endpoint:Option<ServiceEndpoint::ServiceInfoServiceEndpoint>,
 
 	/// Injected monotonic clock for state, heartbeat and uptime readings.
 	#[serde(skip)]
 	Clock:Arc<dyn Hosted::Time::Clock>,
 }
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for ServiceInfoServiceInfo {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")

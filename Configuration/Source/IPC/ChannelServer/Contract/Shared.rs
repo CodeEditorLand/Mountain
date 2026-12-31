@@ -1,5 +1,5 @@
 /// Shared channel server state managed in Tauri app state.
-pub type Type = Arc<Mutex<State>>;
+pub type ContractShared = Arc<Mutex<State>>;
 
 use std::sync::Arc;
 
@@ -9,16 +9,16 @@ use tokio::sync::Mutex;
 
 use crate::{
 	IPC::ChannelServer::{
-		Contract::Shared::Type as Shared,
+		Contract::Shared::ContractShared as Shared,
 		Server::{
-			Begin::Enum as Begin,
-			CallKind::Enum as CallKind,
-			Server::Struct as State,
+			Begin::ServerBegin as Begin,
+			CallKind::ServerCallKind as CallKind,
+			Server::ServerServer as State,
 		},
 	},
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
-		Transport::TauriRendererTransport::Struct as TauriRendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
+		Transport::TauriRendererTransport::TransportTauriRendererTransport as TauriRendererTransport,
 	},
 	dev_log,
 };

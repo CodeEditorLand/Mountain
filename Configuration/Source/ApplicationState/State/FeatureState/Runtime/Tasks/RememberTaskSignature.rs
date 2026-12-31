@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::RememberTaskSignature: RememberTaskSignature
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Remembers the id minted for a canonical task signature.
 	pub fn RememberTaskSignature(&self, signature:String, id:u64) {
 		let _ = self.TaskSignatures.insert(signature, id);
@@ -23,7 +23,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Remembers the id minted for a canonical task signature.
 	///
 	/// # Reactor mode
@@ -47,7 +47,7 @@ use serde_json::Value;
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Tasks::{
 		MaxRetainedSignatures::Const as MaxRetainedSignatures,
-		Struct,
+		RuntimeTasksRow,
 	},
 	dev_log,
 };

@@ -1,6 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::DisposeTerminal: dispose a terminal
 
-impl Struct {
+impl ServiceTerminalsRow {
 	/// Disposes a terminal through the attached provider.
 	///
 	/// # Errors
@@ -10,7 +10,7 @@ impl Struct {
 		&self,
 
 		TerminalID:u64,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		match &self.Provider {
 			Some(Provider) => Provider.DisposeTerminal(TerminalID).await,
 
@@ -21,7 +21,7 @@ impl Struct {
 
 use Common::{
 	Error::Common as Error_Common,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
 
-use super::super::Struct;
+use super::super::ServiceTerminalsRow;

@@ -9,12 +9,12 @@ fn signature_verification_requires_detached_archive() {
 
 	assert!(matches!(
 		Verify_Signature::Fn(Existing),
-		Err(InstallError::Enum::SignatureArchiveRequired(_))
+		Err(InstallError::ContractInstallError::SignatureArchiveRequired(_))
 	));
 
 	assert!(matches!(
 		Verify_Signature::Fn(&Existing.join("land-test-missing.vsix")),
-		Err(InstallError::Enum::SourceMissing(_))
+		Err(InstallError::ContractInstallError::SourceMissing(_))
 	));
 }
 

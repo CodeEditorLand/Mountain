@@ -7,7 +7,7 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{Command::Command, Snapshot::Type as SnapshotMap};
+use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 
 /// Typed reactor that solely owns the output channel table.
 ///
@@ -245,4 +245,4 @@ impl Reactor for OutputChannelsReactor {
 	}
 }
 
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO;

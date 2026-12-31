@@ -33,7 +33,7 @@ pub fn Fn() -> Suite {
 		use serde_json::json;
 
 		use crate::{
-			ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::Struct as EditorState,
+			ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::FeaturesEditorState as EditorState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 

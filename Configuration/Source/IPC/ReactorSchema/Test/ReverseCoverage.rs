@@ -54,7 +54,7 @@ fn Fn() {
 	let mut New = 0usize;
 
 	for Row in Generated_Transport_SurfaceDescriptor::By_Family("Reverse") {
-		let ID = format!("{}/{}", Row.Shape, Row.Member);
+		let ID = format!("{}/{}", Row.Body.Shape, Row.Body.Member);
 
 		assert!(
 			Manifest_IDs.insert(ID.clone()),
@@ -89,7 +89,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.mechanism, Mechanism::ExtHostRPC);
 
-		assert_eq!(Descriptor.namespace, Row.Request);
+		assert_eq!(Descriptor.namespace, Row.Body.Request);
 
 		assert_eq!(Descriptor.name, Wire_Of(&Row));
 
@@ -110,7 +110,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.provider,
-			match Row.Handle.as_str() {
+			match Row.Body.Handle.as_str() {
 				"None" | "" => String::new(),
 
 				Value => Value.to_string(),

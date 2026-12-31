@@ -36,7 +36,7 @@ use serde_json::Value;
 use tokio::sync::broadcast;
 
 use super::{
-	Config::Config,
+	Config::Configuration,
 	Event::CompletionEvent,
 	Invocation::Target,
 	Outcome::{Outcome, ProviderError},
@@ -110,7 +110,7 @@ pub(crate) struct State {
 
 impl State {
 	/// Build zeroed state with bounded ledger and completion channel.
-	pub(crate) fn New(config:&Config) -> Self {
+	pub(crate) fn New(config:&Configuration) -> Self {
 		let (completions, _) =
 			broadcast::channel(config.completion_capacity.max(1));
 
@@ -366,7 +366,7 @@ impl Proactor for ProviderProactor {
 /// Event target fields for one surface: provider kind or protocol key.
 fn Event_Target(
 	target:&Target,
-) -> (Option<ProviderType::Enum>, Option<String>) {
+) -> (Option<ProviderType::DTOProviderType>, Option<String>) {
 	match target {
 		Target::Kind(kind) => (Some(*kind), None),
 

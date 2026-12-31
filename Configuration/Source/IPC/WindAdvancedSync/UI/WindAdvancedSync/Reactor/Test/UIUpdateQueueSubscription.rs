@@ -1,7 +1,7 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::UIUpdateQueueSubscription: test_ui_update_queue_subscription
 
 use crate::IPC::WindAdvancedSync::UI::{
-	RealTimeUpdate::Struct as RealTimeUpdate,
+	RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
 	WindAdvancedSync::Reactor::{
 		RealtimeUpdates::Handle::Handle as RealtimeUpdatesHandle,
 		UIState::Handle::Handle as UIStateHandle,

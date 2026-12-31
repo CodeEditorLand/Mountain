@@ -1,4 +1,4 @@
-impl Struct {
+impl SecuritySecureMessageChannel {
 	/// Verifies the HMAC, decrypts the ciphertext and deserialises the message.
 	///
 	/// # Errors

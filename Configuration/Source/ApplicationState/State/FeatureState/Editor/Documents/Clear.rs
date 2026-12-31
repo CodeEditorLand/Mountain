@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Clear: Clear
 
-impl Struct {
+impl EditorDocuments {
 	/// Clears all open documents.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Clear(&self) {
@@ -33,8 +33,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-		State::FeatureState::Editor::Documents::Struct,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+		State::FeatureState::Editor::Documents::EditorDocuments,
 	},
 	dev_log,
 };

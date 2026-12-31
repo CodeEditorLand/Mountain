@@ -26,13 +26,13 @@
 pub(in super::super) fn Fn(
 	Service:RendererService,
 
-	Connection:Arc<RendererConnection::Struct>,
+	Connection:Arc<RendererConnection::ContractRendererConnection>,
 
 	mut Inbound:tonic::Streaming<Envelope>,
 ) {
 	#[cfg(feature = "ReactorSessions")]
 	{
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, super::super::Session::Controller::Run(
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, super::super::Session::Controller::Run(
 			Service, Connection, Inbound,
 		));
 
@@ -43,7 +43,7 @@ pub(in super::super) fn Fn(
 	{
 		let ChannelID = Connection.ChannelID;
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			while let Some(FrameResult) = Inbound.next().await {
 				let Frame = match FrameResult {
 					Ok(Frame) => Frame,
@@ -144,6 +144,6 @@ use Vine::Generated::{Envelope, envelope::Payload as EnvelopePayload};
 
 use super::{
 	super::Contract::RendererConnection,
-	RendererService::Struct as RendererService,
+	RendererService::ServiceRendererService as RendererService,
 };
 use crate::dev_log;

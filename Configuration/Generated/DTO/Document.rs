@@ -20,7 +20,7 @@ pub mod ApplicationState {
     pub mod DTO {
         pub mod Document {
             pub mod RPCModelContentChangeDTO {
-                pub type Struct = Common::Document::DTO::ModelContentChange::Struct;
+                pub type DocumentRPCModelContentChangeDTORow = Common::Document::DTO::ModelContentChange::DTOModelContentChange;
             }
         }
     }
@@ -29,7 +29,7 @@ pub mod RPC {
     pub mod Service {
         pub mod Workspace {
             pub mod TextDocumentInfo {
-                pub type Struct = Common::Document::DTO::TextDocumentInfo::Struct;
+                pub type WorkspaceTextDocumentInfoRow = Common::Document::DTO::TextDocumentInfo::DTOTextDocumentInfo;
             }
         }
     }

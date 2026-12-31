@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::New: New
 
-impl Struct {
+impl DocumentCustomDocumentStateDTO {
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -56,7 +56,7 @@ use Common::Utility::URLSerializationHelper;
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::{
 	MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength,
 	MaxViewTypeLength::Const as MaxViewTypeLength,
-	Struct,
+	DocumentCustomDocumentStateDTO,
 };
 
 use bbtree::unsync::BBTreeMap;

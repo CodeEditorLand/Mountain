@@ -2,9 +2,9 @@
 
 /// Whether a candidate survives the options' pre-release and engine filters.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Candidate:&Version_Candidate::Struct,
+	Candidate:&Version_Candidate::CandidateVersion_Candidate,
 
-	Options:&Query_Options::Struct,
+	Options:&Query_Options::OptionsQuery_Options,
 ) -> bool {
 	if Options.Filters_PreRelease() && Candidate.PreRelease {
 		return false;

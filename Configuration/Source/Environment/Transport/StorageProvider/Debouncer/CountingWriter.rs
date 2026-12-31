@@ -2,7 +2,7 @@
 
 /// Counts the bytes `serde_json` writes without allocating a string, for the
 /// per-value size check on storage writes.
-pub(crate) struct Struct(pub(crate) usize);
+pub(crate) struct DebouncerCountingWriter(pub(crate) usize);
 
 use std::{io::{Read, Write}, path::PathBuf, sync::{
 		Arc,
@@ -16,7 +16,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use async_trait::async_trait;
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};

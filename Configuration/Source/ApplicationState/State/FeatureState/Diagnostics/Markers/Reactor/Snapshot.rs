@@ -18,8 +18,8 @@ pub struct Snapshot {
 
 use std::sync::Arc;
 
-use Common::StatusBar::DTO::Struct as StatusBarDTO;
+use Common::StatusBar::DTO::StatusBarDTORow as StatusBarDTO;
 
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO;
 
 use bbtree::unsync::BBTreeMap;

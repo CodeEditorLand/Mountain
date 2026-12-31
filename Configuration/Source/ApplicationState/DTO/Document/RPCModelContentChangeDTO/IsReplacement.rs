@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCModelContentChangeDTO::IsReplacement: IsReplacement
 
-impl Struct {
+impl DocumentRPCModelContentChangeDTORowType {
 	/// Checks if this is a replacement operation (non-empty range and text).
 	pub fn IsReplacement(&self) -> bool {
 		!self.Range.IsEmpty() && !self.Text.is_empty()
@@ -10,6 +10,6 @@ impl Struct {
 use serde::Deserialize;
 
 use crate::ApplicationState::DTO::Document::{
-	RPCModelContentChangeDTO::Struct,
-	RPCRangeDTO::Struct as RPCRangeDTO,
+	RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType,
+	RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 };

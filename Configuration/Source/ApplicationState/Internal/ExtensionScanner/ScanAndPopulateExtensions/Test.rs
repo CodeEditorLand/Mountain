@@ -14,10 +14,10 @@
 #[test]
 fn install_scanned_populates_state_without_logging() {
 	let State =
-		crate::ApplicationState::State::ExtensionState::State::Struct::default(
+		crate::ApplicationState::State::ExtensionState::State::ExtensionStateStateRow::default(
 		);
 
-	let Description = crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct::CreateMinimal(
+	let Description = crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO::CreateMinimal(
 		serde_json::json!({ "value": "vscode.bat" }),
 
 		"bat".to_string(),

@@ -89,7 +89,7 @@ pub async fn Fn(
 		// ── Telemetry - discard ──
 		m if m.starts_with("telemetry:") => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Shim:NativeBus",
 				),
 			)

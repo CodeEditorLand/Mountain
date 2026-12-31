@@ -9,7 +9,7 @@ use ::Reactor::{
 use bbtree::BBTreeMap;
 
 use super::Command::Command;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;
 
 /// Typed reactor that solely owns the open-document map.
 ///

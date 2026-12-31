@@ -18,9 +18,9 @@ pub(crate) async fn Fn(
 	TerminalID:u64,
 
 	LinkID:u64,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	if !HasTerminalLinkProvider(Environment) {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"TerminalLinkProvider".into(),
 			Reason:"no terminal link provider is registered".into(),
 		});
@@ -31,7 +31,7 @@ pub(crate) async fn Fn(
 	MarkTerminalProviderPhase(&Key, "Requested");
 
 	{
-		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
 
 		Eliminated
 	}
@@ -55,12 +55,12 @@ use std::{
 };
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
 use async_trait::async_trait;
 use parking_lot::Mutex;
@@ -90,8 +90,8 @@ use super::super::{
 };
 use crate::{
 	ApplicationState::DTO::{
-		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,

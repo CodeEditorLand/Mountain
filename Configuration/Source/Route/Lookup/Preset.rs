@@ -1,7 +1,7 @@
 //! # LibraryMountain::Route::Lookup::Preset: named preset lookup
 
 /// Looks up a named preset.
-pub fn Fn(Name:&str) -> Option<Struct> {
+pub fn Fn(Name:&str) -> Option<RouteRecordRow> {
 	Presets::Const
 		.iter()
 		.find(|Row| Row.0 == Name)
@@ -10,4 +10,4 @@ pub fn Fn(Name:&str) -> Option<Struct> {
 
 use Common::Domain::Route::Presets;
 
-use crate::Route::Record::Struct;
+use crate::Route::Record::RouteRecordRow;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::CreateUnsafe: CreateUnsafe
 
-impl Struct {
+impl DocumentDocumentStateDTO {
 	/// Creates a new `Struct` without validation for internal use.
 	/// This should only be called with trusted data sources.
 	pub fn CreateUnsafe(
@@ -50,9 +50,9 @@ use url::Url;
 use crate::{
 	ApplicationState::{
 		DTO::Document::{
-			DocumentStateDTO::Struct,
-			RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO,
-			RPCRangeDTO::Struct as RPCRangeDTO,
+			DocumentStateDTO::DocumentDocumentStateDTO,
+			RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType as RPCModelContentChangeDTO,
+			RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 		},
 		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	},

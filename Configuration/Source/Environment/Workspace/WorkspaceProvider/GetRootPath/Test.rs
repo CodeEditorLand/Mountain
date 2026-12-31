@@ -7,7 +7,7 @@
 
 use url::Url;
 
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO;
 use super::Fn as GetRootPath;
 
 fn Folder(Text:&str, Name:&str, Index:usize) -> WorkSpaceFolderStateDTO {

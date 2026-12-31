@@ -1,6 +1,6 @@
 /// The current state of an IPC connection
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
+pub enum ConnectionStatusConnectionState {
 	/// Connection is active and healthy
 	Connected,
 
@@ -24,4 +24,4 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
-use crate::IPC::Common::ConnectionStatus::ConnectionState::Enum as ConnectionState;
+use crate::IPC::Common::ConnectionStatus::ConnectionState::ConnectionStatusConnectionState as ConnectionState;

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::HasProviders: HasProviders
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Returns whether at least one task provider is registered.
 	pub fn HasProviders(&self) -> bool {
 		self.TaskProviders.range_cloned::<u64, _>(..).next().is_some()
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Returns whether at least one task provider is registered.
 	///
 	/// # Reactor mode
@@ -30,6 +30,6 @@ use std::sync::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow,
 	dev_log,
 };

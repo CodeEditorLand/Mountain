@@ -2,14 +2,14 @@
 
 /// Whether the route uses the Wind/Sky shims (static/bundled/sky/embedded
 /// workbench). `Server`, `RemoteWeb` and `None` skip them.
-pub fn Fn(Route:&Struct) -> bool {
+pub fn Fn(Route:&RouteRecordRow) -> bool {
 	matches!(
 		Route.Workbench,
-		Workbench::Enum::Enum::Static
-			| Workbench::Enum::Enum::Sky
-			| Workbench::Enum::Enum::Bundled
-			| Workbench::Enum::Enum::Embedded
+		Workbench::Enum::DimensionWorkbench::Static
+			| Workbench::Enum::DimensionWorkbench::Sky
+			| Workbench::Enum::DimensionWorkbench::Bundled
+			| Workbench::Enum::DimensionWorkbench::Embedded
 	)
 }
 
-use crate::Route::{Dimension::Workbench, Record::Struct};
+use crate::Route::{Dimension::Workbench, Record::RouteRecordRow};

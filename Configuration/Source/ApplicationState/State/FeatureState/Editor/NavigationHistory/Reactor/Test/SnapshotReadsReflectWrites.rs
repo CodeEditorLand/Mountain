@@ -86,6 +86,6 @@ fn test_snapshot_reads_reflect_writes() {
 }
 
 use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::{
-	NavigationHistoryState::Struct as NavigationHistoryState,
+	NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow as NavigationHistoryState,
 	Reactor::Handle::Handle as NavigationHistoryHandle,
 };

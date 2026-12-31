@@ -27,19 +27,19 @@ impl ApplicationRunTime {
 	pub async fn RunWithTimeout<TCapabilityProvider, TError, TOutput>(
 		&self,
 
-		Effect:Action::Struct<Arc<TCapabilityProvider>, TError, TOutput>,
+		Effect:Action::EffectActionRow<Arc<TCapabilityProvider>, TError, TOutput>,
 
 		Timeout:std::time::Duration,
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
-		<Self as Common::Environment::Has::Trait>::EnvironmentType:
-			Requires::Trait<TCapabilityProvider>,
-		TError: From<Error_Common::Enum> + Send + Sync + 'static,
+		<Self as Common::Environment::Has::EnvironmentHas>::EnvironmentType:
+			Requires::EnvironmentRequires<TCapabilityProvider>,
+		TError: From<Error_Common::ErrorCommon> + Send + Sync + 'static,
 		TOutput: Send + Sync + 'static, {
-		tokio::time::timeout(Timeout, Trait::Run(self, Effect)).await.map_err(
+		tokio::time::timeout(Timeout, EffectRunTime::Run(self, Effect)).await.map_err(
 			|_| {
-				Error_Common::Enum::Unknown {
+				Error_Common::ErrorCommon::Unknown {
 					Description:format!(
 						"Effect execution timed out after {:?}",
 						Timeout
@@ -54,9 +54,9 @@ impl ApplicationRunTime {
 use std::sync::Arc;
 
 use Common::{
-	Effect::{Action, RunTime::Trait},
-	Environment::Requires::{self, Trait as _},
+	Effect::{Action, RunTime::EffectRunTime},
+	Environment::Requires::{self, EnvironmentRequires as _},
 	Error::Common as Error_Common,
 };
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

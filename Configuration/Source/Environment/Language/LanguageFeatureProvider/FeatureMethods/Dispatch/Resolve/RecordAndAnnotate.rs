@@ -3,7 +3,7 @@
 /// Records the reply's cache id (`ItemProvided`) and annotates it with the
 /// provider handle.
 pub(crate) fn Fn(
-	ProviderKind:ProviderType::Enum,
+	ProviderKind:ProviderType::DTOProviderType,
 
 	Handle:Option<u32>,
 
@@ -13,7 +13,7 @@ pub(crate) fn Fn(
 		return Reply;
 	};
 
-	if let Some(Kind) = Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)
+	if let Some(Kind) = Lifecycle::Types::Kind::TypesKindEnum::FromProvider(ProviderKind)
 	{
 		let _ = Lifecycle::RecordItem(Handle, Kind, &Reply);
 	}

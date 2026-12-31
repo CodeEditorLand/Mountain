@@ -12,31 +12,31 @@ pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,
-) -> Result<bool, Error_Common::Enum> {
+) -> Result<bool, Error_Common::ErrorCommon> {
 	dev_log!("model", "[DocumentProvider] Reverting document: {}", uri);
 
 	if uri.scheme() != "file" {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"URI".into(),
 			Reason:"RevertDocument requires a file:// URI".into(),
 		});
 	}
 
 	let Path = uri.to_file_path().map_err(|_| {
-		Error_Common::Enum::InvalidArgument {
+		Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"URI".into(),
 			Reason:"Cannot convert file URI to path".into(),
 		}
 	})?;
 
 	let Content = String::from_utf8(std::fs::read(&Path).map_err(|Error| {
-		Error_Common::Enum::FileSystemIO {
+		Error_Common::ErrorCommon::FileSystemIO {
 			Description:Error.to_string(),
 			Path:Path.clone(),
 		}
 	})?)
 	.map_err(|Error| {
-		Error_Common::Enum::FileSystemIO {
+		Error_Common::ErrorCommon::FileSystemIO {
 			Description:Error.to_string(),
 			Path:Path.clone(),
 		}
@@ -82,7 +82,7 @@ pub(crate) async fn Fn(
 		.is_none();
 
 	if Missing {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"URI".into(),
 			Reason:format!("Document is not open: {}", uri),
 		});
@@ -112,7 +112,7 @@ use url::Url;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
 		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	},
 	dev_log,

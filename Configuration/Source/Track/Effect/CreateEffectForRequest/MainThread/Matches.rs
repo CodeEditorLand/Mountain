@@ -11,5 +11,5 @@
 
 /// Returns `true` when `MethodName` is claimed by the `MainThread` domain.
 pub fn Fn(MethodName:&str) -> bool {
-	crate::EffectClaims::Claims("MainThread").contains(&MethodName)
+	crate::EffectClaims::Claimed_Exact("MainThread", MethodName)
 }

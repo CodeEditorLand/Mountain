@@ -28,9 +28,9 @@ pub fn Fn<T, F>(
 	TimeoutMs:u64,
 
 	OperationName:&str,
-) -> Result<T, Error_Common::Enum>
+) -> Result<T, Error_Common::ErrorCommon>
 where
-	F: FnOnce() -> Result<T, Error_Common::Enum> + Send + 'static,
+	F: FnOnce() -> Result<T, Error_Common::ErrorCommon> + Send + 'static,
 	T: Send + 'static, {
 	let (Sender, Receiver) = std::sync::mpsc::channel();
 
@@ -50,7 +50,7 @@ where
 				TimeoutMs
 			);
 
-			Err(Error_Common::Enum::Unknown {
+			Err(Error_Common::ErrorCommon::Unknown {
 				Description:format!("Operation '{}' timed out", OperationName),
 			})
 		}

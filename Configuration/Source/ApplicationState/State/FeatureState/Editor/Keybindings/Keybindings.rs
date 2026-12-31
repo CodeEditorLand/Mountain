@@ -3,7 +3,7 @@
 /// One lock's worth of keybinding state: the entry list and the resolved
 /// cache share the same mutex so a cache write cannot interleave with an
 /// entry mutation.
-pub(crate) struct Struct {
+pub(crate) struct KeybindingsKeybindings {
 	/// Registered keybinding entries in insertion order.
 	pub(crate) Entries:Vec<KeybindingEntry>,
 
@@ -22,8 +22,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
-		KeybindingEntry::Struct as KeybindingEntry,
-		ResolvedKeybindingCache::Struct as ResolvedKeybindingCache,
+		KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
+		ResolvedKeybindingCache::KeybindingsResolvedKeybindingCache as ResolvedKeybindingCache,
 	},
 	dev_log,
 };

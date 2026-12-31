@@ -13,11 +13,11 @@ use serde_json::{Value, json};
 use tokio::sync::watch;
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };

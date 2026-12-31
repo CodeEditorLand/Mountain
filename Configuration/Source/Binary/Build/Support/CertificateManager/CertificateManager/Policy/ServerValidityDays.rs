@@ -9,9 +9,9 @@
 //!
 //! - Constant only.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Certificate validity period for server certs (1 year)
 	pub(crate) const ServerValidityDays:i64 = 365;
 }
 
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;

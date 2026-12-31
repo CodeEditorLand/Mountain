@@ -4,7 +4,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn<
 	T:Serialize,
 >(
-	Outcome:Result<Option<T>, Error_Common::Enum>,
+	Outcome:Result<Option<T>, Error_Common::ErrorCommon>,
 ) -> Result<Value, String> {
 	match Outcome {
 		Ok(Some(Value_)) => {
@@ -13,7 +13,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 
 		Ok(None) => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"LanguageFeatures:NoValue",
 				),
 			)
@@ -27,7 +27,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 			);
 
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"LanguageFeatures:ProviderError",
 				),
 			)
@@ -41,7 +41,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::{
 		DTO::{Position, ProviderType},
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use serde::Serialize;
@@ -53,6 +53,6 @@ use crate::{
 		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
 		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

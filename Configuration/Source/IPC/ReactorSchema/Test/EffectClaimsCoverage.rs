@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - The generated `EffectClaims::Rows` table MUST equal the typed
+//! - The projected `EffectClaims::All()` rows MUST equal the typed
 //!   `Store::Upstream::EffectClaim` rows of `Target/Knowledge.redb` row for row
 //!   in `(Domain, Method, Kind)`.
 //! - Every unique effect claim `Method` resolves in the canonical schema; ids
@@ -34,11 +34,13 @@ fn Generated_Rows_Match_Embedded_Fact() {
 
 	assert!(!Document.is_empty());
 
-	assert_eq!(Document.len(), crate::EffectClaims::Rows.len());
+	assert_eq!(Document.len(), crate::EffectClaims::All().len());
 
-	for (Row, &(Domain, Method, Kind)) in
-		Document.iter().zip(crate::EffectClaims::Rows.iter())
-	{
+	for (Row, &Claim) in Document.iter().zip(crate::EffectClaims::All().iter()) {
+		let Domain = crate::EffectClaims::Domain_Of(Claim);
+
+		let (Method, Kind) = crate::EffectClaims::Method_Of(Claim);
+
 		assert_eq!(Row.Domain, Domain);
 
 		assert_eq!(Row.Method, Method);
@@ -53,7 +55,11 @@ fn Fn() {
 
 	let mut First_Domain:BBTreeMap<String, String> = BBTreeMap::new();
 
-	for &(Domain, Method, _) in crate::EffectClaims::Rows {
+	for &Row in crate::EffectClaims::All() {
+		let Domain = crate::EffectClaims::Domain_Of(Row);
+
+		let (Method, _) = crate::EffectClaims::Method_Of(Row);
+
 		First_Domain
 			.entry(Method.to_string())
 			.or_insert_with(|| Domain.to_string());

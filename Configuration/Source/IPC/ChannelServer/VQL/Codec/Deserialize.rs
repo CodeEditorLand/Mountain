@@ -91,5 +91,5 @@ pub fn Fn(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 
 use crate::IPC::ChannelServer::VQL::{
 	Codec::{Deserialize::Fn as Deserialize, ReadVarint::Fn as Read_Varint},
-	Model::{DataType, Value::Enum as Value},
+	Model::{DataType, Value::ModelValueEnum as Value},
 };

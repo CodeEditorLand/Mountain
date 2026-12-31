@@ -13,7 +13,7 @@
 
 /// One file URI scheduled for open or create.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TypesFileToOpenOrCreate {
 	/// URI of the file to open or create.
 	pub file_uri:String,
 }

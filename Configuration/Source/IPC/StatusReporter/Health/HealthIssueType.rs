@@ -13,7 +13,7 @@
 
 /// Kind of anomaly detected during a health check.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum Enum {
+pub enum HealthHealthIssueType {
 	/// Average processing latency exceeded the check threshold.
 	HighLatency,
 

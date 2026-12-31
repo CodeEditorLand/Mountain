@@ -8,8 +8,8 @@
 //!
 //! - None.
 
-impl Default for Struct {
+impl Default for ServiceRegistryServiceRegistry {
 	fn default() -> Self { Self::new() }
 }
 
-use super::Struct;
+use super::ServiceRegistryServiceRegistry;

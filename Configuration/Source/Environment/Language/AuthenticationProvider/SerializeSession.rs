@@ -2,10 +2,10 @@
 
 /// Serializes one session DTO for storage or return.
 pub(crate) fn Fn(
-	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
-) -> Result<Value, Error_Common::Enum> {
+	Session:&Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
+) -> Result<Value, Error_Common::ErrorCommon> {
 	serde_json::to_value(Session).map_err(|Error| {
-		Error_Common::Enum::SerializationError {
+		Error_Common::ErrorCommon::SerializationError {
 			Description:format!("AuthenticationSession: {}", Error),
 		}
 	})
@@ -24,7 +24,7 @@ use tauri::Manager;
 use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };

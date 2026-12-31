@@ -2,7 +2,7 @@
 
 /// The outcome of applying a set of changes to a document.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
+pub enum DocumentStateDTOApplyOutcome {
 	/// The changes were newer than the stored version and have been applied.
 	Applied,
 
@@ -20,8 +20,8 @@ use url::Url;
 use crate::{
 	ApplicationState::{
 		DTO::Document::{
-			RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO,
-			RPCRangeDTO::Struct as RPCRangeDTO,
+			RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType as RPCModelContentChangeDTO,
+			RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 		},
 		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	},

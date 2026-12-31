@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Count: Count
 
-impl Struct {
+impl SurfaceOutputChannels {
 	/// Gets the count of output channels.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Count(&self) -> usize {
@@ -27,8 +27,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-		State::FeatureState::Surface::OutputChannels::Struct,
+		DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
+		State::FeatureState::Surface::OutputChannels::SurfaceOutputChannels,
 	},
 	dev_log,
 };

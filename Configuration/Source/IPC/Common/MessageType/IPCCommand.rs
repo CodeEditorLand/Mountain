@@ -34,7 +34,7 @@ pub mod IsCancel;
 
 /// An IPC command request envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct MessageTypeIPCCommandRow {
 	/// Wire command name.
 	pub Command:String,
 
@@ -45,13 +45,13 @@ pub struct Struct {
 	pub Params:BBTreeMap<String, serde_json::Value>,
 
 	/// Request priority.
-	pub Priority:MessagePriority::Enum,
+	pub Priority:MessagePriority::MessageTypeMessagePriorityEnumType,
 
 	/// Cancellation variant. Absent (default `Request`) on the wire for a
 	/// normal request; `Cancel { CorrelationID }` targets an in-flight
 	/// request by its existing correlation id.
 	#[serde(default, skip_serializing_if = "Enum::Enum::IsRequest")]
-	pub Kind:Enum::Enum,
+	pub Kind:Enum::MessageTypeIPCCommandEnum,
 }
 
 pub mod Enum;

@@ -53,4 +53,4 @@ fn Fn() {
 	});
 }
 
-use crate::ApplicationState::State::FeatureState::State::Struct as FeatureState;
+use crate::ApplicationState::State::FeatureState::State::FeatureStateStateRow as FeatureState;

@@ -7,7 +7,7 @@ pub(crate) async fn Fn(
 	handle:String,
 
 	html:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Setting HTML for Webview: {} ({} bytes)",
@@ -80,7 +80,7 @@ pub(crate) async fn Fn(
 			env.ApplicationState.Feature.Webviews.Get(&handle)
 		{
 			if let Err(Error) = {
-				let Eliminated:Arc<dyn IPC::Provider::Trait> = env.Require();
+				let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = env.Require();
 
 				Eliminated
 			}
@@ -108,7 +108,7 @@ pub(crate) async fn Fn(
 					json!({ "handle": handle, "html": html }),
 				)
 				.map_err(|error| {
-					Error_Common::Enum::IPCError {
+					Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"Failed to set Webview HTML: {}",
 							error
@@ -119,17 +119,17 @@ pub(crate) async fn Fn(
 			Ok(())
 		},
 
-		None => Err(Error_Common::Enum::WebviewNotFound { Handle:handle }),
+		None => Err(Error_Common::ErrorCommon::WebviewNotFound { Handle:handle }),
 	}
 }
 
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};

@@ -54,7 +54,7 @@ mod Active {
 
 	use Reactor::{
 		Conformance::Suite,
-		Routing::{Fidelity, ObservationReport, SurfaceStats},
+	Routing::{EndpointStats, Fidelity, ObservationReport},
 	};
 	use serde_json::{Value, json};
 	use tonic::{Code, Response, Status};
@@ -68,7 +68,7 @@ mod Active {
 			Notification,
 			Observe::{self, Outcome, Registry},
 			Request,
-			Snapshot,
+			Snapshot::{self, DiagnosticsSnapshotQuery},
 		},
 	};
 
@@ -96,9 +96,9 @@ mod Active {
 	}
 
 	/// Per-method statistics from a ledger report, or zeroed defaults.
-	fn Stats(Report:&ObservationReport, Method:&str) -> SurfaceStats {
+	fn Stats(Report:&ObservationReport, Method:&str) -> EndpointStats {
 		Report
-			.surfaces
+			.endpoints
 			.iter()
 			.find(|(Name, _)| Name == Method)
 			.map(|(_, Stats)| Stats.clone())
@@ -431,7 +431,7 @@ mod Active {
 						assert_eq!(Snapshot.gap_count(&Null_Method), 1);
 
 						let Null_Stats =
-							Stats(&Snapshot.requests, &Null_Method);
+							Stats(&Snapshot.Body.requests, &Null_Method);
 
 						assert_eq!(Null_Stats.gaps, 1);
 
@@ -440,6 +440,7 @@ mod Active {
 						assert_eq!(Null_Stats.failed, 0);
 
 						let Entry = Snapshot
+							.Body
 							.gaps
 							.iter()
 							.find(|Entry| Entry.method == Null_Method)
@@ -484,7 +485,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						let Empty_Stats =
-							Stats(&Snapshot.requests, &Empty_Method);
+							Stats(&Snapshot.Body.requests, &Empty_Method);
 
 						assert_eq!(Empty_Stats.failed, 1);
 
@@ -494,22 +495,22 @@ mod Active {
 
 						assert_eq!(Snapshot.gap_count(&Empty_Method), 0);
 
-						assert!(Snapshot.gap_total >= 1);
+						assert!(Snapshot.Body.gap_total.Value() >= 1);
 
-						assert_eq!(Snapshot.gap_capacity, Capacity::GAP);
+						assert_eq!(Snapshot.Body.gap_capacity.Value() as usize, Capacity::GAP);
 
-						assert_eq!(Snapshot.request_capacity, Capacity::LEDGER);
+						assert_eq!(Snapshot.Body.request_capacity.Value() as usize, Capacity::LEDGER);
 
 						assert_eq!(
-							Snapshot.notification_capacity,
+							Snapshot.Body.notification_capacity.Value() as usize,
 							Capacity::LEDGER
 						);
 
-						assert!(Snapshot.gaps.len() <= Snapshot.gap_capacity);
+						assert!(Snapshot.Body.gaps.len() <= Snapshot.Body.gap_capacity.Value() as usize);
 
 						assert!(
-							Snapshot.requests.len()
-								<= Snapshot.request_capacity
+							Snapshot.Body.requests.len()
+								<= Snapshot.Body.request_capacity.Value() as usize
 						);
 					},
 				),
@@ -547,13 +548,14 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						assert_eq!(
-							Stats(&Snapshot.requests, &Unknown_Method).gaps,
+							Stats(&Snapshot.Body.requests, &Unknown_Method).gaps,
 							1
 						);
 
 						assert_eq!(Snapshot.gap_count(&Unknown_Method), 1);
 
 						let Entry = Snapshot
+							.Body
 							.gaps
 							.iter()
 							.find(|Entry| Entry.method == Unknown_Method)
@@ -592,7 +594,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						let Failed_Stats =
-							Stats(&Snapshot.requests, &Failed_Method);
+							Stats(&Snapshot.Body.requests, &Failed_Method);
 
 						assert_eq!(Failed_Stats.failed, 1);
 
@@ -627,7 +629,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						let Success_Stats =
-							Stats(&Snapshot.requests, &Success_Method);
+							Stats(&Snapshot.Body.requests, &Success_Method);
 
 						assert_eq!(Success_Stats.delivered, 1);
 
@@ -663,7 +665,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						let Dispatched_Stats =
-							Stats(&Snapshot.requests, &Dispatched_Method);
+							Stats(&Snapshot.Body.requests, &Dispatched_Method);
 
 						assert_eq!(Dispatched_Stats.delivered, 1);
 
@@ -675,7 +677,7 @@ mod Active {
 						// is preserved and accumulates delivered observations
 						// on the shared method surface.
 						let Before = Stats(
-							&Snapshot::Fn().requests,
+							&Snapshot::Fn().Body.requests,
 							"FileSystem.ReadFile",
 						)
 						.delivered;
@@ -697,7 +699,7 @@ mod Active {
 						);
 
 						let After = Stats(
-							&Snapshot::Fn().requests,
+							&Snapshot::Fn().Body.requests,
 							"FileSystem.ReadFile",
 						)
 						.delivered;
@@ -746,7 +748,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						assert_eq!(
-							Stats(&Snapshot.requests, &Ok_Method).gaps,
+							Stats(&Snapshot.Body.requests, &Ok_Method).gaps,
 							1
 						);
 
@@ -776,7 +778,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						let Status_Stats =
-							Stats(&Snapshot.requests, &Status_Method);
+							Stats(&Snapshot.Body.requests, &Status_Method);
 
 						assert_eq!(Status_Stats.failed, 1);
 
@@ -820,7 +822,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						let Delivered_Stats =
-							Stats(&Snapshot.notifications, &Delivered_Method);
+							Stats(&Snapshot.Body.notifications, &Delivered_Method);
 
 						assert_eq!(Delivered_Stats.delivered, 1);
 
@@ -841,7 +843,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						let Degraded_Stats =
-							Stats(&Snapshot.notifications, &Degraded_Method);
+							Stats(&Snapshot.Body.notifications, &Degraded_Method);
 
 						assert_eq!(Degraded_Stats.degraded, 1);
 
@@ -867,7 +869,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						let Unknown_Stats =
-							Stats(&Snapshot.notifications, &Unknown_Method);
+							Stats(&Snapshot.Body.notifications, &Unknown_Method);
 
 						assert_eq!(Unknown_Stats.degraded, 1);
 
@@ -880,6 +882,7 @@ mod Active {
 						assert_eq!(Snapshot.gap_count(&Unknown_Method), 1);
 
 						let Entry = Snapshot
+							.Body
 							.gaps
 							.iter()
 							.find(|Entry| Entry.method == Unknown_Method)
@@ -927,7 +930,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						let Failed_Stats =
-							Stats(&Snapshot.notifications, &State_Method);
+							Stats(&Snapshot.Body.notifications, &State_Method);
 
 						assert_eq!(Failed_Stats.failed, 1);
 
@@ -951,7 +954,7 @@ mod Active {
 						let Snapshot = Snapshot::Fn();
 
 						let Mixed_Stats =
-							Stats(&Snapshot.notifications, &State_Method);
+							Stats(&Snapshot.Body.notifications, &State_Method);
 
 						assert_eq!(Mixed_Stats.failed, 1);
 
@@ -997,11 +1000,11 @@ mod Active {
 								.expect("generated gap rows");
 
 							let Before_Stats = Stats(
-								&Snapshot::Fn().notifications,
+								&Snapshot::Fn().Body.notifications,
 								Gap_Row.Surface,
 							);
 
-							let Before_Total = Snapshot::Fn().gap_total;
+							let Before_Total = Snapshot::Fn().Body.gap_total.Value();
 
 							let Response =
 								Notification::Unknown(Gap_Row.Surface)
@@ -1014,7 +1017,7 @@ mod Active {
 							let After_Snapshot = Snapshot::Fn();
 
 							let After_Stats = Stats(
-								&After_Snapshot.notifications,
+								&After_Snapshot.Body.notifications,
 								Gap_Row.Surface,
 							);
 
@@ -1029,10 +1032,11 @@ mod Active {
 							);
 
 							assert!(
-								After_Snapshot.gap_total >= Before_Total + 1
+								After_Snapshot.Body.gap_total.Value() >= Before_Total + 1
 							);
 
 							if let Some(Entry) = After_Snapshot
+								.Body
 								.gaps
 								.iter()
 								.find(|Entry| Entry.method == Gap_Row.Surface)
@@ -1121,28 +1125,28 @@ mod Active {
 
 						let Snapshot = Registry.snapshot();
 
-						assert_eq!(Snapshot.request_capacity, 8);
+						assert_eq!(Snapshot.Body.request_capacity.Value() as usize, 8);
 
-						assert_eq!(Snapshot.notification_capacity, 8);
+						assert_eq!(Snapshot.Body.notification_capacity.Value() as usize, 8);
 
-						assert_eq!(Snapshot.gap_capacity, 8);
+						assert_eq!(Snapshot.Body.gap_capacity.Value() as usize, 8);
 
-						assert_eq!(Snapshot.requests.total, 7);
+						assert_eq!(Snapshot.Body.requests.total, 7);
 
-						assert_eq!(Snapshot.requests.len(), 7);
+						assert_eq!(Snapshot.Body.requests.len(), 7);
 
-						assert_eq!(Snapshot.requests.evicted, 0);
+						assert_eq!(Snapshot.Body.requests.evicted, 0);
 
-						assert_eq!(Snapshot.requests.delivered, 2);
+						assert_eq!(Snapshot.Body.requests.delivered, 2);
 
-						assert_eq!(Snapshot.requests.failed, 2);
+						assert_eq!(Snapshot.Body.requests.failed, 2);
 
-						assert_eq!(Snapshot.requests.degraded, 0);
+						assert_eq!(Snapshot.Body.requests.degraded, 0);
 
-						assert_eq!(Snapshot.requests.gaps, 3);
+						assert_eq!(Snapshot.Body.requests.gaps, 3);
 
 						let Request_Stats =
-							|Name:&str| Stats(&Snapshot.requests, Name);
+							|Name:&str| Stats(&Snapshot.Body.requests, Name);
 
 						assert_eq!(
 							Request_Stats("local.request.dispatched.delivered")
@@ -1211,11 +1215,11 @@ mod Active {
 							);
 						}
 
-						assert_eq!(Snapshot.gap_total, 2);
+						assert_eq!(Snapshot.Body.gap_total.Value(), 2);
 
-						assert_eq!(Snapshot.gaps.len(), 2);
+						assert_eq!(Snapshot.Body.gaps.len(), 2);
 
-						assert_eq!(Snapshot.gap_evicted, 0);
+						assert_eq!(Snapshot.Body.gap_evicted.Value(), 0);
 
 						assert_eq!(
 							Snapshot.gap_count("local.request.unknown"),
@@ -1232,6 +1236,7 @@ mod Active {
 						);
 
 						let Unknown_Entry = Snapshot
+							.Body
 							.gaps
 							.iter()
 							.find(|Entry| {
@@ -1247,6 +1252,7 @@ mod Active {
 						);
 
 						let Gap_Entry = Snapshot
+							.Body
 							.gaps
 							.iter()
 							.find(|Entry| Entry.method == "local.request.gap")
@@ -1304,22 +1310,22 @@ mod Active {
 
 						let Snapshot = Registry.snapshot();
 
-						assert_eq!(Snapshot.notifications.total, 7);
+						assert_eq!(Snapshot.Body.notifications.total, 7);
 
-						assert_eq!(Snapshot.notifications.len(), 7);
+						assert_eq!(Snapshot.Body.notifications.len(), 7);
 
-						assert_eq!(Snapshot.notifications.evicted, 0);
+						assert_eq!(Snapshot.Body.notifications.evicted, 0);
 
-						assert_eq!(Snapshot.notifications.delivered, 2);
+						assert_eq!(Snapshot.Body.notifications.delivered, 2);
 
-						assert_eq!(Snapshot.notifications.degraded, 3);
+						assert_eq!(Snapshot.Body.notifications.degraded, 3);
 
-						assert_eq!(Snapshot.notifications.failed, 1);
+						assert_eq!(Snapshot.Body.notifications.failed, 1);
 
-						assert_eq!(Snapshot.notifications.gaps, 1);
+						assert_eq!(Snapshot.Body.notifications.gaps, 1);
 
 						let Notification_Stats =
-							|Name:&str| Stats(&Snapshot.notifications, Name);
+							|Name:&str| Stats(&Snapshot.Body.notifications, Name);
 
 						assert_eq!(
 							Notification_Stats(
@@ -1412,11 +1418,11 @@ mod Active {
 
 						// The gap ring now holds both directions' gap and
 						// unknown entries; degraded notifications add none.
-						assert_eq!(Snapshot.gap_total, 4);
+						assert_eq!(Snapshot.Body.gap_total.Value(), 4);
 
-						assert_eq!(Snapshot.gaps.len(), 4);
+						assert_eq!(Snapshot.Body.gaps.len(), 4);
 
-						assert_eq!(Snapshot.gap_evicted, 0);
+						assert_eq!(Snapshot.Body.gap_evicted.Value(), 0);
 
 						assert_eq!(
 							Snapshot.gap_count("local.notification.unknown"),
@@ -1442,6 +1448,7 @@ mod Active {
 						);
 
 						let Unknown_Entry = Snapshot
+							.Body
 							.gaps
 							.iter()
 							.find(|Entry| {
@@ -1460,6 +1467,7 @@ mod Active {
 						);
 
 						let Gap_Entry = Snapshot
+							.Body
 							.gaps
 							.iter()
 							.find(|Entry| {
@@ -1510,25 +1518,25 @@ mod Active {
 
 						let Snapshot = Registry.snapshot();
 
-						assert_eq!(Snapshot.request_capacity, 4);
+						assert_eq!(Snapshot.Body.request_capacity.Value() as usize, 4);
 
-						assert_eq!(Snapshot.notification_capacity, 4);
+						assert_eq!(Snapshot.Body.notification_capacity.Value() as usize, 4);
 
-						assert_eq!(Snapshot.gap_capacity, 3);
+						assert_eq!(Snapshot.Body.gap_capacity.Value() as usize, 3);
 
-						assert_eq!(Snapshot.requests.total, 10);
+						assert_eq!(Snapshot.Body.requests.total, 10);
 
-						assert_eq!(Snapshot.requests.len(), 4);
+						assert_eq!(Snapshot.Body.requests.len(), 4);
 
-						assert_eq!(Snapshot.requests.evicted, 6);
+						assert_eq!(Snapshot.Body.requests.evicted, 6);
 
-						assert_eq!(Snapshot.requests.gaps, 10);
+						assert_eq!(Snapshot.Body.requests.gaps, 10);
 
-						assert_eq!(Snapshot.gap_total, 10);
+						assert_eq!(Snapshot.Body.gap_total.Value(), 10);
 
-						assert_eq!(Snapshot.gap_evicted, 7);
+						assert_eq!(Snapshot.Body.gap_evicted.Value(), 7);
 
-						assert_eq!(Snapshot.gaps.len(), 3);
+						assert_eq!(Snapshot.Body.gaps.len(), 3);
 
 						assert_eq!(
 							Snapshot.gap_count(
@@ -1547,6 +1555,7 @@ mod Active {
 
 						assert_eq!(
 							Snapshot
+								.Body
 								.gaps
 								.iter()
 								.map(|Entry| Entry.method.as_str())
@@ -1560,11 +1569,11 @@ mod Active {
 						);
 
 						assert!(
-							Snapshot.requests.len()
-								<= Snapshot.request_capacity
+							Snapshot.Body.requests.len()
+								<= Snapshot.Body.request_capacity.Value() as usize
 						);
 
-						assert!(Snapshot.gaps.len() <= Snapshot.gap_capacity);
+						assert!(Snapshot.Body.gaps.len() <= Snapshot.Body.gap_capacity.Value() as usize);
 
 						for Index in 0..5usize {
 							let Method = format!(
@@ -1580,21 +1589,21 @@ mod Active {
 
 						let Snapshot = Registry.snapshot();
 
-						assert_eq!(Snapshot.notifications.total, 5);
+						assert_eq!(Snapshot.Body.notifications.total, 5);
 
-						assert_eq!(Snapshot.notifications.len(), 4);
+						assert_eq!(Snapshot.Body.notifications.len(), 4);
 
-						assert_eq!(Snapshot.notifications.evicted, 1);
+						assert_eq!(Snapshot.Body.notifications.evicted, 1);
 
-						assert_eq!(Snapshot.notifications.degraded, 5);
+						assert_eq!(Snapshot.Body.notifications.degraded, 5);
 
-						assert_eq!(Snapshot.notifications.gaps, 0);
+						assert_eq!(Snapshot.Body.notifications.gaps, 0);
 
-						assert_eq!(Snapshot.gap_total, 15);
+						assert_eq!(Snapshot.Body.gap_total.Value(), 15);
 
-						assert_eq!(Snapshot.gap_evicted, 12);
+						assert_eq!(Snapshot.Body.gap_evicted.Value(), 12);
 
-						assert_eq!(Snapshot.gaps.len(), 3);
+						assert_eq!(Snapshot.Body.gaps.len(), 3);
 
 						assert_eq!(
 							Snapshot.gap_count(
@@ -1606,6 +1615,7 @@ mod Active {
 
 						assert_eq!(
 							Snapshot
+								.Body
 								.gaps
 								.iter()
 								.map(|Entry| Entry.method.as_str())
@@ -1618,9 +1628,9 @@ mod Active {
 						);
 
 						assert!(
-							Snapshot.gap_total
-								>= Snapshot.gap_evicted
-									+ Snapshot.gaps.len() as u64
+							Snapshot.Body.gap_total.Value()
+								>= Snapshot.Body.gap_evicted.Value()
+									+ Snapshot.Body.gaps.len() as u64
 						);
 
 						// Process-wide capacities are fixed and the shared
@@ -1636,24 +1646,24 @@ mod Active {
 
 						let Before = Snapshot::Fn();
 
-						assert_eq!(Before.gap_capacity, Capacity::GAP);
+						assert_eq!(Before.Body.gap_capacity.Value() as usize, Capacity::GAP);
 
-						assert_eq!(Before.request_capacity, Capacity::LEDGER);
+						assert_eq!(Before.Body.request_capacity.Value() as usize, Capacity::LEDGER);
 
 						assert_eq!(
-							Before.notification_capacity,
+							Before.Body.notification_capacity.Value() as usize,
 							Capacity::LEDGER
 						);
 
-						assert!(Before.gaps.len() <= Before.gap_capacity);
+						assert!(Before.Body.gaps.len() <= Before.Body.gap_capacity.Value() as usize);
 
 						assert!(
-							Before.requests.len() <= Before.request_capacity
+							Before.Body.requests.len() <= Before.Body.request_capacity.Value() as usize
 						);
 
 						assert!(
-							Before.notifications.len()
-								<= Before.notification_capacity
+							Before.Body.notifications.len()
+								<= Before.Body.notification_capacity.Value() as usize
 						);
 
 						// A unique shared notification is reflected in the
@@ -1671,28 +1681,28 @@ mod Active {
 
 						assert_eq!(After.gap_count(&Shared_Method), 1);
 
-						assert!(After.gap_total >= Before.gap_total + 1);
+						assert!(After.Body.gap_total.Value() >= Before.Body.gap_total.Value() + 1);
 
 						assert!(
-							After.notifications.total
-								>= Before.notifications.total + 1
+							After.Body.notifications.total
+								>= Before.Body.notifications.total + 1
 						);
 
 						assert!(
-							After.notifications.degraded
-								>= Before.notifications.degraded + 1
+							After.Body.notifications.degraded
+								>= Before.Body.notifications.degraded + 1
 						);
 
 						assert_eq!(
-							Stats(&After.notifications, &Shared_Method)
+							Stats(&After.Body.notifications, &Shared_Method)
 								.degraded,
 							1
 						);
 
 						// The local bounded registry stays independent.
-						assert_eq!(Snapshot.gap_total, 15);
+						assert_eq!(Snapshot.Body.gap_total.Value(), 15);
 
-						assert_eq!(Snapshot.notifications.total, 5);
+						assert_eq!(Snapshot.Body.notifications.total, 5);
 					},
 				),
 				Verify(
@@ -1728,23 +1738,23 @@ mod Active {
 						let After_Request = Snapshot::Fn();
 
 						assert!(
-							After_Request.requests.total
-								>= Before.requests.total + 1
+							After_Request.Body.requests.total
+								>= Before.Body.requests.total + 1
 						);
 
 						assert!(
-							After_Request.requests.gaps
-								>= Before.requests.gaps + 1
+							After_Request.Body.requests.gaps
+								>= Before.Body.requests.gaps + 1
 						);
 
 						assert!(
-							After_Request.gap_total >= Before.gap_total + 1
+							After_Request.Body.gap_total.Value() >= Before.Body.gap_total.Value() + 1
 						);
 
 						assert_eq!(After_Request.gap_count(&Request_Method), 1);
 
 						let Request_Stats =
-							Stats(&After_Request.requests, &Request_Method);
+							Stats(&After_Request.Body.requests, &Request_Method);
 
 						assert_eq!(Request_Stats.gaps, 1);
 
@@ -1765,18 +1775,18 @@ mod Active {
 						let After_Notification = Snapshot::Fn();
 
 						assert!(
-							After_Notification.notifications.total
-								>= After_Request.notifications.total + 1
+							After_Notification.Body.notifications.total
+								>= After_Request.Body.notifications.total + 1
 						);
 
 						assert!(
-							After_Notification.notifications.degraded
-								>= After_Request.notifications.degraded + 1
+							After_Notification.Body.notifications.degraded
+								>= After_Request.Body.notifications.degraded + 1
 						);
 
 						assert!(
-							After_Notification.gap_total
-								>= After_Request.gap_total + 1
+							After_Notification.Body.gap_total.Value()
+								>= After_Request.Body.gap_total.Value() + 1
 						);
 
 						assert_eq!(
@@ -1785,7 +1795,7 @@ mod Active {
 						);
 
 						let Notification_Stats = Stats(
-							&After_Notification.notifications,
+							&After_Notification.Body.notifications,
 							&Notification_Method,
 						);
 
@@ -1796,17 +1806,17 @@ mod Active {
 						assert_eq!(Notification_Stats.delivered, 0);
 
 						assert_eq!(
-							After_Notification.gap_capacity,
+							After_Notification.Body.gap_capacity.Value() as usize,
 							Capacity::GAP
 						);
 
 						assert_eq!(
-							After_Notification.request_capacity,
+							After_Notification.Body.request_capacity.Value() as usize,
 							Capacity::LEDGER
 						);
 
 						assert_eq!(
-							After_Notification.notification_capacity,
+							After_Notification.Body.notification_capacity.Value() as usize,
 							Capacity::LEDGER
 						);
 					},

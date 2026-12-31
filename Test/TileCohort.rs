@@ -65,7 +65,7 @@ pub mod Tiles;
 mod Support;
 
 mod OverrideSurfaces {
-	pub fn Rows() -> &'static [LibraryMountain::Surface::Projection::Surfaces::Row] {
+	pub fn Rows() -> &'static [&'static Common::Notice::SurfaceDescriptor] {
 		LibraryMountain::Surface::Projection::Surfaces::Override_Rows()
 	}
 }

@@ -4,17 +4,17 @@
 /// with `Static`, `Sky` or `Bundled` workbench); `Embedded` loads Tauri assets,
 /// `Server` loads the Node server URL, and Browser/Node/Electron shells have no
 /// Tauri localhost plugin.
-pub fn Fn(Route:&Struct) -> bool {
-	Route.Shell == Shell::Enum::Enum::Tauri
+pub fn Fn(Route:&RouteRecordRow) -> bool {
+	Route.Shell == Shell::Enum::DimensionShell::Tauri
 		&& matches!(
 			Route.Workbench,
-			Workbench::Enum::Enum::Static
-				| Workbench::Enum::Enum::Sky
-				| Workbench::Enum::Enum::Bundled
+			Workbench::Enum::DimensionWorkbench::Static
+				| Workbench::Enum::DimensionWorkbench::Sky
+				| Workbench::Enum::DimensionWorkbench::Bundled
 		)
 }
 
 use crate::Route::{
 	Dimension::{Shell, Workbench},
-	Record::Struct,
+	Record::RouteRecordRow,
 };

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
-impl Default for Struct {
+impl Default for DiagnosticsDiagnostics {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -20,7 +20,7 @@ impl Default for Struct {
 /// spawns nothing, so `default()` stays valid outside a Tokio runtime; the
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDiagnostics")]
-impl Default for Struct {
+impl Default for DiagnosticsDiagnostics {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -38,9 +38,9 @@ impl Default for Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::{
-	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct,
+	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::DiagnosticsDiagnostics,
 	dev_log,
 };

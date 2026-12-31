@@ -11,9 +11,9 @@ use crate::Generated::RPC::{
 };
 use crate::RPC::Dispatch as Adapter;
 
-use super::super::super::Contract::Lookup::Trait as Lookup;
+use super::super::super::Contract::Lookup::ContractLookup as Lookup;
 
-impl Lookup for super::Struct {
+impl Lookup for super::VerificationGenerated_Lookup {
 	fn Resolves_Dispatch(&self, Row:&Dispatch_Row) -> bool {
 		if !Find_Dispatch(Row.Surface).is_some_and(|Found| {
 			Found.Surface == Row.Surface
@@ -34,14 +34,14 @@ impl Lookup for super::Struct {
 		matches!(
 			Adapter::Resolve::Fn(Row.Surface),
 
-			Adapter::Outcome::Enum::Handler { Dispatch: Some(Found), .. }
+			Adapter::Outcome::DispatchOutcomeEnum::Handler { Dispatch: Some(Found), .. }
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
 					&& Found.Method == Row.Method
 		) && matches!(
 			Adapter::Resolve_Method::Fn(Row.Shape, Row.Method),
 
-			Adapter::Outcome::Enum::Handler { Dispatch: Some(Found), .. }
+			Adapter::Outcome::DispatchOutcomeEnum::Handler { Dispatch: Some(Found), .. }
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
 					&& Found.Method == Row.Method
@@ -65,14 +65,14 @@ impl Lookup for super::Struct {
 		matches!(
 			Adapter::Resolve::Fn(Row.Surface),
 
-			Adapter::Outcome::Enum::Gap(Found)
+			Adapter::Outcome::DispatchOutcomeEnum::Gap(Found)
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
 					&& Found.Reason == Row.Reason
 		) && matches!(
 			Adapter::Resolve_Method::Fn(Row.Shape, "$missing"),
 
-			Adapter::Outcome::Enum::Gap(Found)
+			Adapter::Outcome::DispatchOutcomeEnum::Gap(Found)
 				if Found.Surface == Row.Surface
 					&& Found.Shape == Row.Shape
 					&& Found.Reason == Row.Reason

@@ -6,7 +6,7 @@ pub fn Fn(
 
 	Start:usize,
 
-	Context:&SnippetContext::Struct,
+	Context:&SnippetContext::MainThreadEditorsSnippetContext,
 ) -> (String, usize) {
 	let mut Index = Start;
 
@@ -124,7 +124,7 @@ mod Test {
 	/// variable value.
 	#[test]
 	fn Expands_Choices_And_Transforms() {
-		let Context = super::super::super::SnippetContext::Struct::FromURI(
+		let Context = super::super::super::SnippetContext::MainThreadEditorsSnippetContext::FromURI(
 			"file:///work/demo.ts",
 		);
 

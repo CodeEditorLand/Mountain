@@ -7,7 +7,7 @@
 /// the other ship-time extensions rely on. Compilation goes through the shared
 /// bounded `Hosted::Regex::Compile::Fn`.
 pub(crate) fn Fn(Pattern:&str) -> Option<regex::Regex> {
-	let mut Regex = Hosted::Text::Builder::Struct::New();
+	let mut Regex = Hosted::Text::Builder::TextBuilderRow::New();
 
 	// Case-insensitive on macOS + Windows where the OS is typically
 	// case-insensitive; on case-sensitive Linux filesystems extensions commonly
@@ -95,11 +95,11 @@ pub(crate) fn Fn(Pattern:&str) -> Option<regex::Regex> {
 use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};

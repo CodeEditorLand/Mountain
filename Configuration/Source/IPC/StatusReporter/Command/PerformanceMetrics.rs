@@ -38,8 +38,8 @@ use tauri::Manager;
 
 use crate::{
 	IPC::StatusReporter::{
-		PerformanceMetrics::Struct as PerformanceMetrics,
-		Reporter::{Read, Struct as Reporter},
+		PerformanceMetrics::ReportPerformanceMetricsRow as PerformanceMetrics,
+		Reporter::{Read, StatusReporterReporter as Reporter},
 	},
 	dev_log,
 };

@@ -234,7 +234,7 @@ use std::path::{Path, PathBuf};
 use Common::Error::Common as Error_Common;
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };
 use super::{ContainsLandEditorSegment, ContainsPathSegments, Fn};

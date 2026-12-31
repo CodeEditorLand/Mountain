@@ -13,7 +13,7 @@
 ///   non-empty, else `<LocalhostURL>/index.html` (or
 ///   `<LocalhostURL>/?<Query>`).
 pub fn Fn(
-	Route:&Struct,
+	Route:&RouteRecordRow,
 
 	LocalhostURL:&str,
 
@@ -37,9 +37,9 @@ pub fn Fn(
 		if !DevURL.trim().is_empty() { DevURL.trim() } else { LocalhostURL };
 
 	match Route.Workbench {
-		Workbench::Enum::Enum::Server => With_Query(ServerURL),
+		Workbench::Enum::DimensionWorkbench::Server => With_Query(ServerURL),
 
-		Workbench::Enum::Enum::RemoteWeb => {
+		Workbench::Enum::DimensionWorkbench::RemoteWeb => {
 			if !RemoteURL.trim().is_empty() {
 				With_Query(RemoteURL.trim())
 			} else if !ServerURL.trim().is_empty() {
@@ -51,7 +51,7 @@ pub fn Fn(
 			}
 		},
 
-		Workbench::Enum::Enum::Embedded => String::new(),
+		Workbench::Enum::DimensionWorkbench::Embedded => String::new(),
 
 		_ => {
 			if Query.is_empty() {
@@ -78,7 +78,7 @@ pub fn Embedded_App_Path(Query:&str) -> String {
 	}
 }
 
-use crate::Route::{Dimension::Workbench, Record::Struct};
+use crate::Route::{Dimension::Workbench, Record::RouteRecordRow};
 
 #[cfg(test)]
 mod Tests {

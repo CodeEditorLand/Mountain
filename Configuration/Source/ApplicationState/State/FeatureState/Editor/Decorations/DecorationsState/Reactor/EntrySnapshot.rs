@@ -9,5 +9,5 @@
 //!   changes after it was taken.
 
 /// Immutable decoration entries snapshot keyed by document URI.
-pub type Type = bbtree::unsync::BBTreeMap<String, serde_json::Value>;
+pub type ReactorEntrySnapshot = bbtree::unsync::BBTreeMap<String, serde_json::Value>;
 

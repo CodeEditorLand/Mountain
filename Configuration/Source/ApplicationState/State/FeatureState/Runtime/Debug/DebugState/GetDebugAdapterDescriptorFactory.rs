@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetDebugAdapterDescriptorFactory: GetDebugAdapterDescriptorFactory
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Gets a debug adapter descriptor factory registration by debug type.
 	pub fn GetDebugAdapterDescriptorFactory(
 		&self,
@@ -14,7 +14,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Gets a debug adapter descriptor factory registration by debug type.
 	pub fn GetDebugAdapterDescriptorFactory(
 		&self,
@@ -36,8 +36,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
-		DebugState::Struct,
+		DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
+		DebugState::DebugDebugStateRow,
 	},
 	dev_log,
 };

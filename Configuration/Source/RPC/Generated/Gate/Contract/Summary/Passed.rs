@@ -1,8 +1,8 @@
 //! # LibraryMountain::RPC::Generated::Gate::Contract::Summary::Passed: gate pass predicate
 
-use super::Struct;
+use super::ContractSummaryRow;
 
-impl Struct {
+impl ContractSummaryRow {
 	/// Whether every route-gate condition holds.
 	pub fn Passed(&self) -> bool {
 		self.Dispatch_Total > 0

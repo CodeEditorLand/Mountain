@@ -91,7 +91,7 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 
 		let Environment = Environment.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			M!(Environment
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
@@ -115,7 +115,7 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 	}
 }
 
-use Common::IPC::Provider::Trait as _;
+use Common::IPC::Provider::IPCProviderTrait as _;
 use serde_json::{Value, json};
 use tauri::Emitter;
 

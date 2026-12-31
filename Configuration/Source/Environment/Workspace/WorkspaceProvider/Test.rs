@@ -53,13 +53,13 @@ use std::{path::PathBuf, sync::{
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	DTO::Struct,
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
+	DTO::RuntimeDTO,
 	Error::Common as Error_Common,
-	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
-	Storage::Provider::Trait as _,
+	LanguageFeature::{DTO::ProviderType, Registry::ContractRegistryTrait as _},
+	Storage::Provider::StorageProviderTrait as _,
 	Workspace,
-	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
+	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
 };
 
 use async_trait::async_trait;
@@ -77,7 +77,7 @@ use url::Url;
 use super::super::super::MountainEnvironment::MountainEnvironment;
 
 use crate::{
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::LinePosToOffset,
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractGlobPattern,
@@ -85,7 +85,7 @@ use crate::{
 	dev_log,
 };
 
-use super::Cache::FindFilesCacheKey::Struct as FindFilesCacheKey;
+use super::Cache::FindFilesCacheKey::CacheFindFilesCacheKey as FindFilesCacheKey;
 
 use super::Cache::FindFilesCachePut::Fn as FindFilesCachePut;
 

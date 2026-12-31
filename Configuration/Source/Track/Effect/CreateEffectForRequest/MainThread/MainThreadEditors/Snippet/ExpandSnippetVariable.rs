@@ -2,7 +2,7 @@
 
 /// Expands a snippet variable by name, or `None` when the variable is not
 /// known or its context is unavailable.
-pub fn Fn(Name:&str, Context:&SnippetContext::Struct) -> Option<String> {
+pub fn Fn(Name:&str, Context:&SnippetContext::MainThreadEditorsSnippetContext) -> Option<String> {
 	let Now = chrono::Local::now();
 
 	Some(match Name {

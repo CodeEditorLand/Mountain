@@ -78,11 +78,11 @@ use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
 
 use crate::Model::Operation::{
-	Kind::Enum as Kind,
-	Operation::Struct as Operation,
+	Kind::OperationKindEnum as Kind,
+	Operation::OperationOperationRow as Operation,
 };
 use super::super::{
-	Contract::Context::Struct as Context,
+	Contract::Context::ContractContextRow as Context,
 	Statement::Value::Fn as Value_,
 	Type::{Named::Fn as Named, Snake::Fn as Snake},
 };

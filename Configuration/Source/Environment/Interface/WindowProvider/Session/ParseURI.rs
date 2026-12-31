@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Session::ParseURI: fn
 
 /// Parses `Text` as a URI, falling back to a filesystem path.
-pub(crate) fn Fn(Text:&str) -> Result<Url, Error_Common::Enum> {
+pub(crate) fn Fn(Text:&str) -> Result<Url, Error_Common::ErrorCommon> {
 	if let Ok(Parsed) = Url::parse(Text) {
 		return Ok(Parsed);
 	}
@@ -10,7 +10,7 @@ pub(crate) fn Fn(Text:&str) -> Result<Url, Error_Common::Enum> {
 		return Ok(Parsed);
 	}
 
-	Err(Error_Common::Enum::InvalidArgument {
+	Err(Error_Common::ErrorCommon::InvalidArgument {
 		ArgumentName:"URI".to_string(),
 		Reason:format!("Cannot parse URI '{}'", Text),
 	})
@@ -18,7 +18,7 @@ pub(crate) fn Fn(Text:&str) -> Result<Url, Error_Common::Enum> {
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

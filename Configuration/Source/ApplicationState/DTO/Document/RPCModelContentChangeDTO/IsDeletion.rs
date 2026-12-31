@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCModelContentChangeDTO::IsDeletion: IsDeletion
 
-impl Struct {
+impl DocumentRPCModelContentChangeDTORowType {
 	/// Checks if this is a deletion operation (empty text).
 	pub fn IsDeletion(&self) -> bool { self.Text.is_empty() }
 }
@@ -8,6 +8,6 @@ impl Struct {
 use serde::Deserialize;
 
 use crate::ApplicationState::DTO::Document::{
-	RPCModelContentChangeDTO::Struct,
-	RPCRangeDTO::Struct as RPCRangeDTO,
+	RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType,
+	RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 };

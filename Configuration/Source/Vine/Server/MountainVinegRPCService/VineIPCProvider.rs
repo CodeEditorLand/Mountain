@@ -12,4 +12,4 @@
 pub mod ImplIPCProvider;
 
 /// Thin IPC provider that bridges Vine notifications to the gRPC client.
-pub(super) struct Struct;
+pub(super) struct MountainVinegRPCServiceVineIPCProvider;

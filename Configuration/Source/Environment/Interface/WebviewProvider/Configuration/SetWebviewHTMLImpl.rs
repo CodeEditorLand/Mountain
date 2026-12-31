@@ -7,7 +7,7 @@ pub(crate) async fn Fn(
 	handle:String,
 
 	html:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = SetWebviewHTMLInner::Fn(env, handle.clone(), html).await;
@@ -36,10 +36,10 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};

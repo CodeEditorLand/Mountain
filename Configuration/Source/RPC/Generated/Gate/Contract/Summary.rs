@@ -12,7 +12,7 @@
 
 /// Route-gate report counts and failing rows.
 #[derive(Clone, Debug, Default)]
-pub struct Struct {
+pub struct ContractSummaryRow {
 	/// Number of generated dispatch rows inspected.
 	pub Dispatch_Total:usize,
 

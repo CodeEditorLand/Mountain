@@ -14,7 +14,7 @@
 
 /// Authoritative-zone snapshot returned by `dns_get_zone_info`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct DTOZoneInfo {
 	/// Zone origin name, e.g. `editor.land.`.
 	pub origin:String,
 
@@ -30,4 +30,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Binary::Build::Support::DNSCommands::DTO::ZoneRecord::Struct as ZoneRecord;
+use crate::Binary::Build::Support::DNSCommands::DTO::ZoneRecord::DTOZoneRecord as ZoneRecord;

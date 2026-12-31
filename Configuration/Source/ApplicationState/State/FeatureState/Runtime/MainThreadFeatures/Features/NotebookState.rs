@@ -2,7 +2,7 @@
 
 /// Notebook registries: documents, editors, kernels, executions and
 /// serializers.
-pub struct Struct {
+pub struct FeaturesNotebookState {
 	/// Document URI key -> `{ uri, viewType, cells, version, dirty }`.
 	pub Documents:Registry,
 
@@ -83,6 +83,6 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::CoreRegistryRowType as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::CoreIDCounterRow as IDCounter;

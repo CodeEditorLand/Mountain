@@ -1,21 +1,21 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Contract::ImplRegistry: leaf
 
 #[async_trait]
-impl Registry::Trait for MountainEnvironment {
+impl Registry::ContractRegistryTrait for MountainEnvironment {
 	/// Registers a language provider and returns its handle.
 	async fn RegisterProvider(
 		&self,
 
 		SideCarIdentifier:String,
 
-		ProviderType:ProviderType::Enum,
+		ProviderType:ProviderType::DTOProviderType,
 
 		SelectorDTO:Value,
 
 		ExtensionIdentifierDTO:Value,
 
 		OptionsDTO:Option<Value>,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		Registration::RegisterProvider::Fn(
 			self,
 			SideCarIdentifier,
@@ -32,13 +32,13 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		Handle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Registration::UnregisterProvider::Fn(self, Handle).await
 	}
 
 	/// Returns the known language ids as JSON strings: a builtin baseline plus
 	/// every scanned extension's `contributes.languages[].id`.
-	async fn GetLanguages(&self) -> Result<Vec<Value>, Error_Common::Enum> {
+	async fn GetLanguages(&self) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		Ok(self.KnownLanguageIDs().into_iter().map(Value::String).collect())
 	}
 
@@ -51,7 +51,7 @@ impl Registry::Trait for MountainEnvironment {
 		RangeOrSelectionDTO:Value,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideCodeActions::Fn(
 			self,
 			DocumentURI,
@@ -66,7 +66,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideCodeLenses::Fn(self, DocumentURI).await
 	}
 
@@ -76,12 +76,12 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
+		Position:Position::DTOPosition,
 
-		ContextDTO:CompletionContext::Struct,
+		ContextDTO:CompletionContext::DTOCompletionContext,
 
 		CancellationTokenValue:Option<Value>,
-	) -> Result<Option<CompletionList::Struct>, Error_Common::Enum> {
+	) -> Result<Option<CompletionList::DTOCompletionList>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideCompletions::Fn(
 			self,
 			DocumentURI,
@@ -98,8 +98,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDefinition::Fn(self, DocumentURI, Position).await
 	}
 
@@ -109,8 +109,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideTypeDefinition::Fn(self, DocumentURI, Position)
 			.await
 	}
@@ -121,8 +121,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideImplementation::Fn(self, DocumentURI, Position)
 			.await
 	}
@@ -133,8 +133,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDeclaration::Fn(self, DocumentURI, Position)
 			.await
 	}
@@ -146,7 +146,7 @@ impl Registry::Trait for MountainEnvironment {
 		DocumentURI:Url,
 
 		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
+	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentFormattingEdits::Fn(
 			self,
 			DocumentURI,
@@ -161,8 +161,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentHighlights::Fn(
 			self,
 			DocumentURI,
@@ -176,7 +176,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentLinks::Fn(self, DocumentURI).await
 	}
 
@@ -185,7 +185,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentColors::Fn(self, DocumentURI).await
 	}
 
@@ -198,7 +198,7 @@ impl Registry::Trait for MountainEnvironment {
 		Range:Value,
 
 		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
+	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentRangeFormattingEdits::Fn(
 			self,
 			DocumentURI,
@@ -214,8 +214,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<HoverResult::Struct>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<HoverResult::DTOHoverResult>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideHover::Fn(self, DocumentURI, Position).await
 	}
 
@@ -225,10 +225,10 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
+		Position:Position::DTOPosition,
 
 		ContextDTO:Value,
-	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideReferences::Fn(
 			self,
 			DocumentURI,
@@ -244,8 +244,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::PrepareRename::Fn(self, DocumentURI, Position).await
 	}
 
@@ -255,10 +255,10 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
+		Position:Position::DTOPosition,
 
 		NewName:String,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideRenameEdits::Fn(
 			self,
 			DocumentURI,
@@ -273,7 +273,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentSymbols::Fn(self, DocumentURI).await
 	}
 
@@ -282,7 +282,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		Query:String,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideWorkSpaceSymbols::Fn(self, Query).await
 	}
 
@@ -292,10 +292,10 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
+		Position:Position::DTOPosition,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideSignatureHelp::Fn(
 			self,
 			DocumentURI,
@@ -310,7 +310,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideFoldingRanges::Fn(self, DocumentURI).await
 	}
 
@@ -320,8 +320,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Positions:Vec<Position::Struct>,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+		Positions:Vec<Position::DTOPosition>,
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideSelectionRanges::Fn(self, DocumentURI, Positions)
 			.await
 	}
@@ -331,7 +331,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideSemanticTokensFull::Fn(self, DocumentURI, None)
 			.await
 	}
@@ -343,7 +343,7 @@ impl Registry::Trait for MountainEnvironment {
 		DocumentURI:Url,
 
 		RangeDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentRangeSemanticTokens::Fn(
 			self,
 			DocumentURI,
@@ -359,8 +359,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideEvaluatableExpression::Fn(
 			self,
 			DocumentURI,
@@ -378,7 +378,7 @@ impl Registry::Trait for MountainEnvironment {
 		RangeDTO:Value,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideInlineValues::Fn(
 			self,
 			DocumentURI,
@@ -395,7 +395,7 @@ impl Registry::Trait for MountainEnvironment {
 		DocumentURI:Url,
 
 		Range:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideInlayHints::Fn(self, DocumentURI, Range).await
 	}
 
@@ -405,8 +405,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::PrepareCallHierarchy::Fn(self, DocumentURI, Position)
 			.await
 	}
@@ -417,8 +417,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::PrepareTypeHierarchy::Fn(self, DocumentURI, Position)
 			.await
 	}
@@ -428,7 +428,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		ItemDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideTypeHierarchySupertypes::Fn(self, ItemDTO).await
 	}
 
@@ -437,7 +437,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		ItemDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideTypeHierarchySubtypes::Fn(self, ItemDTO).await
 	}
 
@@ -446,7 +446,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		ItemDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideCallHierarchyIncomingCalls::Fn(self, ItemDTO)
 			.await
 	}
@@ -456,7 +456,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		ItemDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideCallHierarchyOutgoingCalls::Fn(self, ItemDTO)
 			.await
 	}
@@ -467,8 +467,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+		Position:Position::DTOPosition,
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideLinkedEditingRanges::Fn(
 			self,
 			DocumentURI,
@@ -482,7 +482,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		ResourceURI:Url,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideFileDecoration::Fn(self, ResourceURI).await
 	}
 
@@ -492,10 +492,10 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO_:Position::Struct,
+		PositionDTO_:Position::DTOPosition,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideInlineCompletionItems::Fn(
 			self,
 			DocumentURI,
@@ -511,12 +511,12 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
+		Position:Position::DTOPosition,
 
 		Character:String,
 
 		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
+	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideOnTypeFormattingEdits::Fn(
 			self,
 			DocumentURI,
@@ -537,7 +537,7 @@ impl Registry::Trait for MountainEnvironment {
 		RangeDTO:Value,
 
 		TriggerKindDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideNewSymbolNames::Fn(
 			self,
 			DocumentURI,
@@ -561,7 +561,7 @@ impl Registry::Trait for MountainEnvironment {
 		ModifiedVersionDTO:Value,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideStructuralDiff::Fn(
 			self,
 			OriginalURI,
@@ -584,7 +584,7 @@ impl Registry::Trait for MountainEnvironment {
 		RangesDTO:Value,
 
 		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
+	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentRangesFormattingEdits::Fn(
 			self,
 			DocumentURI,
@@ -602,7 +602,7 @@ impl Registry::Trait for MountainEnvironment {
 		DocumentURI:Url,
 
 		ColorInfoDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideColorPresentations::Fn(
 			self,
 			DocumentURI,
@@ -619,10 +619,10 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
+		Position:Position::DTOPosition,
 
 		OtherDocumentsDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideMultiDocumentHighlights::Fn(
 			self,
 			DocumentURI,
@@ -639,10 +639,10 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position:Position::Struct,
+		Position:Position::DTOPosition,
 
 		DataTransferDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentOnDropEdits::Fn(
 			self,
 			DocumentURI,
@@ -662,7 +662,7 @@ impl Registry::Trait for MountainEnvironment {
 		RangesDTO:Value,
 
 		DataTransferDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::PrepareDocumentPaste::Fn(
 			self,
 			DocumentURI,
@@ -684,7 +684,7 @@ impl Registry::Trait for MountainEnvironment {
 		DataTransferDTO:Value,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvidePasteEdits::Fn(
 			self,
 			DocumentURI,
@@ -701,7 +701,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		LanguageID:String,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		self.GetEncodedLanguageIDImpl(LanguageID).await
 	}
 
@@ -713,7 +713,7 @@ impl Registry::Trait for MountainEnvironment {
 		DocumentURI:Url,
 
 		LanguageID:String,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		self.SetTextDocumentLanguageImpl(DocumentURI, LanguageID).await
 	}
 
@@ -725,7 +725,7 @@ impl Registry::Trait for MountainEnvironment {
 		LanguageID:String,
 
 		Configuration:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		self.SetLanguageConfigurationImpl(LanguageID, Configuration).await
 	}
 
@@ -741,7 +741,7 @@ impl Registry::Trait for MountainEnvironment {
 		RangeDTO:Value,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		self.ProvideInlineEditsImpl(DocumentURI, RangeDTO, ContextDTO).await
 	}
 
@@ -758,7 +758,7 @@ impl Registry::Trait for MountainEnvironment {
 		CodeBlocks:Vec<String>,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		self.ProvideMappedEditsImpl(DocumentURI, CodeBlocks, ContextDTO).await
 	}
 
@@ -772,7 +772,7 @@ impl Registry::Trait for MountainEnvironment {
 		URI:Url,
 
 		LanguageID:String,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		self.MatchImpl(SelectorDTO, URI, LanguageID).await
 	}
 
@@ -784,7 +784,7 @@ impl Registry::Trait for MountainEnvironment {
 		ID:String,
 
 		SelectorDTO:Value,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		self.CreateLanguageStatusItemImpl(ID, SelectorDTO).await
 	}
 
@@ -795,8 +795,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		Handle:u32,
 
-		Item:LanguageStatusItem::Struct,
-	) -> Result<(), Error_Common::Enum> {
+		Item:LanguageStatusItem::DTOLanguageStatusItem,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		self.UpdateLanguageStatusItemImpl(Handle, Item).await
 	}
 
@@ -806,7 +806,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		Handle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		self.DisposeLanguageStatusItemImpl(Handle).await
 	}
 
@@ -814,7 +814,7 @@ impl Registry::Trait for MountainEnvironment {
 	/// default).
 	async fn GetLanguageStatusItems(
 		&self,
-	) -> Result<Vec<LanguageStatusItem::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<LanguageStatusItem::DTOLanguageStatusItem>, Error_Common::ErrorCommon> {
 		self.GetLanguageStatusItemsImpl().await
 	}
 
@@ -824,7 +824,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		self.OnDidChangeLanguageStatusImpl(ListenerHandle).await
 	}
 
@@ -834,7 +834,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		self.OnDidChangeSyntaxHighlightingImpl(ListenerHandle).await
 	}
 
@@ -844,7 +844,7 @@ impl Registry::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		self.OnDidChangeLanguagesImpl(ListenerHandle).await
 	}
 }
@@ -864,7 +864,7 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use async_trait::async_trait;

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::PopRevivedID: PopRevivedID
 
 #[cfg(feature = "ReactorTerminalState")]
-impl Struct {
+impl TerminalsTerminalState {
 	/// Pops the revived mapping for `OldID` through the registry reactor.
 	///
 	/// Each entry is removed on its first successful lookup, preserving the
@@ -19,8 +19,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::TerminalState::Struct,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState,
 	},
 	dev_log,
 };

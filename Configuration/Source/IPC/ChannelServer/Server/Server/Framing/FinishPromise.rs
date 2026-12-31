@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerServer {
 	/// Encodes the reply frame for a finished `Promise` request.
 	pub fn Finish_Promise(
 		&mut self,

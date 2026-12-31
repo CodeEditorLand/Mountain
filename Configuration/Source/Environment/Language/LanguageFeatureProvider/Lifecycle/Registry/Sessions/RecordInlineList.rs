@@ -31,11 +31,11 @@ use serde_json::Value;
 use crate::dev_log;
 use super::super::{
 	super::Types::{
-		InlineList::Struct as InlineList,
-		Kind::Enum as Kind,
-		Phase::Enum as Phase,
-		Provider::Struct as Provider,
-		Registry::Struct as Registry,
+		InlineList::TypesInlineList as InlineList,
+		Kind::TypesKindEnum as Kind,
+		Phase::TypesPhaseEnum as Phase,
+		Provider::TypesProvider as Provider,
+		Registry::TypesRegistryRow as Registry,
 	},
 	Lifecycle::{
 		LifecycleRegistry::Const as LifecycleRegistry,

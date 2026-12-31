@@ -8,7 +8,7 @@ mod CancelUnknownIDIsRejected;
 
 mod CloseCancelsAndClearsInFlight;
 
-use super::Admission::{Outcome, Struct as Table};
+use super::Admission::{Outcome, SessionAdmissionRow as Table};
 
 /// Admits `RequestID` or panics with the unexpected outcome.
 fn Admit(

@@ -62,4 +62,4 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 
 use quote::ToTokens;
 
-use super::Struct::Struct as Found;
+use super::Struct::CodecFoundRow as Found;

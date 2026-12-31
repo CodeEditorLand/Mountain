@@ -18,7 +18,7 @@ use super::{
 	CommandRegistryCommand::CommandRegistryCommand,
 	CommandRegistryReactor::CommandRegistryReactor,
 };
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
 
 /// Bounded capacity of the command registry actor's command mailbox.
 pub(super) const CommandCapacity:usize = 64;

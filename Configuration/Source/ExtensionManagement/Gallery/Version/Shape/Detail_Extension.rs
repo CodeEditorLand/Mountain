@@ -13,7 +13,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Include_All:bool,
 
-	Options:&Query_Options::Struct,
+	Options:&Query_Options::OptionsQuery_Options,
 ) -> Option<Value> {
 	let Namespace = Meta.get("namespace")?.as_str()?;
 

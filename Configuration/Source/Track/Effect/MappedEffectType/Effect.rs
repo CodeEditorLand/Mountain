@@ -30,7 +30,7 @@ macro_rules! effect {
 
 	($run_time:ident, $body:block) => {{
 		let effect = move |$run_time: std::sync::Arc<
-			$crate::RunTime::ApplicationRunTime::Struct,
+			$crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime,
 
 		>|
 			-> std::pin::Pin<
@@ -43,7 +43,7 @@ macro_rules! effect {
 		> { Box::pin(async move $body) };
 
 		Some(Ok(
-			Box::new(effect) as $crate::Track::Effect::MappedEffectType::MappedEffect::Type,
+			Box::new(effect) as $crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect,
 		))
 	}};
 }

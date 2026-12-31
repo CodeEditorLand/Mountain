@@ -51,7 +51,7 @@ pub async fn Fn(
 		.await;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("UI:KeybindingRemove"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("UI:KeybindingRemove"),
 	)
 }
 
@@ -59,4 +59,4 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

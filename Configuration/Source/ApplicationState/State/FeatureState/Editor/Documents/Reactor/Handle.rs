@@ -14,7 +14,7 @@ use bbtree::BBTreeMap;
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{Command::Command, DocumentReactor::DocumentReactor};
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;
 
 /// Bounded capacity of the document actor's command mailbox.
 pub(super) const CommandCapacity:usize = 64;

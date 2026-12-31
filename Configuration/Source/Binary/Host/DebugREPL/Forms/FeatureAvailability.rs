@@ -39,77 +39,82 @@ pub fn Fn() -> String {
 
 	Reply::Ok(json!({
 		"capabilities": Report
+			.Body
 			.Capabilities
 			.iter()
 			.map(|Each| {
 				json!({
-					"default": Each.Default,
-					"id": Each.ID,
-					"name": Each.Name,
-					"strategy": Each.Strategy,
-					"value": Each.Value,
+					"default": Each.Body.Default,
+					"id": Each.Body.ID,
+					"name": Each.Body.Name,
+					"strategy": Each.Body.Strategy,
+					"value": Each.Body.Value,
 				})
 			})
 			.collect::<Vec<_>>(),
 		"counts": {
-			"capabilities": Report.Counts.Capabilities,
-			"degraded": Report.Counts.Degraded,
-			"enabled": Report.Counts.Enabled,
-			"fallbacks": Report.Counts.Fallbacks,
-			"features": Report.Counts.Features,
+			"capabilities": Report.Body.Counts.Body.Capabilities.Value(),
+			"degraded": Report.Body.Counts.Body.Degraded.Value(),
+			"enabled": Report.Body.Counts.Body.Enabled.Value(),
+			"fallbacks": Report.Body.Counts.Body.Fallbacks.Value(),
+			"features": Report.Body.Counts.Body.Features.Value(),
 			"observed_fallbacks": Observed.len(),
-			"reactor": Report.Counts.Reactor,
-			"unavailable": Report.Counts.Unavailable,
-			"warnings": Report.Counts.Warnings,
+			"reactor": Report.Body.Counts.Body.Reactor.Value(),
+			"unavailable": Report.Body.Counts.Body.Unavailable.Value(),
+			"warnings": Report.Body.Counts.Body.Warnings.Value(),
 		},
 		"fallbacks": Report
+			.Body
 			.Fallbacks
 			.iter()
 			.map(Notice)
 			.collect::<Vec<_>>(),
 		"features": Report
+			.Body
 			.Features
 			.iter()
 			.map(|Each| {
 				json!({
-					"declared": Each.Declared.Key(),
-					"degraded": Each.Degraded,
-					"enabled": Each.Enabled,
-					"id": Each.ID,
-					"implementation": Each.Implementation,
-					"non_reactor_compiled": Each.NonReactorCompiled,
-					"reactor_compiled": Each.ReactorCompiled,
-					"reason": Each.Reason,
-					"state": Each.State.Key(),
-					"strategy": Each.Strategy,
+					"declared": Each.Body.Declared.Key(),
+					"degraded": Each.Body.Degraded,
+					"enabled": Each.Body.Enabled,
+					"id": Each.Body.ID,
+					"implementation": Each.Body.Implementation,
+					"non_reactor_compiled": Each.Body.NonReactorCompiled,
+					"reactor_compiled": Each.Body.ReactorCompiled,
+					"reason": Each.Body.Reason,
+					"state": Each.Body.State.Key(),
+					"strategy": Each.Body.Strategy,
 				})
 			})
 			.collect::<Vec<_>>(),
 		"observed_fallbacks": Observed.iter().map(Notice).collect::<Vec<_>>(),
 		"profile": {
-			"base": Report.Base,
-			"cargo_profile": Report.CargoProfile,
-			"extension_host": Report.ExtensionHost,
-			"flavor": Report.Flavor,
-			"name": Report.Profile,
-			"reactor": Report.Reactor,
-			"selected_by": Report.SelectedBy,
-			"shell": Report.Shell,
-			"transport": Report.Transport,
-			"workbench": Report.Workbench,
+			"base": Report.Body.Base,
+			"cargo_profile": Report.Body.CargoProfile,
+			"extension_host": Report.Body.ExtensionHost,
+			"flavor": Report.Body.Flavor,
+			"name": Report.Body.Profile,
+			"reactor": Report.Body.Reactor,
+			"selected_by": Report.Body.SelectedBy,
+			"shell": Report.Body.Shell,
+			"transport": Report.Body.Transport,
+			"workbench": Report.Body.Workbench,
 		},
-		"schema": Report.Schema,
-		"warnings": Report.Warnings,
+		"schema": Report.Body.Schema,
+		"warnings": Report.Body.Warnings,
 	}))
 }
 
 /// Renders one fallback/degradation notice as JSON.
 fn Notice(Each:&crate::FeatureAvailability::Fallback::Notice) -> Value {
+	let Body = &Each.Body;
+
 	json!({
-		"declared": Each.Declared.Key(),
-		"feature": Each.Feature,
-		"reason": Each.Reason,
-		"runtime": Each.Runtime.Key(),
+		"declared": Body.Declared.Key(),
+		"feature": Body.Feature,
+		"reason": Body.Reason,
+		"runtime": Body.Runtime.Key(),
 	})
 }
 

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::New: New
 
-impl Struct {
+impl WorkspaceWorkSpaceFolderStateDTORowType {
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -38,7 +38,7 @@ use url::Url;
 use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::{
-	Struct,
+	WorkspaceWorkSpaceFolderStateDTORowType,
 	Support::{
 		MaxFolderNameLength::Const as MaxFolderNameLength,
 		MaxWorkspaceFolders::Const as MaxWorkspaceFolders,

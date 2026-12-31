@@ -40,4 +40,4 @@ use serde_json::json;
 use url::Url;
 
 use super::super::ContentReplacedEventData::Fn as ContentReplacedEventData;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;

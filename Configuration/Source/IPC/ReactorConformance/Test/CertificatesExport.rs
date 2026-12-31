@@ -31,7 +31,7 @@ fn Fn() {
 	for Row in &Rows {
 		assert_eq!(
 			Row.Kind,
-			Store::Derived::Kind::Enum::ReactorConformanceCertificate
+			Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate
 		);
 
 		assert_eq!(
@@ -50,7 +50,7 @@ fn Fn() {
 		})
 		.expect("report summary row");
 
-	let Certificate_Rows:Vec<&Store::Derived::Row::Type> = Rows
+	let Certificate_Rows:Vec<&Store::Derived::Row::DerivedRowType> = Rows
 		.iter()
 		.filter(|Row| {
 			Row.Key
@@ -354,7 +354,7 @@ fn Fn() {
 	assert!(List_Column(Empty_Summary, "Families").is_empty());
 
 	// Publishing to a temporary store persists exactly the exported rows.
-	let Dir = crate::IPC::ReactorConformance::Runtime::TempDir::Fn(
+	let Dir = crate::IPC::ReactorConformance::Runtime::TempDirectory::Fn(
 		"certificates-export",
 	);
 
@@ -369,7 +369,7 @@ fn Fn() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Target,
-			Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+			Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 		)
 		.expect("read published rows"),
 		Rows
@@ -395,7 +395,7 @@ fn Fn() {
 			assert_eq!(
 				Store::Derived::Read::Fn(
 					&Requested,
-					Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+					Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 				)
 				.expect("read refreshed rows"),
 				Rows
@@ -421,7 +421,7 @@ fn Fn() {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store_Path,
-				Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+				Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 			)
 			.unwrap_or_else(|Error| {
 				panic!(
@@ -438,10 +438,10 @@ fn Fn() {
 }
 
 fn Column<'a>(
-	Row:&'a Store::Derived::Row::Type,
+	Row:&'a Store::Derived::Row::DerivedRowType,
 
 	Name:&str,
-) -> &'a Store::Derived::Value::Enum {
+) -> &'a Store::Derived::Value::DerivedValueEnum {
 	&Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)
@@ -449,9 +449,9 @@ fn Column<'a>(
 		.Value
 }
 
-fn Text_Column(Row:&Store::Derived::Row::Type, Name:&str) -> String {
+fn Text_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> String {
 	match Column(Row, Name) {
-		Store::Derived::Value::Enum::Text(Value) => Value.clone(),
+		Store::Derived::Value::DerivedValueEnum::Text(Value) => Value.clone(),
 
 		Other => {
 			panic!("row {} column {Name} is not Text: {Other:?}", Row.Key)
@@ -459,9 +459,9 @@ fn Text_Column(Row:&Store::Derived::Row::Type, Name:&str) -> String {
 	}
 }
 
-fn Unsigned_Column(Row:&Store::Derived::Row::Type, Name:&str) -> u64 {
+fn Unsigned_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> u64 {
 	match Column(Row, Name) {
-		Store::Derived::Value::Enum::Unsigned(Value) => *Value,
+		Store::Derived::Value::DerivedValueEnum::Unsigned(Value) => *Value,
 
 		Other => {
 			panic!("row {} column {Name} is not Unsigned: {Other:?}", Row.Key)
@@ -469,9 +469,9 @@ fn Unsigned_Column(Row:&Store::Derived::Row::Type, Name:&str) -> u64 {
 	}
 }
 
-fn Flag_Column(Row:&Store::Derived::Row::Type, Name:&str) -> bool {
+fn Flag_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> bool {
 	match Column(Row, Name) {
-		Store::Derived::Value::Enum::Flag(Value) => *Value,
+		Store::Derived::Value::DerivedValueEnum::Flag(Value) => *Value,
 
 		Other => {
 			panic!("row {} column {Name} is not Flag: {Other:?}", Row.Key)
@@ -479,9 +479,9 @@ fn Flag_Column(Row:&Store::Derived::Row::Type, Name:&str) -> bool {
 	}
 }
 
-fn List_Column(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
+fn List_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Vec<String> {
 	match Column(Row, Name) {
-		Store::Derived::Value::Enum::TextList(Value) => Value.clone(),
+		Store::Derived::Value::DerivedValueEnum::TextList(Value) => Value.clone(),
 
 		Other => {
 			panic!("row {} column {Name} is not TextList: {Other:?}", Row.Key)

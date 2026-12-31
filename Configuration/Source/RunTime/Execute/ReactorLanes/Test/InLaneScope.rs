@@ -6,7 +6,7 @@
 //!   a task admitted by `Handle::Submit`, and false again in the caller after
 //!   it completes or panics.
 
-use super::super::{Handle::Handle, Lane::Enum as Lane};
+use super::super::{Handle::Handle, Lane::ReactorLanesLaneEnum as Lane};
 
 #[test]
 fn OutsideALaneTaskTheMarkerIsFalse() {

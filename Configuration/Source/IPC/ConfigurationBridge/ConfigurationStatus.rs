@@ -1,6 +1,6 @@
 /// Configuration status structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ConfigurationBridgeConfigurationStatus {
 	/// Whether the configuration value is non-null.
 	pub is_valid:bool,
 
@@ -17,21 +17,21 @@ use Common::{
 	Configuration,
 	Configuration::{
 		DTO::{Overrides, Target},
-		Provider::Trait as _,
+		Provider::ConfigurationProvider as _,
 	},
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 };
 use serde::{Deserialize, Serialize};
 use tauri::Manager;
 
 use crate::{
 	IPC::{
-		ConfigurationBridge::ConfigurationStatus::Struct as ConfigurationStatus,
+		ConfigurationBridge::ConfigurationStatus::ConfigurationBridgeConfigurationStatus as ConfigurationStatus,
 		WindServiceAdapters::{
-			WindDesktopConfiguration::Struct as WindDesktopConfiguration,
-			WindServiceAdapter::Struct as WindServiceAdapter,
+			WindDesktopConfiguration::WindServiceAdaptersWindDesktopConfiguration as WindDesktopConfiguration,
+			WindServiceAdapter::WindServiceAdaptersWindServiceAdapter as WindServiceAdapter,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

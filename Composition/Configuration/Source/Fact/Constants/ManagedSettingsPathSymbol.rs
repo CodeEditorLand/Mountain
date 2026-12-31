@@ -5,7 +5,7 @@ pub(crate) const Const:&str = "MANAGED_SETTINGS_MACOS_FILE_PATH";
 
 use std::path::{Path, PathBuf};
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use self::Const as ManagedSettingsPathSymbol;
 use crate::{

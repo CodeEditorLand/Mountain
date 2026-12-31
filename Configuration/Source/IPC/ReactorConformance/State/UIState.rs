@@ -23,12 +23,12 @@ pub fn Fn() -> Suite {
 		use tokio::sync::oneshot;
 
 		use crate::{
-			ApplicationState::State::UIState::Struct as UIState,
+			ApplicationState::State::UIState::StateUIState as UIState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 		use super::Check::Fn as Verify;
 
-		type Pending = Result<serde_json::Value, Common::Error::Common::Enum>;
+		type Pending = Result<serde_json::Value, Common::Error::Common::ErrorCommon>;
 
 		let Family = "UIState";
 

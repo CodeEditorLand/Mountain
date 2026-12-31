@@ -19,10 +19,10 @@ use tauri::Emitter;
 
 use crate::{
 	IPC::StatusReporter::{
-		Reporter::Struct,
-		ServiceInfo::Struct as ServiceInfo,
-		ServiceMetrics::Struct as ServiceMetrics,
-		ServiceStatus::Enum as ServiceStatus,
+		Reporter::StatusReporterReporter,
+		ServiceInfo::HealthServiceInfoRow as ServiceInfo,
+		ServiceMetrics::HealthServiceMetrics as ServiceMetrics,
+		ServiceStatus::HealthServiceStatus as ServiceStatus,
 	},
 	dev_log,
 };

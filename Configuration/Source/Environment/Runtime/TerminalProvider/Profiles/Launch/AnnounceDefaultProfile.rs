@@ -26,7 +26,7 @@ pub(crate) async fn Fn(
 		}
 	}
 
-	let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+	let Provider:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
 
 	let Sent =
 		SendDefaultProfile(&Provider, DefaultProfile, AutomationProfile).await;
@@ -46,12 +46,12 @@ use std::{
 };
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 	Terminal,
 };
 use async_trait::async_trait;
@@ -82,8 +82,8 @@ use super::{
 };
 use crate::{
 	ApplicationState::DTO::{
-		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,

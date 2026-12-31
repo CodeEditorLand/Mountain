@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Default for Struct {
+impl Default for DebugDebugStateRow {
 	fn default() -> Self {
 		dev_log!("exthost", "[DebugState] Initializing default debug state...");
 
@@ -41,7 +41,7 @@ impl Default for Struct {
 /// No task is spawned here, so `default()` stays valid outside a Tokio
 /// runtime; each actor starts lazily on its first async write.
 #[cfg(feature = "ReactorDebug")]
-impl Default for Struct {
+impl Default for DebugDebugStateRow {
 	fn default() -> Self {
 		dev_log!("exthost", "[DebugState] Initializing default debug state...");
 
@@ -66,6 +66,6 @@ use bbtree::{BBTreeMap, unsync::BBTreeMap as LocalBBTreeMap};
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

@@ -13,7 +13,7 @@
 /// Run the dispatch future with the admitted request published to the
 /// task-local. `None` (an uncorrelated request) runs the future untouched.
 pub async fn Fn<F>(
-	Scope:Option<(String, Registry::Type)>,
+	Scope:Option<(String, Registry::StateRegistryType)>,
 
 	Future:F,
 ) -> F::Output

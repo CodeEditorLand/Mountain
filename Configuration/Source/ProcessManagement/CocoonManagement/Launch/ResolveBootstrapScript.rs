@@ -23,7 +23,7 @@
 /// Returns `FileSystemNotFound` when none of the candidate paths exist.
 pub(crate) fn Fn(
 	ApplicationHandle:&AppHandle,
-) -> Result<PathBuf, Error_Common::Enum> {
+) -> Result<PathBuf, Error_Common::ErrorCommon> {
 	let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
 
 	let mut Candidates:Vec<PathBuf> = Vec::new();
@@ -77,7 +77,7 @@ pub(crate) fn Fn(
 	// can bind its port.
 	let ScriptPath = super::BuildCocoonEnvironment::NativePath(
 		Candidates.iter().find(|P| P.exists()).cloned().ok_or_else(|| {
-			Error_Common::Enum::FileSystemNotFound(
+			Error_Common::ErrorCommon::FileSystemNotFound(
 				format!(
 					"Cocoon sidecar entry not found. Tried: {}. Run `pnpm run \
 					 prepublishOnly --filter=@codeeditorland/cocoon` (or \

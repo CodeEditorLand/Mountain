@@ -16,17 +16,17 @@ pub(crate) async fn Fn(
 	Target:&PathBuf,
 
 	overwrite:bool,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, source)?;
 
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, Target)?;
 
-	let Port = Async::Adapter::New(Local::Struct::New());
+	let Port = Async::Adapter::New(Local::PortLocal::New());
 
 	// Validate that source exists
 	M!(Guard(
 		Port.Exists(source).await.unwrap_or(false),
-		Error_Common::Enum::FileSystemNotFound(source.clone())
+		Error_Common::ErrorCommon::FileSystemNotFound(source.clone())
 	));
 
 	// Prevent copying file/dir to itself (which would truncate or
@@ -36,7 +36,7 @@ pub(crate) async fn Fn(
 	if Source_Canonical.is_some()
 		&& Source_Canonical == Port.Canonical(Target).await.ok()
 	{
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Target".to_string(),
 			Reason:"Cannot copy file to itself".to_string(),
 		});
@@ -44,7 +44,7 @@ pub(crate) async fn Fn(
 
 	M!(Guard(
 		overwrite || !Port.Exists(Target).await.unwrap_or(false),
-		Error_Common::Enum::FileSystemFileExists(Target.clone())
+		Error_Common::ErrorCommon::FileSystemFileExists(Target.clone())
 	));
 
 	// Create target parent directory if needed (works for both file
@@ -55,7 +55,7 @@ pub(crate) async fn Fn(
 			if !Port.Exists(target_parent).await.unwrap_or(false) {
 				Port.Create_Directory(target_parent, true)
 					.await
-					.map_err(|Error| Error_Common::Enum::from(Error))?;
+					.map_err(|Error| Error_Common::ErrorCommon::from(Error))?;
 			}
 		},
 
@@ -64,13 +64,13 @@ pub(crate) async fn Fn(
 
 	Port.Copy(source, Target, overwrite)
 		.await
-		.map_err(|Error| Error_Common::Enum::from(Error))
+		.map_err(|Error| Error_Common::ErrorCommon::from(Error))
 }
 
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-use Hosted::File::Port::{Async, Async::Trait as _, Local};
+use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,

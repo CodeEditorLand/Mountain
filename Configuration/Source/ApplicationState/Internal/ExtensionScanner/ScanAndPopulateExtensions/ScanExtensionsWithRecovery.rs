@@ -9,8 +9,8 @@
 pub(crate) async fn Fn(
 	ApplicationHandle:AppHandle,
 
-	State:&crate::ApplicationState::State::ExtensionState::State::Struct,
-) -> Result<(), Error_Common::Enum> {
+	State:&crate::ApplicationState::State::ExtensionState::State::ExtensionStateStateRow,
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[ExtensionScanner] Starting robust extension scan..."
@@ -46,7 +46,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 		Internal::ExtensionScanner::ScanAndPopulateExtensions::Fn as ScanAndPopulateExtensions,
 	},
 	ExtensionManagement,
@@ -54,7 +54,7 @@ use crate::{
 		Extension::NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions,
 		Extensions::ExtensionsGetInstalled::Generation::BumpScanGeneration::Fn as BumpScanGeneration,
 	},
-	RunTime::ApplicationRunTime::Struct,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime,
 	dev_log,
 };
 

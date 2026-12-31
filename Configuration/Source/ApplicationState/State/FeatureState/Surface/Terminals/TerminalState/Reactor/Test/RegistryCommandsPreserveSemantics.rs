@@ -188,6 +188,6 @@ fn Fn() {
 use serde_json::json;
 
 use crate::ApplicationState::{
-	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-	State::FeatureState::Surface::Terminals::TerminalState::Struct as TerminalState,
+	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+	State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState as TerminalState,
 };

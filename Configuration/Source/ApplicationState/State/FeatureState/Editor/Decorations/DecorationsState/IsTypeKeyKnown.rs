@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::IsTypeKeyKnown: IsTypeKeyKnown
 
-impl Struct {
+impl DecorationsDecorationsState {
 	/// Check if a decoration type key is already registered.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn IsTypeKeyKnown(&self, Key:&str) -> bool {
@@ -25,4 +25,4 @@ use serde_json::Value;
 
 use crate::dev_log;
 
-use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::DecorationsDecorationsState;

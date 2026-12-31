@@ -96,7 +96,7 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> String {
 }
 
 use super::Contract::{
-	CompareOperand::Enum as CompareOperand,
-	CompareOperator::Enum as CompareOperator,
-	WhenExpression::Enum as WhenExpression,
+	CompareOperand::ContractCompareOperand as CompareOperand,
+	CompareOperator::ContractCompareOperator as CompareOperator,
+	WhenExpression::ContractWhenExpression as WhenExpression,
 };

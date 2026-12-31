@@ -12,13 +12,13 @@
 // concerns not modelled here (crash reconnect, process tree) stay outside this
 // provider.
 #[async_trait]
-impl Terminal::Provider::Trait for MountainEnvironment {
+impl Terminal::Provider::TerminalProviderTrait for MountainEnvironment {
 	/// Creates a new terminal instance, spawns a PTY, and manages its I/O.
 	async fn CreateTerminal(
 		&self,
 
 		OptionsValue:Value,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let (DefaultProfile, _) =
 			super::super::super::super::MountainEnvironment::EnvironmentProvider::Identity::ResolveTerminalProfiles::Fn(
 				self,
@@ -105,7 +105,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let IsExtensionCustomPTY = M!(OptionsValue |> Key("isExtensionCustomPtyTerminal") |> Flagged |> Or(false));
 
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
+		let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = self.Require();
 
 		// A `localPty:createProcess` follow-up for a terminal the ext host
 		// already created carries the same `extHostTerminalId`; reuse the host
@@ -187,7 +187,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			let CreateExtHostID = ExtHostTerminalID.clone();
 
-			Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+			Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 				tokio::time::sleep(std::time::Duration::from_millis(20)).await;
 
 				let CreatePayload = json!({
@@ -249,7 +249,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			DefaultShell.clone(),
 		)
 		.map_err(|e| {
-			Error_Common::Enum::ConfigurationLoad {
+			Error_Common::ErrorCommon::ConfigurationLoad {
 				Description:format!("Failed to create terminal state: {}", e),
 			}
 		})?;
@@ -275,7 +275,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				rows:TerminalState.Rows,
 			})
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!("Failed to open PTY: {}", Error),
 				}
 			})?;
@@ -414,7 +414,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let mut ChildProcess =
 			PtyPair.slave.spawn_command(Command).map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to spawn shell process: {}",
 						Error
@@ -431,7 +431,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			Some(Arc::new(Mutex::new(ChildProcess.clone_killer())));
 
 		let mut PTYWriter = PtyPair.master.take_writer().map_err(|Error| {
-			Error_Common::Enum::FileSystemIO {
+			Error_Common::ErrorCommon::FileSystemIO {
 				Description:format!("Failed to take PTY writer: {}", Error),
 
 				Path:"pty master".into(),
@@ -447,7 +447,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		TerminalState.PTYInputTransmitter = Some(InputTransmitter);
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			while let Some(Data) = InputReceiver.recv().await {
 				match PTYWriter.write_all(Data.as_bytes()) {
 					Err(Error) => {
@@ -469,7 +469,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let mut PTYReader =
 			PtyPair.master.try_clone_reader().map_err(|Error| {
-				Error_Common::Enum::FileSystemIO {
+				Error_Common::ErrorCommon::FileSystemIO {
 					Description:format!(
 						"Failed to clone PTY reader: {}",
 						Error
@@ -484,7 +484,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// tears the shell down cleanly.
 
 		TerminalState.PTYMaster = Some({
-			let Eliminated: crate::ApplicationState::DTO::Surface::TerminalStateDTO::PTYMasterHandle::Type = Arc::new(Mutex::new(PtyPair.master));
+			let Eliminated: crate::ApplicationState::DTO::Surface::TerminalStateDTO::PTYMasterHandle::TerminalStateDTOPTYMasterHandle = Arc::new(Mutex::new(PtyPair.master));
 
 			Eliminated
 		});
@@ -556,7 +556,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		let (ChunkSender, mut ChunkReceiver) =
 			TokioMPSC::channel::<Vec<u8>>(64);
 
-		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 			let mut Buffer = [0u8; 8192];
 
 			loop {
@@ -576,7 +576,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			}
 		}).await;
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			while let Some(First) = ChunkReceiver.recv().await {
 				// Coalesce chunks already queued: a burst (build output,
 				// `yes`) arrives as several reads, and one fan-out per burst
@@ -666,7 +666,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						// `is_empty()` check, ~10 ns on an M-series core).
 						TerminalsForOutput.ReadAutoReplies(|Rules| {
 							if !Rules.is_empty() {
-								let Matching:Vec<&crate::ApplicationState::State::FeatureState::Surface::Terminals::AutoReplyRule::Struct> = Rules
+								let Matching:Vec<&crate::ApplicationState::State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule> = Rules
 									.iter()
 									.filter(|Rule| DataString.contains(&Rule.Match))
 									.collect();
@@ -720,7 +720,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 							if ShouldEmit {
 								match AppHandleForOutput.emit(
 									SkyEvent::Enum::TerminalData.AsStr(),
-									TerminalDataEvent::Struct {
+									TerminalDataEvent::ImplTerminalProviderTerminalDataEvent {
 										data:DataString.as_ref(),
 										id:TermIDForOutput,
 									},
@@ -843,7 +843,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let EnvironmentClone = self.clone();
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			let ExitStatus = ChildProcess.wait();
 
 			// portable-pty's `Child::wait()` returns `io::Result<ExitStatus>`.
@@ -876,7 +876,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			if !IsStockTerminalOwner() {
 				match {
-					let Eliminated:Arc<dyn IPC::Provider::Trait> =
+					let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> =
 						EnvironmentClone.Require();
 
 					Eliminated
@@ -1057,7 +1057,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let CreateNonce = ShellIntegrationNonce.clone();
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			// 20 ms: enough for the Tauri invoke round-trip +
 			// `_ptys.set(id,pty)` to complete before
 			// `onProcessReady` fires. The original 120 ms was
@@ -1136,7 +1136,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		TerminalID:u64,
 
 		Text:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Sending text to terminal ID: {}",
@@ -1146,7 +1146,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		if IsExtensionTerminal(TerminalID) {
 			SendCocoonNotification(
 				&{
-					let Eliminated:Arc<dyn IPC::Provider::Trait> =
+					let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> =
 						self.Require();
 
 					Eliminated
@@ -1170,14 +1170,14 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		{
 			Some(Sender) => {
 				Sender.send(Text).await.map_err(|Error| {
-					Error_Common::Enum::IPCError {
+					Error_Common::ErrorCommon::IPCError {
 						Description:Error.to_string(),
 					}
 				})
 			},
 
 			None => {
-				Err(Error_Common::Enum::IPCError {
+				Err(Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Terminal with ID {} not found or has no input \
 						 channel.",
@@ -1195,7 +1195,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		&self,
 
 		TerminalID:u64,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Disposing terminal ID: {}",
@@ -1203,7 +1203,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		);
 
 		if RemoveExtensionTerminal(TerminalID) {
-			let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
+			let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = self.Require();
 
 			SendCocoonNotification(
 				&IPCProvider,
@@ -1293,7 +1293,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		TerminalID:u64,
 
 		PreserveFocus:bool,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Showing terminal ID: {}",
@@ -1306,7 +1306,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				json!({ "id": TerminalID, "preserveFocus": PreserveFocus }),
 			)
 			.map_err(|Error| {
-				Error_Common::Enum::UserInterfaceInteraction {
+				Error_Common::ErrorCommon::UserInterfaceInteraction {
 					Reason:Error.to_string(),
 				}
 			})
@@ -1321,7 +1321,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		&self,
 
 		TerminalID:u64,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Hiding terminal ID: {}",
@@ -1336,7 +1336,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			json!({ "id": TerminalID }),
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::UserInterfaceInteraction {
+			Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:Error.to_string(),
 			}
 		})
@@ -1348,7 +1348,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		&self,
 
 		TerminalID:u64,
-	) -> Result<Option<u32>, Error_Common::Enum> {
+	) -> Result<Option<u32>, Error_Common::ErrorCommon> {
 		Ok(self
 			.ApplicationState
 			.Feature
@@ -1372,9 +1372,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		Columns:u16,
 
 		Rows:u16,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if Columns == 0 || Rows == 0 {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Columns/Rows".to_string(),
 				Reason:format!(
 					"Columns and Rows must be ≥ 1 (got {}×{})",
@@ -1384,7 +1384,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		}
 
 		if IsExtensionTerminal(TerminalID) {
-			let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
+			let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = self.Require();
 
 			SendCocoonNotification(
 				&IPCProvider,
@@ -1414,7 +1414,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.flatten();
 
 		let Master = MasterOption.ok_or_else(|| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Terminal with ID {} not found or has no PTY master \
 					 handle.",
@@ -1431,17 +1431,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// the call inside `spawn_blocking` even though portable-pty's resize
 		// is nominally fast - SIGWINCH delivery can stall briefly when the
 		// child shell is ptrace-frozen or mid-syscall.
-		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 			Master.lock().resize(Size).map_err(|Error| Error.to_string())
 		}).await
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!("resize join error: {}", Error),
 			}
 		})?
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!("PTY resize failed: {}", Error),
 			}
 		})?;
@@ -1491,7 +1491,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireProviderHandle(ProviderHandle)?;
 
 		let Registration = ProviderRegistrationDTO {
@@ -1501,7 +1501,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			Options:None,
 
-			ProviderType:ProviderType::Enum::TerminalProfile,
+			ProviderType:ProviderType::DTOProviderType::TerminalProfile,
 
 			Selector:json!({ "handle": ProviderHandle }),
 
@@ -1532,7 +1532,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireProviderHandle(ProviderHandle)?;
 
 		let Registration = ProviderRegistrationDTO {
@@ -1542,7 +1542,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			Options:None,
 
-			ProviderType:ProviderType::Enum::TerminalLink,
+			ProviderType:ProviderType::DTOProviderType::TerminalLink,
 
 			Selector:json!({ "handle": ProviderHandle }),
 
@@ -1572,7 +1572,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireProviderHandle(ProviderHandle)?;
 		crate::MainThreadWrite!(
 			self.ApplicationState
@@ -1599,7 +1599,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireProviderHandle(ProviderHandle)?;
 		crate::MainThreadWrite!(
 			self.ApplicationState
@@ -1759,12 +1759,12 @@ fn IsStockTerminalOwner() -> bool {
 		.is_ok()
 }
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
-	Services::Surface::{Terminal, Terminal::Provider::Trait as _},
+	Services::Surface::{Terminal, Terminal::Provider::TerminalProviderTrait as _},
 };
 use async_trait::async_trait;
 use parking_lot::Mutex;
@@ -1784,7 +1784,7 @@ use tokio::sync::mpsc as TokioMPSC;
 use super::super::{
 	super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	Extensions::{
-		ExtensionTerminal::Struct as ExtensionTerminal,
+		ExtensionTerminal::ExtensionsExtensionTerminal as ExtensionTerminal,
 		ExtensionTerminalMap::Fn as ExtensionTerminalMap,
 		ForgetExtHostTerminal::Fn as ForgetExtHostTerminal,
 		HostIDForExtHostTerminal::Fn as HostIDForExtHostTerminal,
@@ -1811,8 +1811,8 @@ use super::super::Output::ForgetTerminalOutputBuffer::Fn as ForgetTerminalOutput
 use super::super::Output::RemoveTerminalOutputBuffer::Fn as RemoveTerminalOutputBuffer;
 use crate::{
 	ApplicationState::DTO::{
-		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
@@ -1834,7 +1834,7 @@ mod TerminalFanoutPayloadTests {
 		assert_eq!(DataString, "a\u{fffd}b");
 
 		assert_eq!(
-			serde_json::to_value(TerminalDataEvent::Struct {
+			serde_json::to_value(TerminalDataEvent::ImplTerminalProviderTerminalDataEvent {
 				data:DataString.as_ref(),
 				id:7
 			})
@@ -1855,7 +1855,7 @@ mod TerminalFanoutPayloadTests {
 		assert!(matches!(DataString, std::borrow::Cow::Borrowed(_)));
 
 		assert_eq!(
-			serde_json::to_value(TerminalDataEvent::Struct {
+			serde_json::to_value(TerminalDataEvent::ImplTerminalProviderTerminalDataEvent {
 				data:DataString.as_ref(),
 				id:42
 			})

@@ -1,7 +1,7 @@
 //! # LibraryMountain::RPC::Generated::Family::Resolve: classify and render a method surface
 
 use crate::RPC::Dispatch::{
-	Outcome::Enum as Outcome,
+	Outcome::DispatchOutcomeEnum as Outcome,
 	Resolve_Method::Fn as Resolve_Method,
 };
 

@@ -245,7 +245,7 @@ use tauri::http::{
 use super::{
 	super::State::{
 		Cache::{
-			CacheEntry::Struct as CacheEntry,
+			CacheEntry::CacheCacheEntry as CacheEntry,
 			GetCached,
 			InitCache,
 			SetCached,

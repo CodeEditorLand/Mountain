@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::MementoMap: default-mode memento map selection
 
-impl Struct {
+impl StateConfigurationState {
 	/// Borrows the default-mode memento map for `Scope`.
 	pub(crate) fn MementoMap(
 		&self,
@@ -19,6 +19,6 @@ use bbtree::BBTreeMap;
 use serde_json::Value;
 
 use crate::ApplicationState::State::ConfigurationState::{
-	MementoChange::Scope::Enum as MementoScope,
-	Struct,
+	MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
+	StateConfigurationState,
 };

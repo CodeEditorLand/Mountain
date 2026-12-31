@@ -14,7 +14,7 @@ use super::{
 	super::State::{
 		Cache::Fn as Cache,
 		CacheCapacity::Const as CacheCapacity,
-		Entry::Struct as Entry,
+		Entry::StateEntryRowType as Entry,
 	},
 	Get::Fn as Get,
 	KeyOf::Fn as KeyOf,

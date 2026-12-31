@@ -41,7 +41,7 @@ pub async fn MountainWorkSpaceCloseAllFolders(
 	dev_log!("lifecycle", "[WorkSpaceFolderCommand] All folders closed");
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"BinaryIPC:WorkSpaceFolderCommand",
 		),
 	)
@@ -54,7 +54,7 @@ use tauri::{AppHandle, State};
 
 use crate::{
 	ApplicationState::State::{
-		ApplicationState::Struct as ApplicationState,
+		ApplicationState::StateApplicationState as ApplicationState,
 		WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
 	},
 	dev_log,

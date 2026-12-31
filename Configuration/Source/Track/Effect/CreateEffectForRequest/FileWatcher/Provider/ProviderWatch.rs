@@ -3,7 +3,7 @@
 /// One provider-scheme watch started through the ext host's `$watch`.
 #[derive(Clone)]
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher)
-struct Struct
+struct ProviderProviderWatch
 {
 	/// Ext-host session (random `f64`) used for `$onFileEvent` delivery.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) Session:

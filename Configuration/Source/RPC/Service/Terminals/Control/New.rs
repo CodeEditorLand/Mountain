@@ -1,8 +1,8 @@
 //! # LibraryMountain::RPC::Service::Terminals::New: terminal handle constructor
 
-impl Struct {
+impl ServiceTerminalsRow {
 	/// Creates a new terminal service handle.
 	pub fn new() -> Self { Self { Provider:None } }
 }
 
-use super::super::Struct;
+use super::super::ServiceTerminalsRow;

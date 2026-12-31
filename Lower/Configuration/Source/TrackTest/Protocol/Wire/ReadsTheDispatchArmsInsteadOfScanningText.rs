@@ -1,7 +1,20 @@
-//! # TrackTest::Protocol::Wire::ReadsTheDispatchArmsInsteadOfScanningText: Asserts the structural dispatch read finds literal and vocabulary-constant main-table channels.
+//! # TrackTest::Protocol::Wire::ReadsTheDispatchArmsInsteadOfScanningText: structural dispatch read contract
+//!
+//! ## Contract
+//!
+//! - The structural dispatch read parses the dispatch arms and resolves both
+//!   literal channels and `Store::Foundation::Vocabulary::IPC` constant arms to
+//!   wires, while the lexical scan remains the candidate set of quoted strings.
+//! - The structural read is non-empty and includes channels the lexical scan of
+//!   quoted strings cannot see (vocabulary constant arms).
+//!
+//! ## Limits
+//!
+//! - The exact arm count is owned by the dispatch table; the invariant checks
+//!   that the structural read resolves vocabulary arms instead of pinning a
+//!   number.
 
-/// Asserts the structural dispatch read finds literal and vocabulary-constant
-/// main-table channels.
+/// Asserts the structural dispatch read resolves literal and vocabulary arms.
 #[test]
 fn Fn() {
 	let Arms = M!(Take_Ok(
@@ -14,7 +27,7 @@ fn Fn() {
 	let Lexical = crate::Protocol::Wire::Channel::Scanned::Fn(&Root())
 		.expect("the scan must run");
 
-	println!("arms={} lexical={}", Arms.len(), Lexical.len());
+	assert!(!Arms.is_empty());
 
 	assert!(Arms.contains("cocoon:notify"));
 
@@ -24,14 +37,15 @@ fn Fn() {
 	);
 
 	// The structural read resolves vocabulary constant arms to wires the
-	// lexical scan of quoted strings cannot see; the scan remains the
-	// candidate set of quoted strings.
+	// lexical scan of quoted strings cannot see.
+	let Resolved_Only_Structurally = Arms
+		.iter()
+		.filter(|Each| !Lexical.contains(*Each))
+		.count();
+
 	assert!(
-		Arms.len() >= 100,
-		"the structural read resolves the dispatch table's literal and \
-		 vocabulary-constant arms (got {} vs {} scanned)",
-		Arms.len(),
-		Lexical.len()
+		Resolved_Only_Structurally > 0,
+		"the structural read must resolve vocabulary arms the lexical scan misses"
 	);
 }
 

@@ -13,4 +13,4 @@ fn Fn() {
 	assert_eq!(Exact::Fn::Fn(&Form), vec!["kept".to_string()]);
 }
 
-use crate::Track::Predicate::{Enum::Type as Predicate, Exact};
+use crate::Track::Predicate::{Enum::TrackPredicateType as Predicate, Exact};

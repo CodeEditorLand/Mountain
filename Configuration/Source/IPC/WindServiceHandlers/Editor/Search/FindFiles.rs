@@ -74,6 +74,6 @@ use crate::{
 		ArgBool::Fn as ArgBool,
 		ArgBoolTrue::Fn as ArgBoolTrue,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Search,
 };

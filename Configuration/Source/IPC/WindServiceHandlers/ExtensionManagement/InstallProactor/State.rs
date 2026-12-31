@@ -72,7 +72,7 @@ use Reactor::{
 use tokio::sync::{broadcast, oneshot};
 
 use super::{
-	Config::Config,
+	Config::Configuration,
 	Event::{
 		CompletionEvent,
 		FlightView,
@@ -91,7 +91,7 @@ use super::{
 /// State shared by the `Runtime` handle and the `InstallProactor` actor.
 pub(crate) struct Shared_State {
 	/// Sanitized bounds and deadlines fixed at construction.
-	pub(crate) config:Config,
+	pub(crate) config:Configuration,
 
 	/// The one coordinator guarded for short synchronous transitions.
 	pub(crate) coordinator:Mutex<Coordinator>,
@@ -214,7 +214,7 @@ pub(crate) struct Coordinator {
 
 impl Coordinator {
 	/// Build an empty coordinator with a zeroed ledger ring.
-	pub(crate) fn New(config:&Config) -> Self {
+	pub(crate) fn New(config:&Configuration) -> Self {
 		Self {
 			active:BBTreeMap::new(),
 
@@ -262,7 +262,7 @@ impl Coordinator {
 	/// Push one bounded ledger entry and count an eviction.
 	pub(crate) fn Record(&mut self, entry:LedgerEntry) {
 		if self.ledger.push(entry).is_some() {
-			self.counters.ledger_dropped += 1;
+			self.counters.ledger_dropped += Common::Notice::ContainerCount::One();
 		}
 	}
 
@@ -322,19 +322,19 @@ impl Coordinator {
 		let flight_key = flight.key.clone();
 
 		match label {
-			OutcomeLabel::Delivered => self.counters.completed += 1,
+			OutcomeLabel::Delivered => self.counters.completed += Common::Notice::ContainerCount::One(),
 
-			OutcomeLabel::Failed => self.counters.failed += 1,
+			OutcomeLabel::Failed => self.counters.failed += Common::Notice::ContainerCount::One(),
 
-			OutcomeLabel::Degraded => self.counters.degraded += 1,
+			OutcomeLabel::Degraded => self.counters.degraded += Common::Notice::ContainerCount::One(),
 
-			OutcomeLabel::Gap => self.counters.gaps += 1,
+			OutcomeLabel::Gap => self.counters.gaps += Common::Notice::ContainerCount::One(),
 
-			OutcomeLabel::Cancelled => self.counters.cancelled += 1,
+			OutcomeLabel::Cancelled => self.counters.cancelled += Common::Notice::ContainerCount::One(),
 
-			OutcomeLabel::TimedOut => self.counters.timed_out += 1,
+			OutcomeLabel::TimedOut => self.counters.timed_out += Common::Notice::ContainerCount::One(),
 
-			OutcomeLabel::Stale => self.counters.stale += 1,
+			OutcomeLabel::Stale => self.counters.stale += Common::Notice::ContainerCount::One(),
 		}
 
 		self.Record(LedgerEntry {
@@ -396,7 +396,7 @@ impl Coordinator {
 
 		out:&mut Outbox<CompletionEvent>,
 	) {
-		self.counters.stale += 1;
+		self.counters.stale += Common::Notice::ContainerCount::One();
 
 		let detail = Some(String::from(
 			"completion rejected: stale or unknown request key",
@@ -441,7 +441,7 @@ impl Coordinator {
 
 		operations:Option<&Operations<Reply, Failure>>,
 
-		config:&Config,
+		config:&Configuration,
 
 		latest:&Latest<Arc<Snapshot>>,
 
@@ -564,7 +564,7 @@ impl Coordinator {
 		match decision {
 			Decision::Start_Commit { work, plan } => {
 				let Some(operations) = operations else {
-					self.counters.commit_failures += 1;
+					self.counters.commit_failures += Common::Notice::ContainerCount::One();
 
 					if let Some(flight) = self.Remove_Active(&flight_key) {
 						self.Settle(
@@ -587,7 +587,7 @@ impl Coordinator {
 				};
 
 				let Some(commit) = work.commit.clone() else {
-					self.counters.commit_failures += 1;
+					self.counters.commit_failures += Common::Notice::ContainerCount::One();
 
 					if let Some(flight) = self.Remove_Active(&flight_key) {
 						self.Settle(
@@ -646,7 +646,7 @@ impl Coordinator {
 
 						self.active_commits += 1;
 
-						self.counters.commits_started += 1;
+						self.counters.commits_started += Common::Notice::ContainerCount::One();
 
 						self.Publish(latest);
 
@@ -672,7 +672,7 @@ impl Coordinator {
 							},
 						};
 
-						self.counters.commit_failures += 1;
+						self.counters.commit_failures += Common::Notice::ContainerCount::One();
 
 						if let Some(flight) = self.Remove_Active(&flight_key) {
 							self.Settle(
@@ -715,7 +715,7 @@ impl Coordinator {
 
 		operations:Option<&Operations<Reply, Failure>>,
 
-		config:&Config,
+		config:&Configuration,
 
 		latest:&Latest<Arc<Snapshot>>,
 
@@ -746,7 +746,7 @@ impl Coordinator {
 
 					self.active_prepares += 1;
 
-					self.counters.admitted += 1;
+					self.counters.admitted += Common::Notice::ContainerCount::One();
 
 					changed = true;
 				},
@@ -774,7 +774,7 @@ impl Coordinator {
 
 		operations:&Operations<Reply, Failure>,
 
-		config:&Config,
+		config:&Configuration,
 	) -> Result<RequestKey, Outcome> {
 		match Admit_Prepare(operations, &flight.work, config) {
 			Ok(request_key) => {
@@ -788,9 +788,9 @@ impl Coordinator {
 
 				self.active_prepares += 1;
 
-				self.counters.submitted += 1;
+				self.counters.submitted += Common::Notice::ContainerCount::One();
 
-				self.counters.admitted += 1;
+				self.counters.admitted += Common::Notice::ContainerCount::One();
 
 				Ok(request_key)
 			},
@@ -816,7 +816,7 @@ impl Coordinator {
 
 		let detail = Some(String::from("cancelled while queued"));
 
-		self.counters.cancelled += 1;
+		self.counters.cancelled += Common::Notice::ContainerCount::One();
 
 		self.Record(LedgerEntry {
 			key:Some(flight.key.clone()),
@@ -874,7 +874,7 @@ impl Coordinator {
 		while let Some(flight) = self.queue.pop_front() {
 			let detail = Some(String::from("cancelled while queued"));
 
-			self.counters.cancelled += 1;
+			self.counters.cancelled += Common::Notice::ContainerCount::One();
 
 			self.Record(LedgerEntry {
 				key:Some(flight.key.clone()),
@@ -932,7 +932,7 @@ fn Admit_Prepare(
 
 	work:&Work,
 
-	config:&Config,
+	config:&Configuration,
 ) -> Result<RequestKey, Outcome> {
 	let prepare:Prepare_Handler = work.prepare.clone();
 

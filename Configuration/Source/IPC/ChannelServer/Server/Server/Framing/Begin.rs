@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerServer {
 	/// Consumes one raw frame and returns the next action.
 	///
 	/// # Errors
@@ -97,4 +97,4 @@ impl Struct {
 }
 
 use super::*;
-use crate::IPC::ChannelServer::Server::Begin::Enum as BeginAction;
+use crate::IPC::ChannelServer::Server::Begin::ServerBegin as BeginAction;

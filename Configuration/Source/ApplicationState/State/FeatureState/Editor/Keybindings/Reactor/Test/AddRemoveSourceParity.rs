@@ -145,4 +145,4 @@ fn Fn() {
 	});
 }
 
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct as KeybindingState;
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow as KeybindingState;

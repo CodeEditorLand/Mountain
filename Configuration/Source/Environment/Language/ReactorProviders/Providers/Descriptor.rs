@@ -8,7 +8,7 @@ use super::{Gap::Gap, RegistrationWire::RegistrationWire};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Descriptor {
 	/// Provider kind from `Common::LanguageFeature::DTO::ProviderType`.
-	pub kind:ProviderType::Enum,
+	pub kind:ProviderType::DTOProviderType,
 
 	/// Stable debug label of `kind` (`"Hover"`, `"Completion"`, ...).
 	pub label:String,

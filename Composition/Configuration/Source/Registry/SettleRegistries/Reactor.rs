@@ -674,12 +674,12 @@ fn Store_Fingerprint(Knowledge:&Path) -> Option<String> {
 	let mut Parts:Vec<String> = Vec::new();
 
 	for One in Store::Foundation::Family::All::Fn() {
-		let Some(Projection) = One.Projection else {
+		let Some(Projection) = One.Projection() else {
 			continue;
 		};
 
 		let Digest =
-			Snapshot.Stored_Digest(Projection).ok()?.unwrap_or_default();
+			Snapshot.Stored_Digest(&Projection).ok()?.unwrap_or_default();
 
 		Parts.push(format!("{Projection}\t{Digest}"));
 	}
@@ -772,7 +772,7 @@ pub(crate) fn Manager_For(Context:&Context) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		&Context.Dir,
 
-		Hosted::Cache::Policy::Struct::Persistent()
+		Hosted::Cache::Policy::CachePolicyRow::Persistent()
 			.With_Limits(Context.Limits),
 	)
 }
@@ -1072,7 +1072,7 @@ fn Valid_Name(Name:&str) -> bool {
 
 use std::{path::{Path, PathBuf}, sync::OnceLock};
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 #[cfg(test)]
 mod Tests {

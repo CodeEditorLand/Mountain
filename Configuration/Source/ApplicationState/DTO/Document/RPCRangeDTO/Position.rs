@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::Position: Position
 
-impl Struct {
+impl DocumentRPCRangeDTORowType {
 	/// Creates an empty range at a specific position.
 	///
 	/// # Errors
@@ -14,4 +14,4 @@ impl Struct {
 
 use serde::Deserialize;
 
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::DocumentRPCRangeDTORowType;

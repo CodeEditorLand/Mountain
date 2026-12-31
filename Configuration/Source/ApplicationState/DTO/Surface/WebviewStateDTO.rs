@@ -21,7 +21,7 @@
 /// `ApplicationState`.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct SurfaceWebviewStateDTO {
 	/// A unique UUID handle for this Webview instance.
 	pub Handle:String,
 
@@ -34,7 +34,7 @@ pub struct Struct {
 	pub Title:String,
 
 	/// The content and security options for the Webview's content.
-	pub ContentOptions:DTO::Struct,
+	pub ContentOptions:DTO::WebviewDTORow,
 
 	/// The options controlling the behavior of the Webview panel itself.
 	// DTO: WebviewPanelOptionsDTO

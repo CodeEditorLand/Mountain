@@ -30,13 +30,13 @@
 /// Holds either a native (Rust) provider or metadata for a proxied (extension)
 /// provider. Not serialisable because `Provider` holds `Arc<dyn Trait>`.
 #[derive(Clone)]
-pub struct Struct {
+pub struct SurfaceTreeViewStateDTO {
 	/// The unique identifier for this tree view.
 	pub ViewIdentifier:String,
 
 	/// A reference to the native provider, if one exists for this view.
 	/// This will be `None` for extension-provided (proxied) tree views.
-	pub Provider:Option<Arc<dyn TreeView::Provider::Trait + Send + Sync>>,
+	pub Provider:Option<Arc<dyn TreeView::Provider::TreeViewProviderTrait + Send + Sync>>,
 
 	/// The identifier of the sidecar process that hosts the provider logic.
 	/// This will be `Some` for extension-provided (proxied) tree views.
@@ -102,4 +102,4 @@ pub mod IsProxy;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-use Common::{TreeView, TreeView::Provider::Trait as _};
+use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};

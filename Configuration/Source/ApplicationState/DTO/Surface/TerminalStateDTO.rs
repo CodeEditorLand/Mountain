@@ -30,7 +30,7 @@
 /// implement `Debug`. The manual impl prints the master handle as an opaque
 /// placeholder so the surrounding struct remains `Debug`-printable.
 #[derive(Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct SurfaceTerminalStateDTO {
 	// --- Identifiers ---
 	/// Unique terminal identifier
 	pub Identifier:u64,
@@ -89,13 +89,13 @@ pub struct Struct {
 	/// Master PTY handle kept alive for `Resize` and for ownership semantics
 	/// (dropping the master closes the slave, terminating the shell).
 	#[serde(skip)]
-	pub PTYMaster:Option<PTYMasterHandle::Type>,
+	pub PTYMaster:Option<PTYMasterHandle::TerminalStateDTOPTYMasterHandle>,
 
 	/// Duplicated killer handle for the spawned shell. Kept in state so
 	/// `DisposeTerminal` can terminate the child while the wait task owns the
 	/// original `Child`.
 	#[serde(skip)]
-	pub ProcessKiller:Option<ProcessKillerHandle::Type>,
+	pub ProcessKiller:Option<ProcessKillerHandle::TerminalStateDTOProcessKillerHandle>,
 
 	/// Whether the workbench has announced `localPty:start` for this terminal.
 	/// While false, PTY output is buffered but not emitted to Sky, because the

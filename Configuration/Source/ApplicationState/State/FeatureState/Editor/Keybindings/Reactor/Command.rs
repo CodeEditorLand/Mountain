@@ -2,7 +2,7 @@
 
 use tokio::sync::oneshot;
 
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp;
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::KeybindingsResolvedKeybindingStamp as ResolvedKeybindingStamp;
 
 /// Typed commands accepted by the keybinding-state reactor.
 pub enum Command {

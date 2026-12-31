@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerServer {
 	/// Clears listeners, in-flight promises and pending client responses.
 	pub fn Dispose(&mut self) {
 		self.Listeners.clear();

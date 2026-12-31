@@ -5,7 +5,7 @@ pub(crate) async fn Fn(env:&MountainEnvironment) -> String {
 	match env
 		.GetConfigurationValue(
 			Some("workbench.colorTheme".to_string()),
-			Overrides::Struct::default(),
+			Overrides::DTOOverrides::default(),
 		)
 		.await
 	{
@@ -25,7 +25,7 @@ pub(crate) async fn Fn(env:&MountainEnvironment) -> String {
 	}
 }
 
-use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
+use Common::Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _};
 use serde_json::Value;
 
 use super::{

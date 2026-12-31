@@ -4,7 +4,7 @@
 /// optional context lines.
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
+pub(crate) struct TypesTextMatchRowType {
 	/// Matching line text, trimmed of its newline and capped at 512 bytes.
 	pub(crate) preview:String,
 
@@ -41,7 +41,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::{Captures as _, Matcher};
@@ -61,7 +61,7 @@ use tauri::Emitter;
 
 use super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
-	CaptureGroup::Struct as CaptureGroup,
-	ColumnRange::Struct as ColumnRange,
+	CaptureGroup::TypesCaptureGroupRowType as CaptureGroup,
+	ColumnRange::TypesColumnRangeRowType as ColumnRange,
 };
 use crate::dev_log;

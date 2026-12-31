@@ -71,6 +71,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-	Core::State::Struct as MainThreadState,
-	Features::ChatState::Struct as ChatState,
+	Core::State::CoreStateRow as MainThreadState,
+	Features::ChatState::FeaturesChatState as ChatState,
 };

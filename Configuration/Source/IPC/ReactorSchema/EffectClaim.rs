@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Every row of the generated `EffectClaims::Rows` table is registered under
+//! - Every row of the projected `EffectClaims::All()` rows is registered under
 //!   id = `Method`; an absent id becomes plane `Unknown`, mechanism
 //!   `EffectClaim`, namespace = `Domain`, name = `Method`, no signature, the
 //!   conservative unknown contract, empty provider and source
@@ -33,7 +33,11 @@ pub fn Collect(
 
 	Provenance:&mut ProvenanceMap,
 ) {
-	for &(Domain, Method, _Kind) in crate::EffectClaims::Rows {
+	for &Row in crate::EffectClaims::All() {
+		let Domain = crate::EffectClaims::Domain_Of(Row);
+
+		let (Method, _Kind) = crate::EffectClaims::Method_Of(Row);
+
 		Provenance.record(
 			Method,
 			Sources::EffectClaim,

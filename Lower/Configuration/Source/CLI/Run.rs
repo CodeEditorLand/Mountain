@@ -27,9 +27,9 @@
 /// # Errors
 ///
 /// Returns a message when the verb is absent or the observation fails.
-pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
+pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<(), String> {
 	match Verb {
-		Some(Enum::Observe { MountainRoot, Out, EditorRoot }) => {
+		Some(CLIVerbEnum::Observe { MountainRoot, Out, EditorRoot }) => {
 			crate::CLI::RunObserve::Fn(
 				&MountainRoot,
 				&Out,
@@ -45,4 +45,4 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 	}
 }
 
-use crate::CLI::Verb::Enum;
+use crate::CLI::Verb::CLIVerbEnum;

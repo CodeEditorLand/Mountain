@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::StoreImmediatelyMementoValue: StoreImmediatelyMementoValue
 
-impl Struct {
+impl StateConfigurationState {
 	/// VS Code `storeImmediately`: writes `Value` under `Key` in `Scope`
 	/// (recording `Target` metadata), or removes the key when `Value` is
 	/// `None`, then awaits `FlushMemento` so persistence hooks run before
@@ -37,8 +37,8 @@ impl Struct {
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Scope::Enum as MementoScope,
+		Scope::MementoChangeScopeEnum as MementoScope,
 		Target::Enum as MementoTarget,
 	},
-	Struct,
+	StateConfigurationState,
 };

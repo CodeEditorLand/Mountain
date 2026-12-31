@@ -1,9 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::LocalPathOfURL: leaf
 
 /// Maps a `URL` with the `file` scheme to a native path.
-pub(crate) fn Fn(URI:&Url) -> Result<PathBuf, Error_Common::Enum> {
+pub(crate) fn Fn(URI:&Url) -> Result<PathBuf, Error_Common::ErrorCommon> {
 	URI.to_file_path().map_err(|_| {
-		Error_Common::Enum::InvalidArgument {
+		Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"URI".to_string(),
 
 			Reason:"Cannot convert file URI to a native path".to_string(),

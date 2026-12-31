@@ -135,7 +135,7 @@ pub(crate) async fn Fn(
 
 			if Breakpoints.is_empty() {
 				return Some(Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Debug:AddBreakpoints:Empty",
 					),
 				));
@@ -178,7 +178,7 @@ pub(crate) async fn Fn(
 
 			if Breakpoints.is_empty() {
 				return Some(Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Debug:RemoveBreakpoints:Empty",
 					),
 				));
@@ -337,7 +337,7 @@ pub(crate) async fn Fn(
 				.await;
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Debug:UnregisterConfigurationProvider",
 				),
 			))
@@ -403,7 +403,7 @@ pub(crate) async fn Fn(
 				.await;
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Debug:UnregisterDescriptorFactory",
 				),
 			))
@@ -474,7 +474,7 @@ pub(crate) async fn Fn(
 			}
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Debug:UnregisterTrackerFactory",
 				),
 			))
@@ -529,7 +529,7 @@ pub(crate) async fn Fn(
 		// entry; acknowledge it so the extension host is not refused.
 		"debug.unregisterEvent" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Debug:UnregisterEvent",
 				),
 			))
@@ -542,6 +542,6 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use Common::Debug::Trait as _;
+use Common::Debug::ContractDebug as _;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

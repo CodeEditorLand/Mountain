@@ -1,10 +1,10 @@
-//! # LibraryMountain::IPC::ReactorConformance::DomainCommands: behavioural conformance for ReactorDomainCommands
+//! # LibraryMountain::IPC::ReactorConformance::DomainCommands: behavioural conformance for the domain command slice
 //!
 //! ## Contract
 //!
 //! - With `ReactorDomainCommands`, builds one behavioural suite named
 //!   `"DomainCommands::DescriptorsAndProactor"` for family `"DomainCommands"`.
-//!   Every check derives its rows from the live `Descriptor::All::Fn()` table
+//!   Every check derives its rows from the live `CommandDescriptor::All::Domain::Fn()` table
 //!   and never hard-codes a row count or a wire list.
 //! - `DomainCommands::Descriptors` checks that every row has non-empty wire,
 //!   capability, target and result layout, the `ReactorDomainCommands` feature
@@ -37,7 +37,7 @@
 //!   `Route::Legacy` and makes every dispatch entry return `None` before
 //!   decoding, that `Unavailable`/`Degraded` plans answer their documented
 //!   structured errors, and that unknown wires return `None` everywhere.
-//! - `DomainCommands::Proactor` exercises `DomainProactor` directly and through
+//! - `DomainCommands::Proactor` exercises `Proactor` directly and through
 //!   `Reactor::Actor::spawn_proactor`: one completion fulfils its reply and
 //!   emits one `Completed` event, sequentially sent completions deliver replies
 //!   and events in FIFO order, concurrent completions fulfil each own reply and
@@ -109,23 +109,24 @@ mod Active {
 			Runtime::Run as Shared_Run,
 			State::Check::Fn as Verify,
 		},
-		ReactorDomainCommands::{
+		CommandDescriptor::{
+			All,
+			ArgKind,
+			ArgSource,
+			ArgSpec,
+			CommandDescriptor,
+			Context,
+			Find,
+			Lane,
+			ResultKind,
+		},
+		CommandRuntime::{
 			Decode,
-			Descriptor::{
-				All,
-				ArgKind,
-				ArgSource,
-				ArgSpec,
-				CommandDescriptor,
-				Context,
-				Find,
-				Lane,
-				ResultKind,
-			},
 			Dispatch as Command_Dispatch,
-			DomainProactor::{Completion, Event, Struct as DomainProactor},
 			ExecutionContext,
 			Plan as CommandPlan,
+			Proactor::{Completion, Event, Struct as Proactor_Struct},
+			Slice,
 		},
 	};
 
@@ -144,13 +145,13 @@ mod Active {
 	const Proactor_Surface:&str = "DomainCommands::Proactor";
 
 	/// A valid minimal value for one declared argument kind.
-	fn Valid(Spec:&ArgSpec::Struct) -> Value {
+	fn Valid(Spec:&ArgSpec::ArgumentSpec) -> Value {
 		match Spec.kind {
-			ArgKind::Enum::String
-			| ArgKind::Enum::Path
-			| ArgKind::Enum::Content => json!("land-conformance"),
+			ArgKind::ArgumentKind::String
+			| ArgKind::ArgumentKind::Path
+			| ArgKind::ArgumentKind::Content => json!("land-conformance"),
 
-			ArgKind::Enum::JSON => {
+			ArgKind::ArgumentKind::JSON => {
 				if Spec.required {
 					json!("land-conformance")
 				} else {
@@ -158,16 +159,16 @@ mod Active {
 				}
 			},
 
-			ArgKind::Enum::Bool => json!(false),
+			ArgKind::ArgumentKind::Bool => json!(false),
 
-			ArgKind::Enum::Number => json!(1),
+			ArgKind::ArgumentKind::Number => json!(1),
 		}
 	}
 
 	/// Writes `Raw` at the positional or object slot `Spec` declares.
-	fn Place(Slots:&mut Vec<Value>, Spec:&ArgSpec::Struct, Raw:Value) {
+	fn Place(Slots:&mut Vec<Value>, Spec:&ArgSpec::ArgumentSpec, Raw:Value) {
 		match Spec.source {
-			ArgSource::Enum::Positional(Index) => {
+			ArgSource::ArgumentSource::Positional(Index) => {
 				if Slots.len() <= Index {
 					Slots.resize(Index + 1, Value::Null);
 				}
@@ -175,7 +176,7 @@ mod Active {
 				Slots[Index] = Raw;
 			},
 
-			ArgSource::Enum::Named(Key) => {
+			ArgSource::ArgumentSource::Named(Key) => {
 				if Slots.is_empty() {
 					Slots.push(Value::Object(Map::new()));
 				}
@@ -190,7 +191,7 @@ mod Active {
 					.insert(Key.to_string(), Raw);
 			},
 
-			ArgSource::Enum::Field { index, key } => {
+			ArgSource::ArgumentSource::Field { index, key } => {
 				if Slots.len() <= index {
 					Slots.resize(index + 1, Value::Null);
 				}
@@ -209,7 +210,7 @@ mod Active {
 
 	/// Builds minimal valid arguments for every declared argument of
 	/// `Descriptor`.
-	fn Valid_Args(Descriptor:&CommandDescriptor::Struct) -> Vec<Value> {
+	fn Valid_Args(Descriptor:&CommandDescriptor::CommandDescriptor) -> Vec<Value> {
 		let mut Slots:Vec<Value> = Vec::new();
 
 		for Spec in Descriptor.args {
@@ -222,7 +223,7 @@ mod Active {
 	/// Builds arguments that fail the descriptor's own decode validation and
 	/// the argument-name fragment the structured error must contain.
 	fn Malformed(
-		Descriptor:&CommandDescriptor::Struct,
+		Descriptor:&CommandDescriptor::CommandDescriptor,
 	) -> Option<(Vec<Value>, &'static str)> {
 		if let Some(Required) =
 			Descriptor.args.iter().find(|Spec| Spec.required)
@@ -231,13 +232,13 @@ mod Active {
 		}
 
 		let Spec = Descriptor.args.iter().find(|Spec| {
-			matches!(Spec.kind, ArgKind::Enum::String | ArgKind::Enum::Number)
+			matches!(Spec.kind, ArgKind::ArgumentKind::String | ArgKind::ArgumentKind::Number)
 		})?;
 
 		let Wrong = match Spec.kind {
-			ArgKind::Enum::String => json!(42),
+			ArgKind::ArgumentKind::String => json!(42),
 
-			ArgKind::Enum::Number => json!("not-a-number"),
+			ArgKind::ArgumentKind::Number => json!("not-a-number"),
 
 			_ => return None,
 		};
@@ -327,7 +328,7 @@ mod Active {
 
 						assert_eq!(
 							Descriptor.result,
-							ResultKind::Enum::JSON,
+							ResultKind::ReactorDescriptorResultKind::JSON,
 							"{Wire}: result encoding must be JSON"
 						);
 
@@ -384,7 +385,7 @@ mod Active {
 
 						assert_eq!(
 							Descriptor.lane,
-							Lane::Enum::from(Descriptor.channel.Priority()),
+							Lane::ReactorDescriptorLaneEnum::from(Descriptor.channel.Priority()),
 							"{Wire}: lane must derive from the channel priority"
 						);
 
@@ -412,7 +413,7 @@ mod Active {
 				|| {
 					let Descriptors = All::Fn();
 
-					let Available = CommandPlan::Available::Fn();
+					let Available = CommandPlan::Available::Fn::<Slice::Domain>();
 
 					let mut Distinct:BBTreeSet<Capability> = BBTreeSet::new();
 
@@ -450,7 +451,7 @@ mod Active {
 				|| {
 					let Descriptors = All::Fn();
 
-					let Requirements = CommandPlan::Requirements::Fn();
+					let Requirements = CommandPlan::Requirements::Fn::<Slice::Domain>();
 
 					assert_eq!(
 						Requirements.len(),
@@ -482,9 +483,9 @@ mod Active {
 				|| {
 					let Descriptors = All::Fn();
 
-					let First = CommandPlan::Current::Fn();
+					let First = CommandPlan::Current::Fn::<Slice::Domain>();
 
-					let Second = CommandPlan::Current::Fn();
+					let Second = CommandPlan::Current::Fn::<Slice::Domain>();
 
 					assert!(
 						std::ptr::eq(First, Second),
@@ -492,8 +493,8 @@ mod Active {
 					);
 
 					let Assembled = CapabilityPlan::assemble(
-						&CommandPlan::Requirements::Fn(),
-						&CommandPlan::Available::Fn(),
+						&CommandPlan::Requirements::Fn::<Slice::Domain>(),
+						&CommandPlan::Available::Fn::<Slice::Domain>(),
 					);
 
 					assert_eq!(
@@ -512,21 +513,21 @@ mod Active {
 				},
 			),
 			Verify("coverage-consistent", Plan_Surface, super::Family, || {
-				let Current = CommandPlan::Current::Fn();
+				let Current = CommandPlan::Current::Fn::<Slice::Domain>();
 
 				let Coverage = Current.coverage();
 
 				let Resolutions = Current.resolutions();
 
 				assert_eq!(
-					Coverage.total,
-					Resolutions.len(),
+					Coverage.total.Value(),
+					Resolutions.len() as u64,
 					"coverage total must equal the planned resolutions"
 				);
 
 				assert_eq!(
-					Coverage.total,
-					Current.len(),
+					Coverage.total.Value(),
+					Current.len() as u64,
 					"plan len must equal the planned resolutions"
 				);
 
@@ -551,31 +552,31 @@ mod Active {
 					.count();
 
 				assert_eq!(
-					Coverage.available, Native,
+					Coverage.available.Value(), Native as u64,
 					"coverage available count"
 				);
 
-				assert_eq!(Coverage.legacy, Legacy, "coverage legacy count");
+				assert_eq!(Coverage.legacy.Value(), Legacy as u64, "coverage legacy count");
 
 				assert_eq!(
-					Coverage.degraded, Degraded,
+					Coverage.degraded.Value(), Degraded as u64,
 					"coverage degraded count"
 				);
 
 				assert_eq!(
-					Coverage.unavailable, Unavailable,
+					Coverage.unavailable.Value(), Unavailable as u64,
 					"coverage unavailable count"
 				);
 
 				assert_eq!(
-					Coverage.missing,
-					Coverage.total - Coverage.available,
+					Coverage.missing.Value(),
+					Coverage.total.Value() - Coverage.available.Value(),
 					"coverage missing count"
 				);
 
 				assert_eq!(
-					Coverage.fallback,
-					Coverage.legacy + Coverage.degraded,
+					Coverage.fallback.Value(),
+					Coverage.legacy.Value() + Coverage.degraded.Value(),
 					"coverage fallback count"
 				);
 
@@ -588,16 +589,16 @@ mod Active {
 				);
 
 				assert_eq!(
-					Coverage.missing, 0,
+					Coverage.missing.Value(), 0,
 					"default plan must miss no descriptor capability: {:?}",
 					Coverage.missing_capabilities
 				);
 
-				assert_eq!(Coverage.legacy, 0);
+				assert_eq!(Coverage.legacy.Value(), 0);
 
-				assert_eq!(Coverage.degraded, 0);
+				assert_eq!(Coverage.degraded.Value(), 0);
 
-				assert_eq!(Coverage.unavailable, 0);
+				assert_eq!(Coverage.unavailable.Value(), 0);
 
 				assert!(
 					Coverage.is_complete(),
@@ -616,7 +617,7 @@ mod Active {
 
 					let Args = Valid_Args(Descriptor);
 
-					let Decoded = Decode::Fn::Fn(Wire, &Args)
+					let Decoded = Decode::Fn::Fn::<Slice::Domain>(Wire, &Args)
 						.unwrap_or_else(|Error| {
 							panic!(
 								"{Wire}: valid arguments must decode: {Error}"
@@ -641,7 +642,7 @@ mod Active {
 					);
 
 					if Descriptor.args.is_empty() {
-						let Extra = Decode::Fn::Fn(
+						let Extra = Decode::Fn::Fn::<Slice::Domain>(
 							Wire,
 							&[json!({ "ignored":true }), json!(7)],
 						)
@@ -676,7 +677,7 @@ mod Active {
 							continue;
 						};
 
-						match Decode::Fn::Fn(Wire, &Args) {
+						match Decode::Fn::Fn::<Slice::Domain>(Wire, &Args) {
 							Err(Error) => {
 								assert!(
 									!Error.is_empty(),
@@ -710,7 +711,7 @@ mod Active {
 					);
 
 					assert_eq!(
-						Decode::Fn::Fn(Wire, &[json!("x")]),
+						Decode::Fn::Fn::<Slice::Domain>(Wire, &[json!("x")]),
 						Ok(None),
 						"{Wire}: unknown wire must decode to Ok(None)"
 					);
@@ -727,7 +728,7 @@ mod Active {
 					All::Fn()
 						.iter()
 						.filter(|Descriptor| {
-							Descriptor.context == Context::Enum::Detached
+							Descriptor.context == Context::CommandDescriptorContext::Detached
 						})
 						.map(|Descriptor| {
 							(
@@ -744,7 +745,7 @@ mod Active {
 				);
 
 				Shared_Run(async {
-					let Plan = CommandPlan::Current::Fn();
+					let Plan = CommandPlan::Current::Fn::<Slice::Domain>();
 
 					let Detached = ExecutionContext::Struct::Detached();
 
@@ -752,13 +753,13 @@ mod Active {
 						let Wire:&str = Wire;
 
 						let Direct =
-							Command_Dispatch::Try::Fn(Wire, Args).await;
+							Command_Dispatch::Try::Fn::<Slice::Domain>(Wire, Args).await;
 
 						let WithPlan =
-							Command_Dispatch::TryWithPlan::Fn(Wire, Args, Plan)
+							Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(Wire, Args, Plan)
 								.await;
 
-						let WithContext = Command_Dispatch::TryWithContext::Fn(
+						let WithContext = Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 							Wire, Args, Plan, &Detached,
 						)
 						.await;
@@ -841,14 +842,14 @@ mod Active {
 						All::Fn()
 							.iter()
 							.filter(|Descriptor| {
-								Descriptor.context == Context::Enum::Detached
+								Descriptor.context == Context::CommandDescriptorContext::Detached
 							})
 							.filter_map(|Descriptor| {
 								Malformed(Descriptor).map(|(Args, Name)| {
 									let Wire = Descriptor.wire;
 
 									let Error =
-										match Decode::Fn::Fn(Wire, &Args) {
+										match Decode::Fn::Fn::<Slice::Domain>(Wire, &Args) {
 											Err(Error) => Error,
 
 											Ok(Other) => {
@@ -869,7 +870,7 @@ mod Active {
 							.collect();
 
 					Shared_Run(async {
-						let Plan = CommandPlan::Current::Fn();
+						let Plan = CommandPlan::Current::Fn::<Slice::Domain>();
 
 						let Detached = ExecutionContext::Struct::Detached();
 
@@ -879,13 +880,13 @@ mod Active {
 							let Expected = Some(Err(Error.clone()));
 
 							assert_eq!(
-								Command_Dispatch::Try::Fn(Wire, Args).await,
+								Command_Dispatch::Try::Fn::<Slice::Domain>(Wire, Args).await,
 								Expected,
 								"{Wire}: malformed arguments must answer the decode error from Try"
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithPlan::Fn(
+								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire, Args, Plan
 								)
 								.await,
@@ -894,7 +895,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithContext::Fn(
+								Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 									Wire, Args, Plan, &Detached
 								)
 								.await,
@@ -929,17 +930,17 @@ mod Active {
 					);
 
 					assert!(
-						Detached.Satisfies(Context::Enum::Detached),
+						Detached.Satisfies(Context::CommandDescriptorContext::Detached),
 						"detached satisfies detached rows"
 					);
 
 					assert!(
-						!Detached.Satisfies(Context::Enum::Runtime),
+						!Detached.Satisfies(Context::CommandDescriptorContext::Runtime),
 						"detached does not satisfy runtime rows"
 					);
 
 					assert!(
-						!Detached.Satisfies(Context::Enum::RuntimeAndHandle),
+						!Detached.Satisfies(Context::CommandDescriptorContext::RuntimeAndHandle),
 						"detached does not satisfy runtime-and-handle rows"
 					);
 				},
@@ -956,7 +957,7 @@ mod Active {
 					)> = All::Fn()
 						.iter()
 						.filter(|Descriptor| {
-							Descriptor.context != Context::Enum::Detached
+							Descriptor.context != Context::CommandDescriptorContext::Detached
 						})
 						.map(|Descriptor| {
 							(
@@ -968,14 +969,14 @@ mod Active {
 						.collect();
 
 					Shared_Run(async {
-						let Plan = CommandPlan::Current::Fn();
+						let Plan = CommandPlan::Current::Fn::<Slice::Domain>();
 
 						let Detached = ExecutionContext::Struct::Detached();
 
 						for (Wire, Args, Malformed_Case) in &Cases {
 							let Wire:&str = Wire;
 
-							let Decoded = Decode::Fn::Fn(Wire, Args)
+							let Decoded = Decode::Fn::Fn::<Slice::Domain>(Wire, Args)
 								.unwrap_or_else(|Error| {
 									panic!(
 										"{Wire}: valid arguments must decode: {Error}"
@@ -992,13 +993,13 @@ mod Active {
 							assert_eq!(Decoded.descriptor().wire, Wire);
 
 							assert_eq!(
-								Command_Dispatch::Try::Fn(Wire, Args).await,
+								Command_Dispatch::Try::Fn::<Slice::Domain>(Wire, Args).await,
 								None,
 								"{Wire}: Try must fall through for a runtime row"
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithPlan::Fn(
+								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire, Args, Plan
 								)
 								.await,
@@ -1007,7 +1008,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithContext::Fn(
+								Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 									Wire, Args, Plan, &Detached
 								)
 								.await,
@@ -1016,13 +1017,13 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::Try::Fn(Wire, &[]).await,
+								Command_Dispatch::Try::Fn::<Slice::Domain>(Wire, &[]).await,
 								None,
 								"{Wire}: empty arguments must also fall through before decode"
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithContext::Fn(
+								Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 									Wire,
 									&[],
 									Plan,
@@ -1034,7 +1035,7 @@ mod Active {
 							);
 
 							if let Some((Bad, Name)) = Malformed_Case {
-								let Error = match Decode::Fn::Fn(Wire, Bad) {
+								let Error = match Decode::Fn::Fn::<Slice::Domain>(Wire, Bad) {
 									Err(Error) => Error,
 
 									Ok(Other) => {
@@ -1050,7 +1051,7 @@ mod Active {
 								);
 
 								assert_eq!(
-									Command_Dispatch::TryWithPlan::Fn(
+									Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 										Wire, Bad, Plan
 									)
 									.await,
@@ -1059,7 +1060,7 @@ mod Active {
 								);
 
 								assert_eq!(
-									Command_Dispatch::TryWithContext::Fn(
+									Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 										Wire, Bad, Plan, &Detached
 									)
 									.await,
@@ -1085,7 +1086,7 @@ mod Active {
 					Shared_Run(async {
 						let Descriptors = All::Fn();
 
-						let Requirements = CommandPlan::Requirements::Fn();
+						let Requirements = CommandPlan::Requirements::Fn::<Slice::Domain>();
 
 						let Detached = ExecutionContext::Struct::Detached();
 
@@ -1096,7 +1097,7 @@ mod Active {
 
 							let Args = Valid_Args(Descriptor);
 
-							let mut Available = CommandPlan::Available::Fn();
+							let mut Available = CommandPlan::Available::Fn::<Slice::Domain>();
 
 							assert!(
 								Available.remove(Capability),
@@ -1134,20 +1135,20 @@ mod Active {
 
 							let Coverage = Adjusted.coverage();
 
-							assert_eq!(Coverage.total, Adjusted.len());
+							assert_eq!(Coverage.total.Value(), Adjusted.len() as u64);
 
 							assert_eq!(
-								Coverage.missing, 1,
+								Coverage.missing.Value(), 1,
 								"{Wire}: exactly one distinct capability is missing"
 							);
 
-							assert_eq!(Coverage.legacy, 1);
+							assert_eq!(Coverage.legacy.Value(), 1);
 
-							assert_eq!(Coverage.fallback, 1);
+							assert_eq!(Coverage.fallback.Value(), 1);
 
-							assert_eq!(Coverage.degraded, 0);
+							assert_eq!(Coverage.degraded.Value(), 0);
 
-							assert_eq!(Coverage.unavailable, 0);
+							assert_eq!(Coverage.unavailable.Value(), 0);
 
 							assert_eq!(
 								Coverage.missing_capabilities,
@@ -1155,7 +1156,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithPlan::Fn(
+								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire,
 									&[],
 									&Adjusted
@@ -1166,7 +1167,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithPlan::Fn(
+								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire, &Args, &Adjusted
 								)
 								.await,
@@ -1175,7 +1176,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithContext::Fn(
+								Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 									Wire, &Args, &Adjusted, &Detached
 								)
 								.await,
@@ -1194,7 +1195,7 @@ mod Active {
 					Shared_Run(async {
 						let Descriptors = All::Fn();
 
-						let Requirements = CommandPlan::Requirements::Fn();
+						let Requirements = CommandPlan::Requirements::Fn::<Slice::Domain>();
 
 						let Detached = ExecutionContext::Struct::Detached();
 
@@ -1205,7 +1206,7 @@ mod Active {
 
 							let Args = Valid_Args(Descriptor);
 
-							let mut Available = CommandPlan::Available::Fn();
+							let mut Available = CommandPlan::Available::Fn::<Slice::Domain>();
 
 							assert!(
 								Available.remove(Capability),
@@ -1249,7 +1250,7 @@ mod Active {
 							)));
 
 							assert_eq!(
-								Command_Dispatch::TryWithPlan::Fn(
+								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire, &Args, &Plan
 								)
 								.await,
@@ -1258,7 +1259,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithPlan::Fn(
+								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire,
 									&[],
 									&Plan
@@ -1269,7 +1270,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithContext::Fn(
+								Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 									Wire, &Args, &Plan, &Detached
 								)
 								.await,
@@ -1300,7 +1301,7 @@ mod Active {
 					Shared_Run(async {
 						let Descriptors = All::Fn();
 
-						let Requirements = CommandPlan::Requirements::Fn();
+						let Requirements = CommandPlan::Requirements::Fn::<Slice::Domain>();
 
 						let Detached = ExecutionContext::Struct::Detached();
 
@@ -1311,7 +1312,7 @@ mod Active {
 
 							let Args = Valid_Args(Descriptor);
 
-							let mut Available = CommandPlan::Available::Fn();
+							let mut Available = CommandPlan::Available::Fn::<Slice::Domain>();
 
 							assert!(
 								Available.remove(Capability),
@@ -1354,7 +1355,7 @@ mod Active {
 							)));
 
 							assert_eq!(
-								Command_Dispatch::TryWithPlan::Fn(
+								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire, &Args, &Plan
 								)
 								.await,
@@ -1363,7 +1364,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithPlan::Fn(
+								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire,
 									&[],
 									&Plan
@@ -1374,7 +1375,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithContext::Fn(
+								Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 									Wire, &Args, &Plan, &Detached
 								)
 								.await,
@@ -1405,7 +1406,7 @@ mod Active {
 					let Detached = ExecutionContext::Struct::Detached();
 
 					Shared_Run(async {
-						let Plan = CommandPlan::Current::Fn();
+						let Plan = CommandPlan::Current::Fn::<Slice::Domain>();
 
 						for Wire in [
 							"file:readFile",
@@ -1418,14 +1419,14 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::Try::Fn(Wire, &[json!("x")])
+								Command_Dispatch::Try::Fn::<Slice::Domain>(Wire, &[json!("x")])
 									.await,
 								None,
 								"{Wire}: unknown wire must fall through Try"
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithPlan::Fn(
+								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire,
 									&[json!("x")],
 									Plan
@@ -1436,7 +1437,7 @@ mod Active {
 							);
 
 							assert_eq!(
-								Command_Dispatch::TryWithContext::Fn(
+								Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 									Wire,
 									&[json!("x")],
 									Plan,
@@ -1469,7 +1470,7 @@ mod Active {
 								"at least one descriptor wire for proactor checks",
 							);
 
-						let mut Instance = DomainProactor;
+						let mut Instance = Proactor_Struct;
 
 						let Cases:Vec<(Result<Value, String>, bool)> = vec![
 							(Ok(json!({ "closed":true })), true),
@@ -1542,7 +1543,7 @@ mod Active {
 						let (Handle, Task):(
 							ProactorHandle<Completion::Struct>,
 							_,
-						) = spawn_proactor(DomainProactor, 16, move |Event| {
+						) = spawn_proactor(Proactor_Struct, 16, move |Event| {
 							let _ = EventSender.send(Event);
 						});
 
@@ -1645,7 +1646,7 @@ mod Active {
 						let (Handle, Task):(
 							ProactorHandle<Completion::Struct>,
 							_,
-						) = spawn_proactor(DomainProactor, 32, move |Event| {
+						) = spawn_proactor(Proactor_Struct, 32, move |Event| {
 							let _ = EventSender.send(Event);
 						});
 
@@ -1667,7 +1668,7 @@ mod Active {
 
 							let Handle = Handle.clone();
 
-							Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+							Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 								let (Reply, Response) =
 									oneshot::channel::<Result<Value, String>>();
 
@@ -1749,7 +1750,7 @@ mod Active {
 						let Acks:Vec<&'static str> = All::Fn()
 							.iter()
 							.filter(|Descriptor| {
-								Descriptor.context == Context::Enum::Detached
+								Descriptor.context == Context::CommandDescriptorContext::Detached
 									&& Descriptor.result_layout == "null"
 							})
 							.map(|Descriptor| Descriptor.wire)
@@ -1765,9 +1766,9 @@ mod Active {
 						for Index in 0..8usize {
 							let Wire = Acks[Index % Acks.len()];
 
-							Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+							Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 								let Outcome =
-									Command_Dispatch::Try::Fn(Wire, &[]).await;
+									Command_Dispatch::Try::Fn::<Slice::Domain>(Wire, &[]).await;
 
 								(Wire, Outcome)
 							}).expect("Hosted::Execution spawn requires a Tokio runtime"));

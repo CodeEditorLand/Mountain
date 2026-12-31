@@ -24,7 +24,7 @@ fn Fn() {
 	assert_eq!(Report.total, Catalog.entries().len());
 
 	assert_eq!(
-		Report.gap_surfaces, Expected_Gaps,
+		Report.gap_endpoints, Expected_Gaps,
 		"gap set must be exactly generated GAPS plus unusable-only surfaces"
 	);
 
@@ -43,7 +43,7 @@ fn Fn() {
 
 	assert_eq!(Report.degraded, 0);
 
-	Support::Assert_Sorted(&Report.gap_surfaces);
+	Support::Assert_Sorted(&Report.gap_endpoints);
 
 	let Non_Gap = Report.total - Report.gaps;
 
@@ -151,7 +151,7 @@ fn Fn() {
 	// Removing each descriptor capability in turn falls back to legacy under
 	// Compatible and gaps under strict Parity.
 	#[cfg(feature = "ReactorCommands")]
-	for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+	for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 		let mut Partial = Available.clone();
 
 		assert!(
@@ -199,7 +199,7 @@ fn Fn() {
 
 	assert_eq!(Empty_Report.total, Report.total);
 
-	assert_eq!(Empty_Report.gap_surfaces, Expected_Gaps);
+	assert_eq!(Empty_Report.gap_endpoints, Expected_Gaps);
 
 	assert_eq!(Empty_Report.gaps, Expected_Gaps.len());
 

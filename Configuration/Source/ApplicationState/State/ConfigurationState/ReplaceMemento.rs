@@ -29,6 +29,6 @@ use bbtree::unsync::BBTreeMap;
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	dev_log,
 };

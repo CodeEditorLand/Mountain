@@ -16,10 +16,10 @@
 //!   because the host trait returns `()`; `RegisterLanguageProvider` answers
 //!   `false` for an unknown provider type.
 
-impl Vine::Host::VineHost::Trait for Struct {
+impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVinegRPCService {
 	fn ApplicationState(
 		&self,
-	) -> &dyn Vine::Host::ApplicationStateAccess::Trait {
+	) -> &dyn Vine::Host::ApplicationStateAccess::HostApplicationStateAccess {
 		self
 	}
 
@@ -31,14 +31,14 @@ impl Vine::Host::VineHost::Trait for Struct {
 		);
 	}
 
-	fn RendererEmitter(&self) -> Arc<dyn Vine::Host::RendererEmitter::Trait> {
-		Arc::new(crate::Vine::Server::VineHostImpl::TauriRendererEmitter::Struct::New(
+	fn RendererEmitter(&self) -> Arc<dyn Vine::Host::RendererEmitter::HostRendererEmitter> {
+		Arc::new(crate::Vine::Server::VineHostImpl::TauriRendererEmitter::VineHostImplTauriRendererEmitter::New(
 			self.ApplicationHandle.clone(),
 		))
 	}
 
-	fn IPCProvider(&self) -> Arc<dyn Vine::Host::IPCProvider::Trait> {
-		Arc::new(VineIPCProvider::Struct)
+	fn IPCProvider(&self) -> Arc<dyn Vine::Host::IPCProvider::HostIPCProvider> {
+		Arc::new(VineIPCProvider::MountainVinegRPCServiceVineIPCProvider)
 	}
 
 	fn UnregisterProvider(&self, Handle:u32) {
@@ -79,10 +79,10 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 			let SideCarIdentifier = SideCarIdentifier.to_string();
 
-			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 				use tauri::Wry;
 
-				use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+				use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
 
 				RunTime
 					.Environment
@@ -117,7 +117,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 			use tauri::Wry;
 
-			use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+			use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
 		}
 	}
 
@@ -131,7 +131,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 			let CommandID = CommandID.to_string();
 
-			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 				RunTime
 					.Environment
 					.ApplicationState
@@ -157,7 +157,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 	fn SpawnSendTextToTerminal(&self, TerminalID:u64, Text:String) {
 		let RunTime = self.RunTime.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			M!(crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn(
 				RunTime,
 
@@ -178,7 +178,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 	fn SpawnDisposeTerminal(&self, TerminalID:u64) {
 		let RunTime = self.RunTime.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			M!(crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn(
 				RunTime,
 
@@ -206,12 +206,12 @@ impl Vine::Host::VineHost::Trait for Struct {
 		let Environment = self.RunTime.Environment.clone();
 
 		use Common::{
-			Environment::Requires::Trait as _,
-			Services::Surface::{Terminal, Terminal::Provider::Trait as _},
+			Environment::Requires::EnvironmentRequires as _,
+			Services::Surface::{Terminal, Terminal::Provider::TerminalProviderTrait as _},
 		};
 
 		Box::pin(async move {
-			let Provider:Arc<dyn Terminal::Provider::Trait> =
+			let Provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 				Environment.Require();
 
 			Provider.CreateTerminal(Options).await.ok()
@@ -231,111 +231,111 @@ impl Vine::Host::VineHost::Trait for Struct {
 			Match: TypeName,
 
 			Rows: {
-				"hover" => ProviderType::Enum::Hover,
+				"hover" => ProviderType::DTOProviderType::Hover,
 
-				"completion" | "completion_item" => ProviderType::Enum::Completion,
+				"completion" | "completion_item" => ProviderType::DTOProviderType::Completion,
 
-				"signature_help" => ProviderType::Enum::SignatureHelp,
+				"signature_help" => ProviderType::DTOProviderType::SignatureHelp,
 
-				"definition" => ProviderType::Enum::Definition,
+				"definition" => ProviderType::DTOProviderType::Definition,
 
-				"type_definition" => ProviderType::Enum::TypeDefinition,
+				"type_definition" => ProviderType::DTOProviderType::TypeDefinition,
 
-				"implementation" => ProviderType::Enum::Implementation,
+				"implementation" => ProviderType::DTOProviderType::Implementation,
 
-				"reference" | "references" => ProviderType::Enum::References,
+				"reference" | "references" => ProviderType::DTOProviderType::References,
 
-				"document_symbol" | "document_symbols" => ProviderType::Enum::DocumentSymbol,
+				"document_symbol" | "document_symbols" => ProviderType::DTOProviderType::DocumentSymbol,
 
-				"workspace_symbol" | "workspace_symbols" => ProviderType::Enum::WorkspaceSymbol,
+				"workspace_symbol" | "workspace_symbols" => ProviderType::DTOProviderType::WorkspaceSymbol,
 
-				"code_action" | "code_actions" => ProviderType::Enum::CodeAction,
+				"code_action" | "code_actions" => ProviderType::DTOProviderType::CodeAction,
 
-				"code_lens" => ProviderType::Enum::CodeLens,
+				"code_lens" => ProviderType::DTOProviderType::CodeLens,
 
-				"document_highlight" => ProviderType::Enum::DocumentHighlight,
+				"document_highlight" => ProviderType::DTOProviderType::DocumentHighlight,
 
-				"document_formatting" => ProviderType::Enum::DocumentFormatting,
+				"document_formatting" => ProviderType::DTOProviderType::DocumentFormatting,
 
-				"document_range_formatting" => ProviderType::Enum::DocumentRangeFormatting,
+				"document_range_formatting" => ProviderType::DTOProviderType::DocumentRangeFormatting,
 
-				"on_type_formatting" => ProviderType::Enum::OnTypeFormatting,
+				"on_type_formatting" => ProviderType::DTOProviderType::OnTypeFormatting,
 
-				"rename" => ProviderType::Enum::Rename,
+				"rename" => ProviderType::DTOProviderType::Rename,
 
-				"folding_range" => ProviderType::Enum::FoldingRange,
+				"folding_range" => ProviderType::DTOProviderType::FoldingRange,
 
-				"selection_range" => ProviderType::Enum::SelectionRange,
+				"selection_range" => ProviderType::DTOProviderType::SelectionRange,
 
-				"semantic_tokens" => ProviderType::Enum::SemanticTokens,
+				"semantic_tokens" => ProviderType::DTOProviderType::SemanticTokens,
 
-				"inline_completion" | "inline_completions" | "inline_completion_item" => ProviderType::Enum::InlineCompletion,
+				"inline_completion" | "inline_completions" | "inline_completion_item" => ProviderType::DTOProviderType::InlineCompletion,
 
-				"document_link" => ProviderType::Enum::DocumentLink,
+				"document_link" => ProviderType::DTOProviderType::DocumentLink,
 
-				"color" => ProviderType::Enum::Color,
+				"color" => ProviderType::DTOProviderType::Color,
 
-				"declaration" => ProviderType::Enum::Declaration,
+				"declaration" => ProviderType::DTOProviderType::Declaration,
 
-				"inlay_hints" => ProviderType::Enum::InlayHint,
+				"inlay_hints" => ProviderType::DTOProviderType::InlayHint,
 
-				"type_hierarchy" => ProviderType::Enum::TypeHierarchy,
+				"type_hierarchy" => ProviderType::DTOProviderType::TypeHierarchy,
 
-				"call_hierarchy" => ProviderType::Enum::CallHierarchy,
+				"call_hierarchy" => ProviderType::DTOProviderType::CallHierarchy,
 
-				"linked_editing_range" => ProviderType::Enum::LinkedEditingRange,
+				"linked_editing_range" => ProviderType::DTOProviderType::LinkedEditingRange,
 
-				"evaluatable_expression" => ProviderType::Enum::EvaluatableExpression,
+				"evaluatable_expression" => ProviderType::DTOProviderType::EvaluatableExpression,
 
-				"inline_values" => ProviderType::Enum::InlineValues,
+				"inline_values" => ProviderType::DTOProviderType::InlineValues,
 
-				"inline_edit" => ProviderType::Enum::InlineEdit,
+				"inline_edit" => ProviderType::DTOProviderType::InlineEdit,
 
-				"mapped_edits" => ProviderType::Enum::MappedEdits,
+				"mapped_edits" => ProviderType::DTOProviderType::MappedEdits,
 
-				"multi_document_highlight" => ProviderType::Enum::MultiDocumentHighlight,
+				"multi_document_highlight" => ProviderType::DTOProviderType::MultiDocumentHighlight,
 
-				"document_drop_edit" => ProviderType::Enum::DocumentDropEdit,
+				"document_drop_edit" => ProviderType::DTOProviderType::DocumentDropEdit,
 
-				"document_paste_edit" => ProviderType::Enum::DocumentPasteEdit,
+				"document_paste_edit" => ProviderType::DTOProviderType::DocumentPasteEdit,
 
-				"notebook_content" => ProviderType::Enum::NotebookContent,
+				"notebook_content" => ProviderType::DTOProviderType::NotebookContent,
 
-				"notebook_serializer" => ProviderType::Enum::NotebookSerializer,
+				"notebook_serializer" => ProviderType::DTOProviderType::NotebookSerializer,
 
-				"remote_authority_resolver" => ProviderType::Enum::RemoteAuthorityResolver,
+				"remote_authority_resolver" => ProviderType::DTOProviderType::RemoteAuthorityResolver,
 
-				"resource_label_formatter" => ProviderType::Enum::ResourceLabelFormatter,
+				"resource_label_formatter" => ProviderType::DTOProviderType::ResourceLabelFormatter,
 
-				"terminal_link" => ProviderType::Enum::TerminalLink,
+				"terminal_link" => ProviderType::DTOProviderType::TerminalLink,
 
-				"terminal_profile" => ProviderType::Enum::TerminalProfile,
+				"terminal_profile" => ProviderType::DTOProviderType::TerminalProfile,
 
-				"text_document_content" => ProviderType::Enum::TextDocumentContent,
+				"text_document_content" => ProviderType::DTOProviderType::TextDocumentContent,
 
-				"uri_handler" => ProviderType::Enum::URIHandler,
+				"uri_handler" => ProviderType::DTOProviderType::URIHandler,
 
-				"external_uri_opener" => ProviderType::Enum::ExternalURIOpener,
+				"external_uri_opener" => ProviderType::DTOProviderType::ExternalURIOpener,
 
-				"file_decoration" => ProviderType::Enum::FileDecoration,
+				"file_decoration" => ProviderType::DTOProviderType::FileDecoration,
 
-				"file_system" => ProviderType::Enum::FileSystem,
+				"file_system" => ProviderType::DTOProviderType::FileSystem,
 
-				"authentication" => ProviderType::Enum::Authentication,
+				"authentication" => ProviderType::DTOProviderType::Authentication,
 
-				"task" => ProviderType::Enum::Task,
+				"task" => ProviderType::DTOProviderType::Task,
 
-				"debug_adapter" => ProviderType::Enum::DebugAdapter,
+				"debug_adapter" => ProviderType::DTOProviderType::DebugAdapter,
 
-				"debug_configuration" => ProviderType::Enum::DebugConfiguration,
+				"debug_configuration" => ProviderType::DTOProviderType::DebugConfiguration,
 
-				"document_range_semantic_tokens" => ProviderType::Enum::DocumentRangeSemanticTokens,
+				"document_range_semantic_tokens" => ProviderType::DTOProviderType::DocumentRangeSemanticTokens,
 
-				"new_symbol_names" => ProviderType::Enum::NewSymbolNames,
+				"new_symbol_names" => ProviderType::DTOProviderType::NewSymbolNames,
 
-				"structural_diff" => ProviderType::Enum::StructuralDiff,
+				"structural_diff" => ProviderType::DTOProviderType::StructuralDiff,
 
-				"tree_view" => ProviderType::Enum::TreeView,
+				"tree_view" => ProviderType::DTOProviderType::TreeView,
 			},
 
 			Fallback: return false,
@@ -346,7 +346,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 		// options shapes the typed handlers use so `GetAuthenticationSession`
 		// (which matches `[{"provider": id}]`) and task dispatch find them.
 		let (Selector, Options) = match ProvType {
-			ProviderType::Enum::Authentication => {
+			ProviderType::DTOProviderType::Authentication => {
 				(
 					serde_json::json!([{ "provider": M!(Alias_Valued(
 					Payload,
@@ -377,7 +377,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 				)
 			},
 
-			ProviderType::Enum::Task => {
+			ProviderType::DTOProviderType::Task => {
 				(
 					serde_json::json!([{ "language": "*" }]),
 					Some(serde_json::json!({ "type": M!(Alias_Valued(
@@ -389,7 +389,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 				)
 			},
 
-			ProviderType::Enum::FileSystem => {
+			ProviderType::DTOProviderType::FileSystem => {
 				let Scheme = M!(Alias_Valued(
 					Payload,
 					"scheme",
@@ -469,7 +469,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		use Common::LanguageFeature::DTO::ProviderType;
 
-		use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+		use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;
 
 		true
 	}
@@ -477,4 +477,4 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 use std::sync::Arc;
 
-use super::super::{super::VineIPCProvider, Struct};
+use super::super::{super::VineIPCProvider, MountainVinegRPCServiceMountainVinegRPCService};

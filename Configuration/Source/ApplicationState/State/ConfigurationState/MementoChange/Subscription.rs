@@ -5,13 +5,13 @@ use std::sync::{
 	atomic::{AtomicBool, Ordering},
 };
 
-use super::Registry::Struct as Registry;
+use super::Registry::MementoChangeRegistryRow as Registry;
 
 /// Guard returned by memento subscription registration.
 ///
 /// Dropping the guard unsubscribes the callback or flush hook. `Unsubscribe`
 /// is idempotent and can be called explicitly.
-pub struct Struct {
+pub struct MementoChangeSubscription {
 	/// Registry the subscription belongs to; `Weak` so the guard never keeps
 	/// the registry alive.
 	Registry:Weak<Registry>,
@@ -23,7 +23,7 @@ pub struct Struct {
 	Active:AtomicBool,
 }
 
-impl Struct {
+impl MementoChangeSubscription {
 	/// Creates an active guard for entry `ID` in `Registry`.
 	pub(crate) fn new(Registry:Weak<Registry>, ID:u64) -> Self {
 		Self { Registry, ID, Active:AtomicBool::new(true) }
@@ -39,6 +39,6 @@ impl Struct {
 	}
 }
 
-impl Drop for Struct {
+impl Drop for MementoChangeSubscription {
 	fn drop(&mut self) { self.Unsubscribe(); }
 }

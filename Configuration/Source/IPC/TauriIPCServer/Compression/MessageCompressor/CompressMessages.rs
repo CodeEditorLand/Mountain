@@ -1,4 +1,4 @@
-impl Struct {
+impl CompressionMessageCompressor {
 	/// Serialises `Messages` as JSON and gzips the result, adding both byte
 	/// counts to the `CompressionRatio` counters.
 	///

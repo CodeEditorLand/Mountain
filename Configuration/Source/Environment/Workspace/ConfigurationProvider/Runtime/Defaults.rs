@@ -13,8 +13,8 @@
 ///
 /// Returns `Error_Common::Enum::Unknown` when a generated default value is not
 /// valid JSON (the generated artifact should never contain one).
-pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
-	static Tree:OnceLock<Result<Value, Error_Common::Enum>> = OnceLock::new();
+pub(crate) fn Fn() -> Result<Value, Error_Common::ErrorCommon> {
+	static Tree:OnceLock<Result<Value, Error_Common::ErrorCommon>> = OnceLock::new();
 
 	Tree.get_or_init(Build).clone()
 }
@@ -26,7 +26,7 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
 /// inserted at its dotted key as nested objects, then every `DEFAULTS` row is
 /// applied: a `[<language>]` row seeds its language block, while any other
 /// key seeds that setting's default value.
-fn Build() -> Result<Value, Error_Common::Enum> {
+fn Build() -> Result<Value, Error_Common::ErrorCommon> {
 	let mut Default_Configuration = Map::new();
 
 	for Property in crate::Generated_ConfigurationModel::PROPERTIES {
@@ -57,7 +57,7 @@ fn Build() -> Result<Value, Error_Common::Enum> {
 		}
 
 		let Some(Row_Object) = Row_Value.as_object() else {
-			return Err(Error_Common::Enum::Unknown {
+			return Err(Error_Common::ErrorCommon::Unknown {
 				Description:format!(
 					"generated configurationDefaults row {} from {} is not a \
 					 JSON object",
@@ -92,7 +92,7 @@ fn Build() -> Result<Value, Error_Common::Enum> {
 /// property is unknown or declares no default.
 pub(crate) fn ResolveProperty(
 	Key:&str,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	let Some(Row) = super::Property::Find(Key) else {
 		return Ok(None);
 	};
@@ -105,9 +105,9 @@ pub(crate) fn ResolveProperty(
 }
 
 /// Decodes one canonical JSON text carried by the generated model.
-pub(crate) fn Decode(Key:&str, Text:&str) -> Result<Value, Error_Common::Enum> {
+pub(crate) fn Decode(Key:&str, Text:&str) -> Result<Value, Error_Common::ErrorCommon> {
 	serde_json::from_str(Text).map_err(|Why| {
-		Error_Common::Enum::Unknown {
+		Error_Common::ErrorCommon::Unknown {
 			Description:format!(
 				"generated configuration default for {Key} is not valid JSON: {Why}"
 			),

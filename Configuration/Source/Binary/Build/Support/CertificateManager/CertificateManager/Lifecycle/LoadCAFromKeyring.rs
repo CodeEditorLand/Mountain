@@ -15,7 +15,7 @@
 //! - Keyring creation, password-read and UTF-8 failures propagate as
 //!   `anyhow::Error`.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Load CA certificate and key from keyring
 	///
 	/// Returns Some((cert_pem, key_pem)) if found, None otherwise.
@@ -67,4 +67,4 @@ use crate::{
 	Environment::Language::SecretProvider::EnsureKeyringStore,
 	dev_log,
 };
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;

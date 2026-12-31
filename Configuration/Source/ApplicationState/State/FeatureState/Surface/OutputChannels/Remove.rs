@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Remove: Remove
 
-impl Struct {
+impl SurfaceOutputChannels {
 	/// Removes an output channel by its ID.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Remove(&self, id:&str) {
@@ -37,8 +37,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-		State::FeatureState::Surface::OutputChannels::Struct,
+		DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
+		State::FeatureState::Surface::OutputChannels::SurfaceOutputChannels,
 	},
 	dev_log,
 };

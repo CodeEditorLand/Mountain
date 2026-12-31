@@ -566,7 +566,7 @@ use serde_json::{Value, json};
 use Air::Vine::Generated::air::air_service_client::AirServiceClient;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

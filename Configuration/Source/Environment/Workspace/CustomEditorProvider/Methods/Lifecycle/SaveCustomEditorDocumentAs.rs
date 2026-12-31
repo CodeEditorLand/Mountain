@@ -10,11 +10,11 @@ impl MountainEnvironment {
 		ResourceURI:Url,
 
 		TargetURI:Url,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		ValidateCustomEditorCall(&ViewType, &ResourceURI, None)?;
 
 		if TargetURI.as_str().is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"TargetURI".to_string(),
 				Reason:"TargetURI cannot be empty".to_string(),
 			});
@@ -41,7 +41,7 @@ impl MountainEnvironment {
 			30_000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })?;
+		.map_err(|Error| Error_Common::ErrorCommon::IPCError { Description:Error })?;
 
 		if let Some(State) = NoteCustomEditorSaved(
 			&self.ApplicationHandle,
@@ -70,11 +70,11 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use Common::{
 	CustomEditor,
-	CustomEditor::Trait as _,
-	Environment::Requires::Trait as _,
+	CustomEditor::ContractCustomEditor as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -91,7 +91,7 @@ use super::super::super::super::{
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
 use crate::{
-	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

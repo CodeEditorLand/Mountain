@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::ResolvePendingDAPRequest: ResolvePendingDAPRequest
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Resolves the pending DAP request for `seq` with `Message`; returns
 	/// whether a waiter existed.
 	pub fn ResolvePendingDAPRequest(
@@ -20,7 +20,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Resolves the pending DAP request for `seq` with `Message`; returns
 	/// whether a waiter existed.
 	pub async fn ResolvePendingDAPRequest(
@@ -42,6 +42,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

@@ -24,7 +24,7 @@
 /// exactly like the default full-collect path.
 #[cfg(not(feature = "ReactorSearch"))]
 #[derive(Default)]
-pub(crate) struct Struct {
+pub(crate) struct TypesSearchResultsRow {
 	/// Matched files in merge-completion order.
 	pub(crate) Files:Vec<FileMatch>,
 
@@ -34,21 +34,21 @@ pub(crate) struct Struct {
 
 /// Bounded top-K result set and progress cursor (`ReactorSearch`).
 #[cfg(feature = "ReactorSearch")]
-pub(crate) struct Struct {
+pub(crate) struct TypesSearchResultsRow {
 	/// Retained files ordered by `resource`, with their progress claim state.
-	TopK:SearchTopK::Struct<FileMatch>,
+	TopK:SearchTopK::HelpersSearchTopK<FileMatch>,
 }
 
 #[cfg(feature = "ReactorSearch")]
-impl Default for Struct {
+impl Default for TypesSearchResultsRow {
 	fn default() -> Self { Self::WithCapacity(10_000) }
 }
 
 #[cfg(feature = "ReactorSearch")]
-impl Struct {
+impl TypesSearchResultsRow {
 	/// Create an empty result set retaining at most `Capacity` files.
 	pub(crate) fn WithCapacity(Capacity:usize) -> Self {
-		Self { TopK:SearchTopK::Struct::WithCapacity(Capacity) }
+		Self { TopK:SearchTopK::HelpersSearchTopK::WithCapacity(Capacity) }
 	}
 
 	/// Create an empty result set sized for `skip(Offset).take(MaxResults)`.
@@ -99,7 +99,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
 use globset::{Glob, GlobMatcher};
@@ -120,8 +120,8 @@ use tauri::Emitter;
 
 use super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
-	FileMatch::Struct as FileMatch,
+	FileMatch::TypesFileMatchRowType as FileMatch,
 };
 #[cfg(feature = "ReactorSearch")]
-use super::{super::Helpers::SearchTopK, TextMatch::Struct as TextMatch};
+use super::{super::Helpers::SearchTopK, TextMatch::TypesTextMatchRowType as TextMatch};
 use crate::dev_log;

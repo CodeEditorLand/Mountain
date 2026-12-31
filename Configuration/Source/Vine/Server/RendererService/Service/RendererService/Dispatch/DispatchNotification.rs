@@ -9,7 +9,7 @@
 //!
 //! - Logs parse and dispatch failures; the caller gets no rejection.
 
-impl Struct {
+impl ServiceRendererService {
 	/// Runs one validated notification through the shared renderer dispatch
 	/// seam as a fire-and-forget request.
 	pub(in super::super::super::super) async fn Dispatch_Notification(
@@ -63,10 +63,10 @@ impl Struct {
 
 use Vine::Generated::GenericNotification;
 
-use super::super::{super::super::Protocol::ParseParameters, Struct};
+use super::super::{super::super::Protocol::ParseParameters, ServiceRendererService};
 use crate::{
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 		Operations::DispatchRendererMethod,
 	},
 	dev_log,

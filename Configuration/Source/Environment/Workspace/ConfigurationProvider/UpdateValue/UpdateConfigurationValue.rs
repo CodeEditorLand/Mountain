@@ -19,10 +19,10 @@ pub(crate) async fn Fn(
 
 	Target:Target::Enum,
 
-	overrides:Overrides::Struct,
+	overrides:Overrides::DTOOverrides,
 
 	scope_to_language:Option<bool>,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"config",
 		"[ConfigurationProvider] Updating key '{}' in target {:?}",
@@ -67,7 +67,7 @@ pub(crate) async fn Fn(
 			)
 				.map(|p| p.join("settings.json"))
 				.map_err(|error| {
-					Error_Common::Enum::ConfigurationLoad {
+					Error_Common::ErrorCommon::ConfigurationLoad {
 						Description:format!(
 							"Could not resolve user config path: {}",
 
@@ -99,7 +99,7 @@ pub(crate) async fn Fn(
 						[Single] => {
 							super::super::Loading::FolderSettingsPath(Single)
 								.ok_or_else(|| {
-									Error_Common::Enum::ConfigurationLoad {
+									Error_Common::ErrorCommon::ConfigurationLoad {
 										Description:format!(
 											"Workspace folder URI is not a \
 											 local path: {}",
@@ -111,7 +111,7 @@ pub(crate) async fn Fn(
 
 						_ => {
 							return Err(
-								Error_Common::Enum::ConfigurationLoad {
+								Error_Common::ErrorCommon::ConfigurationLoad {
 									Description:"No workspace configuration \
 									             path set"
 										.into(),
@@ -139,7 +139,7 @@ pub(crate) async fn Fn(
 			)
 			.or_else(|| Folders.first().cloned())
 			.ok_or_else(|| {
-				Error_Common::Enum::ConfigurationLoad {
+				Error_Common::ErrorCommon::ConfigurationLoad {
 					Description:"No workspace folders open for \
 					             WorkspaceFolder target"
 						.into(),
@@ -148,7 +148,7 @@ pub(crate) async fn Fn(
 
 			super::super::Loading::FolderSettingsPath(&Selected).ok_or_else(
 				|| {
-					Error_Common::Enum::ConfigurationLoad {
+					Error_Common::ErrorCommon::ConfigurationLoad {
 						Description:format!(
 							"Workspace folder URI is not a local path: {}",
 
@@ -242,7 +242,7 @@ pub(crate) async fn Fn(
 
 		// `Default` and `Policy` are read-only by spec.
 		Target::Enum::Default | Target::Enum::Policy => {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"target".into(),
 				Reason:format!(
 					"Configuration target {:?} is read-only",
@@ -443,7 +443,7 @@ use std::{path::PathBuf, sync::Arc};
 
 use Common::{
 	Configuration::DTO::{Overrides, Target},
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::{
 		ReadFile::Fn as ReadFile,
@@ -454,7 +454,7 @@ use serde_json::{Map, Value, json};
 use tauri::Manager;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 use super::UpdateMemoryConfiguration;

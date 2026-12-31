@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::GetAll: GetAll
 
-impl Struct {
+impl SurfaceOutputChannels {
 	/// Gets all output channels.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn GetAll(&self) -> BBTreeMap<String, OutputChannelStateDTO> {
@@ -27,8 +27,8 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-		State::FeatureState::Surface::OutputChannels::Struct,
+		DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
+		State::FeatureState::Surface::OutputChannels::SurfaceOutputChannels,
 	},
 	dev_log,
 };

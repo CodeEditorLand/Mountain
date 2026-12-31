@@ -98,7 +98,7 @@ pub(crate) fn Fn(
 				|> Context("Failed to connect"))?;
 
 			// Build HTTP request
-			let mut request_str = Hosted::Text::Builder::Struct::New();
+			let mut request_str = Hosted::Text::Builder::TextBuilderRow::New();
 
 			request_str.Text(&format!(
 				"{} {} HTTP/1.1\r\nHost: {}\r\n",

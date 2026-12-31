@@ -9,7 +9,7 @@
 //!
 //! - Never exposes the CA private key.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Get the CA certificate in PEM format
 	///
 	/// This can be used to install the CA in the system trust store
@@ -34,4 +34,4 @@ impl Struct {
 	pub fn GetCACertPEM(&self) -> Option<Vec<u8>> { self.ca_cert.clone() }
 }
 
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;

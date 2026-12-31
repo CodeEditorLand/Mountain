@@ -10,16 +10,16 @@ use tokio::sync::{OnceCell, oneshot};
 
 use super::{
 	Command::Command,
-	Snapshot::Struct as Snapshot,
+	Snapshot::ReactorSnapshotRowType as Snapshot,
 	WorkspaceStateReactor::WorkspaceStateReactor,
 };
 use crate::{
 	ApplicationState::{
 		DTO::{
-			Surface::WindowStateDTO::Struct as WindowStateDTO,
-			Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+			Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		},
-		State::WorkspaceState::WorkspaceState::WindowFocusTransition::Struct as WindowFocusTransition,
+		State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition as WindowFocusTransition,
 	},
 	dev_log,
 };

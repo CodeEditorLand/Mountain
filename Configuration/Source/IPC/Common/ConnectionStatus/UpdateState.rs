@@ -1,4 +1,4 @@
-impl Struct {
+impl CommonConnectionStatus {
 	/// Apply a state transition; ignored when `new_state` equals the current
 	/// state. Leaving `Connected` adds the time since `last_connected` to
 	/// `total_uptime`; entering `Connected` sets `last_connected` and
@@ -8,13 +8,13 @@ impl Struct {
 	pub fn UpdateState(
 		&mut self,
 
-		new_state:ConnectionState::Enum,
+		new_state:ConnectionState::ConnectionStatusConnectionState,
 
 		error:Option<String>,
 	) {
 		if new_state != self.state {
 			// Track downtime if disconnecting
-			if self.state == ConnectionState::Enum::Connected {
+			if self.state == ConnectionState::ConnectionStatusConnectionState::Connected {
 				match self.last_connected {
 					Some(connected_since) => {
 						self.total_uptime +=
@@ -27,14 +27,14 @@ impl Struct {
 
 			// Update timestamps
 			match new_state {
-				ConnectionState::Enum::Connected => {
+				ConnectionState::ConnectionStatusConnectionState::Connected => {
 					self.last_connected = Some(self.Clock.Uptime());
 
 					self.connection_attempts += 1;
 				},
 
-				ConnectionState::Enum::Disconnected
-				| ConnectionState::Enum::Failed => {
+				ConnectionState::ConnectionStatusConnectionState::Disconnected
+				| ConnectionState::ConnectionStatusConnectionState::Failed => {
 					self.last_disconnected = Some(self.Clock.Uptime());
 				},
 

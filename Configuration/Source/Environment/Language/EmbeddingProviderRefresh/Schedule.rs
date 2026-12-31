@@ -19,7 +19,7 @@ pub(crate) fn Fn(
 	let HandleText = HandleText.to_string();
 
 	Hosted::Execution::Spawn::Owned(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 
 		async move {
 		#[cfg(feature = "ReactorMainThread")]

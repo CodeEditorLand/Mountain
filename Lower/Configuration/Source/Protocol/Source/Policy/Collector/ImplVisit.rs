@@ -24,7 +24,7 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 									Each.is_ascii_digit() || Each == '_'
 								}) {
 									true => {
-										self.Out.push(Struct {
+										self.Out.push(SourcePolicy {
 											Call:Name,
 
 											Line:Node.span().start().line,
@@ -80,7 +80,7 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 							.all(|Each| Each.is_ascii_digit() || Each == '_')
 						{
 							true => {
-								self.Out.push(Struct {
+								self.Out.push(SourcePolicy {
 									Call:Name,
 
 									Line:Node.span().start().line,
@@ -113,6 +113,6 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 use quote::ToTokens;
 
 use super::{
-	super::{Call::Const as CALL, Struct::Struct},
-	Struct::Struct as Collector,
+	super::{Call::Const as CALL, Struct::SourcePolicy},
+	Struct::PolicyCollectorRow as Collector,
 };

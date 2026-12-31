@@ -31,7 +31,7 @@ pub(crate) async fn Fn(
 	element_handle:String,
 
 	is_expanded:bool,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Node '{}' in view '{}' expanded: {}",
@@ -41,7 +41,7 @@ pub(crate) async fn Fn(
 	);
 
 	if !env.ApplicationState.Feature.TreeViews.Contains(&view_identifier) {
-		return Err(Error_Common::Enum::TreeViewProviderNotFound {
+		return Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
 			ViewIdentifier:view_identifier,
 		});
 	}
@@ -71,7 +71,7 @@ pub(crate) async fn Fn(
 			}),
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::UserInterfaceInteraction {
+			Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:format!("Failed to emit node expanded event: {}", Error),
 			}
 		})

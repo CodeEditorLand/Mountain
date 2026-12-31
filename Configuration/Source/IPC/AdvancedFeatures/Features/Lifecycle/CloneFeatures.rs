@@ -1,4 +1,4 @@
-impl Struct {
+impl AdvancedFeaturesFeatures {
 	/// Clone the shared handles for a spawned monitor task.
 	pub(in crate::IPC::AdvancedFeatures) fn CloneFeatures(&self) -> Self {
 		Self {

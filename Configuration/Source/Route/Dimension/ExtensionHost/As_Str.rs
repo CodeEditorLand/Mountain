@@ -1,20 +1,6 @@
-//! # LibraryMountain::Route::Dimension::ExtensionHost::As_Str: env spelling
+//! # LibraryMountain::Route::Dimension::ExtensionHost::As_Str: env spelling (canonical enum method)
 
-/// Spelling used in env and logs.
-pub fn Fn(Value:Enum) -> &'static str {
-	match Value {
-		Enum::ServerNode => "ServerNode",
+use super::Enum::DimensionExtensionHost;
 
-		Enum::CocoonNode => "CocoonNode",
-
-		Enum::CocoonInProcess => "CocoonInProcess",
-
-		Enum::GroveWASM => "GroveWASM",
-
-		Enum::WebWorker => "WebWorker",
-
-		Enum::None => "None",
-	}
-}
-
-use super::Enum::Enum;
+/// Spelling used in env and logs; delegates to the canonical enum As_Str.
+pub fn Fn(Value:DimensionExtensionHost) -> &'static str { Value.As_Str() }

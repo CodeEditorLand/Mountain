@@ -7,13 +7,13 @@ fn Fn() {
 
 	assert_eq!(Resolution::Validate::Fn(&Embedded), Ok(()));
 
-	assert_eq!(Embedded.Shell, Shell::Enum::Enum::Tauri);
+	assert_eq!(Embedded.Shell, Shell::Enum::DimensionShell::Tauri);
 
-	assert_eq!(Embedded.Workbench, Workbench::Enum::Enum::Embedded);
+	assert_eq!(Embedded.Workbench, Workbench::Enum::DimensionWorkbench::Embedded);
 
-	assert_eq!(Embedded.ExtensionHost, ExtensionHost::Enum::Enum::CocoonNode);
+	assert_eq!(Embedded.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::CocoonNode);
 
-	assert_eq!(Embedded.Transport, Transport::Enum::Enum::TauriIPC);
+	assert_eq!(Embedded.Transport, Transport::Enum::DimensionTransportEnum::TauriIPC);
 
 	assert_eq!(
 		Embedded.Compile,
@@ -46,13 +46,13 @@ fn Fn() {
 
 	assert_eq!(Resolution::Validate::Fn(&Minimal), Ok(()));
 
-	assert_eq!(Minimal.Shell, Shell::Enum::Enum::Tauri);
+	assert_eq!(Minimal.Shell, Shell::Enum::DimensionShell::Tauri);
 
-	assert_eq!(Minimal.Workbench, Workbench::Enum::Enum::Embedded);
+	assert_eq!(Minimal.Workbench, Workbench::Enum::DimensionWorkbench::Embedded);
 
-	assert_eq!(Minimal.ExtensionHost, ExtensionHost::Enum::Enum::None);
+	assert_eq!(Minimal.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::None);
 
-	assert_eq!(Minimal.Transport, Transport::Enum::Enum::TauriIPC);
+	assert_eq!(Minimal.Transport, Transport::Enum::DimensionTransportEnum::TauriIPC);
 
 	assert_eq!(Minimal.Compile, vec!["Static".to_string()]);
 
@@ -135,7 +135,7 @@ use LibraryMountain::{
 };
 
 use crate::Support::{
-	ChildGuard::Struct::Struct as Child_Guard,
+	ChildGuard::Struct::SupportChildGuard as Child_Guard,
 	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
 	Rest_File::Fn as Rest_File,
 };

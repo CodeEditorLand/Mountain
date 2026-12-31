@@ -9,17 +9,17 @@
 //!
 //! - Clones the `Arc`; returns `None` for an unknown or closed channel.
 
-impl Struct {
+impl ServiceRendererService {
 	/// Returns the connection registered under `ChannelID`.
 	pub(in super::super) fn Connection(
 		&self,
 
 		ChannelID:u64,
-	) -> Option<Arc<RendererConnection::Struct>> {
+	) -> Option<Arc<RendererConnection::ContractRendererConnection>> {
 		self.Connections.read().get(&ChannelID).cloned()
 	}
 }
 
 use std::sync::Arc;
 
-use super::super::{super::super::Contract::RendererConnection, Struct};
+use super::super::{super::super::Contract::RendererConnection, ServiceRendererService};

@@ -98,6 +98,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-	Core::IDCounter::Struct as IDCounter,
-	Features::ServiceState::Struct as ServiceState,
+	Core::IDCounter::CoreIDCounterRow as IDCounter,
+	Features::ServiceState::FeaturesServiceState as ServiceState,
 };

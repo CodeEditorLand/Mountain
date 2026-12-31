@@ -12,7 +12,7 @@
 /// The allowed external domains the DNS server may forward queries to,
 /// returned by `dns_get_forward_allowlist`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct DTOForwardAllowList {
 	/// Allowed external domains, with trailing dot.
 	pub domains:Vec<String>,
 }

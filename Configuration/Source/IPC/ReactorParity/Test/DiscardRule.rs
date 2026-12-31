@@ -128,7 +128,7 @@ fn Fn() {
 
 	assert_eq!(Report.parity(), 0);
 
-	assert_eq!(Report.gap_surfaces, vec!["ReactorParity::Test/request"]);
+	assert_eq!(Report.gap_endpoints, vec!["ReactorParity::Test/request"]);
 
 	assert_eq!(
 		Report.exact

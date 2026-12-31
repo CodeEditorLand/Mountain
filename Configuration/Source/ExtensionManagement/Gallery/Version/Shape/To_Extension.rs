@@ -7,7 +7,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Preferred:&str,
 
-	Options:&Query_Options::Struct,
+	Options:&Query_Options::OptionsQuery_Options,
 ) -> Option<Value> {
 	let Namespace = Entry.get("namespace")?.as_str()?;
 

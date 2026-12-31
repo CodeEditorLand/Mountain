@@ -33,7 +33,7 @@ pub enum EmitKind {
 	Expired,
 
 	/// `sky://notification/progress-end` synthesized when the oldest active
-	/// item is evicted to stay within `Config::MaxActive`.
+	/// item is evicted to stay within `Configuration::MaxActive`.
 	Evicted,
 
 	/// `sky://notification/progress-end` synthesized by `Cancel`.

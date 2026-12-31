@@ -100,7 +100,7 @@ impl Handle {
 		&self,
 
 		ControllerID:&str,
-	) -> Option<TestControllerState::Struct> {
+	) -> Option<TestControllerState::TestProviderTestControllerState> {
 		self.Snapshot.borrow().Controllers.get(ControllerID).cloned()
 	}
 
@@ -110,17 +110,17 @@ impl Handle {
 	}
 
 	/// Returns a cloned map of every registered controller.
-	pub fn Controllers(&self) -> BBTreeMap<String, TestControllerState::Struct> {
+	pub fn Controllers(&self) -> BBTreeMap<String, TestControllerState::TestProviderTestControllerState> {
 		self.Snapshot.borrow().Controllers.clone().into_iter().collect()
 	}
 
 	/// Returns the active run for `RunIdentifier`, if present.
-	pub fn Run(&self, RunIdentifier:&str) -> Option<TestRun::Struct> {
+	pub fn Run(&self, RunIdentifier:&str) -> Option<TestRun::TestProviderTestRun> {
 		self.Snapshot.borrow().ActiveRuns.get(RunIdentifier).cloned()
 	}
 
 	/// Returns a cloned map of every active run.
-	pub fn ActiveRuns(&self) -> BBTreeMap<String, TestRun::Struct> {
+	pub fn ActiveRuns(&self) -> BBTreeMap<String, TestRun::TestProviderTestRun> {
 		self.Snapshot.borrow().ActiveRuns.clone().into_iter().collect()
 	}
 
@@ -130,7 +130,7 @@ impl Handle {
 
 		ControllerID:String,
 
-		Controller:TestControllerState::Struct,
+		Controller:TestControllerState::TestProviderTestControllerState,
 	) {
 		let _ = self
 			.Dispatch(|reply| {
@@ -165,7 +165,7 @@ impl Handle {
 	}
 
 	/// Inserts or replaces an active test run through the owning actor.
-	pub async fn InsertRun(&self, RunIdentifier:String, Run:TestRun::Struct) {
+	pub async fn InsertRun(&self, RunIdentifier:String, Run:TestRun::TestProviderTestRun) {
 		let _ = self
 			.Dispatch(|reply| Command::InsertRun { RunIdentifier, Run, reply })
 			.await;
@@ -192,7 +192,7 @@ impl Handle {
 
 		RunIdentifier:&str,
 
-		Status:TestRunStatus::Enum,
+		Status:TestRunStatus::TestProviderTestRunStatusEnumType,
 	) -> bool {
 		self.Dispatch(|reply| {
 			Command::UpdateRunStatus {
@@ -216,7 +216,7 @@ impl Handle {
 
 		RunIdentifier:&str,
 
-		Results:Vec<TestResult::Struct>,
+		Results:Vec<TestResult::TestProviderTestResultRowType>,
 	) -> bool {
 		self.Dispatch(|reply| {
 			Command::StoreTestResults {

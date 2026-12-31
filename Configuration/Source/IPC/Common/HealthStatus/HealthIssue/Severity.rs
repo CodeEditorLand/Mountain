@@ -1,20 +1,20 @@
-impl Enum {
+impl HealthStatusHealthIssue {
 	/// Return the fixed severity of this issue tag.
-	pub fn Severity(&self) -> SeverityLevel::Enum {
+	pub fn Severity(&self) -> SeverityLevel::HealthStatusSeverityLevelEnumType {
 		match self {
-			Enum::HighLatency(_) => SeverityLevel::Enum::Medium,
+			HealthStatusHealthIssue::HighLatency(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::Medium,
 
-			Enum::MemoryPressure(_) => SeverityLevel::Enum::Medium,
+			HealthStatusHealthIssue::MemoryPressure(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::Medium,
 
-			Enum::ConnectionLoss(_) => SeverityLevel::Enum::High,
+			HealthStatusHealthIssue::ConnectionLoss(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::High,
 
-			Enum::QueueOverflow(_) => SeverityLevel::Enum::High,
+			HealthStatusHealthIssue::QueueOverflow(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::High,
 
-			Enum::SecurityViolation(_) => SeverityLevel::Enum::Critical,
+			HealthStatusHealthIssue::SecurityViolation(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::Critical,
 
-			Enum::PerformanceDegradation(_) => SeverityLevel::Enum::Medium,
+			HealthStatusHealthIssue::PerformanceDegradation(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::Medium,
 
-			Enum::Custom(_) => SeverityLevel::Enum::Low,
+			HealthStatusHealthIssue::Custom(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::Low,
 		}
 	}
 }

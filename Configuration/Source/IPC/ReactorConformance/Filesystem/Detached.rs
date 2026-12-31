@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Try(Wire, Arguments)` invokes `ReactorCommands::Dispatch::Try::Fn` with
+//! - `Try(Wire, Arguments)` invokes `CommandRuntime::Dispatch::Try::Fn::<Slice::File>` with
 //!   no runtime context, the detached fast path used when no `RunTime` is
 //!   supplied.
 //! - `Expect_Null`, `Expect_Error`, `Expect_Error_Prefix` and
@@ -28,7 +28,7 @@ pub(super) async fn Try(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-	crate::IPC::ReactorCommands::Dispatch::Try::Fn(Wire, Arguments).await
+	crate::IPC::CommandRuntime::Dispatch::Try::Fn::<crate::IPC::CommandRuntime::Slice::File>(Wire, Arguments).await
 }
 
 /// Builds the check for `Wire`/`Name` from accumulated problems.

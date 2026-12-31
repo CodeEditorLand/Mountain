@@ -68,7 +68,7 @@ fn CancelSignal(Token:Cancellation) -> watch::Receiver<bool> {
 		return Receiver;
 	}
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		tokio::select! {
 			biased;
 
@@ -195,12 +195,12 @@ mod Test {
 	async fn CurrentCancelTokenReadsRegistryEntry() {
 		let Token = Cancellation::New();
 
-		let Registry:crate::IPC::Cancellation::State::Registry::Type =
+		let Registry:crate::IPC::Cancellation::State::Registry::StateRegistryType =
 			Arc::new(bbtree::BBTreeMap::new());
 
 		let _ = Registry.insert(
 			"wind-1".to_string(),
-			crate::IPC::Cancellation::State::InFlight::Struct {
+			crate::IPC::Cancellation::State::InFlight::StateInFlight {
 				AdmittedAt:Hosted::Time::Now_Millis::Fn(),
 
 				Bound:Arc::new(std::sync::Mutex::new(

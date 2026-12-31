@@ -112,6 +112,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Surface::Terminals::{
-	AutoReplyRule::Struct as AutoReplyRule,
-	TerminalState::Struct as TerminalState,
+	AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
+	TerminalState::TerminalsTerminalState as TerminalState,
 };

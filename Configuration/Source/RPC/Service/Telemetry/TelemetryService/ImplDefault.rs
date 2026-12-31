@@ -1,8 +1,8 @@
 //! # LibraryMountain::RPC::Service::Telemetry::TelemetryService::ImplDefault: telemetry handle `Default`
 
-impl Default for Struct {
+impl Default for TelemetryTelemetryService {
 	/// Creates a new telemetry service handle through `Struct::new`.
 	fn default() -> Self { Self::new() }
 }
 
-use super::Struct;
+use super::TelemetryTelemetryService;

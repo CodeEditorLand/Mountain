@@ -5,18 +5,18 @@ impl WatchFilter {
 	pub fn Ignores(
 		&self,
 
-		Kind:&Common::FileSystem::Watcher::EventKind::Enum,
+		Kind:&Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum,
 	) -> bool {
 		match Kind {
-			Common::FileSystem::Watcher::EventKind::Enum::Create => {
+			Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum::Create => {
 				self.IgnoreCreate
 			},
 
-			Common::FileSystem::Watcher::EventKind::Enum::Change => {
+			Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum::Change => {
 				self.IgnoreChange
 			},
 
-			Common::FileSystem::Watcher::EventKind::Enum::Delete => {
+			Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum::Delete => {
 				self.IgnoreDelete
 			},
 		}
@@ -26,11 +26,11 @@ impl WatchFilter {
 use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
@@ -39,6 +39,6 @@ use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
 	super::super::super::super::super::MountainEnvironment::MountainEnvironment,
-	Struct as WatchFilter,
+	FiltersWatchFilter as WatchFilter,
 };
 use crate::dev_log;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::RegisterMementoFlushHook: RegisterMementoFlushHook
 
-impl Struct {
+impl StateConfigurationState {
 	/// Registers a persistence flush hook awaited by `FlushMemento` and
 	/// `StoreImmediately*`. Dropping the returned guard unregisters it.
 	pub fn RegisterMementoFlushHook(
@@ -11,7 +11,7 @@ impl Struct {
 		+ Sync
 		+ 'static,
 	) -> Subscription {
-		let Hook:FlushHook::Type = Arc::new(Hook);
+		let Hook:FlushHook::MementoChangeFlushHook = Arc::new(Hook);
 
 		self.MementoChangeRegistry.RegisterFlushHook(Hook)
 	}
@@ -20,6 +20,6 @@ impl Struct {
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use crate::ApplicationState::State::ConfigurationState::{
-	MementoChange::{FlushHook, Subscription::Struct as Subscription},
-	Struct,
+	MementoChange::{FlushHook, Subscription::MementoChangeSubscription as Subscription},
+	StateConfigurationState,
 };

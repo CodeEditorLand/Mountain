@@ -2,7 +2,7 @@
 
 /// One operation parameter.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct ShapeParameter {
 	/// The parameter name, in upstream spelling.
 	pub(crate) Name:String,
 
@@ -19,4 +19,4 @@ pub(crate) struct Struct {
 
 use serde::Deserialize;
 
-use crate::Model::Expression::Expression::Enum as Expression;
+use crate::Model::Expression::Expression::ExpressionExpression as Expression;

@@ -17,7 +17,7 @@ pub(crate) async fn Fn(
 	language_identifier:Option<String>,
 
 	content:Option<String>,
-) -> Result<Url, Error_Common::Enum> {
+) -> Result<Url, Error_Common::ErrorCommon> {
 	let uri =
 		crate::VSCode::base::common::uri::URI::from::Fn(&uri_components_dto)?;
 
@@ -68,7 +68,7 @@ pub(crate) async fn Fn(
 		_ => {
 			if uri.scheme() == "file" {
 				let file_path = uri.to_file_path().map_err(|_| {
-					Error_Common::Enum::InvalidArgument {
+					Error_Common::ErrorCommon::InvalidArgument {
 						ArgumentName:"URI".into(),
 						Reason:"Cannot convert non-file URI to path".into(),
 					}
@@ -84,7 +84,7 @@ pub(crate) async fn Fn(
 					runtime.Run(ReadFile(file_path.clone())).await?;
 
 				String::from_utf8(file_content_bytes).map_err(|error| {
-					Error_Common::Enum::FileSystemIO {
+					Error_Common::ErrorCommon::FileSystemIO {
 						Description:error.to_string(),
 						Path:file_path,
 					}
@@ -102,13 +102,13 @@ pub(crate) async fn Fn(
 				let Provider = ProviderLookup::Lookup::GetMatchingProvider::Fn(
 					Environment,
 					&uri,
-					ProviderType::Enum::TextDocumentContent,
+					ProviderType::DTOProviderType::TextDocumentContent,
 				)
 				.await?;
 
 				match Provider {
 					Some(Registration) => {
-						let ipc_provider:Arc<dyn IPC::Provider::Trait> =
+						let ipc_provider:Arc<dyn IPC::Provider::IPCProviderTrait> =
 							Environment.Require();
 
 						let rpc_result = ipc_provider
@@ -132,7 +132,7 @@ pub(crate) async fn Fn(
 
 						rpc_result.as_str().map(String::from).ok_or_else(
 							|| {
-								Error_Common::Enum::IPCError {
+								Error_Common::ErrorCommon::IPCError {
 									Description:format!(
 										"Failed to get valid string content for \
 									 custom URI scheme '{}'",
@@ -159,7 +159,7 @@ pub(crate) async fn Fn(
 								uri.scheme()
 							);
 
-							return Err(Error_Common::Enum::IPCError {
+							return Err(Error_Common::ErrorCommon::IPCError {
 								Description:format!(
 									"No TextDocumentContent or file system \
 									 provider registered for scheme '{}'",
@@ -178,13 +178,13 @@ pub(crate) async fn Fn(
 							)
 							.await
 							.map_err(|Reason| {
-								Error_Common::Enum::IPCError {
+								Error_Common::ErrorCommon::IPCError {
 									Description:Reason,
 								}
 							})?;
 
 						String::from_utf8(Bytes).map_err(|error| {
-							Error_Common::Enum::FileSystemIO {
+							Error_Common::ErrorCommon::FileSystemIO {
 								Description:error.to_string(),
 								Path:std::path::PathBuf::from(uri.path()),
 							}
@@ -250,12 +250,12 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Effect::RunTime::Trait as _,
-	Environment::Requires::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
 };
 use serde_json::{Value, json};
@@ -263,10 +263,10 @@ use tauri::Manager;
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
 	Environment::LanguageFeatureProvider::ProviderLookup,
 	IPC::SkyEmit::LogSkyEmit,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 use super::AlreadyOpenEvent;

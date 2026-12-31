@@ -30,21 +30,21 @@ async fn Gap_Ring_Retains_Only_Newest_Failures() {
 		proactor.submit(job("cocoon", &format!("fail-{index}")));
 	}
 
-	wait_until(|| proactor.metrics().failed == 5).await;
+	wait_until(|| proactor.metrics().failed.Value() == 5).await;
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.submitted, 5);
+	assert_eq!(snapshot.submitted.Value(), 5);
 
-	assert_eq!(snapshot.failed, 5);
+	assert_eq!(snapshot.failed.Value(), 5);
 
-	assert_eq!(snapshot.delivered, 0);
+	assert_eq!(snapshot.delivered.Value(), 0);
 
-	assert_eq!(snapshot.pending, 0);
+	assert_eq!(snapshot.pending.Value(), 0);
 
 	assert_eq!(snapshot.last_gaps.len(), 2);
 
-	assert_eq!(snapshot.gaps_evicted, 3);
+	assert_eq!(snapshot.gaps_evicted.Value(), 3);
 
 	assert!(
 		snapshot
@@ -84,19 +84,19 @@ async fn Gap_Ring_Is_Shared_By_Drops_And_Failures() {
 
 	proactor.submit(job("cocoon", "dropped-last"));
 
-	wait_until(|| proactor.metrics().failed == 1).await;
+	wait_until(|| proactor.metrics().failed.Value() == 1).await;
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.dropped, 2);
+	assert_eq!(snapshot.dropped.Value(), 2);
 
-	assert_eq!(snapshot.failed, 1);
+	assert_eq!(snapshot.failed.Value(), 1);
 
-	assert_eq!(snapshot.delivered, 0);
+	assert_eq!(snapshot.delivered.Value(), 0);
 
 	assert_eq!(snapshot.last_gaps.len(), 2);
 
-	assert_eq!(snapshot.gaps_evicted, 1);
+	assert_eq!(snapshot.gaps_evicted.Value(), 1);
 
 	assert_eq!(snapshot.last_gaps[0].kind, GapKind::Dropped);
 

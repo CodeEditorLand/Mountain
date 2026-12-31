@@ -73,7 +73,7 @@ pub(crate) struct Spec {
 	pub WorkspaceFolders:Option<Vec<String>>,
 
 	/// Resolved suppression rules.
-	pub Suppression:Vec<super::Suppression::Rule::Struct>,
+	pub Suppression:Vec<super::Suppression::Rule::SuppressionRuleRow>,
 
 	/// True when the filter asked for suppression (`suppress: false` is still
 	/// active, with zero rules).
@@ -100,7 +100,7 @@ impl Spec {
 	/// Parses `Filter` into a `Spec`.
 	pub(crate) fn Parse(
 		Filter:Option<&Value>,
-	) -> Result<Spec, Error_Common::Enum> {
+	) -> Result<Spec, Error_Common::ErrorCommon> {
 		let mut Spec = Spec::default();
 
 		let Some(FilterValue) = Filter else {
@@ -288,7 +288,7 @@ impl Spec {
 	}
 }
 
-fn URIKeyOf(URIValue:&Value) -> Result<String, Error_Common::Enum> {
+fn URIKeyOf(URIValue:&Value) -> Result<String, Error_Common::ErrorCommon> {
 	crate::VSCode::base::common::uri::URI::from::Fn(URIValue)
 		.map(|URL| URL.to_string())
 }
@@ -375,7 +375,7 @@ fn TagList(Raw:Option<&Value>) -> Option<Vec<u32>> {
 
 fn HistoryQueryOf(
 	Raw:&Value,
-) -> Result<Option<HistoryQuery>, Error_Common::Enum> {
+) -> Result<Option<HistoryQuery>, Error_Common::ErrorCommon> {
 	match Raw {
 		Value::Null => Ok(None),
 
@@ -397,7 +397,7 @@ fn HistoryQueryOf(
 		},
 
 		Other => {
-			Err(Error_Common::Enum::InvalidArgument {
+			Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"history".to_string(),
 
 				Reason:format!(
@@ -456,6 +456,6 @@ fn URIUnder(URI:&str, Base:&str) -> bool {
 
 use serde_json::Value;
 use Common::{
-	Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO,
+	Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO,
 	Error::Common as Error_Common,
 };

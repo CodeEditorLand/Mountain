@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::Terminals: Terminals
 
 /// State carried behind the single `TerminalState` mutex.
-pub struct Struct {
+pub struct TerminalsTerminals {
 	/// Active terminals organized by ID.
 	pub ActiveTerminals:BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>,
 
@@ -29,8 +29,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
 	},
 	dev_log,
 };

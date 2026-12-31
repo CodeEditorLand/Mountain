@@ -46,4 +46,4 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;

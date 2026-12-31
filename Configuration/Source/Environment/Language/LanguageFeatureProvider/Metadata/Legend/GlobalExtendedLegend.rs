@@ -24,8 +24,8 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 	for (_, DTO) in Providers {
 		if !matches!(
 			&DTO.ProviderType,
-			ProviderType::Enum::SemanticTokens
-				| ProviderType::Enum::DocumentRangeSemanticTokens
+			ProviderType::DTOProviderType::SemanticTokens
+				| ProviderType::DTOProviderType::DocumentRangeSemanticTokens
 		) {
 			continue;
 		}
@@ -58,7 +58,7 @@ use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
 use super::{

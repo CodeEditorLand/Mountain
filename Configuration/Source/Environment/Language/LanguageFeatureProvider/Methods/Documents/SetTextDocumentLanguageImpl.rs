@@ -11,13 +11,13 @@ impl MountainEnvironment {
 		DocumentURI:Url,
 
 		LanguageID:String,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Key = DocumentURI.to_string();
 
 		let Documents = &self.ApplicationState.Feature.Documents;
 
 		let Some(mut Document) = Documents.Get(&Key) else {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"DocumentURI".to_string(),
 				Reason:format!("Document '{}' is not open", Key),
 			});
@@ -57,8 +57,8 @@ impl MountainEnvironment {
 			Some(Document) => Document.ToDTO(),
 
 			None => {
-				Store::Foundation::Discard::Ack_With::Fn::<Error_Common::Enum>(
-					Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Ack_With::Fn::<Error_Common::ErrorCommon>(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"LanguageFeatures:SetTextDocumentLanguage:MissingDocument",
 					),
 				)
@@ -83,7 +83,7 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use async_trait::async_trait;

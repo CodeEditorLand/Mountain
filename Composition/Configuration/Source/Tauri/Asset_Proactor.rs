@@ -1445,7 +1445,7 @@ impl Owner {
 			let Task_Target = Target.clone();
 
 			let Future = async move {
-				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, 
+				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, 
 					move || -> Result<Task_Result, String> {
 						match super::Asset_Plan::Copy_File(
 							&Task_Source,
@@ -1600,7 +1600,7 @@ impl Owner {
 			};
 
 			let Future = async move {
-				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, 
+				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, 
 					move || -> Result<Task_Result, String> {
 						match super::Embedded_Assets::Run(&Base) {
 							Ok(Summary) => Ok(Task_Result::Embedded(Summary)),
@@ -1738,7 +1738,7 @@ impl Owner {
 		let Task_Base = Base.clone();
 
 		let Future = async move {
-			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, 
+			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, 
 				move || -> Result<Task_Result, String> {
 					Plan::Of(&Task_Base).map(Task_Result::Planned)
 				},
@@ -1898,7 +1898,7 @@ impl Owner {
 		let Task_Base = Base.clone();
 
 		let Future = async move {
-			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, 
+			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, 
 				move || -> Result<Task_Result, String> {
 					Plan::Of(&Task_Base).map(Task_Result::Planned)
 				},
@@ -2078,7 +2078,7 @@ impl Owner {
 		if Hosted::Execution::Runtime::Available() {
 			if let Some(Operations) = self.Operations.clone() {
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 						for Key in Keys {
 							let _ = Operations.cancel(Key).await;
@@ -2207,7 +2207,7 @@ impl Owner {
 
 			if let Some(Operations) = self.Operations.clone() {
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 						let _ = Operations.cancel(Key).await;
 					},
@@ -2843,7 +2843,7 @@ impl Drop for Handle_Inner {
 			let Actor = self.Actor.clone();
 
 			let _ = Hosted::Execution::Spawn::Owned(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				async move {
 					let _ = Actor.send(Command::Shutdown).await;
 				},
@@ -3131,7 +3131,7 @@ pub fn Start(
 					// can need this bounded fallback: each in-flight
 					// operation settles exactly once.
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = Retry.send(Pending).await;
 						},

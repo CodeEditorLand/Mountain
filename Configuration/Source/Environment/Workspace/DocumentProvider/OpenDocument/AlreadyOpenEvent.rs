@@ -16,12 +16,12 @@ pub(crate) fn Fn(uri:&Url) -> (&'static str, Value) {
 use std::sync::Arc;
 
 use Common::{
-	Effect::RunTime::Trait as _,
-	Environment::Requires::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
 };
 use serde_json::{Value, json};
@@ -29,9 +29,9 @@ use tauri::Manager;
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
 	Environment::LanguageFeatureProvider::ProviderLookup,
 	IPC::SkyEmit::LogSkyEmit,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

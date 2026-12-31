@@ -5,7 +5,7 @@ pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	handle:u32,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	#[cfg(not(feature = "ReactorExtensionState"))]
 	let Removed = Environment
 		.ApplicationState
@@ -41,7 +41,7 @@ use Common::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };

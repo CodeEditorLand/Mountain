@@ -1,4 +1,4 @@
-impl Struct {
+impl SecurityPermissionManager {
 	pub fn new() -> Self {
 		Self {
 			audit_log:Arc::new(RwLock::new(std::collections::VecDeque::new())),

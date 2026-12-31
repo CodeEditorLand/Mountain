@@ -2,7 +2,7 @@
 
 /// Provider capability flags relevant to custom-editor navigation resolution.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct RegistryProviderCapabilitiesOf {
 	/// Provider advertises `capabilities.supportsOutline`.
 	pub SupportsOutline:bool,
 
@@ -11,7 +11,7 @@ pub struct Struct {
 }
 
 /// Reads the capability flags from stored provider options.
-fn Flags(Options:&Value) -> Struct {
+fn Flags(Options:&Value) -> RegistryProviderCapabilitiesOf {
 	let Capabilities = match Options.get("capabilities") {
 		Some(Nested) if Nested.is_object() => Nested,
 
@@ -22,7 +22,7 @@ fn Flags(Options:&Value) -> Struct {
 		Capabilities.get(Name).and_then(Value::as_bool).unwrap_or(false)
 	};
 
-	Struct {
+	RegistryProviderCapabilitiesOf {
 		SupportsNavigation:Flag("supportsNavigation"),
 
 		SupportsOutline:Flag("supportsOutline"),
@@ -30,7 +30,7 @@ fn Flags(Options:&Value) -> Struct {
 }
 
 /// Returns the capability flags stored for a registered provider.
-pub fn Fn(ViewType:&str) -> Struct {
+pub fn Fn(ViewType:&str) -> RegistryProviderCapabilitiesOf {
 	let Options =
 		GetCustomEditorProviderOptions(ViewType).unwrap_or(Value::Null);
 
@@ -41,7 +41,7 @@ pub fn Fn(ViewType:&str) -> Struct {
 mod Test {
 	use serde_json::{Value, json};
 
-	use super::{Flags, Struct};
+	use super::{Flags, RegistryProviderCapabilitiesOf};
 
 	#[test]
 	fn Flags_Reads_Nested_And_Top_Level_Capabilities() {
@@ -74,7 +74,7 @@ mod Test {
 
 		assert!(!Missing.SupportsOutline);
 
-		assert_eq!(Flags(&Value::Null), Struct::default());
+		assert_eq!(Flags(&Value::Null), RegistryProviderCapabilitiesOf::default());
 	}
 }
 
@@ -85,7 +85,7 @@ use super::super::{
 	Registry::GetCustomEditorProviderOptions::Fn as GetCustomEditorProviderOptions,
 };
 use crate::{
-	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

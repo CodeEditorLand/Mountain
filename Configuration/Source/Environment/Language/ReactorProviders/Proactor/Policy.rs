@@ -4,9 +4,9 @@ use std::time::Duration;
 
 use Reactor::Operation::AttemptPolicy;
 
-use super::{Config::Config, Outcome::ProviderError, State::ProviderFailure};
+use super::{Config::Configuration, Outcome::ProviderError, State::ProviderFailure};
 
-/// Attempt policy adapting `Config` to `Reactor::Operation::AttemptPolicy`.
+/// Attempt policy adapting `Configuration` to `Reactor::Operation::AttemptPolicy`.
 #[derive(Clone, Debug)]
 pub(crate) struct Policy {
 	/// Total attempt bound.
@@ -21,7 +21,7 @@ pub(crate) struct Policy {
 
 impl Policy {
 	/// Build the policy from proactor configuration.
-	pub(crate) fn From_Config(config:&Config) -> Self {
+	pub(crate) fn From_Config(config:&Configuration) -> Self {
 		Self {
 			max_attempts:config.max_attempts.max(1),
 

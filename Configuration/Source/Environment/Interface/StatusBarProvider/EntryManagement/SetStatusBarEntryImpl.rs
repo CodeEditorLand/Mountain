@@ -9,8 +9,8 @@
 pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
-	entry:Struct,
-) -> Result<(), Error_Common::Enum> {
+	entry:StatusBarDTORow,
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Setting entry: {}",
@@ -65,7 +65,7 @@ pub(crate) async fn Fn(
 		payload,
 	)
 	.map_err(|error| {
-		Error_Common::Enum::UserInterfaceInteraction { Reason:error }
+		Error_Common::ErrorCommon::UserInterfaceInteraction { Reason:error }
 	})?;
 
 	SendStaticEntries::Fn(env, vec![StatusBarItem]).await;
@@ -76,11 +76,11 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-	StatusBar::DTO::Struct,
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
+	StatusBar::DTO::StatusBarDTORow,
 };
 use serde_json::{Value, json};
 

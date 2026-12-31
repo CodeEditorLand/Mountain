@@ -115,4 +115,4 @@ pub mod Types;
 /// Retained public path for the dependency-injection container type used
 /// by the runtime and provider modules
 /// (`Environment::MountainEnvironment::MountainEnvironment`).
-pub use Types::MountainEnvironment::Struct as MountainEnvironment;
+pub use Types::MountainEnvironment::TypesMountainEnvironment as MountainEnvironment;

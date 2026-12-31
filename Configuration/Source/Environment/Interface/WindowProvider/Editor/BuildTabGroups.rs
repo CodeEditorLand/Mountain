@@ -4,7 +4,7 @@
 /// from the tracked editors when the tab registry is empty.
 pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
-) -> Window::DTO::Tab::TabGroups::Struct {
+) -> Window::DTO::Tab::TabGroups::TabTabGroups {
 	let Editors = &Environment.ApplicationState.Feature.MainThread.Editors;
 
 	let ActiveURI =
@@ -12,7 +12,7 @@ pub(crate) fn Fn(
 
 	let EditorList = StoredEditors::Fn(Environment, ActiveURI.as_deref());
 
-	let mut TabsByID:BBTreeMap<String, Window::DTO::Tab::Tab::Struct> =
+	let mut TabsByID:BBTreeMap<String, Window::DTO::Tab::Tab::TabTab> =
 		BBTreeMap::new();
 
 	for Key in Editors.Tabs.Keys() {
@@ -30,7 +30,7 @@ pub(crate) fn Fn(
 		}
 	}
 
-	let mut Groups:Vec<Window::DTO::Tab::TabGroup::Struct> = Vec::new();
+	let mut Groups:Vec<Window::DTO::Tab::TabGroup::TabTabGroup> = Vec::new();
 
 	let mut AnyGroupActive = false;
 
@@ -76,7 +76,7 @@ pub(crate) fn Fn(
 			}
 		}
 
-		Groups.push(Window::DTO::Tab::TabGroup::Struct {
+		Groups.push(Window::DTO::Tab::TabGroup::TabTabGroup {
 			IsActive,
 			ViewColumn,
 			Tabs:GroupTabs,
@@ -84,13 +84,13 @@ pub(crate) fn Fn(
 	}
 
 	if Groups.is_empty() {
-		Groups.push(Window::DTO::Tab::TabGroup::Struct {
+		Groups.push(Window::DTO::Tab::TabGroup::TabTabGroup {
 			IsActive:true,
 
 			ViewColumn:1,
 
 			Tabs:{
-				let Eliminated:Vec<Window::DTO::Tab::Tab::Struct> =
+				let Eliminated:Vec<Window::DTO::Tab::Tab::TabTab> =
 					TabsByID.values().cloned().collect();
 
 				Eliminated
@@ -106,7 +106,7 @@ pub(crate) fn Fn(
 
 	if Groups.iter().all(|Group| Group.Tabs.is_empty()) && !TabsByID.is_empty()
 	{
-		let AllTabs:Vec<Window::DTO::Tab::Tab::Struct> =
+		let AllTabs:Vec<Window::DTO::Tab::Tab::TabTab> =
 			TabsByID.values().cloned().collect();
 
 		let TargetIndex =
@@ -118,7 +118,7 @@ pub(crate) fn Fn(
 	let ActiveTabGroup =
 		Groups.iter().find(|Group| Group.IsActive).cloned().unwrap_or_else(
 			|| {
-				Window::DTO::Tab::TabGroup::Struct {
+				Window::DTO::Tab::TabGroup::TabTabGroup {
 					IsActive:true,
 
 					ViewColumn:1,
@@ -128,12 +128,12 @@ pub(crate) fn Fn(
 			},
 		);
 
-	Window::DTO::Tab::TabGroups::Struct { All:Groups, ActiveTabGroup }
+	Window::DTO::Tab::TabGroups::TabTabGroups { All:Groups, ActiveTabGroup }
 }
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

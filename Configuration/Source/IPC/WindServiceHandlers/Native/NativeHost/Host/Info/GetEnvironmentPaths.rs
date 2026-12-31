@@ -44,7 +44,7 @@
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
-	RunTime:std::sync::Arc<crate::RunTime::ApplicationRunTime::Struct>,
+	RunTime:std::sync::Arc<crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime>,
 ) -> Result<Value, String> {
 	let ScanPaths:Vec<std::path::PathBuf> = RunTime
 		.Environment

@@ -18,8 +18,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Editor::NavigationHistory::{
-		History::Struct as History,
-		NavigationHistoryState::Struct as NavigationHistoryState,
+		History::NavigationHistoryHistory as History,
+		NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow as NavigationHistoryState,
 	},
 	dev_log,
 };

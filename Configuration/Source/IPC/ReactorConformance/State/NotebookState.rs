@@ -39,8 +39,8 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-				Core::Registry::Struct as Registry,
-				Features::NotebookState::Struct as NotebookState,
+				Core::Registry::CoreRegistryRowType as Registry,
+				Features::NotebookState::FeaturesNotebookState as NotebookState,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};

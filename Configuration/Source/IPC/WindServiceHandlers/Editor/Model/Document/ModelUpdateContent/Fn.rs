@@ -98,7 +98,7 @@ pub async fn Fn(
 	);
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let _ = Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelChanged".to_string(),
@@ -125,6 +125,6 @@ use serde_json::{Value, json};
 
 use super::ContentReplacedEventData::Fn as ContentReplacedEventData;
 use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

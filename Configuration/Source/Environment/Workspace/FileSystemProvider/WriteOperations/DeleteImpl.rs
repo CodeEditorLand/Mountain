@@ -18,7 +18,7 @@ pub(crate) async fn Fn(
 	recursive:bool,
 
 	use_trash:bool,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	if use_trash {
@@ -45,22 +45,22 @@ pub(crate) async fn Fn(
 		}
 	}
 
-	let Port = Async::Adapter::New(Local::Struct::New());
+	let Port = Async::Adapter::New(Local::PortLocal::New());
 
 	match Port.Delete(path, recursive).await {
 		Ok(()) => Ok(()),
 
 		// Idempotent success
-		Err(Hosted::File::Port::Error::Enum::Not_Found(_)) => Ok(()),
+		Err(Hosted::File::Port::Error::PortErrorEnum::Not_Found(_)) => Ok(()),
 
-		Err(Error) => Err(Error_Common::Enum::from(Error)),
+		Err(Error) => Err(Error_Common::ErrorCommon::from(Error)),
 	}
 }
 
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-use Hosted::File::Port::{Async, Async::Trait as _, Local};
+use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 use serde_json::Value;
 
 use super::super::super::super::{

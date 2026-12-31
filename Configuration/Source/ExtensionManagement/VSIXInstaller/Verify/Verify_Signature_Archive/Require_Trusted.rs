@@ -38,7 +38,7 @@ pub fn Fn(
 	VSIXPath:&Path,
 
 	SignatureArchivePath:&Path,
-) -> Result<SignatureReport::Struct, InstallError::Enum> {
+) -> Result<SignatureReport::ContractSignatureReport, InstallError::ContractInstallError> {
 	With_Anchors(
 		VSIXPath,
 		SignatureArchivePath,
@@ -57,7 +57,7 @@ pub(crate) fn With_Anchors(
 	SignatureArchivePath:&Path,
 
 	Anchors:&[String],
-) -> Result<SignatureReport::Struct, InstallError::Enum> {
+) -> Result<SignatureReport::ContractSignatureReport, InstallError::ContractInstallError> {
 	let Report = Verify_Signature_Archive::Fn(VSIXPath, SignatureArchivePath)?;
 
 	// Signature trust is decided by the single authorization evaluator: the
@@ -82,7 +82,7 @@ pub(crate) fn With_Anchors(
 	);
 
 	if Outcome.Decision.Is_Allowed() {
-		return Ok(SignatureReport::Struct {
+		return Ok(SignatureReport::ContractSignatureReport {
 			Trust:SignatureReport::Trust::TrustedAnchor,
 
 			..Report
@@ -109,7 +109,7 @@ pub(crate) fn With_Anchors(
 		},
 	};
 
-	Err(InstallError::Enum::SignatureUntrusted(format!(
+	Err(InstallError::ContractInstallError::SignatureUntrusted(format!(
 		"{}: signature integrity verified, but {Reason}; requireTrusted needs the signer certificate's SHA-256 pinned in LAND_EXTENSION_TRUST_ANCHOR_SHA256 or product.json extensionsGallery.trustedSignerSHA256",
 		VSIXPath.display()
 	)))

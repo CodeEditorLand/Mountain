@@ -98,20 +98,20 @@ fn Fn() {
 
 				let Event = Events
 					.iter()
-					.find(|Event| Event.Key.as_deref() == Some("test.target1"))
+					.find(|Event| Event.Body.Key.as_deref() == Some("test.target1"))
 					.expect("value event");
 
-				assert_eq!(Event.Scope, CurrentScope);
+				assert_eq!(Event.Body.Scope, CurrentScope);
 
-				assert_eq!(Event.Target, Some(Target::Machine));
+				assert_eq!(Event.Body.Target, Some(Target::Machine));
 
-				assert_eq!(Event.External, false);
+				assert_eq!(Event.Body.External, false);
 
-				assert_eq!(Event.OldValue, None);
+				assert_eq!(Event.Body.OldValue, None);
 
-				assert_eq!(Event.NewValue, Some(json!("value1")));
+				assert_eq!(Event.Body.NewValue, Some(json!("value1")));
 
-				assert_eq!(Event.Kind, Kind::Set);
+				assert_eq!(Event.Body.Kind, Kind::Set);
 			}
 
 			// Changed value with the same target: value event, no target event.
@@ -145,14 +145,14 @@ fn Fn() {
 
 				let Event = Events
 					.iter()
-					.find(|Event| Event.Key.as_deref() == Some("test.target1"))
+					.find(|Event| Event.Body.Key.as_deref() == Some("test.target1"))
 					.expect("value event");
 
-				assert_eq!(Event.Target, Some(Target::Machine));
+				assert_eq!(Event.Body.Target, Some(Target::Machine));
 
-				assert_eq!(Event.OldValue, Some(json!("value1")));
+				assert_eq!(Event.Body.OldValue, Some(json!("value1")));
 
-				assert_eq!(Event.NewValue, Some(json!("otherValue1")));
+				assert_eq!(Event.Body.NewValue, Some(json!("otherValue1")));
 			}
 
 			// Same value with a different target: target event, no value event.
@@ -361,16 +361,16 @@ fn Fn() {
 
 				let Event = Events
 					.iter()
-					.find(|Event| Event.Key.as_deref() == Some("test.target4"))
+					.find(|Event| Event.Body.Key.as_deref() == Some("test.target4"))
 					.expect("removal event");
 
-				assert_eq!(Event.Kind, Kind::Clear);
+				assert_eq!(Event.Body.Kind, Kind::Clear);
 
-				assert_eq!(Event.Target, None);
+				assert_eq!(Event.Body.Target, None);
 
-				assert_eq!(Event.OldValue, Some(json!("value1")));
+				assert_eq!(Event.Body.OldValue, Some(json!("value1")));
 
-				assert_eq!(Event.NewValue, None);
+				assert_eq!(Event.Body.NewValue, None);
 			}
 
 			// Whole-map replacement without target markers clears metadata.
@@ -556,13 +556,13 @@ use serde_json::json;
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Event::Struct as Event,
-		Kind::Enum as Kind,
-		Scope::Enum as Scope,
+		Event::MementoChangeEventRow as Event,
+		Kind::MementoChangeKindEnum as Kind,
+		Scope::MementoChangeScopeEnum as Scope,
 		Target::Enum as Target,
 		TargetKey::Const as TARGET_KEY,
 	},
-	Struct as ConfigurationState,
+	StateConfigurationState as ConfigurationState,
 };
 
 use bbtree::unsync::BBTreeMap;

@@ -23,5 +23,5 @@ pub fn Fn(JSON:&serde_json::Value) -> Value {
 
 use crate::IPC::ChannelServer::VQL::{
 	Convert::FromJSON::Fn as From_JSON,
-	Model::Value::Enum as Value,
+	Model::Value::ModelValueEnum as Value,
 };

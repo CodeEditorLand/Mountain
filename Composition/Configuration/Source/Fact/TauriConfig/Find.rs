@@ -15,7 +15,7 @@ pub(crate) fn Fn<'a>(
 
 use std::path::{Path, PathBuf};
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use self::Fn as Find;
 use crate::{

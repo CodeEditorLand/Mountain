@@ -16,8 +16,8 @@ use serde_json::{Value, json};
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	ApplicationState::State::FeatureState::Surface::Webviews::{
-		WebviewRuntime::Struct as WebviewRuntime,
-		WebviewState::Struct as WebviewState,
+		WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
+		WebviewState::WebviewsWebviewState as WebviewState,
 	},
 	dev_log,
 };

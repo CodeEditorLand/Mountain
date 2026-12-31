@@ -14,17 +14,13 @@ async fn Fn() {
 		State.Pending.Read(|Snapshot| Snapshot.PendingDAPRequests.is_empty())
 	);
 
-	let Session = DebugSessionEntry {
-		SessionID:"s".to_string(),
-
-		DebugType:"node".to_string(),
-
-		SideCarIdentifier:"cocoon-main".to_string(),
-
-		StdinSender:None,
-
-		ChildPID:Some(77),
-	};
+	let Session = DebugSessionEntry::New(
+		"s".to_string(),
+		"node".to_string(),
+		"cocoon-main".to_string(),
+		None,
+		Some(77),
+	);
 
 	let Breakpoint = BreakpointEntry {
 		id:"b".to_string(),
@@ -88,11 +84,11 @@ async fn Fn() {
 		let Sessions = State.Sessions.Snapshot();
 
 		assert_eq!(
-			State.GetDebugSession("s").map(|Entry| Entry.SessionID),
+			State.GetDebugSession("s").map(|Entry| Entry.Body.SessionID),
 			Sessions
 				.DebugSessions
 				.get("s")
-				.map(|Entry| Entry.SessionID.clone())
+				.map(|Entry| Entry.Body.SessionID.clone())
 		);
 
 		assert_eq!(
@@ -162,36 +158,36 @@ async fn Fn() {
 		assert_eq!(
 			State
 				.GetDebugConfigurationProvider("node")
-				.map(|Provider| Provider.ProviderHandle),
+				.map(|Provider| Provider.Body.ProviderHandle),
 			Registry
 				.DebugConfigurationProviders
 				.get("node")
-				.map(|Provider| Provider.ProviderHandle)
+				.map(|Provider| Provider.Body.ProviderHandle)
 		);
 
 		assert_eq!(
 			State
 				.GetDebugConfigurationProviders("node")
 				.iter()
-				.map(|Provider| Provider.ProviderHandle)
+				.map(|Provider| Provider.Body.ProviderHandle)
 				.collect::<Vec<_>>(),
 			Registry
 				.DebugConfigurationProviderLists
 				.get("node")
 				.expect("list")
 				.iter()
-				.map(|Provider| Provider.ProviderHandle)
+				.map(|Provider| Provider.Body.ProviderHandle)
 				.collect::<Vec<_>>()
 		);
 
 		assert_eq!(
 			State
 				.GetDebugAdapterDescriptorFactory("node")
-				.map(|Factory| Factory.FactoryHandle),
+				.map(|Factory| Factory.Body.FactoryHandle),
 			Registry
 				.DebugAdapterDescriptorFactories
 				.get("node")
-				.map(|Factory| Factory.FactoryHandle)
+				.map(|Factory| Factory.Body.FactoryHandle)
 		);
 
 		assert_eq!(
@@ -262,7 +258,7 @@ async fn Fn() {
 use serde_json::json;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	BreakpointEntry::Struct as BreakpointEntry,
-	DebugSessionEntry::Struct as DebugSessionEntry,
-	DebugState::Struct as DebugState,
+	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+	DebugSessionEntry,
+	DebugState::DebugDebugStateRow as DebugState,
 };

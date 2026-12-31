@@ -18,16 +18,16 @@
 //!   only.
 
 /// Returns Volta's `bin/node` shim when it exists.
-pub fn Fn() -> Option<ResolvedNode::Struct> {
+pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 	let ShimCandidate = ToolInstall::Query::FirstDir::Fn(
 		ToolInstall::Environment::Volta::Const,
 	)?
 	.join(NodeExecutableName::Fn());
 
 	if ShimCandidate.exists() {
-		return Some(ResolvedNode::Struct {
+		return Some(ResolvedNode::ContractResolvedNode {
 			Path:ShimCandidate,
-			Source:NodeSource::Enum::Volta,
+			Source:NodeSource::ContractNodeSource::Volta,
 		});
 	}
 

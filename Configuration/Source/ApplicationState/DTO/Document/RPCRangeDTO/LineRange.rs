@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::LineRange: LineRange
 
-impl Struct {
+impl DocumentRPCRangeDTORowType {
 	/// Creates a range covering part of a single line.
 	///
 	/// # Errors
@@ -20,4 +20,4 @@ impl Struct {
 
 use serde::Deserialize;
 
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::DocumentRPCRangeDTORowType;

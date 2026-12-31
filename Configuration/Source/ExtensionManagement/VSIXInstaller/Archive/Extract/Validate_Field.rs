@@ -7,11 +7,11 @@
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	Field:&'static str,
 	Value:&str,
-) -> Result<(), InstallError::Enum> {
+) -> Result<(), InstallError::ContractInstallError> {
 	match Hosted::ExtensionCompatibility::Validate_Field(Field, Value) {
 		Ok(()) => Ok(()),
 
-		Err(_) => Err(InstallError::Enum::ManifestFieldInvalid(Field)),
+		Err(_) => Err(InstallError::ContractInstallError::ManifestFieldInvalid(Field)),
 	}
 }
 
@@ -28,7 +28,7 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };

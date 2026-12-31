@@ -29,7 +29,7 @@ pub async fn Fn(
 	let NormalizedInput =
 		deserialize::Key::NormalizeKeyExpression::Fn(KeyExpression);
 
-	let Provider:Arc<dyn Keybinding::Trait> = RunTime.Environment.Require();
+	let Provider:Arc<dyn Keybinding::WorkbenchKeybinding> = RunTime.Environment.Require();
 
 	let Rules = Provider
 		.GetResolvedKeybinding()
@@ -94,14 +94,14 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Keybinding,
-	Keybinding::Trait as _,
+	Keybinding::WorkbenchKeybinding as _,
 };
 use serde_json::{Value, json};
 
 use super::SourceWeight::Fn as SourceWeight;
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 };

@@ -2,7 +2,7 @@
 
 /// The lifecycle-relevant provider kinds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) enum Enum {
+pub(crate) enum TypesKindEnum {
 	/// Completion item provider (`$resolveCompletionItem`).
 	Completion,
 

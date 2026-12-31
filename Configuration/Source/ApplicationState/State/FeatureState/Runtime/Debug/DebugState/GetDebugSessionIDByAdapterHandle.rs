@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetDebugSessionIDByAdapterHandle: GetDebugSessionIDByAdapterHandle
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Resolves the session id that owns an ext-host debug adapter handle.
 	pub fn GetDebugSessionIDByAdapterHandle(
 		&self,
@@ -26,7 +26,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Resolves the session id that owns an ext-host debug adapter handle.
 	pub fn GetDebugSessionIDByAdapterHandle(
 		&self,
@@ -55,6 +55,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

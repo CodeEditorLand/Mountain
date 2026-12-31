@@ -1,6 +1,6 @@
 /// Component version strings for the host and embedded runtime.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(in crate::IPC::WindServiceAdapters) struct Struct {
+pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationVersions {
 	/// Mountain version string.
 	pub mountain:String,
 
@@ -17,4 +17,4 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::Versions::Struct as Versions;
+use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::Versions::MountainSandboxConfigurationVersions as Versions;

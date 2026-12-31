@@ -48,7 +48,7 @@ pub mod Classify;
 #[path = "Theme/Kind.rs"]
 pub mod Kind;
 
-use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
+use Common::Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _};
 use serde_json::Value;
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;

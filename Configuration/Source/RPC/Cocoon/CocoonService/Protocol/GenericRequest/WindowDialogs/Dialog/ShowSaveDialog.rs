@@ -41,8 +41,8 @@ pub async fn Fn(
 	let Options = Options_Of(&Params);
 
 	match Environment
-		.ShowSaveDialog(Some(SaveDialog::Struct {
-			Base:Dialog::Struct {
+		.ShowSaveDialog(Some(SaveDialog::DTOSaveDialog {
+			Base:Dialog::DTODialog {
 				Title:Text_Of(Options, "title"),
 
 				DefaultPath:DefaultPath_Of(Options),
@@ -81,7 +81,7 @@ use tonic::Response;
 use Common::UserInterface::{
 	DTO::{Dialog, SaveDialog},
 	Provider,
-	Provider::Trait as _,
+	Provider::UserInterfaceProviderTrait as _,
 };
 use Vine::Generated::GenericResponse;
 

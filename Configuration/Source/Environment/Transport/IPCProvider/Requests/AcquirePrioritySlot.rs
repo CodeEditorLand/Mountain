@@ -5,7 +5,7 @@ pub(crate) async fn Fn(
 	SideCarIdentifier:&str,
 
 	Priority:u8,
-) -> Result<OwnedSemaphorePermit, Error_Common::Enum> {
+) -> Result<OwnedSemaphorePermit, Error_Common::ErrorCommon> {
 	let (Sender, Receiver) = oneshot::channel();
 
 	let Sequence = PrioritySequence.fetch_add(1, Ordering::Relaxed);
@@ -40,11 +40,11 @@ pub(crate) async fn Fn(
 			true
 		}
 	} {
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, RunPriorityDispatcher(SideCarIdentifier.to_string())).expect("Hosted::Execution spawn requires a Tokio runtime");
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, RunPriorityDispatcher(SideCarIdentifier.to_string())).expect("Hosted::Execution spawn requires a Tokio runtime");
 	}
 
 	Receiver.await.map_err(|_| {
-		Error_Common::Enum::IPCError {
+		Error_Common::ErrorCommon::IPCError {
 			Description:format!(
 				"priority dispatcher for '{}' stopped before granting a slot",
 				SideCarIdentifier
@@ -60,7 +60,7 @@ use std::sync::{
 		atomic::{AtomicU64, Ordering},
 	};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
@@ -76,8 +76,8 @@ use super::{
 			PriorityTable::Fn as PriorityTable,
 		},
 		Types::{
-			PriorityState::Struct as PriorityState,
-			PriorityWaiter::Struct as PriorityWaiter,
+			PriorityState::TypesPriorityState as PriorityState,
+			PriorityWaiter::TypesPriorityWaiter as PriorityWaiter,
 		},
 	},
 	RunPriorityDispatcher::Fn as RunPriorityDispatcher,

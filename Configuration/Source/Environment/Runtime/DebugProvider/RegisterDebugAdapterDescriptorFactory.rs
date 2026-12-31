@@ -27,10 +27,10 @@ pub(crate) async fn Fn(
 	FactoryHandle:u32,
 
 	SideCarIdentifier:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	// Validate debug type is non-empty
 	if DebugType.is_empty() {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"DebugType".to_string(),
 			Reason:"DebugType cannot be empty".to_string(),
 		});
@@ -69,7 +69,7 @@ pub(crate) async fn Fn(
 		)
 		.await;
 
-	Registration.map_err(|e| Error_Common::Enum::Unknown { Description:e })?;
+	Registration.map_err(|e| Error_Common::ErrorCommon::Unknown { Description:e })?;
 
 	Ok(())
 }

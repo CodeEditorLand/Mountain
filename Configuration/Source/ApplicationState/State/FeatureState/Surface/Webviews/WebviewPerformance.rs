@@ -2,7 +2,7 @@
 
 /// Performance and activity counters for one webview panel.
 #[derive(Clone, Debug, Default)]
-pub struct Struct {
+pub struct WebviewsWebviewPerformance {
 	/// Creation time in unix milliseconds.
 	pub CreatedAtMs:u64,
 
@@ -36,6 +36,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,
 };

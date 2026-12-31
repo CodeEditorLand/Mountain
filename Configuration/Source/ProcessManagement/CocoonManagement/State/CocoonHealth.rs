@@ -19,4 +19,4 @@ use std::sync::Mutex;
 
 use once_cell::sync::Lazy;
 
-use crate::IPC::Common::HealthStatus::HealthMonitor::Struct as HealthMonitor;
+use crate::IPC::Common::HealthStatus::HealthMonitor::HealthStatusHealthMonitor as HealthMonitor;

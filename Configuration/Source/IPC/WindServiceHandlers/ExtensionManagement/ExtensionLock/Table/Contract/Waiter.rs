@@ -1,7 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Contract::Waiter: one queued lock request
 
 /// One queued lock request.
-pub struct Struct {
+pub struct ContractWaiterRow {
 	/// The request id the window passed to `acquire`.
 	pub RequestID:String,
 

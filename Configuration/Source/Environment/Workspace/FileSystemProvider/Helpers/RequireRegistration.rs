@@ -5,9 +5,9 @@ pub(crate) fn Fn(
 	Scheme:&str,
 
 	ArgumentName:&str,
-) -> Result<Registry::Types::Registration::Struct, Error_Common::Enum> {
+) -> Result<Registry::Types::Registration::TypesRegistration, Error_Common::ErrorCommon> {
 	Registry::Lookup::Lookup::Fn(Scheme).ok_or_else(|| {
-		Error_Common::Enum::InvalidArgument {
+		Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:ArgumentName.to_string(),
 
 			Reason:Registry::Lookup::UnsupportedSchemeMessage::Fn(Scheme),

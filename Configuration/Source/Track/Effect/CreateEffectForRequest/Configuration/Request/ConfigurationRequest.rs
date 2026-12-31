@@ -2,7 +2,7 @@
 
 /// One normalized configuration update/remove request.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration)
-struct Struct
+struct RequestConfigurationRequest
 {
 	/// Dotted configuration key.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) Key:
@@ -18,7 +18,7 @@ struct Struct
 
 	/// Resource/language overrides forwarded to the provider.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) Overrides:
-		Overrides::Struct,
+		Overrides::DTOOverrides,
 
 	/// Whether the write is scoped to the language override block.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) ScopeToLanguage:

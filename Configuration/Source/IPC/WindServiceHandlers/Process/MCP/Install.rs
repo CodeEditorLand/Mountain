@@ -2,7 +2,7 @@
 
 /// Stores `Server` under its id and returns the stored object.
 pub(super) fn Fn(
-	Guard:&mut Registry::Struct,
+	Guard:&mut Registry::MCPRegistryRow,
 
 	Server:Value,
 ) -> Result<Value, String> {

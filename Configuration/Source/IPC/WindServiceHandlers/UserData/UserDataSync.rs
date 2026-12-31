@@ -88,7 +88,7 @@ pub fn Route(
 
 		"userDataSync:resolveContent" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserData:ResolveContent",
 				),
 			))
@@ -126,7 +126,7 @@ pub fn Route(
 
 		"userDataSyncAccount:_getInitialData" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserData:AccountInitialData",
 				),
 			))
@@ -134,7 +134,7 @@ pub fn Route(
 
 		"userDataSyncAccount:getAccount" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserData:AccountGetAccount",
 				),
 			))
@@ -146,7 +146,7 @@ pub fn Route(
 
 		"userDataSyncStoreManagement:_getInitialData" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserData:StoreManagementInitialData",
 				),
 			))
@@ -165,7 +165,7 @@ pub fn Route(
 		// triggers (`userDataSyncTrigger`, focus/open events) during boot.
 		"userDataAutoSync:triggerSync" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserData:AutoSyncTrigger",
 				),
 			))
@@ -175,7 +175,7 @@ pub fn Route(
 
 		"userDataAutoSync:turnOff" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserData:AutoSyncTurnOff",
 				),
 			))
@@ -210,7 +210,7 @@ pub fn Route(
 
 		"IUserDataSyncResourceProviderService:getMachineId" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserData:MachineID",
 				),
 			))
@@ -218,7 +218,7 @@ pub fn Route(
 
 		"IUserDataSyncResourceProviderService:resolveContent" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserData:ResourceProviderResolveContent",
 				),
 			))

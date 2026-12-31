@@ -57,18 +57,22 @@ fn Fn() {
 
 	let Handler = LibraryMountain::Surface::Projection::Surfaces::Native()
 		.iter()
-		.find(|Item| Item.Surface == "VSCodeAPI/debug/addBreakpoints")
+		.copied()
+		.find(|Item| {
+			LibraryMountain::Surface::Projection::Surfaces::Surface_Name(Item)
+				== "VSCodeAPI/debug/addBreakpoints"
+		})
 		.expect("native handler");
 
 	assert_eq!(
 		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
-			Handler.Surface,
+			LibraryMountain::Surface::Projection::Surfaces::Surface_Name(Handler),
 
-			Handler.Args,
+			Handler.Body.Event.as_str(),
 		)
 		.expect("native replay"),
 
-		Handler.Result,
+		Handler.Body.Response.as_str(),
 
 		"native replay must keep precedence over Relay"
 	);

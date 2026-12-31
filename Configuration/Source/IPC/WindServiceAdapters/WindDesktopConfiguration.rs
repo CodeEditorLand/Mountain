@@ -17,7 +17,7 @@
 
 /// Wind desktop configuration payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct WindServiceAdaptersWindDesktopConfiguration {
 	/// Window identifier.
 	pub window_id:u32,
 
@@ -49,13 +49,13 @@ pub struct Struct {
 	pub workspace:Option<serde_json::Value>,
 
 	/// Optional files to open or create.
-	pub files_to_open_or_create:Option<Vec<FileToOpenOrCreate::Struct>>,
+	pub files_to_open_or_create:Option<Vec<FileToOpenOrCreate::TypesFileToOpenOrCreate>>,
 
 	/// Optional diff targets.
-	pub files_to_diff:Option<Vec<FileToDiff::Struct>>,
+	pub files_to_diff:Option<Vec<FileToDiff::TypesFileToDiff>>,
 
 	/// Optional `--wait` payload.
-	pub files_to_wait:Option<FilesToWait::Struct>,
+	pub files_to_wait:Option<FilesToWait::TypesFilesToWait>,
 
 	/// Optional fullscreen flag.
 	pub fullscreen:Option<bool>,
@@ -67,13 +67,13 @@ pub struct Struct {
 	pub is_custom_zoom_level:Option<bool>,
 
 	/// Profile-state slice.
-	pub profiles:Profiles::Struct,
+	pub profiles:Profiles::TypesProfiles,
 
 	/// Optional policies payload.
 	pub policies_data:Option<serde_json::Value>,
 
 	/// Registered logger entries.
-	pub loggers:Vec<Logger::Struct>,
+	pub loggers:Vec<Logger::TypesLogger>,
 
 	/// Optional backup directory path.
 	pub backup_path:Option<String>,
@@ -82,7 +82,7 @@ pub struct Struct {
 	pub disable_layout_restore:Option<bool>,
 
 	/// OS identifier slice.
-	pub os:OSInfo::Struct,
+	pub os:OSInfo::TypesOSInfo,
 }
 
 use serde::{Deserialize, Serialize};

@@ -52,7 +52,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			.Environment
 			.GetConfigurationValue(
 				Some("editor.tabSize".to_string()),
-				Overrides::Struct::default(),
+				Overrides::DTOOverrides::default(),
 			)
 			.await
 		{
@@ -65,7 +65,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			.Environment
 			.GetConfigurationValue(
 				Some("editor.insertSpaces".to_string()),
-				Overrides::Struct::default(),
+				Overrides::DTOOverrides::default(),
 			)
 			.await
 		{
@@ -77,7 +77,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		// 1. Get the formatting edits from the language feature provider.
 
 		match {
-			let Eliminated:Arc<dyn Registry::Trait> =
+			let Eliminated:Arc<dyn Registry::ContractRegistryTrait> =
 				RunTime.Environment.Require();
 
 			Eliminated
@@ -94,7 +94,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 					);
 
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Command:Bootstrap",
 						),
 					);
@@ -109,7 +109,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				);
 
 				RunTime
-					.Run(ApplyEdit::Fn(Struct {
+					.Run(ApplyEdit::Fn(RuntimeDTO {
 						Edits:vec![(
 							serde_json::to_value(&URI)
 								.map_err(|Error| Error.to_string())?,
@@ -134,7 +134,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		}
 
 		Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"Command:Bootstrap",
 			),
 		)
@@ -144,10 +144,10 @@ pub(in crate::Command::Bootstrap) fn Fn(
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	DTO::Struct,
-	Effect::RunTime::Trait as _,
-	Environment::Requires::Trait as _,
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
+	DTO::RuntimeDTO,
+	Effect::RunTime::EffectRunTime as _,
+	Environment::Requires::EnvironmentRequires as _,
 	LanguageFeature::Registry,
 	Workspace::ApplyEdit,
 };
@@ -156,6 +156,6 @@ use tauri::{AppHandle, WebviewWindow, Wry};
 use url::Url;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

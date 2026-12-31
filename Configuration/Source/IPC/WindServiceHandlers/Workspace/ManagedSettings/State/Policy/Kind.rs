@@ -13,7 +13,7 @@
 /// The type a watched policy definition expects, mirroring the upstream
 /// `{ type: 'string' | 'number' | 'boolean' }` declaration.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Enum {
+pub enum PolicyKindEnum {
 	/// A string-valued policy setting.
 	String,
 

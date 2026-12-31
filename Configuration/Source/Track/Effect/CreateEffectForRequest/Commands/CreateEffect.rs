@@ -140,7 +140,7 @@ pub fn Fn<R:Runtime>(
 
 		"Command.GetAll" | "getCommands" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Executor::Trait> =
+				let provider:Arc<dyn Executor::CommandExecutor> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -156,7 +156,7 @@ pub fn Fn<R:Runtime>(
 		// registration to Sky so the workbench palette sees it.
 		"registerCommand" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Executor::Trait> =
+				let provider:Arc<dyn Executor::CommandExecutor> =
 					run_time.Environment.Require();
 
 				let Entries = super::Registration::RegisteredCommandIDsOf::Fn(
@@ -181,7 +181,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Commands",
 					),
 				)
@@ -191,7 +191,7 @@ pub fn Fn<R:Runtime>(
 		// MainThreadCommandsShape.$unregisterCommand.
 		"unregisterCommand" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Executor::Trait> =
+				let provider:Arc<dyn Executor::CommandExecutor> =
 					run_time.Environment.Require();
 
 				let CommandID = match &Parameters {
@@ -233,7 +233,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Commands",
 					),
 				)
@@ -248,7 +248,7 @@ pub fn Fn<R:Runtime>(
 
 				if CommandID.is_empty() {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Commands",
 						),
 					);
@@ -263,7 +263,7 @@ pub fn Fn<R:Runtime>(
 				// `initializeExtensionStorage` behind it and failed TS/JS
 				// activation at the 5 s relay timeout. Spawn the activation
 				// request and answer immediately.
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					match Vine::Client::Dispatch::SendRequest::Fn(
 						"cocoon-main",
 						"$activateByEvent".to_string(),
@@ -289,7 +289,7 @@ pub fn Fn<R:Runtime>(
 				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Commands",
 					),
 				)
@@ -339,8 +339,8 @@ mod Test {
 use std::sync::Arc;
 
 use Common::{
-	Command::{Executor, Executor::Trait as _},
-	Environment::Requires::Trait as _,
+	Command::{Executor, Executor::CommandExecutor as _},
+	Environment::Requires::EnvironmentRequires as _,
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -348,7 +348,7 @@ use tauri::{Emitter, Runtime};
 use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

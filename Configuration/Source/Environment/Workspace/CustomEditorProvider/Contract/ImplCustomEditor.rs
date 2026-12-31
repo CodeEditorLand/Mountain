@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Contract::ImplCustomEditor: leaf
 
 #[async_trait]
-impl CustomEditor::Trait for MountainEnvironment {
+impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 	/// Registers a custom editor provider for `ViewType`.
 	async fn RegisterCustomEditorProvider(
 		&self,
@@ -9,7 +9,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 		ViewType:String,
 
 		_Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Registering provider for view type: {}",
@@ -18,7 +18,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 
 		// Validate ViewType is non-empty
 		if ViewType.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ViewType".to_string(),
 				Reason:"ViewType cannot be empty".to_string(),
 			});
@@ -53,7 +53,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 		&self,
 
 		ViewType:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Unregistering provider for view type: {}",
@@ -105,7 +105,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 		ViewType:String,
 
 		ResourceURI:Url,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] OnSaveCustomDocument called for '{}' at \
@@ -161,7 +161,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 		ResourceURI:Url,
 
 		WebviewPanelHandle:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Resolving custom editor for '{}' on \
@@ -192,11 +192,11 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use Common::{
 	CustomEditor,
-	CustomEditor::Trait as _,
-	Environment::Requires::Trait as _,
+	CustomEditor::ContractCustomEditor as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -216,7 +216,7 @@ use super::super::{
 	State::GetRegistry::Fn as GetRegistry,
 };
 use crate::{
-	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

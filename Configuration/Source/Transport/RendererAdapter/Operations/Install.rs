@@ -10,7 +10,7 @@
 //! - Replaces any previously installed transport.
 
 /// Installs `Transport` as the active renderer transport.
-pub fn Fn(Transport:Arc<dyn RendererTransport::Trait>) {
+pub fn Fn(Transport:Arc<dyn RendererTransport::ContractRendererTransport>) {
 	*PortSlot::Fn().write() = Some(Transport);
 }
 

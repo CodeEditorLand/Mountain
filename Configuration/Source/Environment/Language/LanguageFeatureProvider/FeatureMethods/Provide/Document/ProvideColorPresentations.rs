@@ -32,10 +32,10 @@ pub(crate) async fn Fn(
 	document_uri:Url,
 
 	color_info_dto:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::super::super::Forward::Request_Method::Fn(
 		Environment,
-		ProviderType::Enum::Color,
+		ProviderType::DTOProviderType::Color,
 		&document_uri,
 		"$provideColorPresentations",
 		vec![

@@ -11,7 +11,7 @@ impl MountainEnvironment {
 
 		Parameters:Value,
 	) -> bool {
-		let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> = self.Require();
+		let IPCProvider:Arc<dyn Common::IPC::Provider::IPCProviderTrait> = self.Require();
 
 		let SideCar = self.TestingSideCarFor(Method, &Parameters);
 
@@ -97,11 +97,11 @@ impl MountainEnvironment {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	Testing,
-	Testing::Trait as _,
+	Testing::QualityTesting as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -112,6 +112,6 @@ use super::super::super::super::super::MountainEnvironment::{
 	SubscriptionProvider,
 };
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

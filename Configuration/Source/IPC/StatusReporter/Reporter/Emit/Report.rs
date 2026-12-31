@@ -24,7 +24,7 @@
 /// # Errors
 /// Returns a string error when report generation, the performance update, the
 /// health check or the comprehensive emit fails.
-pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
+pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 	dev_log!("lifecycle", "Reporting IPC status to Sky");
 
 	let Report = Generate::Report::Fn(Reporter).await?;
@@ -107,8 +107,8 @@ use tauri::Emitter;
 
 use crate::{
 	IPC::StatusReporter::{
-		ComprehensiveStatusReport::Struct as ComprehensiveStatusReport,
-		Reporter::{Check, Generate, Read, Struct, Update},
+		ComprehensiveStatusReport::ReportComprehensiveStatusReport as ComprehensiveStatusReport,
+		Reporter::{Check, Generate, Read, StatusReporterReporter, Update},
 	},
 	dev_log,
 };

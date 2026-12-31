@@ -31,7 +31,7 @@
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
-pub struct Struct;
+pub struct workspaceopenTextDocument;
 
 #[path = "openTextDocument/Contract.rs"]
 pub mod Contract;

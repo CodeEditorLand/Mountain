@@ -30,7 +30,7 @@ mod StatePersistence;
 mod Visibility;
 
 #[async_trait]
-impl TreeView::Provider::Trait
+impl TreeView::Provider::TreeViewProviderTrait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
 	/// Registers a tree data provider for a view.
@@ -40,7 +40,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		options:serde_json::Value,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Registration::RegisterTreeDataProvider::Fn(
 			self,
 			view_identifier,
@@ -54,7 +54,7 @@ impl TreeView::Provider::Trait
 		&self,
 
 		view_identifier:String,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Registration::UnregisterTreeDataProvider::Fn(self, view_identifier)
 			.await
 	}
@@ -66,7 +66,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		element_handle:Option<String>,
-	) -> Result<Vec<serde_json::Value>, Common::Error::Common::Enum> {
+	) -> Result<Vec<serde_json::Value>, Common::Error::Common::ErrorCommon> {
 		DataAccess::GetChildren::Fn(self, view_identifier, element_handle).await
 	}
 
@@ -77,7 +77,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		element_handle:String,
-	) -> Result<serde_json::Value, Common::Error::Common::Enum> {
+	) -> Result<serde_json::Value, Common::Error::Common::ErrorCommon> {
 		DataAccess::GetTreeItem::Fn(self, view_identifier, element_handle).await
 	}
 
@@ -88,7 +88,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		message:Option<String>,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		UIState::SetTreeViewMessage::Fn(self, view_identifier, message).await
 	}
 
@@ -101,7 +101,7 @@ impl TreeView::Provider::Trait
 		title:Option<String>,
 
 		description:Option<String>,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		UIState::SetTreeViewTitle::Fn(self, view_identifier, title, description)
 			.await
 	}
@@ -113,7 +113,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		badge:Option<serde_json::Value>,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		UIState::SetTreeViewBadge::Fn(self, view_identifier, badge).await
 	}
 
@@ -126,7 +126,7 @@ impl TreeView::Provider::Trait
 		element_handle:String,
 
 		is_expanded:bool,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Events::OnTreeNodeExpanded::Fn(
 			self,
 			view_identifier,
@@ -143,7 +143,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		selected_handles:Vec<String>,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Events::OnTreeSelectionChanged::Fn(
 			self,
 			view_identifier,
@@ -157,7 +157,7 @@ impl TreeView::Provider::Trait
 		&self,
 
 		view_identifier:String,
-	) -> Result<serde_json::Value, Common::Error::Common::Enum> {
+	) -> Result<serde_json::Value, Common::Error::Common::ErrorCommon> {
 		StatePersistence::PersistTreeViewState::Fn(self, view_identifier).await
 	}
 
@@ -168,7 +168,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		state_value:serde_json::Value,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		StatePersistence::RestoreTreeViewState::Fn(
 			self,
 			view_identifier,
@@ -186,7 +186,7 @@ impl TreeView::Provider::Trait
 		item_handle:String,
 
 		options:serde_json::Value,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Visibility::RevealTreeItem::Fn(
 			self,
 			view_identifier,
@@ -203,11 +203,11 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		items_to_refresh:Option<serde_json::Value>,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Visibility::RefreshTreeView::Fn(self, view_identifier, items_to_refresh)
 			.await
 	}
 }
 
-use Common::{TreeView, TreeView::Provider::Trait as _};
+use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};
 use async_trait::async_trait;

@@ -86,7 +86,7 @@ pub(crate) fn Fn(
 			let Header =
 				Store::Build::Emit::Header_Asset::Fn(EditorModel_Header_Text);
 
-			let mut Rendered = Hosted::Text::Builder::Struct::New();
+			let mut Rendered = Hosted::Text::Builder::TextBuilderRow::New();
 
 			Rendered.Text(&Header).Text(&Model).Line("");
 
@@ -102,7 +102,7 @@ pub(crate) fn Fn(
 
 use std::path::{Path, PathBuf};
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use self::Fn as EmitEditorModel;
 use crate::{

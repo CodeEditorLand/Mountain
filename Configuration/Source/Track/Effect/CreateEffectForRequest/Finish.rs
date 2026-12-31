@@ -37,4 +37,4 @@ pub(super) fn Fn(
 	Outcome
 }
 
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+use crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect;

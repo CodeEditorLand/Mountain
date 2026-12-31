@@ -96,8 +96,8 @@ use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::{Value, json};
 
 use crate::ApplicationState::{
-	DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	State::ExtensionState::ProviderRegistration::Struct as ProviderRegistration,
+	DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+	State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow as ProviderRegistration,
 };
 
 fn Provider(Handle:u32, Selector:Value) -> ProviderRegistrationDTO {
@@ -108,7 +108,7 @@ fn Provider(Handle:u32, Selector:Value) -> ProviderRegistrationDTO {
 
 		Options:None,
 
-		ProviderType:ProviderType::Enum::Hover,
+		ProviderType:ProviderType::DTOProviderType::Hover,
 
 		Selector,
 

@@ -1,7 +1,7 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::ImplCocoonService: `CocoonService` for `Struct`
 
 #[async_trait]
-impl CocoonService for Struct {
+impl CocoonService for CocoonCocoonService {
 	/// Outbound stream of `Envelope` frames for `open_channel_from_mountain`.
 	type OpenChannelFromMountainStream = std::pin::Pin<
 		Box<
@@ -142,5 +142,5 @@ use super::super::{
 	Initialization,
 	NextChannelID,
 	SpawnChannelReadPump,
-	Struct,
+	CocoonCocoonService,
 };

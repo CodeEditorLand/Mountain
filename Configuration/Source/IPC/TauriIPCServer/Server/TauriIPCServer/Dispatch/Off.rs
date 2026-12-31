@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerTauriIPCServer {
 	/// Removes `callback` from the listeners registered for `channel` by
 	/// pointer identity, and drops the channel entry when it becomes empty.
 	///

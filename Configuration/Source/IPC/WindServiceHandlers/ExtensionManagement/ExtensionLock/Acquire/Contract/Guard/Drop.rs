@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire::Contract::Guard::Drop: release a dropped waiter
 
-impl Drop for super::Struct {
+impl Drop for super::ContractGuardRow {
 	fn drop(&mut self) {
 		if !self.Armed {
 			return;

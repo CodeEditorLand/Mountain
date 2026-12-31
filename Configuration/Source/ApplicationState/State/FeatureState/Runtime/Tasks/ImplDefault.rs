@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Default for Struct {
+impl Default for RuntimeTasksRow {
 	fn default() -> Self {
 		dev_log!(
 			"task",
@@ -28,7 +28,7 @@ impl Default for Struct {
 /// spawned here, so `default()` stays valid outside a Tokio runtime; the
 /// actor starts lazily on the first async write through the handle.
 #[cfg(feature = "ReactorTasks")]
-impl Default for Struct {
+impl Default for RuntimeTasksRow {
 	fn default() -> Self {
 		dev_log!(
 			"task",
@@ -52,6 +52,6 @@ use bbtree::BBTreeMap;
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow,
 	dev_log,
 };

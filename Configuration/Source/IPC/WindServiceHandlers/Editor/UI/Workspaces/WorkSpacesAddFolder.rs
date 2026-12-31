@@ -78,7 +78,7 @@ pub async fn Fn(
 	use url::Url;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"UI:WorkSpacesAddFolder",
 		),
 	)
@@ -90,9 +90,9 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn as UpdateWorkSpaceFoldersAndNotify,
 	},
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

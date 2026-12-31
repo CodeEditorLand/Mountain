@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetMemoryConfiguration: GetMemoryConfiguration
 
-impl Struct {
+impl StateConfigurationState {
 	/// Gets the in-memory configuration layer.
 	pub fn GetMemoryConfiguration(&self) -> serde_json::Value {
 		self.with_memory(|Value| Value.clone())
@@ -13,8 +13,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		State::ConfigurationState::Struct,
+		DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
+		State::ConfigurationState::StateConfigurationState,
 	},
 	dev_log,
 };

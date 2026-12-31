@@ -39,12 +39,12 @@
 ///
 /// Returns `Error_Common::Enum::InvalidArgument` when no shape matches or the
 /// URI fails to parse.
-pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
+pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::ErrorCommon> {
 	// 1. Plain string: parse directly.
 	match M!(URIDTO |> Str) {
 		Some(URIString) => {
 			return Url::parse(URIString).map_err(|Error| {
-				Error_Common::Enum::InvalidArgument {
+				Error_Common::ErrorCommon::InvalidArgument {
 					ArgumentName:"URIDTO".to_string(),
 					Reason:format!(
 						"Failed to parse URI string '{}': {}",
@@ -61,7 +61,7 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 	match M!(URIDTO |> Key("external") |> Texted) {
 		Some(URIString) => {
 			return Url::parse(URIString).map_err(|Error| {
-				Error_Common::Enum::InvalidArgument {
+				Error_Common::ErrorCommon::InvalidArgument {
 					ArgumentName:"URIDTO.external".to_string(),
 					Reason:format!(
 						"Failed to parse URI string '{}': {}",
@@ -90,7 +90,7 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 			);
 
 			return Url::parse(&Reconstructed).map_err(|Error| {
-				Error_Common::Enum::InvalidArgument {
+				Error_Common::ErrorCommon::InvalidArgument {
 					ArgumentName:"URIDTO".to_string(),
 					Reason:format!(
 						"Failed to parse reconstructed URI '{}': {}",
@@ -103,7 +103,7 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 		_ => {},
 	}
 
-	Err(Error_Common::Enum::InvalidArgument {
+	Err(Error_Common::ErrorCommon::InvalidArgument {
 		ArgumentName:"URIDTO".to_string(),
 		Reason:"Expected a URI string, an object with 'external', or an \
 		        object with 'scheme' + 'path'"

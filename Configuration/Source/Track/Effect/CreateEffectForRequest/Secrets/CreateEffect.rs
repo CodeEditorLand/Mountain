@@ -48,7 +48,7 @@ pub fn Fn<R:Runtime>(
 	match MethodName {
 		"secrets.get" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::Trait> =
+				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
@@ -65,7 +65,7 @@ pub fn Fn<R:Runtime>(
 
 		"secrets.store" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::Trait> =
+				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
@@ -94,7 +94,7 @@ pub fn Fn<R:Runtime>(
 
 		"secrets.delete" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::Trait> =
+				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
@@ -112,7 +112,7 @@ pub fn Fn<R:Runtime>(
 		// MainThreadSecretStateShape.$getPassword(extensionId, key).
 		"getPassword" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::Trait> =
+				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let ExtensionID = StringAt(&Parameters, 0);
@@ -132,7 +132,7 @@ pub fn Fn<R:Runtime>(
 		// MainThreadSecretStateShape.$setPassword(extensionId, key, value).
 		"setPassword" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::Trait> =
+				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let ExtensionID = StringAt(&Parameters, 0);
@@ -158,7 +158,7 @@ pub fn Fn<R:Runtime>(
 		// MainThreadSecretStateShape.$deletePassword(extensionId, key).
 		"deletePassword" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::Trait> =
+				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let ExtensionID = StringAt(&Parameters, 0);
@@ -180,7 +180,7 @@ pub fn Fn<R:Runtime>(
 		// key registry it records on every StoreSecret.
 		"getKeys" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::Trait> =
+				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let ExtensionID = StringAt(&Parameters, 0);
@@ -212,7 +212,7 @@ pub fn Fn<R:Runtime>(
 
 use std::sync::Arc;
 
-use Common::{Environment::Requires::Trait as _, Secret};
+use Common::{Environment::Requires::EnvironmentRequires as _, Secret};
 
 use crate::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run as Run_Secret;
 use serde_json::{Value, json};
@@ -221,5 +221,5 @@ use tauri::Runtime;
 use super::Parameters::ExtractSecretKey::Fn as ExtractSecretKey;
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-	MappedEffectType::MappedEffect::Type as MappedEffect,
+	MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 };

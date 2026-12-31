@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerTauriIPCServer {
 	/// Sends `data` on `channel`, queueing it while the connection is down.
 	///
 	/// # Errors

@@ -40,13 +40,12 @@
 //!   `Unverified` evidence, so `Policy::Compatible()` can select them while
 //!   `Policy::Parity()` (minimum `Equivalent`) rejects them as gaps.
 //! - `Current()` builds the catalog once per process; `available()` returns
-//!   `ReactorCommands::Plan::Available::Fn()` with `ReactorCommands`, else an
+//!   `CommandRuntime::Plan::Available::Fn::<Slice::File>()` with `ReactorCommands`, else an
 //!   empty set.
 //! - `summary()` computes and caches the runtime parity `Summary`;
 //!   `resolve(name, policy)` resolves against the catalog's availability.
-//! - Without the `ReactorSchema` feature (a standalone `ReactorParity` build)
-//!   the gated `Legacy` child reproduces the pre-unification table-direct
-//!   merge; every `ReactorBackend` and product build uses the canonical path.
+//! - `ReactorParity` requires `ReactorSchema`: there is one catalog owner, built
+//!   only from the canonical schema plane and its routing provenance.
 //!
 //! ## Limits
 //!
@@ -75,9 +74,6 @@ use Reactor::{
 
 use super::{Entry::Entry, Source::Source, Summary::Summary};
 
-#[cfg(not(feature = "ReactorSchema"))]
-mod Legacy;
-
 /// Runtime parity catalog projected from the canonical schema plane.
 pub struct Catalog {
 	/// Merged entries sorted by surface name.
@@ -104,7 +100,7 @@ impl Catalog {
 	/// Capability ids whose native descriptor implementations are available.
 	pub fn available() -> CapabilitySet {
 		#[cfg(feature = "ReactorCommands")]
-		let Available = crate::IPC::ReactorCommands::Plan::Available::Fn();
+		let Available = crate::IPC::CommandRuntime::Plan::Available::Fn::<crate::IPC::CommandRuntime::Slice::File>();
 
 		#[cfg(not(feature = "ReactorCommands"))]
 		let Available = CapabilitySet::new();
@@ -115,11 +111,7 @@ impl Catalog {
 	/// Build a fresh catalog from the canonical schema descriptors and their
 	/// routing provenance.
 	pub fn Build() -> Self {
-		#[cfg(feature = "ReactorSchema")]
 		let Entries = From_Canonical();
-
-		#[cfg(not(feature = "ReactorSchema"))]
-		let Entries = Legacy::Entries();
 
 		let Plan = Plan::new(
 			Entries

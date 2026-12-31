@@ -17,7 +17,7 @@ impl MountainEnvironment {
 		DocumentURI:Url,
 
 		PreviousResultID:Option<String>,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideSemanticTokensFull::Fn(
 			self,
 			DocumentURI,
@@ -43,7 +43,7 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use async_trait::async_trait;

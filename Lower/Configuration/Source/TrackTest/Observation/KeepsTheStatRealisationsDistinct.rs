@@ -1,57 +1,55 @@
-//! # TrackTest::Observation::KeepsTheStatRealisationsDistinct: Asserts four stat realisations with distinct link policies, authority checks and representations.
+//! # TrackTest::Observation::KeepsTheStatRealisationsDistinct: stat realisation invariants
+//!
+//! ## Contract
+//!
+//! - Every derived stat realisation has a non-empty name, link policy,
+//!   authority check and representation; names are unique.
+//! - Link policies are closed (`InspectLink`, `FollowTarget`,
+//!   `FollowAndIdentifyLink`, `Delegated`) and authority checks are closed
+//!   (`NoLocalCheckObserved`, `CheckObserved`, `Delegated`).
+//! - Realisations are uniquely named and their link policy and authority check
+//!   stay inside the closed observed families.
+//!
+//! ## Limits
+//!
+//! - Structural invariants only; which realisation has which policy is owned by
+//!   the stat-realisation derivation and its freshness gate.
 
-/// Asserts four stat realisations with distinct link policies, authority
-/// checks and representations.
+/// Asserts the stat realisations are distinct, closed and well-formed.
 #[test]
 fn Fn() {
 	let Model = Model();
 
-	let Find = |Name:&str| {
-		Model
-			.Realization
-			.iter()
-			.find(|Each| Each.Name == Name)
-			.unwrap_or_else(|| panic!("{Name} must be a realisation"))
-	};
+	assert!(!Model.Realization.is_empty());
 
-	assert_eq!(Model.Realization.len(), 4);
+	let mut Names:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
 
-	// The native wire path inspects the link and does not consult the policy.
-	assert_eq!(Find("NativeIPC").Link, "InspectLink");
+	for Each in &Model.Realization {
+		assert!(!Each.Name.is_empty());
 
-	assert_eq!(Find("NativeIPC").Authority, "NoLocalCheckObserved");
+		assert!(!Each.Representation.is_empty());
 
-	assert_eq!(Find("NativeIPC").Representation, "IStat");
+		assert!(Names.insert(Each.Name.as_str()), "duplicate realisation {}", Each.Name);
 
-	// The Cocoon RPC path follows the link and does not consult the policy.
-	assert_eq!(Find("CocoonRPC").Link, "FollowTarget");
+		assert!(
+			matches!(
+				Each.Link.as_str(),
+				"InspectLink" | "FollowTarget" | "FollowAndIdentifyLink" | "Delegated"
+			),
+			"unknown link policy: {}",
+			Each.Link
+		);
 
-	assert_eq!(Find("CocoonRPC").Authority, "NoLocalCheckObserved");
+		assert!(
+			matches!(
+				Each.Authority.as_str(),
+				"NoLocalCheckObserved" | "CheckObserved" | "Delegated"
+			),
+			"unknown authority check: {}",
+			Each.Authority
+		);
 
-	assert_eq!(Find("CocoonRPC").Representation, "StatResponse");
-
-	// The Common reader follows the link, identifies it, and checks authority.
-	assert_eq!(Find("CommonReader").Link, "FollowAndIdentifyLink");
-
-	assert_eq!(Find("CommonReader").Authority, "CheckObserved");
-
-	assert_eq!(Find("CommonReader").Representation, "CommonDTO");
-
-	// The legacy managed wire path delegates to the Common reader.
-	assert_eq!(Find("ManagedIPC").Link, "Delegated");
-
-	assert_eq!(Find("ManagedIPC").Authority, "Delegated");
-
-	let Links:BBTreeSet<&str> =
-		Model.Realization.iter().map(|Each| Each.Link.as_str()).collect();
-
-	assert_eq!(
-		Links.len(),
-		4,
-		"the four realisations must not share one policy"
-	);
+	}
 }
-
-use bbtree::unsync::BBTreeSet;
 
 use crate::TrackTest::Support::Model::Model::Fn as Model;

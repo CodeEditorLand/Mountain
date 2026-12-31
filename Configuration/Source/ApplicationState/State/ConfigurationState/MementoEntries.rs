@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::MementoEntries: detached memento map copy
 
-impl Struct {
+impl StateConfigurationState {
 	/// Returns a detached copy of `Scope`'s current memento map in both modes.
 	pub(crate) fn MementoEntries(
 		&self,
@@ -23,8 +23,8 @@ impl Struct {
 use serde_json::Value;
 
 use crate::ApplicationState::State::ConfigurationState::{
-	MementoChange::Scope::Enum as MementoScope,
-	Struct,
+	MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
+	StateConfigurationState,
 };
 
 use bbtree::unsync::BBTreeMap;

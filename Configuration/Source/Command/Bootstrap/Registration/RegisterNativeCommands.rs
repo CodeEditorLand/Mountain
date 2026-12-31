@@ -51,7 +51,7 @@ pub fn Fn(
 	ApplicationState:&Arc<ApplicationState>,
 
 	Relay:crate::Command::Composition::Relay,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	// --- Command Registration ---
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
@@ -133,7 +133,7 @@ pub async fn Fn(
 	ApplicationState:&Arc<ApplicationState>,
 
 	Relay:crate::Command::Composition::Relay,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	// --- Command Registration ---
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
@@ -330,7 +330,7 @@ use super::{
 	RegisterWorkbenchRelayCommands,
 };
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
+	Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler,
 	dev_log,
 };

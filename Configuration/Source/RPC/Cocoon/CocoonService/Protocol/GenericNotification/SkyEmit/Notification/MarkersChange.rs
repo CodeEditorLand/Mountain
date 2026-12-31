@@ -25,7 +25,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Environment = Environment.clone();
 
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		M!(Environment.SetDiagnostics(Owner, Entries).await |> Best_Effort(|Error| dev_log!(
 			"cocoon",
 
@@ -34,7 +34,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			Error
 		)));
 
-		use Common::{Diagnostic, Diagnostic::Manager::Trait as _};
+		use Common::{Diagnostic, Diagnostic::Manager::DiagnosticManager as _};
 	});
 }
 

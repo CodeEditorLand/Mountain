@@ -99,6 +99,6 @@ pub async fn CommandRegister(
 use std::sync::Arc;
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Command::{self, Composition},
 };

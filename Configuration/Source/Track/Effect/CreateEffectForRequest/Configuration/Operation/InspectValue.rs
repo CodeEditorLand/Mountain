@@ -6,9 +6,9 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 
 	Key:String,
 
-	Overrides:Overrides::Struct,
+	Overrides:Overrides::DTOOverrides,
 ) -> Result<Value, String> {
-	let provider:Arc<dyn Configuration::Inspector::Trait> =
+	let provider:Arc<dyn Configuration::Inspector::ConfigurationInspector> =
 		run_time.Environment.Require();
 
 	let result = provider.InspectConfigurationValue(Key, Overrides).await;
@@ -28,9 +28,9 @@ use std::sync::Arc;
 
 use Common::{
 	Configuration,
-	Configuration::{DTO::Overrides, Inspector::Trait as _},
-	Environment::Requires::Trait as _,
+	Configuration::{DTO::Overrides, Inspector::ConfigurationInspector as _},
+	Environment::Requires::EnvironmentRequires as _,
 };
 use serde_json::Value;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

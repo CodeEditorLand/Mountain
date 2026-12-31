@@ -7,7 +7,7 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{Command::Command, Snapshot::Struct as Snapshot};
+use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
 
 /// Typed reactor that solely owns the four webview tables.
 ///

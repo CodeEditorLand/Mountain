@@ -69,7 +69,7 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Editor::NavigationHistory::{
-		NavigationHistoryState::Struct as NavigationHistoryState,
+		NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow as NavigationHistoryState,
 		Test::AssertInvariant::Fn as AssertInvariant,
 	},
 	dev_log,

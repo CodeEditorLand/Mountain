@@ -10,7 +10,7 @@ pub(crate) fn Fn(
 	SourceScheme:Option<String>,
 
 	TargetScheme:Option<String>,
-) -> Result<Option<String>, Error_Common::Enum> {
+) -> Result<Option<String>, Error_Common::ErrorCommon> {
 	match (SourceScheme, TargetScheme) {
 		(None, None) => Ok(None),
 

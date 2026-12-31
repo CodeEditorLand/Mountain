@@ -141,7 +141,7 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 
 					// -> Notified: push focus/active (when they changed) and
 					// the native handle to the ext host.
-					Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						let _ = Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 
@@ -184,7 +184,7 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 
 		use tauri::{Emitter, Manager};
 
-use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Type as SharedApplicationState;
+use crate::ApplicationState::State::ApplicationState::SharedApplicationState::ApplicationStateSharedApplicationState as SharedApplicationState;
 	}
 }
 
@@ -196,21 +196,21 @@ use super::super::super::Support::Gate;
 /// synchronous setup seed and window-event callback.
 #[cfg(feature = "ReactorWorkspaceState")]
 fn ApplyWindowFocused(
-	State:&crate::ApplicationState::State::ApplicationState::SharedApplicationState::Type,
+	State:&crate::ApplicationState::State::ApplicationState::SharedApplicationState::ApplicationStateSharedApplicationState,
 
 	Focused:bool,
-) -> crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::Struct
+) -> crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition
 {
 	let (Sender, Receiver) = std::sync::mpsc::channel();
 
 	let Workspace = State.Workspace.clone();
 
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let _ = Sender.send(Workspace.SetWindowFocused(Focused).await);
 	});
 
 	Receiver.recv().unwrap_or_else(|_| {
-		crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::Struct {
+		crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition {
 			State:State.Workspace.GetWindowState(),
 
 			FocusedChanged:false,

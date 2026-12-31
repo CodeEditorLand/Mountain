@@ -97,7 +97,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 	// Strict entry point: integrity verified, signer not anchored -> untrusted.
 	assert!(matches!(
 		Require_Trusted::Fn(&VsixPath, &ArchivePath),
-		Err(InstallError::Enum::SignatureUntrusted(_))
+		Err(InstallError::ContractInstallError::SignatureUntrusted(_))
 	));
 
 	// The strict decision with an explicit pin list: no pins stays fail-closed,
@@ -105,7 +105,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 	// own SHA-256 pin is accepted as `TrustedAnchor`.
 	assert!(matches!(
 		Require_Trusted::With_Anchors(&VsixPath, &ArchivePath, &[]),
-		Err(InstallError::Enum::SignatureUntrusted(_))
+		Err(InstallError::ContractInstallError::SignatureUntrusted(_))
 	));
 
 	assert!(matches!(
@@ -114,7 +114,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 			&ArchivePath,
 			&["c".repeat(64)]
 		),
-		Err(InstallError::Enum::SignatureUntrusted(_))
+		Err(InstallError::ContractInstallError::SignatureUntrusted(_))
 	));
 
 	let Anchored = Require_Trusted::With_Anchors(
@@ -139,7 +139,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&TamperedPath, &ArchivePath),
-		Err(InstallError::Enum::SignaturePackageMismatch(_))
+		Err(InstallError::ContractInstallError::SignaturePackageMismatch(_))
 	));
 
 	// Any change to the manifest breaks the CMS signature over its bytes.
@@ -162,7 +162,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadManifestArchive),
-		Err(InstallError::Enum::SignatureInvalid(_))
+		Err(InstallError::ContractInstallError::SignatureInvalid(_))
 	));
 
 	// A signature blob that is not a CMS structure is invalid.
@@ -179,7 +179,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadP7sArchive),
-		Err(InstallError::Enum::SignatureInvalid(_))
+		Err(InstallError::ContractInstallError::SignatureInvalid(_))
 	));
 
 	// Missing manifest and missing signature are distinct statuses.
@@ -193,7 +193,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &NoManifest),
-		Err(InstallError::Enum::SignatureManifestMissing(_))
+		Err(InstallError::ContractInstallError::SignatureManifestMissing(_))
 	));
 
 	let NoSignature = Root.join("no-signature.signature.zip");
@@ -206,7 +206,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &NoSignature),
-		Err(InstallError::Enum::SignatureMissing(_))
+		Err(InstallError::ContractInstallError::SignatureMissing(_))
 	));
 
 	// A non-zip signature archive and a missing path are refused.
@@ -216,7 +216,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &Garbage),
-		Err(InstallError::Enum::SignatureArchiveInvalid(_))
+		Err(InstallError::ContractInstallError::SignatureArchiveInvalid(_))
 	));
 
 	assert!(matches!(
@@ -224,12 +224,12 @@ fn verifies_signed_fixture_and_reports_tampering() {
 			&VsixPath,
 			&Root.join("absent.signature.zip")
 		),
-		Err(InstallError::Enum::SourceMissing(_))
+		Err(InstallError::ContractInstallError::SourceMissing(_))
 	));
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&Root.join("absent.vsix"), &ArchivePath),
-		Err(InstallError::Enum::SourceMissing(_))
+		Err(InstallError::ContractInstallError::SourceMissing(_))
 	));
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -323,7 +323,7 @@ fn verifies_signed_attributes_fixture() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadArchive),
-		Err(InstallError::Enum::SignatureInvalid(_))
+		Err(InstallError::ContractInstallError::SignatureInvalid(_))
 	));
 
 	// A flipped signature byte is rejected by the RSA check.
@@ -346,7 +346,7 @@ fn verifies_signed_attributes_fixture() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadSignatureArchive),
-		Err(InstallError::Enum::SignatureInvalid(_))
+		Err(InstallError::ContractInstallError::SignatureInvalid(_))
 	));
 
 	let _ = std::fs::remove_dir_all(&Root);

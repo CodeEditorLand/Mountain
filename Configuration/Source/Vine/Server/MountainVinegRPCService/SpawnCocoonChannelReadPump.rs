@@ -53,7 +53,7 @@ pub async fn Fn(
 ) {
 	#[cfg(feature = "ReactorSessions")]
 	{
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, super::CocoonSession::Run(
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, super::CocoonSession::Run(
 			Service, ChannelID, Inbound, OutTx,
 		));
 
@@ -62,7 +62,7 @@ pub async fn Fn(
 
 	#[cfg(not(feature = "ReactorSessions"))]
 	{
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			while let Some(FrameResult) = Inbound.next().await {
 				let Frame = M!(Take_Ok(FrameResult, F, Status, {
 					dev_log!(
@@ -225,7 +225,7 @@ use Vine::Generated::{
 	mountain_service_server::MountainService as _,
 };
 
-use super::MountainVinegRPCService::Struct as MountainVinegRPCService;
+use super::MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService as MountainVinegRPCService;
 use crate::dev_log;
 
 /// Bounded transport-boundary accounting for the Cocoon→Mountain direction.
@@ -525,9 +525,9 @@ mod Test {
 		report:&Reactor::Routing::ObservationReport,
 
 		method:&str,
-	) -> Reactor::Routing::SurfaceStats {
+	) -> Reactor::Routing::EndpointStats {
 		report
-			.surfaces
+			.endpoints
 			.iter()
 			.find(|(name, _)| name == method)
 			.map(|(_, stats)| stats.clone())
@@ -551,7 +551,7 @@ mod Test {
 
 		let snapshot = Snapshot::Fn();
 
-		let stats = Stats(&snapshot.notifications, method);
+		let stats = Stats(&snapshot.Body.notifications, method);
 
 		assert_eq!(stats.failed, 1);
 
@@ -571,7 +571,7 @@ mod Test {
 
 		assert_eq!(LOCAL.Snapshot().NotificationFailures, 2);
 
-		assert_eq!(Stats(&Snapshot::Fn().notifications, method).failed, 2);
+		assert_eq!(Stats(&Snapshot::Fn().Body.notifications, method).failed, 2);
 	}
 
 	#[test]
@@ -592,7 +592,7 @@ mod Test {
 
 		let snapshot = Snapshot::Fn();
 
-		let stats = Stats(&snapshot.requests, method);
+		let stats = Stats(&snapshot.Body.requests, method);
 
 		assert_eq!(stats.failed, 1);
 
@@ -618,7 +618,7 @@ mod Test {
 
 		let snapshot = Snapshot::Fn();
 
-		let stats = Stats(&snapshot.requests, method);
+		let stats = Stats(&snapshot.Body.requests, method);
 
 		assert_eq!(stats.failed, 1);
 
@@ -637,7 +637,7 @@ mod Test {
 
 		let snapshot = Snapshot::Fn();
 
-		let stats = Stats(&snapshot.requests, method);
+		let stats = Stats(&snapshot.Body.requests, method);
 
 		assert_eq!(stats.gaps, 1);
 
@@ -664,9 +664,9 @@ mod Test {
 
 		let shared = Snapshot::Fn();
 
-		assert_eq!(Stats(&shared.notifications, notification).failed, 1);
+		assert_eq!(Stats(&shared.Body.notifications, notification).failed, 1);
 
-		assert_eq!(Stats(&shared.requests, request).failed, 1);
+		assert_eq!(Stats(&shared.Body.requests, request).failed, 1);
 	}
 
 	#[test]

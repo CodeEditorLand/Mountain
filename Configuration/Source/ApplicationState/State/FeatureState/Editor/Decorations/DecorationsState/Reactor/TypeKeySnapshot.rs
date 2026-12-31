@@ -7,4 +7,4 @@
 //!   changes after it was taken.
 
 /// Immutable set of registered decoration type keys.
-pub type Type = bbtree::unsync::BBTreeSet<String>;
+pub type ReactorTypeKeySnapshot = bbtree::unsync::BBTreeSet<String>;

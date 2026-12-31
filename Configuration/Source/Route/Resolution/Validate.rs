@@ -5,7 +5,7 @@
 /// # Errors
 ///
 /// Returns `Invalid_Route: <Field>=<value>: <reason>` for the first violation.
-pub fn Fn(Route:&Struct) -> Result<(), String> {
+pub fn Fn(Route:&RouteRecordRow) -> Result<(), String> {
 	let Shell_Text = Shell::As_Str::Fn(Route.Shell);
 
 	let Workbench_Text = Workbench::As_Str::Fn(Route.Workbench);
@@ -25,15 +25,15 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 		));
 	}
 
-	if Route.Workbench == Workbench::Enum::Enum::Server {
-		if Route.ExtensionHost != ExtensionHost::Enum::Enum::ServerNode {
+	if Route.Workbench == Workbench::Enum::DimensionWorkbench::Server {
+		if Route.ExtensionHost != ExtensionHost::Enum::DimensionExtensionHost::ServerNode {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench=Server requires ExtensionHost=ServerNode",
 				ExtensionHost_Text
 			));
 		}
 
-		if Route.Transport != Transport::Enum::Enum::ServerWS {
+		if Route.Transport != Transport::Enum::DimensionTransportEnum::ServerWS {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Workbench=Server requires Transport=ServerWS",
 				Transport_Text
@@ -50,9 +50,9 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 		if !matches!(
 			Route.Shell,
-			Shell::Enum::Enum::Tauri
-				| Shell::Enum::Enum::Browser
-				| Shell::Enum::Enum::Node
+			Shell::Enum::DimensionShell::Tauri
+				| Shell::Enum::DimensionShell::Browser
+				| Shell::Enum::DimensionShell::Node
 		) {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench=Server requires Shell=Tauri, Browser or Node",
@@ -61,15 +61,15 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 		}
 	}
 
-	if Route.Workbench == Workbench::Enum::Enum::Desktop {
-		if Route.Shell != Shell::Enum::Enum::Electron {
+	if Route.Workbench == Workbench::Enum::DimensionWorkbench::Desktop {
+		if Route.Shell != Shell::Enum::DimensionShell::Electron {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench=Desktop requires Shell=Electron",
 				Shell_Text
 			));
 		}
 
-		if Route.Transport != Transport::Enum::Enum::ElectronIPC {
+		if Route.Transport != Transport::Enum::DimensionTransportEnum::ElectronIPC {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Workbench=Desktop requires Transport=ElectronIPC",
 				Transport_Text
@@ -78,9 +78,9 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 		if !matches!(
 			Route.ExtensionHost,
-			ExtensionHost::Enum::Enum::ServerNode
-				| ExtensionHost::Enum::Enum::CocoonNode
-				| ExtensionHost::Enum::Enum::None
+			ExtensionHost::Enum::DimensionExtensionHost::ServerNode
+				| ExtensionHost::Enum::DimensionExtensionHost::CocoonNode
+				| ExtensionHost::Enum::DimensionExtensionHost::None
 		) {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench=Desktop requires ExtensionHost=ServerNode, CocoonNode or None",
@@ -96,8 +96,8 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 		}
 	}
 
-	if Route.Workbench == Workbench::Enum::Enum::RemoteWeb {
-		if Route.Shell == Shell::Enum::Enum::Electron {
+	if Route.Workbench == Workbench::Enum::DimensionWorkbench::RemoteWeb {
+		if Route.Shell == Shell::Enum::DimensionShell::Electron {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench=RemoteWeb cannot use Shell=Electron",
 				Shell_Text
@@ -106,8 +106,8 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 		if !matches!(
 			Route.ExtensionHost,
-			ExtensionHost::Enum::Enum::ServerNode
-				| ExtensionHost::Enum::Enum::None
+			ExtensionHost::Enum::DimensionExtensionHost::ServerNode
+				| ExtensionHost::Enum::DimensionExtensionHost::None
 		) {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench=RemoteWeb requires ExtensionHost=ServerNode or None",
@@ -115,7 +115,7 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 			));
 		}
 
-		if Route.Transport != Transport::Enum::Enum::ServerWS {
+		if Route.Transport != Transport::Enum::DimensionTransportEnum::ServerWS {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Workbench=RemoteWeb requires Transport=ServerWS",
 				Transport_Text
@@ -130,15 +130,15 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 		}
 	}
 
-	if Route.Workbench == Workbench::Enum::Enum::None {
-		if Route.Shell != Shell::Enum::Enum::Node {
+	if Route.Workbench == Workbench::Enum::DimensionWorkbench::None {
+		if Route.Shell != Shell::Enum::DimensionShell::Node {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench=None requires Shell=Node (headless)",
 				Shell_Text
 			));
 		}
 
-		if Route.ExtensionHost == ExtensionHost::Enum::Enum::ServerNode {
+		if Route.ExtensionHost == ExtensionHost::Enum::DimensionExtensionHost::ServerNode {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench=None requires ExtensionHost=CocoonNode, WebWorker, GroveWASM or None",
 				ExtensionHost_Text
@@ -147,8 +147,8 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 		if !matches!(
 			Route.Transport,
-			Transport::Enum::Enum::WebSocketDirect
-				| Transport::Enum::Enum::None
+			Transport::Enum::DimensionTransportEnum::WebSocketDirect
+				| Transport::Enum::DimensionTransportEnum::None
 		) {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Workbench=None requires Transport=WebSocketDirect or None",
@@ -159,28 +159,28 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 	if matches!(
 		Route.Workbench,
-		Workbench::Enum::Enum::Static
-			| Workbench::Enum::Enum::Bundled
-			| Workbench::Enum::Enum::Sky
-			| Workbench::Enum::Enum::Embedded
+		Workbench::Enum::DimensionWorkbench::Static
+			| Workbench::Enum::DimensionWorkbench::Bundled
+			| Workbench::Enum::DimensionWorkbench::Sky
+			| Workbench::Enum::DimensionWorkbench::Embedded
 	) {
-		if Route.Shell == Shell::Enum::Enum::Electron {
+		if Route.Shell == Shell::Enum::DimensionShell::Electron {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench={} cannot use Shell=Electron",
 				Shell_Text, Workbench_Text
 			));
 		}
 
-		if Route.ExtensionHost == ExtensionHost::Enum::Enum::ServerNode {
+		if Route.ExtensionHost == ExtensionHost::Enum::DimensionExtensionHost::ServerNode {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench={} cannot use ExtensionHost=ServerNode",
 				ExtensionHost_Text, Workbench_Text
 			));
 		}
 
-		if Route.Shell == Shell::Enum::Enum::Tauri
+		if Route.Shell == Shell::Enum::DimensionShell::Tauri
 			&& !super::Tauri_Transport::Fn(Route.Transport)
-			&& Route.Transport != Transport::Enum::Enum::VinegRPCWeb
+			&& Route.Transport != Transport::Enum::DimensionTransportEnum::VinegRPCWeb
 		{
 			return Err(format!(
 				"Invalid_Route: Transport={}: Shell=Tauri requires Transport=TauriIPC, TauriChannel, TauriEvents, VinegRPC or VinegRPCWeb",
@@ -188,12 +188,12 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 			));
 		}
 
-		if Route.Shell == Shell::Enum::Enum::Browser
+		if Route.Shell == Shell::Enum::DimensionShell::Browser
 			&& !matches!(
 				Route.Transport,
-				Transport::Enum::Enum::WebSocketDirect
-					| Transport::Enum::Enum::VinegRPCWeb
-					| Transport::Enum::Enum::None
+				Transport::Enum::DimensionTransportEnum::WebSocketDirect
+					| Transport::Enum::DimensionTransportEnum::VinegRPCWeb
+					| Transport::Enum::DimensionTransportEnum::None
 			) {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Shell=Browser requires Transport=WebSocketDirect, VinegRPCWeb or None",
@@ -201,11 +201,11 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 			));
 		}
 
-		if Route.Shell == Shell::Enum::Enum::Node
+		if Route.Shell == Shell::Enum::DimensionShell::Node
 			&& !matches!(
 				Route.Transport,
-				Transport::Enum::Enum::WebSocketDirect
-					| Transport::Enum::Enum::None
+				Transport::Enum::DimensionTransportEnum::WebSocketDirect
+					| Transport::Enum::DimensionTransportEnum::None
 			) {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Shell=Node requires Transport=WebSocketDirect or None",
@@ -215,14 +215,14 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 		if matches!(
 			Route.Workbench,
-			Workbench::Enum::Enum::Static
-				| Workbench::Enum::Enum::Bundled
-				| Workbench::Enum::Enum::Sky
+			Workbench::Enum::DimensionWorkbench::Static
+				| Workbench::Enum::DimensionWorkbench::Bundled
+				| Workbench::Enum::DimensionWorkbench::Sky
 		) && matches!(
 			Route.Shell,
-			Shell::Enum::Enum::Browser | Shell::Enum::Enum::Node
-		) && Route.ExtensionHost == ExtensionHost::Enum::Enum::CocoonNode
-			&& Route.Transport == Transport::Enum::Enum::None
+			Shell::Enum::DimensionShell::Browser | Shell::Enum::DimensionShell::Node
+		) && Route.ExtensionHost == ExtensionHost::Enum::DimensionExtensionHost::CocoonNode
+			&& Route.Transport == Transport::Enum::DimensionTransportEnum::None
 		{
 			return Err(
 				"Invalid_Route: Transport=None: ExtensionHost=CocoonNode requires Transport=WebSocketDirect"
@@ -230,8 +230,8 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 			);
 		}
 
-		if Route.Transport == Transport::Enum::Enum::TauriEvents
-			&& Route.Workbench != Workbench::Enum::Enum::Sky
+		if Route.Transport == Transport::Enum::DimensionTransportEnum::TauriEvents
+			&& Route.Workbench != Workbench::Enum::DimensionWorkbench::Sky
 		{
 			return Err(format!(
 				"Invalid_Route: Transport=TauriEvents: legacy TauriEvents requires Workbench=Sky (got Workbench={})",
@@ -247,9 +247,9 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 		}
 
 		match Route.ExtensionHost {
-			ExtensionHost::Enum::Enum::CocoonNode
-			| ExtensionHost::Enum::Enum::CocoonInProcess
-			| ExtensionHost::Enum::Enum::GroveWASM => {
+			ExtensionHost::Enum::DimensionExtensionHost::CocoonNode
+			| ExtensionHost::Enum::DimensionExtensionHost::CocoonInProcess
+			| ExtensionHost::Enum::DimensionExtensionHost::GroveWASM => {
 				if !(Has("ExtensionHost") || Has("IPC")) {
 					return Err(format!(
 						"Invalid_Route: Compile={}: ExtensionHost={} requires Compile=ExtensionHost or IPC",
@@ -258,7 +258,7 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 				}
 			},
 
-			ExtensionHost::Enum::Enum::WebWorker => {
+			ExtensionHost::Enum::DimensionExtensionHost::WebWorker => {
 				if !Has("ExtensionHostWorker") {
 					return Err(format!(
 						"Invalid_Route: Compile={}: ExtensionHost=WebWorker requires Compile=ExtensionHostWorker",
@@ -267,7 +267,7 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 				}
 			},
 
-			ExtensionHost::Enum::Enum::None => {
+			ExtensionHost::Enum::DimensionExtensionHost::None => {
 				if Has("ExtensionHost") || Has("ExtensionHostWorker") {
 					return Err(format!(
 						"Invalid_Route: Compile={}: ExtensionHost=None cannot compile ExtensionHost or ExtensionHostWorker",
@@ -276,14 +276,14 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 				}
 			},
 
-			ExtensionHost::Enum::Enum::ServerNode => {},
+			ExtensionHost::Enum::DimensionExtensionHost::ServerNode => {},
 		}
 	}
 
-	if Route.Transport == Transport::Enum::Enum::ServerWS
+	if Route.Transport == Transport::Enum::DimensionTransportEnum::ServerWS
 		&& !matches!(
 			Route.Workbench,
-			Workbench::Enum::Enum::Server | Workbench::Enum::Enum::RemoteWeb
+			Workbench::Enum::DimensionWorkbench::Server | Workbench::Enum::DimensionWorkbench::RemoteWeb
 		) {
 		return Err(format!(
 			"Invalid_Route: Transport=ServerWS: requires Workbench=Server or RemoteWeb (got Workbench={})",
@@ -292,7 +292,7 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 	}
 
 	if super::Tauri_Transport::Fn(Route.Transport)
-		&& Route.Shell != Shell::Enum::Enum::Tauri
+		&& Route.Shell != Shell::Enum::DimensionShell::Tauri
 	{
 		return Err(format!(
 			"Invalid_Route: Transport={}: requires Shell=Tauri (got Shell={})",
@@ -300,10 +300,10 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 		));
 	}
 
-	if Route.Transport == Transport::Enum::Enum::VinegRPCWeb
+	if Route.Transport == Transport::Enum::DimensionTransportEnum::VinegRPCWeb
 		&& !matches!(
 			Route.Shell,
-			Shell::Enum::Enum::Tauri | Shell::Enum::Enum::Browser
+			Shell::Enum::DimensionShell::Tauri | Shell::Enum::DimensionShell::Browser
 		) {
 		return Err(format!(
 			"Invalid_Route: Transport={}: requires Shell=Tauri or Browser (got Shell={})",
@@ -311,8 +311,8 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 		));
 	}
 
-	if Route.Transport == Transport::Enum::Enum::ElectronIPC
-		&& Route.Shell != Shell::Enum::Enum::Electron
+	if Route.Transport == Transport::Enum::DimensionTransportEnum::ElectronIPC
+		&& Route.Shell != Shell::Enum::DimensionShell::Electron
 	{
 		return Err(format!(
 			"Invalid_Route: Transport=ElectronIPC: requires Shell=Electron (got Shell={})",
@@ -320,8 +320,8 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 		));
 	}
 
-	if Route.Workbench == Workbench::Enum::Enum::None
-		&& Route.Shell != Shell::Enum::Enum::Node
+	if Route.Workbench == Workbench::Enum::DimensionWorkbench::None
+		&& Route.Shell != Shell::Enum::DimensionShell::Node
 	{
 		return Err(format!(
 			"Invalid_Route: Shell={}: Workbench=None requires Shell=Node",
@@ -334,5 +334,5 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 use crate::Route::{
 	Dimension::{ExtensionHost, Shell, Transport, Workbench},
-	Record::Struct,
+	Record::RouteRecordRow,
 };

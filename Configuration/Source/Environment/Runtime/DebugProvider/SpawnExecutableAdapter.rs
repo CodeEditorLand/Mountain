@@ -40,11 +40,11 @@ pub(crate) async fn Fn(
 	TargetSideCar:&str,
 ) -> Result<
 	(tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Option<u32>),
-	Error_Common::Enum,
+	Error_Common::ErrorCommon,
 > {
 	let Command = M!(Descriptor |> Key("command") |> Texted)
 		.ok_or_else(|| {
-			Error_Common::Enum::InvalidArgument {
+			Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Descriptor.command".into(),
 				Reason:"executable adapter descriptor missing 'command'".into(),
 			}
@@ -98,7 +98,7 @@ pub(crate) async fn Fn(
 		None,
 	)
 	.map_err(|Error| {
-		Error_Common::Enum::IPCError {
+		Error_Common::ErrorCommon::IPCError {
 			Description:format!(
 				"Failed to spawn debug adapter '{}' for session {}: {}",
 				Command, SessionID, Error
@@ -111,7 +111,7 @@ pub(crate) async fn Fn(
 	let Stdin = Adapter
 		.Take_Stdin_Async()
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Adapter for session {} stdin pipe failed: {}",
 					SessionID, Error
@@ -119,7 +119,7 @@ pub(crate) async fn Fn(
 			}
 		})?
 		.ok_or_else(|| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Adapter for session {} had no stdin pipe",
 					SessionID
@@ -130,7 +130,7 @@ pub(crate) async fn Fn(
 	let Stdout = Adapter
 		.Take_Stdout_Async()
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Adapter for session {} stdout pipe failed: {}",
 					SessionID, Error
@@ -138,7 +138,7 @@ pub(crate) async fn Fn(
 			}
 		})?
 		.ok_or_else(|| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Adapter for session {} had no stdout pipe",
 					SessionID
@@ -149,7 +149,7 @@ pub(crate) async fn Fn(
 	let Stderr = Adapter
 		.Take_Stderr_Async()
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Adapter for session {} stderr pipe failed: {}",
 					SessionID, Error
@@ -157,7 +157,7 @@ pub(crate) async fn Fn(
 			}
 		})?
 		.ok_or_else(|| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Adapter for session {} had no stderr pipe",
 					SessionID
@@ -217,7 +217,7 @@ pub(crate) async fn Fn(
 	};
 
 	if Hosted::Execution::Spawn::Owned(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		StdinWriter,
 	)
 	.is_err()
@@ -244,7 +244,7 @@ pub(crate) async fn Fn(
 
 	let StdoutEnvironment = Environment.clone();
 
-	let StdoutIPC:Arc<dyn Common::IPC::Provider::Trait> = Environment.Require();
+	let StdoutIPC:Arc<dyn Common::IPC::Provider::IPCProviderTrait> = Environment.Require();
 
 	let StdoutReader = async move {
 		let mut Reader = BufReader::new(Stdout);
@@ -387,7 +387,7 @@ pub(crate) async fn Fn(
 	};
 
 	if Hosted::Execution::Spawn::Owned(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		StdoutReader,
 	)
 	.is_err()
@@ -419,7 +419,7 @@ pub(crate) async fn Fn(
 	};
 
 	if Hosted::Execution::Spawn::Owned(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		StderrDrain,
 	)
 	.is_err()
@@ -446,7 +446,7 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 };
 use serde_json::{Value, json};

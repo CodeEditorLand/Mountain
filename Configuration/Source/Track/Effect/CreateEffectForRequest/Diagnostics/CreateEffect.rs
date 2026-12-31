@@ -57,7 +57,7 @@ pub fn Fn<R:Runtime>(
 			let MethodName = MethodName.clone();
 
 			effect!(run_time, {
-				let provider:Arc<dyn Diagnostic::Manager::Trait> =
+				let provider:Arc<dyn Diagnostic::Manager::DiagnosticManager> =
 					run_time.Environment.Require();
 
 				let owner = StringAt(&Parameters, 0);
@@ -114,7 +114,7 @@ pub fn Fn<R:Runtime>(
 
 		"Diagnostic.Clear" | "clear" | "MainThreadDiagnosticsShape.clear" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Diagnostic::Manager::Trait> =
+				let provider:Arc<dyn Diagnostic::Manager::DiagnosticManager> =
 					run_time.Environment.Require();
 
 				let owner = StringAt(&Parameters, 0);
@@ -167,8 +167,8 @@ use std::sync::Arc;
 
 use Common::{
 	Diagnostic,
-	Diagnostic::Manager::Trait as _,
-	Environment::Requires::Trait as _,
+	Diagnostic::Manager::DiagnosticManager as _,
+	Environment::Requires::EnvironmentRequires as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -178,7 +178,7 @@ use crate::Track::Effect::{
 		Text::StringAt::Fn as StringAt,
 		Value::ValAt::Fn as ValAt,
 	},
-	MappedEffectType::MappedEffect::Type as MappedEffect,
+	MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 };
 use super::{
 	Mirror::{MirrorPairsFor, NotifyDiagnosticsChanged},

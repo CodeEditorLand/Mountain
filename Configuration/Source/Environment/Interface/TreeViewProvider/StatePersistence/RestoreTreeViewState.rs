@@ -28,7 +28,7 @@ pub(crate) async fn Fn(
 	view_identifier:String,
 
 	state_value:serde_json::Value,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Restoring state for view '{}'",

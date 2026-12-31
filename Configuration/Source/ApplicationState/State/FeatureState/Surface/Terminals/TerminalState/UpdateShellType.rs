@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::UpdateShellType: UpdateShellType
 
 #[cfg(feature = "ReactorTerminalState")]
-impl Struct {
+impl TerminalsTerminalState {
 	/// Sets an existing terminal's shell type through the registry reactor.
 	///
 	/// Returns `true` when the terminal existed and the snapshot was published;
@@ -19,8 +19,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::TerminalState::Struct,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState,
 	},
 	dev_log,
 };

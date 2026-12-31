@@ -11,8 +11,8 @@ use url::Url;
 use crate::{
 	ApplicationState::{
 		DTO::Document::{
-			RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO,
-			RPCRangeDTO::Struct as RPCRangeDTO,
+			RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType as RPCModelContentChangeDTO,
+			RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 		},
 		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	},

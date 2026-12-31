@@ -287,7 +287,7 @@ use std::{
 	time::Duration,
 };
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 use Hosted::Time::Clock as _;
 
 use crate::{

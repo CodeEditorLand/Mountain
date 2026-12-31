@@ -15,4 +15,4 @@
 //!   `Evaluate` and `Enumeration` interpret it.
 
 /// One form a domain's `Matches` accepts.
-pub type Type = Hosted::Predicate::Enum;
+pub type TrackPredicateType = Hosted::Predicate::HostedPredicateEnum;

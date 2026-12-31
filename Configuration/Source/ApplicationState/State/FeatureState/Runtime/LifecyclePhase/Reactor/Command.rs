@@ -4,7 +4,7 @@ use tokio::sync::oneshot;
 
 use super::Transition::Transition;
 
-use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::Type as Phase;
+use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase;
 
 /// Typed commands accepted by the lifecycle reactor.
 pub enum Command {

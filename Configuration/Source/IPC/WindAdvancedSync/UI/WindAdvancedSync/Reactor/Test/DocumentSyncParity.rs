@@ -6,12 +6,12 @@ use serde_json::Value;
 
 use crate::IPC::WindAdvancedSync::{
 	Document::{
-		ChangeType::Enum as ChangeType,
-		DocumentChange::Struct as DocumentChange,
-		DocumentSynchronization::Struct as DocumentSynchronization,
-		SyncState::Enum as SyncState,
-		SyncStatus::Struct as SyncStatus,
-		SynchronizedDocument::Struct as SynchronizedDocument,
+		ChangeType::DocumentChangeType as ChangeType,
+		DocumentChange::DocumentDocumentChange as DocumentChange,
+		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+		SyncState::DocumentSyncState as SyncState,
+		SyncStatus::DocumentSyncStatus as SyncStatus,
+		SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
 	},
 	Operations::StartSyncTask::SyncOnce::Fn as SyncOnce,
 	UI::WindAdvancedSync::Reactor::DocumentSync::Handle::Handle as DocumentSyncHandle,

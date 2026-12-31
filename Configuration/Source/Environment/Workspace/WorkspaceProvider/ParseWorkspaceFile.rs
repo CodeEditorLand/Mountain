@@ -21,19 +21,19 @@
 //!   that need to identify or broadcast the workspace.
 
 /// A parsed `.code-workspace` document.
-pub struct Struct {
+pub struct WorkspaceProviderParseWorkspaceFile {
 	/// The `file:` URI of the workspace configuration file.
 	pub ConfigurationURI:Url,
 
 	/// The resolved folders, in document order.
-	pub Folders:Vec<Folder::Struct>,
+	pub Folders:Vec<Folder::ToWorkspaceFoldersFolder>,
 
 	/// The display name derived from the workspace file stem.
 	pub Name:String,
 }
 
 /// Parses one `.code-workspace` document and resolves its folders.
-pub fn Fn(Contents:&str, ConfigurationPath:&Path) -> Option<Struct> {
+pub fn Fn(Contents:&str, ConfigurationPath:&Path) -> Option<WorkspaceProviderParseWorkspaceFile> {
 	let Document:Value = serde_json::from_str(Contents).ok()?;
 
 	let ConfigurationURI = Url::from_file_path(ConfigurationPath).ok()?;
@@ -59,7 +59,7 @@ pub fn Fn(Contents:&str, ConfigurationPath:&Path) -> Option<Struct> {
 				.unwrap_or_else(|| "Workspace".to_string())
 		});
 
-	Some(Struct { ConfigurationURI, Folders, Name })
+	Some(WorkspaceProviderParseWorkspaceFile { ConfigurationURI, Folders, Name })
 }
 
 use std::path::Path;

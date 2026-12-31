@@ -16,7 +16,7 @@
 //! - Does not query `brew` or consider custom Homebrew prefixes.
 
 /// Returns the first existing Homebrew Node binary.
-pub fn Fn() -> Option<ResolvedNode::Struct> {
+pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 	for Row in
 		ToolInstall::Query::Rows::Fn(ToolInstall::Environment::Homebrew::Const)
 	{
@@ -24,9 +24,9 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 			ToolInstall::Query::Dir::Fn(Row)?.join(NodeExecutableName::Fn());
 
 		if Path.exists() {
-			return Some(ResolvedNode::Struct {
+			return Some(ResolvedNode::ContractResolvedNode {
 				Path,
-				Source:NodeSource::Enum::Homebrew,
+				Source:NodeSource::ContractNodeSource::Homebrew,
 			});
 		}
 	}

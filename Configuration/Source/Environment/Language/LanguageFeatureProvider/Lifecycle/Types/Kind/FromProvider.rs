@@ -4,24 +4,24 @@ impl Kind {
 	/// Maps a provider type to its lifecycle kind, or `None` when the provider
 	/// kind has no resolve/release lifecycle tracked here.
 	pub(crate) fn FromProvider(
-		ProviderKind:ProviderType::Enum,
+		ProviderKind:ProviderType::DTOProviderType,
 	) -> Option<Self> {
 		Some(match ProviderKind {
-			ProviderType::Enum::Completion => Kind::Completion,
-			ProviderType::Enum::CodeAction => Kind::CodeAction,
-			ProviderType::Enum::InlayHint => Kind::InlayHint,
-			ProviderType::Enum::DocumentLink => Kind::DocumentLink,
-			ProviderType::Enum::WorkspaceSymbol => Kind::WorkspaceSymbol,
-			ProviderType::Enum::DocumentPasteEdit => Kind::DocumentPasteEdit,
-			ProviderType::Enum::DocumentDropEdit => Kind::DocumentDropEdit,
-			ProviderType::Enum::CodeLens => Kind::CodeLens,
-			ProviderType::Enum::InlineCompletion => Kind::InlineCompletion,
-			ProviderType::Enum::Hover => Kind::Hover,
-			ProviderType::Enum::SignatureHelp => Kind::SignatureHelp,
-			ProviderType::Enum::SemanticTokens
-			| ProviderType::Enum::DocumentRangeSemanticTokens => Kind::SemanticTokens,
-			ProviderType::Enum::CallHierarchy => Kind::CallHierarchy,
-			ProviderType::Enum::TypeHierarchy => Kind::TypeHierarchy,
+			ProviderType::DTOProviderType::Completion => Kind::Completion,
+			ProviderType::DTOProviderType::CodeAction => Kind::CodeAction,
+			ProviderType::DTOProviderType::InlayHint => Kind::InlayHint,
+			ProviderType::DTOProviderType::DocumentLink => Kind::DocumentLink,
+			ProviderType::DTOProviderType::WorkspaceSymbol => Kind::WorkspaceSymbol,
+			ProviderType::DTOProviderType::DocumentPasteEdit => Kind::DocumentPasteEdit,
+			ProviderType::DTOProviderType::DocumentDropEdit => Kind::DocumentDropEdit,
+			ProviderType::DTOProviderType::CodeLens => Kind::CodeLens,
+			ProviderType::DTOProviderType::InlineCompletion => Kind::InlineCompletion,
+			ProviderType::DTOProviderType::Hover => Kind::Hover,
+			ProviderType::DTOProviderType::SignatureHelp => Kind::SignatureHelp,
+			ProviderType::DTOProviderType::SemanticTokens
+			| ProviderType::DTOProviderType::DocumentRangeSemanticTokens => Kind::SemanticTokens,
+			ProviderType::DTOProviderType::CallHierarchy => Kind::CallHierarchy,
+			ProviderType::DTOProviderType::TypeHierarchy => Kind::TypeHierarchy,
 			_ => return None,
 		})
 	}
@@ -33,5 +33,5 @@ use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
 use crate::dev_log;
-use super::Enum as Kind;
+use super::TypesKindEnum as Kind;
 

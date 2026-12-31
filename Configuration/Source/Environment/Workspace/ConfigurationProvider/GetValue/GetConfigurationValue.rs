@@ -9,8 +9,8 @@ pub(crate) async fn Fn(
 
 	section:Option<String>,
 
-	overrides:Overrides::Struct,
-) -> Result<Value, Error_Common::Enum> {
+	overrides:Overrides::DTOOverrides,
+) -> Result<Value, Error_Common::ErrorCommon> {
 	dev_log!(
 		"config",
 		"[ConfigurationProvider] Getting configuration for section: {:?} \
@@ -47,7 +47,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{
-	Configuration::DTO::{Overrides, Overrides::Struct},
+	Configuration::DTO::{Overrides, Overrides::DTOOverrides},
 	Error::Common as Error_Common,
 };
 use serde_json::Value;

@@ -15,7 +15,7 @@
 
 /// One discovered service and its last measured state.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct HealthServiceInfoRow {
 	/// Service name, for example `EditorService`.
 	pub name:String,
 
@@ -23,7 +23,7 @@ pub struct Struct {
 	pub version:String,
 
 	/// Lifecycle state reported by discovery.
-	pub status:ServiceStatus::Enum,
+	pub status:ServiceStatus::HealthServiceStatus,
 
 	/// Unix epoch timestamp in milliseconds of the last heartbeat.
 	pub last_heartbeat:u64,
@@ -35,7 +35,7 @@ pub struct Struct {
 	pub dependencies:Vec<String>,
 
 	/// Performance counters for this service.
-	pub metrics:ServiceMetrics::Struct,
+	pub metrics:ServiceMetrics::HealthServiceMetrics,
 
 	/// Optional endpoint address (`localhost:<port>` from discovery).
 	pub endpoint:Option<String>,

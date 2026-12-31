@@ -56,7 +56,7 @@ pub(super) fn Root(Target:&Path) -> PathBuf {
 fn Manager_For(Root:&Path) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		Root,
-		Hosted::Cache::Policy::Struct::Persistent().With_Limits(
+		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(
 			Hosted::Cache::Layout::Limits(
 				Hosted::Cache::Layout::Kind::Mountain_Script,
 			),

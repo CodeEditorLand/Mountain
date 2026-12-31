@@ -47,12 +47,12 @@ pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
 }
 
 /// Encodes typed file-operation port metadata as VS Code's `IStat` JSON shape.
-pub fn From_Port(Metadata:&Hosted::File::Port::Metadata::Struct) -> Value {
+pub fn From_Port(Metadata:&Hosted::File::Port::Metadata::PortMetadataRow) -> Value {
 	let FileType = if Metadata.Symlink
-		|| Metadata.Kind == Hosted::File::Port::Entry_Kind::Enum::Symbolic_Link
+		|| Metadata.Kind == Hosted::File::Port::Entry_Kind::PortEntry_Kind::Symbolic_Link
 	{
 		64
-	} else if Metadata.Kind == Hosted::File::Port::Entry_Kind::Enum::Directory {
+	} else if Metadata.Kind == Hosted::File::Port::Entry_Kind::PortEntry_Kind::Directory {
 		2
 	} else {
 		1

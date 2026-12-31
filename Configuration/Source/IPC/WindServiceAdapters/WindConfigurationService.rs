@@ -24,10 +24,10 @@ pub mod GetValue;
 pub mod UpdateValue;
 
 /// Wind-shaped configuration service backed by a configuration provider.
-pub struct Struct {
+pub struct WindServiceAdaptersWindConfigurationService {
 	/// Configuration provider used for reads and writes.
 	pub(in crate::IPC::WindServiceAdapters) provider:
-		Arc<dyn Configuration::Provider::Trait>,
+		Arc<dyn Configuration::Provider::ConfigurationProvider>,
 }
 
 use std::sync::Arc;
@@ -36,6 +36,6 @@ use Common::{
 	Configuration,
 	Configuration::{
 		DTO::{Overrides, Target},
-		Provider::Trait as _,
+		Provider::ConfigurationProvider as _,
 	},
 };

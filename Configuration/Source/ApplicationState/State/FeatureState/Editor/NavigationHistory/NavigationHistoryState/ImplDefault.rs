@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorNavigation"))]
-impl Default for Struct {
+impl Default for NavigationHistoryNavigationHistoryStateRow {
 	fn default() -> Self {
 		dev_log!(
 			"history",
@@ -20,7 +20,7 @@ impl Default for Struct {
 /// valid outside a Tokio runtime; the actor starts lazily on the first async
 /// write.
 #[cfg(feature = "ReactorNavigation")]
-impl Default for Struct {
+impl Default for NavigationHistoryNavigationHistoryStateRow {
 	fn default() -> Self {
 		dev_log!(
 			"history",
@@ -39,9 +39,9 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct,
+	ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow,
 	dev_log,
 };
 
 #[cfg(not(feature = "ReactorNavigation"))]
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::NavigationHistoryHistory as History;

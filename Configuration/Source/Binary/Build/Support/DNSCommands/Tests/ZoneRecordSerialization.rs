@@ -1,6 +1,11 @@
 //! # LibraryMountain::Binary::Build::Support::DNSCommands::Tests::ZoneRecordSerialization: zone record round-trip
+//!
+//! ## Contract
+//!
+//! - `ZoneRecord` round-trips through JSON preserving name, type, TTL and data;
+//!   the re-serialised form is byte-identical.
 
-/// Proves `ZoneRecord` JSON round-trip preserves name, type, TTL and data.
+/// Proves `ZoneRecord` JSON round-trip is lossless.
 #[test]
 fn Fn() {
 	let record = ZoneRecord {
@@ -17,13 +22,15 @@ fn Fn() {
 
 	let deserialized:ZoneRecord = serde_json::from_str(&json).unwrap();
 
-	assert_eq!(deserialized.name, "code.editor.land.");
+	assert_eq!(deserialized.name, record.name);
 
-	assert_eq!(deserialized.record_type, "A");
+	assert_eq!(deserialized.record_type, record.record_type);
 
-	assert_eq!(deserialized.ttl, 3600);
+	assert_eq!(deserialized.ttl, record.ttl);
 
-	assert_eq!(deserialized.data, "127.0.0.1");
+	assert_eq!(deserialized.data, record.data);
+
+	assert_eq!(serde_json::to_string(&deserialized).unwrap(), json);
 }
 
-use super::super::DTO::ZoneRecord::Struct as ZoneRecord;
+use super::super::DTO::ZoneRecord::DTOZoneRecord as ZoneRecord;

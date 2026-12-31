@@ -25,4 +25,4 @@ pub(super) fn Fn(Tab:&TabSnapshot, GroupID:&str, Index:usize) -> Value {
 
 use serde_json::{Value, json};
 
-use super::TabSnapshot::Struct as TabSnapshot;
+use super::TabSnapshot::TabTabSnapshot as TabSnapshot;

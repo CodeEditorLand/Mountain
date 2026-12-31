@@ -11,7 +11,7 @@ pub(crate) async fn Fn(
 	TimeoutMilliseconds:u64,
 
 	CancelSignal:watch::Receiver<bool>,
-) -> (Result<Value, Error_Common::Enum>, &'static str) {
+) -> (Result<Value, Error_Common::ErrorCommon>, &'static str) {
 	match Client::Dispatch::SendRequest::Cancellable::Fn(
 		SideCarIdentifier,
 		Method,
@@ -23,9 +23,9 @@ pub(crate) async fn Fn(
 	{
 		Ok(Value) => (Ok(Value), "ok"),
 
-		Err(Vine::Error::VineError::Enum::RequestCanceled { .. }) => {
+		Err(Vine::Error::VineError::ErrorVineError::RequestCanceled { .. }) => {
 			(
-				Err(Error_Common::Enum::IPCError {
+				Err(Error_Common::ErrorCommon::IPCError {
 					Description:"request was cancelled by the caller".into(),
 				}),
 				"cancelled",
@@ -43,7 +43,7 @@ use std::sync::{
 		atomic::{AtomicU64, Ordering},
 	};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};

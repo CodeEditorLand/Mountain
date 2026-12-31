@@ -40,4 +40,4 @@ pub fn Fn(RunTime:&ApplicationRunTime, ID:&str) -> String {
 	String::new()
 }
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

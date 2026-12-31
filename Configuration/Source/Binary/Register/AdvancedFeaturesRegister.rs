@@ -51,6 +51,6 @@ use std::sync::Arc;
 
 use crate::{
 	IPC::AdvancedFeatures::InitializeAdvancedFeatures::InitializeAdvancedFeatures,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -6,7 +6,7 @@
 /// (same identifier hash and folder wire shape) so the extension host's
 /// workspace object stays stable across folder deltas.
 pub(crate) fn Fn(
-	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 ) -> Value {
 	let Folders = State.GetWorkSpaceFolders();
 
@@ -62,7 +62,7 @@ use Vine::Client;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::FolderToWire::Fn as FolderToWire,
 	},
 	IPC::SkyEmit::LogSkyEmit,

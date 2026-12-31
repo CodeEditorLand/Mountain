@@ -30,10 +30,10 @@
 //!   response instead of replacing the existing token.
 
 /// Per-connection concurrent renderer session controller.
-pub(in super::super) struct Struct {
+pub(in super::super) struct SessionController {
 	/// Connection whose outbound sender and cancellation table this session
 	/// serves.
-	Connection:Arc<RendererConnection::Struct>,
+	Connection:Arc<RendererConnection::ContractRendererConnection>,
 
 	/// Bounded outbound `Envelope` sender shared with request tasks.
 	Outbound:tokio::sync::mpsc::Sender<Envelope>,
@@ -42,7 +42,7 @@ pub(in super::super) struct Struct {
 	Permits:Arc<tokio::sync::Semaphore>,
 
 	/// Bounded in-flight request admission and cancellation table.
-	Admission:Arc<parking_lot::Mutex<super::Admission::Struct>>,
+	Admission:Arc<parking_lot::Mutex<super::Admission::SessionAdmissionRow>>,
 
 	/// Cancelled when the pump exits or the outbound sink closes.
 	Closed:tokio_util::sync::CancellationToken,
@@ -58,9 +58,9 @@ pub(in super::super) struct Struct {
 /// Removes a request from the admission table and clears any connection token
 /// left behind when its task exits (completion, cancel, abort or panic).
 struct RequestGuard {
-	Connection:Arc<RendererConnection::Struct>,
+	Connection:Arc<RendererConnection::ContractRendererConnection>,
 
-	Admission:Arc<parking_lot::Mutex<super::Admission::Struct>>,
+	Admission:Arc<parking_lot::Mutex<super::Admission::SessionAdmissionRow>>,
 
 	RequestID:u64,
 }
@@ -118,10 +118,10 @@ fn Response_Frame(ChannelID:u64, Response:GenericResponse) -> Envelope {
 	}
 }
 
-impl Struct {
+impl SessionController {
 	/// Builds a session controller for one attached renderer connection.
 	fn New(
-		Connection:Arc<RendererConnection::Struct>,
+		Connection:Arc<RendererConnection::ContractRendererConnection>,
 
 		Outbound:tokio::sync::mpsc::Sender<Envelope>,
 	) -> Self {
@@ -135,7 +135,7 @@ impl Struct {
 			)),
 
 			Admission:Arc::new(parking_lot::Mutex::new(
-				super::Admission::Struct::New(super::Limits::MaxAdmitted),
+				super::Admission::SessionAdmissionRow::New(super::Limits::MaxAdmitted),
 			)),
 
 			Closed:tokio_util::sync::CancellationToken::new(),
@@ -427,7 +427,7 @@ impl Struct {
 pub(in super::super) async fn Run(
 	Service:RendererService,
 
-	Connection:Arc<RendererConnection::Struct>,
+	Connection:Arc<RendererConnection::ContractRendererConnection>,
 
 	mut Inbound:tonic::Streaming<Envelope>,
 ) {
@@ -439,7 +439,7 @@ pub(in super::super) async fn Run(
 		return;
 	};
 
-	let mut Session = Struct::New(Connection, Outbound);
+	let mut Session = SessionController::New(Connection, Outbound);
 
 	loop {
 		let FrameResult = tokio::select! {
@@ -534,6 +534,6 @@ use Vine::Generated::{
 use super::super::{
 	Contract::RendererConnection,
 	Protocol::ErrorResponse,
-	Service::RendererService::Struct as RendererService,
+	Service::RendererService::ServiceRendererService as RendererService,
 };
 use crate::dev_log;

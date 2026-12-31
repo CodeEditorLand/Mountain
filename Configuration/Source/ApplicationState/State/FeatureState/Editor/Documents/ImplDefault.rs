@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorDocuments"))]
-impl Default for Struct {
+impl Default for EditorDocuments {
 	fn default() -> Self {
 		dev_log!(
 			"model",
@@ -16,7 +16,7 @@ impl Default for Struct {
 /// task is spawned here, so `default()` stays valid outside a Tokio runtime;
 /// the actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDocuments")]
-impl Default for Struct {
+impl Default for EditorDocuments {
 	fn default() -> Self {
 		dev_log!(
 			"model",
@@ -33,8 +33,8 @@ use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-		State::FeatureState::Editor::Documents::Struct,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+		State::FeatureState::Editor::Documents::EditorDocuments,
 	},
 	dev_log,
 };

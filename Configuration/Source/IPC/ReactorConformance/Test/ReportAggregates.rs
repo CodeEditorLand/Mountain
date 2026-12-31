@@ -395,7 +395,7 @@ fn Fn() {
 
 	#[cfg(feature = "ReactorCommands")]
 	{
-		let Descriptors = crate::IPC::ReactorCommands::Descriptor::All::Fn();
+		let Descriptors = crate::IPC::CommandDescriptor::All::File::Fn();
 
 		let Wires:BBTreeSet<&'static str> =
 			Descriptors.iter().map(|Descriptor| Descriptor.wire).collect();

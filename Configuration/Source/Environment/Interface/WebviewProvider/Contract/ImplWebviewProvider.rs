@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Contract::ImplWebviewProvider: leaf
 
 #[async_trait]
-impl Webview::Provider::Trait for MountainEnvironment {
+impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	/// Creates a new Webview panel with proper security isolation.
 	async fn CreateWebviewPanel(
 		&self,
@@ -17,7 +17,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		panel_options_value:Value,
 
 		content_options_value:Value,
-	) -> Result<String, Error_Common::Enum> {
+	) -> Result<String, Error_Common::ErrorCommon> {
 		Lifecycle::CreateWebviewPanelImpl::Fn(
 			self,
 			extension_data_value,
@@ -35,7 +35,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		&self,
 
 		handle:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Lifecycle::DisposeWebviewPanelImpl::Fn(self, handle).await
 	}
 
@@ -46,7 +46,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		handle:String,
 
 		_show_options_value:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Lifecycle::RevealWebviewPanelImpl::Fn(self, handle, _show_options_value)
 			.await
 	}
@@ -58,7 +58,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		handle:String,
 
 		options_value:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Configuration::SetWebviewOptionsImpl::Fn(self, handle, options_value)
 			.await
 	}
@@ -70,7 +70,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		handle:String,
 
 		html:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Configuration::SetWebviewHTMLImpl::Fn(self, handle, html).await
 	}
 
@@ -81,7 +81,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		handle:String,
 
 		message:Value,
-	) -> Result<bool, Error_Common::Enum> {
+	) -> Result<bool, Error_Common::ErrorCommon> {
 		Messaging::Post::PostMessageToWebviewImpl::Fn(self, handle, message)
 			.await
 	}
@@ -99,9 +99,9 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 
 		Options:Option<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if ViewType.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ViewType".into(),
 				Reason:"A webview panel serializer requires a non-empty view \
 				        type"
@@ -163,7 +163,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				}),
 			)
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to emit webview serializer registration: {}",
 						Error
@@ -184,9 +184,9 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 
 		Options:Option<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if ViewID.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ViewID".into(),
 				Reason:"A webview view provider requires a non-empty view id"
 					.into(),
@@ -249,7 +249,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				}),
 			)
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to emit webview view registration: {}",
 						Error
@@ -264,9 +264,9 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		&self,
 
 		ViewID:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if ViewID.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ViewID".into(),
 				Reason:"A webview view unregistration requires a non-empty \
 				        view id"
@@ -304,7 +304,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				}),
 			)
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to emit webview view unregistration: {}",
 						Error
@@ -320,9 +320,9 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		&self,
 
 		ViewType:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if ViewType.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ViewType".into(),
 				Reason:"A webview panel serializer requires a non-empty view \
 				        type"
@@ -359,7 +359,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				}),
 			)
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to emit webview serializer unregistration: {}",
 						Error
@@ -375,9 +375,9 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		Handle:String,
 
 		Paused:bool,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
-			return Err(Error_Common::Enum::WebviewNotFound { Handle });
+			return Err(Error_Common::ErrorCommon::WebviewNotFound { Handle });
 		}
 
 		let Now = Hosted::Time::Now_Millis::Fn();
@@ -443,7 +443,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 					Runtime::ResumeScript::Fn()
 				})
 				.map_err(|Error| {
-					Error_Common::Enum::UserInterfaceInteraction {
+					Error_Common::ErrorCommon::UserInterfaceInteraction {
 						Reason:format!(
 							"Failed to evaluate pause/resume script: {}",
 							Error
@@ -462,9 +462,9 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		Handle:String,
 
 		Offline:bool,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
-			return Err(Error_Common::Enum::WebviewNotFound { Handle });
+			return Err(Error_Common::ErrorCommon::WebviewNotFound { Handle });
 		}
 
 		let Now = Hosted::Time::Now_Millis::Fn();
@@ -499,7 +499,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		{
 			Window.eval(Runtime::OfflineScript::Fn(Offline)).map_err(
 				|Error| {
-					Error_Common::Enum::UserInterfaceInteraction {
+					Error_Common::ErrorCommon::UserInterfaceInteraction {
 						Reason:format!(
 							"Failed to evaluate offline script: {}",
 							Error
@@ -519,14 +519,14 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		Handle:String,
 
 		Cluster:Option<String>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
-			return Err(Error_Common::Enum::WebviewNotFound { Handle });
+			return Err(Error_Common::ErrorCommon::WebviewNotFound { Handle });
 		}
 
 		if let Some(Name) = &Cluster {
 			if Name.is_empty() || Name.len() > 128 {
-				return Err(Error_Common::Enum::InvalidArgument {
+				return Err(Error_Common::ErrorCommon::InvalidArgument {
 					ArgumentName:"Cluster".into(),
 					Reason:"Cluster name must be between 1 and 128 bytes"
 						.into(),
@@ -568,13 +568,13 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		Scheme:String,
 
 		Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
-			return Err(Error_Common::Enum::WebviewNotFound { Handle });
+			return Err(Error_Common::ErrorCommon::WebviewNotFound { Handle });
 		}
 
 		if !Runtime::IsValidProtocolScheme::Fn(&Scheme) {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Scheme".into(),
 				Reason:format!(
 					"'{Scheme}' is not a valid custom protocol scheme \
@@ -622,9 +622,9 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		Handle:String,
 
 		Scheme:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
-			return Err(Error_Common::Enum::WebviewNotFound { Handle });
+			return Err(Error_Common::ErrorCommon::WebviewNotFound { Handle });
 		}
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
@@ -657,16 +657,16 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		&self,
 
 		Handle:String,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		match self.ApplicationState.Feature.Webviews.GetRuntime(&Handle) {
 			Some(State) => Ok(Runtime::RuntimeSnapshot::Fn(&State)),
 
-			None => Err(Error_Common::Enum::WebviewNotFound { Handle }),
+			None => Err(Error_Common::ErrorCommon::WebviewNotFound { Handle }),
 		}
 	}
 
 	/// Returns active panels grouped by cluster.
-	async fn GetWebviewClusters(&self) -> Result<Value, Error_Common::Enum> {
+	async fn GetWebviewClusters(&self) -> Result<Value, Error_Common::ErrorCommon> {
 		let Clusters = self.ApplicationState.Feature.Webviews.GetClusters();
 
 		let mut Object = serde_json::Map::new();
@@ -688,15 +688,15 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		FromHandle:String,
 
 		ToHandle:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&FromHandle) {
-			return Err(Error_Common::Enum::WebviewNotFound {
+			return Err(Error_Common::ErrorCommon::WebviewNotFound {
 				Handle:FromHandle,
 			});
 		}
 
 		if !self.ApplicationState.Feature.Webviews.Contains(&ToHandle) {
-			return Err(Error_Common::Enum::WebviewNotFound {
+			return Err(Error_Common::ErrorCommon::WebviewNotFound {
 				Handle:ToHandle,
 			});
 		}
@@ -755,7 +755,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Webview,
-	Webview::Provider::Trait as _,
+	Webview::Provider::WebviewProviderTrait as _,
 };
 
 use async_trait::async_trait;
@@ -766,7 +766,7 @@ use tauri::{Emitter, Manager};
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 
-use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewProviderRegistration::Struct as WebviewProviderRegistration;
+use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration;
 
 use super::super::Support::Configuration;
 

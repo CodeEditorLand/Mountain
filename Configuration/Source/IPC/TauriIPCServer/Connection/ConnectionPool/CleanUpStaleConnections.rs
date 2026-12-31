@@ -1,4 +1,4 @@
-impl Struct {
+impl ConnectionConnectionPool {
 	/// Removes handles unused for more than 300 seconds or not healthy and
 	/// returns the number removed.
 	pub async fn CleanUpStaleConnections(&self) -> usize {

@@ -10,7 +10,7 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
 	Command::Command,
-	Snapshot::Struct as Snapshot,
+	Snapshot::ReactorSnapshotRowType as Snapshot,
 	WebviewsReactor::WebviewsReactor,
 };
 
@@ -299,10 +299,10 @@ impl Handle {
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 		State::FeatureState::Surface::Webviews::{
-			WebviewProviderRegistration::Struct as WebviewProviderRegistration,
-			WebviewRuntime::Struct as WebviewRuntime,
+			WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+			WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
 		},
 	},
 	dev_log,

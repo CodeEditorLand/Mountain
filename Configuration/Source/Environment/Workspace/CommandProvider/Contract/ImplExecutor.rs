@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CommandProvider::Contract::ImplExecutor: leaf
 
 #[async_trait]
-impl Executor::Trait for MountainEnvironment {
+impl Executor::CommandExecutor for MountainEnvironment {
 	/// Executes a registered command by dispatching it to the appropriate
 	/// handler.
 	#[Rail::gated]
@@ -11,7 +11,7 @@ impl Executor::Trait for MountainEnvironment {
 		CommandIdentifier:String,
 
 		Argument:Value,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		// Retain extension-set context keys so `sky:replay-events` can restore
 		// them after a renderer reload. Extensions call `setContext` (mapped
 		// by the ext host to `_setContext`); Mountain's native `setContext`
@@ -70,7 +70,7 @@ impl Executor::Trait for MountainEnvironment {
 					.await;
 
 				return Ok(RelayResult.map_err(|Error| {
-					Error_Common::Enum::CommandExecution {
+					Error_Common::ErrorCommon::CommandExecution {
 						CommandIdentifier,
 						Reason:Error,
 					}
@@ -110,7 +110,7 @@ impl Executor::Trait for MountainEnvironment {
 					ValidationArgument,
 				)
 				.map_err(|Reason| {
-					Error_Common::Enum::CommandExecution {
+					Error_Common::ErrorCommon::CommandExecution {
 						CommandIdentifier:CommandIdentifier.clone(),
 
 						Reason,
@@ -127,7 +127,7 @@ impl Executor::Trait for MountainEnvironment {
 					.ApplicationHandle
 					.get_webview_window("main")
 					.ok_or_else(|| {
-						Error_Common::Enum::UserInterfaceInteraction {
+						Error_Common::ErrorCommon::UserInterfaceInteraction {
 							Reason:"Main window not found for command \
 							        execution"
 								.into(),
@@ -142,7 +142,7 @@ impl Executor::Trait for MountainEnvironment {
 				)
 				.await
 				.map_err(|Error| {
-					Error_Common::Enum::CommandExecution {
+					Error_Common::ErrorCommon::CommandExecution {
 						CommandIdentifier,
 						Reason:Error,
 					}
@@ -172,7 +172,7 @@ impl Executor::Trait for MountainEnvironment {
 				)
 				.await
 				.map_err(|Error| {
-					Error_Common::Enum::IPCError {
+					Error_Common::ErrorCommon::IPCError {
 						Description:Error.to_string(),
 					}
 				})
@@ -211,9 +211,9 @@ impl Executor::Trait for MountainEnvironment {
 					);
 
 					return Store::Foundation::Discard::Ack_With::Fn::<
-						Error_Common::Enum,
+						Error_Common::ErrorCommon,
 					>(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Environment:CommandProvider",
 						),
 					);
@@ -264,9 +264,9 @@ impl Executor::Trait for MountainEnvironment {
 					);
 
 					return Store::Foundation::Discard::Ack_With::Fn::<
-						Error_Common::Enum,
+						Error_Common::ErrorCommon,
 					>(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Environment:CommandProvider",
 						),
 					);
@@ -285,7 +285,7 @@ impl Executor::Trait for MountainEnvironment {
 
 							Argument,
 
-							&crate::Command::Relay::SkyCommandRelay::Struct::New(
+							&crate::Command::Relay::SkyCommandRelay::RelaySkyCommandRelay::New(
 								self.ApplicationHandle.clone(),
 							),
 						)
@@ -341,10 +341,10 @@ impl Executor::Trait for MountainEnvironment {
 								);
 
 								return Store::Foundation::Discard::Ack_With::Fn::<
-									Error_Common::Enum,
+									Error_Common::ErrorCommon,
 
 								>(
-									Store::Foundation::Discard::Reason::Struct::New(
+									Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 										"Environment:CommandProvider",
 									),
 								);
@@ -390,9 +390,9 @@ impl Executor::Trait for MountainEnvironment {
 						);
 
 						return Store::Foundation::Discard::Ack_With::Fn::<
-							Error_Common::Enum,
+							Error_Common::ErrorCommon,
 						>(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Environment:CommandProvider",
 							),
 						);
@@ -435,9 +435,9 @@ impl Executor::Trait for MountainEnvironment {
 					);
 
 					return Store::Foundation::Discard::Ack_With::Fn::<
-						Error_Common::Enum,
+						Error_Common::ErrorCommon,
 					>(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Environment:CommandProvider",
 						),
 					);
@@ -510,7 +510,7 @@ impl Executor::Trait for MountainEnvironment {
 
 									return Ok(RelayResult.map_err(
 										|Error| {
-											Error_Common::Enum::CommandExecution {
+											Error_Common::ErrorCommon::CommandExecution {
 											CommandIdentifier,
 											Reason:Error,
 										}
@@ -523,7 +523,7 @@ impl Executor::Trait for MountainEnvironment {
 										.ApplicationHandle
 										.get_webview_window("main")
 										.ok_or_else(|| {
-											Error_Common::Enum::IPCError {
+											Error_Common::ErrorCommon::IPCError {
 												Description:"Could not find \
 												             main window for \
 												             lazy-activated \
@@ -536,7 +536,7 @@ impl Executor::Trait for MountainEnvironment {
 										.ApplicationHandle
 										.try_state::<Arc<ApplicationRunTime>>()
 										.ok_or_else(|| {
-											Error_Common::Enum::IPCError {
+											Error_Common::ErrorCommon::IPCError {
 												Description:
 													"ApplicationRunTime \
 													 unavailable for \
@@ -554,7 +554,7 @@ impl Executor::Trait for MountainEnvironment {
 									)
 									.await
 									.map_err(|Error| {
-										Error_Common::Enum::CommandExecution {
+										Error_Common::ErrorCommon::CommandExecution {
 											CommandIdentifier,
 											Reason:Error,
 										}
@@ -578,7 +578,7 @@ impl Executor::Trait for MountainEnvironment {
 									)
 									.await
 									.map_err(|Error| {
-										Error_Common::Enum::IPCError {
+										Error_Common::ErrorCommon::IPCError {
 											Description:Error.to_string(),
 										}
 									});
@@ -597,7 +597,7 @@ impl Executor::Trait for MountainEnvironment {
 					CommandIdentifier
 				);
 
-				Err(Error_Common::Enum::CommandNotFound {
+				Err(Error_Common::ErrorCommon::CommandNotFound {
 					Identifier:CommandIdentifier,
 				})
 			},
@@ -611,7 +611,7 @@ impl Executor::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 
 		CommandIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"commands",
 			"[CommandProvider] Registering PROXY command '{}' from sidecar \
@@ -663,7 +663,7 @@ impl Executor::Trait for MountainEnvironment {
 		_SideCarIdentifier:String,
 
 		CommandIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"commands",
 			"[CommandProvider] Unregistering command '{}'",
@@ -692,7 +692,7 @@ impl Executor::Trait for MountainEnvironment {
 	}
 
 	/// Gets a list of all currently registered command IDs.
-	async fn GetAllCommands(&self) -> Result<Vec<String>, Error_Common::Enum> {
+	async fn GetAllCommands(&self) -> Result<Vec<String>, Error_Common::ErrorCommon> {
 		dev_log!(
 			"commands",
 			"[CommandProvider] Getting all command identifiers."
@@ -752,12 +752,12 @@ async fn RelayRendererCommand(
 	Argument:Value,
 
 	Relay:&dyn CommandRelay,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	Relay
 		.ExecuteAwait(CommandIdentifier, RelayArguments(Argument))
 		.await
 		.map_err(|Reason| {
-			Error_Common::Enum::CommandExecution {
+			Error_Common::ErrorCommon::CommandExecution {
 				CommandIdentifier:CommandIdentifier.to_string(),
 				Reason,
 			}
@@ -767,7 +767,7 @@ async fn RelayRendererCommand(
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use Common::{
-	Command::{Executor, Executor::Trait as _},
+	Command::{Executor, Executor::CommandExecutor as _},
 	Error::Common as Error_Common,
 	IPC::DTO::Target,
 };
@@ -783,14 +783,14 @@ use super::super::{
 		NativeArgument::Fn as NativeArgument,
 		RelayArguments::Fn as RelayArguments,
 	},
-	Types::CommandHandler::Enum as CommandHandler,
+	Types::CommandHandler::TypesCommandHandler as CommandHandler,
 };
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 #[Rail::when("Capability/CommandRelay")]
-use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
+use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;
 
 /// Record the renderer-command forwarding outcome and turn a missing window or
 /// failed emit into a structured `CommandExecution` error instead of
@@ -800,7 +800,7 @@ fn ForwardRendererCommand(
 	CommandIdentifier:&str,
 
 	EmitResult:Option<Result<(), String>>,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	const CHANNEL:&str = "sky://command/execute";
 
 	match EmitResult {
@@ -817,7 +817,7 @@ fn ForwardRendererCommand(
 				&Error,
 			);
 
-			Err(Error_Common::Enum::CommandExecution {
+			Err(Error_Common::ErrorCommon::CommandExecution {
 				CommandIdentifier:CommandIdentifier.to_string(),
 
 				Reason:format!(
@@ -831,7 +831,7 @@ fn ForwardRendererCommand(
 			Diagnostics::Shared()
 				.RecordWindowMissing(CommandIdentifier, CHANNEL);
 
-			Err(Error_Common::Enum::CommandExecution {
+			Err(Error_Common::ErrorCommon::CommandExecution {
 				CommandIdentifier:CommandIdentifier.to_string(),
 
 				Reason:format!(
@@ -1100,7 +1100,7 @@ mod Test {
 			Command,
 			Some(Err("renderer disconnected".to_string())),
 		) {
-			Err(Error_Common::Enum::CommandExecution {
+			Err(Error_Common::ErrorCommon::CommandExecution {
 				CommandIdentifier,
 				Reason,
 			}) => {
@@ -1140,7 +1140,7 @@ mod Test {
 		let Command = "workbench.action.testWindowMissing";
 
 		match ForwardRendererCommand(Command, None) {
-			Err(Error_Common::Enum::CommandExecution {
+			Err(Error_Common::ErrorCommon::CommandExecution {
 				CommandIdentifier,
 				Reason,
 			}) => {
@@ -1286,7 +1286,7 @@ mod RelayRendererCommandTest {
 	use serde_json::{Value, json};
 
 	use super::RelayRendererCommand;
-	use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
+	use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;
 
 	struct StubRelay;
 

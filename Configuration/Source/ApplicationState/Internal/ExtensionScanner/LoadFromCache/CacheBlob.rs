@@ -2,7 +2,7 @@
 
 /// Top-level cache blob.
 #[derive(Debug, Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct LoadFromCacheCacheBlob {
 	/// Cache format version; only `1` is accepted.
 	pub(crate) version:u32,
 
@@ -21,8 +21,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		Internal::ExtensionScanner::LoadFromCache::CachedEntry::Struct as CachedEntry,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+		Internal::ExtensionScanner::LoadFromCache::CachedEntry::LoadFromCacheCachedEntry as CachedEntry,
 	},
 	dev_log,
 };

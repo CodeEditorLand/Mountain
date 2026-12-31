@@ -23,5 +23,5 @@ fn Fn() {
 
 use crate::ApplicationState::State::FeatureState::Diagnostics::Markers::{
 	Reactor::Handle::Handle,
-	Struct as MarkerState,
+	DiagnosticsMarkers as MarkerState,
 };

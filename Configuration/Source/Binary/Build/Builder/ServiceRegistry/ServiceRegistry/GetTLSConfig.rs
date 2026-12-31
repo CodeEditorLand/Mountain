@@ -11,7 +11,7 @@
 //!
 //! - Logs lock poisoning; other failures return `None` silently.
 
-impl Struct {
+impl ServiceRegistryServiceRegistry {
 	/// Get TLS configuration for a service (if available)
 	///
 	/// # Parameters
@@ -50,5 +50,5 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ServiceRegistryServiceRegistry;
 use crate::dev_log;

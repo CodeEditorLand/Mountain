@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetAllDebugSessions: GetAllDebugSessions
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
 	/// and the reverse-RPC dispatch when no session-id is supplied.
 	pub fn GetAllDebugSessions(&self) -> BBTreeMap<String, DebugSessionEntry> {
@@ -10,7 +10,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
 	/// and the reverse-RPC dispatch when no session-id is supplied.
 	pub fn GetAllDebugSessions(&self) -> BBTreeMap<String, DebugSessionEntry> {
@@ -36,8 +36,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		DebugSessionEntry::Struct as DebugSessionEntry,
-		DebugState::Struct,
+		DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
+		DebugState::DebugDebugStateRow,
 	},
 	dev_log,
 };

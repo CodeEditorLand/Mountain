@@ -107,7 +107,7 @@ pub(crate) async fn route(
 					});
 				}
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Workspaces:WorkSpacesRouter")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Workspaces:WorkSpacesRouter")))
 			},
 
 			Store::Foundation::Vocabulary::IPC::Workspaces_Add_Recently_Opened => {
@@ -218,7 +218,7 @@ pub(crate) async fn route(
 					});
 				}
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Workspaces:WorkSpacesRouter")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Workspaces:WorkSpacesRouter")))
 			},
 
 			Store::Foundation::Vocabulary::IPC::Workspaces_Clear_Recently_Opened => {
@@ -230,7 +230,7 @@ pub(crate) async fn route(
 					List.insert("files".into(), json!([]));
 				});
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Workspaces:WorkSpacesRouter")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Workspaces:WorkSpacesRouter")))
 			},
 
 			// Workspace enter/create/delete
@@ -284,7 +284,7 @@ pub(crate) async fn route(
 						})))
 					},
 
-					None => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Workspaces:WorkSpacesRouter"))),
+					None => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Workspaces:WorkSpacesRouter"))),
 				}
 			},
 
@@ -341,6 +341,6 @@ use crate::{
 		},
 		Workspace::Navigation::Label::LabelGetWorkSpace,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

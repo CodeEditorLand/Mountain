@@ -93,10 +93,10 @@ pub async fn Fn(
 
 use crate::{
 	IPC::ChannelServer::{
-		Contract::Shared::Type as Shared,
+		Contract::Shared::ContractShared as Shared,
 		Dispatch::Publish::Fn as Publish,
 		Registry,
-		Server::{Begin::Enum as Begin, CallKind::Enum as CallKind},
+		Server::{Begin::ServerBegin as Begin, CallKind::ServerCallKind as CallKind},
 	},
-	Transport::RendererAdapter::Contract::RendererTransport::Trait as RendererTransport,
+	Transport::RendererAdapter::Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 };

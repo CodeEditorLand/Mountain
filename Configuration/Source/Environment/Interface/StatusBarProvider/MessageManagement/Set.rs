@@ -24,7 +24,7 @@ pub(crate) async fn Fn(
 	message_identifier:String,
 
 	text:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Setting status message '{}': {}",
@@ -38,7 +38,7 @@ pub(crate) async fn Fn(
 		json!({ "id": message_identifier, "text": text }),
 	)
 	.map_err(|error| {
-		Error_Common::Enum::UserInterfaceInteraction { Reason:error }
+		Error_Common::ErrorCommon::UserInterfaceInteraction { Reason:error }
 	})
 }
 

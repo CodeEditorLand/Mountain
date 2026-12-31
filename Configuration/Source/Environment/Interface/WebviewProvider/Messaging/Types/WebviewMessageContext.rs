@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Types::WebviewMessageContext: leaf
 
 /// Webview message handler context
-pub(crate) struct Struct {
+pub(crate) struct TypesWebviewMessageContextRow {
 	/// Webview window handle.
 	pub(crate) Handle:String,
 

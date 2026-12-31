@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Contains: Contains
 
-impl Struct {
+impl EditorDocuments {
 	/// Checks if a document exists.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Contains(&self, uri:&str) -> bool {
@@ -19,8 +19,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-		State::FeatureState::Editor::Documents::Struct,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+		State::FeatureState::Editor::Documents::EditorDocuments,
 	},
 	dev_log,
 };

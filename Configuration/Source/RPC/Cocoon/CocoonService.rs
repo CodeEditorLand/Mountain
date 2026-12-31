@@ -29,43 +29,24 @@
 //!   unknown URI schemes in `URIToPath::Fn` by returning `None` (mechanism:
 //!   `Option`).
 //!
-//! ## Legacy typed handler families
+//! ## Typed handler families
 //!
 //! - `Vine.proto` pruned every per-method typed RPC once the generated
 //!   `MainContext` table covered the surfaces; only the four generic RPCs above
-//!   remain. The unreachable typed handlers were removed; the legacy domain
-//!   modules still declared below are retained only because checked-in tests or
-//!   generated tables name their files (`ReverseRoutes.ts`, the Track `Stat`
-//!   derivation, `EditorBridge.test.ts` and the VSCodeAPI `EVIDENCE` rows);
-//!   their `//! ## Legacy` header excludes them from `SkyChannels.ts`
-//!   `EmittedFrom` provenance and from the `SendUserInterfaceRequest` scan:
-//!   `Handler::Legacy::Auth::GetAuthenticationSession`,
-//!   `Handler::Legacy::Debug`, `Handler::Legacy::FileSystem::Stat`,
-//!   `Handler::Legacy::Output`,
-//!   `Handler::Legacy::Task::{ExecuteTask,TerminateTask}`,
-//!   `Handler::Legacy::Terminal::{AcceptTerminalClosed,AcceptTerminalOpened,
-//!   AcceptTerminalProcessData,AcceptTerminalProcessID}`,
-//!   `Handler::Legacy::TreeView::EnqueueTreeViewEmit`, the
-//!   `Handler::Live::Window` handlers except `ShowInputBox`/`ShowQuickPick`,
-//!   and `Handler::Legacy::Workspace` except `UpdateWorkSpaceFolders`.
+//!   remain. The unreachable typed handler modules were deleted with their
+//!   module declarations; only the two live typed handler modules below remain.
 //! - The only typed handlers with a live caller are
 //!   `Handler::Live::Initialization::CancelOperation` (the `cancel_operation`
 //!   RPC) and `Handler::Live::Terminal::ResizeTerminal` (called through
 //!   `Protocol::GenericNotification::TerminalResize` for the `terminal.resize`
 //!   notification).
-//! - `SkyChannels.ts` `EmittedFrom` no longer lists the legacy files: the
-//!   `Derive::SkyChannel` extractor skips `//! ## Legacy` modules. The dead
-//!   `sky://task/execute` and `sky://task/terminate` channels were removed from
-//!   the `SkyEvent` table, the Sky listeners and the generated mirrors; every
-//!   remaining catalog row has a live emitter.
 //!
 //! ## Limits
 //!
 //! - Does not implement typed RPC behavior itself; the four trait methods
 //!   delegate to the generic dispatchers, the read pump and `CancelOperation`.
 //! - Cancellation only covers operations registered through the generic request
-//!   path; the retained legacy typed handlers are unreachable and their proto
-//!   requests carry no request id.
+//!   path; the two live typed handlers are the only typed handler modules.
 //! - Does not keep stale channel senders across a Cocoon reconnect; a new
 //!   stream drops them, so in-flight responses to the old stream are lost.
 //!
@@ -77,7 +58,7 @@
 /// pump.
 pub mod Protocol;
 
-/// Typed handler families: legacy and live handlers.
+/// Typed handler families: live handlers.
 pub mod Handler;
 
 /// Monotonic counter for outbound channel slots in `CHANNEL_REGISTRY::Const`.
@@ -95,7 +76,7 @@ pub mod Method;
 /// Dispatches all incoming requests from the Cocoon extension host sidecar
 /// to the appropriate Mountain services.
 #[derive(Clone)]
-pub struct Struct {
+pub struct CocoonCocoonService {
 	/// Environment - Mountain environment providing access to all services.
 	Environment:Arc<MountainEnvironment>,
 

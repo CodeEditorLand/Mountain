@@ -48,7 +48,7 @@ fn Fn() {
 		"generated Unverified routes keep strict parity incomplete"
 	);
 
-	Support::Assert_Sorted(&Report.gap_surfaces);
+	Support::Assert_Sorted(&Report.gap_endpoints);
 
 	// Strict gaps are exactly the surfaces with no parity-grade candidate.
 	let Expected:Vec<&'static str> = Catalog
@@ -58,7 +58,7 @@ fn Fn() {
 		.map(|Entry| Entry.surface)
 		.collect();
 
-	assert_eq!(Report.gap_surfaces, Expected);
+	assert_eq!(Report.gap_endpoints, Expected);
 
 	for Entry in Catalog.entries() {
 		let Decision = Catalog.plan().resolve(
@@ -116,12 +116,12 @@ fn Fn() {
 
 			assert_eq!(Decision.reason, "NoSemanticallyCompatibleRoute");
 
-			assert!(Report.gap_surfaces.binary_search(&Entry.surface).is_ok());
+			assert!(Report.gap_endpoints.binary_search(&Entry.surface).is_ok());
 		}
 	}
 
 	#[cfg(feature = "ReactorCommands")]
-	for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+	for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 		assert!(
 			Available.contains(Descriptor.capability),
 			"descriptor capability {} must be available",
@@ -149,7 +149,7 @@ fn Fn() {
 
 	assert_eq!(Compatible_Report.total, Report.total);
 
-	assert_eq!(Compatible_Report.gap_surfaces, Expected_Gaps);
+	assert_eq!(Compatible_Report.gap_endpoints, Expected_Gaps);
 
 	assert_eq!(Compatible_Report.exact, Descriptor_Count);
 
@@ -172,7 +172,7 @@ fn Fn() {
 
 	assert_eq!(Empty_Strict.gaps, Empty_Strict.total);
 
-	assert_eq!(Empty_Strict.gap_surfaces.len(), Empty_Strict.total);
+	assert_eq!(Empty_Strict.gap_endpoints.len(), Empty_Strict.total);
 
 	assert_eq!(Empty_Strict.exact, 0);
 
@@ -181,13 +181,13 @@ fn Fn() {
 	let Every_Surface:Vec<&'static str> =
 		Catalog.entries().iter().map(|Entry| Entry.surface).collect();
 
-	assert_eq!(Empty_Strict.gap_surfaces, Every_Surface);
+	assert_eq!(Empty_Strict.gap_endpoints, Every_Surface);
 
 	let Empty_Compatible = Catalog.plan().report(&Empty, &Policy::Compatible());
 
 	assert_eq!(Empty_Compatible.total, Report.total);
 
-	assert_eq!(Empty_Compatible.gap_surfaces, Expected_Gaps);
+	assert_eq!(Empty_Compatible.gap_endpoints, Expected_Gaps);
 
 	assert_eq!(Empty_Compatible.exact, 0);
 

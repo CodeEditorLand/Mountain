@@ -2,62 +2,50 @@
 
 #[test]
 fn Fn() {
-	assert_eq!(AgentDirectories::Struct::NAME, "AgentDirectories");
+	assert_eq!(AgentDirectories::RestAgentDirectories::NAME, "AgentDirectories");
 
 	assert_eq!(
-		AgentDirectories::Struct::rows().len(),
+		AgentDirectories::RestAgentDirectories::rows().len(),
 		LibraryMountain::Tables::AgentDirectories::Rows.len()
 	);
 
 	assert_eq!(
-		AgentDirectories::Struct::rows()[0].Path,
+		AgentDirectories::RestAgentDirectories::rows()[0].Path,
 		LibraryMountain::Tables::AgentDirectories::Rows[0].Path
 	);
 
-	assert_eq!(EffectClaims::Struct::NAME, "EffectClaims");
+	assert_eq!(Freezes::GeneratedFreezes::NAME, LibraryMountain::Surface::Freezes::TABLE);
 
 	assert_eq!(
-		EffectClaims::Struct::rows().len(),
-		LibraryMountain::Tables::EffectClaims::Rows.len()
-	);
-
-	assert_eq!(
-		EffectClaims::Struct::rows()[0].0,
-		LibraryMountain::Tables::EffectClaims::Rows[0].0
-	);
-
-	assert_eq!(Freezes::Struct::NAME, LibraryMountain::Surface::Freezes::TABLE);
-
-	assert_eq!(
-		Freezes::Struct::rows().len(),
+		Freezes::GeneratedFreezes::rows().len(),
 		LibraryMountain::Surface::Freezes::ALL.len()
 	);
 
-	assert_eq!(Freezes::Struct::rows(), LibraryMountain::Surface::Freezes::ALL);
+	assert_eq!(Freezes::GeneratedFreezes::rows(), LibraryMountain::Surface::Freezes::ALL);
 
-	assert_eq!(Commands::Struct::NAME, "Commands");
+	assert_eq!(Commands::GeneratedCommands::NAME, "Commands");
 
 	assert_eq!(
-		Commands::Struct::rows().len(),
+		Commands::GeneratedCommands::rows().len(),
 		LibraryMountain::Command::Registry::ALL.len()
 	);
 
 	assert_eq!(
-		Commands::Struct::rows()[0].0,
+		Commands::GeneratedCommands::rows()[0].0,
 		LibraryMountain::Command::Registry::ALL[0].0
 	);
 
-	assert_eq!(Environment::Struct::NAME, "Environment");
+	assert_eq!(Environment::GeneratedEnvironment::NAME, "Environment");
 
 	assert_eq!(
-		Environment::Struct::rows().len(),
+		Environment::GeneratedEnvironment::rows().len(),
 		LibraryMountain::LandFixTier::ALL.len()
 	);
 
-	assert_eq!(Terminals::Struct::NAME, "Terminals");
+	assert_eq!(Terminals::GeneratedTerminalsRow::NAME, "Terminals");
 
 	assert_eq!(
-		Terminals::Struct::rows().len(),
+		Terminals::GeneratedTerminalsRow::rows().len(),
 		LibraryMountain::Binary::Shutdown::Exit::TERMINALS.len()
 	);
 }
@@ -72,7 +60,7 @@ use LibraryMountain::{
 			Count,
 			Find,
 			Rows,
-			Trait::Trait as FactTable_Trait,
+			Trait::FactTableContract as FactTable_Trait,
 			Walk,
 		},
 		Tables::{
@@ -80,7 +68,6 @@ use LibraryMountain::{
 			Rest::{
 				AgentDirectories,
 				Constants,
-				EffectClaims,
 				Lifecycle,
 				TauriConfig,
 			},

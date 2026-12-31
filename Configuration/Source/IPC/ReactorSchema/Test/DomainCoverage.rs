@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Every row of `ReactorDomainCommands::Descriptor::All::Fn()` resolves under
+//! - Every row of `CommandDescriptor::All::Domain::Fn()` resolves under
 //!   its `wire` with plane `Wind`, mechanism `Descriptor`, split
 //!   namespace/name, a synthesized signature, the descriptor's contract,
 //!   capability and fallback, empty provider and source
-//!   `ReactorDomainCommands::Descriptor`.
+//!   `CommandDescriptor::Domain`.
 //! - The synthesized signature lists one parameter per declared `ArgSpec` in
 //!   declaration order with the argument's name, declared kind label and
 //!   optional flag, the `result_layout` as return text and its classified
@@ -23,7 +23,7 @@
 //!
 //! - Declared metadata only; no domain handler is invoked. The synthesized
 //!   signature does not encode `ArgSource` positions; wire validation remains
-//!   with `ReactorDomainCommands::Decode` and `ReactorCodecs::DescriptorCodec`.
+//!   with `CommandRuntime::Decode::Fn::Fn::<Slice::Domain>` and `ReactorCodecs::DescriptorCodec`.
 
 #[cfg(feature = "ReactorDomainCommands")]
 
@@ -34,7 +34,7 @@ use Reactor::{
 };
 
 #[cfg(feature = "ReactorDomainCommands")]
-use crate::IPC::ReactorDomainCommands::Descriptor::All;
+use crate::IPC::CommandDescriptor::All::Domain as All;
 #[cfg(feature = "ReactorDomainCommands")]
 use super::{
 	super::{
@@ -77,7 +77,7 @@ fn Every_Live_Row_Is_Mapped() {
 		if Earlier.contains(Command.wire) {
 			// An earlier source owns the descriptor; the domain row adds
 			// nothing and must not overwrite it.
-			assert_ne!(Descriptor.source, "ReactorDomainCommands::Descriptor");
+			assert_ne!(Descriptor.source, "CommandDescriptor::Domain");
 
 			continue;
 		}
@@ -139,7 +139,7 @@ fn Every_Live_Row_Is_Mapped() {
 
 		assert_eq!(Descriptor.provider, "");
 
-		assert_eq!(Descriptor.source, "ReactorDomainCommands::Descriptor");
+		assert_eq!(Descriptor.source, "CommandDescriptor::Domain");
 
 		assert_eq!(
 			Provenance.get(Command.wire),
@@ -156,7 +156,7 @@ fn Every_Live_Row_Is_Mapped() {
 	let mut Owned = 0usize;
 
 	for Descriptor in Current.iter() {
-		if Descriptor.source == "ReactorDomainCommands::Descriptor" {
+		if Descriptor.source == "CommandDescriptor::Domain" {
 			assert!(
 				Seen.contains(&Descriptor.id),
 				"extra domain descriptor {}",
@@ -252,7 +252,7 @@ fn Domain_Descriptors_Are_Absent_Without_Feature() {
 
 	assert!(
 		Current.iter().all(|Descriptor| {
-			Descriptor.source != "ReactorDomainCommands::Descriptor"
+			Descriptor.source != "CommandDescriptor::Domain"
 		}),
 		"domain descriptors must be absent without ReactorDomainCommands"
 	);

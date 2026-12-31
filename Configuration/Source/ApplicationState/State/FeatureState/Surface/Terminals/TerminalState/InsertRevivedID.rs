@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::InsertRevivedID: InsertRevivedID
 
 #[cfg(feature = "ReactorTerminalState")]
-impl Struct {
+impl TerminalsTerminalState {
 	/// Records a revived old-id to new-id mapping through the registry reactor.
 	pub async fn InsertRevivedID(&self, OldID:u64, NewID:u64) {
 		self.Reactor.InsertRevivedID(OldID, NewID).await;
@@ -16,8 +16,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::TerminalState::Struct,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState,
 	},
 	dev_log,
 };

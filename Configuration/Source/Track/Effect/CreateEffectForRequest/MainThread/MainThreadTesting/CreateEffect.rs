@@ -236,6 +236,6 @@ pub fn Fn<R:Runtime>(
 use serde_json::{Value, json};
 use tauri::Runtime;
 
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+use crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect;
 
 use super::super::super::Utilities::{KeyText::Fn as KeyText, NowMillis::Fn as NowMillis};

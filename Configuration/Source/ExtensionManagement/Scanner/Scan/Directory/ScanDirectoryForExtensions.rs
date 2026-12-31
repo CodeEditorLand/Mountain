@@ -19,7 +19,7 @@ pub async fn Fn(
 	DirectoryPath:PathBuf,
 
 	Persisted:&Map<String, Value>,
-) -> Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum> {
+) -> Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::ErrorCommon> {
 	// Decide up-front whether this scan path contributes built-ins or user
 	// extensions. Built-ins are ones shipped inside the Mountain/Sky/VS Code
 	// bundle; the `~/.fiddee/extensions` root is user-space.
@@ -115,7 +115,7 @@ pub async fn Fn(
 	let AllowTestExtensions = IncludeTestExtensions::Fn();
 
 	for (EntryName, FileType) in TopLevelEntries {
-		if FileType == Type::Enum::Directory {
+		if FileType == Type::ContractDTOEnum::Directory {
 			// Skip scanner traversal into directories that are build
 			// output / shared deps, not extensions.
 			if IsDeniedDirectory::Fn(&EntryName) {
@@ -412,7 +412,7 @@ pub(in crate::ExtensionManagement::Scanner) fn Describe(
 /// fallback when the runtime effect path cannot read the Land-owned scan root.
 async fn ReadDirectoryFromDisk(
 	DirectoryPath:&std::path::Path,
-) -> std::io::Result<Vec<(String, Type::Enum)>> {
+) -> std::io::Result<Vec<(String, Type::ContractDTOEnum)>> {
 	let mut Reader = tokio::fs::read_dir(DirectoryPath).await?;
 
 	let mut Entries = Vec::new();
@@ -421,17 +421,17 @@ async fn ReadDirectoryFromDisk(
 		let FileType = match Entry.file_type().await {
 			Ok(FileType) => {
 				if FileType.is_symlink() {
-					Type::Enum::SymbolicLink
+					Type::ContractDTOEnum::SymbolicLink
 				} else if FileType.is_dir() {
-					Type::Enum::Directory
+					Type::ContractDTOEnum::Directory
 				} else if FileType.is_file() {
-					Type::Enum::File
+					Type::ContractDTOEnum::File
 				} else {
-					Type::Enum::Unknown
+					Type::ContractDTOEnum::Unknown
 				}
 			},
 
-			Err(_) => Type::Enum::Unknown,
+			Err(_) => Type::ContractDTOEnum::Unknown,
 		};
 
 		Entries
@@ -446,7 +446,7 @@ async fn ReadDirectoryFromDisk(
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::{
 		DTO::Type,
@@ -461,8 +461,8 @@ use tauri::Manager;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ApplicationState::Struct as ApplicationState,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+		State::ApplicationState::StateApplicationState as ApplicationState,
 	},
 	Environment::Utility,
 	ExtensionManagement::Scanner::{
@@ -481,7 +481,7 @@ use crate::{
 			},
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

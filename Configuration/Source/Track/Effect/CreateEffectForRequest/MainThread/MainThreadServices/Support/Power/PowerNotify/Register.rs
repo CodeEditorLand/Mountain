@@ -18,7 +18,7 @@ pub(crate) fn Fn() {
 
 	Registered.call_once(|| {
 		let Parameters =
-			Box::leak(Box::new(super::SubscribeParameters::Struct {
+			Box::leak(Box::new(super::SubscribeParameters::PowerNotifySubscribeParameters {
 				Callback:Some(super::Callback::Fn),
 
 				Context:std::ptr::null_mut(),
@@ -31,7 +31,7 @@ pub(crate) fn Fn() {
 		let _ = unsafe {
 			PowerRegisterSuspendResumeNotification(
 				2,
-				Parameters as *mut super::SubscribeParameters::Struct
+				Parameters as *mut super::SubscribeParameters::PowerNotifySubscribeParameters
 					as *mut std::ffi::c_void,
 				&mut Handle,
 			)

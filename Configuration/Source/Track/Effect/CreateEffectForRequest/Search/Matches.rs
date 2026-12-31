@@ -15,5 +15,5 @@
 /// Returns `true` when `MethodName` is `findFiles`, `findTextInFiles` or
 /// `Search.TextSearch`.
 pub fn Fn(MethodName:&str) -> bool {
-	crate::EffectClaims::Claims("Search").contains(&MethodName)
+	crate::EffectClaims::Claimed_Exact("Search", MethodName)
 }

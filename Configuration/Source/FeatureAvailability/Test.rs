@@ -185,105 +185,106 @@ fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
 
 	let Find = |ID:&str| {
 		Report
+			.Body
 			.Features
 			.iter()
-			.find(|Each| Each.ID == ID)
-			.copied()
+			.find(|Each| Each.Body.ID == ID)
+			.cloned()
 			.unwrap_or_else(|| panic!("missing feature {ID}"))
 	};
 
 	let Reactor = Find("Test.Feature.Reactor");
 
-	assert_eq!(Reactor.State, Availability::Reactor);
+	assert_eq!(Reactor.Body.State, Availability::Reactor);
 
-	assert_eq!(Reactor.Declared, Availability::Reactor);
+	assert_eq!(Reactor.Body.Declared, Availability::Reactor);
 
-	assert!(Reactor.ReactorCompiled);
+	assert!(Reactor.Body.ReactorCompiled);
 
-	assert!(!Reactor.Degraded);
+	assert!(!Reactor.Body.Degraded);
 
 	let Legacy = Find("Test.Feature.Legacy");
 
-	assert_eq!(Legacy.State, Availability::Legacy);
+	assert_eq!(Legacy.Body.State, Availability::Legacy);
 
-	assert!(!Legacy.ReactorCompiled);
+	assert!(!Legacy.Body.ReactorCompiled);
 
-	assert!(Legacy.NonReactorCompiled);
+	assert!(Legacy.Body.NonReactorCompiled);
 
-	assert!(!Legacy.Degraded);
+	assert!(!Legacy.Body.Degraded);
 
 	let Degraded = Find("Test.Feature.Degraded");
 
-	assert_eq!(Degraded.State, Availability::Degraded);
+	assert_eq!(Degraded.Body.State, Availability::Degraded);
 
-	assert!(Degraded.Degraded);
+	assert!(Degraded.Body.Degraded);
 
-	assert!(Degraded.NonReactorCompiled);
+	assert!(Degraded.Body.NonReactorCompiled);
 
 	assert_eq!(
-		Find("Test.Feature.MissingGate").State,
+		Find("Test.Feature.MissingGate").Body.State,
 		Availability::Unavailable
 	);
 
 	let Disabled = Find("Test.Feature.Disabled");
 
-	assert_eq!(Disabled.State, Availability::Unavailable);
+	assert_eq!(Disabled.Body.State, Availability::Unavailable);
 
-	assert!(!Disabled.Enabled);
+	assert!(!Disabled.Body.Enabled);
 
 	let Unknown = Find("Test.Feature.Unknown");
 
-	assert_eq!(Unknown.State, Availability::Unavailable);
+	assert_eq!(Unknown.Body.State, Availability::Unavailable);
 
-	assert_eq!(Unknown.Declared, Availability::Unavailable);
+	assert_eq!(Unknown.Body.Declared, Availability::Unavailable);
 
-	assert_eq!(Report.Schema, "land.feature-availability/1");
+	assert_eq!(Report.Body.Schema, "land.feature-availability/1");
 
-	assert_eq!(Report.Profile, "test-profile");
+	assert_eq!(Report.Body.Profile, "test-profile");
 
-	assert_eq!(Report.SelectedBy, "compiled-features");
+	assert_eq!(Report.Body.SelectedBy, "compiled-features");
 
-	assert_eq!(Report.Counts.Enabled, 5);
+	assert_eq!(Report.Body.Counts.Body.Enabled.Value(), 5);
 
-	assert_eq!(Report.Counts.Reactor, 1);
+	assert_eq!(Report.Body.Counts.Body.Reactor.Value(), 1);
 
-	assert_eq!(Report.Counts.Degraded, 1);
+	assert_eq!(Report.Body.Counts.Body.Degraded.Value(), 1);
 
-	assert_eq!(Report.Fallbacks.len(), 1);
+	assert_eq!(Report.Body.Fallbacks.len(), 1);
 
-	assert_eq!(Report.Fallbacks[0].Feature, "Test.Feature.Degraded");
+	assert_eq!(Report.Body.Fallbacks[0].Body.Feature, "Test.Feature.Degraded");
 
-	assert_eq!(Report.Fallbacks[0].Declared, Availability::Reactor);
+	assert_eq!(Report.Body.Fallbacks[0].Body.Declared, Availability::Reactor);
 
-	assert_eq!(Report.Fallbacks[0].Runtime, Availability::Degraded);
+	assert_eq!(Report.Body.Fallbacks[0].Body.Runtime, Availability::Degraded);
 
-	assert_eq!(Report.Warnings.len(), 3);
+	assert_eq!(Report.Body.Warnings.len(), 3);
 
 	assert!(
 		Report
-			.Warnings
+			.Body.Warnings
 			.iter()
 			.any(|Each| Each.contains("Test.Feature.Degraded"))
 	);
 
 	assert!(
 		Report
-			.Warnings
+			.Body.Warnings
 			.iter()
 			.any(|Each| Each.contains("Test.Feature.MissingGate"))
 	);
 
 	assert!(
 		Report
-			.Warnings
+			.Body.Warnings
 			.iter()
 			.any(|Each| Each.contains("unknown availability"))
 	);
 
 	// Registry-only rows are appended as disabled/unavailable.
 	assert!(
-		Report.Counts.Features
-			>= FEATURES.len() + crate::Generated_FeatureCore::FEATURES.len()
+		Report.Body.Counts.Body.Features.Value()
+			>= (FEATURES.len() + crate::Generated_FeatureCore::FEATURES.len()) as u64
 	);
 }
 
@@ -300,25 +301,26 @@ fn runtime_report_carries_capability_values_and_defaults() {
 
 	assert_eq!(
 		Report
-			.Capabilities
+			.Body.Capabilities
 			.iter()
-			.find(|Each| Each.Name == "Transport")
+			.find(|Each| Each.Body.Name == "Transport")
 			.expect("transport capability")
+			.Body
 			.Value,
 		"IPC"
 	);
 
 	let SnapshotOnly = Report
-		.Capabilities
+		.Body.Capabilities
 		.iter()
-		.find(|Each| Each.Name == "TestOnlyCapability")
+		.find(|Each| Each.Body.Name == "TestOnlyCapability")
 		.expect("snapshot-only capability");
 
-	assert_eq!(SnapshotOnly.Value, "On");
+	assert_eq!(SnapshotOnly.Body.Value, "On");
 
-	assert_eq!(SnapshotOnly.Default, "");
+	assert_eq!(SnapshotOnly.Body.Default, "");
 
-	assert!(Report.Counts.Capabilities >= 2);
+	assert!(Report.Body.Counts.Body.Capabilities.Value() >= 2);
 }
 
 #[test]
@@ -333,9 +335,9 @@ fn ambiguous_selection_adds_a_warning() {
 	);
 
 	assert!(
-		Report.Warnings.iter().any(|Each| Each.contains("more than one")),
+		Report.Body.Warnings.iter().any(|Each| Each.contains("more than one")),
 		"missing ambiguity warning: {:?}",
-		Report.Warnings
+		Report.Body.Warnings
 	);
 }
 
@@ -343,15 +345,15 @@ fn ambiguous_selection_adds_a_warning() {
 fn missing_report_is_honest_about_no_generated_profile() {
 	let Report = Report::Missing();
 
-	assert_eq!(Report.SelectedBy, "none");
+	assert_eq!(Report.Body.SelectedBy, "none");
 
-	assert_eq!(Report.Profile, "unknown");
+	assert_eq!(Report.Body.Profile, "unknown");
 
-	assert_eq!(Report.Counts.Features, 0);
+	assert_eq!(Report.Body.Counts.Body.Features.Value(), 0);
 
 	assert!(
 		Report
-			.Warnings
+			.Body.Warnings
 			.iter()
 			.any(|Each| Each.contains("Maintain FeatureCore"))
 	);
@@ -374,7 +376,7 @@ fn fallback_ledger_records_observed_notices_and_stays_bounded() {
 
 	assert!(Ledger.len() <= Fallback::Capacity);
 
-	assert!(Ledger.iter().any(|Each| Each.Feature == "Test.Feature.Observed"));
+	assert!(Ledger.iter().any(|Each| Each.Body.Feature == "Test.Feature.Observed"));
 }
 
 #[test]
@@ -385,16 +387,16 @@ fn current_report_is_stable_and_select_matches_generated_profiles() {
 
 	assert!(std::ptr::eq(First, Second));
 
-	assert_eq!(First.Schema, "land.feature-availability/1");
+	assert_eq!(First.Body.Schema, "land.feature-availability/1");
 
 	if !crate::Generated_FeatureCore::PROFILES.is_empty() {
 		let Selection = Select::Fn();
 
-		assert!(Selection.Profile.is_some());
+		assert!(Selection.Body.Profile.is_some());
 
 		assert!(
-			Selection.Source == "environment"
-				|| Selection.Source == "compiled-features"
+			Selection.Body.Source == "environment"
+				|| Selection.Body.Source == "compiled-features"
 		);
 	}
 }

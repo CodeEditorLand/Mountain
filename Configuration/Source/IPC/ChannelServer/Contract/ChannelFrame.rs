@@ -2,7 +2,7 @@
 /// for every server-pushed event. A coalesced batch invoke uses
 /// `{ batch: string }` (`Contract::FrameBatch`) instead of `frame`.
 #[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractChannelFrame {
 	/// Raw VQL frame bytes.
 	pub frame:Vec<u8>,
 }
@@ -15,16 +15,16 @@ use tokio::sync::Mutex;
 
 use crate::{
 	IPC::ChannelServer::{
-		Contract::ChannelFrame::Struct as ChannelFrame,
+		Contract::ChannelFrame::ContractChannelFrame as ChannelFrame,
 		Server::{
-			Begin::Enum as Begin,
-			CallKind::Enum as CallKind,
-			Server::Struct as State,
+			Begin::ServerBegin as Begin,
+			CallKind::ServerCallKind as CallKind,
+			Server::ServerServer as State,
 		},
 	},
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
-		Transport::TauriRendererTransport::Struct as TauriRendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
+		Transport::TauriRendererTransport::TransportTauriRendererTransport as TauriRendererTransport,
 	},
 	dev_log,
 };

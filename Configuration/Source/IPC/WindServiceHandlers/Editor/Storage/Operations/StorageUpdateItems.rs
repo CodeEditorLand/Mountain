@@ -27,7 +27,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let provider:Arc<dyn Storage::Provider::Trait> =
+	let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
 		RunTime.Environment.Require();
 
 	let IsGlobalScope = RequestScope::Fn(&Arguments);
@@ -114,7 +114,7 @@ pub async fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"Storage:StorageUpdateItems",
 		),
 	)
@@ -123,13 +123,13 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::Editor::Storage::RequestScope,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

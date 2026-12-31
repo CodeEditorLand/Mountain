@@ -15,7 +15,7 @@
 //! registration or window build reads them.
 
 /// Runs the setup preamble and registers the localhost URL.
-pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::Struct) {
+pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::RouteRecordRow) {
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
 

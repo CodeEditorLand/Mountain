@@ -39,7 +39,7 @@ use super::{
 };
 
 /// Highlights `Source` for the VS Code language id `LanguageID`.
-pub fn Fn(Source:&str, LanguageID:&str) -> SyntaxHighlighting::Struct {
+pub fn Fn(Source:&str, LanguageID:&str) -> SyntaxHighlighting::DTOSyntaxHighlighting {
 	if Source.len() > MAX_SOURCE_BYTES {
 		return DefaultResult(Source);
 	}
@@ -54,7 +54,7 @@ pub fn Fn(Source:&str, LanguageID:&str) -> SyntaxHighlighting::Struct {
 
 	let Tokens = Sink.Finish(Source);
 
-	SyntaxHighlighting::Struct { ColorMap:Theme::ColorMapOf(), Tokens }
+	SyntaxHighlighting::DTOSyntaxHighlighting { ColorMap:Theme::ColorMapOf(), Tokens }
 }
 
 /// Dispatches `Source` to the lexer for `Language`.
@@ -95,7 +95,7 @@ pub fn LexWith(Source:&str, Language:Language, Sink:&mut Sink) {
 }
 
 /// The whole-source default-foreground fallback.
-fn DefaultResult(Source:&str) -> SyntaxHighlighting::Struct {
+fn DefaultResult(Source:&str) -> SyntaxHighlighting::DTOSyntaxHighlighting {
 	let Length = Source.encode_utf16().count();
 
 	let mut Tokens = Vec::new();
@@ -105,7 +105,7 @@ fn DefaultResult(Source:&str) -> SyntaxHighlighting::Struct {
 	while Remaining > 0 {
 		let Chunk = Remaining.min(u32::MAX as usize);
 
-		Tokens.push(Token::Struct {
+		Tokens.push(Token::SyntaxHighlightingToken {
 			Length:Chunk as u32,
 
 			Foreground:Theme::FOREGROUND_DEFAULT,
@@ -116,5 +116,5 @@ fn DefaultResult(Source:&str) -> SyntaxHighlighting::Struct {
 		Remaining -= Chunk;
 	}
 
-	SyntaxHighlighting::Struct { ColorMap:Theme::ColorMapOf(), Tokens }
+	SyntaxHighlighting::DTOSyntaxHighlighting { ColorMap:Theme::ColorMapOf(), Tokens }
 }

@@ -23,7 +23,7 @@ pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 		None => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"NativeHost:ScreenCapture",
 				),
 			)

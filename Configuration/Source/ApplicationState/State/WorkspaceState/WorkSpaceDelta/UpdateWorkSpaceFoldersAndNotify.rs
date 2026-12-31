@@ -21,7 +21,7 @@
 /// the snapshot, and an unchanged identity preserves the live snapshot.
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 pub fn Fn(
-	State:&crate::ApplicationState::State::ApplicationState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
@@ -40,7 +40,7 @@ pub fn Fn(
 /// returned delta.
 #[cfg(feature = "ReactorWorkspaceState")]
 pub async fn Fn(
-	State:&crate::ApplicationState::State::ApplicationState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
@@ -57,7 +57,7 @@ pub async fn Fn(
 /// Dispatches a non-empty delta on the current tokio runtime. An empty delta
 /// returns immediately.
 fn Notify(
-	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 
 	Added:Vec<WorkSpaceFolderStateDTO>,
 
@@ -73,7 +73,7 @@ fn Notify(
 
 	if Hosted::Execution::Runtime::Available() {
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace).await;
 			},
@@ -95,7 +95,7 @@ use Vine::Client;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::{
 			DispatchDeltaWorkSpaceFolders::Fn as DispatchDeltaWorkSpaceFolders,
 			WorkspaceWire::Fn as WorkspaceWire,

@@ -94,142 +94,9 @@ pub struct Style {
 }
 
 /// A TextMate-style scope emitted by the built-in lexers.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Scope {
-	/// Plain text, whitespace, operators and punctuation.
-	Default,
-
-	/// A line or block comment.
-	Comment,
-
-	/// A documentation comment.
-	CommentDocumentation,
-
-	/// A language keyword.
-	Keyword,
-
-	/// A control-flow keyword.
-	KeywordControl,
-
-	/// A storage or declaration keyword (`fn`, `class`, `struct`).
-	StorageType,
-
-	/// A type name or built-in type.
-	Type,
-
-	/// A class-like declaration name.
-	Class,
-
-	/// A function declaration name.
-	Function,
-
-	/// A function or method call name.
-	FunctionCall,
-
-	/// A variable name.
-	Variable,
-
-	/// A parameter name.
-	Parameter,
-
-	/// An object/struct key or property name.
-	Property,
-
-	/// A language constant (`true`, `null`, `None`).
-	Constant,
-
-	/// A numeric literal.
-	Number,
-
-	/// A string literal.
-	String,
-
-	/// An escape sequence inside a string.
-	Escape,
-
-	/// A regular-expression literal.
-	Regex,
-
-	/// An operator.
-	Operator,
-
-	/// Punctuation.
-	Punctuation,
-
-	/// A markup tag name.
-	Tag,
-
-	/// A markup attribute name.
-	Attribute,
-
-	/// A Markdown heading.
-	Heading,
-
-	/// Bold Markdown text.
-	Bold,
-
-	/// Italic Markdown text.
-	Italic,
-
-	/// Struck-through Markdown text.
-	Strikethrough,
-
-	/// A link label or URL.
-	Link,
-
-	/// Inline code or a fenced code block without a supported language.
-	CodeSpan,
-
-	/// A block quote.
-	Quote,
-
-	/// Inserted text.
-	Inserted,
-
-	/// Deleted text.
-	Deleted,
-
-	/// An invalid token.
-	Invalid,
-}
+Common::Notice::Define_Closed_Enum!(Scope, Labels = ["source", "comment", "comment.block.documentation", "keyword", "keyword.control", "storage.type", "entity.name.type", "entity.name.class", "entity.name.function", "entity.name.function.call", "variable.other", "variable.parameter", "support.type.property-name", "constant.language", "constant.numeric", "string.quoted", "constant.character.escape", "string.regexp", "keyword.operator", "punctuation", "entity.name.tag", "entity.other.attribute-name", "markup.heading", "markup.bold", "markup.italic", "markup.strikethrough", "markup.underline.link", "markup.inline.raw", "markup.quote", "markup.inserted", "markup.deleted", "invalid.illegal"], Default, Comment, CommentDocumentation, Keyword, KeywordControl, StorageType, Type, Class, Function, FunctionCall, Variable, Parameter, Property, Constant, Number, String, Escape, Regex, Operator, Punctuation, Tag, Attribute, Heading, Bold, Italic, Strikethrough, Link, CodeSpan, Quote, Inserted, Deleted, Invalid);
 
 impl Scope {
-	/// Every scope, used by `Resolve` for longest-prefix matching.
-	pub const ALL:[Scope; 32] = [
-		Scope::Default,
-		Scope::Comment,
-		Scope::CommentDocumentation,
-		Scope::Keyword,
-		Scope::KeywordControl,
-		Scope::StorageType,
-		Scope::Type,
-		Scope::Class,
-		Scope::Function,
-		Scope::FunctionCall,
-		Scope::Variable,
-		Scope::Parameter,
-		Scope::Property,
-		Scope::Constant,
-		Scope::Number,
-		Scope::String,
-		Scope::Escape,
-		Scope::Regex,
-		Scope::Operator,
-		Scope::Punctuation,
-		Scope::Tag,
-		Scope::Attribute,
-		Scope::Heading,
-		Scope::Bold,
-		Scope::Italic,
-		Scope::Strikethrough,
-		Scope::Link,
-		Scope::CodeSpan,
-		Scope::Quote,
-		Scope::Inserted,
-		Scope::Deleted,
-		Scope::Invalid,
-	];
-
 	/// The TextMate-style scope name for this scope.
 	pub fn Name(self) -> &'static str {
 		match self {
@@ -402,7 +269,7 @@ pub fn Resolve(ScopeName:&str) -> Style {
 			};
 
 			if Better {
-				Best = Some((Candidate.len(), StyleOf(Each)));
+				Best = Some((Candidate.len(), StyleOf(*Each)));
 			}
 		}
 	}

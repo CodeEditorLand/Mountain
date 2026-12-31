@@ -109,7 +109,7 @@ pub fn Fn<R:Runtime>(
 							Error
 						);
 
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Workspace"))
+						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Effect:Workspace"))
 					},
 				}
 			})
@@ -131,7 +131,7 @@ pub fn Fn<R:Runtime>(
 				.await
 				{
 					Ok(V) => Ok(V),
-					Err(_) => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Workspace")),
+					Err(_) => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Effect:Workspace")),
 				}
 			})
 		},
@@ -218,7 +218,7 @@ pub fn Fn<R:Runtime>(
 				.await;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Workspace",
 					),
 				)
@@ -313,7 +313,7 @@ pub fn Fn<R:Runtime>(
 				for (Index, (URIStr, Name)) in Additions.iter().enumerate() {
 					match url::Url::parse(URIStr) {
 						Ok(URL) => {
-							let Folder = crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct::New(
+							let Folder = crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType::New(
 								URL,
 
 								Name.clone(),
@@ -364,7 +364,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Workspace",
 					),
 				)
@@ -638,7 +638,7 @@ pub fn Fn<R:Runtime>(
 		// reader. True when any requested folder or include path exists.
 		"checkExists" => {
 			effect!(run_time, {
-				let reader:Arc<dyn Reader::Trait> =
+				let reader:Arc<dyn Reader::ContractReader> =
 					run_time.Environment.Require();
 
 				let Folders = Parameters
@@ -715,7 +715,7 @@ pub fn Fn<R:Runtime>(
 		"lookupAuthorization" | "lookupKerberosAuthorization" => {
 			effect!(_run_time, {
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Workspace",
 					),
 				)
@@ -726,7 +726,7 @@ pub fn Fn<R:Runtime>(
 		"resolveProxy" => {
 			effect!(_run_time, {
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Workspace",
 					),
 				)
@@ -850,7 +850,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Workspace",
 					),
 				)
@@ -864,15 +864,15 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	FileSystem::Reader,
-	Workspace::Provider::Trait as _,
+	Workspace::Provider::WorkspaceProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::{
 			MainThread::Utilities::KeyText::Fn as KeyText,
@@ -885,7 +885,7 @@ use crate::{
 				Text::StringAt::Fn as StringAt,
 			},
 		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

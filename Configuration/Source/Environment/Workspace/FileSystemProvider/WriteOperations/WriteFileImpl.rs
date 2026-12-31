@@ -18,29 +18,29 @@ pub(crate) async fn Fn(
 	create:bool,
 
 	overwrite:bool,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	// Validate that Content is not excessively large to prevent memory issues
 	if content.len() > 1024 * 1024 * 1024 {
 		// 1 GB limit
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Content".to_string(),
 			Reason:"Content exceeds maximum size limit of 1GB".to_string(),
 		});
 	}
 
-	let Port = Async::Adapter::New(Local::Struct::New());
+	let Port = Async::Adapter::New(Local::PortLocal::New());
 
 	let path_exists = Port.Exists(path).await.unwrap_or(false);
 
 	if path_exists && !overwrite {
-		return Err(Error_Common::Enum::FileSystemFileExists(path.clone()));
+		return Err(Error_Common::ErrorCommon::FileSystemFileExists(path.clone()));
 	}
 
 	M!(Guard(
 		path_exists || create,
-		Error_Common::Enum::FileSystemNotFound(path.clone())
+		Error_Common::ErrorCommon::FileSystemNotFound(path.clone())
 	));
 
 	// Create parent directories if they don't exist
@@ -49,7 +49,7 @@ pub(crate) async fn Fn(
 			if !Port.Exists(parent_directory).await.unwrap_or(false) {
 				Port.Create_Directory(parent_directory, true)
 					.await
-					.map_err(|Error| Error_Common::Enum::from(Error))?;
+					.map_err(|Error| Error_Common::ErrorCommon::from(Error))?;
 			}
 		},
 
@@ -60,13 +60,13 @@ pub(crate) async fn Fn(
 	// interrupted write leaves the previous file intact.
 	Port.Atomic_Replace(path, &content)
 		.await
-		.map_err(|Error| Error_Common::Enum::from(Error))
+		.map_err(|Error| Error_Common::ErrorCommon::from(Error))
 }
 
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-use Hosted::File::Port::{Async, Async::Trait as _, Local};
+use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,

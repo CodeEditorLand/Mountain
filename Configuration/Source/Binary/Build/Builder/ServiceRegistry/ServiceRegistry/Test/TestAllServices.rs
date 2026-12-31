@@ -2,18 +2,39 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` prove `AllServices` returns every registered service.
+//! - `AllServices` returns every registered service exactly once in key order:
+//!   the listed names are the registered names, sorted ascending, with no
+//!   duplicates.
+//! - An empty registry lists nothing.
 
-/// Proves `AllServices` lists both registered services.
+/// Proves `AllServices` lists every registered service once in key order.
 #[test]
 fn Fn() {
 	let registry = ServiceRegistry::new();
 
-	registry.register("service1.land".to_string(), 8080, None);
+	assert!(registry.AllServices().is_empty());
 
 	registry.register("service2.land".to_string(), 8081, None);
 
-	assert_eq!(registry.AllServices().len(), 2);
+	registry.register("service1.land".to_string(), 8080, None);
+
+	let Names:Vec<String> = registry
+		.AllServices()
+		.into_iter()
+		.map(|Service| Service.name)
+		.collect();
+
+	assert_eq!(Names, vec!["service1.land", "service2.land"]);
+
+	let mut Sorted = Names.clone();
+
+	Sorted.sort();
+
+	assert_eq!(Names, Sorted);
+
+	Sorted.dedup();
+
+	assert_eq!(Sorted.len(), Names.len());
 }
 
-use super::super::Struct as ServiceRegistry;
+use super::super::ServiceRegistryServiceRegistry as ServiceRegistry;

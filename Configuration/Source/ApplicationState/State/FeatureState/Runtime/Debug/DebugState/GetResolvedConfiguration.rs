@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetResolvedConfiguration: GetResolvedConfiguration
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns the cached resolved configuration for `DebugType`.
 	pub fn GetResolvedConfiguration(
 		&self,
@@ -13,7 +13,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns the cached resolved configuration for `DebugType`.
 	pub fn GetResolvedConfiguration(
 		&self,
@@ -34,6 +34,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

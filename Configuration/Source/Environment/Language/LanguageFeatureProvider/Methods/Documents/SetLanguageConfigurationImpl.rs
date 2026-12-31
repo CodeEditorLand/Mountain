@@ -9,7 +9,7 @@ impl MountainEnvironment {
 		LanguageID:String,
 
 		Configuration:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -48,7 +48,7 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use async_trait::async_trait;

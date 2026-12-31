@@ -24,7 +24,7 @@ pub fn Route(
 	match Command {
 		"sharedWebContentExtractor:readImage" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"SharedWebContentExtractor:ReadImage",
 				),
 			))

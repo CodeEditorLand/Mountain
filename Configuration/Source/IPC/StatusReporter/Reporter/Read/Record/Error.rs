@@ -11,10 +11,10 @@
 //! - The `u32` increment is unchecked; nothing reports or clamps overflow.
 
 /// Increments the shared failed-operation counter by one.
-pub(crate) fn Fn(Reporter:&Struct) {
+pub(crate) fn Fn(Reporter:&StatusReporterReporter) {
 	Reporter.error_count.fetch_add(1, Ordering::AcqRel);
 }
 
 use std::sync::atomic::Ordering;
 
-use crate::IPC::StatusReporter::Reporter::Struct;
+use crate::IPC::StatusReporter::Reporter::StatusReporterReporter;

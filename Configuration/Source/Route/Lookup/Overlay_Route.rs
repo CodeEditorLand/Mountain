@@ -5,7 +5,7 @@
 ///
 /// Reads the authored `Common::Domain::Route::Overlays` table directly; no
 /// generated route mirror is consulted.
-pub fn Fn(Overlay:&str) -> Option<Struct> {
+pub fn Fn(Overlay:&str) -> Option<RouteRecordRow> {
 	let Name = Overlays::Const
 		.iter()
 		.find(|Row| Row.0 == Overlay)
@@ -16,5 +16,5 @@ pub fn Fn(Overlay:&str) -> Option<Struct> {
 
 use Common::Domain::Route::Overlays;
 
-use crate::Route::Record::Struct;
+use crate::Route::Record::RouteRecordRow;
 use super::Preset;

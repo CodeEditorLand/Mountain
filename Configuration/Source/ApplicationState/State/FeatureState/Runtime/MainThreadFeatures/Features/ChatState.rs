@@ -2,7 +2,7 @@
 
 /// Chat registries: agents, session controllers, context providers and debug
 /// plumbing.
-pub struct Struct {
+pub struct FeaturesChatState {
 	/// Agent handle -> `{ handle, extensionId, id, metadata }`.
 	pub Agents:Registry,
 
@@ -109,4 +109,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::CoreRegistryRowType as Registry;

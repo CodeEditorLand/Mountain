@@ -18,7 +18,7 @@ pub(in super::super) fn Fn(Parameter:&[u8]) -> Result<Value, String> {
 	match Parameter {
 		b"" | b"null" => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Vine:ParseParameters:Empty",
 				),
 			)

@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Registry::List: list profiles in insertion order
 
-impl Struct {
+impl UserDataProfilesRegistryRow {
 	/// Returns every stored profile in insertion order.
 	pub(in crate::IPC::WindServiceHandlers::UserData::UserDataProfiles) fn List(
 		&self,
@@ -14,4 +14,4 @@ impl Struct {
 
 use serde_json::Value;
 
-use super::Struct;
+use super::UserDataProfilesRegistryRow;

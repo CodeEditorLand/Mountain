@@ -29,4 +29,4 @@ fn Fn() {
 	assert_eq!(Clone.Count(), 0);
 }
 
-use crate::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Struct as TerminalState;
+use crate::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState as TerminalState;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::GetProvider: GetProvider
 
-impl Struct {
+impl ExtensionStateProviderRegistrationRow {
 	/// Gets a provider by its handle.
 	pub fn GetProvider(&self, handle:u32) -> Option<ProviderRegistrationDTO> {
 		self.LanguageProviders
@@ -13,8 +13,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		State::ExtensionState::ProviderRegistration::Struct,
+		DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow,
 	},
 	dev_log,
 };

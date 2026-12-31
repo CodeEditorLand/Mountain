@@ -17,9 +17,9 @@ pub fn Fn(Environment:&MountainEnvironment) {
 use std::sync::Mutex;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use serde_json::{Value, json};
 

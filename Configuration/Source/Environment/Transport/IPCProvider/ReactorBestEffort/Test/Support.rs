@@ -23,7 +23,7 @@ use std::{collections::VecDeque, sync::{
 use ::Hosted::Execution::BestEffort::RetryPolicy;
 use serde_json::json;
 
-use super::super::{Config, Job, Proactor, Transport};
+use super::super::{Configuration, Job, Proactor, Transport};
 
 /// A scripted transport error for tests.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -167,15 +167,15 @@ pub fn job(sidecar:&str, method:&str) -> Job {
 }
 
 /// Build a test config with zero retry backoff.
-pub fn config(capacity:usize, gap_capacity:usize, max_attempts:u32) -> Config {
-	Config::new(capacity, gap_capacity, RetryPolicy::new(max_attempts))
+pub fn config(capacity:usize, gap_capacity:usize, max_attempts:u32) -> Configuration {
+	Configuration::new(capacity, gap_capacity, RetryPolicy::new(max_attempts))
 }
 
 /// Build a proactor over a shared fake transport.
 pub fn proactor(
 	transport:&Arc<FakeTransport>,
 
-	config:Config,
+	config:Configuration,
 ) -> Arc<Proactor<FakeTransport>> {
 	Proactor::new(Arc::clone(transport), config)
 }

@@ -38,7 +38,7 @@ pub fn Fn<R:Runtime>(
 		// `Feature.Webviews.ViewProviders` and emitted with the real handle.
 		"webview.registerView" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Webview::Provider::Trait> =
+				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				let ViewID =
@@ -67,7 +67,7 @@ pub fn Fn<R:Runtime>(
 
 		"webview.unregisterView" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Webview::Provider::Trait> =
+				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				let ViewID =
@@ -351,7 +351,7 @@ pub fn Fn<R:Runtime>(
 
 					_ => {
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:Webview",
 							),
 						)
@@ -491,7 +491,7 @@ pub fn Fn<R:Runtime>(
 
 					_ => {
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:Webview",
 							),
 						)
@@ -549,7 +549,7 @@ pub fn Fn<R:Runtime>(
 						super::Params::TextAt::Fn(&Parameters, "viewType", 1);
 
 					if !ViewType.is_empty() {
-						let provider:Arc<dyn CustomEditor::Trait> =
+						let provider:Arc<dyn CustomEditor::ContractCustomEditor> =
 							run_time.Environment.Require();
 
 						let Outcome = match RawSuffix {
@@ -869,7 +869,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -927,7 +927,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -959,7 +959,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1006,7 +1006,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1037,7 +1037,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1069,7 +1069,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1107,7 +1107,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1139,7 +1139,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1177,7 +1177,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1201,7 +1201,7 @@ pub fn Fn<R:Runtime>(
 
 				let Options = super::Params::OptionsOf::Fn(&Parameters, 2);
 
-				let provider:Arc<dyn Webview::Provider::Trait> =
+				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -1234,7 +1234,7 @@ pub fn Fn<R:Runtime>(
 				let ViewID =
 					super::Params::WebviewViewIDOf::Fn(&Parameters, true);
 
-				let provider:Arc<dyn Webview::Provider::Trait> =
+				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -1294,7 +1294,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1333,7 +1333,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1353,7 +1353,7 @@ pub fn Fn<R:Runtime>(
 
 				let Options = super::Params::OptionsOf::Fn(&Parameters, 1);
 
-				let provider:Arc<dyn Webview::Provider::Trait> =
+				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -1377,7 +1377,7 @@ pub fn Fn<R:Runtime>(
 				let ViewType =
 					super::Params::TextAt::Fn(&Parameters, "viewType", 0);
 
-				let provider:Arc<dyn Webview::Provider::Trait> =
+				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -1438,7 +1438,7 @@ pub fn Fn<R:Runtime>(
 				// providers that advertise them; the emitted Sky payload keeps
 				// the original options shape.
 				{
-					let provider:Arc<dyn CustomEditor::Trait> =
+					let provider:Arc<dyn CustomEditor::ContractCustomEditor> =
 						run_time.Environment.Require();
 
 					let mut StoredOptions = Options.clone();
@@ -1478,7 +1478,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1500,7 +1500,7 @@ pub fn Fn<R:Runtime>(
 					super::Params::TextAt::Fn(&Parameters, "viewType", 0);
 
 				if !ViewType.is_empty() {
-					let provider:Arc<dyn CustomEditor::Trait> =
+					let provider:Arc<dyn CustomEditor::ContractCustomEditor> =
 						run_time.Environment.Require();
 
 					if let Err(Error) = provider
@@ -1524,7 +1524,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Webview",
 					),
 				)
@@ -1789,10 +1789,10 @@ use std::sync::Arc;
 
 use Common::{
 	CustomEditor,
-	CustomEditor::Trait as _,
-	Environment::Requires::Trait as _,
+	CustomEditor::ContractCustomEditor as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Webview,
-	Webview::Provider::Trait as _,
+	Webview::Provider::WebviewProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -1804,7 +1804,7 @@ use crate::{
 			StrAt::Fn as StrAt,
 			StringAt::Fn as StringAt,
 		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

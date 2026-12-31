@@ -139,8 +139,11 @@ fn Fn() {
 	// No fact table contributes a surface outside the schema or catalog.
 	let mut Fact_Rows:BBTreeSet<(&'static str, Source)> = BBTreeSet::new();
 
-	for &(_, Method, _) in crate::EffectClaims::Rows {
-		Fact_Rows.insert((Method, Source::EffectClaim));
+	for &Row in crate::EffectClaims::All() {
+		Fact_Rows.insert((
+			crate::EffectClaims::Method_Of(Row).0,
+			Source::EffectClaim,
+		));
 	}
 
 	#[cfg(feature = "Surface_Generated")]
@@ -165,7 +168,7 @@ fn Fn() {
 	}
 
 	#[cfg(feature = "ReactorCommands")]
-	for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+	for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 		Fact_Rows.insert((Descriptor.wire, Source::Descriptor));
 	}
 

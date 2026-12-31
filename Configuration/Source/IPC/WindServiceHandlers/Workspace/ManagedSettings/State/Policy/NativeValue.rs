@@ -17,7 +17,7 @@
 
 /// Read one watched definition from the OS-native policy store.
 #[cfg(target_os = "macos")]
-pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
+pub fn Fn(Key:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
 	for Domain in [MacOSBundle::Const, MacOSManagedPlist::Const] {
 		let Ok(Output) = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("defaults")
@@ -41,7 +41,7 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 
 /// Read one watched definition from the Windows policy registry.
 #[cfg(target_os = "windows")]
-pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
+pub fn Fn(Key:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("reg").With_Arguments([
 			"query",
@@ -86,19 +86,19 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 				}
 			},
 
-			("REG_SZ", Kind::Enum::Boolean) => {
+			("REG_SZ", Kind::PolicyKindEnum::Boolean) => {
 				if let Some(Flag) = Hosted::Text::Flag::Parse(Data.trim()) {
 					return Some(json!(Flag));
 				}
 			},
 
-			("REG_SZ", Kind::Enum::Number) => {
+			("REG_SZ", Kind::PolicyKindEnum::Number) => {
 				if let Ok(Number) = Data.trim().parse::<i64>() {
 					return Some(json!(Number));
 				}
 			},
 
-			("REG_SZ", Kind::Enum::String) => {
+			("REG_SZ", Kind::PolicyKindEnum::String) => {
 				return Some(json!(Data.trim()));
 			},
 
@@ -113,7 +113,7 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 
 /// No native MDM policy store exists on other platforms.
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
+pub fn Fn(Key:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
 	let _ = (Key, Kind);
 
 	None

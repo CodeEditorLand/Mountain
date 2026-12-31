@@ -45,7 +45,7 @@
 
 /// Output channels state containing channels by ID.
 #[derive(Clone)]
-pub struct Struct {
+pub struct SurfaceOutputChannels {
 	/// Output channels organized by ID.
 	///
 	/// Default mode: shared map mutated in place. `ReactorOutput`: handle to
@@ -86,6 +86,6 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	dev_log,
 };

@@ -75,10 +75,10 @@ use Common::{
 	Notebook,
 	Notebook::DTO::{
 		Cell::{
-			NotebookCell::Struct as NotebookCell,
-			NotebookCellKind::Enum as NotebookCellKind,
+			NotebookCell::CellNotebookCell as NotebookCell,
+			NotebookCellKind::CellNotebookCellKind as NotebookCellKind,
 		},
-		Document::NotebookDocument::Struct as NotebookDocument,
+		Document::NotebookDocument::DocumentNotebookDocument as NotebookDocument,
 	},
 };
 use async_trait::async_trait;
@@ -87,4 +87,4 @@ use tauri::{Emitter, Manager};
 use url::Url;
 
 use super::super::{MountainEnvironment, SubscriptionProvider};
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

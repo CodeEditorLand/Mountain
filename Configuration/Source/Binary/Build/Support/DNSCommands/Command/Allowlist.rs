@@ -32,6 +32,6 @@ pub fn dns_get_forward_allowlist(
 use tauri::State;
 
 use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
-	Support::DNSCommands::DTO::ForwardAllowList::Struct as ForwardAllowList,
+	Builder::Scheme::DNSPort::SchemeDNSPort as DNSPort,
+	Support::DNSCommands::DTO::ForwardAllowList::DTOForwardAllowList as ForwardAllowList,
 };

@@ -51,7 +51,7 @@ pub const DefaultTimeout:u64 =
 
 /// Parses a `ui` request into `(command, args, timeout_ms)`.
 pub fn Parse(
-	Request:&Request::Struct,
+	Request:&Request::DebugREPLRequestRow,
 ) -> Result<(String, Vec<Value>, u64), Failure> {
 	match &Request.JSON {
 		Some(JSON) => {
@@ -184,7 +184,7 @@ pub fn ReplyOf(Command:&str, Payload:&Value) -> String {
 }
 
 /// Runs one workbench command in the live WebView and returns its result.
-pub fn Fn(Request:&Request::Struct) -> String {
+pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 	let (Command, Args, Timeout) = match Parse(Request) {
 		Ok(Each) => Each,
 

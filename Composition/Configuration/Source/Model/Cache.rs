@@ -49,7 +49,7 @@
 
 use std::path::Path;
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use crate::Registry::SettleRegistries::Reactor::{
 	self as Reactor,

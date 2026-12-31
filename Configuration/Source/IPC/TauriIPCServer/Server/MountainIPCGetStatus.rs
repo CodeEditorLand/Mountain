@@ -52,8 +52,8 @@ use tokio::{
 
 use crate::{
 	IPC::TauriIPCServer::Server::{
-		ConnectionStatus::Struct as ConnectionStatus,
-		TauriIPCServer::Struct as TauriIPCServer,
+		ConnectionStatus::ServerConnectionStatusRow as ConnectionStatus,
+		TauriIPCServer::ServerTauriIPCServer as TauriIPCServer,
 	},
 	dev_log,
 };

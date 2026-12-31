@@ -75,7 +75,7 @@ pub fn Fn(
 	// `sky://` string is compiled. See `Command::Composition`.
 	#[Rail::when("Capability/CommandRelay")]
 	let Relay:crate::Command::Composition::Relay = Some(Arc::new(
-		crate::Command::Relay::SkyCommandRelay::Struct::New(app_handle.clone()),
+		crate::Command::Relay::SkyCommandRelay::RelaySkyCommandRelay::New(app_handle.clone()),
 	));
 
 	#[Rail::unless("Capability/CommandRelay")]
@@ -172,7 +172,7 @@ fn RegisterCommands(
 
 	let (Done, Wait) = std::sync::mpsc::sync_channel::<Result<(), String>>(1);
 
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let _ = Done.send(CommandRegister(&Handle, &State, Relay).await);
 	});
 
@@ -184,7 +184,7 @@ fn RegisterCommands(
 use std::sync::Arc;
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Binary::{
 		Host::Tray::EnableTray::Fn as EnableTrayFn,
 		Register::{

@@ -22,7 +22,7 @@ pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Unregistering data provider for view: {}",
@@ -45,7 +45,7 @@ pub(crate) async fn Fn(
 			json!({ "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::UserInterfaceInteraction {
+			Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:Error.to_string(),
 			}
 		})

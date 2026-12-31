@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::State::ImplDefault: ImplDefault
 
-impl Default for Struct {
+impl Default for ExtensionStateStateRow {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -8,13 +8,13 @@ impl Default for Struct {
 		);
 
 		Self {
-			ProviderRegistration:ProviderRegistration::Struct::default(),
+			ProviderRegistration:ProviderRegistration::ExtensionStateProviderRegistrationRow::default(),
 
-			Registry:ExtensionRegistry::Struct::default(),
+			Registry:ExtensionRegistry::ExtensionStateExtensionRegistryRow::default(),
 
 			ScanReady:Arc::new(Notify::new()),
 
-			ScannedExtensions:ScannedExtensions::Struct::default(),
+			ScannedExtensions:ScannedExtensions::ExtensionStateScannedExtensionsRow::default(),
 		}
 	}
 }
@@ -28,7 +28,7 @@ use crate::{
 		ExtensionRegistry,
 		ProviderRegistration,
 		ScannedExtensions,
-		State::Struct,
+		State::ExtensionStateStateRow,
 	},
 	dev_log,
 };

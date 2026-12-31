@@ -5,18 +5,10 @@
 /// # Errors
 ///
 /// Returns the `From_Pairs` refusal naming the offending field.
-pub fn Fn() -> Result<Struct, String> {
+pub fn Fn() -> Result<RouteRecordRow, String> {
 	let mut Owned:BBTreeMap<&str, String> = BBTreeMap::new();
 
-	for Key in [
-		"LandRoute",
-		"LandProfile",
-		"LandShell",
-		"LandWorkbench",
-		"LandExtensionHost",
-		"LandTransport",
-		"LandCompile",
-	] {
+	for Key in Common::Domain::Route::Environment::ALL.iter().copied() {
 		if let Some(Value) = Hosted::Environment::Read::String(Key) {
 			if !Value.is_empty() {
 				Owned.insert(Key, Value);
@@ -32,4 +24,4 @@ pub fn Fn() -> Result<Struct, String> {
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Route::Record::Struct;
+use crate::Route::Record::RouteRecordRow;

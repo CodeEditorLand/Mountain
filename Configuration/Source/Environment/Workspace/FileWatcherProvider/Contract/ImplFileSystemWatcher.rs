@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Contract::ImplFileSystemWatcher: leaf
 
 #[async_trait]
-impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
+impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 	/// Registers a watcher for `Root`, deduplicating matching registrations.
 	///
 	/// # Errors
@@ -18,7 +18,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		IsRecursive:bool,
 
 		Pattern:Option<String>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let state = WatcherState::Get(self);
 
 		// De-dup pass 1: same handle re-registered (cheap idempotency).
@@ -223,7 +223,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 				for path in final_paths {
 					let _ = sender.try_send(
-						Common::FileSystem::Watcher::Event::Struct {
+						Common::FileSystem::Watcher::Event::WatcherEventRow {
 							Handle:handle_for_callback.clone(),
 							Kind:kind,
 							Path:path,
@@ -233,7 +233,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 			},
 		)
 		.map_err(|error| {
-			Error_Common::Enum::Unknown {
+			Error_Common::ErrorCommon::Unknown {
 				Description:format!("FileWatcher create failed: {}", error),
 			}
 		})?;
@@ -332,7 +332,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 					return Ok(());
 				} else {
-					return Err(Error_Common::Enum::Unknown {
+					return Err(Error_Common::ErrorCommon::Unknown {
 						Description:format!(
 							"FileWatcher watch failed for {}: {}",
 							Root.display(),
@@ -349,7 +349,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		&self,
 
 		Handle:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let state = WatcherState::Get(self);
 
 		// Drop the per-handle filter state first; every removal path below
@@ -487,11 +487,11 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
@@ -512,9 +512,9 @@ use super::super::{
 		},
 		Forwarding::DebounceWindow::Const as DebounceWindow,
 		Watchers::{
-			DedupKey::Type as DedupKey,
-			WatcherEntry::Struct as WatcherEntry,
-			WatcherState::Struct as WatcherState,
+			DedupKey::WatchersDedupKey as DedupKey,
+			WatcherEntry::WatchersWatcherEntry as WatcherEntry,
+			WatcherState::WatchersWatcherState as WatcherState,
 		},
 	},
 };

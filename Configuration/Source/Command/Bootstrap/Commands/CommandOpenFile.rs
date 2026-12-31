@@ -56,7 +56,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		}
 
 		Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"Command:Bootstrap",
 			),
 		)
@@ -67,8 +67,8 @@ use std::{future::Future, pin::Pin, sync::Arc};
 
 use Common::{
 	Document::Open,
-	Effect::RunTime::Trait as _,
-	Environment::Requires::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
+	Environment::Requires::EnvironmentRequires as _,
 	UserInterface::ShowOpenDialog,
 };
 use serde_json::{Value, json};
@@ -76,6 +76,6 @@ use tauri::{AppHandle, WebviewWindow, Wry};
 use url::Url;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

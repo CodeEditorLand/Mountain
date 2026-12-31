@@ -148,8 +148,8 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-	Core::Registry::Struct as Registry,
-	Features::NotebookState::Struct as NotebookState,
+	Core::Registry::CoreRegistryRowType as Registry,
+	Features::NotebookState::FeaturesNotebookState as NotebookState,
 };
 
 use serde_json::json;

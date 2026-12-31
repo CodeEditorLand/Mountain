@@ -19,8 +19,8 @@ pub fn Controller(
 	Label:&str,
 
 	SideCar:Option<&str>,
-) -> TestControllerState::Struct {
-	TestControllerState::Struct {
+) -> TestControllerState::TestProviderTestControllerState {
+	TestControllerState::TestProviderTestControllerState {
 		ControllerIdentifier:ControllerID.to_string(),
 
 		Label:Label.to_string(),
@@ -34,13 +34,13 @@ pub fn Controller(
 }
 
 /// Builds a queued active-run record with no results.
-pub fn Run(RunID:&str, ControllerID:&str) -> TestRun::Struct {
-	TestRun::Struct {
+pub fn Run(RunID:&str, ControllerID:&str) -> TestRun::TestProviderTestRun {
+	TestRun::TestProviderTestRun {
 		RunIdentifier:RunID.to_string(),
 
 		ControllerIdentifier:ControllerID.to_string(),
 
-		Status:TestRunStatus::Enum::Queued,
+		Status:TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
 
 		StartedAt:Hosted::Time::Now_Millis::Fn(),
 
@@ -52,9 +52,9 @@ pub fn Run(RunID:&str, ControllerID:&str) -> TestRun::Struct {
 pub fn ResultRecord(
 	TestID:&str,
 
-	Status:TestRunStatus::Enum,
-) -> TestResult::Struct {
-	TestResult::Struct {
+	Status:TestRunStatus::TestProviderTestRunStatusEnumType,
+) -> TestResult::TestProviderTestResultRowType {
+	TestResult::TestProviderTestResultRowType {
 		TestIdentifier:TestID.to_string(),
 
 		FullName:format!("suite::{TestID}"),

@@ -38,7 +38,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 use std::sync::Arc;
 
-use Common::{Storage, Storage::Provider::Trait as _};
+use Common::{Storage, Storage::Provider::StorageProviderTrait as _};
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

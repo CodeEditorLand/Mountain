@@ -3,11 +3,11 @@
 /// One lowered expression.
 #[derive(Deserialize)]
 #[serde(tag = "Kind")]
-pub(crate) enum Enum {
+pub(crate) enum ExpressionExpression {
 	/// `target.name`
 	Member {
 		/// The value the field is read from.
-		Target:Box<Enum>,
+		Target:Box<ExpressionExpression>,
 
 		/// The field name.
 		Name:String,
@@ -46,10 +46,10 @@ pub(crate) enum Enum {
 	/// Join two values as text.
 	Concat {
 		/// The left operand.
-		Left:Box<Enum>,
+		Left:Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<Enum>,
+		Right:Box<ExpressionExpression>,
 	},
 
 	/// Build a record from named fields.
@@ -64,40 +64,40 @@ pub(crate) enum Enum {
 		Operator:Arithmetic,
 
 		/// The left operand.
-		Left:Box<Enum>,
+		Left:Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<Enum>,
+		Right:Box<ExpressionExpression>,
 	},
 
 	/// Coerce a number to a signed 32-bit integer.
 	Int32Coerce {
 		/// The coerced value.
-		Value:Box<Enum>,
+		Value:Box<ExpressionExpression>,
 	},
 
 	/// `!value` over a boolean.
 	Not {
 		/// The negated value.
-		Value:Box<Enum>,
+		Value:Box<ExpressionExpression>,
 	},
 
 	/// `!value` over an optional value.
 	IsNone {
 		/// The tested value.
-		Value:Box<Enum>,
+		Value:Box<ExpressionExpression>,
 	},
 
 	/// `Some(value)`.
 	Some {
 		/// The wrapped value.
-		Value:Box<Enum>,
+		Value:Box<ExpressionExpression>,
 	},
 
 	/// Read a field through a presence check.
 	Narrowed {
 		/// The optional value being narrowed.
-		Value:Box<Enum>,
+		Value:Box<ExpressionExpression>,
 
 		/// The field read after the check.
 		Name:String,
@@ -106,16 +106,16 @@ pub(crate) enum Enum {
 	/// The element count of an array: `target.length`.
 	Length {
 		/// The array whose count is read.
-		Target:Box<Enum>,
+		Target:Box<ExpressionExpression>,
 	},
 
 	/// Invoke a value: `callee(argument, ..)`.
 	Invoke {
 		/// The value being called.
-		Callee:Box<Enum>,
+		Callee:Box<ExpressionExpression>,
 
 		/// The arguments, in source order.
-		Argument:Vec<Enum>,
+		Argument:Vec<ExpressionExpression>,
 	},
 
 	/// Compare two expressions.
@@ -124,10 +124,10 @@ pub(crate) enum Enum {
 		Operator:Comparison,
 
 		/// The left operand.
-		Left:Box<Enum>,
+		Left:Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<Enum>,
+		Right:Box<ExpressionExpression>,
 	},
 
 	/// Combine two booleans.
@@ -136,10 +136,10 @@ pub(crate) enum Enum {
 		Operator:Logic,
 
 		/// The left operand.
-		Left:Box<Enum>,
+		Left:Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<Enum>,
+		Right:Box<ExpressionExpression>,
 	},
 
 	/// Invoke one realised static operation of this projection.
@@ -151,7 +151,7 @@ pub(crate) enum Enum {
 		Method:String,
 
 		/// The arguments.
-		Argument:Vec<Enum>,
+		Argument:Vec<ExpressionExpression>,
 	},
 
 	/// Invoke a realised instance operation on the receiver.
@@ -160,7 +160,7 @@ pub(crate) enum Enum {
 		Name:String,
 
 		/// The arguments.
-		Argument:Vec<Enum>,
+		Argument:Vec<ExpressionExpression>,
 	},
 
 	/// Call one qualified intrinsic.
@@ -169,7 +169,7 @@ pub(crate) enum Enum {
 		Intrinsic:Intrinsic,
 
 		/// The arguments.
-		Argument:Vec<Enum>,
+		Argument:Vec<ExpressionExpression>,
 	},
 
 	/// Construct the selected type from its fields.
@@ -178,16 +178,16 @@ pub(crate) enum Enum {
 		Type:String,
 
 		/// The field values, in the projected field order.
-		Argument:Vec<Enum>,
+		Argument:Vec<ExpressionExpression>,
 	},
 }
 
 use serde::Deserialize;
 
 use super::{
-	Arithmetic::Enum as Arithmetic,
-	Comparison::Enum as Comparison,
-	Intrinsic::Enum as Intrinsic,
-	Logic::Enum as Logic,
-	RecordField::Struct as RecordField,
+	Arithmetic::ExpressionArithmetic as Arithmetic,
+	Comparison::ExpressionComparison as Comparison,
+	Intrinsic::ExpressionIntrinsic as Intrinsic,
+	Logic::ExpressionLogic as Logic,
+	RecordField::ExpressionRecordField as RecordField,
 };

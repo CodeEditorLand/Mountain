@@ -17,10 +17,10 @@ use std::sync::Arc;
 use Common::{
 	Configuration,
 	Configuration::{
-		DTO::{Overrides, Overrides::Struct},
-		Inspector::Trait as _,
+		DTO::{Overrides, Overrides::DTOOverrides},
+		Inspector::ConfigurationInspector as _,
 	},
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 };
 use serde_json::{Value, json};
 
@@ -31,6 +31,6 @@ use crate::{
 		Update::Fn as ConfigurationUpdate,
 		Workbench::Fn as WorkbenchConfiguration,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

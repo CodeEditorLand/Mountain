@@ -5,7 +5,7 @@
 /// shape.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(
 	Parameters:&Value,
-) -> (String, Overrides::Struct) {
+) -> (String, Overrides::DTOOverrides) {
 	if let Some(Object) = Parameters.as_object() {
 		return (
 			Object

@@ -7,7 +7,7 @@
 //!   and shared by every conformance suite, so the lazy process-wide
 //!   `ReactorCommands` proactor stays alive for the whole test binary instead
 //!   of dying with a per-test runtime.
-//! - `TempDir::Fn(tag)` creates a fresh unique temporary directory tagged with
+//! - `TempDirectory::Fn(tag)` creates a fresh unique temporary directory tagged with
 //!   `tag` under the platform temp directory, independent of the current
 //!   working directory. Dropping the guard removes the directory tree.
 //!
@@ -30,12 +30,12 @@ pub fn Run<F:std::future::Future>(Future:F) -> F::Output {
 
 /// A unique temporary directory removed when the guard drops.
 #[derive(Debug)]
-pub struct TempDir {
+pub struct TempDirectoryectory {
 	/// Absolute path of the created directory.
 	path:PathBuf,
 }
 
-impl TempDir {
+impl TempDirectoryectory {
 	/// Creates a fresh unique temporary directory tagged with `Tag`.
 	pub fn Fn(Tag:&str) -> Self {
 		static NEXT:AtomicU64 = AtomicU64::new(0);
@@ -70,6 +70,6 @@ impl TempDir {
 	}
 }
 
-impl Drop for TempDir {
+impl Drop for TempDirectoryectory {
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.path); }
 }

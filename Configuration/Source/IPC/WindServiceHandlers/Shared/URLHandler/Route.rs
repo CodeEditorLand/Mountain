@@ -5,7 +5,7 @@ pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
 	match Command {
 		"urlHandler:registerHandler" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"URLHandler:Registered",
 				),
 			))
@@ -33,7 +33,7 @@ pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
 
 		"urlHandler:handleURL" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"URLHandler:Handled",
 				),
 			))

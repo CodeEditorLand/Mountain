@@ -14,7 +14,7 @@ pub mod ImplHTTPBody;
 pub mod New;
 
 /// Wrap a tonic body so its trailers become a gRPC-Web trailer frame.
-pub(super) struct Struct {
+pub(super) struct ServicegRPCWebBody {
 	pub(super) Inner:TonicBody,
 
 	pub(super) Initial:Option<(u16, String)>,

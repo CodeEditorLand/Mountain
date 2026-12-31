@@ -90,6 +90,6 @@ fn Fn() {
 use serde_json::json;
 
 use super::super::Handle::Handle;
-use crate::ApplicationState::State::ConfigurationState::Struct as ConfigurationState;
+use crate::ApplicationState::State::ConfigurationState::StateConfigurationState as ConfigurationState;
 
 use bbtree::unsync::BBTreeMap;

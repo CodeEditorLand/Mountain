@@ -1,6 +1,6 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::URIToPath: URI to filesystem path
 
-impl Struct {
+impl CocoonCocoonService {
 	/// Converts a `file://` URI or bare absolute path to a filesystem path.
 	///
 	/// Virtual schemes (`untitled:`, `output:`, `vscode-*:`, `extension*:`) and
@@ -87,4 +87,4 @@ impl Struct {
 use Vine::Generated::URI;
 
 use crate::dev_log;
-use super::super::Struct;
+use super::super::CocoonCocoonService;

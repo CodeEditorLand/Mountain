@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Contract::ImplStorageProvider: leaf
 
 #[async_trait]
-impl Storage::Provider::Trait for MountainEnvironment {
+impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	/// Retrieves a value from either global or workspace storage.
 	///
 	/// Returns `Ok(None)` for an empty key.
@@ -15,7 +15,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		IsGlobalScope:bool,
 
 		Key:&str,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		dev_log!(
 			"storage",
 			"[StorageProvider] Getting value from {} scope for key: {}",
@@ -29,7 +29,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		}
 
 		if Key.len() > MaximumKeyBytes {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key length exceeds maximum allowed length of 1024 \
 				        characters"
@@ -136,7 +136,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		Key:String,
 
 		ValueToSet:Option<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		UpdateStorageValueInternal(self, IsGlobalScope, Key, ValueToSet, None)
 			.await
 	}
@@ -152,7 +152,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		ValueToSet:Option<Value>,
 
 		ExpiresAtUnixMilliseconds:Option<u64>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		UpdateStorageValueInternal(
 			self,
 			IsGlobalScope,
@@ -168,7 +168,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		&self,
 
 		IsGlobalScope:bool,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		dev_log!(
 			"storage-verbose",
 			"[StorageProvider] Getting all values from {} scope.",
@@ -275,7 +275,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		IsGlobalScope:bool,
 
 		FullState:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"storage-verbose",
 			"[StorageProvider] Setting all values for {} scope.",
@@ -359,8 +359,8 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		&self,
 
 		IsGlobalScope:bool,
-	) -> Result<Vec<String>, Error_Common::Enum> {
-		let All = <Self as Storage::Provider::Trait>::GetAllStorage(
+	) -> Result<Vec<String>, Error_Common::ErrorCommon> {
+		let All = <Self as Storage::Provider::StorageProviderTrait>::GetAllStorage(
 			self,
 			IsGlobalScope,
 		)
@@ -377,9 +377,9 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		&self,
 
 		IsGlobalScope:bool,
-	) -> Result<Vec<Storage::DTO::StorageEntry::Struct>, Error_Common::Enum>
+	) -> Result<Vec<Storage::DTO::StorageEntry::DTOStorageEntry>, Error_Common::ErrorCommon>
 	{
-		let All = <Self as Storage::Provider::Trait>::GetAllStorage(
+		let All = <Self as Storage::Provider::StorageProviderTrait>::GetAllStorage(
 			self,
 			IsGlobalScope,
 		)
@@ -391,12 +391,12 @@ impl Storage::Provider::Trait for MountainEnvironment {
 				Object
 					.iter()
 					.map(|(Key, Value)| {
-						Storage::DTO::StorageEntry::Struct {
+						Storage::DTO::StorageEntry::DTOStorageEntry {
 							Key:Key.clone(),
 							Value:Value.clone(),
 						}
 					})
-					.collect::<Vec<Storage::DTO::StorageEntry::Struct>>()
+					.collect::<Vec<Storage::DTO::StorageEntry::DTOStorageEntry>>()
 			})
 			.unwrap_or_default())
 	}
@@ -411,7 +411,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		Key:String,
 
 		ExpiresAtUnixMilliseconds:Option<u64>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		ValidateStorageKey(&Key)?;
 
 		#[cfg(not(feature = "ReactorMementos"))]
@@ -452,7 +452,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 				Some(Value) => Inner = Value.clone(),
 
 				None => {
-					return Err(Error_Common::Enum::InvalidArgument {
+					return Err(Error_Common::ErrorCommon::InvalidArgument {
 						ArgumentName:"Key".into(),
 						Reason:format!(
 							"Stored expiry envelope for '{}' has no value field",
@@ -541,13 +541,13 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		IsGlobalScope:bool,
 
 		Key:&str,
-	) -> Result<Option<u64>, Error_Common::Enum> {
+	) -> Result<Option<u64>, Error_Common::ErrorCommon> {
 		if Key.is_empty() || IsReservedKey(Key) {
 			return Ok(None);
 		}
 
 		if Key.len() > MaximumKeyBytes {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key length exceeds maximum allowed length of 1024 \
 				        characters"
@@ -588,11 +588,11 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		Key:String,
 
 		Bytes:Vec<u8>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		ValidateStorageKey(&Key)?;
 
 		if Bytes.len() > MaximumValueBytes {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Bytes".into(),
 				Reason:"Binary value exceeds maximum allowed size of 10MB"
 					.into(),
@@ -662,13 +662,13 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		IsGlobalScope:bool,
 
 		Key:&str,
-	) -> Result<Option<Vec<u8>>, Error_Common::Enum> {
+	) -> Result<Option<Vec<u8>>, Error_Common::ErrorCommon> {
 		if Key.is_empty() || IsReservedKey(Key) {
 			return Ok(None);
 		}
 
 		if Key.len() > MaximumKeyBytes {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key length exceeds maximum allowed length of 1024 \
 				        characters"
@@ -743,7 +743,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		IsGlobalScope:bool,
 
 		Operations:Vec<(String, Option<Value>)>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
 			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
@@ -784,7 +784,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			match ValueToSet {
 				Some(Value) => {
 					if EncodedSize(&Value) > MaximumValueBytes {
-						return Err(Error_Common::Enum::InvalidArgument {
+						return Err(Error_Common::ErrorCommon::InvalidArgument {
 							ArgumentName:"Operations".into(),
 							Reason:format!(
 								"Value for key '{}' exceeds the maximum \
@@ -840,16 +840,16 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		ExtensionID:String,
 
 		Keys:Vec<String>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if ExtensionID.is_empty() || ExtensionID.len() > 128 {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ExtensionID".into(),
 				Reason:"ExtensionID must be between 1 and 128 bytes".into(),
 			});
 		}
 
 		if Keys.len() > MaximumSyncKeys {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Keys".into(),
 				Reason:format!(
 					"At most {} keys may be registered for sync",
@@ -885,7 +885,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		&self,
 
 		IsGlobalScope:bool,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
 			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
@@ -977,12 +977,12 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		IsGlobalScope:bool,
 
 		Payload:Value,
-	) -> Result<usize, Error_Common::Enum> {
+	) -> Result<usize, Error_Common::ErrorCommon> {
 		if let Some(Version) =
 			Payload.get("schemaVersion").and_then(Value::as_u64)
 		{
 			if Version > CurrentSchemaVersion {
-				return Err(Error_Common::Enum::InvalidArgument {
+				return Err(Error_Common::ErrorCommon::InvalidArgument {
 					ArgumentName:"Payload".into(),
 					Reason:format!(
 						"Sync payload schema version {} is newer than the \
@@ -996,7 +996,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		let Entries = Payload.get("entries").cloned().unwrap_or(Payload);
 
 		let Object = Entries.as_object().ok_or_else(|| {
-			Error_Common::Enum::InvalidArgument {
+			Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Payload".into(),
 				Reason:"Sync payload must contain an entries object".into(),
 			}
@@ -1010,7 +1010,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		let Count = Operations.len();
 
-		<Self as Storage::Provider::Trait>::ApplyStorageTransaction(
+		<Self as Storage::Provider::StorageProviderTrait>::ApplyStorageTransaction(
 			self,
 			IsGlobalScope,
 			Operations,
@@ -1025,7 +1025,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"storage.onDidChangeStorage",
 
@@ -1048,7 +1048,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use async_trait::async_trait;
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
@@ -1060,7 +1060,7 @@ use super::super::{
 	super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	Compression::{
 		EncodedSize::Fn as EncodedSize,
-		OpenOutcome::Enum as OpenOutcome,
+		OpenOutcome::CompressionOpenOutcome as OpenOutcome,
 		WrapStoredValueWithExpiry::Fn as WrapStoredValueWithExpiry,
 	},
 	Constants::{

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::GoForward: GoForward
 
 #[cfg(not(feature = "ReactorNavigation"))]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Increment the history index (go forward). Returns the URI now active,
 	/// or `None` if already at the end.
 	pub fn GoForward(&self) -> Option<String> {
@@ -31,7 +31,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorNavigation")]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Increment the history index (go forward). Returns the URI now active,
 	/// or `None` if already at the end.
 	///
@@ -47,7 +47,7 @@ impl Struct {
 	}
 }
 
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow;
 
 #[cfg(not(feature = "ReactorNavigation"))]
 use std::sync::Arc;
@@ -58,7 +58,7 @@ use parking_lot::Mutex;
 #[cfg(not(feature = "ReactorNavigation"))]
 use crate::{
 	ApplicationState::State::FeatureState::Editor::NavigationHistory::{
-		History::Struct as History,
+		History::NavigationHistoryHistory as History,
 	},
 	dev_log,
 };

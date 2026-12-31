@@ -31,4 +31,4 @@ where
 
 use serde_json::Value;
 
-use crate::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Struct as TerminalState;
+use crate::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState as TerminalState;

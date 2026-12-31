@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::ApplyChanges: ApplyChanges
 
-impl Struct {
+impl DocumentDocumentStateDTO {
 	/// Applies a set of changes to the document, as either a full-text
 	/// replacement or a collection of delta changes.
 	///
@@ -16,7 +16,7 @@ impl Struct {
 		ChangesValue:&Value,
 
 		IsDirtyAfterChange:bool,
-	) -> Result<ApplyOutcome, Error_Common::Enum> {
+	) -> Result<ApplyOutcome, Error_Common::ErrorCommon> {
 		// Ignore stale changes: the caller must not forward them.
 		if NewVersion <= self.Version {
 			return Ok(ApplyOutcome::Stale);
@@ -51,7 +51,7 @@ impl Struct {
 					},
 
 					_ => {
-						return Err(Error_Common::Enum::InvalidArgument {
+						return Err(Error_Common::ErrorCommon::InvalidArgument {
 							ArgumentName:"ChangesValue".into(),
 
 							Reason:format!(
@@ -88,12 +88,12 @@ use crate::{
 	ApplicationState::{
 		DTO::Document::{
 			DocumentStateDTO::{
-				ApplyOutcome::Enum as ApplyOutcome,
-				Struct,
+				ApplyOutcome::DocumentStateDTOApplyOutcome as ApplyOutcome,
+				DocumentDocumentStateDTO,
 				Support::ApplyDeltaChanges::Fn as ApplyDeltaChanges,
 			},
-			RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO,
-			RPCRangeDTO::Struct as RPCRangeDTO,
+			RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType as RPCModelContentChangeDTO,
+			RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 		},
 		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	},

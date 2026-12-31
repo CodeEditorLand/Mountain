@@ -29,11 +29,11 @@ use std::sync::Arc;
 
 use Common::{
 	Debug,
-	Debug::Trait as _,
-	Environment::Requires::Trait as _,
+	Debug::ContractDebug as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -42,10 +42,10 @@ use url::Url;
 
 use crate::{
 	ApplicationState::State::{
-		ApplicationState::Struct as ApplicationState,
+		ApplicationState::StateApplicationState as ApplicationState,
 		FeatureState::Runtime::Debug::{
-			BreakpointEntry::Struct as BreakpointEntry,
-			DebugSessionEntry::Struct as DebugSessionEntry,
+			BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+			DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
 		},
 	},
 	Environment::MountainEnvironment::MountainEnvironment,

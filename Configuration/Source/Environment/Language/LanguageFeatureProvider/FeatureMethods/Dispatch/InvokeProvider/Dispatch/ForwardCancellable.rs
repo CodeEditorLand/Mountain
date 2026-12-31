@@ -27,7 +27,7 @@ pub(crate) async fn Fn(
 	Cancellations:crate::ApplicationState::State::FeatureState::State::LanguageProviderCancellations::Handle::Handle,
 
 	RequestIdentifier:Option<String>,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	let (CancelSender, CancelReceiver) = watch::channel(false);
 
 	// If the renderer provided a request identifier, register the sender
@@ -50,7 +50,7 @@ pub(crate) async fn Fn(
 
 	let mut Guard = CancelOnDrop { Armed:true, Sender:CancelSender };
 
-	let Outcome = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	let Outcome = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		Cancellable::Fn(
 			&SideCarIdentifier,
 			Method,
@@ -84,7 +84,7 @@ pub(crate) async fn Fn(
 			SideCarIdentifier,
 			MethodName,
 		})) => {
-			Err(Error_Common::Enum::IPCError {
+			Err(Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"request canceled: {}::{}",
 					SideCarIdentifier, MethodName
@@ -93,7 +93,7 @@ pub(crate) async fn Fn(
 		},
 
 		Ok(Err(Error)) => {
-			Err(Error_Common::Enum::IPCError { Description:Error.to_string() })
+			Err(Error_Common::ErrorCommon::IPCError { Description:Error.to_string() })
 		},
 
 		Err(JoinError) => {
@@ -106,7 +106,7 @@ pub(crate) async fn Fn(
 				JoinError
 			);
 
-			Err(Error_Common::Enum::IPCError {
+			Err(Error_Common::ErrorCommon::IPCError {
 				Description:format!("forward task join error: {}", JoinError),
 			})
 		},
@@ -123,16 +123,16 @@ use serde_json::{Value, json};
 use tokio::sync::watch;
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 };
 use bbtree::BBTreeMap;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };
 use super::super::State::{
-	CancelOnDrop::Struct as CancelOnDrop,
+	CancelOnDrop::StateCancelOnDrop as CancelOnDrop,
 	ForwardTimeoutMilliseconds::Const as ForwardTimeoutMilliseconds,
 };

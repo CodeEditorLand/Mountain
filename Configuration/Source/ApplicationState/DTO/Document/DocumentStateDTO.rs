@@ -43,7 +43,7 @@
 /// The complete in-memory state of a single text document.
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct DocumentDocumentStateDTO {
 	/// The unique resource identifier for this document.
 	#[serde(rename = "uri", alias = "uRI", with = "URLSerializationHelper")]
 	pub URI:Url,
@@ -101,8 +101,8 @@ use url::Url;
 use crate::{
 	ApplicationState::{
 		DTO::Document::{
-			RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO,
-			RPCRangeDTO::Struct as RPCRangeDTO,
+			RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType as RPCModelContentChangeDTO,
+			RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 		},
 		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	},

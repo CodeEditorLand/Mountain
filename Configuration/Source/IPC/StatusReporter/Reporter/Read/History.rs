@@ -16,7 +16,7 @@
 ///
 /// # Errors
 /// Returns a string error when the status-history lock is poisoned.
-pub(crate) fn Fn(Reporter:&Struct) -> Result<Vec<IPCStatusReport>, String> {
+pub(crate) fn Fn(Reporter:&StatusReporterReporter) -> Result<Vec<IPCStatusReport>, String> {
 	let History = Reporter.status_history.lock().map_err(|Error| {
 		format!("Failed to access status history: {}", Error)
 	})?;
@@ -25,6 +25,6 @@ pub(crate) fn Fn(Reporter:&Struct) -> Result<Vec<IPCStatusReport>, String> {
 }
 
 use crate::IPC::StatusReporter::{
-	Report::IPCStatusReport::Struct as IPCStatusReport,
-	Reporter::Struct,
+	Report::IPCStatusReport::ReportIPCStatusReport as IPCStatusReport,
+	Reporter::StatusReporterReporter,
 };

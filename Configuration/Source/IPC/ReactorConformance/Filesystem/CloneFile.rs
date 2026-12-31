@@ -14,9 +14,9 @@
 
 use Reactor::Conformance::Check;
 
-use super::{super::Runtime::TempDir, Relocate};
+use super::{super::Runtime::TempDirectory, Relocate};
 
 /// Builds every `file:cloneFile` detached-path check.
-pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
+pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 	Relocate::Copy_Cases(Dir, Wire, "cloneFile").await
 }

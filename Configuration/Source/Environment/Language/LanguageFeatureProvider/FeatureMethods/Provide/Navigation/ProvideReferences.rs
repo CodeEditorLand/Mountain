@@ -35,13 +35,13 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Position::Struct,
+	position_dto:Position::DTOPosition,
 
 	context_dto:Value,
-) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
+) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
 	let Some(response) = super::super::super::super::Forward::Request::Fn(
 		Environment,
-		ProviderType::Enum::References,
+		ProviderType::DTOProviderType::References,
 		&document_uri,
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
@@ -56,7 +56,7 @@ pub(crate) async fn Fn(
 
 	super::super::super::super::Wire::Locations::Fn(&response)
 		.ok_or_else(|| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:"Failed to map extHost location DTOs into \
 			 Vec<Location::Struct>"
 					.to_string(),

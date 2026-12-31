@@ -1,8 +1,8 @@
 //! # LibraryMountain::RPC::Service::Commands::CommandValidation::Validate: command argument validation
 
-use super::Struct;
+use super::CommandsCommandValidation;
 
-impl Struct {
+impl CommandsCommandValidation {
 	/// Validates the argument shape of a native command before execution.
 	///
 	/// Delegates to the canonical execution-time validator
@@ -31,7 +31,7 @@ mod Test {
 	/// The handle delegates to the canonical validator for native commands.
 	#[test]
 	fn Validates_Native_Command_Arguments() {
-		let Handle = super::super::Struct::new();
+		let Handle = super::super::CommandsCommandValidation::new();
 
 		assert!(
 			Handle

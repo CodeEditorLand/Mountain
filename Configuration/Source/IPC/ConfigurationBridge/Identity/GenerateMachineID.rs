@@ -1,4 +1,4 @@
-impl Struct {
+impl IPCConfigurationBridge {
 	/// Generate a machine ID from the platform serial or UUID, falling back to
 	/// hostname plus millisecond timestamp.
 	pub(in crate::IPC::ConfigurationBridge) async fn GenerateMachineID(

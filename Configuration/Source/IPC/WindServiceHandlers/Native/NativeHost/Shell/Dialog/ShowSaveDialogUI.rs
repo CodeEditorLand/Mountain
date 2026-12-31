@@ -42,7 +42,7 @@ pub async fn Fn(
 
 	let FiltersForThread = ParseDialogFilters(&Options);
 
-	match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || -> Option<String> {
+	match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || -> Option<String> {
 		let mut Builder = Handle.dialog().file().set_title(&Title);
 
 		match DefaultPath.as_deref() {
@@ -68,7 +68,7 @@ pub async fn Fn(
 
 		Ok(None) => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"NativeHost:ShowSaveDialogUI",
 				),
 			)

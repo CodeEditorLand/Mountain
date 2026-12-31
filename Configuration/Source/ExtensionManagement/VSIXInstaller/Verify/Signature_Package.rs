@@ -42,12 +42,12 @@ use crate::ExtensionManagement::VSIXInstaller::{
 /// cannot be read, and `SignatureEntryUnlisted` when the archive carries a
 /// file entry the manifest does not list.
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
-	Manifest:&Signature_Manifest::Struct,
+	Manifest:&Signature_Manifest::VerifySignature_Manifest,
 
 	PackageBytes:&[u8],
-) -> Result<usize, InstallError::Enum> {
+) -> Result<usize, InstallError::ContractInstallError> {
 	if PackageBytes.len() as u64 != Manifest.PackageSize {
-		return Err(InstallError::Enum::SignaturePackageMismatch(format!(
+		return Err(InstallError::ContractInstallError::SignaturePackageMismatch(format!(
 			"manifest records {} bytes, package is {} bytes",
 			Manifest.PackageSize,
 			PackageBytes.len()
@@ -57,7 +57,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	let ActualPackageSHA256 = Hosted::Digest::Bytes::Fn(PackageBytes);
 
 	if !ActualPackageSHA256.eq_ignore_ascii_case(&Manifest.PackageSHA256) {
-		return Err(InstallError::Enum::SignaturePackageMismatch(format!(
+		return Err(InstallError::ContractInstallError::SignaturePackageMismatch(format!(
 			"manifest records sha256 {}, package is {}",
 			Manifest.PackageSHA256, ActualPackageSHA256
 		)));
@@ -65,7 +65,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 	let mut Archive =
 		ZipArchive::new(io::Cursor::new(PackageBytes)).map_err(|Error| {
-			InstallError::Enum::ArchiveRead(format!(
+			InstallError::ContractInstallError::ArchiveRead(format!(
 				"VSIX is not a readable zip: {Error}"
 			))
 		})?;
@@ -78,17 +78,17 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		Listed.insert(Entry.Path.as_str());
 
 		let mut ZipEntry = Archive.by_name(&Entry.Path).map_err(|_| {
-			InstallError::Enum::SignatureEntryMissing(Entry.Path.clone())
+			InstallError::ContractInstallError::SignatureEntryMissing(Entry.Path.clone())
 		})?;
 
 		if ZipEntry.is_dir() {
-			return Err(InstallError::Enum::SignatureEntryMissing(format!(
+			return Err(InstallError::ContractInstallError::SignatureEntryMissing(format!(
 				"{} is a directory in the archive but a file in the manifest",
 				Entry.Path
 			)));
 		}
 
-		let mut Hasher = Hosted::Digest::Stream::Struct::New();
+		let mut Hasher = Hosted::Digest::Stream::DigestStream::New();
 
 		let mut Total:u64 = 0;
 
@@ -96,7 +96,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 		loop {
 			let Read = ZipEntry.read(&mut Buffer).map_err(|Error| {
-				InstallError::Enum::SignatureEntryTampered(format!(
+				InstallError::ContractInstallError::SignatureEntryTampered(format!(
 					"{}: archive entry is unreadable: {Error}",
 					Entry.Path
 				))
@@ -116,7 +116,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		if Total != Entry.Size
 			|| !ActualSHA256.eq_ignore_ascii_case(&Entry.SHA256)
 		{
-			return Err(InstallError::Enum::SignatureEntryTampered(format!(
+			return Err(InstallError::ContractInstallError::SignatureEntryTampered(format!(
 				"{}: manifest records {} bytes / sha256 {}, archive has {} bytes / sha256 {}",
 				Entry.Path, Entry.Size, Entry.SHA256, Total, ActualSHA256
 			)));
@@ -127,7 +127,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 	for Index in 0..Archive.len() {
 		let ZipEntry = Archive.by_index(Index).map_err(|Error| {
-			InstallError::Enum::ArchiveRead(format!(
+			InstallError::ContractInstallError::ArchiveRead(format!(
 				"archive entry {Index} is unreadable: {Error}"
 			))
 		})?;
@@ -139,14 +139,14 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		let Name = ZipEntry
 			.name()
 			.map_err(|Error| {
-				InstallError::Enum::ArchiveRead(format!(
+				InstallError::ContractInstallError::ArchiveRead(format!(
 					"archive entry {Index} has no readable name: {Error}"
 				))
 			})?
 			.to_string();
 
 		if !Listed.contains(Name.as_str()) {
-			return Err(InstallError::Enum::SignatureEntryUnlisted(Name));
+			return Err(InstallError::ContractInstallError::SignatureEntryUnlisted(Name));
 		}
 	}
 

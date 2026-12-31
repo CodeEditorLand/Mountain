@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::GetDecoration: GetDecoration
 
-impl Struct {
+impl DecorationsDecorationsState {
 	/// Return the JSON decoration value for a URI, or `None` when not set.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn GetDecoration(&self, URI:&str) -> Option<Value> {
@@ -25,4 +25,4 @@ use serde_json::Value;
 
 use crate::dev_log;
 
-use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::DecorationsDecorationsState;

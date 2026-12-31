@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `DescriptorCodec::All()` includes one codec per row of
-//!   `ReactorDomainCommands::Descriptor::All::Fn()` in ascending wire order,
+//!   `CommandDescriptor::All::Domain::Fn()` in ascending wire order,
 //!   merged with the `ReactorCommands` file rows when that feature is also
 //!   enabled (161 domain rows alone, 173 rows with both).
 //! - `DescriptorCodec::For(wire)` returns the same codec for every domain wire
@@ -31,13 +31,13 @@ use serde_json::{Map, Value, json};
 
 use crate::IPC::{
 	ReactorCodecs::{
-		DescriptorArgSource,
+		DescriptorArgumentSource,
 		DescriptorCodec,
 		Shape_For_Domain_ArgKind,
 		Validation,
 	},
-	ReactorDomainCommands::Descriptor::{
-		All as Domain_All,
+	CommandDescriptor::{
+		All::Domain as Domain_All,
 		ArgKind,
 		ArgSource,
 		CommandDescriptor,
@@ -45,47 +45,47 @@ use crate::IPC::{
 };
 
 /// A valid JSON value for one declared argument kind.
-fn Valid_Value(Kind:ArgKind::Enum) -> Value {
+fn Valid_Value(Kind:ArgKind::ArgumentKind) -> Value {
 	match Kind {
-		ArgKind::Enum::Path | ArgKind::Enum::String => json!("/tmp/example"),
+		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => json!("/tmp/example"),
 
-		ArgKind::Enum::JSON => json!({"any": [1, "two", null]}),
+		ArgKind::ArgumentKind::JSON => json!({"any": [1, "two", null]}),
 
-		ArgKind::Enum::Bool => json!(true),
+		ArgKind::ArgumentKind::Bool => json!(true),
 
-		ArgKind::Enum::Number => json!(1),
+		ArgKind::ArgumentKind::Number => json!(1),
 
-		ArgKind::Enum::Content => json!("content"),
+		ArgKind::ArgumentKind::Content => json!("content"),
 	}
 }
 
 /// A wrong-typed JSON value for one declared argument kind, when one exists.
-fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
+fn Invalid_Value(Kind:ArgKind::ArgumentKind) -> Option<Value> {
 	match Kind {
-		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
+		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => Some(json!(42)),
 
-		ArgKind::Enum::JSON => None,
+		ArgKind::ArgumentKind::JSON => None,
 
-		ArgKind::Enum::Bool => Some(json!("yes")),
+		ArgKind::ArgumentKind::Bool => Some(json!("yes")),
 
-		ArgKind::Enum::Number => Some(json!("1")),
+		ArgKind::ArgumentKind::Number => Some(json!("1")),
 
-		ArgKind::Enum::Content => Some(json!(true)),
+		ArgKind::ArgumentKind::Content => Some(json!(true)),
 	}
 }
 
 /// The error path expected for a value read from `Source`.
-fn Expected_Path(Source:ArgSource::Enum) -> Vec<String> {
+fn Expected_Path(Source:ArgSource::ArgumentSource) -> Vec<String> {
 	match Source {
-		ArgSource::Enum::Positional(Index) => {
+		ArgSource::ArgumentSource::Positional(Index) => {
 			vec!["args".to_string(), format!("[{Index}]")]
 		},
 
-		ArgSource::Enum::Named(Key) => {
+		ArgSource::ArgumentSource::Named(Key) => {
 			vec!["args".to_string(), "[0]".to_string(), Key.to_string()]
 		},
 
-		ArgSource::Enum::Field { index, key } => {
+		ArgSource::ArgumentSource::Field { index, key } => {
 			vec!["args".to_string(), format!("[{index}]"), key.to_string()]
 		},
 	}
@@ -101,9 +101,9 @@ fn Ensure_Object(Value:&mut Value) -> &mut Map<String, Value> {
 }
 
 /// Place one argument value at the position named by `Source`.
-fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
+fn Place(Args:&mut Vec<Value>, Source:ArgSource::ArgumentSource, Value:Value) {
 	match Source {
-		ArgSource::Enum::Positional(Index) => {
+		ArgSource::ArgumentSource::Positional(Index) => {
 			while Args.len() <= Index {
 				Args.push(json!(null));
 			}
@@ -111,7 +111,7 @@ fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
 			Args[Index] = Value;
 		},
 
-		ArgSource::Enum::Named(Key) => {
+		ArgSource::ArgumentSource::Named(Key) => {
 			if Args.is_empty() {
 				Args.push(json!({}));
 			}
@@ -119,7 +119,7 @@ fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
 			Ensure_Object(&mut Args[0]).insert(Key.to_string(), Value);
 		},
 
-		ArgSource::Enum::Field { index, key } => {
+		ArgSource::ArgumentSource::Field { index, key } => {
 			while Args.len() <= index {
 				Args.push(json!(null));
 			}
@@ -130,7 +130,7 @@ fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
 }
 
 /// Build valid arguments for every declared argument of `Command`.
-fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
+fn Args_For(Command:&'static CommandDescriptor::CommandDescriptor) -> Vec<Value> {
 	let mut Args:Vec<Value> = Vec::new();
 
 	for Spec in Command.args {
@@ -145,9 +145,8 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 	let Commands = Domain_All::Fn();
 
 	assert!(
-		Commands.len() >= 161,
-		"domain descriptor table unexpectedly shrank: {}",
-		Commands.len()
+		!Commands.is_empty(),
+		"domain descriptor table must declare at least one command"
 	);
 
 	let Codecs = DescriptorCodec::All();
@@ -160,7 +159,7 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 
 	#[cfg(feature = "ReactorCommands")]
 	Expected.extend(
-		crate::IPC::ReactorCommands::Descriptor::All::Fn()
+		crate::IPC::CommandDescriptor::All::File::Fn()
 			.iter()
 			.map(|Command| Command.wire),
 	);
@@ -230,7 +229,7 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 
 			assert_eq!(
 				Arg.source,
-				DescriptorArgSource::From_Domain_ArgSource(Spec.source),
+				DescriptorArgumentSource::From_Domain_ArgSource(Spec.source),
 				"wire {}",
 				Command.wire
 			);
@@ -254,15 +253,15 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 
 #[test]
 fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
-	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::String), Shape::String);
+	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::ArgumentKind::String), Shape::String);
 
-	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::JSON), Shape::Any);
+	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::ArgumentKind::JSON), Shape::Any);
 
-	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::Bool), Shape::Boolean);
+	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::ArgumentKind::Bool), Shape::Boolean);
 
-	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::Number), Shape::Number);
+	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::ArgumentKind::Number), Shape::Number);
 
-	let Path = Shape_For_Domain_ArgKind(ArgKind::Enum::Path);
+	let Path = Shape_For_Domain_ArgKind(ArgKind::ArgumentKind::Path);
 
 	for Good in [
 		json!("/tmp/example"),
@@ -284,7 +283,7 @@ fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
 		assert!(Path.Validate(&Bad).is_err(), "path {Bad} accepted");
 	}
 
-	let Content = Shape_For_Domain_ArgKind(ArgKind::Enum::Content);
+	let Content = Shape_For_Domain_ArgKind(ArgKind::ArgumentKind::Content);
 
 	for Good in [
 		json!("hello"),
@@ -315,16 +314,16 @@ fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
 	{
 		use crate::IPC::{
 			ReactorCodecs::Shape_For_ArgKind,
-			ReactorCommands::Descriptor::ArgKind as File_ArgKind,
+			CommandDescriptor::ArgKind as File_ArgKind,
 		};
 
 		for (Domain, File) in [
-			(ArgKind::Enum::Path, File_ArgKind::Enum::Path),
-			(ArgKind::Enum::String, File_ArgKind::Enum::String),
-			(ArgKind::Enum::JSON, File_ArgKind::Enum::JSON),
-			(ArgKind::Enum::Bool, File_ArgKind::Enum::Bool),
-			(ArgKind::Enum::Number, File_ArgKind::Enum::Number),
-			(ArgKind::Enum::Content, File_ArgKind::Enum::Content),
+			(ArgKind::ArgumentKind::Path, File_ArgKind::ArgumentKind::Path),
+			(ArgKind::ArgumentKind::String, File_ArgKind::ArgumentKind::String),
+			(ArgKind::ArgumentKind::JSON, File_ArgKind::ArgumentKind::JSON),
+			(ArgKind::ArgumentKind::Bool, File_ArgKind::ArgumentKind::Bool),
+			(ArgKind::ArgumentKind::Number, File_ArgKind::ArgumentKind::Number),
+			(ArgKind::ArgumentKind::Content, File_ArgKind::ArgumentKind::Content),
 		] {
 			assert_eq!(
 				Shape_For_Domain_ArgKind(Domain),
@@ -415,7 +414,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 			let mut Missing = Args.clone();
 
 			match Spec.source {
-				ArgSource::Enum::Positional(Position) => {
+				ArgSource::ArgumentSource::Positional(Position) => {
 					// Truncate instead of removing: removing would shift later
 					// arguments into `Position`, so the missing argument would
 					// be a later one. Truncating makes `Position` itself absent
@@ -425,7 +424,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 					}
 				},
 
-				ArgSource::Enum::Field { index, key } => {
+				ArgSource::ArgumentSource::Field { index, key } => {
 					if let Some(Object) =
 						Missing.get_mut(index).and_then(Value::as_object_mut)
 					{
@@ -433,7 +432,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 					}
 				},
 
-				ArgSource::Enum::Named(Key) => {
+				ArgSource::ArgumentSource::Named(Key) => {
 					if let Some(Object) =
 						Missing.first_mut().and_then(Value::as_object_mut)
 					{

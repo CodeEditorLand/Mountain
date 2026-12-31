@@ -3,7 +3,7 @@
 /// A single breakpoint stored in Mountain's debug state. Mirrors the
 /// shape VS Code's `debug:addBreakpoints` IPC argument carries.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct DebugBreakpointEntryRowType {
 	/// Opaque identifier assigned by VS Code (a UUID string).
 	pub id:String,
 

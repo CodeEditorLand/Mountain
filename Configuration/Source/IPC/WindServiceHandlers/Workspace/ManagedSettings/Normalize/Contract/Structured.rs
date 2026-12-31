@@ -38,4 +38,4 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) c
 	("telemetry.headers", Encode::StringMap),
 ];
 
-use super::Encode::Enum as Encode;
+use super::Encode::ContractEncode as Encode;

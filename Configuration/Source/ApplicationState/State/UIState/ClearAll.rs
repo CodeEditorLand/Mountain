@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::UIState::ClearAll: ClearAll
 
 #[cfg(not(feature = "ReactorUIState"))]
-impl Struct {
+impl StateUIState {
 	/// Clears all pending user interface requests.
 	pub fn ClearAll(&self) {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
@@ -13,7 +13,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorUIState")]
-impl Struct {
+impl StateUIState {
 	/// Clears all pending user interface requests.
 	///
 	/// # Reactor mode
@@ -38,5 +38,5 @@ use parking_lot::Mutex;
 #[cfg(not(feature = "ReactorUIState"))]
 use Common::Error::Common as Error_Common;
 
-use crate::{ApplicationState::State::UIState::Struct, dev_log};
+use crate::{ApplicationState::State::UIState::StateUIState, dev_log};
 

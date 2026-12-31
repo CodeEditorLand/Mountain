@@ -4,7 +4,7 @@
 /// without a `Error::Common::Enum` cast. Flattened to String at the handler
 /// boundary.
 #[derive(Debug, thiserror::Error)]
-pub enum Enum {
+pub enum ContractInstallError {
 	/// The VSIX path does not exist.
 	#[error("VSIX path '{0}' does not exist")]
 	SourceMissing(PathBuf),
@@ -112,6 +112,6 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	dev_log,
 };

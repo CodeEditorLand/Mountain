@@ -36,7 +36,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 	let runtime = Sync.runtime.clone();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut interval = interval(Duration::from_secs(10));
 
 		loop {
@@ -74,7 +74,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let EmitEnabled =
 		Hosted::Environment::Read::String("LAND_PERF_EMIT").is_some();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut interval = interval(Duration::from_secs(10));
 
 		loop {
@@ -165,7 +165,7 @@ mod Test {
 	use serde_json::Value;
 
 	use super::RefreshPerformance::Fn as RefreshPerformance;
-	use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
+	use crate::IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats;
 }
 
 use std::{
@@ -178,6 +178,6 @@ use tauri::Emitter;
 use tokio::time::interval;
 
 use crate::IPC::{
-	AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-	WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync,
+	AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
+	WindAdvancedSync::UI::WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 };

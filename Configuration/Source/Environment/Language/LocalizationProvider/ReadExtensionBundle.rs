@@ -8,7 +8,7 @@ pub(crate) async fn Fn(
 	ExtensionID:&str,
 
 	Locale:&str,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	let Extension =
 		match Environment.GetExtension(ExtensionID.to_string()).await {
 			Ok(Some(Extension)) => Extension,
@@ -53,7 +53,7 @@ pub(crate) async fn Fn(
 				}),
 			)
 			.map_err(|Error| {
-				Error_Common::Enum::SerializationError {
+				Error_Common::ErrorCommon::SerializationError {
 					Description:format!(
 						"Localization bundle '{}': {}",
 						Path.display(),
@@ -68,9 +68,9 @@ pub(crate) async fn Fn(
 }
 
 use Common::{
-	Environment::Values::Trait as _,
+	Environment::Values::EnvironmentValues as _,
 	Error::Common as Error_Common,
-	ExtensionManagement::Trait as _,
+	ExtensionManagement::ContractExtensionManagement as _,
 	Localization,
 };
 
@@ -82,6 +82,6 @@ use url::Url;
 
 use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState;
 
 use super::ExtensionLocation;

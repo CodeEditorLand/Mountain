@@ -36,7 +36,7 @@
 /// Pushing a new entry truncates forward history.
 #[cfg(not(feature = "ReactorNavigation"))]
 #[derive(Clone)]
-pub struct Struct {
+pub struct NavigationHistoryNavigationHistoryStateRow {
 	/// The stack and its cursor under one lock.
 	Inner:Arc<Mutex<History>>,
 }
@@ -47,7 +47,7 @@ pub struct Struct {
 /// navigation-history reactor that solely owns the aggregate.
 #[cfg(feature = "ReactorNavigation")]
 #[derive(Clone)]
-pub struct Struct {
+pub struct NavigationHistoryNavigationHistoryStateRow {
 	/// Handle to the navigation-history reactor.
 	Handle:super::Reactor::Handle::Handle,
 }
@@ -69,7 +69,7 @@ pub mod Clear;
 pub mod GetStack;
 
 #[cfg(all(test, not(feature = "ReactorNavigation")))]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Test-only access to the shared history guard for invariant checks.
 	pub(crate) fn Test_Inner(&self) -> &Arc<Mutex<History>> { &self.Inner }
 }
@@ -82,6 +82,6 @@ use parking_lot::Mutex;
 
 #[cfg(not(feature = "ReactorNavigation"))]
 use crate::{
-	ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History,
+	ApplicationState::State::FeatureState::Editor::NavigationHistory::History::NavigationHistoryHistory as History,
 	dev_log,
 };

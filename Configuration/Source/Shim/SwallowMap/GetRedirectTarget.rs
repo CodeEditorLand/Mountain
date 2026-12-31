@@ -12,16 +12,16 @@
 //! - Delegates rule matching to `Decide::Fn`.
 
 /// Get the redirect target for a method.
-pub fn Fn(method:&str) -> RedirectTarget::Enum {
+pub fn Fn(method:&str) -> RedirectTarget::SwallowMapRedirectTarget {
 	let (action, Target) = Decide::Fn(method);
 
 	if matches!(
 		action,
-		SwallowAction::Enum::Swallow | SwallowAction::Enum::Mixed
+		SwallowAction::SwallowMapSwallowAction::Swallow | SwallowAction::SwallowMapSwallowAction::Mixed
 	) {
 		Target
 	} else {
-		RedirectTarget::Enum::None
+		RedirectTarget::SwallowMapRedirectTarget::None
 	}
 }
 

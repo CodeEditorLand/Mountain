@@ -48,7 +48,7 @@
 /// Scanned extensions containing discovered extension metadata.
 #[cfg(not(feature = "ReactorExtensionState"))]
 #[derive(Clone)]
-pub struct Struct {
+pub struct ExtensionStateScannedExtensionsRow {
 	/// Scanned extensions by identifier.
 	pub ScannedExtensions:Arc<BBTreeMap<String, ExtensionDescriptionStateDTO>>,
 }
@@ -60,7 +60,7 @@ pub struct Struct {
 /// the latest immutable snapshot; writes are typed commands.
 #[cfg(feature = "ReactorExtensionState")]
 #[derive(Clone)]
-pub struct Struct {
+pub struct ExtensionStateScannedExtensionsRow {
 	/// Handle to the scanned extensions reactor; reads mirror `BBTreeMap` over
 	/// the latest immutable snapshot and writes are typed commands.
 	pub ScannedExtensions:Reactor::Handle::Handle,
@@ -96,6 +96,6 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	dev_log,
 };

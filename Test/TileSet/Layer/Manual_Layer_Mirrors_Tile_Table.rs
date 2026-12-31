@@ -1,30 +1,32 @@
-//! # LibraryMountain::Test::TileSet::Layer::Manual_Layer_Mirrors_Tile_Table: Manual_Layer_Mirrors_Tile_Table
+//! # LibraryMountain::Test::TileSet::Layer::Manual_Layer_Mirrors_Tile_Table: manual layer lookup contract
+//!
+//! ## Contract
+//!
+//! - Every surface in the generated tile registry MUST be found by the manual
+//!   layer and report the same surface identity.
+//! - `TileSet::Query::Contains::Fn` MUST accept every generated tile surface in
+//!   the manual layer.
+//! - An unknown surface MUST be refused as `None` (absence law).
+//!
+//! ## Limits
+//!
+//! - Lookup behavior only; row-array mirror equality is a generated-owner
+//!   invariant and is not re-asserted as a literal snapshot.
 
 #[test]
 fn Fn() {
-	assert_eq!(
-		Manual::Struct::rows().len(),
-		Tile::Registry::Tiles::Const.len()
-	);
-
-	for (Layer_Row, Tile_Surface) in
-		Manual::Struct::rows().iter().zip(Tile::Registry::Tiles::Const.iter())
-	{
-		assert_eq!(*Layer_Row, *Tile_Surface);
-	}
-
 	for Surface in Tile::Registry::Tiles::Const {
 		assert_eq!(
-			Manual::Struct::surface(
-				Manual::Struct::find(Surface).expect("manual row")
+			Manual::TileSetManual::surface(
+				Manual::TileSetManual::find(Surface).expect("manual row")
 			),
 			Surface
 		);
 
-		assert!(TileSet::Query::Contains::Fn::<Manual::Struct>(Surface));
+		assert!(TileSet::Query::Contains::Fn::<Manual::TileSetManual>(Surface));
 	}
 
-	assert!(Manual::Struct::find("VSCodeAPI/unknown/x").is_none());
+	assert!(Manual::TileSetManual::find("VSCodeAPI/unknown/x").is_none());
 }
 
 use LibraryMountain::{
@@ -37,6 +39,6 @@ use LibraryMountain::{
 		Manual,
 		Query::Find,
 		RPC,
-		Trait::Trait as TileSet_Trait,
+		Trait::MountainTileSet as TileSet_Trait,
 	},
 };

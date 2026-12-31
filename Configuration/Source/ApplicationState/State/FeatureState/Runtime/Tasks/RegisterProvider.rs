@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::RegisterProvider: RegisterProvider
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Registers an extHost task provider handle and its task type.
 	pub fn RegisterProvider(&self, handle:u32, task_type:&str) {
 		let _ = self.Registrations.Release_Task(u64::from(handle));
@@ -36,7 +36,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Registers an extHost task provider handle and its task type.
 	///
 	/// # Reactor mode
@@ -78,6 +78,6 @@ use std::sync::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow,
 	dev_log,
 };

@@ -1,4 +1,4 @@
-impl Struct {
+impl AdvancedFeaturesFeatures {
 	/// Count one sent or received message and update the running mean
 	/// processing time.
 	pub async fn RecordMessageStatistics(

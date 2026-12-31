@@ -119,7 +119,7 @@ fn Registry() -> Result<Vec<String>, Failure> {
 
 /// Answers the `commands` form: workbench commands when reachable, else the
 /// Mountain registry.
-pub fn Fn(Request:&Request::Struct) -> String {
+pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 	let Mode = match &Request.JSON {
 		Some(JSON) => {
 			JSON.get("source")

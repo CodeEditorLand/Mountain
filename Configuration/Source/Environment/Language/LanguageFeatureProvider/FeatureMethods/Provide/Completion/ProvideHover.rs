@@ -40,11 +40,11 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Position::Struct,
-) -> Result<Option<HoverResult::Struct>, Error_Common::Enum> {
+	position_dto:Position::DTOPosition,
+) -> Result<Option<HoverResult::DTOHoverResult>, Error_Common::ErrorCommon> {
 	let Some(response) = super::super::super::super::Forward::Request::Fn(
 		Environment,
-		ProviderType::Enum::Hover,
+		ProviderType::DTOProviderType::Hover,
 		&document_uri,
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
@@ -57,7 +57,7 @@ pub(crate) async fn Fn(
 	};
 
 	serde_json::from_value(response).map_err(|error| {
-		Error_Common::Enum::SerializationError {
+		Error_Common::ErrorCommon::SerializationError {
 			Description:format!(
 				"Failed to deserialize HoverResult::Struct: {}",
 				error

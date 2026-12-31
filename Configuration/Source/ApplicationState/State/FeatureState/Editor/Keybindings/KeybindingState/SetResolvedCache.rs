@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::SetResolvedCache: SetResolvedCache
 
 #[cfg(not(feature = "ReactorKeybindings"))]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Cache a resolved rule list under the stamp it was built from.
 	pub fn SetResolvedCache(
 		&self,
@@ -16,7 +16,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorKeybindings")]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Cache a resolved rule list under the stamp it was built from.
 	///
 	/// # Reactor mode
@@ -47,9 +47,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
-		KeybindingState::Struct,
-		ResolvedKeybindingCache::Struct as ResolvedKeybindingCache,
-		ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+		KeybindingState::KeybindingsKeybindingStateRow,
+		ResolvedKeybindingCache::KeybindingsResolvedKeybindingCache as ResolvedKeybindingCache,
+		ResolvedKeybindingStamp::KeybindingsResolvedKeybindingStamp as ResolvedKeybindingStamp,
 	},
 	dev_log,
 };

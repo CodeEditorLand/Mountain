@@ -90,10 +90,10 @@ use url::Url;
 
 use crate::ApplicationState::{
 	DTO::{
-		Surface::WindowStateDTO::Struct as WindowStateDTO,
-		Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+		Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	},
-	State::WorkspaceState::WorkspaceState::Struct as WorkspaceState,
+	State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState,
 };
 
 fn Folder(Name:&str, Index:usize) -> WorkSpaceFolderStateDTO {

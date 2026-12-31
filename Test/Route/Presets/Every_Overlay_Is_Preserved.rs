@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	for (Overlay, Implication) in Common::Domain::Route::Overlays::Const {
-		match Implication {
+	for Row in Common::Domain::Route::Overlays::Const {
+		match Row.Preset {
 			Some(PresetName) => {
-				let Route = Lookup::Overlay_Route::Fn(Overlay)
-					.unwrap_or_else(|| panic!("overlay {Overlay} must map"));
+				let Route = Lookup::Overlay_Route::Fn(Row.Name)
+					.unwrap_or_else(|| panic!("overlay {} must map", Row.Name));
 
 				assert_eq!(Route.Route, PresetName);
 
@@ -15,8 +15,9 @@ fn Fn() {
 
 			None => {
 				assert!(
-					Lookup::Overlay_Route::Fn(Overlay).is_none(),
-					"tier-only overlay {Overlay} must leave the route unchanged"
+					Lookup::Overlay_Route::Fn(Row.Name).is_none(),
+					"tier-only overlay {} must leave the route unchanged",
+					Row.Name
 				);
 			},
 		}
@@ -40,7 +41,7 @@ fn Fn() {
 		assert!(
 			Common::Domain::Route::Overlays::Const
 				.iter()
-				.any(|Row| Row.0 == Existing),
+				.any(|Row| Row.Name == Existing),
 			"overlay {Existing} must be preserved"
 		);
 	}

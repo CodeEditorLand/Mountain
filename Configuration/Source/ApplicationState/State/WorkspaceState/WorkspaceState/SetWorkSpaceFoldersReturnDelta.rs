@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::SetWorkSpaceFoldersReturnDelta: SetWorkSpaceFoldersReturnDelta
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
-impl Struct {
+impl WorkspaceStateWorkspaceStateRow {
 	/// Atomically replace the workspace folders and return the (added, removed)
 	/// delta. `added` contains every folder present in the new list but not the
 	/// old one; `removed` contains every folder present in the old list but not
@@ -52,7 +52,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorWorkspaceState")]
-impl Struct {
+impl WorkspaceStateWorkspaceStateRow {
 	/// Atomically replace the workspace folders and return the (added, removed)
 	/// delta. `added` contains every folder present in the new list but not the
 	/// old one; `removed` contains every folder present in the old list but not
@@ -97,10 +97,10 @@ use parking_lot::Mutex;
 use crate::{
 	ApplicationState::{
 		DTO::{
-			Surface::WindowStateDTO::Struct as WindowStateDTO,
-			Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+			Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		},
-		State::WorkspaceState::WorkspaceState::Struct,
+		State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 	},
 	dev_log,
 };

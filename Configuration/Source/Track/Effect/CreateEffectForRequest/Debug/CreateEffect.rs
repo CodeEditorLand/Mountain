@@ -44,8 +44,9 @@ pub fn Fn<R:Runtime>(
 	// refused on that path (inline adapters are stock-owned there). Non-native
 	// shells keep the full fallback.
 	if MethodName == "debug.dap-response"
-		|| crate::MainThreadOwnership::Row(MethodName)
-			.is_some_and(|(_, _, MountainForward, _)| !MountainForward)
+		|| crate::MainThreadOwnership::Row(MethodName).is_some_and(|Row| {
+			!crate::MainThreadOwnership::Mountain_Forward(Row)
+		})
 	{
 		if let Err(Why) =
 			crate::Environment::Runtime::DebugProvider::AdmitDebugFallback(MethodName)
@@ -127,7 +128,7 @@ pub fn Fn<R:Runtime>(
 				.await;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -136,7 +137,7 @@ pub fn Fn<R:Runtime>(
 
 		"Debug.Start" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Trait> =
+				let provider:Arc<dyn Debug::ContractDebug> =
 					run_time.Environment.Require();
 
 				let folder_uri_str = StrAt(&Parameters, 0);
@@ -162,7 +163,7 @@ pub fn Fn<R:Runtime>(
 
 		"Debug.RegisterConfigurationProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Trait> =
+				let provider:Arc<dyn Debug::ContractDebug> =
 					run_time.Environment.Require();
 
 				let debug_type = StringAtOr(&Parameters, 0, "node");
@@ -187,7 +188,7 @@ pub fn Fn<R:Runtime>(
 
 		"Debug.Stop" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Trait> =
+				let provider:Arc<dyn Debug::ContractDebug> =
 					run_time.Environment.Require();
 
 				let SessionID = StringAt(&Parameters, 0);
@@ -205,7 +206,7 @@ pub fn Fn<R:Runtime>(
 		// handle, extensionId): register under the extension-host handle.
 		"registerDebugConfigurationProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Trait> =
+				let provider:Arc<dyn Debug::ContractDebug> =
 					run_time.Environment.Require();
 
 				let debug_type = StringAtOr(&Parameters, 0, "node");
@@ -268,7 +269,7 @@ pub fn Fn<R:Runtime>(
 						)));
 
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:Debug",
 							),
 						)
@@ -288,7 +289,7 @@ pub fn Fn<R:Runtime>(
 		// type, handle).
 		"registerDebugAdapterDescriptorFactory" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Trait> =
+				let provider:Arc<dyn Debug::ContractDebug> =
 					run_time.Environment.Require();
 
 				let debug_type = StringAtOr(&Parameters, 0, "node");
@@ -314,7 +315,7 @@ pub fn Fn<R:Runtime>(
 		// session was created.
 		"startDebugging" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Trait> =
+				let provider:Arc<dyn Debug::ContractDebug> =
 					run_time.Environment.Require();
 
 				let FolderText = match Parameters.get(0) {
@@ -368,14 +369,14 @@ pub fn Fn<R:Runtime>(
 		// MainThreadDebugServiceShape.$stopDebugging(sessionId).
 		"stopDebugging" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Trait> =
+				let provider:Arc<dyn Debug::ContractDebug> =
 					run_time.Environment.Require();
 
 				let session_id = StringAt(&Parameters, 0);
 
 				if session_id.is_empty() {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Debug",
 						),
 					);
@@ -393,7 +394,7 @@ pub fn Fn<R:Runtime>(
 		// args): forward the DAP command to the running session.
 		"customDebugAdapterRequest" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Trait> =
+				let provider:Arc<dyn Debug::ContractDebug> =
 					run_time.Environment.Require();
 
 				let session_id = StringAt(&Parameters, 0);
@@ -419,7 +420,7 @@ pub fn Fn<R:Runtime>(
 
 				if BreakpointID.is_empty() {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Debug",
 						),
 					);
@@ -496,7 +497,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -519,7 +520,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.Debug
 					.GetDebugSession(&SessionID)
-					.map(|Entry| Entry.SideCarIdentifier)
+					.map(|Entry| Entry.Body.SideCarIdentifier)
 					.unwrap_or_else(|| "cocoon-main".to_string());
 
 				crate::Environment::DebugProvider::Helpers::ObserveDAPMessage::Fn(
@@ -544,7 +545,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -566,7 +567,7 @@ pub fn Fn<R:Runtime>(
 					.unwrap_or_default();
 
 				let mut Entries:Vec<
-					crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct,
+					crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::DebugBreakpointEntryRowType,
 				> = Vec::new();
 
 				let mut SkyBreakpoints:Vec<Value> = Vec::new();
@@ -613,7 +614,7 @@ pub fn Fn<R:Runtime>(
 								.unwrap_or(true);
 
 							Entries.push(
-								crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct {
+								crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::DebugBreakpointEntryRowType {
 									id:ID.clone(),
 									kind:"source".to_string(),
 									uri:URIText_.clone(),
@@ -674,7 +675,7 @@ pub fn Fn<R:Runtime>(
 						};
 
 						Entries.push(
-							crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct {
+							crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::DebugBreakpointEntryRowType {
 								id:ID.to_string(),
 								kind:Kind.clone(),
 								uri:String::new(),
@@ -759,7 +760,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -930,7 +931,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -995,7 +996,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1069,7 +1070,7 @@ pub fn Fn<R:Runtime>(
 
 				// An inline adapter exit ends the session through the same
 				// teardown path the spawned/connected adapter readers use.
-				let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
+				let IPCProvider:Arc<dyn Common::IPC::Provider::IPCProviderTrait> =
 					run_time.Environment.Require();
 
 				crate::Environment::DebugProvider::Helpers::HandleAdapterExit::Fn(
@@ -1084,7 +1085,7 @@ pub fn Fn<R:Runtime>(
 				.await;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1137,15 +1138,15 @@ pub fn Fn<R:Runtime>(
 						)
 					);
 
-					let Sidecar = Session.SideCarIdentifier.clone();
+					let Sidecar = Session.Body.SideCarIdentifier.clone();
 
 					let DTO = json!({
 						"id": SessionID,
 						"name": Name,
-						"type": Session.DebugType,
+						"type": Session.Body.DebugType,
 					});
 
-					let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
+					let IPCProvider:Arc<dyn Common::IPC::Provider::IPCProviderTrait> =
 						run_time.Environment.Require();
 
 					M!(IPCProvider
@@ -1171,7 +1172,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1205,7 +1206,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1231,7 +1232,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1268,7 +1269,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1294,7 +1295,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1332,7 +1333,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1354,7 +1355,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1390,7 +1391,7 @@ pub fn Fn<R:Runtime>(
 					.await;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1423,7 +1424,7 @@ pub fn Fn<R:Runtime>(
 					.await;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Debug",
 					),
 				)
@@ -1438,9 +1439,9 @@ use std::sync::Arc;
 
 use Common::{
 	Debug,
-	Debug::Trait as _,
-	Environment::Requires::Trait as _,
-	IPC::Provider::Trait as _,
+	Debug::ContractDebug as _,
+	Environment::Requires::EnvironmentRequires as _,
+	IPC::Provider::IPCProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -1456,7 +1457,7 @@ use crate::{
 				StringAtOr::Fn as StringAtOr,
 			},
 		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

@@ -18,4 +18,4 @@ pub(in super::super) async fn Fn(
 		.map_err(|Error| Error.to_string())
 }
 
-use Common::Secret::Provider::Trait as _;
+use Common::Secret::Provider::SecretProviderTrait as _;

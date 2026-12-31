@@ -11,7 +11,7 @@ pub async fn Fn(
 	let _ = crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Write_Text(&Text);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(Reason),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(Reason),
 	)
 }
 

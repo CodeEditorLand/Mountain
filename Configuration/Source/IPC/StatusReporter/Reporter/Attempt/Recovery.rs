@@ -23,7 +23,7 @@
 /// # Errors
 /// Returns a string error when the health-monitor lock is poisoned, `dispose`
 /// fails or `initialize` fails.
-pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
+pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 	// The guard is released before the awaits below: a std MutexGuard is not
 	// Send, and holding it across `Server.initialize().await` made the
 	// enclosing Tauri command future non-Send.
@@ -82,4 +82,4 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 use std::sync::atomic::Ordering;
 
-use crate::{IPC::StatusReporter::Reporter::Struct, dev_log};
+use crate::{IPC::StatusReporter::Reporter::StatusReporterReporter, dev_log};

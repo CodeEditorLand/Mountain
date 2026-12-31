@@ -1,8 +1,8 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Quota::QuotaError: leaf
 
 /// Builds the quota error for a refused write.
-pub(crate) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
-	Error_Common::Enum::InvalidArgument {
+pub(crate) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::ErrorCommon {
+	Error_Common::ErrorCommon::InvalidArgument {
 		ArgumentName:ArgumentName.to_string(),
 
 		Reason,
@@ -21,7 +21,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use async_trait::async_trait;
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};

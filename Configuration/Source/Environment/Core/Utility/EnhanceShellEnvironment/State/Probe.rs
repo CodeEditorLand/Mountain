@@ -5,7 +5,7 @@
 /// open, `.env.Land` probing); [`Probe::Finish`] joins it with a bounded
 /// deadline and merges the result into `std::env`. The child is an owned
 /// `Hosted::Process::Child`; dropping an unsettled probe terminates its tree.
-pub struct Struct {
+pub struct StateProbe {
 	/// Spawned interactive shell process.
 	pub(crate) Child:Hosted::Process::Child,
 

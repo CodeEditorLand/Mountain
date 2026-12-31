@@ -8,7 +8,7 @@ use std::{
 use serde_json::Value;
 
 use crate::IPC::{
-	AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 	WindAdvancedSync::{
 		Operations::StartPerformanceMonitoring::RefreshPerformance::Fn as RefreshPerformance,
 		UI::WindAdvancedSync::Reactor::PerformanceStats::Handle::Handle as PerformanceStatsHandle,

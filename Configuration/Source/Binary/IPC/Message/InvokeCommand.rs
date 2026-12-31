@@ -42,7 +42,7 @@ pub async fn MountainIPCInvoke(
 	// The correlation id is a sibling of `method`/`params` on the wire, never
 	// an element of `params` - it must not reach the handler's positional
 	// array.
-	let Transport = TauriRendererTransport::Struct::New(app_handle);
+	let Transport = TauriRendererTransport::TransportTauriRendererTransport::New(app_handle);
 
 	#[cfg(feature = "ReactorObservation")]
 	let ObservedMethod = method.clone();

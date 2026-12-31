@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Clear: Clear
 
-impl Struct {
+impl SurfaceTreeViews {
 	/// Clears all active tree views.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Clear(&self) {
@@ -39,8 +39,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
-		State::FeatureState::Surface::TreeViews::Struct,
+		DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
+		State::FeatureState::Surface::TreeViews::SurfaceTreeViews,
 	},
 	dev_log,
 };

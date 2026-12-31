@@ -2,7 +2,7 @@
 
 /// One registered extension file-system provider.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct TypesRegistration {
 	/// URI scheme served by this provider (normalized lowercase).
 	pub Scheme:String,
 

@@ -2,7 +2,7 @@
 
 /// Adds one version row to `Out` when its version string is safe.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Out:&mut Vec<Version_Candidate::Struct>,
+	Out:&mut Vec<Version_Candidate::CandidateVersion_Candidate>,
 
 	Version:&str,
 
@@ -45,7 +45,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	let (Signature, Translations) = Version_Assets::Fn(Row);
 
-	Out.push(Version_Candidate::Struct {
+	Out.push(Version_Candidate::CandidateVersion_Candidate {
 		Version:Version.to_string(),
 		TargetPlatform,
 		Download,

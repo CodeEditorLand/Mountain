@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::MarkReady: MarkReady
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Marks the webview `id` ready; answers whether the id was present.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn MarkReady(&self, id:&str) -> bool {
@@ -28,8 +28,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-		State::FeatureState::Surface::Webviews::WebviewState::Struct,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewState::WebviewsWebviewState,
 	},
 	dev_log,
 };

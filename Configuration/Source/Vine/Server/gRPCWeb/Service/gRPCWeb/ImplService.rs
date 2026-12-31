@@ -12,7 +12,7 @@
 //! - Rewrites HTTP framing only; authentication, dispatch and message limits
 //!   stay in the mounted tonic services.
 
-impl<S, B, ResBody> Service<Request<B>> for Struct<S>
+impl<S, B, ResBody> Service<Request<B>> for ServicegRPCWeb<S>
 where
 	S: Service<Request<B>, Response = Response<ResBody>, Error = Infallible>
 		+ Clone
@@ -113,7 +113,7 @@ where
 
 				return Ok(Response::from_parts(
 					Parts,
-					TonicBody::new(gRPCWebBody::Struct::New(
+					TonicBody::new(gRPCWebBody::ServicegRPCWebBody::New(
 						TonicBody::new(Body),
 						Initial,
 					)),
@@ -133,7 +133,7 @@ where
 	}
 }
 
-impl<S> tonic::server::NamedService for Struct<S>
+impl<S> tonic::server::NamedService for ServicegRPCWeb<S>
 where
 	S: tonic::server::NamedService,
 {
@@ -164,5 +164,5 @@ use super::{
 		super::Headers::{ApplyCors, InitialStatus},
 		gRPCWebBody,
 	},
-	Struct,
+	ServicegRPCWeb,
 };

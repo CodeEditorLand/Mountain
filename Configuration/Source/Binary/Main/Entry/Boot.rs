@@ -75,15 +75,15 @@ pub fn Fn() {
 	// logging or keyring setup. `Bypass` (CLI query flags, explicit opt-out or
 	// an unavailable lockfile) continues normal boot.
 	let _InstanceGuard = match crate::Binary::Host::SingleInstance::Startup::Claim::Fn() {
-		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::Enum::Primary(
+		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::StartupClaimOutcome::Primary(
 			LockGuard,
 		) => Some(LockGuard),
 
-		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::Enum::Secondary => {
+		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::StartupClaimOutcome::Secondary => {
 			return;
 		},
 
-		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::Enum::Bypass => None,
+		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::StartupClaimOutcome::Bypass => None,
 	};
 
 	// `Parse::Run::Fn` builds the process's only Tokio runtime. Under

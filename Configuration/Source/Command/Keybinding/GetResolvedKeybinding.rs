@@ -29,7 +29,7 @@ pub async fn GetResolvedKeybinding(
 	dev_log!("keybinding", "getting resolved keybindings for UI");
 
 	{
-		let Eliminated:Arc<dyn Keybinding::Trait> = ApplicationHandle
+		let Eliminated:Arc<dyn Keybinding::WorkbenchKeybinding> = ApplicationHandle
 			.state::<Arc<Runtime>>()
 			.inner()
 			.clone()
@@ -46,11 +46,11 @@ pub async fn GetResolvedKeybinding(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Keybinding,
-	Keybinding::Trait as _,
+	Keybinding::WorkbenchKeybinding as _,
 };
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{RunTime::ApplicationRunTime::Struct as Runtime, dev_log};
+use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime, dev_log};

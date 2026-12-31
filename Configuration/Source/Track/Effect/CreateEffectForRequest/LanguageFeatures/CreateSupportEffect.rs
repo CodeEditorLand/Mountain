@@ -108,7 +108,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -132,7 +132,7 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-					ProviderType::Enum::Hover,
+					ProviderType::DTOProviderType::Hover,
 					&URI,
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
@@ -152,7 +152,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -197,7 +197,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -209,7 +209,7 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-					ProviderType::Enum::Definition,
+					ProviderType::DTOProviderType::Definition,
 					&URI,
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
@@ -228,7 +228,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -249,7 +249,7 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-					ProviderType::Enum::References,
+					ProviderType::DTOProviderType::References,
 					&URI,
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
@@ -269,7 +269,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -312,7 +312,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -337,7 +337,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -355,7 +355,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -365,7 +365,7 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-					ProviderType::Enum::DocumentFormatting,
+					ProviderType::DTOProviderType::DocumentFormatting,
 					&URI,
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
@@ -384,7 +384,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -396,7 +396,7 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-					ProviderType::Enum::DocumentRangeFormatting,
+					ProviderType::DTOProviderType::DocumentRangeFormatting,
 					&URI,
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
@@ -416,7 +416,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -429,7 +429,7 @@ pub fn Fn<R:Runtime>(
 				let Outcome:Result<Option<Value>, _> =
 					Forward::Request_Method::Fn(
 						&run_time.Environment,
-						ProviderType::Enum::DocumentRangeFormatting,
+						ProviderType::DTOProviderType::DocumentRangeFormatting,
 						&URI,
 						"$provideDocumentRangesFormattingEdits",
 						vec![
@@ -450,7 +450,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -470,7 +470,7 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-					ProviderType::Enum::OnTypeFormatting,
+					ProviderType::DTOProviderType::OnTypeFormatting,
 					&URI,
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
@@ -504,7 +504,7 @@ pub fn Fn<R:Runtime>(
 					),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -540,7 +540,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -567,7 +567,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -592,7 +592,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -624,7 +624,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -655,7 +655,7 @@ pub fn Fn<R:Runtime>(
 					),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -692,7 +692,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -718,7 +718,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -748,7 +748,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -770,7 +770,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -795,7 +795,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -876,7 +876,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -894,7 +894,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -926,7 +926,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -956,7 +956,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -976,7 +976,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1003,7 +1003,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1028,7 +1028,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1047,7 +1047,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1071,7 +1071,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1083,7 +1083,7 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-					ProviderType::Enum::TypeDefinition,
+					ProviderType::DTOProviderType::TypeDefinition,
 					&URI,
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
@@ -1102,7 +1102,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1114,7 +1114,7 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-					ProviderType::Enum::Implementation,
+					ProviderType::DTOProviderType::Implementation,
 					&URI,
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
@@ -1133,7 +1133,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1145,7 +1145,7 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-					ProviderType::Enum::Declaration,
+					ProviderType::DTOProviderType::Declaration,
 					&URI,
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
@@ -1164,7 +1164,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1206,7 +1206,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1231,7 +1231,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1256,7 +1256,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1317,7 +1317,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1330,7 +1330,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ArgOf::Fn(&Parameters, 3),
 				) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:LanguageFeatures",
 						),
 					);
@@ -1397,8 +1397,8 @@ use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use Common::{
-	Configuration::Provider::Trait as _,
-	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
+	Configuration::Provider::ConfigurationProvider as _,
+	LanguageFeature::{DTO::ProviderType, Registry::ContractRegistryTrait as _},
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -1408,9 +1408,9 @@ use crate::{
 		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
 		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::Object::ObjStr::Fn as ObjStr,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 };

@@ -15,6 +15,6 @@ pub struct Snapshot {
 }
 
 
-use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
+use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;
 
 use bbtree::unsync::BBTreeMap;

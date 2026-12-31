@@ -40,5 +40,5 @@ pub(crate) fn Fn(Domain:&str, Table:&Table, ExactOnly:bool) -> Predicate {
 	Predicate::Any(Forms)
 }
 
-use crate::Track::Declaration::Claims::Table::Type as Table;
-use super::super::super::Enum::Type as Predicate;
+use crate::Track::Declaration::Claims::Table::ClaimsTable as Table;
+use super::super::super::Enum::TrackPredicateType as Predicate;

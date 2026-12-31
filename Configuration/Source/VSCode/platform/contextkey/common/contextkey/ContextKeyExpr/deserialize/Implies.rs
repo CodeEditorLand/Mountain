@@ -84,4 +84,4 @@ fn AllElementsIncluded(P:&[WhenExpression], Q:&[WhenExpression]) -> bool {
 	PIndex == P.len()
 }
 
-use super::{Compare, Contract::WhenExpression::Enum as WhenExpression};
+use super::{Compare, Contract::WhenExpression::ContractWhenExpression as WhenExpression};

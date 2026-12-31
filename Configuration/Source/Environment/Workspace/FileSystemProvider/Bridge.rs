@@ -121,7 +121,7 @@ mod Test {
 	#[test]
 	fn stat_json_reports_directory_and_file_bits() {
 		assert_eq!(
-			StatJSON::Fn(&Stat::Struct {
+			StatJSON::Fn(&Stat::DTOStat {
 				CreationTime:0,
 				FileType:Type::Bits::Directory,
 				ModificationTime:5,
@@ -137,7 +137,7 @@ mod Test {
 			})
 		);
 
-		let File = StatJSON::Fn(&Stat::Struct {
+		let File = StatJSON::Fn(&Stat::DTOStat {
 			CreationTime:0,
 			FileType:Type::Bits::File,
 			ModificationTime:6,
@@ -159,21 +159,21 @@ mod Test {
 	fn type_from_bits_prefers_symbolic_link() {
 		assert_eq!(
 			TypeFromBits::Fn(Type::Bits::SymbolicLink),
-			Type::Enum::SymbolicLink
+			Type::ContractDTOEnum::SymbolicLink
 		);
 
 		assert_eq!(
 			TypeFromBits::Fn(Type::Bits::Directory),
-			Type::Enum::Directory
+			Type::ContractDTOEnum::Directory
 		);
 
-		assert_eq!(TypeFromBits::Fn(Type::Bits::File), Type::Enum::File);
+		assert_eq!(TypeFromBits::Fn(Type::Bits::File), Type::ContractDTOEnum::File);
 
-		assert_eq!(TypeFromBits::Fn(0), Type::Enum::Unknown);
+		assert_eq!(TypeFromBits::Fn(0), Type::ContractDTOEnum::Unknown);
 
 		assert_eq!(
 			TypeFromBits::Fn(Type::Bits::File | Type::Bits::Directory),
-			Type::Enum::Directory
+			Type::ContractDTOEnum::Directory
 		);
 	}
 

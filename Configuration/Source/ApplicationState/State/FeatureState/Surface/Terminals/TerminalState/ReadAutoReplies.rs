@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ReadAutoReplies: ReadAutoReplies
 
-impl Struct {
+impl TerminalsTerminalState {
 	/// Runs `Access` with the session-wide auto-reply rules.
 	///
 	/// Synchronous in both modes. Default mode locks the shared state for the
@@ -37,10 +37,10 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 		State::FeatureState::Surface::Terminals::{
-			AutoReplyRule::Struct as AutoReplyRule,
-			TerminalState::Struct,
+			AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
+			TerminalState::TerminalsTerminalState,
 		},
 	},
 	dev_log,

@@ -13,7 +13,7 @@ pub mod ImplDefault;
 /// `CorrelationID` the request already carries (copied from
 /// `IPCMessage::Struct::CorrelationID`), not by a second identifier scheme.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
+pub enum MessageTypeIPCCommandEnum {
 	/// A normal request; the default and omitted from the wire.
 	Request,
 

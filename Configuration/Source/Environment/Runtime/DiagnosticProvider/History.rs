@@ -39,7 +39,7 @@
 #[derive(Debug, Clone)]
 pub(crate) struct State {
 	/// Recorded entries ordered oldest-first.
-	pub(crate) Entries:Vec<Entry::Struct>,
+	pub(crate) Entries:Vec<Entry::HistoryEntryRowType>,
 
 	/// Maximum number of entries kept in total.
 	pub(crate) Capacity:usize,
@@ -86,7 +86,7 @@ pub(crate) fn Record(
 
 	History.NextSequence = History.NextSequence.wrapping_add(1);
 
-	History.Entries.push(Entry::Struct {
+	History.Entries.push(Entry::HistoryEntryRowType {
 		Sequence,
 
 		TimestampMillis,
@@ -141,7 +141,7 @@ pub(crate) fn Query(
 	SinceSequence:Option<u64>,
 
 	Limit:usize,
-) -> Vec<Entry::Struct> {
+) -> Vec<Entry::HistoryEntryRowType> {
 	if Limit == 0 {
 		return Vec::new();
 	}
@@ -212,7 +212,7 @@ pub(crate) fn StoreQuery(
 	SinceSequence:Option<u64>,
 
 	Limit:usize,
-) -> Vec<Entry::Struct> {
+) -> Vec<Entry::HistoryEntryRowType> {
 	let Guard = M!(Locked(Shared()));
 
 	Query(&Guard, Owners, URI, SinceSequence, Limit)
@@ -233,4 +233,4 @@ pub mod Entry;
 
 use std::sync::{Mutex, OnceLock};
 
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;

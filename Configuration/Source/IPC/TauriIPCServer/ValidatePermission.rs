@@ -73,8 +73,8 @@ pub(crate) async fn Fn(
 }
 
 use super::super::Security::{
-	PermissionManager::Struct as PermissionManager,
-	SecurityContext::Struct as SecurityContext,
-	SecurityEvent::Struct as SecurityEvent,
-	SecurityEventType::Enum as SecurityEventType,
+	PermissionManager::SecurityPermissionManager as PermissionManager,
+	SecurityContext::SecuritySecurityContext as SecurityContext,
+	SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+	SecurityEventType::SecuritySecurityEventType as SecurityEventType,
 };

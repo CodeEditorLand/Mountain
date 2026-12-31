@@ -15,7 +15,7 @@
 /// Configuration update: carries a key, value, and scope for a single
 /// configuration change.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ConfigurationConfigurationUpdateRowType {
 	/// Configuration setting key.
 	pub key:String,
 
@@ -23,7 +23,7 @@ pub struct Struct {
 	pub value:serde_json::Value,
 
 	/// Scope the change applies to.
-	pub scope:ConfigurationScope::Enum,
+	pub scope:ConfigurationScope::ConfigurationConfigurationScopeEnumType,
 }
 
 use serde::{Deserialize, Serialize};

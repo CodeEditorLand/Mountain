@@ -65,4 +65,4 @@ fn Fn() {
 	});
 }
 
-use crate::ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct as WorkingCopy;
+use crate::ApplicationState::State::FeatureState::Editor::WorkingCopy::EditorWorkingCopy as WorkingCopy;

@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::Contract::ImplDocumentProvider: leaf
 
 #[async_trait]
-impl Document::Provider::Trait
+impl Document::Provider::DocumentProviderTrait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
 	/// Opens a document and returns its URI.
@@ -13,7 +13,7 @@ impl Document::Provider::Trait
 		LanguageIdentifier:Option<String>,
 
 		Content:Option<String>,
-	) -> Result<url::Url, Common::Error::Common::Enum> {
+	) -> Result<url::Url, Common::Error::Common::ErrorCommon> {
 		OpenDocument::OpenDocument::Fn(
 			self,
 			URIComponentsDTO,
@@ -28,7 +28,7 @@ impl Document::Provider::Trait
 		&self,
 
 		URI:url::Url,
-	) -> Result<bool, Common::Error::Common::Enum> {
+	) -> Result<bool, Common::Error::Common::ErrorCommon> {
 		SaveOperations::SaveDocument::Fn(self, URI).await
 	}
 
@@ -39,7 +39,7 @@ impl Document::Provider::Trait
 		OriginalURI:url::Url,
 
 		NewTargetURI:Option<url::Url>,
-	) -> Result<Option<url::Url>, Common::Error::Common::Enum> {
+	) -> Result<Option<url::Url>, Common::Error::Common::ErrorCommon> {
 		SaveOperations::SaveDocumentAs::Fn(self, OriginalURI, NewTargetURI)
 			.await
 	}
@@ -49,7 +49,7 @@ impl Document::Provider::Trait
 		&self,
 
 		IncludeUntitled:bool,
-	) -> Result<Vec<bool>, Common::Error::Common::Enum> {
+	) -> Result<Vec<bool>, Common::Error::Common::ErrorCommon> {
 		SaveOperations::SaveAllDocuments::Fn(self, IncludeUntitled).await
 	}
 
@@ -68,7 +68,7 @@ impl Document::Provider::Trait
 		_IsUndoing:bool,
 
 		_IsRedoing:bool,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		ApplyChanges::ApplyDocumentChanges(
 			self,
 			URI,
@@ -86,7 +86,7 @@ impl Document::Provider::Trait
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"workspace.onDidOpenTextDocument",
 
@@ -101,7 +101,7 @@ impl Document::Provider::Trait
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"workspace.onDidCloseTextDocument",
 
@@ -116,7 +116,7 @@ impl Document::Provider::Trait
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"workspace.onDidChangeTextDocument",
 
@@ -131,7 +131,7 @@ impl Document::Provider::Trait
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"workspace.onWillSaveTextDocument",
 
@@ -146,7 +146,7 @@ impl Document::Provider::Trait
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Common::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"workspace.onDidSaveTextDocument",
 
@@ -157,7 +157,7 @@ impl Document::Provider::Trait
 	}
 }
 
-use Common::{Document, Document::Provider::Trait as _};
+use Common::{Document, Document::Provider::DocumentProviderTrait as _};
 use async_trait::async_trait;
 
 use super::super::{ApplyChanges, OpenDocument, SaveOperations};

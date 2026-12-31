@@ -20,5 +20,5 @@ pub fn Fn(Bytes:&[u8]) -> Result<(Value, Value), String> {
 
 use crate::IPC::ChannelServer::VQL::{
 	Codec::Deserialize::Fn as Deserialize,
-	Model::Value::Enum as Value,
+	Model::Value::ModelValueEnum as Value,
 };

@@ -95,7 +95,7 @@ fn Fn() {
 
 	Support::Assert_Sorted(&Summary.gaps);
 
-	assert_eq!(Summary.gaps, Summary.compatible.gap_surfaces);
+	assert_eq!(Summary.gaps, Summary.compatible.gap_endpoints);
 
 	let Structural:Vec<&'static str> = Catalog
 		.entries()
@@ -107,12 +107,12 @@ fn Fn() {
 	assert_eq!(Summary.gaps, Structural);
 
 	// Generated constants pin the table sizes feeding the summary.
-	assert!(!crate::EffectClaims::Rows.is_empty());
+	assert!(!crate::EffectClaims::All().is_empty());
 
 	assert!(Summary.count(Source::EffectClaim) > 0);
 
 	assert!(
-		Summary.count(Source::EffectClaim) <= crate::EffectClaims::Rows.len()
+		Summary.count(Source::EffectClaim) <= crate::EffectClaims::All().len()
 	);
 
 	#[cfg(feature = "Surface_Generated")]
@@ -142,7 +142,7 @@ fn Fn() {
 
 	// Catalog::available matches the ReactorCommands plan's availability set.
 	#[cfg(feature = "ReactorCommands")]
-	assert_eq!(Available, crate::IPC::ReactorCommands::Plan::Available::Fn());
+	assert_eq!(Available, crate::IPC::CommandRuntime::Plan::Available::Fn::<crate::IPC::CommandRuntime::Slice::File>());
 
 	#[cfg(not(feature = "ReactorCommands"))]
 	assert!(Available.is_empty());

@@ -14,8 +14,8 @@ use super::{
 	RegistrySnapshot::RegistrySnapshot,
 };
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
-	DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration,
+	DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
+	DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
 };
 
 /// Typed reactor that solely owns the debug configuration provider
@@ -115,17 +115,10 @@ impl Reactor for RegistryReactor {
 
 				reply,
 			} => {
-				let Registration = DebugConfigurationProviderRegistration {
-					HasProvideMethod:false,
-
-					HasResolve2Method:false,
-
-					HasResolveMethod:false,
-
-					ProviderHandle:provider_handle,
-
-					SideCarIdentifier:sidecar_identifier,
-				};
+				let Registration = DebugConfigurationProviderRegistration::New(
+					provider_handle,
+					sidecar_identifier,
+				);
 
 				self.DebugConfigurationProviders
 					.insert(debug_type.clone(), Registration.clone());
@@ -137,7 +130,7 @@ impl Reactor for RegistryReactor {
 					.unwrap_or_default();
 
 				Providers.retain(|Provider| {
-					Provider.ProviderHandle != provider_handle
+					Provider.Body.ProviderHandle != provider_handle
 				});
 
 				Providers.push(Registration);
@@ -173,13 +166,13 @@ impl Reactor for RegistryReactor {
 					return;
 				};
 
-				Registration.HasProvideMethod = has_provide;
+				Registration.Body.HasProvideMethod = has_provide;
 
-				Registration.HasResolveMethod = has_resolve;
+				Registration.Body.HasResolveMethod = has_resolve;
 
-				Registration.HasResolve2Method = has_resolve2;
+				Registration.Body.HasResolve2Method = has_resolve2;
 
-				let ProviderHandle = Registration.ProviderHandle;
+				let ProviderHandle = Registration.Body.ProviderHandle;
 
 				self.DebugConfigurationProviders
 					.insert(debug_type.clone(), Registration);
@@ -192,12 +185,12 @@ impl Reactor for RegistryReactor {
 					let mut Updated = false;
 
 					for Provider in &mut Providers {
-						if Provider.ProviderHandle == ProviderHandle {
-							Provider.HasProvideMethod = has_provide;
+						if Provider.Body.ProviderHandle == ProviderHandle {
+							Provider.Body.HasProvideMethod = has_provide;
 
-							Provider.HasResolveMethod = has_resolve;
+							Provider.Body.HasResolveMethod = has_resolve;
 
-							Provider.HasResolve2Method = has_resolve2;
+							Provider.Body.HasResolve2Method = has_resolve2;
 
 							Updated = true;
 						}
@@ -205,11 +198,11 @@ impl Reactor for RegistryReactor {
 
 					if !Updated {
 						if let Some(Last) = Providers.last_mut() {
-							Last.HasProvideMethod = has_provide;
+							Last.Body.HasProvideMethod = has_provide;
 
-							Last.HasResolveMethod = has_resolve;
+							Last.Body.HasResolveMethod = has_resolve;
 
-							Last.HasResolve2Method = has_resolve2;
+							Last.Body.HasResolve2Method = has_resolve2;
 						}
 					}
 
@@ -226,7 +219,7 @@ impl Reactor for RegistryReactor {
 				let mut Keys = Vec::new();
 
 				for (DebugType, Provider) in &self.DebugConfigurationProviders {
-					if Provider.ProviderHandle == handle {
+					if Provider.Body.ProviderHandle == handle {
 						Keys.push(DebugType.clone());
 					}
 				}
@@ -240,7 +233,7 @@ impl Reactor for RegistryReactor {
 						self.DebugConfigurationProviderLists.get(&Key).cloned()
 					{
 						Providers.retain(|Provider| {
-							Provider.ProviderHandle != handle
+							Provider.Body.ProviderHandle != handle
 						});
 
 						if Providers.is_empty() {
@@ -268,11 +261,10 @@ impl Reactor for RegistryReactor {
 			} => {
 				self.DebugAdapterDescriptorFactories.insert(
 					debug_type,
-					DebugAdapterDescriptorFactoryRegistration {
-						FactoryHandle:factory_handle,
-
-						SideCarIdentifier:sidecar_identifier,
-					},
+					DebugAdapterDescriptorFactoryRegistration::New(
+						factory_handle,
+						sidecar_identifier,
+					),
 				);
 
 				self.Publish();
@@ -286,7 +278,7 @@ impl Reactor for RegistryReactor {
 				for (DebugType, Factory) in
 					&self.DebugAdapterDescriptorFactories
 				{
-					if Factory.FactoryHandle == handle {
+					if Factory.Body.FactoryHandle == handle {
 						Keys.push(DebugType.clone());
 					}
 				}

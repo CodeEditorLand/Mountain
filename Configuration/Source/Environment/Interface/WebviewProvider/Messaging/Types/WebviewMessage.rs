@@ -2,7 +2,7 @@
 
 /// Webview message envelope with identifier, type tag, payload, and source.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TypesWebviewMessage {
 	/// Unique identifier for this message.
 	pub MessageIdentifier:String,
 

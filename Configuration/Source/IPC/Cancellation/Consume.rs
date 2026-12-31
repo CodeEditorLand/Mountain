@@ -138,7 +138,7 @@ use tauri::{AppHandle, Manager};
 
 use super::State::Target;
 use crate::{
-	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	IPC::TauriIPCServer::Server::TauriIPCServer::ServerTauriIPCServer as TauriIPCServer,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::GetTask: GetTask
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Returns the stored task DTO for a run-ID.
 	pub fn GetTask(&self, id:u64) -> Option<Value> {
 		self.TaskDefinitions.read(&id, |_, Definition| Definition.clone())
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Returns the stored task DTO for a run-ID.
 	///
 	/// # Reactor mode
@@ -32,6 +32,6 @@ use std::sync::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow,
 	dev_log,
 };

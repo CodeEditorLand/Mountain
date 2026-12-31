@@ -1,30 +1,30 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestRunStatusNumber: leaf
 
 /// Maps a provider run status to the extHost `TestResultState` number.
-pub(crate) fn Fn(Status:&TestRunStatus::Enum) -> u64 {
+pub(crate) fn Fn(Status:&TestRunStatus::TestProviderTestRunStatusEnumType) -> u64 {
 	match Status {
-		TestRunStatus::Enum::Queued => 1,
+		TestRunStatus::TestProviderTestRunStatusEnumType::Queued => 1,
 
-		TestRunStatus::Enum::Running => 2,
+		TestRunStatus::TestProviderTestRunStatusEnumType::Running => 2,
 
-		TestRunStatus::Enum::Passed => 3,
+		TestRunStatus::TestProviderTestRunStatusEnumType::Passed => 3,
 
-		TestRunStatus::Enum::Failed => 4,
+		TestRunStatus::TestProviderTestRunStatusEnumType::Failed => 4,
 
-		TestRunStatus::Enum::Skipped => 5,
+		TestRunStatus::TestProviderTestRunStatusEnumType::Skipped => 5,
 
-		TestRunStatus::Enum::Errored => 6,
+		TestRunStatus::TestProviderTestRunStatusEnumType::Errored => 6,
 	}
 }
 
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	Testing,
-	Testing::Trait as _,
+	Testing::QualityTesting as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -35,6 +35,6 @@ use crate::{
 		MountainEnvironment::{MountainEnvironment, SubscriptionProvider},
 		Runtime::TestProvider::TestRunStatus,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

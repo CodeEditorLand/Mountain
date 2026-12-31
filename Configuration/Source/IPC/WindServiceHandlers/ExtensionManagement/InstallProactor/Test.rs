@@ -47,7 +47,7 @@ use tokio::sync::{
 };
 
 use super::{
-	Config::Config,
+	Config::Configuration,
 	Event::{CompletionEvent, Snapshot},
 	Key::{FlightKey, Kind},
 	Outcome::{Failure, InstallGap, Outcome, OutcomeLabel, Stage},
@@ -153,7 +153,7 @@ fn Key(kind:Kind, identifier:&str, version:&str) -> FlightKey {
 fn single_flight_coalesces_duplicate_install_and_commits_once() {
 	Run(async {
 		let runtime = Runtime::New(
-			Config::default()
+			Configuration::default()
 				.With_Max_In_Flight(2)
 				.With_Timeout(Duration::from_secs(5)),
 		);
@@ -252,17 +252,17 @@ fn single_flight_coalesces_duplicate_install_and_commits_once() {
 
 		let metrics = runtime.Metrics();
 
-		assert_eq!(metrics.submitted, 1);
+		assert_eq!(metrics.submitted.Value(), 1);
 
-		assert_eq!(metrics.coalesced, 1);
+		assert_eq!(metrics.coalesced.Value(), 1);
 
-		assert_eq!(metrics.admitted, 1);
+		assert_eq!(metrics.admitted.Value(), 1);
 
-		assert_eq!(metrics.commits_started, 1);
+		assert_eq!(metrics.commits_started.Value(), 1);
 
-		assert_eq!(metrics.completed, 1);
+		assert_eq!(metrics.completed.Value(), 1);
 
-		assert_eq!(metrics.failed, 0);
+		assert_eq!(metrics.failed.Value(), 0);
 
 		let snapshot = runtime.Snapshot();
 
@@ -295,7 +295,7 @@ fn single_flight_coalesces_duplicate_install_and_commits_once() {
 fn download_failure_preserves_message_and_records_ledger() {
 	Run(async {
 		let runtime = Runtime::New(
-			Config::default().With_Timeout(Duration::from_secs(5)),
+			Configuration::default().With_Timeout(Duration::from_secs(5)),
 		);
 
 		let mut completions = runtime.Completions();
@@ -345,9 +345,9 @@ fn download_failure_preserves_message_and_records_ledger() {
 
 		let metrics = runtime.Metrics();
 
-		assert_eq!(metrics.failed, 1);
+		assert_eq!(metrics.failed.Value(), 1);
 
-		assert_eq!(metrics.completed, 0);
+		assert_eq!(metrics.completed.Value(), 0);
 
 		let snapshot = runtime.Snapshot();
 
@@ -375,7 +375,7 @@ fn download_failure_preserves_message_and_records_ledger() {
 fn bounded_queue_admits_fifo_and_refuses_when_full() {
 	Run(async {
 		let runtime = Runtime::New(
-			Config::default()
+			Configuration::default()
 				.With_Max_In_Flight(1)
 				.With_Max_Queue(1)
 				.With_Timeout(Duration::from_secs(5)),
@@ -450,13 +450,13 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 
 		let metrics = runtime.Metrics();
 
-		assert_eq!(metrics.submitted, 2);
+		assert_eq!(metrics.submitted.Value(), 2);
 
-		assert_eq!(metrics.admitted, 1);
+		assert_eq!(metrics.admitted.Value(), 1);
 
-		assert_eq!(metrics.queued, 1);
+		assert_eq!(metrics.queued.Value(), 1);
 
-		assert_eq!(metrics.rejected_queue_full, 1);
+		assert_eq!(metrics.rejected_queue_full.Value(), 1);
 
 		gate_a.Release();
 
@@ -494,9 +494,9 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 
 		let metrics = runtime.Metrics();
 
-		assert_eq!(metrics.completed, 2);
+		assert_eq!(metrics.completed.Value(), 2);
 
-		assert_eq!(metrics.admitted, 2);
+		assert_eq!(metrics.admitted.Value(), 2);
 
 		assert!(runtime.Snapshot().active.is_empty());
 
@@ -510,7 +510,7 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 fn cancel_removes_queued_and_settles_preparing_flights() {
 	Run(async {
 		let runtime = Runtime::New(
-			Config::default()
+			Configuration::default()
 				.With_Max_In_Flight(1)
 				.With_Max_Queue(2)
 				.With_Timeout(Duration::from_secs(5)),
@@ -572,9 +572,9 @@ fn cancel_removes_queued_and_settles_preparing_flights() {
 
 		let metrics = runtime.Metrics();
 
-		assert_eq!(metrics.cancelled, 2);
+		assert_eq!(metrics.cancelled.Value(), 2);
 
-		assert_eq!(metrics.completed, 0);
+		assert_eq!(metrics.completed.Value(), 0);
 
 		assert!(runtime.Snapshot().active.is_empty());
 
@@ -593,7 +593,7 @@ fn cancel_removes_queued_and_settles_preparing_flights() {
 fn cancel_during_prepare_never_commits() {
 	Run(async {
 		let runtime = Runtime::New(
-			Config::default().With_Timeout(Duration::from_secs(5)),
+			Configuration::default().With_Timeout(Duration::from_secs(5)),
 		);
 
 		let key = Key(Kind::Install, "publisher.ext", "1.0.0");
@@ -631,11 +631,11 @@ fn cancel_during_prepare_never_commits() {
 
 		let metrics = runtime.Metrics();
 
-		assert_eq!(metrics.commits_started, 0);
+		assert_eq!(metrics.commits_started.Value(), 0);
 
-		assert_eq!(metrics.cancelled, 1);
+		assert_eq!(metrics.cancelled.Value(), 1);
 
-		assert_eq!(metrics.completed, 0);
+		assert_eq!(metrics.completed.Value(), 0);
 
 		assert!(runtime.Snapshot().active.is_empty());
 	});
@@ -647,7 +647,7 @@ fn cancel_during_prepare_never_commits() {
 #[test]
 fn completed_prepare_is_discarded_when_cancelled_before_commit() {
 	Run(async {
-		let config = Config::default();
+		let config = Configuration::default();
 
 		let mut coordinator = Coordinator::New(&config);
 
@@ -713,9 +713,9 @@ fn completed_prepare_is_discarded_when_cancelled_before_commit() {
 			Outcome::Cancelled
 		);
 
-		assert_eq!(coordinator.counters.cancelled, 1);
+		assert_eq!(coordinator.counters.cancelled.Value(), 1);
 
-		assert_eq!(coordinator.counters.commits_started, 0);
+		assert_eq!(coordinator.counters.commits_started.Value(), 0);
 
 		assert!(coordinator.active.is_empty());
 
@@ -737,7 +737,7 @@ fn completed_prepare_is_discarded_when_cancelled_before_commit() {
 fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 	Run(async {
 		let runtime = Runtime::New(
-			Config::default().With_Timeout(Duration::from_secs(5)),
+			Configuration::default().With_Timeout(Duration::from_secs(5)),
 		);
 
 		let mut completions = runtime.Completions();
@@ -780,7 +780,7 @@ fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 
 		assert_eq!(snapshot.active[0].stage, Stage::Committing);
 
-		assert_eq!(runtime.Metrics().deferred_cancels, 2);
+		assert_eq!(runtime.Metrics().deferred_cancels.Value(), 2);
 
 		commit_gate.Release();
 
@@ -794,11 +794,11 @@ fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 
 		let metrics = runtime.Metrics();
 
-		assert_eq!(metrics.completed, 1);
+		assert_eq!(metrics.completed.Value(), 1);
 
-		assert_eq!(metrics.cancelled, 0);
+		assert_eq!(metrics.cancelled.Value(), 0);
 
-		assert_eq!(metrics.commits_started, 1);
+		assert_eq!(metrics.commits_started.Value(), 1);
 	});
 }
 
@@ -808,7 +808,7 @@ fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 fn prepare_timeout_settles_timed_out_without_commit() {
 	Run(async {
 		let runtime = Runtime::New(
-			Config::default().With_Timeout(Duration::from_millis(40)),
+			Configuration::default().With_Timeout(Duration::from_millis(40)),
 		);
 
 		let mut completions = runtime.Completions();
@@ -840,9 +840,9 @@ fn prepare_timeout_settles_timed_out_without_commit() {
 
 		let metrics = runtime.Metrics();
 
-		assert_eq!(metrics.timed_out, 1);
+		assert_eq!(metrics.timed_out.Value(), 1);
 
-		assert_eq!(metrics.commits_started, 0);
+		assert_eq!(metrics.commits_started.Value(), 0);
 
 		assert!(commit_started.try_recv().is_err());
 
@@ -856,7 +856,7 @@ fn prepare_timeout_settles_timed_out_without_commit() {
 #[test]
 fn stale_completion_is_rejected_without_touching_the_current_flight() {
 	Run(async {
-		let config = Config::default();
+		let config = Configuration::default();
 
 		let mut coordinator = Coordinator::New(&config);
 
@@ -918,9 +918,9 @@ fn stale_completion_is_rejected_without_touching_the_current_flight() {
 
 		assert_eq!(events[0].flight, None);
 
-		assert_eq!(coordinator.counters.stale, 1);
+		assert_eq!(coordinator.counters.stale.Value(), 1);
 
-		assert_eq!(coordinator.counters.completed, 0);
+		assert_eq!(coordinator.counters.completed.Value(), 0);
 
 		assert_eq!(coordinator.active.len(), 1);
 
@@ -952,7 +952,7 @@ fn stale_completion_is_rejected_without_touching_the_current_flight() {
 fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 	Run(async {
 		let runtime = Runtime::New(
-			Config::default()
+			Configuration::default()
 				.With_Max_In_Flight(1)
 				.With_Max_Waiters(2)
 				.With_Timeout(Duration::from_secs(5)),
@@ -994,7 +994,7 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 			Outcome::Gap(InstallGap::WaiterLimit { max_waiters:2 })
 		);
 
-		assert_eq!(runtime.Metrics().rejected_waiters, 1);
+		assert_eq!(runtime.Metrics().rejected_waiters.Value(), 1);
 
 		drop(second);
 
@@ -1009,9 +1009,9 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 
 		let metrics = runtime.Metrics();
 
-		assert_eq!(metrics.completed, 1);
+		assert_eq!(metrics.completed.Value(), 1);
 
-		assert_eq!(metrics.coalesced, 1);
+		assert_eq!(metrics.coalesced.Value(), 1);
 	});
 }
 
@@ -1021,7 +1021,7 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 	Run(async {
 		let runtime = Runtime::New(
-			Config::default()
+			Configuration::default()
 				.With_Max_In_Flight(1)
 				.With_Max_Queue(2)
 				.With_Timeout(Duration::from_secs(5)),
@@ -1074,7 +1074,7 @@ fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 			Outcome::Gap(InstallGap::Closed)
 		);
 
-		assert_eq!(runtime.Metrics().rejected_closed, 1);
+		assert_eq!(runtime.Metrics().rejected_closed.Value(), 1);
 
 		let snapshot = runtime.Snapshot();
 
@@ -1093,7 +1093,7 @@ fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 fn outer_retry_is_opt_in_and_bounded() {
 	Run(async {
 		let runtime = Runtime::New(
-			Config::default()
+			Configuration::default()
 				.With_Timeout(Duration::from_secs(5))
 				.With_Attempts(2, Duration::ZERO),
 		);
@@ -1138,13 +1138,13 @@ fn outer_retry_is_opt_in_and_bounded() {
 
 		let metrics = runtime.Metrics();
 
-		assert_eq!(metrics.completed, 1);
+		assert_eq!(metrics.completed.Value(), 1);
 
-		assert_eq!(metrics.failed, 0);
+		assert_eq!(metrics.failed.Value(), 0);
 
-		assert_eq!(metrics.operations.retries, 1);
+		assert_eq!(metrics.operations.retries.Value(), 1);
 
-		assert_eq!(metrics.operations.submitted, 1);
+		assert_eq!(metrics.operations.submitted.Value(), 1);
 	});
 }
 

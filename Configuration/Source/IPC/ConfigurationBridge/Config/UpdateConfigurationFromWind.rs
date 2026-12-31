@@ -1,4 +1,4 @@
-impl Struct {
+impl IPCConfigurationBridge {
 	/// Update configuration from Wind frontend
 	///
 	/// # Errors

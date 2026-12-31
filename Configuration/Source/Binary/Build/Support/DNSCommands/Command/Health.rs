@@ -32,6 +32,6 @@ pub fn dns_health_check(dns_port:State<DNSPort>) -> Result<bool, String> {
 use tauri::State;
 
 use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Builder::Scheme::DNSPort::SchemeDNSPort as DNSPort,
 	Support::DNSCommands::Command::Status::dns_get_health_status,
 };

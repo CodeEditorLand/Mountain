@@ -65,42 +65,42 @@ fn Fn() {
 
 			let Race:Vec<&Event> = Recorded
 				.iter()
-				.filter(|Event| Event.Key.as_deref() == Some("race"))
+				.filter(|Event| Event.Body.Key.as_deref() == Some("race"))
 				.collect();
 
 			assert_eq!(Race.len(), 2, "both writes must publish one event");
 
 			let Created = Race
 				.iter()
-				.find(|Event| Event.OldValue.is_none())
+				.find(|Event| Event.Body.OldValue.is_none())
 				.expect("exactly one write must replace nothing");
 
 			let Replaced =
-				Race.iter().find(|Event| Event.OldValue.is_some()).expect(
+				Race.iter().find(|Event| Event.Body.OldValue.is_some()).expect(
 					"exactly one write must replace the first write's value",
 				);
 
 			assert_eq!(
-				Replaced.OldValue, Created.NewValue,
+				Replaced.Body.OldValue, Created.Body.NewValue,
 				"the replacing write's old value must equal the value the first \
 			 write stored"
 			);
 
-			assert_ne!(Created.NewValue, Replaced.NewValue);
+			assert_ne!(Created.Body.NewValue, Replaced.Body.NewValue);
 
-			assert_eq!(Created.Kind, Kind::Set);
+			assert_eq!(Created.Body.Kind, Kind::Set);
 
-			assert_eq!(Replaced.Kind, Kind::Set);
+			assert_eq!(Replaced.Body.Kind, Kind::Set);
 
-			assert_eq!(Created.Target, Some(Target::Machine));
+			assert_eq!(Created.Body.Target, Some(Target::Machine));
 
-			assert_eq!(Replaced.Target, Some(Target::Machine));
+			assert_eq!(Replaced.Body.Target, Some(Target::Machine));
 
 			// The value left in storage is the one the replacing event
 			// announced.
 			assert_eq!(
 				State.GetGlobalMementoValue("race"),
-				Replaced.NewValue.clone()
+				Replaced.Body.NewValue.clone()
 			);
 		});
 }
@@ -111,10 +111,10 @@ use serde_json::json;
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Event::Struct as Event,
-		Kind::Enum as Kind,
-		Scope::Enum as Scope,
+		Event::MementoChangeEventRow as Event,
+		Kind::MementoChangeKindEnum as Kind,
+		Scope::MementoChangeScopeEnum as Scope,
 		Target::Enum as Target,
 	},
-	Struct as ConfigurationState,
+	StateConfigurationState as ConfigurationState,
 };

@@ -10,14 +10,14 @@
 //! - Registers only connection `0`; stream connections are added on
 //!   `open_stream` / `watch`.
 
-impl Struct {
+impl ServiceRendererService {
 	/// Builds the service with the unary connection registered.
 	pub fn Create(ApplicationHandle:AppHandle) -> Self {
-		let Transport = Arc::new(gRPCRendererTransport::Struct::New(
+		let Transport = Arc::new(gRPCRendererTransport::TransportgRPCRendererTransport::New(
 			ApplicationHandle.clone(),
 		));
 
-		let Unary = Arc::new(RendererConnection::Struct {
+		let Unary = Arc::new(RendererConnection::ContractRendererConnection {
 			ChannelID:0,
 
 			ActiveOperations:Arc::new(BBTreeMap::new()),
@@ -56,5 +56,5 @@ use bbtree::BBTreeMap;
 use parking_lot::{Mutex, RwLock};
 use tauri::AppHandle;
 
-use super::super::{super::super::Contract::RendererConnection, Struct};
+use super::super::{super::super::Contract::RendererConnection, ServiceRendererService};
 use crate::Transport::RendererAdapter::Transport::gRPCRendererTransport;

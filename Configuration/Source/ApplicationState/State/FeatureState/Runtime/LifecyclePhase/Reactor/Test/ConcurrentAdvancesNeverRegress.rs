@@ -83,6 +83,6 @@ fn Fn() {
 }
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Struct as Lifecycle,
+	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::RuntimeLifecyclePhaseRow as Lifecycle,
 	Lifecycle::{Eventually, Ready, Restored, Starting},
 };

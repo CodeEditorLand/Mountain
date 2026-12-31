@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::SetVisible: SetVisible
 
-impl Struct {
+impl SurfaceTreeViews {
 	/// Updates the visibility state for a tree view by ID.
 	///
 	/// Does nothing when `<id>` is not registered: `BBTreeMap::update` runs the
@@ -43,8 +43,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
-		State::FeatureState::Surface::TreeViews::Struct,
+		DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
+		State::FeatureState::Surface::TreeViews::SurfaceTreeViews,
 	},
 	dev_log,
 };

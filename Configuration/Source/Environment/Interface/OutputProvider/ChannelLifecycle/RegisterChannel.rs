@@ -7,19 +7,19 @@ pub(crate) async fn Fn(
 	name:String,
 
 	language_identifier:Option<String>,
-) -> Result<String, Error_Common::Enum> {
+) -> Result<String, Error_Common::ErrorCommon> {
 	dev_log!("output", "[OutputProvider] Registering channel: '{}'", name);
 
 	// Validate channel name
 	if name.is_empty() {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Name".into(),
 			Reason:"Channel name cannot be empty".into(),
 		});
 	}
 
 	if name.len() > 256 {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Name".into(),
 			Reason:"Channel name exceeds maximum length of 256 characters"
 				.into(),
@@ -30,7 +30,7 @@ pub(crate) async fn Fn(
 	match language_identifier {
 		Some(ref lang_id) => {
 			if lang_id.len() > 64 {
-				return Err(Error_Common::Enum::InvalidArgument {
+				return Err(Error_Common::ErrorCommon::InvalidArgument {
 					ArgumentName:"LanguageIdentifier".into(),
 					Reason:"Language identifier exceeds maximum length of 64 \
 					        characters"
@@ -103,7 +103,7 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(SkyEvent::Enum::OutputCreate.AsStr(), event_payload)
 		.map_err(|Error| {
-			Error_Common::Enum::UserInterfaceInteraction {
+			Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:Error.to_string(),
 			}
 		})?;
@@ -116,7 +116,7 @@ use serde_json::json;
 use tauri::Emitter;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };

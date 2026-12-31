@@ -75,6 +75,6 @@ const Max_Bytes:usize =
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::json;
 use LibraryMountain::IPC::ChannelServer::Contract::{
-	ChannelReply::Struct as ChannelReply,
+	ChannelReply::ContractChannelReply as ChannelReply,
 	FrameBatch,
 };

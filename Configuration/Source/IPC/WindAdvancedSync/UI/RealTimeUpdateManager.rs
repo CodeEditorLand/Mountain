@@ -1,6 +1,6 @@
 /// Real-time updates manager
 #[derive(Clone)]
-pub struct Struct {
+pub struct UIRealTimeUpdateManager {
 	/// Updates recorded by the manager.
 	pub Updates:Vec<RealTimeUpdate>,
 
@@ -22,13 +22,13 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 		WindAdvancedSync::UI::{
-			RealTimeUpdate::Struct as RealTimeUpdate,
-			RealTimeUpdateManager::Struct as RealTimeUpdateManager,
+			RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
+			RealTimeUpdateManager::UIRealTimeUpdateManager as RealTimeUpdateManager,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

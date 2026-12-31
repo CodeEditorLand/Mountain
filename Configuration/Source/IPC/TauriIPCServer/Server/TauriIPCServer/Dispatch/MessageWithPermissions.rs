@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerTauriIPCServer {
 	/// Validates permissions for the message's channel, then dispatches it.
 	///
 	/// # Errors

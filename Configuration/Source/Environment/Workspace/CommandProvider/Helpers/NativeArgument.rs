@@ -18,7 +18,7 @@ pub(crate) fn Fn(Argument:Value) -> Value {
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use Common::{
-	Command::{Executor, Executor::Trait as _},
+	Command::{Executor, Executor::CommandExecutor as _},
 	Error::Common as Error_Common,
 	IPC::DTO::Target,
 };
@@ -29,8 +29,8 @@ use Vine::Client;
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 #[Rail::when("Capability/CommandRelay")]
-use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
+use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;

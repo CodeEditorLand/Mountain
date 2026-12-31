@@ -53,6 +53,6 @@ pub(crate) fn Fn(
 use bbtree::unsync::BBTreeSet;
 
 use super::{
-	super::Collector::Struct::Struct as Collector,
+	super::Collector::Struct::DispatchCollectorRow as Collector,
 	ChannelNames::Fn as ChannelNames,
 };

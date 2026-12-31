@@ -77,8 +77,8 @@ mod Test {
 
 	use super::PublishActiveSessions;
 	use crate::IPC::AdvancedFeatures::{
-		CollaborationPermissions::Struct as CollaborationPermissions,
-		CollaborationSession::Struct as CollaborationSession,
+		CollaborationPermissions::AdvancedFeaturesCollaborationPermissions as CollaborationPermissions,
+		CollaborationSession::AdvancedFeaturesCollaborationSession as CollaborationSession,
 	};
 }
 
@@ -90,13 +90,13 @@ use tokio::time::interval;
 
 use crate::{
 	IPC::AdvancedFeatures::{
-		CachedMessage::Struct as CachedMessage,
-		CollaborationPermissions::Struct as CollaborationPermissions,
-		CollaborationSession::Struct as CollaborationSession,
+		CachedMessage::AdvancedFeaturesCachedMessage as CachedMessage,
+		CollaborationPermissions::AdvancedFeaturesCollaborationPermissions as CollaborationPermissions,
+		CollaborationSession::AdvancedFeaturesCollaborationSession as CollaborationSession,
 		Features::PublishActiveSessions::Fn as PublishActiveSessions,
-		MessageCache::Struct as MessageCache,
-		PerformanceStats::Struct as PerformanceStats,
+		MessageCache::AdvancedFeaturesMessageCache as MessageCache,
+		PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

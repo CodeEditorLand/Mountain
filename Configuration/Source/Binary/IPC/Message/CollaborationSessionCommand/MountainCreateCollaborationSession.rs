@@ -45,7 +45,7 @@ pub async fn MountainCreateCollaborationSession(
 					.unwrap_or(true)
 			};
 
-			crate::IPC::AdvancedFeatures::CollaborationPermissions::Struct {
+			crate::IPC::AdvancedFeatures::CollaborationPermissions::AdvancedFeaturesCollaborationPermissions {
 				can_comment:Flag("can_comment", "canComment"),
 
 				can_edit:Flag("can_edit", "canEdit"),
@@ -57,7 +57,7 @@ pub async fn MountainCreateCollaborationSession(
 		},
 
 		_ => {
-			crate::IPC::AdvancedFeatures::CollaborationPermissions::Struct {
+			crate::IPC::AdvancedFeatures::CollaborationPermissions::AdvancedFeaturesCollaborationPermissions {
 				can_comment:true,
 
 				can_edit:true,

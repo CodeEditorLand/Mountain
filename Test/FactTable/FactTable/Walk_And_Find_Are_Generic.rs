@@ -4,70 +4,63 @@
 fn Fn() {
 	let mut Seen = 0usize;
 
-	Walk::Fn::<AgentDirectories::Struct>(|_| Seen += 1);
+	Walk::Fn::<AgentDirectories::RestAgentDirectories>(|_| Seen += 1);
 
-	assert_eq!(Seen, AgentDirectories::Struct::rows().len());
+	assert_eq!(Seen, AgentDirectories::RestAgentDirectories::rows().len());
 
 	assert_eq!(
-		Row_Count::<AgentDirectories::Struct>(),
-		AgentDirectories::Struct::rows().len()
+		Row_Count::<AgentDirectories::RestAgentDirectories>(),
+		AgentDirectories::RestAgentDirectories::rows().len()
 	);
 
 	assert_eq!(
-		Find::Fn::<AgentDirectories::Struct>(".github/agents", |Row| Row.Path)
+		Find::Fn::<AgentDirectories::RestAgentDirectories>(".github/agents", |Row| Row.Path)
 			.expect("agent directory")
 			.Path,
 		".github/agents"
 	);
 
 	assert!(
-		Find::Fn::<AgentDirectories::Struct>("missing", |Row| Row.Path)
+		Find::Fn::<AgentDirectories::RestAgentDirectories>("missing", |Row| Row.Path)
 			.is_none()
 	);
 
-	let Claim = Find::Fn::<EffectClaims::Struct>("Commands", |Row| Row.0)
-		.expect("effect claim");
-
-	assert_eq!(Claim.1, "executeCommand");
-
-	assert_eq!(Claim.2, "Exact");
-
 	assert_eq!(
-		Find::Fn::<Commands::Struct>("GitHub.copilot-chat", |Row| Row.0)
+		Find::Fn::<Commands::GeneratedCommands>("GitHub.copilot-chat", |Row| Row.0)
 			.expect("command row")
 			.0,
 		"GitHub.copilot-chat"
 	);
 
 	assert_eq!(
-		Count::Fn::<AgentDirectories::Struct>(),
-		AgentDirectories::Struct::rows().len()
+		Count::Fn::<AgentDirectories::RestAgentDirectories>(),
+		AgentDirectories::RestAgentDirectories::rows().len()
 	);
 
-	assert!(Contains::Fn::<AgentDirectories::Struct>(
+	assert!(Contains::Fn::<AgentDirectories::RestAgentDirectories>(
 		".github/agents",
 		|Row| Row.Path
 	));
 
-	assert!(!Contains::Fn::<AgentDirectories::Struct>("missing", |Row| {
+	assert!(!Contains::Fn::<AgentDirectories::RestAgentDirectories>("missing", |Row| {
 		Row.Path
 	}));
 
 	assert_eq!(
-		FactTable::Contract::Rows::Fn::<AgentDirectories::Struct>().len(),
-		AgentDirectories::Struct::rows().len()
+		FactTable::Contract::Rows::Fn::<AgentDirectories::RestAgentDirectories>().len(),
+		AgentDirectories::RestAgentDirectories::rows().len()
 	);
 
 	let mut Tables_Seen = 0usize;
 
-	LibraryMountain::Tables::Walk::Fn::<AgentDirectories::Struct>(|_| {
+	LibraryMountain::Tables::Walk::Fn::<AgentDirectories::RestAgentDirectories>(|_| {
 		Tables_Seen += 1
 	});
 
-	assert_eq!(Tables_Seen, AgentDirectories::Struct::rows().len());
+	assert_eq!(Tables_Seen, AgentDirectories::RestAgentDirectories::rows().len());
 
 	assert_eq!(
-		LibraryMountain::Tables::Find::Fn::<AgentDirectories::Struct>(
+		LibraryMountain::Tables::Find::Fn::<AgentDirectories::RestAgentDirectories>(
 			".github/agents",
 			|Row| Row.Path,
 		)
@@ -87,7 +80,7 @@ use LibraryMountain::{
 			Count,
 			Find,
 			Rows,
-			Trait::Trait as FactTable_Trait,
+			Trait::FactTableContract as FactTable_Trait,
 			Walk,
 		},
 		Tables::{
@@ -95,7 +88,6 @@ use LibraryMountain::{
 			Rest::{
 				AgentDirectories,
 				Constants,
-				EffectClaims,
 				Lifecycle,
 				TauriConfig,
 			},

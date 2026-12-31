@@ -9,7 +9,7 @@
 //!
 //! - Unparseable validity forces renewal.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Check if a certificate should be renewed
 	///
 	/// Returns true if the certificate is expiring within
@@ -32,5 +32,5 @@ impl Struct {
 	}
 }
 
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;
 use crate::dev_log;

@@ -1,6 +1,6 @@
 /// One decoded frame from a `MountainChannelFrame` payload.
 #[derive(Clone, Debug, PartialEq)]
-pub enum Enum {
+pub enum ShapeFrame {
 	/// First frame of a connection: the serialized client `ctx`.
 	Context(Value),
 
@@ -45,4 +45,4 @@ pub enum Enum {
 	},
 }
 
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL::Model::Value::ModelValueEnum as Value;

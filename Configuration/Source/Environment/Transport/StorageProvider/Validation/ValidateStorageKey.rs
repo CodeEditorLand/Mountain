@@ -2,16 +2,16 @@
 
 /// Validates a caller-supplied key. Empty, overlong and reserved keys are
 /// refused.
-pub(crate) fn Fn(Key:&str) -> Result<(), Error_Common::Enum> {
+pub(crate) fn Fn(Key:&str) -> Result<(), Error_Common::ErrorCommon> {
 	if Key.is_empty() {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Key".into(),
 			Reason:"Key cannot be empty".into(),
 		});
 	}
 
 	if Key.len() > MaximumKeyBytes {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Key".into(),
 			Reason:"Key length exceeds maximum allowed length of 1024 \
 			        characters"
@@ -20,7 +20,7 @@ pub(crate) fn Fn(Key:&str) -> Result<(), Error_Common::Enum> {
 	}
 
 	if IsReservedKey(Key) {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Key".into(),
 			Reason:format!(
 				"Key prefix '{}' is reserved for storage metadata",
@@ -44,7 +44,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use async_trait::async_trait;
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};

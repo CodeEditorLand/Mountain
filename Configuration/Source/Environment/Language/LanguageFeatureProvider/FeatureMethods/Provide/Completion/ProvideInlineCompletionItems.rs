@@ -45,10 +45,10 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Common::LanguageFeature::DTO::Position::Struct,
+	position_dto:Common::LanguageFeature::DTO::Position::DTOPosition,
 
 	context_dto:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	let RequestIdentifier = context_dto
 		.get("requestId")
 		.and_then(Value::as_str)
@@ -69,7 +69,7 @@ pub(crate) async fn Fn(
 				super::super::super::super::Forward::Request_Method_With_Handle::Fn(
 					Environment,
 
-					ProviderType::Enum::InlineCompletion,
+					ProviderType::DTOProviderType::InlineCompletion,
 
 					&document_uri,
 
@@ -85,7 +85,7 @@ pub(crate) async fn Fn(
 		// carries none (mechanism: `WithRequestIdentifier` is not nested).
 		super::super::super::super::Forward::Request_Method_With_Handle::Fn(
 			Environment,
-			ProviderType::Enum::InlineCompletion,
+			ProviderType::DTOProviderType::InlineCompletion,
 			&document_uri,
 			"$provideInlineCompletions",
 			Parameters,
@@ -119,7 +119,7 @@ pub(crate) async fn Fn(
 
 			let Annotated =
 				super::super::super::super::Resolve::RecordAndAnnotate::Fn(
-					ProviderType::Enum::InlineCompletion,
+					ProviderType::DTOProviderType::InlineCompletion,
 					Handle,
 					Reply,
 				);

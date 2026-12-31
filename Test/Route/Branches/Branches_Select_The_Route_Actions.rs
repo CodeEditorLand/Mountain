@@ -52,7 +52,7 @@ fn Fn() {
 
 	assert!(Route::Branch::Predicate::Spawns_Cocoon::Fn(&IPC));
 
-	assert_eq!(IPC.Transport, Transport::Enum::Enum::TauriChannel);
+	assert_eq!(IPC.Transport, Transport::Enum::DimensionTransportEnum::TauriChannel);
 
 	let Headless = Lookup::Preset::Fn("Headless").expect("headless");
 

@@ -15,4 +15,4 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Prefix:&str) -> boo
 	ResolveRouteTier(Capability) == RouteTier::Node
 }
 
-use super::{ResolveRouteTier::Fn as ResolveRouteTier, RouteTier::Enum as RouteTier};
+use super::{ResolveRouteTier::Fn as ResolveRouteTier, RouteTier::RoutingRouteTier as RouteTier};

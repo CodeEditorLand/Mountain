@@ -32,7 +32,7 @@ pub(crate) fn Fn(Value_:Option<&Value>) -> Vec<String> {
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

@@ -1,6 +1,6 @@
 /// Real-time update
 #[derive(Clone, Serialize, Deserialize, Debug)]
-pub struct Struct {
+pub struct UIRealTimeUpdate {
 	/// Target name subscribers register under.
 	pub Target:String,
 
@@ -16,10 +16,10 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-		WindAdvancedSync::UI::RealTimeUpdate::Struct as RealTimeUpdate,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
+		WindAdvancedSync::UI::RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

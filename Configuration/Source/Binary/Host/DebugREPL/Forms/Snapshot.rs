@@ -98,7 +98,7 @@ pub fn RuntimeReady() -> bool {
 use std::sync::Arc;
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
 use super::super::Reply::Failure;

@@ -57,11 +57,11 @@ pub async fn Fn(
 		_ => None,
 	};
 
-	let provider:Arc<dyn Configuration::Provider::Trait> =
+	let provider:Arc<dyn Configuration::Provider::ConfigurationProvider> =
 		RunTime.Environment.Require();
 
 	let value = M!(provider
-		.GetConfigurationValue(Key.clone(), Struct::default())
+		.GetConfigurationValue(Key.clone(), DTOOverrides::default())
 		.await
 		|> Context("Failed to get configuration"))?;
 
@@ -69,8 +69,8 @@ pub async fn Fn(
 
 	use Common::{
 		Configuration,
-		Configuration::{DTO::Overrides::Struct, Provider::Trait as _},
-		Environment::Requires::Trait as _,
+		Configuration::{DTO::Overrides::DTOOverrides, Provider::ConfigurationProvider as _},
+		Environment::Requires::EnvironmentRequires as _,
 	};
 
 	Ok(value)
@@ -81,6 +81,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -24,5 +24,5 @@ fn Fn() {
 
 use crate::ApplicationState::State::FeatureState::Surface::TreeViews::{
 	Reactor::Handle::Handle,
-	Struct as TreeViews,
+	SurfaceTreeViews as TreeViews,
 };

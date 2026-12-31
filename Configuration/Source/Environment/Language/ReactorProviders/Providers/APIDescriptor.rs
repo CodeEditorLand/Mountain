@@ -21,7 +21,7 @@ pub struct APIDescriptor {
 	pub source:String,
 
 	/// Provider kind matched through normalized registration wire tokens.
-	pub provider_kind:Option<ProviderType::Enum>,
+	pub provider_kind:Option<ProviderType::DTOProviderType>,
 
 	/// Non-`ProviderType` ExtHost reverse protocol key matched through
 	/// normalized protocol tokens and provider-callback words, for example

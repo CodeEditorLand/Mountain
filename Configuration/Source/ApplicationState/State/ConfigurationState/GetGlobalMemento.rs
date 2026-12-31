@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetGlobalMemento: GetGlobalMemento
 
-impl Struct {
+impl StateConfigurationState {
 	/// Gets all global memento storage.
 	///
 	/// Default mode reads the shared concurrent map; `ReactorMementos` reads
@@ -19,6 +19,6 @@ impl Struct {
 }
 
 
-use crate::ApplicationState::State::ConfigurationState::Struct;
+use crate::ApplicationState::State::ConfigurationState::StateConfigurationState;
 
 use bbtree::unsync::BBTreeMap;

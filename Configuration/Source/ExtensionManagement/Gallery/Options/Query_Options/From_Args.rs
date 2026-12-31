@@ -1,6 +1,6 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options::From_Args: From_Args
 
-impl Struct {
+impl OptionsQuery_Options {
 	/// Reads the options from every object argument in order, later objects
 	/// overriding earlier ones.
 	pub fn From_Args(Arguments:&[Value]) -> Self {
@@ -18,4 +18,4 @@ impl Struct {
 
 use serde_json::{Map, Value};
 
-use super::Struct;
+use super::OptionsQuery_Options;

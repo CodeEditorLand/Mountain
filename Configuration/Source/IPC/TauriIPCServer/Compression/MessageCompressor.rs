@@ -7,7 +7,7 @@ pub mod DecompressMessages;
 pub mod ShouldBatch;
 
 /// Gzip compressor for batches of IPC messages.
-pub struct Struct {
+pub struct CompressionMessageCompressor {
 	/// Gzip compression level passed to `Compression::new`.
 	CompressionLevel:u32,
 
@@ -40,10 +40,10 @@ use crate::{
 		Compression::{
 			CompressedBytes::Static as COMPRESSED_BYTES,
 			CompressionRatio::Fn as CompressionRatio,
-			MessageCompressor::Struct as MessageCompressor,
+			MessageCompressor::CompressionMessageCompressor as MessageCompressor,
 			UncompressedBytes::Static as UNCOMPRESSED_BYTES,
 		},
-		Server::TauriIPCMessage::Struct as TauriIPCMessage,
+		Server::TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage,
 	},
 	dev_log,
 };

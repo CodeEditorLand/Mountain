@@ -16,7 +16,7 @@
 //! - With `ReactorBestEffort` off the spawned direct send is preserved and a
 //!   failed send is logged with its error instead of being silently discarded.
 
-impl Vine::Host::IPCProvider::Trait for Struct {
+impl Vine::Host::IPCProvider::HostIPCProvider for MountainVinegRPCServiceVineIPCProvider {
 	fn SendRequest(
 		&self,
 
@@ -25,7 +25,7 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<
 		'_,
-		Vine::Error::Result::Type<serde_json::Value>,
+		Vine::Error::Result::ErrorResultType<serde_json::Value>,
 	> {
 		let Channel = Channel.to_string();
 
@@ -38,7 +38,7 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 			)
 			.await
 			.map_err(|E| {
-				Vine::Error::VineError::Enum::RPCError(format!("{:?}", E))
+				Vine::Error::VineError::ErrorVineError::RPCError(format!("{:?}", E))
 			})
 		})
 	}
@@ -81,7 +81,7 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 
 			let Method = Method.to_string();
 
-			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 				M!(Vine::Client::Dispatch::SendNotification::Fn(
 					Channel, Method, Payload,
 				)
@@ -97,7 +97,7 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 	}
 }
 
-use super::Struct;
+use super::MountainVinegRPCServiceVineIPCProvider;
 
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
@@ -128,7 +128,7 @@ mod Test {
 		let Before =
 			crate::Environment::Transport::IPCProvider::ReactorBestEffort::Diagnostics::Snapshot();
 
-		Vine::Host::IPCProvider::Trait::SendNotification(
+		Vine::Host::IPCProvider::HostIPCProvider::SendNotification(
 			&Struct,
 			format!("cocoon-{}", "test").as_str(),
 			"test:notify",

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::SetExpanded: SetExpanded
 
-impl Struct {
+impl SurfaceTreeViews {
 	/// Records whether the tree item under `handle` is expanded for the view
 	/// under `id`.
 	///
@@ -28,4 +28,4 @@ impl Struct {
 	}
 }
 
-use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct;
+use crate::ApplicationState::State::FeatureState::Surface::TreeViews::SurfaceTreeViews;

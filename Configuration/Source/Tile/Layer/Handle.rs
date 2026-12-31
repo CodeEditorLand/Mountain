@@ -11,11 +11,11 @@
 pub fn Fn(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 	#[cfg(feature = "Surface_Generated")]
 	match crate::TileSet::First::Fn(Surface) {
-		Some(crate::TileSet::Layer::Enum::Manual) => {
+		Some(crate::TileSet::Layer::TileSetLayerEnum::Manual) => {
 			return super::Manual_Handle::Fn(Surface, Args);
 		},
 
-		Some(crate::TileSet::Layer::Enum::RPC) => {
+		Some(crate::TileSet::Layer::TileSetLayerEnum::RPC) => {
 			return Some(crate::RPC::Generated::Family::Handle::Fn(
 				Surface, Args,
 			));

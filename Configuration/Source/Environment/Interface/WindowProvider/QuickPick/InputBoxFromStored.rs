@@ -5,8 +5,8 @@ pub(crate) fn Fn(
 	SessionID:u32,
 
 	Stored:&Value,
-) -> Window::DTO::Session::InputBoxSession::Struct {
-	Window::DTO::Session::InputBoxSession::Struct {
+) -> Window::DTO::Session::InputBoxSession::SessionInputBoxSession {
+	Window::DTO::Session::InputBoxSession::SessionInputBoxSession {
 		ID:Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
 			as u32,
 
@@ -59,7 +59,7 @@ pub(crate) fn Fn(
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

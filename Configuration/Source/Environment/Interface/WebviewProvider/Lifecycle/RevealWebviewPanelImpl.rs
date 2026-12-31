@@ -8,7 +8,7 @@ pub(crate) async fn Fn(
 	handle:String,
 
 	show_options_value:Value,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome =
@@ -48,6 +48,6 @@ use super::{
 	RevealWebviewPanelInner,
 };
 use crate::{
-	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,
 };

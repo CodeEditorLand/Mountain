@@ -188,6 +188,6 @@ fn Registration(
 }
 
 use crate::ApplicationState::State::FeatureState::Surface::Webviews::{
-	WebviewProviderRegistration::Struct as WebviewProviderRegistration,
-	WebviewState::Struct as WebviewState,
+	WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+	WebviewState::WebviewsWebviewState as WebviewState,
 };

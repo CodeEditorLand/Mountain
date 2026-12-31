@@ -1,4 +1,4 @@
-impl Struct {
+impl MessageTypeIPCCommandRow {
 	/// Build a `Request` command with `Normal` priority and empty arguments.
 	pub fn new(Command:impl Into<String>) -> Self {
 		Self {
@@ -6,11 +6,11 @@ impl Struct {
 
 			Command:Command.into(),
 
-			Kind:Enum::Enum::Request,
+			Kind:Enum::MessageTypeIPCCommandEnum::Request,
 
 			Params:BBTreeMap::new(),
 
-			Priority:MessagePriority::Enum::Normal,
+			Priority:MessagePriority::MessageTypeMessagePriorityEnumType::Normal,
 		}
 	}
 }

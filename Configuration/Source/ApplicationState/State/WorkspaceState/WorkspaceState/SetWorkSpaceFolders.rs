@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::SetWorkSpaceFolders: SetWorkSpaceFolders
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
-impl Struct {
+impl WorkspaceStateWorkspaceStateRow {
 	/// Sets the workspace folders.
 	pub fn SetWorkSpaceFolders(&self, folders:Vec<WorkSpaceFolderStateDTO>) {
 		let mut guard = self.Inner.lock();
@@ -17,7 +17,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorWorkspaceState")]
-impl Struct {
+impl WorkspaceStateWorkspaceStateRow {
 	/// Sets the workspace folders.
 	///
 	/// # Reactor mode
@@ -54,10 +54,10 @@ use parking_lot::Mutex;
 use crate::{
 	ApplicationState::{
 		DTO::{
-			Surface::WindowStateDTO::Struct as WindowStateDTO,
-			Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+			Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		},
-		State::WorkspaceState::WorkspaceState::Struct,
+		State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 	},
 	dev_log,
 };

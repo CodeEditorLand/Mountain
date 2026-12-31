@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetAllDebugConsoles: GetAllDebugConsoles
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns every recorded debug console snapshot.
 	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
 		self.DebugConsoles
@@ -12,7 +12,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns every recorded debug console snapshot.
 	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
 		self.Sessions
@@ -28,6 +28,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

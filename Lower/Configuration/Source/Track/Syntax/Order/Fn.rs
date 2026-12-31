@@ -1,7 +1,7 @@
 //! # Track::Syntax::Order::Fn: the dispatcher's steps, in source order.
 
 /// The dispatcher's steps, in source order.
-pub fn Fn(Source:&syn::File) -> Result<Vec<Step::Struct>, Vec<String>> {
+pub fn Fn(Source:&syn::File) -> Result<Vec<Step::ModelStepRow>, Vec<String>> {
 	let Function = M!(Take_Some_Or(
 		crate::Track::Syntax::Function::Fn(Source, "Fn"),
 		Each,
@@ -12,7 +12,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Step::Struct>, Vec<String>> {
 		}
 	));
 
-	let mut Steps:Vec<Step::Struct> = Vec::new();
+	let mut Steps:Vec<Step::ModelStepRow> = Vec::new();
 
 	Collect(&Function.block.stmts, &mut Steps)?;
 

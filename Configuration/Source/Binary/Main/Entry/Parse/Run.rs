@@ -28,7 +28,7 @@
 mod RuntimeConfig;
 
 /// Runs the pre-runtime prelude, builds the runtime and parses CLI and route.
-pub fn Fn() -> Option<super::Outcome::Struct> {
+pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 	// -------------------------------------------------------------------------
 	// [Boot] [Environment] Kick off the interactive-shell env probe FIRST so
 	// the `$SHELL -ilc env` child runs concurrently with the dev-log sink open
@@ -408,7 +408,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 			crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Targets);
 
-			let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse_from(
+			let Parsed = <crate::CLI::Root::CLIRootRow as clap::Parser>::parse_from(
 				Split.CLIArgs,
 			);
 
@@ -431,7 +431,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 					std::process::exit(1);
 				},
 			} {
-				crate::CLI::Run::Outcome::Enum::Launch {
+				crate::CLI::Run::Outcome::RunOutcomeEnum::Launch {
 					Folder,
 					Workspace,
 					UserDataDir,
@@ -460,7 +460,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 			// Environment-only launches leave every field unset and fall back
 			// to the existing environment keys in each consumer.
 			crate::CLI::LaunchOverrides::Set(
-				crate::CLI::LaunchOverrides::Struct {
+				crate::CLI::LaunchOverrides::CLILaunchOverrides {
 					UserDataDir,
 					ExtensionsDir,
 					ExtensionDevelopmentPath,
@@ -508,7 +508,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 			(InitialFolders, WorkSpaceConfigurationPath, Route)
 		});
 
-	Some(super::Outcome::Struct {
+	Some(super::Outcome::ParseOutcomeRowType {
 		Runtime,
 		InitialFolders,
 		WorkSpaceConfigurationPath,

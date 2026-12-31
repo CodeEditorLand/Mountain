@@ -2,7 +2,7 @@
 
 
 use tokio::sync::oneshot;
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 /// Typed commands accepted by the diagnostics reactor.
 pub enum Command {

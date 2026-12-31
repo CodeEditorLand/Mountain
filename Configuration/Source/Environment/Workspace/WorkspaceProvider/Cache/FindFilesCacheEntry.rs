@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheEntry: leaf
 
 /// Cached find-files result with its store time.
-pub(crate) struct Struct {
+pub(crate) struct CacheFindFilesCacheEntry {
 	/// Returned file URIs.
 	pub(crate) Result:Vec<Url>,
 
@@ -18,12 +18,12 @@ use std::{path::PathBuf, sync::{
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
-	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
-	Storage::Provider::Trait as _,
+	LanguageFeature::{DTO::ProviderType, Registry::ContractRegistryTrait as _},
+	Storage::Provider::StorageProviderTrait as _,
 	Workspace,
-	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
+	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
 };
 
 use async_trait::async_trait;
@@ -41,7 +41,7 @@ use url::Url;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 use crate::{
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::LinePosToOffset,
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractGlobPattern,

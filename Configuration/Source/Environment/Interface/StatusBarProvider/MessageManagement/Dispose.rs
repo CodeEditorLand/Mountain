@@ -22,7 +22,7 @@ pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	message_identifier:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Disposing status message '{}'",
@@ -35,7 +35,7 @@ pub(crate) async fn Fn(
 		json!({ "id": message_identifier }),
 	)
 	.map_err(|error| {
-		Error_Common::Enum::UserInterfaceInteraction { Reason:error }
+		Error_Common::ErrorCommon::UserInterfaceInteraction { Reason:error }
 	})
 }
 

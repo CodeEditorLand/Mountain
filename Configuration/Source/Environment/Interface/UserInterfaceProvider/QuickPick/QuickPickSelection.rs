@@ -8,9 +8,9 @@
 /// reported as `SerializationError`.
 pub(crate) fn Fn(
 	Response:Value,
-) -> Result<Option<Vec<String>>, Error_Common::Enum> {
+) -> Result<Option<Vec<String>>, Error_Common::ErrorCommon> {
 	let Malformed = |Detail:String| {
-		Error_Common::Enum::SerializationError {
+		Error_Common::ErrorCommon::SerializationError {
 			Description:format!(
 				"Failed to deserialize quick pick response: {}",
 				Detail

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::SetWindowFocused: SetWindowFocused
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
-impl Struct {
+impl WorkspaceStateWorkspaceStateRow {
 	/// Applies one main-window focus event.
 	///
 	/// Writes `IsFocused` and derives `IsActive` from it (the single-window
@@ -37,7 +37,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorWorkspaceState")]
-impl Struct {
+impl WorkspaceStateWorkspaceStateRow {
 	/// Applies one main-window focus event.
 	///
 	/// Writes `IsFocused` and derives `IsActive` from it (the single-window
@@ -80,13 +80,13 @@ use parking_lot::Mutex;
 use crate::{
 	ApplicationState::{
 		DTO::{
-			Surface::WindowStateDTO::Struct as WindowStateDTO,
-			Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+			Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		},
 		State::WorkspaceState::WorkspaceState::{
-			Struct,
-			Struct as State,
-			WindowFocusTransition::Struct as WindowFocusTransition,
+			WorkspaceStateWorkspaceStateRow,
+			WorkspaceStateWorkspaceStateRow as State,
+			WindowFocusTransition::WorkspaceStateWindowFocusTransition as WindowFocusTransition,
 		},
 	},
 	dev_log,

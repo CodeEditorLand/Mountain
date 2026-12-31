@@ -9,7 +9,7 @@
 //!
 //! - Stores the inputs only; no polling happens here.
 
-impl Struct {
+impl ServicegRPCWebBody {
 	pub(in super::super) fn New(
 		Inner:TonicBody,
 
@@ -21,4 +21,4 @@ impl Struct {
 
 use tonic::body::Body as TonicBody;
 
-use super::Struct;
+use super::ServicegRPCWebBody;

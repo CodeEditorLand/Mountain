@@ -13,8 +13,8 @@ use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, sync::Once
 
 use Common::{
 	Environment::Values::DTO::{
-		LogLevel::Enum as LogLevel,
-		UIKind::Enum as UIKind,
+		LogLevel::DTOLogLevel as LogLevel,
+		UIKind::DTOUIKind as UIKind,
 	},
 	Error::Common as Error_Common,
 };

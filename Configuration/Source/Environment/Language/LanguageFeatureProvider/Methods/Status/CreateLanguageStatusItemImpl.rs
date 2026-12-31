@@ -8,7 +8,7 @@ impl MountainEnvironment {
 		ID:String,
 
 		SelectorDTO:Value,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Handle = crate::MainThreadNext!(State.NextLanguageStatusID) as u32;
@@ -16,7 +16,7 @@ impl MountainEnvironment {
 		crate::MainThreadWrite!(
 
 		State
-			.LanguageStatusItems, Insert(Handle.to_string(), serde_json::to_value(&LanguageStatusItem::Struct {
+			.LanguageStatusItems, Insert(Handle.to_string(), serde_json::to_value(&LanguageStatusItem::DTOLanguageStatusItem {
 			AccessibilityInformation:None,
 
 			Busy:false,
@@ -31,7 +31,7 @@ impl MountainEnvironment {
 
 			Selector:SelectorDTO,
 
-			Severity:LanguageStatusItem::LanguageStatusSeverity::Enum::Information,
+			Severity:LanguageStatusItem::LanguageStatusSeverity::LanguageStatusItemLanguageStatusSeverity::Information,
 
 			Text:String::new(),
 		})?));
@@ -56,7 +56,7 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use async_trait::async_trait;

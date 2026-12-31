@@ -10,13 +10,13 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
 	Command::Command,
-	Snapshot::Struct as Snapshot,
-	StartOutcome::Struct as StartOutcome,
+	Snapshot::ReactorSnapshotRowType as Snapshot,
+	StartOutcome::ReactorStartOutcome as StartOutcome,
 	TerminalRegistryReactor::TerminalRegistryReactor,
 };
 use crate::ApplicationState::{
-	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-	State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule,
+	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
 };
 
 /// Bounded capacity of the terminal registry actor's command mailbox.

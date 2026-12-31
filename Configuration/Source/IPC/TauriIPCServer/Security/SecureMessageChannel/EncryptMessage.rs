@@ -1,4 +1,4 @@
-impl Struct {
+impl SecuritySecureMessageChannel {
 	/// Serialises `Message`, seals it with a fresh 12-byte nonce and appends an
 	/// HMAC-SHA256 tag over the ciphertext.
 	///

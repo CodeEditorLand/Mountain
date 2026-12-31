@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetWorkSpaceMementoKeys: GetWorkSpaceMementoKeys
 
-impl Struct {
+impl StateConfigurationState {
 	/// Returns every key present in workspace memento storage, ascending,
 	/// regardless of storage target metadata.
 	pub fn GetWorkSpaceMementoKeys(&self) -> Vec<String> {
@@ -9,6 +9,6 @@ impl Struct {
 }
 
 use crate::ApplicationState::State::ConfigurationState::{
-	MementoChange::Scope::Enum as MementoScope,
-	Struct,
+	MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
+	StateConfigurationState,
 };

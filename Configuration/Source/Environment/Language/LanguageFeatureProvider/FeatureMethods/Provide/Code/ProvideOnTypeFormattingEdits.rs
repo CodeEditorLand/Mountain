@@ -36,15 +36,15 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Position::Struct,
+	position_dto:Position::DTOPosition,
 
 	character:String,
 
 	options_dto:Value,
-) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
+) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
 	let Some(response) = super::super::super::Forward::Request::Fn(
 		Environment,
-		ProviderType::Enum::OnTypeFormatting,
+		ProviderType::DTOProviderType::OnTypeFormatting,
 		&document_uri,
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
@@ -60,7 +60,7 @@ pub(crate) async fn Fn(
 
 	super::super::super::Wire::TextEdits::Fn(&response)
 		.ok_or_else(|| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:"Failed to map extHost TextEdit DTOs into \
 			 Vec<TextEdit::Struct>"
 					.to_string(),

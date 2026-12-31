@@ -95,8 +95,8 @@ use serde::Deserialize;
 
 use super::super::{
 	Security::{
-		EncryptedMessage::Struct as EncryptedMessage,
-		SecureMessageChannel::Struct as SecureMessageChannel,
+		EncryptedMessage::SecurityEncryptedMessage as EncryptedMessage,
+		SecureMessageChannel::SecuritySecureMessageChannel as SecureMessageChannel,
 	},
-	Server::TauriIPCMessage::Struct as TauriIPCMessage,
+	Server::TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage,
 };

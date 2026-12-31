@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::AdvanceAndBroadcast: AdvanceAndBroadcast
 
 #[cfg(not(feature = "ReactorLifecycle"))]
-impl Struct {
+impl RuntimeLifecyclePhaseRow {
 	/// Advance the phase and emit a `sky://lifecycle/phaseChanged` Tauri
 	/// event so the workbench (subscribed via
 	/// `TauriChannel("lifecycle").listen("onDidChangePhase")`) can gate
@@ -50,7 +50,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorLifecycle")]
-impl Struct {
+impl RuntimeLifecyclePhaseRow {
 	/// Advance the phase and emit a `sky://lifecycle/phaseChanged` Tauri
 	/// event so the workbench (subscribed via
 	/// `TauriChannel("lifecycle").listen("onDidChangePhase")`) can gate
@@ -111,8 +111,8 @@ use Common::IPC::SkyEvent;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::{
-		Phase::{Label as PhaseLabel, Type as Phase},
-		Struct,
+		Phase::{Label as PhaseLabel, LifecyclePhasePhaseType as Phase},
+		RuntimeLifecyclePhaseRow,
 	},
 	IPC::SkyEmit::LogSkyEmit,
 	Lifecycle::{Eventually, Ready, Restored, Starting},

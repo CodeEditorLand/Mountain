@@ -12,7 +12,7 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 use super::{
 	EntryCommand::Command,
 	EntryReactor::EntryReactor,
-	EntrySnapshot::Type as SnapshotMap,
+	EntrySnapshot::ReactorEntrySnapshot as SnapshotMap,
 };
 
 /// Bounded capacity of the decoration entries actor's command mailbox.

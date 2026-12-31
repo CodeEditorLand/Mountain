@@ -20,7 +20,7 @@
 /// Returns an error when `Params` is not a valid array, when the transport has
 /// no application handle, or when the delegated handler fails.
 pub async fn Fn(
-	Transport:&dyn RendererTransport::Trait,
+	Transport:&dyn RendererTransport::ContractRendererTransport,
 
 	Method:String,
 

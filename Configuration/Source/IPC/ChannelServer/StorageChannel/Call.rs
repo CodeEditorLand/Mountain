@@ -193,9 +193,9 @@ pub async fn Fn(
 }
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::Manager;
@@ -204,12 +204,12 @@ use crate::{
 	IPC::ChannelServer::StorageChannel::{
 		GlobalScope::Fn as Global_Scope,
 		KeyOf::Fn as Key_Of,
-		Outcome::Struct as Outcome,
+		Outcome::StorageChannelOutcomeRow as Outcome,
 		ProviderOf::Fn as Provider_Of,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 		Operations::DispatchRendererMethod,
 	},
 };

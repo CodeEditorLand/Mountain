@@ -2,7 +2,7 @@
 
 /// The result encoding of a command descriptor.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Enum {
+pub enum ReactorDescriptorResultKind {
 	/// A JSON `serde_json::Value` reply.
 	JSON,
 }

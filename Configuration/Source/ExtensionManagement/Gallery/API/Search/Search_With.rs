@@ -28,7 +28,7 @@ pub async fn Fn(
 		SortOrder,
 		Category,
 		TargetPlatform,
-		&Query_Options::Struct::default(),
+		&Query_Options::OptionsQuery_Options::default(),
 	)
 	.await
 }

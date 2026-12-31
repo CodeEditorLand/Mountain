@@ -66,4 +66,4 @@ pub fn Fn(LockPath:&FSPath, Record:&Record) -> Result<bool, String> {
 
 use std::{io::Write, path::Path as FSPath};
 
-use super::Record::Struct as Record;
+use super::Record::LockRecordRow as Record;

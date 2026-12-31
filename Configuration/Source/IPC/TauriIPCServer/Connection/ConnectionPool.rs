@@ -12,7 +12,7 @@ pub mod StartHealthMonitoring;
 
 /// Connection pool for IPC operations: tracks active handles and samples their
 /// health.
-pub struct Struct {
+pub struct ConnectionConnectionPool {
 	/// Semaphore capacity and the `max_connections` reported by `GetStats`.
 	pub(in crate::IPC::TauriIPCServer) MaxConnections:usize,
 
@@ -54,10 +54,10 @@ use tokio::{
 
 use crate::{
 	IPC::TauriIPCServer::Connection::{
-		ConnectionHandle::Struct as ConnectionHandle,
-		ConnectionHealthChecker::Struct as ConnectionHealthChecker,
-		ConnectionPool::Struct as ConnectionPool,
-		ConnectionStats::Struct as ConnectionStats,
+		ConnectionHandle::ConnectionConnectionHandle as ConnectionHandle,
+		ConnectionHealthChecker::ConnectionConnectionHealthChecker as ConnectionHealthChecker,
+		ConnectionPool::ConnectionConnectionPool as ConnectionPool,
+		ConnectionStats::ConnectionConnectionStats as ConnectionStats,
 	},
 	dev_log,
 };

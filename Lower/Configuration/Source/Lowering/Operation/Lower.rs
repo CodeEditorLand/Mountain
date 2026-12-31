@@ -112,13 +112,13 @@ use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
 
 use crate::Model::Operation::{
-	Instruction::Enum as Instruction,
-	Kind::Enum as Kind,
-	Operation::Struct as Operation,
+	Instruction::OperationInstruction as Instruction,
+	Kind::OperationKindEnum as Kind,
+	Operation::OperationOperationRow as Operation,
 };
 use super::{
 	super::{
-		Contract::Context::Struct as Context,
+		Contract::Context::ContractContextRow as Context,
 		Statement::Step::Fn as Step_,
 		Type::{Snake::Fn as Snake, Spell::Fn as Spell},
 	},

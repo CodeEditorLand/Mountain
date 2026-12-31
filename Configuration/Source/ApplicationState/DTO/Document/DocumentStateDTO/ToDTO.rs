@@ -1,15 +1,15 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::ToDTO: ToDTO
 
-impl Struct {
+impl DocumentDocumentStateDTO {
 	/// Converts the struct to a `serde_json::Value`, useful for notifications.
 	///
 	/// # Errors
 	///
 	/// Returns `Error_Common::Enum::SerializationError` when serialisation
 	/// fails.
-	pub fn ToDTO(&self) -> Result<Value, Error_Common::Enum> {
+	pub fn ToDTO(&self) -> Result<Value, Error_Common::ErrorCommon> {
 		serde_json::to_value(self).map_err(|Error| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:Error.to_string(),
 			}
 		})
@@ -24,9 +24,9 @@ use url::Url;
 use crate::{
 	ApplicationState::{
 		DTO::Document::{
-			DocumentStateDTO::Struct,
-			RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO,
-			RPCRangeDTO::Struct as RPCRangeDTO,
+			DocumentStateDTO::DocumentDocumentStateDTO,
+			RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType as RPCModelContentChangeDTO,
+			RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 		},
 		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	},

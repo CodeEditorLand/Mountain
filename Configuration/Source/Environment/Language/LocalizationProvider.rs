@@ -47,7 +47,7 @@
 //!   nothing; locale-change delivery is out-of-band.
 
 #[async_trait]
-impl Localization::Trait for MountainEnvironment {
+impl Localization::WorkbenchLocalization for MountainEnvironment {
 	/// Returns the registered bundle, or the extension's `l10n` file when one
 	/// exists.
 	async fn GetBundle(
@@ -56,7 +56,7 @@ impl Localization::Trait for MountainEnvironment {
 		BundleID:String,
 
 		Locale:Option<String>,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let mut Candidates = Vec::new();
@@ -103,7 +103,7 @@ impl Localization::Trait for MountainEnvironment {
 		Key:String,
 
 		Args:Vec<String>,
-	) -> Result<String, Error_Common::Enum> {
+	) -> Result<String, Error_Common::ErrorCommon> {
 		let Bundle = self.GetBundle(BundleID, None).await?;
 
 		let Some(Template) = Bundle.get(&Key).and_then(Value::as_str) else {
@@ -120,7 +120,7 @@ impl Localization::Trait for MountainEnvironment {
 		&self,
 
 		BundleID:String,
-	) -> Result<Option<Url>, Error_Common::Enum> {
+	) -> Result<Option<Url>, Error_Common::ErrorCommon> {
 		if let Some(Entry) =
 			(&self.ApplicationState.Feature.MainThread.Services)
 				.LocalizationBundles
@@ -164,14 +164,14 @@ impl Localization::Trait for MountainEnvironment {
 	}
 
 	/// Returns the active locale identifier.
-	async fn GetLocale(&self) -> Result<String, Error_Common::Enum> {
+	async fn GetLocale(&self) -> Result<String, Error_Common::ErrorCommon> {
 		self.GetLanguage().await
 	}
 
 	/// Returns the selectable locales known to the host.
 	async fn GetLocales(
 		&self,
-	) -> Result<Vec<Localization::DTO::Locale::Struct>, Error_Common::Enum>
+	) -> Result<Vec<Localization::DTO::Locale::DTOLocale>, Error_Common::ErrorCommon>
 	{
 		let Active =
 			self.GetLanguage().await.unwrap_or_else(|_| "en".to_string());
@@ -193,7 +193,7 @@ impl Localization::Trait for MountainEnvironment {
 		Ok(IDs
 			.into_iter()
 			.map(|ID| {
-				Localization::DTO::Locale::Struct {
+				Localization::DTO::Locale::DTOLocale {
 					Label:Common::Localization::Resolver::Locale_Label(&ID),
 
 					ID,
@@ -206,8 +206,8 @@ impl Localization::Trait for MountainEnvironment {
 	async fn RegisterLocalizationBundle(
 		&self,
 
-		Bundle:Localization::DTO::Bundle::Struct,
-	) -> Result<(), Error_Common::Enum> {
+		Bundle:Localization::DTO::Bundle::DTOBundle,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -239,7 +239,7 @@ impl Localization::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"l10n.onDidChangeLocale",
 			ListenerHandle,
@@ -262,9 +262,9 @@ pub mod ReadExtensionBundle;
 pub mod RegisteredLocales;
 
 use Common::{
-	Environment::Values::Trait as _,
+	Environment::Values::EnvironmentValues as _,
 	Error::Common as Error_Common,
-	ExtensionManagement::Trait as _,
+	ExtensionManagement::ContractExtensionManagement as _,
 	Localization,
 };
 
@@ -276,4 +276,4 @@ use url::Url;
 
 use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState;

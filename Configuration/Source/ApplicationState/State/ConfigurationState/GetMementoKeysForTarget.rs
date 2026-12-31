@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetMementoKeysForTarget: GetMementoKeysForTarget
 
-impl Struct {
+impl StateConfigurationState {
 	/// Returns the keys present in `Scope` whose recorded storage target is
 	/// `Target`, ascending. Mirrors VS Code `keys(scope, target)`: records
 	/// whose target metadata has not propagated (untargeted legacy writes or
@@ -29,8 +29,8 @@ impl Struct {
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Scope::Enum as MementoScope,
+		Scope::MementoChangeScopeEnum as MementoScope,
 		Target::Enum as MementoTarget,
 	},
-	Struct,
+	StateConfigurationState,
 };

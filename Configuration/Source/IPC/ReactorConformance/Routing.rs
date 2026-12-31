@@ -81,7 +81,7 @@ fn Build_Checks() -> Vec<Check> {
 	let mut Checks:Vec<Check> = Vec::new();
 
 	#[cfg(feature = "ReactorCommands")]
-	for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+	for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 		let Wire = Descriptor.wire;
 
 		let Capability = Descriptor.capability.as_str();

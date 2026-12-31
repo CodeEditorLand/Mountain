@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::ProviderHandleForType: ProviderHandleForType
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Returns the handle registered for `task_type`, if any.
 	pub fn ProviderHandleForType(&self, task_type:&str) -> Option<u32> {
 		self.TaskProviders.range_cloned::<u64, _>(..).find_map(
@@ -22,7 +22,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Returns the handle registered for `task_type`, if any.
 	///
 	/// # Reactor mode
@@ -57,6 +57,6 @@ use std::sync::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow,
 	dev_log,
 };

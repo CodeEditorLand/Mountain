@@ -10,13 +10,13 @@ pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	let Text = path.to_string_lossy();
 
 	if let Some(Scheme) = super::super::Registry::SchemeOf(&Text) {
 		return super::super::Bridge::WriteFile::Fn(
 			&super::super::Registry::Lookup(&Scheme).ok_or_else(|| {
-				Error_Common::Enum::InvalidArgument {
+				Error_Common::ErrorCommon::InvalidArgument {
 					ArgumentName:"Path".to_string(),
 
 					Reason:super::super::Registry::UnsupportedSchemeMessage(
@@ -29,7 +29,7 @@ pub(crate) async fn Fn(
 			serde_json::json!({ "create": true, "overwrite": false }),
 		)
 		.await
-		.map_err(|Reason| Error_Common::Enum::IPCError { Description:Reason });
+		.map_err(|Reason| Error_Common::ErrorCommon::IPCError { Description:Reason });
 	}
 
 	// Use WriteFile with an empty Vec, ensuring creation without overwrite.

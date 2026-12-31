@@ -37,7 +37,7 @@ pub async fn Fn(
 	// The next `localPty:attachToProcess` or `sky:replay-events` will
 	// drain the output buffer back to the renderer.
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"Terminal:DetachFromProcess",
 		),
 	)
@@ -48,6 +48,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

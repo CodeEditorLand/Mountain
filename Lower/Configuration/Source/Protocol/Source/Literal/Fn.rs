@@ -5,7 +5,7 @@
 /// When `<Root>/<Relative>` is a directory, visits every `.rs` file under it
 /// recursively in sorted path order; each row's `Source` is that file's path
 /// relative to `Root`, and its `Owner` is the enclosing function or the file.
-pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
+pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<SourceLiteral>, Vec<String>> {
 	let Base = Root.join(Relative);
 
 	let Directory = Base.is_dir();
@@ -16,7 +16,7 @@ pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
 		false => vec![Base],
 	};
 
-	let mut Out:Vec<Struct> = Vec::new();
+	let mut Out:Vec<SourceLiteral> = Vec::new();
 
 	for Each in Files {
 		let Parsed = crate::Track::Syntax::Read::Fn(&Each)?;
@@ -46,4 +46,4 @@ pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
 
 use std::path::Path;
 
-use super::{Collector::Struct::Struct as Collector, Struct::Struct};
+use super::{Collector::Struct::LiteralCollectorRow as Collector, Struct::SourceLiteral};

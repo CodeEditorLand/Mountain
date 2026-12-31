@@ -5,12 +5,12 @@
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Provider:ProviderType::Enum,
+	Provider:ProviderType::DTOProviderType,
 
 	Document_URI:&Url,
 
 	Parameters:Vec<Value>,
-) -> Result<(Option<u32>, Option<Value>), Error_Common::Enum> {
+) -> Result<(Option<u32>, Option<Value>), Error_Common::ErrorCommon> {
 	let provider = super::super::super::super::super::ProviderLookup::Lookup::GetMatchingProvider::Fn(
 		Environment,
 
@@ -64,4 +64,4 @@ use Common::{
 use serde_json::{Value, json};
 use url::Url;
 
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;

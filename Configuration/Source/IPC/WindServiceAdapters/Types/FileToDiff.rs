@@ -13,7 +13,7 @@
 
 /// One diff target URI.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TypesFileToDiff {
 	/// URI of the file shown in the diff editor.
 	pub file_uri:String,
 }

@@ -65,7 +65,7 @@ pub fn Fn<R:Runtime>(
 
 				let uri_owned = uri.clone();
 
-				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 					crate::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_Detached::Fn(&uri_owned)
 				})
 				.await
@@ -107,7 +107,7 @@ use tauri::Runtime;
 use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

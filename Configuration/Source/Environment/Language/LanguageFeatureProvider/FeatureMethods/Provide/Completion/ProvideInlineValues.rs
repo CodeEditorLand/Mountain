@@ -31,10 +31,10 @@ pub(crate) async fn Fn(
 	range_dto:Value,
 
 	context_dto:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::super::super::Forward::Request::Fn(
 		Environment,
-		ProviderType::Enum::InlineValues,
+		ProviderType::DTOProviderType::InlineValues,
 		&document_uri,
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),

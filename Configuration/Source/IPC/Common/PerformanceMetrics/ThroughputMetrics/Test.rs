@@ -6,7 +6,7 @@
 fn rates_follow_the_injected_clock() {
 	let Clock = Arc::new(Manual_Clock::New(0));
 
-	let mut Metrics = super::Struct::With_Clock(Clock.clone());
+	let mut Metrics = super::PerformanceMetricsThroughputMetrics::With_Clock(Clock.clone());
 
 	Metrics.RecordReceived(100);
 

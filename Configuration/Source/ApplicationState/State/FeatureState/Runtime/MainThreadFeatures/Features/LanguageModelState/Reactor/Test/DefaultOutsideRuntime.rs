@@ -47,6 +47,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-	Core::State::Struct as MainThreadState,
-	Features::LanguageModelState::Struct as LanguageModelState,
+	Core::State::CoreStateRow as MainThreadState,
+	Features::LanguageModelState::FeaturesLanguageModelState as LanguageModelState,
 };

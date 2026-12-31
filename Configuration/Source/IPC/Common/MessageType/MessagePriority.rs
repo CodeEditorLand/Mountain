@@ -17,7 +17,7 @@ pub mod ImplDefault;
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
 )]
-pub enum Enum {
+pub enum MessageTypeMessagePriorityEnumType {
 	/// Lowest priority (`0`).
 	Low = 0,
 

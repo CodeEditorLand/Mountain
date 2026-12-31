@@ -22,16 +22,16 @@ use std::sync::Arc;
 use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::{
-	DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	State::FeatureState::Surface::Webviews::{
-		WebviewProviderRegistration::Struct as WebviewProviderRegistration,
-		WebviewRuntime::Struct as WebviewRuntime,
+		WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+		WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
 	},
 };
 
 /// Immutable webviews snapshot holding all four tables.
 #[derive(Clone, Default)]
-pub struct Struct {
+pub struct ReactorSnapshotRowType {
 	/// Active webviews organized by id.
 	pub ActiveWebviews:BBTreeMap<String, Arc<WebviewStateDTO>>,
 
@@ -45,7 +45,7 @@ pub struct Struct {
 	pub Runtime:BBTreeMap<String, Arc<WebviewRuntime>>,
 }
 
-impl Struct {
+impl ReactorSnapshotRowType {
 	/// Creates an empty snapshot with all four tables empty.
 	pub fn new() -> Self { Self::default() }
 }

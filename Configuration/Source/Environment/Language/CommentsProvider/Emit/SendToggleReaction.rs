@@ -74,8 +74,8 @@ use tauri::{Emitter, Manager};
 use super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
 
 use super::super::super::RuntimeOf;

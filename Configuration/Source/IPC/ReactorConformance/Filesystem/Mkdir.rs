@@ -18,10 +18,10 @@
 use Reactor::Conformance::Check;
 use serde_json::json;
 
-use super::{super::Runtime::TempDir, Detached};
+use super::{super::Runtime::TempDirectory, Detached};
 
 /// Builds every `file:mkdir` detached-path check.
-pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
+pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 	let Sub = Dir.join("mkdir");
 
 	std::fs::create_dir(&Sub).expect("create mkdir fixture directory");

@@ -10,10 +10,10 @@ pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:Url,
-) -> Result<bool, Error_Common::Enum> {
+) -> Result<bool, Error_Common::ErrorCommon> {
 	dev_log!("model", "[DocumentProvider] Saving document: {}", uri);
 
-	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Error_Common::Enum>> =
+	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Error_Common::ErrorCommon>> =
 		None;
 
 	let mut WasDirty = false;
@@ -38,7 +38,7 @@ pub(crate) async fn Fn(
 		SaveOutcome = Some(
 			uri.to_file_path()
 				.map_err(|_| {
-					Error_Common::Enum::InvalidArgument {
+					Error_Common::ErrorCommon::InvalidArgument {
 						ArgumentName:"URI".into(),
 						Reason:"Cannot convert file URI to path".into(),
 					}
@@ -72,7 +72,7 @@ pub(crate) async fn Fn(
 		Some(Err(Error)) => return Err(Error),
 
 		None => {
-			return Err(Error_Common::Enum::FileSystemNotFound(
+			return Err(Error_Common::ErrorCommon::FileSystemNotFound(
 				M!(uri.to_file_path() |> Default),
 			));
 		},
@@ -128,7 +128,7 @@ pub(crate) async fn Fn(
 use std::{path::PathBuf, sync::Arc};
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::WriteFileBytes::Fn as WriteFileBytes,
 	IPC::SkyEvent,
@@ -139,7 +139,7 @@ use tauri::{Emitter, Manager};
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

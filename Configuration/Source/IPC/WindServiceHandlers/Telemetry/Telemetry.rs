@@ -40,7 +40,7 @@ pub fn Route(
 			);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Telemetry:Logged",
 				),
 			))
@@ -48,7 +48,7 @@ pub fn Route(
 
 		"telemetryAppender:flush" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Telemetry:Flushed",
 				),
 			))
@@ -73,7 +73,7 @@ pub fn Route(
 			);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Telemetry:CustomEndpoint",
 				),
 			))

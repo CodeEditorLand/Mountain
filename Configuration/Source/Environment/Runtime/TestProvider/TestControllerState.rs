@@ -16,7 +16,7 @@
 /// Stores the extension-provided identifier, user-facing label, owning
 /// sidecar process, active flag, and a list of supported test type tags.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TestProviderTestControllerState {
 	/// Unique identifier for this controller (e.g. `"rust-analyzer"`).
 	pub ControllerIdentifier:String,
 

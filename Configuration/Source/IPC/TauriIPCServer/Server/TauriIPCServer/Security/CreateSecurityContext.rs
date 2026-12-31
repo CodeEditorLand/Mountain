@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerTauriIPCServer {
 	/// Builds the loopback security context used for permission checks: the
 	/// `user` role, no direct permissions and the sender or `"unknown"`.
 	pub(in crate::IPC::TauriIPCServer) fn CreateSecurityContext(

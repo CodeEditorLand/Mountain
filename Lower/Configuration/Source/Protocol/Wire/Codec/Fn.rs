@@ -38,6 +38,6 @@ use std::path::Path;
 
 use super::{
 	Domain::Const as DOMAIN,
-	Found::Struct::Struct as Found,
+	Found::Struct::CodecFoundRow as Found,
 	Source::Const as SOURCE,
 };

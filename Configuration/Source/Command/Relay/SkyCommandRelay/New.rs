@@ -11,7 +11,7 @@
 //!
 //! - Does not resolve or cache the main webview at construction time.
 
-impl Struct {
+impl RelaySkyCommandRelay {
 	/// Builds a relay over the composition's application handle.
 	///
 	/// `ExecuteAwait` additionally reads the managed `Arc<ApplicationState>`
@@ -23,4 +23,4 @@ impl Struct {
 
 use tauri::{AppHandle, Wry};
 
-use super::Struct;
+use super::RelaySkyCommandRelay;

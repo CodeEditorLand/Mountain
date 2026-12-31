@@ -42,7 +42,7 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 			_ => return,
 		};
 
-		self.Out.push(Struct {
+		self.Out.push(SourceLiteral {
 			Kind:Kind.to_string(),
 
 			Line:Node.span().start().line,
@@ -56,4 +56,4 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 	}
 }
 
-use super::{super::Struct::Struct, Struct::Struct as Collector};
+use super::{super::Struct::SourceLiteral, Struct::LiteralCollectorRow as Collector};

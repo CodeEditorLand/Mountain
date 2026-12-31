@@ -33,7 +33,7 @@
 //! - Only compiled with `ReactorSearch`.
 
 /// Bounded selector retaining at most `Capacity` distinct `resource` keys.
-pub(crate) struct Struct<V> {
+pub(crate) struct HelpersSearchTopK<V> {
 	/// Retained values keyed by resource, ordered lexicographically.
 	Entries:BBTreeMap<String, Retained<V>>,
 
@@ -50,7 +50,7 @@ struct Retained<V> {
 	Claimed:bool,
 }
 
-impl<V> Struct<V> {
+impl<V> HelpersSearchTopK<V> {
 	/// Create an empty selector bounded to `Capacity` distinct keys.
 	pub(crate) fn WithCapacity(Capacity:usize) -> Self {
 		Self { Capacity, Entries:BBTreeMap::new() }

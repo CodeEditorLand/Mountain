@@ -12,7 +12,7 @@
 
 /// One renderer connection: its channel id, cancellation table and outbound
 /// frame sink. Connection `0` has no sink (unary calls).
-pub(in super::super) struct Struct {
+pub(in super::super) struct ContractRendererConnection {
 	/// Registry-assigned channel id, carried on every outbound `Envelope`.
 	pub(in super::super) ChannelID:u64,
 

@@ -22,7 +22,7 @@ impl ApplicationRunTime {
 	///
 	/// Returns `Error_Common::Enum::Unknown` naming the count and list of
 	/// steps that failed.
-	pub async fn ShutdownWithRecovery(&self) -> Result<(), Error_Common::Enum> {
+	pub async fn ShutdownWithRecovery(&self) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"lifecycle",
 			"[ApplicationRunTime] Initiating robust shutdown with recovery..."
@@ -92,7 +92,7 @@ impl ApplicationRunTime {
 		self.FlushPendingOperations().await;
 
 		if !ShutdownErrors.is_empty() {
-			Err(Error_Common::Enum::Unknown {
+			Err(Error_Common::ErrorCommon::Unknown {
 				Description:format!(
 					"Shutdown completed with {} errors: {:?}",
 					ShutdownErrors.len(),
@@ -108,6 +108,6 @@ impl ApplicationRunTime {
 use Common::Error::Common as Error_Common;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

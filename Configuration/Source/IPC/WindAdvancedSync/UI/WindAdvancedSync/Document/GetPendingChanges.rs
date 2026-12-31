@@ -1,4 +1,4 @@
-impl Struct {
+impl UIWindAdvancedSync {
 	/// Get pending document changes
 	pub(in crate::IPC::WindAdvancedSync) async fn GetPendingChanges(
 		&self,

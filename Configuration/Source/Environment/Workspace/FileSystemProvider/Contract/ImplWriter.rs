@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Contract::ImplWriter: leaf
 
 #[async_trait]
-impl Writer::Trait for MountainEnvironment {
+impl Writer::ContractWriter for MountainEnvironment {
 	/// Writes content to a file, optionally creating or overwriting it.
 	async fn WriteFile(
 		&self,
@@ -13,7 +13,7 @@ impl Writer::Trait for MountainEnvironment {
 		create:bool,
 
 		overwrite:bool,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::WriteFile::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
@@ -39,7 +39,7 @@ impl Writer::Trait for MountainEnvironment {
 		path:&PathBuf,
 
 		recursive:bool,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::CreateDirectory::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
@@ -63,7 +63,7 @@ impl Writer::Trait for MountainEnvironment {
 		recursive:bool,
 
 		use_trash:bool,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::Delete::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
@@ -87,7 +87,7 @@ impl Writer::Trait for MountainEnvironment {
 		Target:&PathBuf,
 
 		overwrite:bool,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Scheme = ResolveSchemePair(
 			"rename",
 			SchemeOfPath(source),
@@ -123,7 +123,7 @@ impl Writer::Trait for MountainEnvironment {
 		Target:&PathBuf,
 
 		overwrite:bool,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Scheme = ResolveSchemePair(
 			"copy",
 			SchemeOfPath(source),
@@ -154,7 +154,7 @@ impl Writer::Trait for MountainEnvironment {
 		&self,
 
 		path:&PathBuf,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		// `CreateFileImpl` forwards a provider-scheme path through the bridge
 		// and otherwise delegates to `WriteFileImpl`.
 		WriteOperations::CreateFileImpl::Fn(self, path).await

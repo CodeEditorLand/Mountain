@@ -27,7 +27,7 @@ pub async fn Fn(
 			let Outcome = match Command {
 				"language:provideHover" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
@@ -47,7 +47,7 @@ pub async fn Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
-							ProviderType::Enum::Hover,
+							ProviderType::DTOProviderType::Hover,
 
 							&URI,
 
@@ -65,7 +65,7 @@ pub async fn Fn(
 
 				"language:provideCompletions" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -101,25 +101,25 @@ pub async fn Fn(
 				| "language:provideDeclaration"
 				| "language:provideImplementation" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					let Provider = match Command {
 						"language:provideTypeDefinition" => {
-							ProviderType::Enum::TypeDefinition
+							ProviderType::DTOProviderType::TypeDefinition
 						},
 
 						"language:provideDeclaration" => {
-							ProviderType::Enum::Declaration
+							ProviderType::DTOProviderType::Declaration
 						},
 
 						"language:provideImplementation" => {
-							ProviderType::Enum::Implementation
+							ProviderType::DTOProviderType::Implementation
 						},
 
-						_ => ProviderType::Enum::Definition,
+						_ => ProviderType::DTOProviderType::Definition,
 					};
 
 					super::super::Payload::JSONOf::Fn(
@@ -138,7 +138,7 @@ pub async fn Fn(
 
 				"language:provideReferences" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
@@ -152,7 +152,7 @@ pub async fn Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
-							ProviderType::Enum::References,
+							ProviderType::DTOProviderType::References,
 
 							&URI,
 
@@ -170,7 +170,7 @@ pub async fn Fn(
 
 				"language:provideDocumentSymbols" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideDocumentSymbols(URI).await)
@@ -178,7 +178,7 @@ pub async fn Fn(
 
 				"language:provideCodeActions" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Range =
@@ -196,7 +196,7 @@ pub async fn Fn(
 
 				"language:provideCodeLenses" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideCodeLenses(URI).await)
@@ -204,7 +204,7 @@ pub async fn Fn(
 
 				"language:provideDocumentFormattingEdits" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Options =
@@ -214,7 +214,7 @@ pub async fn Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
-							ProviderType::Enum::DocumentFormatting,
+							ProviderType::DTOProviderType::DocumentFormatting,
 
 							&URI,
 
@@ -226,7 +226,7 @@ pub async fn Fn(
 
 				"language:provideDocumentRangeFormattingEdits" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Range =
@@ -239,7 +239,7 @@ pub async fn Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
-							ProviderType::Enum::DocumentRangeFormatting,
+							ProviderType::DTOProviderType::DocumentRangeFormatting,
 
 							&URI,
 
@@ -251,7 +251,7 @@ pub async fn Fn(
 
 				"language:provideOnTypeFormattingEdits" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
@@ -269,7 +269,7 @@ pub async fn Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
-							ProviderType::Enum::OnTypeFormatting,
+							ProviderType::DTOProviderType::OnTypeFormatting,
 
 							&URI,
 
@@ -289,7 +289,7 @@ pub async fn Fn(
 
 				"language:provideRenameEdits" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -309,7 +309,7 @@ pub async fn Fn(
 
 				"language:prepareRename" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -318,7 +318,7 @@ pub async fn Fn(
 
 				"language:provideInlayHints" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Range =
@@ -329,7 +329,7 @@ pub async fn Fn(
 
 				"language:provideFoldingRanges" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideFoldingRanges(URI).await)
@@ -337,7 +337,7 @@ pub async fn Fn(
 
 				"language:provideSemanticTokens" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -355,7 +355,7 @@ pub async fn Fn(
 
 				"language:provideDocumentRangeSemanticTokens" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Range =
@@ -378,7 +378,7 @@ pub async fn Fn(
 
 				"language:provideSignatureHelp" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -394,7 +394,7 @@ pub async fn Fn(
 
 				"language:provideSelectionRanges" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -408,7 +408,7 @@ pub async fn Fn(
 
 				"language:provideLinkedEditingRanges" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -422,7 +422,7 @@ pub async fn Fn(
 
 				"language:provideDocumentHighlights" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -436,7 +436,7 @@ pub async fn Fn(
 
 				"language:provideDocumentLinks" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideDocumentLinks(URI).await)
@@ -444,7 +444,7 @@ pub async fn Fn(
 
 				"language:provideDocumentColors" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideDocumentColors(URI).await)
@@ -452,7 +452,7 @@ pub async fn Fn(
 
 				"language:provideInlineValues" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Range =
@@ -470,7 +470,7 @@ pub async fn Fn(
 
 				"language:provideEvaluatableExpression" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -484,7 +484,7 @@ pub async fn Fn(
 
 				"language:provideNewSymbolNames" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Range =
@@ -509,7 +509,7 @@ pub async fn Fn(
 
 					else {
 						return Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"LanguageFeatures:InvalidURI",
 							),
 						);
@@ -522,7 +522,7 @@ pub async fn Fn(
 
 					else {
 						return Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"LanguageFeatures:InvalidURI",
 							),
 						);
@@ -570,7 +570,7 @@ pub async fn Fn(
 
 				"language:provideDocumentRangesFormattingEdits" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Ranges =
@@ -583,7 +583,7 @@ pub async fn Fn(
 						Forward::Request_Method::Fn(
 							&RunTime.Environment,
 
-							ProviderType::Enum::DocumentRangeFormatting,
+							ProviderType::DTOProviderType::DocumentRangeFormatting,
 
 							&URI,
 
@@ -603,7 +603,7 @@ pub async fn Fn(
 
 				"language:provideColorPresentations" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let ColorInfo = match Payload.get("colorInfo") {
@@ -630,7 +630,7 @@ pub async fn Fn(
 
 				"language:provideMultiDocumentHighlights" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -656,7 +656,7 @@ pub async fn Fn(
 
 				"language:provideDocumentOnDropEdits" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -682,7 +682,7 @@ pub async fn Fn(
 
 				"language:prepareDocumentPaste" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Ranges =
@@ -704,7 +704,7 @@ pub async fn Fn(
 
 				"language:providePasteEdits" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					let Ranges =
@@ -738,7 +738,7 @@ pub async fn Fn(
 				// ---- call/type hierarchy ----
 				"language:prepareCallHierarchy" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -770,7 +770,7 @@ pub async fn Fn(
 
 				"language:prepareTypeHierarchy" => {
 					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 
@@ -803,14 +803,14 @@ pub async fn Fn(
 				// ---- two-phase resolve callbacks ----
 				"language:resolveCompletionItem" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
-							ProviderType::Enum::Completion,
+							ProviderType::DTOProviderType::Completion,
 
 							"$resolveCompletionItem",
 
@@ -824,14 +824,14 @@ pub async fn Fn(
 
 				"language:resolveCodeAction" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
-							ProviderType::Enum::CodeAction,
+							ProviderType::DTOProviderType::CodeAction,
 
 							"$resolveCodeAction",
 
@@ -845,14 +845,14 @@ pub async fn Fn(
 
 				"language:resolveInlayHint" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
-							ProviderType::Enum::InlayHint,
+							ProviderType::DTOProviderType::InlayHint,
 
 							"$resolveInlayHint",
 
@@ -866,14 +866,14 @@ pub async fn Fn(
 
 				"language:resolveDocumentLink" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
-							ProviderType::Enum::DocumentLink,
+							ProviderType::DTOProviderType::DocumentLink,
 
 							"$resolveDocumentLink",
 
@@ -887,14 +887,14 @@ pub async fn Fn(
 
 				"language:resolveWorkspaceSymbol" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "symbol") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
-							ProviderType::Enum::WorkspaceSymbol,
+							ProviderType::DTOProviderType::WorkspaceSymbol,
 
 							"$resolveWorkspaceSymbol",
 
@@ -908,14 +908,14 @@ pub async fn Fn(
 
 				"language:resolvePasteEdit" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
-							ProviderType::Enum::DocumentPasteEdit,
+							ProviderType::DTOProviderType::DocumentPasteEdit,
 
 							"$resolvePasteEdit",
 
@@ -929,14 +929,14 @@ pub async fn Fn(
 
 				"language:resolveDropEdit" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
-							ProviderType::Enum::DocumentDropEdit,
+							ProviderType::DTOProviderType::DocumentDropEdit,
 
 							"$resolveDropEdit",
 
@@ -950,14 +950,14 @@ pub async fn Fn(
 
 				"language:resolveCodeLens" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "symbol") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
-							ProviderType::Enum::CodeLens,
+							ProviderType::DTOProviderType::CodeLens,
 
 							"$resolveCodeLens",
 
@@ -972,13 +972,13 @@ pub async fn Fn(
 				// ---- release callbacks ----
 				"language:releaseCompletionItems" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::Completion,
+						ProviderType::DTOProviderType::Completion,
 
 						"$releaseCompletionItems",
 
@@ -991,13 +991,13 @@ pub async fn Fn(
 
 				"language:releaseCodeActions" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::CodeAction,
+						ProviderType::DTOProviderType::CodeAction,
 
 						"$releaseCodeActions",
 
@@ -1010,13 +1010,13 @@ pub async fn Fn(
 
 				"language:releaseInlayHints" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::InlayHint,
+						ProviderType::DTOProviderType::InlayHint,
 
 						"$releaseInlayHints",
 
@@ -1029,13 +1029,13 @@ pub async fn Fn(
 
 				"language:releaseDocumentLinks" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::DocumentLink,
+						ProviderType::DTOProviderType::DocumentLink,
 
 						"$releaseDocumentLinks",
 
@@ -1048,13 +1048,13 @@ pub async fn Fn(
 
 				"language:releaseWorkspaceSymbols" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::WorkspaceSymbol,
+						ProviderType::DTOProviderType::WorkspaceSymbol,
 
 						"$releaseWorkspaceSymbols",
 
@@ -1067,13 +1067,13 @@ pub async fn Fn(
 
 				"language:releasePasteEdits" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::DocumentPasteEdit,
+						ProviderType::DTOProviderType::DocumentPasteEdit,
 
 						"$releasePasteEdits",
 
@@ -1086,13 +1086,13 @@ pub async fn Fn(
 
 				"language:releaseDocumentOnDropEdits" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::DocumentDropEdit,
+						ProviderType::DTOProviderType::DocumentDropEdit,
 
 						"$releaseDocumentOnDropEdits",
 
@@ -1105,13 +1105,13 @@ pub async fn Fn(
 
 				"language:releaseCodeLenses" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::CodeLens,
+						ProviderType::DTOProviderType::CodeLens,
 
 						"$releaseCodeLenses",
 
@@ -1124,13 +1124,13 @@ pub async fn Fn(
 
 				"language:releaseHover" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::Hover,
+						ProviderType::DTOProviderType::Hover,
 
 						"$releaseHover",
 
@@ -1143,13 +1143,13 @@ pub async fn Fn(
 
 				"language:releaseSignatureHelp" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::SignatureHelp,
+						ProviderType::DTOProviderType::SignatureHelp,
 
 						"$releaseSignatureHelp",
 
@@ -1162,13 +1162,13 @@ pub async fn Fn(
 
 				"language:releaseDocumentSemanticTokens" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::SemanticTokens,
+						ProviderType::DTOProviderType::SemanticTokens,
 
 						"$releaseDocumentSemanticTokens",
 
@@ -1181,13 +1181,13 @@ pub async fn Fn(
 
 				"language:releaseCallHierarchy" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::CallHierarchy,
+						ProviderType::DTOProviderType::CallHierarchy,
 
 						"$releaseCallHierarchy",
 
@@ -1200,13 +1200,13 @@ pub async fn Fn(
 
 				"language:releaseTypeHierarchy" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::Release::Fn(
 						&RunTime.Environment,
 
-						ProviderType::Enum::TypeHierarchy,
+						ProviderType::DTOProviderType::TypeHierarchy,
 
 						"$releaseTypeHierarchy",
 
@@ -1220,7 +1220,7 @@ pub async fn Fn(
 				// ---- inline-completion lifecycle callbacks ----
 				"language:handleInlineCompletionDidShow" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::InlineLifecycle::Fn(
@@ -1241,7 +1241,7 @@ pub async fn Fn(
 
 				"language:handleInlineCompletionPartialAccept" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::InlineLifecycle::Fn(
@@ -1264,7 +1264,7 @@ pub async fn Fn(
 
 				"language:handleInlineCompletionEndOfLifetime" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::InlineLifecycle::Fn(
@@ -1285,7 +1285,7 @@ pub async fn Fn(
 
 				"language:handleInlineCompletionRejection" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::InlineLifecycle::Fn(
@@ -1304,7 +1304,7 @@ pub async fn Fn(
 
 				"language:freeInlineCompletionsList" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::InlineLifecycle::Fn(
@@ -1323,7 +1323,7 @@ pub async fn Fn(
 
 				"language:handleInlineCompletionSetCurrentModelId" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::InlineLifecycle::Fn(
@@ -1336,7 +1336,7 @@ pub async fn Fn(
 
 				"language:handleInlineCompletionSetProviderOption" => {
 					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
-						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("LanguageFeatures:MissingRequest"));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("LanguageFeatures:MissingRequest"));
 					};
 
 					Ok(Resolve::InlineLifecycle::Fn(
@@ -1373,7 +1373,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::{
 		DTO::{Position, ProviderType},
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use serde::Serialize;
@@ -1385,6 +1385,6 @@ use crate::{
 		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
 		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

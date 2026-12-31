@@ -16,7 +16,7 @@
 //!   exists for synchronous trait methods and sync notification dispatch that
 //!   cannot await.
 
-impl Struct {
+impl ExtensionStateProviderRegistrationRow {
 	/// Spawns a typed `RegisterProvider` write on Tauri's async runtime.
 	///
 	/// Use from synchronous boundaries that cannot await; async callers should
@@ -35,7 +35,7 @@ impl Struct {
 
 		let Handle = self.LanguageProviders.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			Handle.RegisterProvider(handle, provider).await;
 		});
 	}
@@ -51,7 +51,7 @@ impl Struct {
 
 		let Handle = self.LanguageProviders.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			let _ = Handle.UnregisterProvider(handle).await;
 		});
 	}
@@ -67,13 +67,13 @@ impl Struct {
 
 		let Handle = self.LanguageProviders.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			let _ = Handle.Clear().await;
 		});
 	}
 }
 
 use crate::ApplicationState::{
-	DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	State::ExtensionState::ProviderRegistration::Struct,
+	DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+	State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow,
 };

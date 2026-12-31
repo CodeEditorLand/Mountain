@@ -1,6 +1,6 @@
 //! # Protocol::Wire::Dispatch::Collector::ImplVisit: the syn visitor for dispatch matches.
 
-impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
+impl<'ast, 'a> syn::visit::Visit<'ast> for DispatchCollectorRow<'a> {
 	fn visit_expr_match(&mut self, Node:&'ast syn::ExprMatch) {
 		let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
@@ -39,5 +39,5 @@ use super::{
 		ChannelNames::Fn as ChannelNames,
 		WalkTokens::Fn as WalkTokens,
 	},
-	Struct::Struct,
+	Struct::DispatchCollectorRow,
 };

@@ -5,7 +5,7 @@
 /// # Errors
 ///
 /// Returns the parse or validation refusal naming the field.
-pub fn Fn() -> Result<Struct, String> {
+pub fn Fn() -> Result<RouteRecordRow, String> {
 	let Route = super::From_Env::Fn()?;
 
 	super::Validate::Fn(&Route)?;
@@ -13,4 +13,4 @@ pub fn Fn() -> Result<Struct, String> {
 	Ok(Route)
 }
 
-use crate::Route::Record::Struct;
+use crate::Route::Record::RouteRecordRow;

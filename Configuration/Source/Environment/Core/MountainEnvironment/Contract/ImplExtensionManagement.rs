@@ -2,13 +2,13 @@
 
 /// Extension discovery implementation.
 #[async_trait]
-impl ExtensionManagement::Trait for MountainEnvironment {
+impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 	/// Returns all scanned extensions as a JSON array.
 	///
 	/// Null values in the result indicate extensions that failed to
 	/// serialize (these are logged and skipped rather than causing
 	/// an error).
-	async fn GetExtensions(&self) -> Result<Vec<Value>, Error_Common::Enum> {
+	async fn GetExtensions(&self) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let mut GuardLen = 0usize;
 
 		let mut Extensions:Vec<Value> = Vec::new();
@@ -46,7 +46,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		&self,
 
 		id:String,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		match ResolveScannedExtension(
 			&self.ApplicationState.Extension.ScannedExtensions,
 			&id,
@@ -176,7 +176,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		&self,
 
 		IncludeDisabled:bool,
-	) -> Result<Vec<Value>, Error_Common::Enum> {
+	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let Extensions:Vec<(String, ExtensionDescriptionStateDTO)> = self
 			.ApplicationState
 			.Extension
@@ -246,7 +246,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		&self,
 
 		ExtensionID:String,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let (ResolvedID, Extension) = match ResolveScannedExtension(
 			&self.ApplicationState.Extension.ScannedExtensions,
 			&ExtensionID,
@@ -327,7 +327,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		&self,
 
 		ExtensionID:String,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let ExtensionID = match ResolveScannedExtension(
 			&self.ApplicationState.Extension.ScannedExtensions,
 			&ExtensionID,
@@ -335,7 +335,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			Some((ResolvedID, _)) => ResolvedID,
 
 			None => {
-				return Err(Error_Common::Enum::FeatureNotAvailable {
+				return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 					FeatureName:format!(
 						"ExtensionManagement::ActivateExtension('{}')",
 						ExtensionID
@@ -531,7 +531,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				})
 			);
 
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"ExtensionManagement::ActivateExtension('{}'): {}",
 					ExtensionID,
@@ -557,7 +557,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		&self,
 
 		ExtensionID:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let ExtensionID = match ResolveScannedExtension(
 			&self.ApplicationState.Extension.ScannedExtensions,
 			&ExtensionID,
@@ -565,7 +565,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			Some((ResolvedID, _)) => ResolvedID,
 
 			None => {
-				return Err(Error_Common::Enum::FeatureNotAvailable {
+				return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 					FeatureName:format!(
 						"ExtensionManagement::DeactivateExtension('{}')",
 						ExtensionID
@@ -631,9 +631,9 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		ExtensionID:String,
 
 		Version:Option<String>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if ExtensionID.trim().is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ExtensionID".into(),
 				Reason:"An extension install requires a non-empty identifier"
 					.into(),
@@ -642,7 +642,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		let RunTime = self
 			.ApplicationHandle
-			.state::<Arc<crate::RunTime::ApplicationRunTime::Struct>>()
+			.state::<Arc<crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime>>()
 			.inner()
 			.clone();
 
@@ -666,12 +666,12 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			)
 			.await
 			.map_err(|Error| {
-				Error_Common::Enum::ExternalServiceError {
+				Error_Common::ErrorCommon::ExternalServiceError {
 					ServiceName:"extensions:install".to_string(),
 					Description:Error,
 				}
 			})?.is_null() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ExtensionID".into(),
 				Reason:"extensions:install did not recognise the extension \
 				        identifier or VSIX argument"
@@ -693,9 +693,9 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		&self,
 
 		ExtensionID:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if ExtensionID.trim().is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ExtensionID".into(),
 				Reason:"An extension uninstall requires a non-empty identifier"
 					.into(),
@@ -704,7 +704,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		let RunTime = self
 			.ApplicationHandle
-			.state::<Arc<crate::RunTime::ApplicationRunTime::Struct>>()
+			.state::<Arc<crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime>>()
 			.inner()
 			.clone();
 
@@ -717,12 +717,12 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			)
 			.await
 			.map_err(|Error| {
-				Error_Common::Enum::ExternalServiceError {
+				Error_Common::ErrorCommon::ExternalServiceError {
 					ServiceName:"extensions:uninstall".to_string(),
 					Description:Error,
 				}
 			})?.is_null() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ExtensionID".into(),
 				Reason:"extensions:uninstall did not recognise the extension \
 				        identifier"
@@ -747,7 +747,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		ExtensionID:String,
 
 		Enabled:bool,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let ExtensionID = match ResolveScannedExtension(
 			&self.ApplicationState.Extension.ScannedExtensions,
 			&ExtensionID,
@@ -755,7 +755,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			Some((ResolvedID, _)) => ResolvedID,
 
 			None => {
-				return Err(Error_Common::Enum::FeatureNotAvailable {
+				return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 					FeatureName:format!(
 						"ExtensionManagement::SetExtensionEnabled('{}')",
 						ExtensionID
@@ -811,7 +811,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 /// extension identifiers as case-insensitive, while the scanner keys entries
 /// by the manifest's identifier casing.
 fn ResolveScannedExtension(
-	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
+	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow,
 
 	ID:&str,
 ) -> Option<(String, ExtensionDescriptionStateDTO)> {
@@ -842,55 +842,55 @@ use Air::Vine::Generated::air::{
 use Common::{
 	Authentication,
 	Chat,
-	Command::{Executor, Executor::Trait as _},
+	Command::{Executor, Executor::CommandExecutor as _},
 	Comments,
 	Configuration,
-	Configuration::{Inspector::Trait as _, Provider::Trait as _},
+	Configuration::{Inspector::ConfigurationInspector as _, Provider::ConfigurationProvider as _},
 	CustomEditor,
 	Debug,
 	Decoration,
 	Diagnostic,
-	Diagnostic::Manager::Trait as _,
+	Diagnostic::Manager::DiagnosticManager as _,
 	Document,
-	Document::Provider::Trait as _,
+	Document::Provider::DocumentProviderTrait as _,
 	Environment::{self, Requires},
 	Error::Common as Error_Common,
 	ExtensionManagement,
-	ExtensionManagement::Trait as _,
+	ExtensionManagement::ContractExtensionManagement as _,
 	FileSystem::{self, Reader, Watcher, Writer},
 	IPC,
-	IPC::Provider::Trait as _,
+	IPC::Provider::IPCProviderTrait as _,
 	Keybinding,
-	Keybinding::Trait as _,
+	Keybinding::WorkbenchKeybinding as _,
 	LanguageFeature::Registry,
 	LanguageModel,
 	Localization,
 	Notebook,
 	Output,
-	Output::Manager::Trait as _,
+	Output::Manager::OutputManagerTrait as _,
 	Progress,
 	Search,
-	Search::Trait as _,
+	Search::WorkbenchSearch as _,
 	Secret,
-	Secret::Provider::Trait as _,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Secret::Provider::SecretProviderTrait as _,
+	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 	SourceControlManagement,
 	StatusBar,
-	StatusBar::Provider::Trait as _,
+	StatusBar::Provider::StatusBarProviderTrait as _,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 	Synchronization,
 	Tasks,
 	Testing,
 	TreeView,
-	TreeView::Provider::Trait as _,
+	TreeView::Provider::TreeViewProviderTrait as _,
 	URIHandler,
-	UserInterface::{Provider, Provider::Trait as _},
+	UserInterface::{Provider, Provider::UserInterfaceProviderTrait as _},
 	Webview,
-	Webview::Provider::Trait as _,
+	Webview::Provider::WebviewProviderTrait as _,
 	Window,
 	Workspace,
-	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
+	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
 };
 use async_trait::async_trait;
 use serde_json::Value;
@@ -898,9 +898,9 @@ use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 		State::{
-			ApplicationState::Struct as ApplicationState,
+			ApplicationState::StateApplicationState as ApplicationState,
 			FeatureState::ExtensionMetadata,
 		},
 	},
@@ -909,14 +909,14 @@ use crate::{
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
-use super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
+use super::super::Types::MountainEnvironment::TypesMountainEnvironment as MountainEnvironment;
 
 #[cfg(all(test, not(feature = "ReactorExtensionState")))]
 mod Test {
 	use super::ResolveScannedExtension;
 	use crate::ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ExtensionState::ScannedExtensions::Struct as ScannedExtensions,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+		State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
 	};
 
 	fn Extension(Identifier:&str) -> ExtensionDescriptionStateDTO {

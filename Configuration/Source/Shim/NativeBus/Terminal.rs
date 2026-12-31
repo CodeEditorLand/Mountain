@@ -49,7 +49,7 @@ pub(super) async fn Fn(
 				|> Text)?;
 
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Shim:NativeBus",
 				),
 			)
@@ -102,7 +102,7 @@ pub(super) async fn Fn(
 			}
 
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Shim:NativeBus",
 				),
 			)
@@ -114,11 +114,11 @@ pub(super) async fn Fn(
 
 use std::sync::Arc;
 
-use Common::Services::Surface::Terminal::Provider::Trait as _;
+use Common::Services::Surface::Terminal::Provider::TerminalProviderTrait as _;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

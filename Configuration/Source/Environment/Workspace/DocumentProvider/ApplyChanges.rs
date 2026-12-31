@@ -37,7 +37,7 @@ pub(crate) async fn ApplyDocumentChanges(
 	is_undoing:bool,
 
 	is_redoing:bool,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"model",
 		"[DocumentProvider] Applying changes to document: {}",

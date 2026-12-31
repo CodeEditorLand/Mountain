@@ -24,7 +24,7 @@ use LibraryMountain::IPC::ChannelServer::{
 			EncodePromiseSuccess,
 			EncodeRequest,
 		},
-		Shape::{Frame::Enum as Frame, RequestType, ResponseType},
+		Shape::{Frame::ShapeFrame as Frame, RequestType, ResponseType},
 	},
 	Registry::{
 		Channels,
@@ -35,14 +35,14 @@ use LibraryMountain::IPC::ChannelServer::{
 		RendererChannels,
 	},
 	Server::{
-		Begin::Enum as Begin,
-		CallKind::Enum as CallKind,
-		Server::Struct as Server,
+		Begin::ServerBegin as Begin,
+		CallKind::ServerCallKind as CallKind,
+		Server::ServerServer as Server,
 	},
 	VQL::{
 		Codec::WriteFrame,
 		Convert::{FromJSON, Header, Int, ToJSON},
-		Model::Value::Enum as Value,
+		Model::Value::ModelValueEnum as Value,
 	},
 };
 

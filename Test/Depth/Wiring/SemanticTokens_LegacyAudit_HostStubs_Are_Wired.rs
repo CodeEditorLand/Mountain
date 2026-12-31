@@ -84,19 +84,22 @@ fn Fn() {
 		&Read("Configuration/Source/RPC/Cocoon/CocoonService.rs"),
 		"RPC/CocoonService.rs",
 		&[
-			"## Legacy typed handler families",
+			"## Typed handler families",
 			"only the four generic RPCs above",
-			"remaining catalog row has a live emitter",
+			"Handler::Live::Initialization::CancelOperation",
 		],
 	);
 
-	Contains_All(
-		&Read(
-			"Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/Task/ExecuteTask.rs",
-		),
-		"RPC/CocoonService/Task/ExecuteTask.rs",
-		&["## Legacy", "Unreachable typed gRPC handler"],
-	);
+	for Deleted in [
+		"Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy.rs",
+		"Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Window.rs",
+		"Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Terminal/AcceptTerminalOpened.rs",
+	] {
+		assert!(
+			!Root::Fn().join(Deleted).exists(),
+			"{Deleted}: dead Cocoon handler module stays absent"
+		);
+	}
 
 	assert!(
 		!Root::Fn()
@@ -228,8 +231,8 @@ use std::path::PathBuf;
 
 use serde_json::json;
 use LibraryMountain::ApplicationState::{
-	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	State::ConfigurationState::Struct as ConfigurationState,
+	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
+	State::ConfigurationState::StateConfigurationState as ConfigurationState,
 };
 
 use crate::Support::{

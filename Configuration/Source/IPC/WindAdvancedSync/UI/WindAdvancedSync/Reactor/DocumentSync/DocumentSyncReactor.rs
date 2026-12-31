@@ -12,9 +12,9 @@ use super::Command::Command;
 use crate::{
 	IPC::WindAdvancedSync::{
 		Document::{
-			DocumentSynchronization::Struct as DocumentSynchronization,
-			SyncState::Enum as SyncState,
-			SynchronizedDocument::Struct as SynchronizedDocument,
+			DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+			SyncState::DocumentSyncState as SyncState,
+			SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
 		},
 		Operations::CalculateSyncStatus,
 	},

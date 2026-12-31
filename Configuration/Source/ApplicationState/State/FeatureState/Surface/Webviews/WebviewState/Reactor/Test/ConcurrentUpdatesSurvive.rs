@@ -130,7 +130,7 @@ fn Panel(Handle:&str) -> WebviewStateDTO {
 		Handle.to_string(),
 		"land.webview".to_string(),
 		format!("Panel {Handle}"),
-		Common::Webview::DTO::Struct {
+		Common::Webview::DTO::WebviewDTORow {
 			EnableCommandURIs:None,
 			EnableScripts:None,
 			EnableForms:None,
@@ -149,10 +149,10 @@ fn RuntimeEntry(Handle:&str) -> WebviewRuntime {
 }
 
 use crate::ApplicationState::{
-	DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	State::FeatureState::Surface::Webviews::{
-		WebviewProviderRegistration::Struct as WebviewProviderRegistration,
-		WebviewRuntime::Struct as WebviewRuntime,
-		WebviewState::Struct as WebviewState,
+		WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+		WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
+		WebviewState::WebviewsWebviewState as WebviewState,
 	},
 };

@@ -1,6 +1,6 @@
 /// Change type for document modifications
 #[derive(Clone, Copy, Debug)]
-pub enum Enum {
+pub enum DocumentChangeType {
 	/// Replace existing content.
 	Update,
 
@@ -25,10 +25,10 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-		WindAdvancedSync::Document::ChangeType::Enum as ChangeType,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
+		WindAdvancedSync::Document::ChangeType::DocumentChangeType as ChangeType,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

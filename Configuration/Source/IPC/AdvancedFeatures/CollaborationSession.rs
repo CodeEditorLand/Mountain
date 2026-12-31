@@ -12,7 +12,7 @@
 
 /// One realtime collaboration session.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct AdvancedFeaturesCollaborationSession {
 	/// Identifier the session is registered under.
 	pub session_id:String,
 
@@ -26,7 +26,7 @@ pub struct Struct {
 	pub last_activity:u64,
 
 	/// Capability flags granted to the session.
-	pub permissions:CollaborationPermissions::Struct,
+	pub permissions:CollaborationPermissions::AdvancedFeaturesCollaborationPermissions,
 }
 
 use serde::{Deserialize, Serialize};

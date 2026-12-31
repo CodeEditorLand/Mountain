@@ -27,7 +27,7 @@
 pub fn Fn<R:tauri::Runtime>(
 	ApplicationHandle:&tauri::AppHandle<R>,
 
-	State:&crate::ApplicationState::State::ApplicationState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 
@@ -54,7 +54,7 @@ pub fn Fn<R:tauri::Runtime>(
 pub async fn Fn<R:tauri::Runtime>(
 	ApplicationHandle:&tauri::AppHandle<R>,
 
-	State:&crate::ApplicationState::State::ApplicationState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 
@@ -79,7 +79,7 @@ pub async fn Fn<R:tauri::Runtime>(
 fn BroadcastAndNotify<R:tauri::Runtime>(
 	ApplicationHandle:&tauri::AppHandle<R>,
 
-	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 
 	Added:Vec<WorkSpaceFolderStateDTO>,
 
@@ -136,7 +136,7 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 	PersistRecentlyOpened(&Added);
 
 	let _ = Hosted::Execution::Spawn::Owned(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		async move {
 			DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace).await;
 		},
@@ -149,7 +149,7 @@ use Vine::Client;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::{
 			DispatchDeltaWorkSpaceFolders::Fn as DispatchDeltaWorkSpaceFolders,
 			FolderToWire::Fn as FolderToWire,

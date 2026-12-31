@@ -1,6 +1,6 @@
 /// Document synchronization state
 #[derive(Clone)]
-pub struct Struct {
+pub struct DocumentDocumentSynchronization {
 	/// Tracked documents keyed by document id.
 	pub synchronized_documents:BBTreeMap<String, SynchronizedDocument>,
 
@@ -22,15 +22,15 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 		WindAdvancedSync::Document::{
-			DocumentChange::Struct as DocumentChange,
-			DocumentSynchronization::Struct as DocumentSynchronization,
-			SyncStatus::Struct as SyncStatus,
-			SynchronizedDocument::Struct as SynchronizedDocument,
+			DocumentChange::DocumentDocumentChange as DocumentChange,
+			DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+			SyncStatus::DocumentSyncStatus as SyncStatus,
+			SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

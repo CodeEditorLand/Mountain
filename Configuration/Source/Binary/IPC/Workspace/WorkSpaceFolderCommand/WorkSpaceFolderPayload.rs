@@ -15,7 +15,7 @@ pub mod ImplFrom;
 /// JSON-serialisable record returned to Sky for every folder in the set.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType {
 	/// Directory URL (`file://...`) for the folder.
 	#[serde(rename = "uri", alias = "uRI")]
 	pub URI:String,

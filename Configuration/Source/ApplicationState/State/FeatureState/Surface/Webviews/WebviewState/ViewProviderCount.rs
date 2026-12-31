@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::ViewProviderCount: ViewProviderCount
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Returns how many view providers are registered.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn ViewProviderCount(&self) -> usize {
@@ -21,8 +21,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-		State::FeatureState::Surface::Webviews::WebviewState::Struct,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewState::WebviewsWebviewState,
 	},
 	dev_log,
 };

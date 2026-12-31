@@ -36,4 +36,4 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
 
-use super::Collector::Struct::Struct as Collector;
+use super::Collector::Struct::EventCollectorRow as Collector;

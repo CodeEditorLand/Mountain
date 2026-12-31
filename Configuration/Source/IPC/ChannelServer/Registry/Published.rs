@@ -1,6 +1,6 @@
 /// One server-pushed channel event to publish after the reply.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Struct {
+pub struct RegistryPublished {
 	/// Channel name (vanilla spelling).
 	pub Channel:String,
 
@@ -15,11 +15,11 @@ use serde_json::Value;
 
 use crate::{
 	IPC::ChannelServer::{
-		Registry::Published::Struct as Published,
+		Registry::Published::RegistryPublished as Published,
 		StorageChannel,
 	},
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 		Operations::DispatchRendererMethod,
 	},
 };

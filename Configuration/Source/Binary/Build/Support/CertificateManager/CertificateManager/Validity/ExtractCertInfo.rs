@@ -10,7 +10,7 @@
 //!
 //! - Parse failures return `anyhow::Error`; only DNS and IP SANs are kept.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Extract certificate information from DER data; `is_ca` is stored as
 	/// `CertificateInfo::is_self_signed`.
 	pub(crate) fn ExtractCertInfo(
@@ -72,5 +72,5 @@ impl Struct {
 use anyhow::Result;
 use x509_parser::extensions::ParsedExtension;
 
-use super::{super::Struct, SanNames};
-use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;
+use super::{super::CertificateManagerCertificateManager, SanNames};
+use crate::Binary::Build::Support::CertificateManager::CertificateInfo::CertificateManagerCertificateInfo as CertificateInfo;

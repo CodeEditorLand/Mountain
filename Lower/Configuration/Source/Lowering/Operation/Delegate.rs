@@ -75,8 +75,8 @@ pub(crate) fn Fn(
 use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
 
-use crate::Model::Operation::Operation::Struct as Operation;
+use crate::Model::Operation::Operation::OperationOperationRow as Operation;
 use super::super::{
-	Contract::Context::Struct as Context,
+	Contract::Context::ContractContextRow as Context,
 	Type::{Named::Fn as Named, Snake::Fn as Snake},
 };

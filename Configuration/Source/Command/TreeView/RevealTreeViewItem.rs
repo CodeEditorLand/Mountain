@@ -94,12 +94,12 @@ pub async fn RevealTreeViewItem(
 
 use std::sync::Arc;
 
-use Common::{TreeView, TreeView::Provider::Trait as _};
+use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

@@ -5,7 +5,7 @@ pub(crate) fn Fn() -> PathBuf { PathBuf::from(SourceGeneratedRoot) }
 
 use std::path::{Path, PathBuf};
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use crate::{
 	Config::{Cfg::Fn as EmitCfgFlags, Environment::Fn as PrewarmEnvironment},

@@ -28,10 +28,10 @@ pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::super::super::Hierarchy::Request::Fn(
 		Environment,
-		ProviderType::Enum::TypeHierarchy,
+		ProviderType::DTOProviderType::TypeHierarchy,
 		&item_dto,
 		"$provideTypeHierarchySupertypes",
 	)

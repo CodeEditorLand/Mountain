@@ -16,7 +16,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Include_All:bool,
 
-	Options:&Query_Options::Struct,
+	Options:&Query_Options::OptionsQuery_Options,
 ) -> Vec<Value> {
 	let Primary = M!(Texted(Meta, "version", ""));
 

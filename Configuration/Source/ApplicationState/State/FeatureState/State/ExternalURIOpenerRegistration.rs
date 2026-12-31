@@ -2,7 +2,7 @@
 
 /// Registration entry for a `vscode.window.registerExternalUriOpener` call.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct StateExternalURIOpenerRegistration {
 	/// URI scheme this opener handles (e.g. `"http"`, `"https"`).
 	pub Scheme:String,
 
@@ -23,27 +23,27 @@ use tokio::sync::watch;
 use crate::{
 	ApplicationState::State::FeatureState::{
 		Diagnostics::{
-			Diagnostics::Struct as DiagnosticsState,
-			Markers::Struct as MarkerState,
+			Diagnostics::DiagnosticsDiagnostics as DiagnosticsState,
+			Markers::DiagnosticsMarkers as MarkerState,
 		},
 		Editor::{
-			Decorations::DecorationsState::Struct as DecorationsState,
-			Documents::Struct as DocumentState,
-			Keybindings::KeybindingState::Struct as KeybindingState,
-			NavigationHistory::NavigationHistoryState::Struct as NavigationHistoryState,
-			WorkingCopy::Struct as WorkingCopyState,
+			Decorations::DecorationsState::DecorationsDecorationsState as DecorationsState,
+			Documents::EditorDocuments as DocumentState,
+			Keybindings::KeybindingState::KeybindingsKeybindingStateRow as KeybindingState,
+			NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow as NavigationHistoryState,
+			WorkingCopy::EditorWorkingCopy as WorkingCopyState,
 		},
 		Runtime::{
-			Debug::DebugState::Struct as DebugState,
-			LifecyclePhase::Struct as LifecyclePhaseState,
+			Debug::DebugState::DebugDebugStateRow as DebugState,
+			LifecyclePhase::RuntimeLifecyclePhaseRow as LifecyclePhaseState,
 			MainThreadFeatures,
-			Tasks::Struct as TaskExecutionState,
+			Tasks::RuntimeTasksRow as TaskExecutionState,
 		},
 		Surface::{
-			OutputChannels::Struct as OutputChannelState,
-			Terminals::TerminalState::Struct as TerminalState,
-			TreeViews::Struct as TreeViewState,
-			Webviews::WebviewState::Struct as WebviewState,
+			OutputChannels::SurfaceOutputChannels as OutputChannelState,
+			Terminals::TerminalState::TerminalsTerminalState as TerminalState,
+			TreeViews::SurfaceTreeViews as TreeViewState,
+			Webviews::WebviewState::WebviewsWebviewState as WebviewState,
 		},
 	},
 	dev_log,

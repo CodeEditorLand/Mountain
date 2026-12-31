@@ -52,7 +52,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use async_trait::async_trait;
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
@@ -65,7 +65,7 @@ use super::{
 		super::super::{MountainEnvironment::MountainEnvironment, Utility},
 		Compression::{
 			DecompressStoredValue::Fn as DecompressStoredValue,
-			OpenOutcome::Enum as OpenOutcome,
+			OpenOutcome::CompressionOpenOutcome as OpenOutcome,
 		},
 		Constants::Envelope::{
 			ExpiryEnvelopeField::Const as ExpiryEnvelopeField,

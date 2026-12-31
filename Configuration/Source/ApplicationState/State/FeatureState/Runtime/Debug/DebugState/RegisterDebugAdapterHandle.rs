@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RegisterDebugAdapterHandle: RegisterDebugAdapterHandle
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Records the ext-host debug adapter handle allocated for `SessionID`.
 	pub fn RegisterDebugAdapterHandle(
 		&self,
@@ -17,7 +17,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Records the ext-host debug adapter handle allocated for `SessionID`.
 	pub async fn RegisterDebugAdapterHandle(
 		&self,
@@ -40,6 +40,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

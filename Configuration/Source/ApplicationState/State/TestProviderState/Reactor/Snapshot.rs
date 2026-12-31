@@ -17,10 +17,10 @@
 pub struct Snapshot {
 	/// Registered test controllers, keyed by `ControllerIdentifier`.
 	pub Controllers:
-		bbtree::unsync::BBTreeMap<String, TestControllerState::Struct>,
+		bbtree::unsync::BBTreeMap<String, TestControllerState::TestProviderTestControllerState>,
 
 	/// Active test runs, keyed by `RunIdentifier`.
-	pub ActiveRuns:bbtree::unsync::BBTreeMap<String, TestRun::Struct>,
+	pub ActiveRuns:bbtree::unsync::BBTreeMap<String, TestRun::TestProviderTestRun>,
 }
 
 use crate::Environment::TestProvider::{TestControllerState, TestRun};

@@ -43,7 +43,7 @@ pub fn Fn<R:Runtime>(
 					);
 
 					Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Authentication",
 						),
 					)
@@ -175,7 +175,7 @@ pub fn Fn<R:Runtime>(
 						);
 
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:Authentication",
 							),
 						)
@@ -191,7 +191,7 @@ pub fn Fn<R:Runtime>(
 
 						// Non-fatal: return null so the caller is not blocked.
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:Authentication",
 							),
 						)
@@ -320,7 +320,7 @@ pub fn Fn<R:Runtime>(
 					.map_err(|Error| Error.to_string())?;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Authentication",
 					),
 				)
@@ -340,7 +340,7 @@ pub fn Fn<R:Runtime>(
 					.map_err(|Error| Error.to_string())?;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Authentication",
 					),
 				)
@@ -374,7 +374,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Authentication",
 					),
 				)
@@ -400,7 +400,7 @@ pub fn Fn<R:Runtime>(
 					.map_err(|Error| Error.to_string())?;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Authentication",
 					),
 				)
@@ -416,7 +416,7 @@ pub fn Fn<R:Runtime>(
 
 				if ProviderID.is_empty() || ClientID.is_empty() {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Authentication",
 						),
 					);
@@ -445,14 +445,14 @@ pub fn Fn<R:Runtime>(
 									Key
 								);
 
-								Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
+								Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Effect:Authentication"))
 							},
 						}
 					},
 
 					None => {
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:Authentication",
 							),
 						)
@@ -497,7 +497,7 @@ pub fn Fn<R:Runtime>(
 
 				if Consent.is_null() {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Authentication",
 						),
 					);
@@ -528,7 +528,7 @@ pub fn Fn<R:Runtime>(
 
 				if ClientID.is_empty() {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Authentication",
 						),
 					);
@@ -596,7 +596,7 @@ pub fn Fn<R:Runtime>(
 
 				if ResourceClientID.is_empty() || Resource.is_empty() {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Authentication",
 						),
 					);
@@ -625,7 +625,7 @@ pub fn Fn<R:Runtime>(
 
 				let Some(Text) = Reply.as_str() else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Authentication",
 						),
 					);
@@ -768,7 +768,7 @@ pub fn Fn<R:Runtime>(
 				.await?;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Authentication",
 					),
 				)
@@ -907,7 +907,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Authentication",
 					),
 				)
@@ -978,7 +978,7 @@ pub fn Fn<R:Runtime>(
 				)));
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Authentication",
 					),
 				)
@@ -1074,7 +1074,7 @@ pub fn Fn<R:Runtime>(
 				{
 					Ok(()) => {
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:Authentication",
 							),
 						)
@@ -1089,7 +1089,7 @@ pub fn Fn<R:Runtime>(
 						);
 
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:Authentication",
 							),
 						)
@@ -1179,7 +1179,7 @@ pub fn Fn<R:Runtime>(
 
 				let Code = UserCode.clone();
 
-				let Copied = match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background,
+				let Copied = match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background,
 					move || -> Result<(), String> {
 						crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Write_Text(&Code)
 					},
@@ -1246,7 +1246,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Authentication",
 					),
 				)
@@ -1258,10 +1258,10 @@ pub fn Fn<R:Runtime>(
 }
 
 use Common::{
-	Authentication::Trait as _,
+	Authentication::ContractAuthentication as _,
 	IPC::{DTO::Target, SkyEvent},
 	Secret,
-	Secret::Provider::Trait as _,
+	Secret::Provider::SecretProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -1273,7 +1273,7 @@ use crate::{
 			Params::Text::StringAt::Fn as StringAt,
 			Proxy::ProxyCocoon,
 		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

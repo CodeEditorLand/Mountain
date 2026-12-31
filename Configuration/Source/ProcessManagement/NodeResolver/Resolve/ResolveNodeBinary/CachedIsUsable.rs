@@ -14,8 +14,8 @@
 //! - Checks existence only, not that the binary is executable or runs.
 
 /// Whether a cached Node resolution can still be used.
-pub(super) fn Fn(Cached:&ResolvedNode::Struct) -> bool {
-	if Cached.Source == NodeSource::Enum::Path {
+pub(super) fn Fn(Cached:&ResolvedNode::ContractResolvedNode) -> bool {
+	if Cached.Source == NodeSource::ContractNodeSource::Path {
 		return true;
 	}
 
@@ -43,28 +43,28 @@ mod Tests {
 	/// remains usable.
 	#[test]
 	fn MissingFilesystemCandidateIsNotUsableButPathFallbackIs() {
-		assert!(!Fn(&ResolvedNode::Struct {
+		assert!(!Fn(&ResolvedNode::ContractResolvedNode {
 			Path:PathBuf::from(
 				"mountain-node-binary-that-does-not-exist-9f3a7c",
 			),
 
-			Source:NodeSource::Enum::Nvm,
+			Source:NodeSource::ContractNodeSource::Nvm,
 		}));
 
-		assert!(Fn(&ResolvedNode::Struct {
+		assert!(Fn(&ResolvedNode::ContractResolvedNode {
 			Path:PathBuf::from("node"),
 
-			Source:NodeSource::Enum::Path,
+			Source:NodeSource::ContractNodeSource::Path,
 		}));
 	}
 
 	/// Asserts an existing filesystem candidate is usable.
 	#[test]
 	fn ExistingCandidateIsUsable() {
-		assert!(Fn(&ResolvedNode::Struct {
+		assert!(Fn(&ResolvedNode::ContractResolvedNode {
 			Path:std::env::current_exe().expect("current exe"),
 
-			Source:NodeSource::Enum::Shipped,
+			Source:NodeSource::ContractNodeSource::Shipped,
 		}));
 	}
 }

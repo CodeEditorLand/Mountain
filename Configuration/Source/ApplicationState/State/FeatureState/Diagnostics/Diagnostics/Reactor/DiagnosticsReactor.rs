@@ -7,9 +7,9 @@ use ::Reactor::{
 	Latest,
 };
 use bbtree::unsync::BBTreeMap;
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
-use super::{Command::Command, Snapshot::Type as SnapshotMap};
+use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 
 /// Typed reactor that solely owns the diagnostics map.
 ///

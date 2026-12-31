@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerTauriIPCServer {
 	/// Logs one performance record; no metrics are stored.
 	pub async fn RecordPerformanceMetrics(
 		&self,

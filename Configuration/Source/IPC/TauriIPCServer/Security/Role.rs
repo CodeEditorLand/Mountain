@@ -1,6 +1,6 @@
 /// Role definition for RBAC
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct SecurityRoleRow {
 	pub name:String,
 
 	pub permissions:Vec<String>,
@@ -28,5 +28,5 @@ use tokio::{
 	time::timeout,
 };
 
-use crate::{IPC::TauriIPCServer::Security::Role::Struct as Role, dev_log};
+use crate::{IPC::TauriIPCServer::Security::Role::SecurityRoleRow as Role, dev_log};
 

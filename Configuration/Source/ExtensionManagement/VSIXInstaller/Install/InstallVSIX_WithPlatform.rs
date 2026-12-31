@@ -14,10 +14,10 @@ pub fn Fn(
 	InstallRoot:&Path,
 
 	TargetPlatform:Option<&str>,
-) -> Result<InstallOutcome::Struct, InstallError::Enum> {
+) -> Result<InstallOutcome::ContractInstallOutcome, InstallError::ContractInstallError> {
 	M!(Guard(
 		VSIXPath.exists(),
-		InstallError::Enum::SourceMissing(VSIXPath.to_path_buf())
+		InstallError::ContractInstallError::SourceMissing(VSIXPath.to_path_buf())
 	));
 
 	let Facts = ReadManifestFacts::Fn(VSIXPath)?;
@@ -81,7 +81,7 @@ pub fn Fn(
 					std::time::Duration::from_secs(3600),
 				);
 
-				return Ok(InstallOutcome::Struct {
+				return Ok(InstallOutcome::ContractInstallOutcome {
 					Description,
 					Identifier,
 					InstalledAt,
@@ -134,7 +134,7 @@ pub fn Fn(
 		if let Err(Error) = fs::rename(&InstalledAt, BackupPath) {
 			let _ = fs::remove_dir_all(&Staging);
 
-			return Err(InstallError::Enum::FilesystemIO(Error.to_string()));
+			return Err(InstallError::ContractInstallError::FilesystemIO(Error.to_string()));
 		}
 	}
 
@@ -152,7 +152,7 @@ pub fn Fn(
 
 		let _ = fs::remove_dir_all(&Staging);
 
-		return Err(InstallError::Enum::FilesystemIO(Error.to_string()));
+		return Err(InstallError::ContractInstallError::FilesystemIO(Error.to_string()));
 	}
 
 	let mut Description = match BuildDescription::Fn(&InstalledAt) {
@@ -206,7 +206,7 @@ pub fn Fn(
 		InstalledAt.display()
 	);
 
-	Ok(InstallOutcome::Struct {
+	Ok(InstallOutcome::ContractInstallOutcome {
 		Description,
 		Identifier,
 		InstalledAt,
@@ -227,7 +227,7 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::{
 		Archive::{
 			Extract::{ExtractPayload, Platform_From_VSIX_Name, Sibling_Name},

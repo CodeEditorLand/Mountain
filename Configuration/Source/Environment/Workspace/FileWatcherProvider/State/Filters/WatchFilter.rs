@@ -8,7 +8,7 @@
 /// workbench registrations, or the correlated `filter` bitmask) Mountain
 /// carries and honors them before the IPC hop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct FiltersWatchFilter {
 	/// Suppress create events (`ignoreCreateEvents`).
 	pub IgnoreCreate:bool,
 
@@ -24,11 +24,11 @@ pub mod Ignores;
 use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};

@@ -42,7 +42,7 @@ pub(crate) fn Fn<F>(
 	StateValue:&Value,
 
 	Emit:F,
-) -> Result<(), Error_Common::Enum>
+) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	let Payload:Option<Value> =
@@ -161,7 +161,7 @@ where
 		Some(Payload) => {
 			Emit(SkyEvent::Enum::TreeViewRestoreState.AsStr(), Payload).map_err(
 				|Error| {
-					Error_Common::Enum::UserInterfaceInteraction {
+					Error_Common::ErrorCommon::UserInterfaceInteraction {
 						Reason:Error,
 					}
 				},
@@ -169,7 +169,7 @@ where
 		},
 
 		None => {
-			Err(Error_Common::Enum::TreeViewProviderNotFound {
+			Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
 				ViewIdentifier:ViewIdentifier.to_string(),
 			})
 		},
@@ -188,7 +188,7 @@ pub(crate) async fn Fn<F>(
 	StateValue:&Value,
 
 	Emit:F,
-) -> Result<(), Error_Common::Enum>
+) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	let StateValueForUpdate = StateValue.clone();
@@ -322,7 +322,7 @@ where
 		Some(Payload) => {
 			Emit(SkyEvent::Enum::TreeViewRestoreState.AsStr(), Payload).map_err(
 				|Error| {
-					Error_Common::Enum::UserInterfaceInteraction {
+					Error_Common::ErrorCommon::UserInterfaceInteraction {
 						Reason:Error,
 					}
 				},
@@ -330,7 +330,7 @@ where
 		},
 
 		None => {
-			Err(Error_Common::Enum::TreeViewProviderNotFound {
+			Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
 				ViewIdentifier:ViewIdentifier.to_string(),
 			})
 		},
@@ -341,7 +341,7 @@ use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 
 #[cfg(not(feature = "ReactorSurfaceState"))]
-use super::TreeViewsState::Type as TreeViewsState;
+use super::TreeViewsState::StatePersistenceTreeViewsState as TreeViewsState;
 #[cfg(feature = "ReactorSurfaceState")]
-use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct as TreeViews;
+use crate::ApplicationState::State::FeatureState::Surface::TreeViews::SurfaceTreeViews as TreeViews;
 use crate::dev_log;

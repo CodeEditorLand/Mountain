@@ -42,7 +42,7 @@ impl ApplicationRunTime {
 		&self,
 
 		ApplicationHandle:&AppHandle,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let mut Lifecycle =
 			Run::Begin(Flow::Extension_Host_Restart).map_err(To_Error)?;
 
@@ -87,7 +87,7 @@ impl ApplicationRunTime {
 			// phase was not current; the original error is returned
 			let _ = Lifecycle.Fail(Phase::Readiness, Reason.clone());
 
-			return Err(Error_Common::Enum::Unknown {
+			return Err(Error_Common::ErrorCommon::Unknown {
 				Description:format!("Cocoon readiness failed: {Reason}"),
 			});
 		}
@@ -137,8 +137,8 @@ async fn Wait_Ready() -> Result<(), String> {
 	}
 }
 
-fn To_Error(Error:Refusal) -> Error_Common::Enum {
-	Error_Common::Enum::Unknown {
+fn To_Error(Error:Refusal) -> Error_Common::ErrorCommon {
+	Error_Common::ErrorCommon::Unknown {
 		Description:format!("reload lifecycle refused: {Error}"),
 	}
 }
@@ -154,7 +154,7 @@ use crate::{
 		StopProcessSupervisor,
 		SuppressRestart,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 use super::{Flow, Phase, Refusal, Run};

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::NextID: NextID
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Reserves the next unique run-ID (atomic fetch-add).
 	pub fn NextID(&self) -> u64 {
 		self.NextExecutionID.fetch_add(1, AtomicOrdering::Relaxed)
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Reserves the next unique run-ID.
 	///
 	/// # Reactor mode
@@ -29,6 +29,6 @@ use std::sync::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow,
 	dev_log,
 };

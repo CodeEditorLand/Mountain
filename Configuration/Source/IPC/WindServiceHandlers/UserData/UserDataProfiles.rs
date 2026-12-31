@@ -198,7 +198,7 @@ pub fn Route(
 			let _ = Guard.Workspace_Profiles.insert(Workspace.to_string(), ID);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserDataProfiles:WorkspaceProfileSet",
 				),
 			))
@@ -226,7 +226,7 @@ pub fn Route(
 			Guard.Transient.retain(|Each| Each != &ID);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserDataProfiles:Removed",
 				),
 			))
@@ -275,7 +275,7 @@ pub fn Route(
 			Guard.Workspace_Profiles.clear();
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserDataProfiles:WorkspacesReset",
 				),
 			))
@@ -293,7 +293,7 @@ pub fn Route(
 			Guard.Transient.clear();
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UserDataProfiles:CleanedUp",
 				),
 			))

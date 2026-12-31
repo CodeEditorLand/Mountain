@@ -25,7 +25,7 @@ pub mod State;
 
 /// Explicit opt-in alias for the synchronous mutex registry.
 #[cfg(not(feature = "ReactorMainThread"))]
-pub type SharedRegistry = Registry::Struct;
+pub type SharedRegistry = Registry::CoreRegistryRowType;
 
 /// `ReactorMainThread` mode: `SharedRegistry` always names the mutex registry.
 #[cfg(feature = "ReactorMainThread")]
@@ -33,7 +33,7 @@ pub type SharedRegistry = Registry::Legacy;
 
 /// Explicit opt-in alias for the synchronous atomic counter.
 #[cfg(not(feature = "ReactorMainThread"))]
-pub type SharedIDCounter = IDCounter::Struct;
+pub type SharedIDCounter = IDCounter::CoreIDCounterRow;
 
 /// `ReactorMainThread` mode: `SharedIDCounter` always names the atomic counter.
 #[cfg(feature = "ReactorMainThread")]

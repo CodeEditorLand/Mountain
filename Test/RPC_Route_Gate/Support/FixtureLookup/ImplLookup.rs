@@ -10,7 +10,7 @@ impl Lookup for Fixture_Lookup {
 
 use LibraryMountain::{
 	Generated::RPC::{Dispatch as Dispatch_Row, Gap},
-	RPC::Gate::Contract::Lookup::Trait as Lookup,
+	RPC::Gate::Contract::Lookup::ContractLookup as Lookup,
 };
 
-use crate::Support::FixtureLookup::Struct::Struct as Fixture_Lookup;
+use crate::Support::FixtureLookup::Struct::SupportFixtureLookup as Fixture_Lookup;

@@ -6,12 +6,12 @@
 /// callback is stored as an `Arc`, so a dispatch can copy the callback handles
 /// under the listener read latch and invoke them after releasing it.
 #[cfg(not(feature = "ReactorTauriFanout"))]
-pub(in crate::IPC::TauriIPCServer) type Type =
+pub(in crate::IPC::TauriIPCServer) type ServerListenerCallbackType =
 	Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
 
 /// Callback invoked with a shared message payload for one channel.
 #[cfg(feature = "ReactorTauriFanout")]
-pub(in crate::IPC::TauriIPCServer) type Type =
+pub(in crate::IPC::TauriIPCServer) type ServerListenerCallbackType =
 	Arc<dyn Fn(Arc<serde_json::Value>) -> Result<(), String> + Send + Sync>;
 
 use std::{io::{Read, Write}, sync::{
@@ -35,7 +35,7 @@ use tokio::{
 };
 
 use crate::{
-	IPC::TauriIPCServer::Server::ListenerCallback::Type as ListenerCallback,
+	IPC::TauriIPCServer::Server::ListenerCallback::ServerListenerCallbackType as ListenerCallback,
 	dev_log,
 };
 

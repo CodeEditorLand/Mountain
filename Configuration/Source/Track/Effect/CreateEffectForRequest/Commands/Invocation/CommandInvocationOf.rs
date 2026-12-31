@@ -13,7 +13,7 @@
 
 /// Extracts the command invocation from `Parameters` through the shared
 /// `VSCodeAPI/commands/executeCommand` tile.
-pub(crate) fn Fn(Parameters:&Value) -> super::super::CommandInvocation::Struct {
+pub(crate) fn Fn(Parameters:&Value) -> super::super::CommandInvocation::CommandsCommandInvocation {
 	let Params_JSON =
 		serde_json::to_string(Parameters).unwrap_or_else(|_| "{}".to_string());
 
@@ -41,7 +41,7 @@ pub(crate) fn Fn(Parameters:&Value) -> super::super::CommandInvocation::Struct {
 	let FallbackTimeout =
 		Fallback.get("timeoutMs").and_then(Value::as_u64).unwrap_or(30_000);
 
-	super::super::CommandInvocation::Struct {
+	super::super::CommandInvocation::CommandsCommandInvocation {
 		Args,
 
 		CommandID,

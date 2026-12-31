@@ -12,7 +12,7 @@
 //!
 //! - Plain HTTP only; no TLS or timeout beyond the Tokio defaults.
 
-impl Struct {
+impl ServiceRegistryServiceRegistry {
 	/// Performs an HTTP health check against a registered service.
 	///
 	/// Sends a plain HTTP `GET` to `127.0.0.1:<port>` at the service's
@@ -135,5 +135,5 @@ use tokio::{
 	net::TcpStream,
 };
 
-use super::Struct;
+use super::ServiceRegistryServiceRegistry;
 use crate::dev_log;

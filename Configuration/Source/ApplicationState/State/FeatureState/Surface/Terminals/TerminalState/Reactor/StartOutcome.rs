@@ -14,7 +14,7 @@
 //!   matching the default `unwrap_or(0)` call site.
 
 /// Outcome of the registry's `Start` command.
-pub struct Struct {
+pub struct ReactorStartOutcome {
 	/// Terminal display name copied from the stored DTO.
 	pub Name:String,
 

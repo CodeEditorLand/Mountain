@@ -27,9 +27,9 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::State::FeatureState::Runtime::Debug::{
-				BreakpointEntry::Struct as BreakpointEntry,
-				DebugSessionEntry::Struct as DebugSessionEntry,
-				DebugState::Struct as DebugState,
+				BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+				DebugSessionEntry,
+				DebugState::DebugDebugStateRow as DebugState,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
@@ -40,17 +40,13 @@ pub fn Fn() -> Suite {
 		let AddBreakpoints = "Debug::AddBreakpoints";
 
 		let Session = |ID:&str, DebugType:&str| {
-			DebugSessionEntry {
-				SessionID:ID.to_string(),
-
-				DebugType:DebugType.to_string(),
-
-				SideCarIdentifier:"cocoon-main".to_string(),
-
-				StdinSender:None,
-
-				ChildPID:None,
-			}
+			DebugSessionEntry::New(
+				ID.to_string(),
+				DebugType.to_string(),
+				"cocoon-main".to_string(),
+				None,
+				None,
+			)
 		};
 
 		Suite::new(
@@ -165,7 +161,7 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								State
 									.GetDebugSession("session-a")
-									.map(|Session| Session.SessionID),
+									.map(|Session| Session.Body.SessionID),
 								Some("session-a".to_string())
 							);
 
@@ -205,7 +201,7 @@ pub fn Fn() -> Suite {
 								State.UnregisterDebugSession("session-b").await;
 
 							assert_eq!(
-								RemovedB.map(|Session| Session.SessionID),
+								RemovedB.map(|Session| Session.Body.SessionID),
 								Some("session-b".to_string())
 							);
 

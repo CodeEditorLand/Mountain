@@ -3,20 +3,20 @@
 #[test]
 fn Fn() {
 	assert_eq!(
-		Transport::As_Str::Fn(Transport::Enum::Enum::VinegRPCWeb),
+		Transport::As_Str::Fn(Transport::Enum::DimensionTransportEnum::VinegRPCWeb),
 		"VinegRPCWeb"
 	);
 
 	assert_eq!(
 		Transport::From_Str::Fn("VinegRPCWeb"),
-		Some(Transport::Enum::Enum::VinegRPCWeb)
+		Some(Transport::Enum::DimensionTransportEnum::VinegRPCWeb)
 	);
 
 	for (Preset_Name, Workbench_Value, Runtime_Path) in [
-		("Sidecar", Workbench::Enum::Enum::Static, "window"),
-		("Bundled", Workbench::Enum::Enum::Bundled, "window"),
-		("Sky", Workbench::Enum::Enum::Sky, "window"),
-		("Embedded", Workbench::Enum::Enum::Embedded, "embedded-window"),
+		("Sidecar", Workbench::Enum::DimensionWorkbench::Static, "window"),
+		("Bundled", Workbench::Enum::DimensionWorkbench::Bundled, "window"),
+		("Sky", Workbench::Enum::DimensionWorkbench::Sky, "window"),
+		("Embedded", Workbench::Enum::DimensionWorkbench::Embedded, "embedded-window"),
 	] {
 		let Route = Resolution::From_Pairs::Fn(&[
 			("LandRoute", Preset_Name),
@@ -26,7 +26,7 @@ fn Fn() {
 
 		assert_eq!(
 			Route.Transport,
-			Transport::Enum::Enum::VinegRPCWeb,
+			Transport::Enum::DimensionTransportEnum::VinegRPCWeb,
 			"{Preset_Name}"
 		);
 
@@ -57,10 +57,10 @@ fn Fn() {
 	}
 
 	for (Preset_Name, Workbench_Value) in [
-		("Sidecar", Workbench::Enum::Enum::Static),
-		("Bundled", Workbench::Enum::Enum::Bundled),
-		("Sky", Workbench::Enum::Enum::Sky),
-		("Embedded", Workbench::Enum::Enum::Embedded),
+		("Sidecar", Workbench::Enum::DimensionWorkbench::Static),
+		("Bundled", Workbench::Enum::DimensionWorkbench::Bundled),
+		("Sky", Workbench::Enum::DimensionWorkbench::Sky),
+		("Embedded", Workbench::Enum::DimensionWorkbench::Embedded),
 	] {
 		let Route = Resolution::From_Pairs::Fn(&[
 			("LandRoute", Preset_Name),
@@ -69,7 +69,7 @@ fn Fn() {
 		])
 		.expect("Browser VinegRPCWeb override parses");
 
-		assert_eq!(Route.Shell, Shell::Enum::Enum::Browser, "{Preset_Name}");
+		assert_eq!(Route.Shell, Shell::Enum::DimensionShell::Browser, "{Preset_Name}");
 
 		assert_eq!(Route.Workbench, Workbench_Value, "{Preset_Name}");
 
@@ -131,11 +131,11 @@ fn Fn() {
 
 	let Web = Lookup::Preset::Fn("VinegRPCWeb").expect("VinegRPCWeb preset");
 
-	assert_eq!(Web.Shell, Shell::Enum::Enum::Tauri);
+	assert_eq!(Web.Shell, Shell::Enum::DimensionShell::Tauri);
 
-	assert_eq!(Web.Workbench, Workbench::Enum::Enum::Static);
+	assert_eq!(Web.Workbench, Workbench::Enum::DimensionWorkbench::Static);
 
-	assert_eq!(Web.Transport, Transport::Enum::Enum::VinegRPCWeb);
+	assert_eq!(Web.Transport, Transport::Enum::DimensionTransportEnum::VinegRPCWeb);
 
 	assert_eq!(
 		Route::Branch::Feature::Required_Features::Fn(&Web),
@@ -146,14 +146,14 @@ fn Fn() {
 		Lookup::Profile_Route::Fn("debug-vine-grpc-web")
 			.expect("debug-vine-grpc-web profile")
 			.Transport,
-		Transport::Enum::Enum::VinegRPCWeb
+		Transport::Enum::DimensionTransportEnum::VinegRPCWeb
 	);
 
 	assert_eq!(
 		Lookup::Profile_Route::Fn("debug-vine-grpc")
 			.expect("debug-vine-grpc profile")
 			.Transport,
-		Transport::Enum::Enum::VinegRPC
+		Transport::Enum::DimensionTransportEnum::VinegRPC
 	);
 }
 

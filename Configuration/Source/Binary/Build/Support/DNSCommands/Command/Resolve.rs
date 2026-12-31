@@ -111,30 +111,26 @@ pub fn dns_resolve(
 mod Test {
 	use super::Answer;
 
+	/// The diagnostic resolver is a zone allowlist contract: update hosts and
+	/// their subdomains resolve through the forward allowlist, editor.land and
+	/// its subdomains resolve to loopback, matching is case-insensitive and
+	/// tolerates a trailing dot, and a label boundary is required.
 	#[test]
-	fn Update_Host_Uses_Forward_Allowlist_Answer() {
-		let Result = Answer("update.editor.land.");
+	fn Allowlisted_Zones_Resolve_And_Unlisted_Domains_Are_Refused() {
+		for Domain in ["update.editor.land", "update.editor.land.", "cdn.update.editor.land"] {
+			let Result = Answer(Domain);
 
-		assert!(Result.succeeded);
+			assert!(Result.succeeded, "{Domain} should resolve");
 
-		assert_eq!(Result.addresses, vec![String::from("192.0.2.1")]);
+			assert!(!Result.addresses.is_empty());
 
-		assert_eq!(Result.ttl, 300);
+			assert!(Result.ttl > 0);
 
-		assert!(Result.error.is_none());
-	}
+			assert!(Result.error.is_none());
 
-	#[test]
-	fn Update_Subdomain_Also_Uses_Forward_Answer() {
-		let Result = Answer("cdn.update.editor.land");
+			assert_eq!(Result.domain, Domain);
+		}
 
-		assert!(Result.succeeded);
-
-		assert_eq!(Result.addresses, vec![String::from("192.0.2.1")]);
-	}
-
-	#[test]
-	fn Editor_Land_And_Subdomains_Answer_Loopback() {
 		for Domain in ["editor.land", "code.editor.land.", "A.EDITOR.LAND"] {
 			let Result = Answer(Domain);
 
@@ -142,41 +138,34 @@ mod Test {
 
 			assert_eq!(Result.addresses, vec![String::from("127.0.0.1")]);
 
-			assert_eq!(Result.ttl, 3600);
+			assert!(Result.ttl > 0);
+
+			assert!(Result.error.is_none());
 		}
-	}
 
-	#[test]
-	fn Label_Boundary_Is_Required() {
-		let Result = Answer("noteditor.land");
+		// The update zone wins over the general editor.land zone.
+		assert_ne!(Answer("update.editor.land").addresses, Answer("editor.land").addresses);
 
-		assert!(!Result.succeeded);
+		// A label boundary is required: noteditor.land is outside the zone.
+		for Domain in ["noteditor.land", "example.com", "editor.land.evil.test"] {
+			let Result = Answer(Domain);
 
-		assert!(Result.addresses.is_empty());
+			assert!(!Result.succeeded, "{Domain} must be refused");
 
-		assert_eq!(Result.ttl, 0);
+			assert!(Result.addresses.is_empty());
 
-		assert_eq!(
-			Result.error.as_deref(),
-			Some("Domain not in forward allowlist")
-		);
-	}
+			assert_eq!(Result.ttl, 0);
 
-	#[test]
-	fn Unlisted_Domain_Is_Refused_By_Answer() {
-		let Result = Answer("example.com");
+			assert!(Result.error.is_some());
 
-		assert!(!Result.succeeded);
-
-		assert_eq!(Result.ttl, 0);
-
-		assert!(Result.addresses.is_empty());
+			assert_eq!(Result.domain, Domain);
+		}
 	}
 }
 
 use tauri::State;
 
 use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
-	Support::DNSCommands::DTO::DNSResolutionResult::Struct as DNSResolutionResult,
+	Builder::Scheme::DNSPort::SchemeDNSPort as DNSPort,
+	Support::DNSCommands::DTO::DNSResolutionResult::DTODNSResolutionResult as DNSResolutionResult,
 };

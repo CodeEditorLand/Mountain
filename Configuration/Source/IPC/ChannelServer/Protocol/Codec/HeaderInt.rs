@@ -17,4 +17,4 @@ pub(in crate::IPC::ChannelServer::Protocol) fn Fn(
 	}
 }
 
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL::Model::Value::ModelValueEnum as Value;

@@ -13,7 +13,7 @@
 //!
 //! - UTF-8 and keyring write failures propagate as `anyhow::Error`.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Save CA certificate and key to keyring
 	pub(super) fn SaveCAToKeyring(&self, cert:&[u8], key:&[u8]) -> Result<()> {
 		EnsureKeyringStore::Fn();
@@ -62,4 +62,4 @@ use crate::{
 	Environment::Language::SecretProvider::EnsureKeyringStore,
 	dev_log,
 };
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;

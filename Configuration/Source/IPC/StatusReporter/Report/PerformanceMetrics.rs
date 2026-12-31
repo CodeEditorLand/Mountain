@@ -16,7 +16,7 @@
 
 /// Cached sliding-window IPC performance snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ReportPerformanceMetricsRow {
 	/// Messages per second across the five newest reports.
 	pub messages_per_second:f64,
 

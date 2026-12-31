@@ -25,7 +25,7 @@
 pub async fn Fn() -> Result<Value, String> {
 	let At = Paths::ManagedFile::Fn();
 
-	let Port = Hosted::File::Port::Local::Struct::New();
+	let Port = Hosted::File::Port::Local::PortLocal::New();
 
 	let Metadata = match Port.Stat(&At) {
 		Ok(Metadata) => Metadata,
@@ -80,7 +80,7 @@ pub async fn Fn() -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
-use Hosted::File::Port::{Local, Provider, Provider::Trait as _};
+use Hosted::File::Port::{Local, Provider, Provider::PortProvider as _};
 
 use super::{Normalize, Paths};
 use crate::dev_log;

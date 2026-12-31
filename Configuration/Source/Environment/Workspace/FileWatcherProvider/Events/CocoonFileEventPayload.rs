@@ -9,7 +9,7 @@
 pub(crate) fn Fn(
 	Handle:&str,
 
-	Kind:&Common::FileSystem::Watcher::EventKind::Enum,
+	Kind:&Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum,
 
 	Path:&std::path::Path,
 
@@ -18,15 +18,15 @@ pub(crate) fn Fn(
 	let URI = FileURIOf(Path);
 
 	let (Created, Changed, Deleted) = match Kind {
-		Common::FileSystem::Watcher::EventKind::Enum::Create => {
+		Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum::Create => {
 			(vec![URI], Vec::new(), Vec::new())
 		},
 
-		Common::FileSystem::Watcher::EventKind::Enum::Change => {
+		Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum::Change => {
 			(Vec::new(), vec![URI], Vec::new())
 		},
 
-		Common::FileSystem::Watcher::EventKind::Enum::Delete => {
+		Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum::Delete => {
 			(Vec::new(), Vec::new(), vec![URI])
 		},
 	};
@@ -52,11 +52,11 @@ pub(crate) fn Fn(
 use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};

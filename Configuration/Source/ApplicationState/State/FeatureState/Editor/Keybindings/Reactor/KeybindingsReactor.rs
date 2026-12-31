@@ -7,10 +7,10 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{Command::Command, Snapshot::Struct as Snapshot};
+use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
 use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
-	KeybindingEntry::Struct as KeybindingEntry,
-	ResolvedKeybindingCache::Struct as ResolvedKeybindingCache,
+	KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
+	ResolvedKeybindingCache::KeybindingsResolvedKeybindingCache as ResolvedKeybindingCache,
 };
 
 /// Typed reactor that solely owns the keybinding aggregate.

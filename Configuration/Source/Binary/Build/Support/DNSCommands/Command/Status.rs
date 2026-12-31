@@ -43,6 +43,6 @@ pub fn dns_get_health_status(
 use tauri::State;
 
 use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
-	Support::DNSCommands::DTO::DNSHealthStatus::Struct as DNSHealthStatus,
+	Builder::Scheme::DNSPort::SchemeDNSPort as DNSPort,
+	Support::DNSCommands::DTO::DNSHealthStatus::DTODNSHealthStatus as DNSHealthStatus,
 };

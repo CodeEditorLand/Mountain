@@ -1,4 +1,4 @@
-impl Struct {
+impl HealthStatusHealthMonitor {
 	/// Recompute `HealthScore` from the recorded issues and stamp `LastCheck`.
 	pub(in crate::IPC::Common::HealthStatus::HealthMonitor) fn Recalculate(
 		&mut self,
@@ -7,13 +7,13 @@ impl Struct {
 
 		for (_, Severity) in &self.Issues {
 			Score -= match Severity {
-				SeverityLevel::Enum::Low => 5,
+				SeverityLevel::HealthStatusSeverityLevelEnumType::Low => 5,
 
-				SeverityLevel::Enum::Medium => 15,
+				SeverityLevel::HealthStatusSeverityLevelEnumType::Medium => 15,
 
-				SeverityLevel::Enum::High => 25,
+				SeverityLevel::HealthStatusSeverityLevelEnumType::High => 25,
 
-				SeverityLevel::Enum::Critical => 40,
+				SeverityLevel::HealthStatusSeverityLevelEnumType::Critical => 40,
 			};
 		}
 

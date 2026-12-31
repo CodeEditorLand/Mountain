@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::MementoHandle: reactor-mode memento handle selection
 
-impl Struct {
+impl StateConfigurationState {
 	/// Borrows the reactor-mode memento handle for `Scope`.
 	pub(crate) fn MementoHandle(&self, Scope:MementoScope) -> &Handle {
 		match Scope {
@@ -12,7 +12,7 @@ impl Struct {
 }
 
 use crate::ApplicationState::State::ConfigurationState::{
-	MementoChange::Scope::Enum as MementoScope,
+	MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
 	ReactorMemento::Handle::Handle,
-	Struct,
+	StateConfigurationState,
 };

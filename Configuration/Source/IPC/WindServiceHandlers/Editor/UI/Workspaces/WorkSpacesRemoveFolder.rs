@@ -62,7 +62,7 @@ pub async fn Fn(
 	UpdateWorkSpaceFoldersAndNotify(ApplicationState, Folders).await;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"UI:WorkSpacesRemoveFolder",
 		),
 	)
@@ -74,5 +74,5 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn as UpdateWorkSpaceFoldersAndNotify,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

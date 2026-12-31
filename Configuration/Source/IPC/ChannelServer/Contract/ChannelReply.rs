@@ -1,7 +1,7 @@
 /// `{ frame?: number[], batch?: string }` reply for one invoked frame or one
 /// compact batch invoke.
 #[derive(Clone, Debug, Serialize)]
-pub struct Struct {
+pub struct ContractChannelReply {
 	/// Reply frame bytes; omitted when the frame needs no immediate answer.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub frame:Option<Vec<u8>>,
@@ -21,16 +21,16 @@ use tokio::sync::Mutex;
 
 use crate::{
 	IPC::ChannelServer::{
-		Contract::ChannelReply::Struct as ChannelReply,
+		Contract::ChannelReply::ContractChannelReply as ChannelReply,
 		Server::{
-			Begin::Enum as Begin,
-			CallKind::Enum as CallKind,
-			Server::Struct as State,
+			Begin::ServerBegin as Begin,
+			CallKind::ServerCallKind as CallKind,
+			Server::ServerServer as State,
 		},
 	},
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
-		Transport::TauriRendererTransport::Struct as TauriRendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
+		Transport::TauriRendererTransport::TransportTauriRendererTransport as TauriRendererTransport,
 	},
 	dev_log,
 };

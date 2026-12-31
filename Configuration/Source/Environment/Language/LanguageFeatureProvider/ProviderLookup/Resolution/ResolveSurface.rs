@@ -3,7 +3,7 @@
 /// Resolves the VS Code surface for a `ProviderType` from the generated
 /// `ILanguageFeaturesService` map.
 #[cfg(feature = "Surface_Generated")]
-pub fn Fn(feature_type:ProviderType::Enum) -> Option<&'static str> {
+pub fn Fn(feature_type:ProviderType::DTOProviderType) -> Option<&'static str> {
 	crate::Generated::ILanguageFeaturesService(feature_type)
 }
 
@@ -15,7 +15,7 @@ use Common::{
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };

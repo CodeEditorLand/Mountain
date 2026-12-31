@@ -17,7 +17,7 @@ pub enum Command {
 		ControllerID:String,
 
 		/// Controller registration record to store.
-		Controller:TestControllerState::Struct,
+		Controller:TestControllerState::TestProviderTestControllerState,
 
 		/// Completes after the new snapshot has been published.
 		reply:oneshot::Sender<()>,
@@ -47,7 +47,7 @@ pub enum Command {
 		RunIdentifier:String,
 
 		/// Run record to store.
-		Run:TestRun::Struct,
+		Run:TestRun::TestProviderTestRun,
 
 		/// Completes after the new snapshot has been published.
 		reply:oneshot::Sender<()>,
@@ -68,7 +68,7 @@ pub enum Command {
 		RunIdentifier:String,
 
 		/// Replacement lifecycle status.
-		Status:TestRunStatus::Enum,
+		Status:TestRunStatus::TestProviderTestRunStatusEnumType,
 
 		/// Replies `true` when the run existed and was updated, `false` when
 		/// the run identifier is unknown.
@@ -82,7 +82,7 @@ pub enum Command {
 		RunIdentifier:String,
 
 		/// Per-test results to merge into the run's result map.
-		Results:Vec<TestResult::Struct>,
+		Results:Vec<TestResult::TestProviderTestResultRowType>,
 
 		/// Replies `true` when the run existed and results were stored,
 		/// `false` when the run identifier is unknown.

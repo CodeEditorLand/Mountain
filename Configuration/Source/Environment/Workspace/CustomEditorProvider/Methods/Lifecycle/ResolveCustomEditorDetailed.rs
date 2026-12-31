@@ -14,7 +14,7 @@ impl MountainEnvironment {
 		InitData:Value,
 
 		Position:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		ValidateCustomEditorCall(
 			&ViewType,
 			&ResourceURI,
@@ -28,7 +28,7 @@ impl MountainEnvironment {
 		let Init = NormalizeCustomEditorInitData(InitData);
 
 		{
-			let Eliminated:Arc<dyn IPC::Provider::Trait> = self.Require();
+			let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = self.Require();
 
 			Eliminated
 		}
@@ -71,11 +71,11 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use Common::{
 	CustomEditor,
-	CustomEditor::Trait as _,
-	Environment::Requires::Trait as _,
+	CustomEditor::ContractCustomEditor as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -92,7 +92,7 @@ use super::super::super::super::{
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
 use crate::{
-	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

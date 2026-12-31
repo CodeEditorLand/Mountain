@@ -1,4 +1,4 @@
-impl Struct {
+impl MessageTypeIPCMessage {
 	/// Build a message with a fresh UUID, `null` payload, no correlation id
 	/// and `Normal` priority.
 	pub fn new(Command:impl Into<String>) -> Self {
@@ -11,7 +11,7 @@ impl Struct {
 
 			Payload:serde_json::Value::Null,
 
-			Priority:MessagePriority::Enum::Normal,
+			Priority:MessagePriority::MessageTypeMessagePriorityEnumType::Normal,
 
 			Timestamp:chrono::Utc::now().timestamp_millis() as u64,
 		}

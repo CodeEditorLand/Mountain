@@ -9,7 +9,7 @@
 //!
 //! - Adds no buffering or filtering of its own.
 
-impl Stream for Struct {
+impl Stream for ContractConnectionStream {
 	type Item = Result<Envelope, Status>;
 
 	fn poll_next(
@@ -30,4 +30,4 @@ use futures_util::Stream;
 use tonic::Status;
 use Vine::Generated::Envelope;
 
-use super::Struct;
+use super::ContractConnectionStream;

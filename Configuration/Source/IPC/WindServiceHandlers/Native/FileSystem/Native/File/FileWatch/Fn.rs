@@ -105,12 +105,12 @@ use std::{
 	sync::{Arc, atomic::Ordering},
 };
 
-use Common::FileSystem::{Watcher, Watcher::Trait as _};
+use Common::FileSystem::{Watcher, Watcher::ContractWatcher as _};
 use serde_json::{Value, json};
 
 use super::WatchHandleSequence::Const as WatchHandleSequence;
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -1,11 +1,11 @@
-//! # TrackTest::Declaration::ReadsEffectClaimCallsThroughTheTable: Asserts `EffectClaims::Claims` and `Matches` read the claim table and a `Gate` claim is unreadable.
+//! # TrackTest::Declaration::ReadsEffectClaimCallsThroughTheTable: Asserts `EffectClaims::Claimed_Exact` and `Matches` read the claim table and a `Gate` claim is unreadable.
 
-/// Asserts `EffectClaims::Claims` becomes `Any` of the domain's exact claims,
+/// Asserts `EffectClaims::Claimed_Exact` becomes `Any` of the domain's exact claims,
 /// `EffectClaims::Matches` reads every claim kind, and a `Gate` claim is
 /// unreadable rather than a wildcard.
 #[test]
 fn Fn() {
-	let mut Table:Table::Type = BBTreeMap::new();
+	let mut Table:Table::ClaimsTable = BBTreeMap::new();
 
 	Table.insert(
 		String::from("A"),
@@ -32,7 +32,7 @@ fn Fn() {
 	assert_eq!(
 		Forms::With::Fn(
 			&Expression(
-				r#"crate::EffectClaims::Claims("A").contains(&MethodName)"#
+				r#"crate::EffectClaims::Claimed_Exact("A", MethodName)"#
 			),
 			&Table,
 		),
@@ -54,11 +54,11 @@ fn Fn() {
 		])
 	);
 
-	// `Claims` is the exact-method lookup; the prefix row is not part of it.
+	// `Claimed_Exact` is the exact-method lookup; the prefix row is not part of it.
 	assert_eq!(
 		Forms::With::Fn(
 			&Expression(
-				r#"crate::EffectClaims::Claims("B").contains(&MethodName)"#
+				r#"crate::EffectClaims::Claimed_Exact("B", MethodName)"#
 			),
 			&Table,
 		),
@@ -79,7 +79,7 @@ use bbtree::unsync::BBTreeMap;
 use crate::{
 	Track::{
 		Declaration::Claims::Table,
-		Predicate::{Enum::Type as Predicate, Forms},
+		Predicate::{Enum::TrackPredicateType as Predicate, Forms},
 	},
 	TrackTest::Support::Parse::Expression::Fn as Expression,
 };

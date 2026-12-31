@@ -18,7 +18,7 @@ pub fn Fn(
 
 		None => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Terminal:PTYMisc",
 				),
 			)
@@ -30,4 +30,4 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

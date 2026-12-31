@@ -48,7 +48,7 @@ use std::{
 
 use serde::Serialize;
 use serde_json::Value;
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use self::Fn as Ensure_Extensions_Manifest;
 use crate::{

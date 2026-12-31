@@ -29,7 +29,7 @@ pub(crate) async fn Fn(
 	view_identifier:String,
 
 	element_handle:String,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Getting item for view '{}', handle: {}",
@@ -53,7 +53,7 @@ pub(crate) async fn Fn(
 					match info.SideCarIdentifier {
 						Some(side_car_id) => {
 							return {
-								let Eliminated:Arc<dyn IPC::Provider::Trait> =
+								let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> =
 									env.Require();
 
 								Eliminated
@@ -83,7 +83,7 @@ pub(crate) async fn Fn(
 		None => {},
 	}
 
-	Err(Error_Common::Enum::TreeViewProviderNotFound {
+	Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
 	})
 }
@@ -91,10 +91,10 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use serde_json::Value;
 

@@ -10,7 +10,7 @@
 //!
 //! - Cache is in memory only; generation failures propagate as `anyhow::Error`.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Get or generate a server certificate for a specific hostname
 	///
 	/// # Arguments
@@ -84,5 +84,5 @@ use std::sync::Arc;
 use anyhow::Result;
 use rustls::ServerConfig;
 
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;
 use crate::dev_log;

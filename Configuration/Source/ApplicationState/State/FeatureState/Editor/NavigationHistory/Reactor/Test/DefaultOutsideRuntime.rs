@@ -25,4 +25,4 @@ fn test_default_outside_runtime() {
 	assert_eq!(Clone.GetStack(), Vec::<String>::new());
 }
 
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct as NavigationHistoryState;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow as NavigationHistoryState;

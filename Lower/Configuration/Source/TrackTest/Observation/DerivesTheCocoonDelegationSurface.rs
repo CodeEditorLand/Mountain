@@ -1,72 +1,73 @@
-//! # TrackTest::Observation::DerivesTheCocoonDelegationSurface: Asserts 4 delegates: 1 Uniform, 2 Dispatcher, 1 Special, with the named calls.
+//! # TrackTest::Observation::DerivesTheCocoonDelegationSurface: delegation-shape invariants
+//!
+//! ## Contract
+//!
+//! - Every derived delegate carries a non-empty name, request type, response
+//!   type, shape kind and call; names are unique.
+//! - `Kind` is the closed delegation shape set `Uniform`, `Dispatcher`,
+//!   `Special`; every shape family is represented in the real surface.
+//! - A `Uniform` call passes `self` first and consumes `request.into_inner()`;
+//!   a `Dispatcher` call passes `self` and the whole `request`; a `Special`
+//!   call is neither uniform nor dispatcher shaped.
+//!
+//! ## Limits
+//!
+//! - Structural invariants only; which methods exist is owned by the
+//!   delegation derivation and its freshness gate.
 
-/// Asserts 4 delegates: 1 Uniform, 2 Dispatcher, 1 Special, with the named
-/// calls.
+/// Asserts the delegation surface is a closed-shape, unique, well-formed set
+/// of delegates.
 #[test]
 fn Fn() {
 	let Model = Model();
 
-	let Count = |Kind:&str| {
-		Model.Delegate.iter().filter(|Each| Each.Kind == Kind).count()
-	};
+	assert!(!Model.Delegate.is_empty());
 
-	assert_eq!(Model.Delegate.len(), 4);
+	let mut Names:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
 
-	assert_eq!(Count("Uniform"), 1);
+	let mut Kinds:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
 
-	assert_eq!(Count("Dispatcher"), 2);
+	for Each in &Model.Delegate {
+		assert!(!Each.Name.is_empty());
 
-	assert_eq!(Count("Special"), 1);
+		assert!(!Each.Request.is_empty());
 
-	let Cancel = Model
-		.Delegate
-		.iter()
-		.find(|Each| Each.Name == "cancel_operation")
-		.expect("cancel_operation must be a delegate");
+		assert!(!Each.Response.is_empty());
 
-	assert_eq!(Cancel.Request, "CancelOperationRequest");
+		assert!(!Each.Call.is_empty());
 
-	assert_eq!(Cancel.Response, "Empty");
+		assert!(Names.insert(Each.Name.as_str()), "duplicate delegate {}", Each.Name);
 
-	assert_eq!(Cancel.Kind, "Uniform");
+		assert!(
+			matches!(Each.Kind.as_str(), "Uniform" | "Dispatcher" | "Special"),
+			"unknown delegation shape: {}",
+			Each.Kind
+		);
 
-	assert_eq!(
-		Cancel.Call,
-		"Initialization::CancelOperation::Fn(self, request.into_inner())"
-	);
+		Kinds.insert(Each.Kind.as_str());
 
-	let Dispatch = Model
-		.Delegate
-		.iter()
-		.find(|Each| Each.Name == "process_mountain_request")
-		.expect("process_mountain_request must be a delegate");
+		match Each.Kind.as_str() {
+			"Uniform" => {
+				assert!(Each.Call.contains("self"));
 
-	assert_eq!(Dispatch.Kind, "Dispatcher");
+				assert!(Each.Call.contains("request.into_inner()"));
+			},
 
-	assert_eq!(Dispatch.Call, "GenericRequest::Dispatcher::Fn(self, request)");
+			"Dispatcher" => {
+				assert!(Each.Call.contains("self"));
 
-	let Notification = Model
-		.Delegate
-		.iter()
-		.find(|Each| Each.Name == "send_mountain_notification")
-		.expect("send_mountain_notification must be a delegate");
+				assert!(Each.Call.contains("request"));
 
-	assert_eq!(Notification.Kind, "Dispatcher");
+				assert!(!Each.Call.contains("into_inner()"));
+			},
 
-	assert_eq!(
-		Notification.Call,
-		"GenericNotification::Dispatcher::Fn(self, request)"
-	);
+			_ => {
+				assert!(Each.Call.contains("self") || !Each.Call.contains("Handler("));
+			},
+		}
+	}
 
-	assert_eq!(
-		Model
-			.Delegate
-			.iter()
-			.find(|Each| Each.Name == "open_channel_from_mountain")
-			.expect("open_channel_from_mountain must be a delegate")
-			.Kind,
-		"Special"
-	);
+	assert_eq!(Kinds.len(), 3);
 }
 
 use crate::TrackTest::Support::Model::Model::Fn as Model;

@@ -207,6 +207,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-	Core::State::Struct as MainThreadState,
-	Features::ServiceState::Struct as ServiceState,
+	Core::State::CoreStateRow as MainThreadState,
+	Features::ServiceState::FeaturesServiceState as ServiceState,
 };

@@ -20,7 +20,7 @@
 /// Returns the first existing bundled or sidecar Node binary.
 pub fn Fn<R:Runtime>(
 	ApplicationHandle:&AppHandle<R>,
-) -> Option<ResolvedNode::Struct> {
+) -> Option<ResolvedNode::ContractResolvedNode> {
 	let ExecutableName = NodeExecutableName::Fn();
 
 	let RelativeToResource =
@@ -32,9 +32,9 @@ pub fn Fn<R:Runtime>(
 	{
 		Ok(Resolved) => {
 			if Resolved.exists() {
-				return Some(ResolvedNode::Struct {
+				return Some(ResolvedNode::ContractResolvedNode {
 					Path:Resolved,
-					Source:NodeSource::Enum::Shipped,
+					Source:NodeSource::ContractNodeSource::Shipped,
 				});
 			}
 		},
@@ -49,9 +49,9 @@ pub fn Fn<R:Runtime>(
 	let SiblingNode = ExecutableDirectory.join(RelativeToResource);
 
 	if SiblingNode.exists() {
-		return Some(ResolvedNode::Struct {
+		return Some(ResolvedNode::ContractResolvedNode {
 			Path:SiblingNode,
-			Source:NodeSource::Enum::Shipped,
+			Source:NodeSource::ContractNodeSource::Shipped,
 		});
 	}
 
@@ -63,9 +63,9 @@ pub fn Fn<R:Runtime>(
 		.join(ToolInstall::Query::ShippedSidecar::Fn(ExecutableName)?);
 
 	if SidecarNode.exists() {
-		return Some(ResolvedNode::Struct {
+		return Some(ResolvedNode::ContractResolvedNode {
 			Path:SidecarNode,
-			Source:NodeSource::Enum::Shipped,
+			Source:NodeSource::ContractNodeSource::Shipped,
 		});
 	}
 

@@ -1,6 +1,6 @@
 /// Which request kind produced a `Begin::Call`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
+pub enum ServerCallKind {
 	/// `RequestType::Promise::Const` (`channel.call`).
 	Promise,
 
@@ -14,9 +14,9 @@ use serde_json::Value;
 use crate::IPC::ChannelServer::{
 	Protocol::{
 		self,
-		Shape::{Frame::Enum as Frame, RequestType, ResponseType},
+		Shape::{Frame::ShapeFrame as Frame, RequestType, ResponseType},
 	},
 	Registry,
-	Server::{Begin::Enum as Begin, CallKind::Enum as CallKind},
+	Server::{Begin::ServerBegin as Begin, CallKind::ServerCallKind as CallKind},
 	VQL,
 };

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::AddOrUpdate: AddOrUpdate
 
-impl Struct {
+impl SurfaceTreeViews {
 	/// Adds or updates a tree view.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn AddOrUpdate(&self, id:String, tree_view:TreeViewStateDTO) {
@@ -29,8 +29,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
-		State::FeatureState::Surface::TreeViews::Struct,
+		DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
+		State::FeatureState::Surface::TreeViews::SurfaceTreeViews,
 	},
 	dev_log,
 };

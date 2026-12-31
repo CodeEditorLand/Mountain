@@ -44,7 +44,7 @@ pub async fn Fn(
 	match RunTime.Restart_Extension_Host(&ApplicationHandle).await {
 		Ok(()) => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"ExtensionHost:StarterKill",
 				),
 			)
@@ -64,6 +64,6 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

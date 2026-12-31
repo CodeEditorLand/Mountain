@@ -29,7 +29,7 @@ mod SharedPayload {
 	use serde_json::{Value, json};
 
 	use super::super::super::Fanout;
-	use crate::IPC::TauriIPCServer::Server::ListenerCallback::Type as ListenerCallback;
+	use crate::IPC::TauriIPCServer::Server::ListenerCallback::ServerListenerCallbackType as ListenerCallback;
 
 	type Listeners = BBTreeMap<String, Vec<ListenerCallback>>;
 
@@ -415,7 +415,7 @@ mod DefaultPath {
 	use serde_json::{Value, json};
 
 	use super::super::super::Fanout;
-	use crate::IPC::TauriIPCServer::Server::ListenerCallback::Type as ListenerCallback;
+	use crate::IPC::TauriIPCServer::Server::ListenerCallback::ServerListenerCallbackType as ListenerCallback;
 
 	type Listeners = BBTreeMap<String, Vec<ListenerCallback>>;
 

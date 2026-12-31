@@ -82,7 +82,7 @@ fn BoundedPage(
 ) -> Vec<(String, Vec<u32>)> {
 	let Capacity = PageCapacity(Offset, MaxResults);
 
-	let mut Selector:Struct<Vec<u32>> = Struct::WithCapacity(Capacity);
+	let mut Selector:HelpersSearchTopK<Vec<u32>> = HelpersSearchTopK::WithCapacity(Capacity);
 
 	for (Resource, Own) in Events {
 		let _ = OfferEvent(&mut Selector, Resource, Own);
@@ -218,7 +218,7 @@ fn DefaultMaxResultsKeepsTenThousand() {
 
 	let Capacity = PageCapacity(0, MaxResults);
 
-	let mut Selector:Struct<Vec<u32>> = Struct::WithCapacity(Capacity);
+	let mut Selector:HelpersSearchTopK<Vec<u32>> = HelpersSearchTopK::WithCapacity(Capacity);
 
 	for (Resource, Own) in &Events {
 		let _ = OfferEvent(&mut Selector, Resource, Own);
@@ -231,7 +231,7 @@ fn DefaultMaxResultsKeepsTenThousand() {
 
 #[test]
 fn ProgressEmitsOnlyNewRetainedEntries() {
-	let mut Selector:Struct<String> = Struct::WithCapacity(3);
+	let mut Selector:HelpersSearchTopK<String> = HelpersSearchTopK::WithCapacity(3);
 
 	for Key in ["b", "a", "c"] {
 		let _ = OfferString(&mut Selector, Key, &format!("{Key}1"));
@@ -264,7 +264,7 @@ fn ProgressEmitsOnlyNewRetainedEntries() {
 
 #[test]
 fn ProgressEmitsNewSmallerKeyAfterTick() {
-	let mut Selector:Struct<String> = Struct::WithCapacity(2);
+	let mut Selector:HelpersSearchTopK<String> = HelpersSearchTopK::WithCapacity(2);
 
 	let _ = OfferString(&mut Selector, "m", "m1");
 
@@ -302,7 +302,7 @@ fn ProgressEmitsNewSmallerKeyAfterTick() {
 
 #[test]
 fn EvictedBeforeClaimIsNeverEmitted() {
-	let mut Selector:Struct<String> = Struct::WithCapacity(2);
+	let mut Selector:HelpersSearchTopK<String> = HelpersSearchTopK::WithCapacity(2);
 
 	assert!(OfferString(&mut Selector, "z", "z1").is_none());
 
@@ -340,7 +340,7 @@ fn EvictedBeforeClaimIsNeverEmitted() {
 
 #[test]
 fn EvictedKeyCannotReenterAndDuplicatesDrop() {
-	let mut Selector:Struct<Vec<u32>> = Struct::WithCapacity(2);
+	let mut Selector:HelpersSearchTopK<Vec<u32>> = HelpersSearchTopK::WithCapacity(2);
 
 	let _ = OfferEvent(&mut Selector, "file:///m.rs", &[1]);
 
@@ -372,7 +372,7 @@ fn CapacityZeroDropsEverything() {
 
 	assert_eq!(Capacity, 0);
 
-	let mut Selector:Struct<Vec<u32>> = Struct::WithCapacity(Capacity);
+	let mut Selector:HelpersSearchTopK<Vec<u32>> = HelpersSearchTopK::WithCapacity(Capacity);
 
 	assert_eq!(Selector.Capacity(), 0);
 
@@ -385,4 +385,4 @@ fn CapacityZeroDropsEverything() {
 	assert!(Selector.IntoEntries().next().is_none());
 }
 
-use super::{PageCapacity, Struct};
+use super::{PageCapacity, HelpersSearchTopK};

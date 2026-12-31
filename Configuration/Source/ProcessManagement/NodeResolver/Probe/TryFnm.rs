@@ -19,7 +19,7 @@
 //!   only.
 
 /// Returns the first existing fnm Node binary candidate.
-pub fn Fn() -> Option<ResolvedNode::Struct> {
+pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 	for Row in
 		ToolInstall::Query::Rows::Fn(ToolInstall::Environment::Fnm::Const)
 	{
@@ -30,9 +30,9 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 		let Candidate = Directory.join(NodeExecutableName::Fn());
 
 		if Candidate.exists() {
-			return Some(ResolvedNode::Struct {
+			return Some(ResolvedNode::ContractResolvedNode {
 				Path:Candidate,
-				Source:NodeSource::Enum::Fnm,
+				Source:NodeSource::ContractNodeSource::Fnm,
 			});
 		}
 	}

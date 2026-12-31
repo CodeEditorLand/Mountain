@@ -14,7 +14,7 @@ pub(crate) async fn Fn(
 	ValueToSet:Option<Value>,
 
 	ExpiresAt:Option<u64>,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 	// Per-key updates fire at every workbench state change (sidebar view
@@ -39,7 +39,7 @@ pub(crate) async fn Fn(
 	// serialized into again on flush.
 	if let Some(ref Value) = ValueToSet {
 		if EncodedSize(Value) > MaximumValueBytes {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ValueToSet".into(),
 				Reason:"Value size exceeds maximum allowed size of 10MB".into(),
 			});
@@ -139,7 +139,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use async_trait::async_trait;
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};

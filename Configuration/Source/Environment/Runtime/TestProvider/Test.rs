@@ -6,17 +6,17 @@
 fn numeric_run_keys_and_state_numbers() {
 	assert_eq!(TestRunKey(7), "test-run-7");
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::Enum::Queued), 1);
+	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Queued), 1);
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::Enum::Running), 2);
+	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Running), 2);
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::Enum::Passed), 3);
+	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Passed), 3);
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::Enum::Failed), 4);
+	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Failed), 4);
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::Enum::Skipped), 5);
+	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Skipped), 5);
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::Enum::Errored), 6);
+	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Errored), 6);
 
 	assert_eq!(ResultStateName(6), "errored");
 
@@ -61,11 +61,11 @@ fn upstream_test_and_profile_ids_normalize() {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	Testing,
-	Testing::Trait as _,
+	Testing::QualityTesting as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -87,6 +87,6 @@ use super::{
 	*,
 };
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

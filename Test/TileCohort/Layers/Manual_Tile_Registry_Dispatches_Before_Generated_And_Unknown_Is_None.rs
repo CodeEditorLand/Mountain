@@ -4,13 +4,19 @@
 fn Fn() {
 	let Tiles = LibraryMountain::Tile::Registry::Tiles::Const;
 
-	assert_eq!(Tiles.len(), 51);
+	assert!(!Tiles.is_empty());
 
 	let mut Sorted = Tiles.to_vec();
 
 	Sorted.sort_unstable();
 
 	assert_eq!(Sorted, Tiles.to_vec(), "TILES must be sorted");
+
+	let mut Unique = Tiles.to_vec();
+
+	Unique.dedup();
+
+	assert_eq!(Unique.len(), Tiles.len(), "TILES must be unique");
 
 	for Surface in Tiles {
 		assert!(

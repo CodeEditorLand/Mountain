@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::GetEnabledProposedAPIs: GetEnabledProposedAPIs
 
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Gets all enabled proposed APIs.
 	///
 	/// Synchronous in both modes. Default mode reads the shared map; reactor
@@ -28,7 +28,7 @@ use parking_lot::Mutex;
 use tauri::Wry;
 
 use crate::{
-	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
-	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
+	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
+	Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler,
 	dev_log,
 };

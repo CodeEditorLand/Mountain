@@ -20,7 +20,7 @@
 pub mod RequestFrom;
 
 /// Resize a terminal through the existing `ResizeTerminal` handler.
-pub async fn Fn(Service:&Struct, Params:&Value) {
+pub async fn Fn(Service:&CocoonCocoonService, Params:&Value) {
 	let _ =
 		crate::RPC::CocoonService::Handler::Live::Terminal::ResizeTerminal::Fn(
 			Service,
@@ -103,4 +103,4 @@ mod Test {
 use serde_json::Value;
 use Vine::Generated::ResizeTerminalRequest;
 
-use crate::RPC::CocoonService::Struct;
+use crate::RPC::CocoonService::CocoonCocoonService;

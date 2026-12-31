@@ -26,7 +26,7 @@ pub fn Fn<R:Runtime>(
 	match MethodName {
 		"Keybinding.GetResolved" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Keybinding::Trait> =
+				let provider:Arc<dyn Keybinding::WorkbenchKeybinding> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -43,11 +43,11 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Keybinding,
-	Keybinding::Trait as _,
+	Keybinding::WorkbenchKeybinding as _,
 };
 use serde_json::Value;
 use tauri::Runtime;
 
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+use crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect;

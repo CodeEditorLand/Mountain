@@ -3,7 +3,7 @@
 /// Builds the webview URL for `Route` using `LandRemoteURL` for `RemoteWeb`
 /// and `LandDevURL` for the static/sky/bundled workbench.
 pub fn Fn(
-	Route:&Struct,
+	Route:&RouteRecordRow,
 
 	LocalhostURL:&str,
 
@@ -23,4 +23,4 @@ pub fn Fn(
 	)
 }
 
-use crate::Route::Record::Struct;
+use crate::Route::Record::RouteRecordRow;

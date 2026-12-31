@@ -13,7 +13,7 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	Guard.retain(|Known| Known != &ID);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("NativeHost:HostMisc"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:HostMisc"),
 	)
 }
 

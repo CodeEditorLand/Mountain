@@ -51,17 +51,13 @@ fn Fn() {
 					.expect("provider");
 
 				State
-					.RegisterDebugSession(DebugSessionEntry {
-						SessionID:format!("session-{Index:02}"),
-
-						DebugType:format!("type-{Index:02}"),
-
-						SideCarIdentifier:format!("sidecar-{Index}"),
-
-						StdinSender:None,
-
-						ChildPID:None,
-					})
+					.RegisterDebugSession(DebugSessionEntry::New(
+						format!("session-{Index:02}"),
+						format!("type-{Index:02}"),
+						format!("sidecar-{Index}"),
+						None,
+						None,
+					))
 					.await
 					.expect("session");
 
@@ -163,7 +159,7 @@ use std::sync::{Arc, Mutex};
 use serde_json::json;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	BreakpointEntry::Struct as BreakpointEntry,
-	DebugSessionEntry::Struct as DebugSessionEntry,
-	DebugState::Struct as DebugState,
+	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+	DebugSessionEntry,
+	DebugState::DebugDebugStateRow as DebugState,
 };

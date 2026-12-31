@@ -212,7 +212,7 @@ fn PanelWith(
 		Handle.to_string(),
 		ViewType.to_string(),
 		format!("Panel {Handle}"),
-		Common::Webview::DTO::Struct {
+		Common::Webview::DTO::WebviewDTORow {
 			EnableCommandURIs:None,
 			EnableScripts:None,
 			EnableForms:None,
@@ -231,9 +231,9 @@ fn RuntimeEntry(Handle:&str) -> WebviewRuntime {
 }
 
 use crate::ApplicationState::{
-	DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	State::FeatureState::Surface::Webviews::{
-		WebviewRuntime::Struct as WebviewRuntime,
-		WebviewState::Struct as WebviewState,
+		WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
+		WebviewState::WebviewsWebviewState as WebviewState,
 	},
 };

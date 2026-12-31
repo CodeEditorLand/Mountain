@@ -29,10 +29,10 @@
 /// Terminal-emulation service handle.
 #[cfg(feature = "terminals")]
 #[derive(Clone)]
-pub struct Struct {
+pub struct ServiceTerminalsRow {
 	/// Attached PTY provider, if any.
 	Provider:
-		Option<Arc<dyn Common::Services::Surface::Terminal::Provider::Trait>>,
+		Option<Arc<dyn Common::Services::Surface::Terminal::Provider::TerminalProviderTrait>>,
 }
 
 #[cfg(feature = "terminals")]

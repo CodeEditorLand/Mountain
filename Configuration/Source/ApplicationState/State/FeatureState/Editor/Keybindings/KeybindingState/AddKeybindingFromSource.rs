@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::AddKeybindingFromSource: AddKeybindingFromSource
 
 #[cfg(not(feature = "ReactorKeybindings"))]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Register a dynamic keybinding owned by a source (extension
 	/// identifier). Unlike `AddKeybinding` this does NOT displace entries
 	/// for the same command from other sources - an extension contributing
@@ -44,7 +44,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorKeybindings")]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Register a dynamic keybinding owned by a source (extension
 	/// identifier). Unlike `AddKeybinding` this does NOT displace entries for
 	/// the same command from other sources - an extension contributing a
@@ -100,11 +100,11 @@ use serde::{Deserialize, Serialize};
 #[cfg(not(feature = "ReactorKeybindings"))]
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
-		KeybindingEntry::Struct as KeybindingEntry,
-		KeybindingState::Struct,
+		KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
+		KeybindingState::KeybindingsKeybindingStateRow,
 	},
 	dev_log,
 };
 
 #[cfg(feature = "ReactorKeybindings")]
-use crate::{ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct, dev_log};
+use crate::{ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow, dev_log};

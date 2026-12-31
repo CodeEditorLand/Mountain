@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::GetAll: GetAll
 
-impl Struct {
+impl EditorDocuments {
 	/// Gets all open documents.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn GetAll(&self) -> BBTreeMap<String, DocumentStateDTO> {
@@ -20,8 +20,8 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-		State::FeatureState::Editor::Documents::Struct,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+		State::FeatureState::Editor::Documents::EditorDocuments,
 	},
 	dev_log,
 };

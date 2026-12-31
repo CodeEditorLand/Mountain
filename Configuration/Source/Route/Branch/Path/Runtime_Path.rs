@@ -23,13 +23,13 @@
 /// - `window`: any other window route, including the Vine gRPC transports
 ///   (`VinegRPC`, `VinegRPCWeb`), which talk gRPC instead of the R5 channel
 ///   server (`Uses_Channel_Server` is false).
-pub fn Fn(Route:&Struct) -> &'static str {
-	if Route.Shell == Shell::Enum::Enum::Electron {
+pub fn Fn(Route:&RouteRecordRow) -> &'static str {
+	if Route.Shell == Shell::Enum::DimensionShell::Electron {
 		return "electron-service";
 	}
 
-	if Route.Shell == Shell::Enum::Enum::Node
-		|| Route.Workbench == Workbench::Enum::Enum::None
+	if Route.Shell == Shell::Enum::DimensionShell::Node
+		|| Route.Workbench == Workbench::Enum::DimensionWorkbench::None
 	{
 		return "headless-service";
 	}
@@ -38,7 +38,7 @@ pub fn Fn(Route:&Struct) -> &'static str {
 		return "server-window";
 	}
 
-	if Route.Workbench == Workbench::Enum::Enum::RemoteWeb {
+	if Route.Workbench == Workbench::Enum::DimensionWorkbench::RemoteWeb {
 		return "remote-window";
 	}
 
@@ -46,19 +46,19 @@ pub fn Fn(Route:&Struct) -> &'static str {
 		return "embedded-window";
 	}
 
-	if Route.ExtensionHost == ExtensionHost::Enum::Enum::WebWorker {
+	if Route.ExtensionHost == ExtensionHost::Enum::DimensionExtensionHost::WebWorker {
 		return "worker-window";
 	}
 
 	if matches!(
 		Route.Transport,
-		Transport::Enum::Enum::VinegRPC | Transport::Enum::Enum::VinegRPCWeb
+		Transport::Enum::DimensionTransportEnum::VinegRPC | Transport::Enum::DimensionTransportEnum::VinegRPCWeb
 	) {
 		return "window";
 	}
 
-	if Route.Workbench == Workbench::Enum::Enum::Static
-		&& Route.ExtensionHost == ExtensionHost::Enum::Enum::None
+	if Route.Workbench == Workbench::Enum::DimensionWorkbench::Static
+		&& Route.ExtensionHost == ExtensionHost::Enum::DimensionExtensionHost::None
 		&& Uses_Channel_Server::Fn(Route)
 	{
 		return "static-window";
@@ -79,5 +79,5 @@ pub fn Fn(Route:&Struct) -> &'static str {
 
 use crate::Route::{
 	Dimension::{ExtensionHost, Shell, Transport, Workbench},
-	Record::Struct,
+	Record::RouteRecordRow,
 };

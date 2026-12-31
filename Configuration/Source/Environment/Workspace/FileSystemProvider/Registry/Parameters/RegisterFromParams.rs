@@ -63,7 +63,7 @@ use super::{
 			DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier,
 		},
 		Lookup::RegisterWithExtension::Fn as RegisterWithExtension,
-		Types::Registration::Struct as Registration,
+		Types::Registration::TypesRegistration as Registration,
 	},
 	NumberAt::Fn as NumberAt,
 	TextField::Fn as TextField,

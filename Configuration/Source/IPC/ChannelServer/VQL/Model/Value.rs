@@ -1,6 +1,6 @@
 /// One VQL value.
 #[derive(Clone, Debug, PartialEq)]
-pub enum Enum {
+pub enum ModelValueEnum {
 	/// DataType 0.
 	Undefined,
 
@@ -23,4 +23,4 @@ pub enum Enum {
 	Int(i64),
 }
 
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL::Model::Value::ModelValueEnum as Value;

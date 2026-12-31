@@ -31,8 +31,8 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::{
-				IDCounter::Struct as IDCounter,
-				Registry::Struct as Registry,
+				IDCounter::CoreIDCounterRow as IDCounter,
+				Registry::CoreRegistryRowType as Registry,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};

@@ -12,8 +12,8 @@ impl MountainEnvironment {
 
 		RunIdentifier:&str,
 
-		Status:TestRunStatus::Enum,
-	) -> Result<(), Error_Common::Enum> {
+		Status:TestRunStatus::TestProviderTestRunStatusEnumType,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorTestProvider"))]
 		let Outcome = {
 			let mut StateGuard =
@@ -31,7 +31,7 @@ impl MountainEnvironment {
 							json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
 						)
 						.map_err(|Error| {
-							Error_Common::Enum::IPCError {
+							Error_Common::ErrorCommon::IPCError {
 								Description:format!(
 									"Failed to emit test status change event: {}",
 									Error
@@ -43,7 +43,7 @@ impl MountainEnvironment {
 				},
 
 				None => {
-					Err(Error_Common::Enum::TestRunNotFound {
+					Err(Error_Common::ErrorCommon::TestRunNotFound {
 						RunIdentifier:RunIdentifier.to_string(),
 					})
 				},
@@ -56,7 +56,7 @@ impl MountainEnvironment {
 				self.ApplicationState.TestProviderState.read().Handle.clone();
 
 			if !Handle.UpdateRunStatus(RunIdentifier, Status).await {
-				return Err(Error_Common::Enum::TestRunNotFound {
+				return Err(Error_Common::ErrorCommon::TestRunNotFound {
 					RunIdentifier:RunIdentifier.to_string(),
 				});
 			}
@@ -67,7 +67,7 @@ impl MountainEnvironment {
 					json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
 				)
 				.map_err(|Error| {
-					Error_Common::Enum::IPCError {
+					Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"Failed to emit test status change event: {}",
 							Error
@@ -85,11 +85,11 @@ impl MountainEnvironment {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	Testing,
-	Testing::Trait as _,
+	Testing::QualityTesting as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -103,6 +103,6 @@ use super::super::super::super::{
 	TestRunStatus,
 };
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

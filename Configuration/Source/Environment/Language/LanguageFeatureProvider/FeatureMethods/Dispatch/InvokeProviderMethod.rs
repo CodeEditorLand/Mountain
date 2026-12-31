@@ -43,7 +43,7 @@ pub(crate) async fn Fn(
 	method:&str,
 
 	arguments:Vec<Value>,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	// Prefer the cancellation token forwarded from the `$provide*` wire as a
 	// task-local, then fall back to the renderer-supplied request id at
 	// argument index 3.
@@ -159,7 +159,7 @@ use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 };
 
@@ -176,7 +176,7 @@ mod Test {
 	use serde_json::json;
 
 	use crate::{
-		ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+		ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 		Environment::Language::ReactorProviders::Proactor::{
 			Config::Config,
 			Invocation::{Invocation, Invoker, InvokerFuture},
@@ -189,7 +189,7 @@ mod Test {
 
 	/// Minimal registration carrying only the fields the invocation uses.
 	fn Registration(
-		kind:ProviderType::Enum,
+		kind:ProviderType::DTOProviderType,
 
 		handle:u32,
 
@@ -215,7 +215,7 @@ mod Test {
 	#[test]
 	fn explicit_method_invocation_carries_registration_and_request_id() {
 		let registration =
-			Registration(ProviderType::Enum::CallHierarchy, 7, "cocoon-main");
+			Registration(ProviderType::DTOProviderType::CallHierarchy, 7, "cocoon-main");
 
 		let arguments = vec![
 			json!(7),
@@ -230,7 +230,7 @@ mod Test {
 			Some("request-1".to_string()),
 		);
 
-		assert_eq!(invocation.kind, ProviderType::Enum::CallHierarchy);
+		assert_eq!(invocation.kind, ProviderType::DTOProviderType::CallHierarchy);
 
 		assert_eq!(invocation.method, "$prepareCallHierarchy");
 
@@ -262,7 +262,7 @@ mod Test {
 			let runtime = Runtime::New(Config::default());
 
 			let registration = Registration(
-				ProviderType::Enum::CallHierarchy,
+				ProviderType::DTOProviderType::CallHierarchy,
 				11,
 				"cocoon-main",
 			);
@@ -311,7 +311,7 @@ mod Test {
 				.clone()
 				.expect("invocation recorded");
 
-			assert_eq!(seen.kind, ProviderType::Enum::CallHierarchy);
+			assert_eq!(seen.kind, ProviderType::DTOProviderType::CallHierarchy);
 
 			assert_eq!(seen.method, "$prepareCallHierarchy");
 
@@ -321,7 +321,7 @@ mod Test {
 
 			assert_eq!(seen.request_id.as_deref(), Some("req-hierarchy"));
 
-			assert_eq!(runtime.Metrics().gaps, 0);
+			assert_eq!(runtime.Metrics().gaps.Value(), 0);
 		});
 	}
 
@@ -332,7 +332,7 @@ mod Test {
 	fn resolve_callback_gap_delegates_to_legacy_or_is_structured() {
 		Shared::Get().block_on(async {
 			let registration =
-				Registration(ProviderType::Enum::Completion, 3, "cocoon-main");
+				Registration(ProviderType::DTOProviderType::Completion, 3, "cocoon-main");
 
 			let arguments = vec![json!(3), json!({ "id":1 })];
 
@@ -369,9 +369,9 @@ mod Test {
 
 			assert_eq!(legacy_calls.load(Ordering::SeqCst), 1);
 
-			assert_eq!(legacy.Metrics().gaps, 1);
+			assert_eq!(legacy.Metrics().gaps.Value(), 1);
 
-			assert_eq!(legacy.Metrics().fallbacks, 1);
+			assert_eq!(legacy.Metrics().fallbacks.Value(), 1);
 
 			let unavailable_calls = Arc::new(AtomicUsize::new(0));
 

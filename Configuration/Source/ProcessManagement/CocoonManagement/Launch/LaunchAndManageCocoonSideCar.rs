@@ -93,7 +93,7 @@ pub(crate) async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	Environment:Arc<MountainEnvironment>,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	Hosted::Platform::Process::Install_Exit_Hook();
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
@@ -257,7 +257,7 @@ pub(crate) async fn Fn(
 	Command.KillGrace = Duration::from_millis(500);
 
 	let Log_Forwarder = Arc::new(std::sync::Mutex::new(
-		super::ForwardCocoonLogs::Struct::New(),
+		super::ForwardCocoonLogs::LaunchForwardCocoonLogs::New(),
 	));
 
 	let Restart_Tx =
@@ -272,7 +272,7 @@ pub(crate) async fn Fn(
 			use Hosted::Platform::Process::Supervisor::Supervisor_Event;
 
 			use crate::{
-				IPC::Common::HealthStatus::HealthIssue::Enum as HealthIssue,
+				IPC::Common::HealthStatus::HealthIssue::HealthStatusHealthIssue as HealthIssue,
 				ProcessManagement::CocoonManagement::State::{
 					CocoonHealth,
 					CocoonPID,
@@ -473,7 +473,7 @@ pub(crate) async fn Fn(
 			Ok(Handle) => Handle,
 
 			Err(Error) => {
-				return Err(Error_Common::Enum::IPCError {
+				return Err(Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to spawn Cocoon with node={} (source={}): \
 						 {}. Override with Pick=/absolute/path or install \
@@ -515,7 +515,7 @@ pub(crate) async fn Fn(
 	// Start background health monitoring. Exit detection, crash recording and
 	// restart scheduling are owned by the supervisor actor and the event sink
 	// installed above.
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, super::super::Health::MonitorCocoonHealthTask::Fn::Fn()).expect("Hosted::Execution spawn requires a Tokio runtime");
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, super::super::Health::MonitorCocoonHealthTask::Fn::Fn()).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	dev_log!(
 		"cocoon",
@@ -544,7 +544,7 @@ pub(crate) async fn Fn(
 
 	let StatusBarEnvironment = Arc::clone(&Environment);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		match Vine::Client::Connection::ConnectToSideCar::Fn(
 			"cocoon-main".to_string(),
 			CocoonAddress.clone(),
@@ -578,7 +578,7 @@ pub(crate) async fn Fn(
 				// `ExtHostTelemetry` at `TelemetryLevel.NONE`.
 				let RetryTelemetry = TelemetryInit;
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
 						tokio::time::sleep(tokio::time::Duration::from_millis(
 							Delay,
@@ -611,7 +611,7 @@ pub(crate) async fn Fn(
 
 				let RetryEnvironment = Arc::clone(&LanguageEnvironment);
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
 						tokio::time::sleep(tokio::time::Duration::from_millis(
 							Delay,
@@ -647,7 +647,7 @@ pub(crate) async fn Fn(
 
 				let RetryProfileEnvironment = Arc::clone(&ProfileEnvironment);
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
 						tokio::time::sleep(tokio::time::Duration::from_millis(
 							Delay,
@@ -682,7 +682,7 @@ pub(crate) async fn Fn(
 
 				let RetryStatusBar = Arc::clone(&StatusBarEnvironment);
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					for Delay in [500u64, 1_500, 3_000, 6_000] {
 						tokio::time::sleep(tokio::time::Duration::from_millis(
 							Delay,

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::RemoveKeybindingsBySource: RemoveKeybindingsBySource
 
 #[cfg(not(feature = "ReactorKeybindings"))]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Remove every dynamic keybinding registered by a source. Returns the
 	/// number of entries removed so callers can report it.
 	pub fn RemoveKeybindingsBySource(&self, Source:&str) -> usize {
@@ -29,7 +29,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorKeybindings")]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Remove every dynamic keybinding registered by a source. Returns the
 	/// number of entries removed so callers can report it.
 	///
@@ -72,4 +72,4 @@ use serde::Serialize;
 
 use crate::dev_log;
 
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow;

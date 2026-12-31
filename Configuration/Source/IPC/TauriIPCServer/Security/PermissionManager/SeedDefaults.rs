@@ -1,4 +1,4 @@
-impl Struct {
+impl SecurityPermissionManager {
 	/// Seed the seven standard permissions and the `user`/`developer`/`admin`
 	/// roles. Idempotent: duplicate inserts are ignored.
 	pub fn Seed_Defaults(&self) {

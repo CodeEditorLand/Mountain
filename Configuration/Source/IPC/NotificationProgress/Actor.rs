@@ -17,7 +17,7 @@
 //! - `End` flushes any pending update first, then emits the end event. `Cancel`
 //!   does the same with an `EmitKind::Cancelled` end event. `FlushDue` is the
 //!   timer completion and ignores stale generations.
-//! - Active items expire lazily past `Config::TtlMs` on the next command or
+//! - Active items expire lazily past `Configuration::TtlMs` on the next command or
 //!   timer completion; expiry emits the pending update (if any) and an end
 //!   event, records an `Expired` history row and frees the item.
 //! - `Update`/`End`/`Cancel` for an id the actor does not own return
@@ -33,7 +33,7 @@
 //!   title }`, update `{ id, increment, message }`, end `{ id }`.
 //! - Expiry is lazy (no background sweep): an expired item is ended on the next
 //!   command or timer completion. The active table is bounded by
-//!   `Config::MaxActive` regardless.
+//!   `Configuration::MaxActive` regardless.
 //! - The actor does not send the extension-host `progress.cancel` notification;
 //!   Sky owns that gesture. `Cancel` only settles Mountain's own state.
 
@@ -48,7 +48,7 @@ use Common::IPC::SkyEvent;
 
 use super::{
 	Command::Command,
-	Config::Config,
+	Config::Configuration,
 	Event::{EmitKind, Event},
 	Outcome::{
 		BeginOutcome,
@@ -112,7 +112,7 @@ pub struct NotificationProgressActor {
 	History:VecDeque<HistoryEntry>,
 
 	/// Clamped bounds and coalescing policy applied by this actor.
-	Config:Config,
+	Config:Configuration,
 
 	/// Latest-value cell shared with the handle's status readers.
 	Status:Latest<Arc<Status>>,
@@ -122,9 +122,9 @@ pub struct NotificationProgressActor {
 }
 
 impl NotificationProgressActor {
-	/// Creates an actor with `Config` (non-duration ceilings clamped to at
+	/// Creates an actor with `Configuration` (non-duration ceilings clamped to at
 	/// least one) publishing status to `Status`.
-	pub fn new(Settings:Config, Status:Latest<Arc<Status>>) -> Self {
+	pub fn new(Settings:Configuration, Status:Latest<Arc<Status>>) -> Self {
 		Self {
 			Active:BBTreeMap::new(),
 
@@ -136,7 +136,7 @@ impl NotificationProgressActor {
 
 			History:VecDeque::new(),
 
-			Config:Config {
+			Config:Configuration {
 				Window:Settings.Window,
 
 				TtlMs:Settings.TtlMs,

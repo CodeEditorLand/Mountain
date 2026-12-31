@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::GetConfigurationPath: GetConfigurationPath
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
-impl Struct {
+impl WorkspaceStateWorkspaceStateRow {
 	/// Gets the workspace configuration path.
 	pub fn GetConfigurationPath(&self) -> Option<std::path::PathBuf> {
 		self.Inner.lock().WorkSpaceConfigurationPath.clone()
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorWorkspaceState")]
-impl Struct {
+impl WorkspaceStateWorkspaceStateRow {
 	/// Gets the workspace configuration path from the latest immutable
 	/// workspace snapshot.
 	pub fn GetConfigurationPath(&self) -> Option<std::path::PathBuf> {
@@ -27,10 +27,10 @@ use parking_lot::Mutex;
 use crate::{
 	ApplicationState::{
 		DTO::{
-			Surface::WindowStateDTO::Struct as WindowStateDTO,
-			Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+			Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		},
-		State::WorkspaceState::WorkspaceState::Struct,
+		State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 	},
 	dev_log,
 };

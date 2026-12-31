@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::UpdateName: UpdateName
 
-impl Struct {
+impl WorkspaceWorkSpaceFolderStateDTORowType {
 	/// Updates the name with validation.
 	///
 	/// # Errors
@@ -25,6 +25,6 @@ use url::Url;
 use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::{
-	Struct,
+	WorkspaceWorkSpaceFolderStateDTORowType,
 	Support::MaxFolderNameLength::Const as MaxFolderNameLength,
 };

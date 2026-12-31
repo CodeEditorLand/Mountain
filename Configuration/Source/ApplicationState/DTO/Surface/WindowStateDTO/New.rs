@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::New: New
 
-impl Struct {
+impl SurfaceWindowStateDTORowType {
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -30,7 +30,7 @@ impl Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::ApplicationState::DTO::Surface::WindowStateDTO::{
-	Struct,
+	SurfaceWindowStateDTORowType,
 	Support::{
 		MaxZoomLevel::Const as MaxZoomLevel,
 		MinZoomLevel::Const as MinZoomLevel,

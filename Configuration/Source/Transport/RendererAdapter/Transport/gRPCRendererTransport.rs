@@ -27,13 +27,13 @@ pub mod New;
 
 /// Future transport: renderer traffic over `Vine.RendererService`.
 #[cfg(feature = "RouteCocoon")]
-pub struct Struct {
+pub struct TransportgRPCRendererTransport {
 	/// Host handle used for the shared dispatch path.
 	Handle:AppHandle,
 
 	/// Attached renderer emitter; `None` until a renderer stream attaches, so
 	/// `Emit` refuses instead of silently dropping events.
-	Attached:Arc<RwLock<Option<gRPCEmitter::Type>>>,
+	Attached:Arc<RwLock<Option<gRPCEmitter::ContractgRPCEmitter>>>,
 }
 
 use std::sync::Arc;

@@ -1,4 +1,4 @@
-impl Struct {
+impl IPCConfigurationBridge {
 	/// Update Mountain's configuration
 	pub(in crate::IPC::ConfigurationBridge) async fn UpdateMountainConfiguration(
 		&self,
@@ -16,7 +16,7 @@ impl Struct {
 			"Invalid configuration data".to_string()
 		));
 
-		let config_provider:Arc<dyn Configuration::Provider::Trait> =
+		let config_provider:Arc<dyn Configuration::Provider::ConfigurationProvider> =
 			self.runtime.Environment.Require();
 
 		// Update configuration values
@@ -28,7 +28,7 @@ impl Struct {
 							key.clone(),
 							value.clone(),
 							Target::Enum::User,
-							Overrides::Struct::default(),
+							Overrides::DTOOverrides::default(),
 							None,
 						)
 						.await

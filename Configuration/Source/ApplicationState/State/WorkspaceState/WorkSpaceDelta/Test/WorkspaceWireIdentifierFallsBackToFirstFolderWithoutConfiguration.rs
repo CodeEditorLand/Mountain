@@ -5,7 +5,7 @@
 /// which is why `WorkspaceWire` keeps its own key selection.
 #[test]
 fn WorkspaceWireIdentifierFallsBackToFirstFolderWithoutConfiguration() {
-	let State = crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct::default();
+	let State = crate::ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow::default();
 
 	let Folders = vec![
 		WorkSpaceFolderStateDTO::New(
@@ -68,7 +68,7 @@ use Vine::Client;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::WorkspaceWire::Fn as WorkspaceWire,
 	},
 	IPC::SkyEmit::LogSkyEmit,

@@ -15,7 +15,7 @@ pub mod IsOperational;
 
 /// Lifecycle state of a registered service.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
+pub enum ServiceInfoServiceStateEnum {
 	/// Service is running normally.
 	Running,
 

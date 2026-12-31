@@ -22,7 +22,7 @@ pub(crate) fn Fn(
 	ModifiedStart:usize,
 
 	ModifiedEnd:usize,
-) -> Option<Vec<Common::Workspace::DTO::TextDiff::TextDiffInnerChange::Struct>>
+) -> Option<Vec<Common::Workspace::DTO::TextDiff::TextDiffInnerChange::TextDiffTextDiffInnerChange>>
 {
 	let Paired = OriginalEnd
 		.saturating_sub(OriginalStart)
@@ -82,7 +82,7 @@ pub(crate) fn Fn(
 			ColumnsOf(&OriginalChars[..OriginalChars.len() - Suffix]);
 
 		Changes.push(
-			Common::Workspace::DTO::TextDiff::TextDiffInnerChange::Struct {
+			Common::Workspace::DTO::TextDiff::TextDiffInnerChange::TextDiffTextDiffInnerChange {
 				ModifiedRange:json!({
 					"end": {
 						"character": ColumnsOf(&ModifiedChars[..ModifiedChars.len() - Suffix]),

@@ -15,9 +15,9 @@
 
 /// Known services and the schedule on which discovery refreshes them.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct HealthServiceRegistryRow {
 	/// Discovered services keyed by service name.
-	pub services:BBTreeMap<String, ServiceInfo::Struct>,
+	pub services:BBTreeMap<String, ServiceInfo::HealthServiceInfoRow>,
 
 	/// Unix epoch timestamp in milliseconds of the last discovery pass.
 	pub last_discovery:u64,

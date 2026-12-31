@@ -1,12 +1,12 @@
 //! Wire-shape tests for `WorkSpaceFolderPayload`.
 
-use super::Struct;
+use super::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType;
 
 /// `URI` serialises as `uri` and both the canonical and legacy spellings
 /// deserialise.
 #[test]
 fn URIFieldUsesCamelCaseWireName() {
-	let Payload = Struct {
+	let Payload = WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType {
 		URI:"file:///workspace".to_string(),
 
 		Name:"workspace".to_string(),
@@ -27,7 +27,7 @@ fn URIFieldUsesCamelCaseWireName() {
 
 	assert!(JSON.get("uRI").is_none());
 
-	let Legacy:Struct = serde_json::from_value(serde_json::json!({
+	let Legacy:WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType = serde_json::from_value(serde_json::json!({
 		"index": 0,
 		"name": "workspace",
 		"uRI": "file:///workspace",

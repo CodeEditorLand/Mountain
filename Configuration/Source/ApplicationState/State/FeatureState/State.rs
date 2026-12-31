@@ -44,7 +44,7 @@
 //! - Holds no persistence: everything here lives in memory only.
 
 /// Feature state combining all feature-related components.
-pub struct Struct {
+pub struct FeatureStateStateRow {
 	/// Debug provider state.
 	pub Debug:DebugState,
 
@@ -66,7 +66,7 @@ pub struct Struct {
 
 	/// MainThread feature registries (testing, notebooks, chat, language
 	/// models, editors and service providers).
-	pub MainThread:MainThreadFeatures::Core::State::Struct,
+	pub MainThread:MainThreadFeatures::Core::State::CoreStateRow,
 
 	/// Editor navigation history (back/forward stack).
 	pub NavigationHistory:NavigationHistoryState,
@@ -101,7 +101,7 @@ pub struct Struct {
 	/// with `URIOpeners` on Cocoon reconnect.
 	#[cfg(not(feature = "ReactorMainThread"))]
 	pub ExternalURIOpeners:
-		Arc<BBTreeMap<String, ExternalURIOpenerRegistration::Struct>>,
+		Arc<BBTreeMap<String, ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration>>,
 
 	/// Active text-search task abort handles, keyed by search_id.
 	/// Populated when a `search:findInFiles` task is spawned;
@@ -189,28 +189,28 @@ use tokio::sync::watch;
 use crate::{
 	ApplicationState::State::FeatureState::{
 		Diagnostics::{
-			Diagnostics::Struct as DiagnosticsState,
-			Markers::Struct as MarkerState,
+			Diagnostics::DiagnosticsDiagnostics as DiagnosticsState,
+			Markers::DiagnosticsMarkers as MarkerState,
 		},
 		Editor::{
-			Decorations::DecorationsState::Struct as DecorationsState,
-			Documents::Struct as DocumentState,
-			Keybindings::KeybindingState::Struct as KeybindingState,
-			NavigationHistory::NavigationHistoryState::Struct as NavigationHistoryState,
-			WorkingCopy::Struct as WorkingCopyState,
+			Decorations::DecorationsState::DecorationsDecorationsState as DecorationsState,
+			Documents::EditorDocuments as DocumentState,
+			Keybindings::KeybindingState::KeybindingsKeybindingStateRow as KeybindingState,
+			NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow as NavigationHistoryState,
+			WorkingCopy::EditorWorkingCopy as WorkingCopyState,
 		},
 		Runtime::{
-			Debug::DebugState::Struct as DebugState,
-			LifecyclePhase::Struct as LifecyclePhaseState,
+			Debug::DebugState::DebugDebugStateRow as DebugState,
+			LifecyclePhase::RuntimeLifecyclePhaseRow as LifecyclePhaseState,
 			MainThreadFeatures,
-			Tasks::Struct as TaskExecutionState,
+			Tasks::RuntimeTasksRow as TaskExecutionState,
 		},
-		State::Struct as State,
+		State::FeatureStateStateRow as State,
 		Surface::{
-			OutputChannels::Struct as OutputChannelState,
-			Terminals::TerminalState::Struct as TerminalState,
-			TreeViews::Struct as TreeViewState,
-			Webviews::WebviewState::Struct as WebviewState,
+			OutputChannels::SurfaceOutputChannels as OutputChannelState,
+			Terminals::TerminalState::TerminalsTerminalState as TerminalState,
+			TreeViews::SurfaceTreeViews as TreeViewState,
+			Webviews::WebviewState::WebviewsWebviewState as WebviewState,
 		},
 	},
 	dev_log,

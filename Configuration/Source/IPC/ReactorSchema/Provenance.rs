@@ -24,7 +24,7 @@
 //! - Reverse transport rows (`Reverse/<Key>/<Request|Notification>`) are
 //!   canonical descriptors but not routing-catalog sources, so they record no
 //!   entry here and `ReactorParity::Catalog` counts stay unchanged.
-//! - Domain command descriptor rows (`ReactorDomainCommands::Descriptor`)
+//! - Domain command descriptor rows (`CommandDescriptor::Domain`)
 //!   describe native Wind handlers already reachable through the default
 //!   dispatcher, not inbound generated surfaces, so they record no entry here
 //!   and `ReactorParity::Catalog` counts stay unchanged.
@@ -39,7 +39,7 @@ use Reactor::{Capability::Capability, Routing::Contract};
 pub struct Sources(u8);
 
 impl Sources {
-	/// Rest `effectClaims` row (`crate::EffectClaims::Rows`).
+/// Rest `effectClaims` row (`crate::EffectClaims::All()`).
 	pub const EffectClaim:Self = Self(1 << 0);
 
 	/// Maintain-generated RPC method row (`Generated::RPC::METHODS`).
@@ -54,7 +54,7 @@ impl Sources {
 	/// Maintain-generated gap row (`Generated::RPC::GAPS`).
 	pub const RPCGap:Self = Self(1 << 4);
 
-	/// `ReactorCommands` command descriptor (`Descriptor::All::Fn()`).
+	/// `ReactorCommands` command descriptor (`CommandDescriptor::All::File::Fn()`).
 	pub const Descriptor:Self = Self(1 << 5);
 
 	/// Empty provenance.

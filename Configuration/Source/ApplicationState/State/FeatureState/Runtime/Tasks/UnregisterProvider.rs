@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::UnregisterProvider: UnregisterProvider
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Removes an extHost task provider handle.
 	pub fn UnregisterProvider(&self, handle:u32) {
 		self.TaskProviders.remove(&u64::from(handle));
@@ -17,7 +17,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Removes an extHost task provider handle.
 	///
 	/// # Reactor mode
@@ -47,6 +47,6 @@ use std::sync::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow,
 	dev_log,
 };

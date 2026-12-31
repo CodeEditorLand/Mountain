@@ -30,7 +30,7 @@ pub fn Fn(
 
 	ServerPort:u16,
 
-	Route:crate::Route::Record::Struct,
+	Route:crate::Route::Record::RouteRecordRow,
 
 	scheduler:Arc<Scheduler>,
 
@@ -137,7 +137,7 @@ pub fn Fn(
 			.unwrap_or_else(|| String::from("Disabled"));
 
 		if !Mist::Function::Enabled_Value::Fn(&MistDNSSetting) {
-			app.manage(DNSPort::Struct(0));
+			app.manage(DNSPort::SchemeDNSPort(0));
 
 			dev_log!(
 				"lifecycle",
@@ -145,7 +145,7 @@ pub fn Fn(
 				MistDNSSetting
 			);
 		} else if !crate::Route::Branch::Predicate::Uses_Shims::Fn(&Route) {
-			app.manage(DNSPort::Struct(0));
+			app.manage(DNSPort::SchemeDNSPort(0));
 
 			dev_log!(
 				"lifecycle",
@@ -178,7 +178,7 @@ pub fn Fn(
 
 			let DNSAppHandle = app.handle().clone();
 
-			Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+			Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 				let BoundPort =
 					Mist::Function::Start::Fn(5380).unwrap_or_else(|e| {
 						dev_log!(
@@ -218,14 +218,14 @@ pub fn Fn(
 
 				// Register DNSPort as managed state for Tauri commands
 				// (0 on failure).
-				DNSAppHandle.manage(DNSPort::Struct(BoundPort));
+				DNSAppHandle.manage(DNSPort::SchemeDNSPort(BoundPort));
 			});
 		}
 	}
 
 	#[cfg(not(feature = "MistDNS"))]
 	{
-		app.manage(DNSPort::Struct(0));
+		app.manage(DNSPort::SchemeDNSPort(0));
 
 		dev_log!(
 			"lifecycle",
@@ -264,9 +264,9 @@ pub fn Fn(
 				Common::Generated::Endpoint::MountainDebugREPL_DefaultAddress
 			);
 
-			let MistRegistry = Mist::WebSocket::Registry::Struct::New();
+			let MistRegistry = Mist::WebSocket::Registry::WebSocketRegistry::New();
 
-			let MistSecret = Mist::WebSocket::Secret::Struct::random();
+			let MistSecret = Mist::WebSocket::Secret::WebSocketSecret::random();
 
 			// Expose the secret to Cocoon/Sky via env. The
 			// workbench config helper (`NativeHost::
@@ -288,7 +288,7 @@ pub fn Fn(
 
 			let MistAppHandle = app.handle().clone();
 
-			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 				MistRegistry
 					.RegisterDefault(std::sync::Arc::new(
 						move |Method:String, Params:serde_json::Value| {
@@ -391,18 +391,18 @@ pub fn Fn(
 
 use std::sync::Arc;
 
-use Echo::Scheduler::Struct as Scheduler;
+use Echo::Scheduler::EchoScheduler as Scheduler;
 use tauri::{App, Manager};
 
 use crate::{
-	ApplicationState::State::ApplicationState::SharedApplicationState::Type as SharedApplicationState,
+	ApplicationState::State::ApplicationState::SharedApplicationState::ApplicationStateSharedApplicationState as SharedApplicationState,
 	Binary::{
 		Build::Builder::{
 			Scheme::{
 				DNSPort,
 				Registry::{InitServiceRegistry, RegisterLandService},
 			},
-			ServiceRegistry::ServiceRegistry::Struct as ServiceRegistryFn,
+			ServiceRegistry::ServiceRegistry::ServiceRegistryServiceRegistry as ServiceRegistryFn,
 		},
 		Main::AppLifecycle::Setup::Fn as AppLifecycleSetup,
 	},

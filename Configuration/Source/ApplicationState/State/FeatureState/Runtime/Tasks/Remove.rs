@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::Remove: Remove
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Removes a run-ID from the registry (called on task.didEnd).
 	pub fn Remove(&self, id:u64) {
 		self.ActiveExecutions.remove(&id);
@@ -11,7 +11,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Removes a run-ID from the registry (called on task.didEnd).
 	///
 	/// # Reactor mode
@@ -34,6 +34,6 @@ use std::sync::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow,
 	dev_log,
 };

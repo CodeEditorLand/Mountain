@@ -2,7 +2,7 @@
 
 /// Power, tunnel, MCP, speech, timeline, localization, logging, sockets,
 /// comments, automation, progress and shell-integration registries.
-pub struct Struct {
+pub struct FeaturesServiceState {
 	/// Power-save-blocker id -> `{ id, type }`.
 	pub PowerSaveBlockers:Registry,
 
@@ -322,6 +322,6 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::CoreRegistryRowType as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::CoreIDCounterRow as IDCounter;

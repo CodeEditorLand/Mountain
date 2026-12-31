@@ -2,7 +2,7 @@
 
 use tokio::sync::oneshot;
 
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;
 
 /// Typed commands accepted by the open-document reactor.
 pub enum Command {

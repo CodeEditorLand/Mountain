@@ -1,6 +1,6 @@
 /// IPC message matching Wind's `ITauriIPCMessage` interface.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ServerTauriIPCMessage {
 	/// Logical channel the message belongs to.
 	pub channel:String,
 
@@ -35,7 +35,7 @@ use tokio::{
 };
 
 use crate::{
-	IPC::TauriIPCServer::Server::TauriIPCMessage::Struct as TauriIPCMessage,
+	IPC::TauriIPCServer::Server::TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage,
 	dev_log,
 };
 

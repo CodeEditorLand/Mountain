@@ -12,7 +12,7 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 use super::{
 	Command::{Change, Command, EntryChange},
 	RegistryReactor::RegistryReactor,
-	Snapshot::Type as SnapshotMap,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
 };
 
 /// Bounded capacity of one registry actor's command mailbox.
@@ -430,7 +430,7 @@ impl Handle {
 				Err(tokio::sync::mpsc::error::TrySendError::Full(Command)) => {
 					let Actor = Actor.clone();
 
-					Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						let _ = Actor.send(Command).await;
 					});
 				},
@@ -449,7 +449,7 @@ impl Handle {
 
 		let Handle = self.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			Handle.SendDetached(Command).await;
 		});
 	}

@@ -22,7 +22,7 @@ pub mod ApplicationState {
             pub mod Editor {
                 pub mod Decorations {
                     pub mod DecorationData {
-                        pub type Struct = Common::Decoration::DTO::FileDecoration;
+                        pub type DecorationsDecorationDataRow = Common::Decoration::DTO::FileDecoration;
                     }
                 }
             }

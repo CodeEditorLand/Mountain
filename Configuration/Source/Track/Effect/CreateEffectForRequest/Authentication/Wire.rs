@@ -220,6 +220,6 @@ mod Test {
 
 use serde_json::Value;
 
-use Common::Authentication::Trait as _;
+use Common::Authentication::ContractAuthentication as _;
 
 use super::Parameters::{ProviderIDOf, ScopesOf};

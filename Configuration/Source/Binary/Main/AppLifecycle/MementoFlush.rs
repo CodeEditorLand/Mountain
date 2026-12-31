@@ -74,8 +74,8 @@ use std::{
 
 use crate::{
 	ApplicationState::State::{
-		ApplicationState::Struct as ApplicationState,
-		ConfigurationState::MementoChange::Subscription::Struct as Subscription,
+		ApplicationState::StateApplicationState as ApplicationState,
+		ConfigurationState::MementoChange::Subscription::MementoChangeSubscription as Subscription,
 	},
 	dev_log,
 };

@@ -12,7 +12,7 @@
 
 /// Severity rating attached to a health-check finding.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum Enum {
+pub enum HealthSeverityLevelEnum {
 	/// Lowest severity rating.
 	Low,
 

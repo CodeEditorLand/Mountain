@@ -14,7 +14,7 @@
 /// with camelCase field names per Land's wire convention.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct VineSubscribeCommandNotificationFramePayload {
 	/// Originating sidecar identifier (e.g. `cocoon-main`).
 	pub side_car_identifier:String,
 

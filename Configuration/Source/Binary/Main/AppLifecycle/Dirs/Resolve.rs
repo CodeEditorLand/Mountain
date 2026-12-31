@@ -146,7 +146,7 @@ pub fn Fn(
 		&AppDataDir,
 	);
 
-	Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+	Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 		// Every directory VS Code may stat or readdir during startup.
 		// The app-data layout is owned by `Common::Profile::Layout`;
 		// route-specific directories are feature-gated so a Server-only
@@ -359,6 +359,6 @@ use std::sync::Arc;
 use tauri::Manager;
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };

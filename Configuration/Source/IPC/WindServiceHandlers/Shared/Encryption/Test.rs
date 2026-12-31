@@ -73,27 +73,27 @@ fn DescriptorCapabilityCoverage() {
 
 	assert!(Rows
 		.iter()
-		.any(|Row| Row.Family == "Service" && Row.Member == "Encryption"));
+		.any(|Row| Row.Body.Family == "Service" && Row.Body.Member == "Encryption"));
 
 	assert!(Rows
 		.iter()
-		.any(|Row| Row.Shape == "IPC" && Row.Member == "encryption:encrypt"));
+		.any(|Row| Row.Body.Shape == "IPC" && Row.Body.Member == "encryption:encrypt"));
 
 	for Row in &Rows {
-		if Row.Shape == "IPC" || Row.Shape == "Handler" {
-			assert_eq!(Row.Capability, "Encryption");
+		if Row.Body.Shape == "IPC" || Row.Body.Shape == "Handler" {
+			assert_eq!(Row.Body.Capability, "Encryption");
 
-			assert_eq!(Row.Owner, "Mountain");
+			assert_eq!(Row.Body.Owner, "Mountain");
 
-			assert_eq!(Row.Tier, "Mountain");
+			assert_eq!(Row.Body.Tier, "Mountain");
 
 			assert_eq!(
-				Row.Implementation,
+				Row.Body.Implementation,
 				Common::Surface::State::Implementation::Enum::Native
 			);
 
 			assert!(
-				Row.State >= Common::Surface::State::Lifecycle::Enum::Implemented
+				Row.Body.State >= Common::Surface::State::Lifecycle::Enum::Implemented
 			);
 		}
 	}
@@ -105,9 +105,24 @@ fn DescriptorCapabilityCoverage() {
 
 	let Graph = crate::Surface::Projection::Capability::Graph("Encryption");
 
-	assert_eq!(Graph.Nodes.len(), Rows.len());
+	assert_eq!(
+		Graph
+			.Containers
+			.iter()
+			.filter(|Each| matches!(
+				Each,
+				Common::Notice::ContainerRef::Resolved(_, TypeTag)
+					if TypeTag.as_str() == "SurfaceDescriptor"
+			))
+			.count(),
+		Rows.len()
+	);
 
-	assert!(!Graph.Edges.is_empty());
+	assert!(!Graph.Links.is_empty());
+
+	Graph.Validate().expect("capability container graph validates");
+
+	assert!(Graph.Is_Acyclic());
 
 	assert_eq!(
 		crate::Surface::Projection::Capability::Instances("Encryption").len(),

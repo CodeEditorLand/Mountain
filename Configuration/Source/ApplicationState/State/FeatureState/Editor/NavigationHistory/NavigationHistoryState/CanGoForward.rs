@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::CanGoForward: CanGoForward
 
 #[cfg(not(feature = "ReactorNavigation"))]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Returns `true` if there is a next location to navigate to.
 	pub fn CanGoForward(&self) -> bool {
 		let History = self.Inner.lock();
@@ -11,7 +11,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorNavigation")]
-impl Struct {
+impl NavigationHistoryNavigationHistoryStateRow {
 	/// Returns `true` if there is a next location to navigate to.
 	///
 	/// Reactor mode: synchronous read of the latest immutable snapshot, with no
@@ -31,9 +31,9 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct,
+	ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow,
 	dev_log,
 };
 
 #[cfg(not(feature = "ReactorNavigation"))]
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::NavigationHistoryHistory as History;

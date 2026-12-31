@@ -72,6 +72,6 @@ use crate::{
 		LabelGetURI::Fn as LabelGetURI,
 		LabelGetWorkSpace::Fn as LabelGetWorkSpace,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

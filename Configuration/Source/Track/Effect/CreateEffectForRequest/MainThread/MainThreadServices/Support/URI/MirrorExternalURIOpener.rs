@@ -17,7 +17,7 @@ pub(crate) async fn Fn(
 
 	OpenerID:&str,
 ) {
-	use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
+	use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;
 
 	for Scheme in Schemes {
 		RunTime
@@ -40,4 +40,4 @@ pub(crate) async fn Fn(
 
 use std::sync::Arc;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

@@ -1,13 +1,13 @@
-//! # LibraryMountain::IPC::ReactorCodecs::DescriptorArg: one command argument codec
+//! # LibraryMountain::IPC::ReactorCodecs::DescriptorArgument: one command argument codec
 //!
 //! ## Contract
 //!
 //! - `name`, `required` and `source` mirror the `ArgSpec` row verbatim for both
 //!   the `ReactorCommands` file rows and the `ReactorDomainCommands` domain
 //!   rows; `shape` is derived from the declared `ArgKind`.
-//! - `DescriptorArgSource` is the codec-local, feature-independent copy of both
-//!   `ReactorCommands::Descriptor::ArgSource` and
-//!   `ReactorDomainCommands::Descriptor::ArgSource`: `Positional(index)` reads
+//! - `DescriptorArgumentSource` is the codec-local, feature-independent copy of both
+//!   `CommandDescriptor::ArgSource` and
+//!   `CommandDescriptor::ArgSource`: `Positional(index)` reads
 //!   `args[index]`, `Named(key)` reads `args[0][key]` and `Field { index, key
 //!   }` reads `args[index][key]`.
 //!
@@ -20,7 +20,7 @@ use Reactor::Codec::Shape;
 
 /// Where a descriptor argument is read from the positional IPC argument list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum DescriptorArgSource {
+pub enum DescriptorArgumentSource {
 	/// Read `args[index]`.
 	Positional(usize),
 
@@ -37,20 +37,20 @@ pub enum DescriptorArgSource {
 	},
 }
 
-impl DescriptorArgSource {
+impl DescriptorArgumentSource {
 	/// Convert a `ReactorCommands` argument source into the codec source.
 	#[cfg(feature = "ReactorCommands")]
 	pub fn From_ArgSource(
-		Source:crate::IPC::ReactorCommands::Descriptor::ArgSource::Enum,
+		Source:crate::IPC::CommandDescriptor::ArgSource::ArgumentSource,
 	) -> Self {
-		use crate::IPC::ReactorCommands::Descriptor::ArgSource::Enum;
+		use crate::IPC::CommandDescriptor::ArgSource::ArgumentSource;
 
 		match Source {
-			Enum::Positional(Index) => Self::Positional(Index),
+			ArgumentSource::Positional(Index) => Self::Positional(Index),
 
-			Enum::Named(Key) => Self::Named(Key),
+			ArgumentSource::Named(Key) => Self::Named(Key),
 
-			Enum::Field { index, key } => Self::Field { index, key },
+			ArgumentSource::Field { index, key } => Self::Field { index, key },
 		}
 	}
 
@@ -58,23 +58,23 @@ impl DescriptorArgSource {
 	/// source.
 	#[cfg(feature = "ReactorDomainCommands")]
 	pub fn From_Domain_ArgSource(
-		Source:crate::IPC::ReactorDomainCommands::Descriptor::ArgSource::Enum,
+		Source:crate::IPC::CommandDescriptor::ArgSource::ArgumentSource,
 	) -> Self {
-		use crate::IPC::ReactorDomainCommands::Descriptor::ArgSource::Enum;
+		use crate::IPC::CommandDescriptor::ArgSource::ArgumentSource;
 
 		match Source {
-			Enum::Positional(Index) => Self::Positional(Index),
+			ArgumentSource::Positional(Index) => Self::Positional(Index),
 
-			Enum::Named(Key) => Self::Named(Key),
+			ArgumentSource::Named(Key) => Self::Named(Key),
 
-			Enum::Field { index, key } => Self::Field { index, key },
+			ArgumentSource::Field { index, key } => Self::Field { index, key },
 		}
 	}
 }
 
 /// One declared argument of a command descriptor codec.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DescriptorArg {
+pub struct DescriptorArgument {
 	/// Human-facing argument name verbatim from `ArgSpec`.
 	pub name:String,
 
@@ -85,5 +85,5 @@ pub struct DescriptorArg {
 	pub required:bool,
 
 	/// Where the argument value is read from.
-	pub source:DescriptorArgSource,
+	pub source:DescriptorArgumentSource,
 }

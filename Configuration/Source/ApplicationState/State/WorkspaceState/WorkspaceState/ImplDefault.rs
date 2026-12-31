@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
-impl Default for Struct {
+impl Default for WorkspaceStateWorkspaceStateRow {
 	/// Creates empty workspace state: no folders, no configuration path,
 	/// untrusted, default window state (focused/active until the live window
 	/// is read) and no active document.
@@ -31,7 +31,7 @@ impl Default for Struct {
 /// No task is spawned here, so `default()` stays valid outside a Tokio
 /// runtime; the actor starts lazily on the first async write.
 #[cfg(feature = "ReactorWorkspaceState")]
-impl Default for Struct {
+impl Default for WorkspaceStateWorkspaceStateRow {
 	fn default() -> Self {
 		dev_log!(
 			"workspaces",
@@ -55,18 +55,18 @@ use parking_lot::Mutex;
 use crate::{
 	ApplicationState::{
 		DTO::{
-			Surface::WindowStateDTO::Struct as WindowStateDTO,
-			Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+			Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		},
 		State::WorkspaceState::WorkspaceState::{
-			Struct,
-			Workspace::Struct as Workspace,
+			WorkspaceStateWorkspaceStateRow,
+			Workspace::WorkspaceStateWorkspace as Workspace,
 		},
 	},
 	dev_log,
 };
 #[cfg(feature = "ReactorWorkspaceState")]
 use crate::{
-	ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+	ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 	dev_log,
 };

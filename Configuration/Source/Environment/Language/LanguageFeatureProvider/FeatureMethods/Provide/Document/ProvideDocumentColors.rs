@@ -26,10 +26,10 @@ pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::super::super::Forward::Request::Fn(
 		Environment,
-		ProviderType::Enum::Color,
+		ProviderType::DTOProviderType::Color,
 		&document_uri,
 		vec![json!({ "external": document_uri.to_string(), "$mid": 1 })],
 	)

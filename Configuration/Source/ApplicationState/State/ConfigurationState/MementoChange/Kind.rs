@@ -2,7 +2,7 @@
 
 /// Kind of memento value change carried by an event.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
+pub enum MementoChangeKindEnum {
 	/// A key was written, including keys written by a whole-map replacement.
 	Set,
 

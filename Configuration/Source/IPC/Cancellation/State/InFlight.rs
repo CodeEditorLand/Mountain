@@ -13,7 +13,7 @@
 //!   ceiling (`State::Eviction`).
 
 /// One admitted request, keyed by correlation id.
-pub struct Struct {
+pub struct StateInFlight {
 	/// Wire method that produced the request, kept for the cancel log line.
 	pub Command:String,
 

@@ -18,11 +18,11 @@
 pub(crate) fn Fn(
 	Reporter:&mut Struct,
 
-	Server:Arc<crate::IPC::TauriIPCServer::Server::TauriIPCServer::Struct>,
+	Server:Arc<crate::IPC::TauriIPCServer::Server::TauriIPCServer::ServerTauriIPCServer>,
 ) {
 	Reporter.ipc_server = Some(Server);
 }
 
 use std::sync::Arc;
 
-use crate::IPC::StatusReporter::Reporter::Struct;
+use crate::IPC::StatusReporter::Reporter::StatusReporterReporter;

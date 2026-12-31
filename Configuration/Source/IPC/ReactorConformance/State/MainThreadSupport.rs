@@ -31,8 +31,8 @@ use std::sync::Arc;
 use serde_json::json;
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::{
-	IDCounter::Struct as IDCounter,
-	Registry::Struct as Registry,
+	IDCounter::CoreIDCounterRow as IDCounter,
+	Registry::CoreRegistryRowType as Registry,
 };
 
 /// Runs the complete registry command vocabulary against one registry handle.
@@ -326,7 +326,7 @@ pub async fn Concurrent(Registry:&Registry, Label:&str) {
 	for Index in 0..16u32 {
 		let Shared = (*Registry).clone();
 
-		Writers.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Writers.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			Shared.Insert(format!("key{Index}"), json!(Index)).await;
 		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
@@ -356,7 +356,7 @@ pub async fn Concurrent(Registry:&Registry, Label:&str) {
 	for _ in 0..32 {
 		let Shared = (*Registry).clone();
 
-		Increments.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Increments.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			Shared.Increment("shared").await
 		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
@@ -388,7 +388,7 @@ pub async fn Concurrent(Registry:&Registry, Label:&str) {
 	for _ in 0..16 {
 		let Shared = (*Registry).clone();
 
-		Updates.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Updates.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			Shared
 				.UpdateEntry("counter", |Object| {
 					let Current = Object
@@ -420,7 +420,7 @@ pub async fn Concurrent(Registry:&Registry, Label:&str) {
 	for Index in 0..16u32 {
 		let Shared = (*Registry).clone();
 
-		Appends.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Appends.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			Shared.Append("log", json!(Index)).await
 		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
@@ -456,7 +456,7 @@ pub async fn ConcurrentCounter(Counter:&IDCounter, Label:&str) {
 	for _ in 0..32 {
 		let Shared = (*Counter).clone();
 
-		Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move { Shared.Next().await }).expect("Hosted::Execution spawn requires a Tokio runtime"));
+		Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move { Shared.Next().await }).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
 
 	let mut Minted = Vec::new();

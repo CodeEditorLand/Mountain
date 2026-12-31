@@ -23,8 +23,8 @@ pub(crate) fn Fn(
 
 use crate::{
 	Lowering::{
-		Contract::Context::Struct as Context,
+		Contract::Context::ContractContextRow as Context,
 		Type::Snake::Fn as Snake,
 	},
-	Model::Operation::{Kind::Enum as Kind, Operation::Struct as Operation},
+	Model::Operation::{Kind::OperationKindEnum as Kind, Operation::OperationOperationRow as Operation},
 };

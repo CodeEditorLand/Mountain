@@ -33,11 +33,11 @@ use std::sync::Arc;
 use serde_json::Value;
 use tauri::AppHandle;
 use Reactor::Coverage::{Decision, Flags};
-use Store::Foundation::Discard::{self, Reason::Struct as Reason};
+use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
 
 use crate::{
 	IPC::ReactorCoverage::{Plan, Shape},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
 
 /// Classify one fallback command and return its covered outcome, or `None` to

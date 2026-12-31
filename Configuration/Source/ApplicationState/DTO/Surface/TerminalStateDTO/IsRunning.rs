@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::IsRunning: IsRunning
 
-impl Struct {
+impl SurfaceTerminalStateDTO {
 	/// Checks if the terminal process is currently running.
 	pub fn IsRunning(&self) -> bool { self.OSProcessIdentifier.is_some() }
 }
@@ -16,5 +16,5 @@ use tokio::{
 	task::JoinHandle,
 };
 
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO;
 

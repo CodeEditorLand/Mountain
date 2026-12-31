@@ -423,7 +423,7 @@ pub(super) fn Snapshot() -> Report {
 
 		failure_evicted:FailureGaps.evicted(),
 
-		surfaces:Base.surfaces,
+		endpoints:Base.endpoints,
 
 		failures:Failures.entries(),
 	}

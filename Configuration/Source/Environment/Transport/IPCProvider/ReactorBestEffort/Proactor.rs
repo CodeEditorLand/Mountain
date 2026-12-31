@@ -40,7 +40,7 @@ use ::Hosted::Execution::BestEffort::{Attempt, Outcome};
 
 use super::{
 	BestEffortMetrics,
-	Config,
+	Configuration,
 	GapKind,
 	Job,
 	Lane::Lane,
@@ -55,7 +55,7 @@ pub struct Proactor<T:Transport> {
 	transport:Arc<T>,
 
 	/// Bounds and retry policy captured at construction.
-	config:Config,
+	config:Configuration,
 
 	/// Locked lanes, gap ring and counters.
 	state:Mutex<State>,
@@ -63,7 +63,7 @@ pub struct Proactor<T:Transport> {
 
 impl<T:Transport> Proactor<T> {
 	/// Build a proactor over `transport` with `config`.
-	pub fn new(transport:Arc<T>, config:Config) -> Arc<Self> {
+	pub fn new(transport:Arc<T>, config:Configuration) -> Arc<Self> {
 		Arc::new(Self {
 			transport,
 			config,
@@ -150,23 +150,23 @@ impl<T:Transport> Proactor<T> {
 		let state = self.lock();
 
 		BestEffortMetrics {
-			submitted:state.submitted,
+			submitted:Common::Notice::ContainerCount::New(state.submitted),
 
-			delivered:state.delivered,
+			delivered:Common::Notice::ContainerCount::New(state.delivered),
 
-			queued_offline:state.queued_offline,
+			queued_offline:Common::Notice::ContainerCount::New(state.queued_offline),
 
-			retried:state.retried,
+			retried:Common::Notice::ContainerCount::New(state.retried),
 
-			dropped:state.dropped,
+			dropped:Common::Notice::ContainerCount::New(state.dropped),
 
-			failed:state.failed,
+			failed:Common::Notice::ContainerCount::New(state.failed),
 
-			degraded:state.degraded,
+			degraded:Common::Notice::ContainerCount::New(state.degraded),
 
-			pending:state.pending(),
+			pending:Common::Notice::ContainerCount::New(state.pending() as u64),
 
-			gaps_evicted:state.gaps.dropped(),
+			gaps_evicted:Common::Notice::ContainerCount::New(state.gaps.dropped() as u64),
 
 			last_gaps:state.gaps.iter().cloned().collect(),
 		}
@@ -186,7 +186,7 @@ impl<T:Transport> Proactor<T> {
 		let proactor = Arc::clone(self);
 
 		let _Joined = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				let _guard =
 					WorkerGuard::new(Arc::clone(&proactor), sidecar.clone());

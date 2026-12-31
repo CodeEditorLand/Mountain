@@ -12,7 +12,7 @@ pub(crate) async fn Fn(
 	FolderURI:Option<Url>,
 
 	Configuration:Value,
-) -> Result<String, Error_Common::Enum> {
+) -> Result<String, Error_Common::ErrorCommon> {
 	let SessionID = Hosted::Identity::UUID::Mint();
 
 	dev_log!(
@@ -30,11 +30,11 @@ pub(crate) async fn Fn(
 		Configuration,
 	);
 
-	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+	let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
 
 	let DebugType = M!(Configuration |> Key("type") |> Texted)
 		.ok_or_else(|| {
-			Error_Common::Enum::InvalidArgument {
+			Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Configuration".into(),
 
 				Reason:"Missing 'type' field in debug configuration.".into(),
@@ -80,7 +80,7 @@ pub(crate) async fn Fn(
 	let mut ResolveCalled = false;
 
 	for Registration in &Providers {
-		if !Registration.HasResolveMethod {
+		if !Registration.Body.HasResolveMethod {
 			continue;
 		}
 
@@ -89,13 +89,13 @@ pub(crate) async fn Fn(
 		let Resolved =
 			crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 				&IPCProvider,
-				&Registration.SideCarIdentifier,
+				&Registration.Body.SideCarIdentifier,
 				&format!(
 					"{}$resolveDebugConfiguration",
 					Target::Enum::ExtHostDebugService.GetTargetPrefix()
 				),
 				json!([
-					Registration.ProviderHandle,
+					Registration.Body.ProviderHandle,
 					FolderURIValue,
 					Configuration.clone(),
 				]),
@@ -104,7 +104,7 @@ pub(crate) async fn Fn(
 			.await?;
 
 		if Resolved.is_null() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Configuration".into(),
 
 				Reason:"Debug configuration provider returned \
@@ -132,16 +132,16 @@ pub(crate) async fn Fn(
 
 	let ActiveSideCar = ActiveProvider
 		.as_ref()
-		.map(|Registration| Registration.SideCarIdentifier.clone())
+		.map(|Registration| Registration.Body.SideCarIdentifier.clone())
 		.or_else(|| {
 			ProviderRegistration
 				.as_ref()
-				.map(|Registration| Registration.SideCarIdentifier.clone())
+				.map(|Registration| Registration.Body.SideCarIdentifier.clone())
 		})
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
 	if ResolvedConfig.is_null() {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Configuration".into(),
 
 			Reason:"Debug configuration provider returned null/undefined \
@@ -186,7 +186,7 @@ pub(crate) async fn Fn(
 	// Second provider pass, only when the registration advertised
 	// `resolveDebugConfigurationWithSubstitutedVariables` (`hasResolve2`).
 	let ResolvedConfig = match ActiveProvider.as_ref() {
-		Some(Registration) if Registration.HasResolve2Method => {
+		Some(Registration) if Registration.Body.HasResolve2Method => {
 			let Resolved =
 				crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 					&IPCProvider,
@@ -200,7 +200,7 @@ pub(crate) async fn Fn(
 					),
 
 					json!([
-						Registration.ProviderHandle,
+						Registration.Body.ProviderHandle,
 
 						FolderURIValue,
 
@@ -212,7 +212,7 @@ pub(crate) async fn Fn(
 				.await?;
 
 			if Resolved.is_null() {
-				return Err(Error_Common::Enum::InvalidArgument {
+				return Err(Error_Common::ErrorCommon::InvalidArgument {
 					ArgumentName:"Configuration".into(),
 
 					Reason:"Debug configuration provider returned \
@@ -250,16 +250,16 @@ pub(crate) async fn Fn(
 
 	let TargetSideCar = FactoryRegistration
 		.as_ref()
-		.map(|Registration| Registration.SideCarIdentifier.clone())
+		.map(|Registration| Registration.Body.SideCarIdentifier.clone())
 		.or_else(|| {
 			ActiveProvider
 				.as_ref()
-				.map(|Registration| Registration.SideCarIdentifier.clone())
+				.map(|Registration| Registration.Body.SideCarIdentifier.clone())
 		})
 		.or_else(|| {
 			ProviderRegistration
 				.as_ref()
-				.map(|Registration| Registration.SideCarIdentifier.clone())
+				.map(|Registration| Registration.Body.SideCarIdentifier.clone())
 		})
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
@@ -293,7 +293,7 @@ pub(crate) async fn Fn(
 					"{}$provideDebugAdapter",
 					Target::Enum::ExtHostDebugService.GetTargetPrefix()
 				),
-				json!([Registration.FactoryHandle, SessionDTO.clone()]),
+				json!([Registration.Body.FactoryHandle, SessionDTO.clone()]),
 				5000,
 			)
 			.await?
@@ -502,34 +502,14 @@ pub(crate) async fn Fn(
 		.ApplicationState
 		.Feature
 		.Debug
-		.RegisterDebugSession(crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct {
-			ChildPID:AdapterChildPID,
-
-			DebugType:ResolvedType.clone(),
-
-			SessionID:SessionID.clone(),
-
-			SideCarIdentifier:TargetSideCar.clone(),
-
-			StdinSender:AdapterStdinSender,
-		});
+		.RegisterDebugSession(crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::New(SessionID.clone(), ResolvedType.clone(), TargetSideCar.clone(), AdapterStdinSender, AdapterChildPID));
 
 	#[cfg(feature = "ReactorDebug")]
 	let Registration = Environment
 		.ApplicationState
 		.Feature
 		.Debug
-		.RegisterDebugSession(crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct {
-			ChildPID:AdapterChildPID,
-
-			DebugType:ResolvedType.clone(),
-
-			SessionID:SessionID.clone(),
-
-			SideCarIdentifier:TargetSideCar.clone(),
-
-			StdinSender:AdapterStdinSender,
-		})
+		.RegisterDebugSession(crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::New(SessionID.clone(), ResolvedType.clone(), TargetSideCar.clone(), AdapterStdinSender, AdapterChildPID))
 		.await;
 
 	match Registration {
@@ -646,10 +626,10 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use serde_json::{Value, json};
 use tauri::Emitter;

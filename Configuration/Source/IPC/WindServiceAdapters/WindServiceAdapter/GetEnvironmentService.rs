@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindServiceAdapter {
 	/// Builds the Wind environment service.
 	///
 	/// Returns `Ok` unconditionally.

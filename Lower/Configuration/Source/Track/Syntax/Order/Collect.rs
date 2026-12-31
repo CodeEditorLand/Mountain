@@ -5,7 +5,7 @@
 pub(crate) fn Fn(
 	Statements:&[syn::Stmt],
 
-	Steps:&mut Vec<Step::Struct>,
+	Steps:&mut Vec<Step::ModelStepRow>,
 ) -> Result<(), Vec<String>> {
 	for Each in Statements {
 		match Each {
@@ -20,7 +20,7 @@ pub(crate) fn Fn(
 
 				match Value.mac.parse_body::<syn::Ident>() {
 					Ok(Ident) => {
-						Steps.push(Step::Struct {
+						Steps.push(Step::ModelStepRow {
 							Declining,
 
 							Name:Ident.to_string(),

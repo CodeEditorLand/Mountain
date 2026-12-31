@@ -12,7 +12,7 @@
 ///   `Configuration/Build/Transpile.rs`, which the Source scan does not read.
 ///
 /// `ReactorCapabilities` is intentionally absent: it must be genuinely wired
-/// (it is gated in `IPC/ReactorCommands/mod.rs` behind `ReactorCommands`) and
+/// (it is gated in `IPC/CommandRuntime/Slice.rs` behind `ReactorCommands`) and
 /// must never be allowlisted to hide an unwired feature.
 pub const Const:&[&str] = &["ReactorBackend", "ReactorBuild"];
 

@@ -27,4 +27,4 @@ pub(crate) fn Fn(Form:&Predicate, Names:&mut Vec<String>) {
 	}
 }
 
-use super::super::Enum::Type as Predicate;
+use super::super::Enum::TrackPredicateType as Predicate;

@@ -2,7 +2,7 @@
 
 /// One wire name, what it represents, and where that was read.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct WireCapability {
 	/// The wire name Mountain implements.
 	pub Wire:String,
 

@@ -194,5 +194,5 @@ pub fn Fn() -> String {
 
 use serde_json::{Value, json};
 
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;
 use super::super::super::Reply;

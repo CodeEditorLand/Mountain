@@ -3,7 +3,7 @@
 /// One `$canOpenUri` evaluation result.
 #[derive(Clone, Debug)]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal)
-struct Struct
+struct ContractOpenerEvaluation
 {
 	/// Opener id this evaluation belongs to.
 	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) OpenerID:

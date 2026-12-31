@@ -75,4 +75,4 @@ use std::{
 
 use serde_json::json;
 
-use super::SendFailure::Enum as SendFailure;
+use super::SendFailure::ForwardSendFailure as SendFailure;

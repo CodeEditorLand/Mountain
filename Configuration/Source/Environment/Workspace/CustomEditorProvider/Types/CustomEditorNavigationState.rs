@@ -2,7 +2,7 @@
 
 /// Mountain-side navigation and view-state bookkeeping for one live handle.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct TypesCustomEditorNavigationState {
 	/// Whether the ext host accepted a custom-text-editor navigation
 	/// controller for the handle.
 	pub NavigationActive:bool,
@@ -38,7 +38,7 @@ pub enum Change {
 	NavigationDisposed,
 }
 
-impl Struct {
+impl TypesCustomEditorNavigationState {
 	/// Clears all navigation state for a fresh resolve.
 	pub fn Reset(&mut self) { *self = Self::default(); }
 
@@ -95,11 +95,11 @@ impl Struct {
 mod Test {
 	use serde_json::json;
 
-	use super::{Change, Struct};
+	use super::{Change, TypesCustomEditorNavigationState};
 
 	#[test]
 	fn Apply_Tracks_Outline_Navigation_And_View_States() {
-		let mut State = Struct::default();
+		let mut State = TypesCustomEditorNavigationState::default();
 
 		assert!(!State.NavigationActive);
 
@@ -159,7 +159,7 @@ mod Test {
 
 	#[test]
 	fn Apply_Clears_View_States_When_Navigation_Is_Refused() {
-		let mut State = Struct::default();
+		let mut State = TypesCustomEditorNavigationState::default();
 
 		State.Apply(Change::NavigationResolved(true));
 
@@ -176,7 +176,7 @@ mod Test {
 
 	#[test]
 	fn Reset_Clears_All_Navigation_State_And_Serializes() {
-		let mut State = Struct::default();
+		let mut State = TypesCustomEditorNavigationState::default();
 
 		State.Apply(Change::OutlineResolved(true));
 
@@ -195,7 +195,7 @@ mod Test {
 
 		State.Reset();
 
-		assert_eq!(State, Struct::default());
+		assert_eq!(State, TypesCustomEditorNavigationState::default());
 
 		assert_eq!(
 			State.ToValue(),

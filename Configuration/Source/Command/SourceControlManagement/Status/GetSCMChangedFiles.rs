@@ -102,7 +102,7 @@ use serde_json::{Value, json};
 use tauri::{State, command};
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Command::SourceControlManagement::Support::{
 		Porcelain::{RenameTarget, Unquote},
 		RepositoryCWD::CWD as RepositoryCWD,

@@ -23,13 +23,13 @@ mod MessageManagement;
 mod Tooltip;
 
 #[async_trait]
-impl Trait for MountainEnvironment {
+impl StatusBarProviderTrait for MountainEnvironment {
 	/// Creates a new status bar entry or updates an existing one.
 	async fn SetStatusBarEntry(
 		&self,
 
-		entry:Struct,
-	) -> Result<(), Error_Common::Enum> {
+		entry:StatusBarDTORow,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		EntryManagement::SetStatusBarEntryImpl::Fn(self, entry).await
 	}
 
@@ -38,7 +38,7 @@ impl Trait for MountainEnvironment {
 		&self,
 
 		entry_identifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		EntryManagement::DisposeStatusBarEntryImpl::Fn(self, entry_identifier)
 			.await
 	}
@@ -50,7 +50,7 @@ impl Trait for MountainEnvironment {
 		message_identifier:String,
 
 		text:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		MessageManagement::Set::Fn(self, message_identifier, text).await
 	}
 
@@ -59,7 +59,7 @@ impl Trait for MountainEnvironment {
 		&self,
 
 		message_identifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		MessageManagement::Dispose::Fn(self, message_identifier).await
 	}
 
@@ -69,14 +69,14 @@ impl Trait for MountainEnvironment {
 		&self,
 
 		entry_identifier:String,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		Tooltip::ProvideTooltipImpl(self, entry_identifier).await
 	}
 }
 
 use Common::{
 	Error::Common as Error_Common,
-	StatusBar::{DTO::Struct, Provider::Trait},
+	StatusBar::{DTO::StatusBarDTORow, Provider::StatusBarProviderTrait},
 };
 use async_trait::async_trait;
 use serde_json::Value;

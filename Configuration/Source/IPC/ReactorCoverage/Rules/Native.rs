@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn()` MUST add one exact `Native` rule per compiled
-//!   `ReactorCommands::Descriptor::All::Fn()` descriptor wire, requiring
+//!   `CommandDescriptor::All::File::Fn()` descriptor wire, requiring
 //!   `"native:reactor-commands"` and declaring the chain `Delegate` ->
 //!   `Unavailable` for a missing native implementation.
 //! - `Fn()` MUST add predicate rules derived from the generated RPC tables:
@@ -42,7 +42,7 @@ pub fn Fn() -> Vec<Rule> {
 
 	#[cfg(feature = "ReactorCommands")]
 	{
-		for descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+		for descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 			rules.push(
 				Rule::exact(
 					descriptor.wire,

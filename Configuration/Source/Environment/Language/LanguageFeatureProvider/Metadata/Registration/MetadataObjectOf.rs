@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
 use super::{ArgumentAt, ArgumentsOf};

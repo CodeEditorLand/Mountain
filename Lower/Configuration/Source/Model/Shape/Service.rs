@@ -2,7 +2,7 @@
 
 /// One service identity.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct ShapeService {
 	/// The identity string the dependency graph looks up.
 	pub(crate) Identity:String,
 

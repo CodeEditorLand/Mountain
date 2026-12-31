@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindEnvironmentService {
 	/// Reads the `USER_DATA_PATH` environment variable.
 	///
 	/// # Errors

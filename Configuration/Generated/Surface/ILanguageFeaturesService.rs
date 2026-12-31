@@ -3,11 +3,11 @@
 //
 // ## Contract
 //
-// - `ILanguageFeaturesService(<ProviderType::Enum>) -> Option<&'static str>`:
+// - `ILanguageFeaturesService(<ProviderType::DTOProviderType>) -> Option<&'static str>`:
 //   the exact `VSCodeAPI/languages/<method>` surface for each mapped
 //   `ProviderType` variant, derived from the `ILanguageFeaturesService` schema
 //   field's `languages.register*` method.
-// - `Provide_Method(<ProviderType::Enum>) -> Option<&'static str>`: the exact
+// - `Provide_Method(<ProviderType::DTOProviderType>) -> Option<&'static str>`: the exact
 //   `ExtHostLanguageFeaturesShape` `$provide*` method for the primary provider
 //   call.
 // - `Prepare_Method(<&str>) -> Option<&'static str>`: the exact
@@ -24,146 +24,146 @@
 
 #[cfg(feature = "Surface_Generated")]
 pub fn ILanguageFeaturesService(
-    feature_type: ProviderType::Enum,
+    feature_type: ProviderType::DTOProviderType,
 ) -> Option<&'static str> {
     match feature_type {
-        ProviderType::Enum::Completion => {
+        ProviderType::DTOProviderType::Completion => {
             Some("VSCodeAPI/languages/registerCompletionItemProvider")
         }
-        ProviderType::Enum::Hover => Some("VSCodeAPI/languages/registerHoverProvider"),
-        ProviderType::Enum::SignatureHelp => {
+        ProviderType::DTOProviderType::Hover => Some("VSCodeAPI/languages/registerHoverProvider"),
+        ProviderType::DTOProviderType::SignatureHelp => {
             Some("VSCodeAPI/languages/registerSignatureHelpProvider")
         }
-        ProviderType::Enum::Definition => {
+        ProviderType::DTOProviderType::Definition => {
             Some("VSCodeAPI/languages/registerDefinitionProvider")
         }
-        ProviderType::Enum::TypeDefinition => {
+        ProviderType::DTOProviderType::TypeDefinition => {
             Some("VSCodeAPI/languages/registerTypeDefinitionProvider")
         }
-        ProviderType::Enum::Implementation => {
+        ProviderType::DTOProviderType::Implementation => {
             Some("VSCodeAPI/languages/registerImplementationProvider")
         }
-        ProviderType::Enum::References => {
+        ProviderType::DTOProviderType::References => {
             Some("VSCodeAPI/languages/registerReferenceProvider")
         }
-        ProviderType::Enum::DocumentHighlight => {
+        ProviderType::DTOProviderType::DocumentHighlight => {
             Some("VSCodeAPI/languages/registerDocumentHighlightProvider")
         }
-        ProviderType::Enum::DocumentSymbol => {
+        ProviderType::DTOProviderType::DocumentSymbol => {
             Some("VSCodeAPI/languages/registerDocumentSymbolProvider")
         }
-        ProviderType::Enum::CodeAction => {
+        ProviderType::DTOProviderType::CodeAction => {
             Some("VSCodeAPI/languages/registerCodeActionsProvider")
         }
-        ProviderType::Enum::CodeLens => {
+        ProviderType::DTOProviderType::CodeLens => {
             Some("VSCodeAPI/languages/registerCodeLensProvider")
         }
-        ProviderType::Enum::DocumentFormatting => {
+        ProviderType::DTOProviderType::DocumentFormatting => {
             Some("VSCodeAPI/languages/registerDocumentFormattingEditProvider")
         }
-        ProviderType::Enum::DocumentRangeFormatting => {
+        ProviderType::DTOProviderType::DocumentRangeFormatting => {
             Some("VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider")
         }
-        ProviderType::Enum::OnTypeFormatting => {
+        ProviderType::DTOProviderType::OnTypeFormatting => {
             Some("VSCodeAPI/languages/registerOnTypeFormattingEditProvider")
         }
-        ProviderType::Enum::Rename => Some("VSCodeAPI/languages/registerRenameProvider"),
-        ProviderType::Enum::DocumentLink => {
+        ProviderType::DTOProviderType::Rename => Some("VSCodeAPI/languages/registerRenameProvider"),
+        ProviderType::DTOProviderType::DocumentLink => {
             Some("VSCodeAPI/languages/registerDocumentLinkProvider")
         }
-        ProviderType::Enum::Color => Some("VSCodeAPI/languages/registerColorProvider"),
-        ProviderType::Enum::FoldingRange => {
+        ProviderType::DTOProviderType::Color => Some("VSCodeAPI/languages/registerColorProvider"),
+        ProviderType::DTOProviderType::FoldingRange => {
             Some("VSCodeAPI/languages/registerFoldingRangeProvider")
         }
-        ProviderType::Enum::Declaration => {
+        ProviderType::DTOProviderType::Declaration => {
             Some("VSCodeAPI/languages/registerDeclarationProvider")
         }
-        ProviderType::Enum::SelectionRange => {
+        ProviderType::DTOProviderType::SelectionRange => {
             Some("VSCodeAPI/languages/registerSelectionRangeProvider")
         }
-        ProviderType::Enum::InlayHint => {
+        ProviderType::DTOProviderType::InlayHint => {
             Some("VSCodeAPI/languages/registerInlayHintsProvider")
         }
-        ProviderType::Enum::SemanticTokens => {
+        ProviderType::DTOProviderType::SemanticTokens => {
             Some("VSCodeAPI/languages/registerDocumentSemanticTokensProvider")
         }
-        ProviderType::Enum::LinkedEditingRange => {
+        ProviderType::DTOProviderType::LinkedEditingRange => {
             Some("VSCodeAPI/languages/registerLinkedEditingRangeProvider")
         }
-        ProviderType::Enum::EvaluatableExpression => {
+        ProviderType::DTOProviderType::EvaluatableExpression => {
             Some("VSCodeAPI/languages/registerEvaluatableExpressionProvider")
         }
-        ProviderType::Enum::InlineValues => {
+        ProviderType::DTOProviderType::InlineValues => {
             Some("VSCodeAPI/languages/registerInlineValuesProvider")
         }
-        ProviderType::Enum::DocumentPasteEdit => {
+        ProviderType::DTOProviderType::DocumentPasteEdit => {
             Some("VSCodeAPI/languages/registerDocumentPasteEditProvider")
         }
-        ProviderType::Enum::DocumentDropEdit => {
+        ProviderType::DTOProviderType::DocumentDropEdit => {
             Some("VSCodeAPI/languages/registerDocumentDropEditProvider")
         }
-        ProviderType::Enum::InlineCompletion => {
+        ProviderType::DTOProviderType::InlineCompletion => {
             Some("VSCodeAPI/languages/registerInlineCompletionItemProvider")
         }
-        ProviderType::Enum::MultiDocumentHighlight => {
+        ProviderType::DTOProviderType::MultiDocumentHighlight => {
             Some("VSCodeAPI/languages/registerMultiDocumentHighlightProvider")
         }
-        ProviderType::Enum::DocumentRangeSemanticTokens => {
+        ProviderType::DTOProviderType::DocumentRangeSemanticTokens => {
             Some("VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider")
         }
-        ProviderType::Enum::NewSymbolNames => {
+        ProviderType::DTOProviderType::NewSymbolNames => {
             Some("VSCodeAPI/languages/registerNewSymbolNamesProvider")
         }
-        ProviderType::Enum::StructuralDiff => {
+        ProviderType::DTOProviderType::StructuralDiff => {
             Some("VSCodeAPI/languages/registerStructuralDiffProvider")
         }
         _ => None,
     }
 }
 #[cfg(feature = "Surface_Generated")]
-pub fn Provide_Method(feature_type: ProviderType::Enum) -> Option<&'static str> {
+pub fn Provide_Method(feature_type: ProviderType::DTOProviderType) -> Option<&'static str> {
     match feature_type {
-        ProviderType::Enum::Completion => Some("$provideCompletionItems"),
-        ProviderType::Enum::Hover => Some("$provideHover"),
-        ProviderType::Enum::SignatureHelp => Some("$provideSignatureHelp"),
-        ProviderType::Enum::Definition => Some("$provideDefinition"),
-        ProviderType::Enum::TypeDefinition => Some("$provideTypeDefinition"),
-        ProviderType::Enum::Implementation => Some("$provideImplementation"),
-        ProviderType::Enum::References => Some("$provideReferences"),
-        ProviderType::Enum::DocumentHighlight => Some("$provideDocumentHighlights"),
-        ProviderType::Enum::DocumentSymbol => Some("$provideDocumentSymbols"),
-        ProviderType::Enum::WorkspaceSymbol => Some("$provideWorkspaceSymbols"),
-        ProviderType::Enum::CodeAction => Some("$provideCodeActions"),
-        ProviderType::Enum::CodeLens => Some("$provideCodeLenses"),
-        ProviderType::Enum::DocumentFormatting => Some("$provideDocumentFormattingEdits"),
-        ProviderType::Enum::DocumentRangeFormatting => {
+        ProviderType::DTOProviderType::Completion => Some("$provideCompletionItems"),
+        ProviderType::DTOProviderType::Hover => Some("$provideHover"),
+        ProviderType::DTOProviderType::SignatureHelp => Some("$provideSignatureHelp"),
+        ProviderType::DTOProviderType::Definition => Some("$provideDefinition"),
+        ProviderType::DTOProviderType::TypeDefinition => Some("$provideTypeDefinition"),
+        ProviderType::DTOProviderType::Implementation => Some("$provideImplementation"),
+        ProviderType::DTOProviderType::References => Some("$provideReferences"),
+        ProviderType::DTOProviderType::DocumentHighlight => Some("$provideDocumentHighlights"),
+        ProviderType::DTOProviderType::DocumentSymbol => Some("$provideDocumentSymbols"),
+        ProviderType::DTOProviderType::WorkspaceSymbol => Some("$provideWorkspaceSymbols"),
+        ProviderType::DTOProviderType::CodeAction => Some("$provideCodeActions"),
+        ProviderType::DTOProviderType::CodeLens => Some("$provideCodeLenses"),
+        ProviderType::DTOProviderType::DocumentFormatting => Some("$provideDocumentFormattingEdits"),
+        ProviderType::DTOProviderType::DocumentRangeFormatting => {
             Some("$provideDocumentRangeFormattingEdits")
         }
-        ProviderType::Enum::OnTypeFormatting => Some("$provideOnTypeFormattingEdits"),
-        ProviderType::Enum::Rename => Some("$provideRenameEdits"),
-        ProviderType::Enum::DocumentLink => Some("$provideDocumentLinks"),
-        ProviderType::Enum::Color => Some("$provideDocumentColors"),
-        ProviderType::Enum::FoldingRange => Some("$provideFoldingRanges"),
-        ProviderType::Enum::Declaration => Some("$provideDeclaration"),
-        ProviderType::Enum::SelectionRange => Some("$provideSelectionRanges"),
-        ProviderType::Enum::InlayHint => Some("$provideInlayHints"),
-        ProviderType::Enum::SemanticTokens => Some("$provideDocumentSemanticTokens"),
-        ProviderType::Enum::LinkedEditingRange => Some("$provideLinkedEditingRanges"),
-        ProviderType::Enum::EvaluatableExpression => {
+        ProviderType::DTOProviderType::OnTypeFormatting => Some("$provideOnTypeFormattingEdits"),
+        ProviderType::DTOProviderType::Rename => Some("$provideRenameEdits"),
+        ProviderType::DTOProviderType::DocumentLink => Some("$provideDocumentLinks"),
+        ProviderType::DTOProviderType::Color => Some("$provideDocumentColors"),
+        ProviderType::DTOProviderType::FoldingRange => Some("$provideFoldingRanges"),
+        ProviderType::DTOProviderType::Declaration => Some("$provideDeclaration"),
+        ProviderType::DTOProviderType::SelectionRange => Some("$provideSelectionRanges"),
+        ProviderType::DTOProviderType::InlayHint => Some("$provideInlayHints"),
+        ProviderType::DTOProviderType::SemanticTokens => Some("$provideDocumentSemanticTokens"),
+        ProviderType::DTOProviderType::LinkedEditingRange => Some("$provideLinkedEditingRanges"),
+        ProviderType::DTOProviderType::EvaluatableExpression => {
             Some("$provideEvaluatableExpression")
         }
-        ProviderType::Enum::InlineValues => Some("$provideInlineValues"),
-        ProviderType::Enum::DocumentPasteEdit => Some("$providePasteEdits"),
-        ProviderType::Enum::DocumentDropEdit => Some("$provideDocumentOnDropEdits"),
-        ProviderType::Enum::InlineCompletion => Some("$provideInlineCompletions"),
-        ProviderType::Enum::MultiDocumentHighlight => {
+        ProviderType::DTOProviderType::InlineValues => Some("$provideInlineValues"),
+        ProviderType::DTOProviderType::DocumentPasteEdit => Some("$providePasteEdits"),
+        ProviderType::DTOProviderType::DocumentDropEdit => Some("$provideDocumentOnDropEdits"),
+        ProviderType::DTOProviderType::InlineCompletion => Some("$provideInlineCompletions"),
+        ProviderType::DTOProviderType::MultiDocumentHighlight => {
             Some("$provideMultiDocumentHighlights")
         }
-        ProviderType::Enum::DocumentRangeSemanticTokens => {
+        ProviderType::DTOProviderType::DocumentRangeSemanticTokens => {
             Some("$provideDocumentRangeSemanticTokens")
         }
-        ProviderType::Enum::NewSymbolNames => Some("$provideNewSymbolNames"),
-        ProviderType::Enum::StructuralDiff => Some("$provideStructuralDiff"),
+        ProviderType::DTOProviderType::NewSymbolNames => Some("$provideNewSymbolNames"),
+        ProviderType::DTOProviderType::StructuralDiff => Some("$provideStructuralDiff"),
         _ => None,
     }
 }

@@ -162,6 +162,6 @@ pub(super) static Const:Lazy<BBTreeMap<&'static str, Route>> = Lazy::new(|| {
 
 use once_cell::sync::Lazy;
 
-use super::Route::Enum as Route;
+use super::Route::DispatcherRoute as Route;
 
 use bbtree::unsync::BBTreeMap;

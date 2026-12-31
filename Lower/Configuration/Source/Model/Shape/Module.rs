@@ -2,11 +2,11 @@
 
 /// The types one projection selects.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct ShapeModule {
 	/// The selected types, in source order.
 	pub(crate) Type:Vec<Type>,
 }
 
 use serde::Deserialize;
 
-use super::Type::Struct as Type;
+use super::Type::ModelShapeRow as Type;

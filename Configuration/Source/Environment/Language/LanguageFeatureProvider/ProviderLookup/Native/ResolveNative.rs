@@ -4,15 +4,15 @@
 /// resolved row is `Native`.
 #[cfg(feature = "Surface_Generated")]
 pub fn Fn(
-	feature_type:ProviderType::Enum,
+	feature_type:ProviderType::DTOProviderType,
 
 	Args:&str,
 ) -> Option<Result<String, String>> {
-	let Resolution = ResolveFeature(feature_type)?;
+	let Row = ResolveFeature(feature_type)?;
 
-	(Resolution.Provider == "Native").then(|| {
+	(Row.Body.Provider == "Native").then(|| {
 		crate::Surface::Projection::Contract::Registry::Native(
-			Resolution.Surface,
+			Row.Body.Member.as_str(),
 			Args,
 		)
 	})
@@ -26,14 +26,11 @@ use Common::{
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
 use super::{
-	super::Resolution::{
-		Resolution::Struct as Resolution,
-		ResolveFeature::Fn as ResolveFeature,
-	},
+	super::Resolution::ResolveFeature::Fn as ResolveFeature,
 	Native::Fn as Native,
 };

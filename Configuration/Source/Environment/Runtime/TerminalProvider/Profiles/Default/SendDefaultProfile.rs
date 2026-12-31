@@ -5,7 +5,7 @@
 /// Returns whether the notification was accepted by Cocoon. The ext host fires
 /// `env.onDidChangeShell` only when the default profile path changed.
 pub(crate) async fn Fn(
-	Provider:&Arc<dyn IPC::Provider::Trait>,
+	Provider:&Arc<dyn IPC::Provider::IPCProviderTrait>,
 
 	DefaultProfile:&Terminal::Resolve::Resolved,
 
@@ -51,12 +51,12 @@ use std::{
 };
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 	Terminal,
 };
 use async_trait::async_trait;
@@ -78,8 +78,8 @@ use super::super::super::super::super::{
 };
 use crate::{
 	ApplicationState::DTO::{
-		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,

@@ -46,7 +46,7 @@ pub fn Fn<R:Runtime>(
 
 		"Document.SaveAs" => {
 			effect!(run_time, {
-				let document_provider:Arc<dyn Document::Provider::Trait> =
+				let document_provider:Arc<dyn Document::Provider::DocumentProviderTrait> =
 					run_time.Environment.Require();
 
 				let original_uri_str = StrAt(&Parameters, 0);
@@ -96,7 +96,7 @@ pub fn Fn<R:Runtime>(
 		// MainThreadDocumentsShape.$tryOpenDocument(uri, options).
 		"tryOpenDocument" => {
 			effect!(run_time, {
-				let document_provider:Arc<dyn Document::Provider::Trait> =
+				let document_provider:Arc<dyn Document::Provider::DocumentProviderTrait> =
 					run_time.Environment.Require();
 
 				let URIValue = ValAt(&Parameters, 0);
@@ -113,7 +113,7 @@ pub fn Fn<R:Runtime>(
 		// untitled document with the requested language and content.
 		"tryCreateDocument" => {
 			effect!(run_time, {
-				let document_provider:Arc<dyn Document::Provider::Trait> =
+				let document_provider:Arc<dyn Document::Provider::DocumentProviderTrait> =
 					run_time.Environment.Require();
 
 				let Options =
@@ -152,8 +152,8 @@ use std::sync::Arc;
 
 use Common::{
 	Document,
-	Document::Provider::Trait as _,
-	Environment::Requires::Trait as _,
+	Document::Provider::DocumentProviderTrait as _,
+	Environment::Requires::EnvironmentRequires as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -168,5 +168,5 @@ use crate::Track::Effect::{
 		Text::StrAt::Fn as StrAt,
 		Value::ValAt::Fn as ValAt,
 	},
-	MappedEffectType::MappedEffect::Type as MappedEffect,
+	MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 };

@@ -104,4 +104,4 @@ fn Fn() {
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct as Tasks;
+use crate::ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow as Tasks;

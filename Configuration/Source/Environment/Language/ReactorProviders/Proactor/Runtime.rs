@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Runtime::New(Config)` spawns `ProviderProactor` through
+//! - `Runtime::New(Configuration)` spawns `ProviderProactor` through
 //!   `Reactor::Operation::spawn_operations` and returns the handle; `Submit`
 //!   validates the invocation against `Providers::Catalog::Current()`, then
 //!   admits it with `Operations::try_submit_with` (never waiting for a permit).
@@ -43,7 +43,7 @@ use Reactor::{
 };
 
 use super::{
-	Config::Config,
+	Config::Configuration,
 	Event::CompletionEvent,
 	Invocation::{
 		Invocation,
@@ -69,7 +69,7 @@ pub struct Runtime {
 	state:Arc<State>,
 
 	/// Bounds, attempt policy and fallback policy.
-	config:Config,
+	config:Configuration,
 }
 
 /// One admitted provider operation that has not settled yet.
@@ -132,7 +132,7 @@ impl Pending {
 
 impl Runtime {
 	/// Build a runtime on the current Tokio runtime context.
-	pub fn New(config:Config) -> Self {
+	pub fn New(config:Configuration) -> Self {
 		let state = Arc::new(State::New(&config));
 
 		let state_for_sink = state.clone();
@@ -154,7 +154,7 @@ impl Runtime {
 		SHARED.get_or_init(|| {
 			let _guard = Shared::Get().enter();
 
-			Self::New(Config::default())
+			Self::New(Configuration::default())
 		})
 	}
 
@@ -646,8 +646,8 @@ impl Runtime {
 	pub fn MissingProvider(
 		&self,
 
-		kind:ProviderType::Enum,
-	) -> Result<(), Error_Common::Enum> {
+		kind:ProviderType::DTOProviderType,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let outcome = self.ReportMissingProvider(kind);
 
 		match self.config.fallback {
@@ -658,7 +658,7 @@ impl Runtime {
 	}
 
 	/// Record and return a missing-provider gap without applying fallback.
-	pub fn ReportMissingProvider(&self, kind:ProviderType::Enum) -> Outcome {
+	pub fn ReportMissingProvider(&self, kind:ProviderType::DTOProviderType) -> Outcome {
 		self.Gap(
 			Target::Kind(kind),
 			"",
@@ -683,30 +683,30 @@ impl Runtime {
 	pub fn Max_In_Flight(&self) -> usize { self.operations.max_in_flight() }
 
 	/// Configuration this runtime was built with.
-	pub fn Config(&self) -> &Config { &self.config }
+	pub fn Config(&self) -> &Configuration { &self.config }
 
 	/// Point-in-time counters of this runtime.
 	pub fn Metrics(&self) -> Metrics {
 		Metrics {
 			operations:self.operations.metrics(),
 
-			delivered:self.state.delivered.load(Ordering::Relaxed),
+			delivered:Common::Notice::ContainerCount::New(self.state.delivered.load(Ordering::Relaxed)),
 
-			failed:self.state.failed.load(Ordering::Relaxed),
+			failed:Common::Notice::ContainerCount::New(self.state.failed.load(Ordering::Relaxed)),
 
-			degraded:self.state.degraded.load(Ordering::Relaxed),
+			degraded:Common::Notice::ContainerCount::New(self.state.degraded.load(Ordering::Relaxed)),
 
-			gaps:self.state.gaps.load(Ordering::Relaxed),
+			gaps:Common::Notice::ContainerCount::New(self.state.gaps.load(Ordering::Relaxed)),
 
-			timed_out:self.state.timed_out.load(Ordering::Relaxed),
+			timed_out:Common::Notice::ContainerCount::New(self.state.timed_out.load(Ordering::Relaxed)),
 
-			cancelled:self.state.cancelled.load(Ordering::Relaxed),
+			cancelled:Common::Notice::ContainerCount::New(self.state.cancelled.load(Ordering::Relaxed)),
 
-			overloaded:self.state.overloaded.load(Ordering::Relaxed),
+			overloaded:Common::Notice::ContainerCount::New(self.state.overloaded.load(Ordering::Relaxed)),
 
-			closed:self.state.closed.load(Ordering::Relaxed),
+			closed:Common::Notice::ContainerCount::New(self.state.closed.load(Ordering::Relaxed)),
 
-			fallbacks:self.state.fallbacks.load(Ordering::Relaxed),
+			fallbacks:Common::Notice::ContainerCount::New(self.state.fallbacks.load(Ordering::Relaxed)),
 		}
 	}
 

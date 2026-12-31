@@ -28,12 +28,12 @@ pub mod WriteFile;
 pub mod StatFile;
 
 /// Wind-shaped file service backed by reader and writer providers.
-pub struct Struct {
+pub struct WindServiceAdaptersWindFileService {
 	/// Reader provider used by `ReadFile` and `StatFile`.
-	pub(in crate::IPC::WindServiceAdapters) reader:Arc<dyn Reader::Trait>,
+	pub(in crate::IPC::WindServiceAdapters) reader:Arc<dyn Reader::ContractReader>,
 
 	/// Writer provider used by `WriteFile`.
-	pub(in crate::IPC::WindServiceAdapters) writer:Arc<dyn Writer::Trait>,
+	pub(in crate::IPC::WindServiceAdapters) writer:Arc<dyn Writer::ContractWriter>,
 }
 
 use std::{path::PathBuf, sync::Arc};

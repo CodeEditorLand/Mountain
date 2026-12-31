@@ -9,7 +9,7 @@
 //!
 //! - Reads the stored flag only; does not verify the certificate.
 
-impl Struct {
+impl ServiceRegistryServiceRegistry {
 	/// Check if a service uses TLS
 	///
 	/// # Parameters
@@ -24,4 +24,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ServiceRegistryServiceRegistry;

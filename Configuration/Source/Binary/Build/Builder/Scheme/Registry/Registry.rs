@@ -14,4 +14,4 @@ pub(super) static Static:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
 
 use std::sync::RwLock;
 
-use crate::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry;
+use crate::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::ServiceRegistryServiceRegistry as ServiceRegistry;

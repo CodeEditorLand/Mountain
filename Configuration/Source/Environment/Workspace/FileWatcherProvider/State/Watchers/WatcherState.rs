@@ -3,13 +3,13 @@
 /// Lazily-initialised process-wide state for file watching. Instances of the
 /// event-forwarder task are singletons keyed on the MountainEnvironment
 /// handle. Access through `WatcherState::Get`.
-pub struct Struct {
+pub struct WatchersWatcherState {
 	/// Registered watcher entries keyed by handle.
 	pub Entries:Arc<Mutex<BBTreeMap<String, WatcherEntry>>>,
 
 	/// Bounded channel feeding the single event-forwarder task.
 	pub EventSender:
-		TokioMPSC::Sender<Common::FileSystem::Watcher::Event::Struct>,
+		TokioMPSC::Sender<Common::FileSystem::Watcher::Event::WatcherEventRow>,
 
 	/// Maps `(root, recursive, pattern)` to the primary handle that owns
 	/// the live OS watcher. Subsequent registrations matching the same
@@ -46,11 +46,11 @@ use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use bbtree::unsync::BBTreeMap;
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
@@ -60,10 +60,10 @@ use tokio::sync::mpsc as TokioMPSC;
 use super::{
 	super::{
 		super::super::super::MountainEnvironment::MountainEnvironment,
-		Deferred::DeferredWatcher::Struct as DeferredWatcher,
-		Filters::WatchFilter::Struct as WatchFilter,
+		Deferred::DeferredWatcher::DeferredDeferredWatcher as DeferredWatcher,
+		Filters::WatchFilter::FiltersWatchFilter as WatchFilter,
 	},
-	DedupKey::Type as DedupKey,
-	WatcherEntry::Struct as WatcherEntry,
+	DedupKey::WatchersDedupKey as DedupKey,
+	WatcherEntry::WatchersWatcherEntry as WatcherEntry,
 };
 use crate::dev_log;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::RemoveRuntime: RemoveRuntime
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Removes the runtime entry for `ID` and returns it.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn RemoveRuntime(&self, ID:&str) -> Option<WebviewRuntime> {
@@ -24,10 +24,10 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 		State::FeatureState::Surface::Webviews::{
-			WebviewRuntime::Struct as WebviewRuntime,
-			WebviewState::Struct,
+			WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
+			WebviewState::WebviewsWebviewState,
 		},
 	},
 	dev_log,

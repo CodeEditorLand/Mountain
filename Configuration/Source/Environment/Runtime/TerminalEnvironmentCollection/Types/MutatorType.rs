@@ -6,7 +6,7 @@
 /// `Replace` sets the value outright, `Append` adds to the inherited value,
 /// `Prepend` prefixes the inherited value.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Enum {
+pub enum TypesMutatorType {
 	/// Replaces the variable value entirely, discarding the inherited value.
 	Replace = 1,
 

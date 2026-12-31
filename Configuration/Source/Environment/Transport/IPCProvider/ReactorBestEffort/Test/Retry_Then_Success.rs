@@ -33,23 +33,23 @@ async fn Transient_Failure_Retries_Then_Delivers() {
 
 	proactor.submit(job("cocoon", "retry-me"));
 
-	wait_until(|| proactor.metrics().delivered == 1).await;
+	wait_until(|| proactor.metrics().delivered.Value() == 1).await;
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.submitted, 1);
+	assert_eq!(snapshot.submitted.Value(), 1);
 
-	assert_eq!(snapshot.delivered, 1);
+	assert_eq!(snapshot.delivered.Value(), 1);
 
-	assert_eq!(snapshot.retried, 1);
+	assert_eq!(snapshot.retried.Value(), 1);
 
-	assert_eq!(snapshot.failed, 0);
+	assert_eq!(snapshot.failed.Value(), 0);
 
-	assert_eq!(snapshot.dropped, 0);
+	assert_eq!(snapshot.dropped.Value(), 0);
 
-	assert_eq!(snapshot.queued_offline, 0);
+	assert_eq!(snapshot.queued_offline.Value(), 0);
 
-	assert_eq!(snapshot.pending, 0);
+	assert_eq!(snapshot.pending.Value(), 0);
 
 	assert!(snapshot.last_gaps.is_empty());
 
@@ -68,15 +68,15 @@ async fn First_Attempt_Success_Does_Not_Count_Retry() {
 
 	proactor.submit(job("cocoon", "straight-through"));
 
-	wait_until(|| proactor.metrics().delivered == 1).await;
+	wait_until(|| proactor.metrics().delivered.Value() == 1).await;
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.delivered, 1);
+	assert_eq!(snapshot.delivered.Value(), 1);
 
-	assert_eq!(snapshot.retried, 0);
+	assert_eq!(snapshot.retried.Value(), 0);
 
-	assert_eq!(snapshot.failed, 0);
+	assert_eq!(snapshot.failed.Value(), 0);
 
 	assert_eq!(transport.calls(), 1);
 }

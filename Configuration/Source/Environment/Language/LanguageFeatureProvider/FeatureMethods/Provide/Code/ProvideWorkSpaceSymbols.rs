@@ -30,7 +30,7 @@ pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	query:String,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	// Workspace symbols have no document URI; pick the first registered
 	// WorkspaceSymbol provider from the global registry.
 	let MatchingRegistration = {
@@ -42,7 +42,7 @@ pub(crate) async fn Fn(
 			.ProviderRegistration
 			.LanguageProviders
 			.scan::<u64, ()>(.., |_, Provider| {
-				if Provider.ProviderType == ProviderType::Enum::WorkspaceSymbol
+				if Provider.ProviderType == ProviderType::DTOProviderType::WorkspaceSymbol
 				{
 					Found = Some(Provider.clone());
 
@@ -69,7 +69,7 @@ pub(crate) async fn Fn(
 				Ok(None)
 			} else {
 				Ok(Some(super::super::super::Resolve::RecordAndAnnotate::Fn(
-					ProviderType::Enum::WorkspaceSymbol,
+					ProviderType::DTOProviderType::WorkspaceSymbol,
 					Some(registration.Handle),
 					response,
 				)))

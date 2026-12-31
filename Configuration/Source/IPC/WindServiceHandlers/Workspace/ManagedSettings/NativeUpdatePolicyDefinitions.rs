@@ -28,7 +28,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Ok(State::Policy::Managed::Fn());
 	};
 
-	let mut Collected:BBTreeMap<String, State::Policy::Kind::Enum> =
+	let mut Collected:BBTreeMap<String, State::Policy::Kind::PolicyKindEnum> =
 		BBTreeMap::new();
 
 	for Policy in Policies.values() {
@@ -42,11 +42,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			Collected.insert(
 				Key.clone(),
 				match Definition.get("type").and_then(Value::as_str) {
-					Some("boolean") => State::Policy::Kind::Enum::Boolean,
+					Some("boolean") => State::Policy::Kind::PolicyKindEnum::Boolean,
 
-					Some("number") => State::Policy::Kind::Enum::Number,
+					Some("number") => State::Policy::Kind::PolicyKindEnum::Number,
 
-					_ => State::Policy::Kind::Enum::String,
+					_ => State::Policy::Kind::PolicyKindEnum::String,
 				},
 			);
 		}

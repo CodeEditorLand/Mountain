@@ -13,13 +13,13 @@ pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 	#[cfg(feature = "Surface_Override")]
 	if matches!(
 		crate::TileSet::First::Fn(Surface),
-		Some(crate::TileSet::Layer::Enum::Override)
+		Some(crate::TileSet::Layer::TileSetLayerEnum::Override)
 	) {
 		let Some(Row) = ResolveRow(Surface) else {
 			return Err(format!("Unknown_Surface:{}", Surface));
 		};
 
-		return match Row.Provider {
+		return match Row.Body.Provider.as_str() {
 			"Native" => Native(Surface, Args),
 
 			"Relay" => {
@@ -66,7 +66,7 @@ use Common::{
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };

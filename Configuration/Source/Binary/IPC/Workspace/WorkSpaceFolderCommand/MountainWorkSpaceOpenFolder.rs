@@ -34,7 +34,7 @@ pub async fn MountainWorkSpaceOpenFolder(
 	state:State<'_, Arc<ApplicationState>>,
 
 	paths:Vec<String>,
-) -> Result<Vec<WorkSpaceFolderPayload::Struct>, String> {
+) -> Result<Vec<WorkSpaceFolderPayload::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType>, String> {
 	if paths.is_empty() {
 		return Err("No paths provided".to_string());
 	}
@@ -98,7 +98,7 @@ pub async fn MountainWorkSpaceOpenFolder(
 		Folders.first().map(|F| F.URI.as_str()).unwrap_or("")
 	);
 
-	Ok(Folders.iter().map(WorkSpaceFolderPayload::Struct::from).collect())
+	Ok(Folders.iter().map(WorkSpaceFolderPayload::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType::from).collect())
 }
 
 use std::{path::PathBuf, sync::Arc};
@@ -108,9 +108,9 @@ use url::Url;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::{
-			ApplicationState::Struct as ApplicationState,
+			ApplicationState::StateApplicationState as ApplicationState,
 			WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
 		},
 	},

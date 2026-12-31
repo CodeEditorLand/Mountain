@@ -68,7 +68,7 @@ pub(super) async fn Fn(
 			dev_log!("nativebus", "dialog: {} ack (unsupported)", method);
 
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New("Shim:NativeBus"),
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New("Shim:NativeBus"),
 			)
 		},
 	}

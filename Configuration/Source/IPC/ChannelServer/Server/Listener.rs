@@ -1,6 +1,6 @@
 /// One subscribed listener.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Struct {
+pub struct ServerListener {
 	/// Channel name.
 	pub Channel:String,
 
@@ -14,9 +14,9 @@ use serde_json::Value;
 use crate::IPC::ChannelServer::{
 	Protocol::{
 		self,
-		Shape::{Frame::Enum as Frame, RequestType, ResponseType},
+		Shape::{Frame::ShapeFrame as Frame, RequestType, ResponseType},
 	},
 	Registry,
-	Server::Listener::Struct as Listener,
+	Server::Listener::ServerListener as Listener,
 	VQL,
 };

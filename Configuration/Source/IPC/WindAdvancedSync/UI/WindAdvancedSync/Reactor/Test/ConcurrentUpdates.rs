@@ -4,15 +4,15 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::IPC::WindAdvancedSync::{
 	Document::{
-		ChangeType::Enum as ChangeType,
-		DocumentChange::Struct as DocumentChange,
-		DocumentSynchronization::Struct as DocumentSynchronization,
-		SyncState::Enum as SyncState,
-		SyncStatus::Struct as SyncStatus,
-		SynchronizedDocument::Struct as SynchronizedDocument,
+		ChangeType::DocumentChangeType as ChangeType,
+		DocumentChange::DocumentDocumentChange as DocumentChange,
+		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+		SyncState::DocumentSyncState as SyncState,
+		SyncStatus::DocumentSyncStatus as SyncStatus,
+		SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
 	},
 	UI::{
-		RealTimeUpdate::Struct as RealTimeUpdate,
+		RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
 		WindAdvancedSync::Reactor::{
 			DocumentSync::Handle::Handle as DocumentSyncHandle,
 			PerformanceStats::Handle::Handle as PerformanceStatsHandle,

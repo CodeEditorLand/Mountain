@@ -17,7 +17,7 @@
 //!   logs `version=unknown`.
 
 /// Returns the cached Node resolution, resolving and caching it on first call.
-pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
+pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractResolvedNode {
 	if let Some(Cached) = Resolved::Const.get() {
 		if CachedIsUsable::Fn(Cached) {
 			return Cached.clone();

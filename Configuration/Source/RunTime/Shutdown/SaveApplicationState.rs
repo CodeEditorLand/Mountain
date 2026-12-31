@@ -43,7 +43,7 @@ impl ApplicationRunTime {
 	/// Returns `Error_Common::Enum::FileSystemIO` or `SerializationError` from
 	/// `MementoStore::Save` when the directory, write, rename or serialisation
 	/// fails for the global or workspace memento.
-	pub async fn SaveApplicationState(&self) -> Result<(), Error_Common::Enum> {
+	pub async fn SaveApplicationState(&self) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"lifecycle",
 			"[ApplicationRunTime] Saving application state..."
@@ -81,6 +81,6 @@ use Common::Error::Common as Error_Common;
 
 use crate::{
 	ApplicationState::Internal::Persistence::MementoStore,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

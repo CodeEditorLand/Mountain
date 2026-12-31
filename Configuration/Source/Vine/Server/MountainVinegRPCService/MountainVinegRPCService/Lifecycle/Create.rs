@@ -11,7 +11,7 @@
 //! - The handler forwards inbound `Payload::Request` frames through
 //!   `process_cocoon_request`; `Status` errors become `GenericResponse` errors.
 
-impl Struct {
+impl MountainVinegRPCServiceMountainVinegRPCService {
 	/// Creates a new service and installs its reverse-RPC request handler on
 	/// the Vine multiplexer.
 	pub fn Create(
@@ -34,7 +34,7 @@ impl Struct {
 		// through the same path as the unary `process_cocoon_request`.
 		let HandlerService = Service.clone();
 
-		Vine::Multiplexer::Multiplexer::Struct::InstallRequestHandler(
+		Vine::Multiplexer::Multiplexer::MultiplexerMultiplexer::InstallRequestHandler(
 			Arc::new(move |RequestData:GenericRequest| {
 				let Service = HandlerService.clone();
 
@@ -78,8 +78,8 @@ use Vine::Generated::{
 	mountain_service_server::MountainService as _,
 };
 
-use super::super::Struct;
+use super::super::MountainVinegRPCServiceMountainVinegRPCService;
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

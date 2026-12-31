@@ -6,7 +6,7 @@ pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	URI:&Url,
-) -> Result<String, Error_Common::Enum> {
+) -> Result<String, Error_Common::ErrorCommon> {
 	let Key = URI.to_string();
 
 	if let Some(Document) =
@@ -16,14 +16,14 @@ pub(crate) async fn Fn(
 	}
 
 	let Path = URI.to_file_path().map_err(|_| {
-		Error_Common::Enum::FileSystemIO {
+		Error_Common::ErrorCommon::FileSystemIO {
 			Description:format!("Cannot resolve document text for '{}'", Key),
 			Path:PathBuf::from(URI.path()),
 		}
 	})?;
 
 	std::fs::read_to_string(&Path).map_err(|Error| {
-		Error_Common::Enum::FileSystemIO { Description:Error.to_string(), Path }
+		Error_Common::ErrorCommon::FileSystemIO { Description:Error.to_string(), Path }
 	})
 }
 
@@ -36,13 +36,13 @@ use std::{path::PathBuf, sync::{
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	DTO::Struct,
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
+	DTO::RuntimeDTO,
 	Error::Common as Error_Common,
-	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
-	Storage::Provider::Trait as _,
+	LanguageFeature::{DTO::ProviderType, Registry::ContractRegistryTrait as _},
+	Storage::Provider::StorageProviderTrait as _,
 	Workspace,
-	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
+	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
 };
 
 use async_trait::async_trait;
@@ -60,7 +60,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 
 use crate::{
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::LinePosToOffset,
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractGlobPattern,

@@ -135,10 +135,10 @@ use serde_json::{Value, json};
 #[cfg(not(feature = "ReactorSurfaceState"))]
 use super::{
 	RestoreTreeViewStateWith::Fn as RestoreTreeViewState_With,
-	TreeViewsState::Type as TreeViewsState,
+	TreeViewsState::StatePersistenceTreeViewsState as TreeViewsState,
 };
 #[cfg(feature = "ReactorSurfaceState")]
 use super::RestoreTreeViewStateWith::Fn as RestoreTreeViewState_With;
 #[cfg(feature = "ReactorSurfaceState")]
-use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct as TreeViews;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
+use crate::ApplicationState::State::FeatureState::Surface::TreeViews::SurfaceTreeViews as TreeViews;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO;

@@ -13,7 +13,7 @@
 use crate::Generated::RPC::{Dispatch as Dispatch_Row, Gap};
 
 /// Resolution port used by `Evaluate` so tests can prove failure modes.
-pub trait Trait {
+pub trait ContractLookup {
 	/// Whether `Row` resolves through every generated dispatch lookup path.
 	fn Resolves_Dispatch(&self, Row:&Dispatch_Row) -> bool;
 

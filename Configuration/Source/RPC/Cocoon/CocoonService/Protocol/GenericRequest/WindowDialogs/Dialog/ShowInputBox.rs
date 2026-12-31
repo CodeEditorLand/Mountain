@@ -36,7 +36,7 @@ pub async fn Fn(
 	let Options = Options_Of(&Params);
 
 	match Environment
-		.ShowInputBox(Some(InputBox::Struct {
+		.ShowInputBox(Some(InputBox::DTOInputBoxRowType {
 			IgnoreFocusOut:Flag_Of(Options, "ignoreFocusOut")
 				.or_else(|| Flag_Of(Options, "IgnoreFocusOut")),
 
@@ -98,7 +98,7 @@ fn Selection_Of(Options:&Value) -> Option<(u32, u32)> {
 
 use serde_json::{Value, json};
 use tonic::Response;
-use Common::UserInterface::{DTO::InputBox, Provider, Provider::Trait as _};
+use Common::UserInterface::{DTO::InputBox, Provider, Provider::UserInterfaceProviderTrait as _};
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

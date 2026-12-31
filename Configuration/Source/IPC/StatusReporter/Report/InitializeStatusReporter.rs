@@ -36,7 +36,7 @@ use std::sync::Arc;
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::Reporter::{self, Struct as ReporterState},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	IPC::StatusReporter::Reporter::{self, StatusReporterReporter as ReporterState},
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

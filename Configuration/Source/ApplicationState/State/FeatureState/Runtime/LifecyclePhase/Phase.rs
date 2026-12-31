@@ -2,14 +2,14 @@
 
 /// Application lifecycle phases (mirrors VS Code LifecyclePhase), derived
 /// from the generated `Lifecycle` consts.
-pub type Type = u8;
+pub type LifecyclePhasePhaseType = u8;
 
 /// Human-readable label for a lifecycle phase number.
 ///
 /// The generated `Lifecycle` consts are `Starting`, `Ready`, `Restored` and
 /// `Eventually`; any other value (including an unknown phase above 4) is
 /// labelled `"Unknown"`.
-pub fn Label(Phase:Type) -> &'static str {
+pub fn Label(Phase:LifecyclePhasePhaseType) -> &'static str {
 	match Phase {
 		Starting => "Starting",
 

@@ -6,20 +6,20 @@
 /// Every new signature variant is routed through `Signature_Error_Message::Fn`
 /// so it keeps its actionable guidance even if an install step surfaces one;
 /// all other failures keep the existing `extensions:install failed: ...` shape.
-pub(super) fn Fn(Error:&InstallError::Enum) -> String {
+pub(super) fn Fn(Error:&InstallError::ContractInstallError) -> String {
 	match Error {
-		InstallError::Enum::SignatureArchiveRequired(_)
-		| InstallError::Enum::SignatureArchiveInvalid(_)
-		| InstallError::Enum::SignatureManifestMissing(_)
-		| InstallError::Enum::SignatureManifestInvalid(_)
-		| InstallError::Enum::SignatureMissing(_)
-		| InstallError::Enum::SignatureInvalid(_)
-		| InstallError::Enum::SignatureUnsupported(_)
-		| InstallError::Enum::SignaturePackageMismatch(_)
-		| InstallError::Enum::SignatureEntryMissing(_)
-		| InstallError::Enum::SignatureEntryTampered(_)
-		| InstallError::Enum::SignatureEntryUnlisted(_)
-		| InstallError::Enum::SignatureUntrusted(_) => {
+		InstallError::ContractInstallError::SignatureArchiveRequired(_)
+		| InstallError::ContractInstallError::SignatureArchiveInvalid(_)
+		| InstallError::ContractInstallError::SignatureManifestMissing(_)
+		| InstallError::ContractInstallError::SignatureManifestInvalid(_)
+		| InstallError::ContractInstallError::SignatureMissing(_)
+		| InstallError::ContractInstallError::SignatureInvalid(_)
+		| InstallError::ContractInstallError::SignatureUnsupported(_)
+		| InstallError::ContractInstallError::SignaturePackageMismatch(_)
+		| InstallError::ContractInstallError::SignatureEntryMissing(_)
+		| InstallError::ContractInstallError::SignatureEntryTampered(_)
+		| InstallError::ContractInstallError::SignatureEntryUnlisted(_)
+		| InstallError::ContractInstallError::SignatureUntrusted(_) => {
 			Signature_Error_Message::Fn(Error)
 		},
 

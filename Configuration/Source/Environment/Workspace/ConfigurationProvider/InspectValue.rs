@@ -40,8 +40,8 @@ pub(crate) async fn InspectConfigurationValue(
 
 	key:String,
 
-	overrides:Overrides::Struct,
-) -> Result<Option<InspectResult::Struct>, Error_Common::Enum> {
+	overrides:Overrides::DTOOverrides,
+) -> Result<Option<InspectResult::DTOInspectResult>, Error_Common::ErrorCommon> {
 	dev_log!("config", "[ConfigurationProvider] Inspecting key: {}", key);
 
 	let user_settings_path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(

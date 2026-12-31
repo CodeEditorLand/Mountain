@@ -35,7 +35,7 @@ pub async fn Fn(
 	ApplicationHandle:&AppHandle<Wry>,
 
 	ApplicationState:&Arc<ApplicationState>,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	dev_log!(
 		"cocoon",
 		"[InitializationData] Constructing ISandboxConfiguration for Sky."
@@ -44,7 +44,7 @@ pub async fn Fn(
 	let PathResolver = ApplicationHandle.path();
 
 	let AppRootURI = PathResolver.resource_dir().map_err(|Error| {
-		Error_Common::Enum::ConfigurationLoad {
+		Error_Common::ErrorCommon::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve resource directory (app root): {}",
 				Error
@@ -63,7 +63,7 @@ pub async fn Fn(
 
 		&ScanPaths,
 	)
-	.map_err(|Error| Error_Common::Enum::ConfigurationLoad { Description:Error })?;
+	.map_err(|Error| Error_Common::ErrorCommon::ConfigurationLoad { Description:Error })?;
 
 	let AppDataDir =
 		std::path::PathBuf::from(&EnvironmentDescriptor.user_data_dir);
@@ -354,7 +354,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };
 

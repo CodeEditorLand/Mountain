@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ClearWorkSpaceMementoValue: ClearWorkSpaceMementoValue
 
-impl Struct {
+impl StateConfigurationState {
 	/// Clears a value from workspace memento storage.
 	///
 	/// Default mode removes from the shared concurrent map. `ReactorMementos`
@@ -35,8 +35,8 @@ impl Struct {
 
 use crate::{
 	ApplicationState::State::ConfigurationState::{
-		MementoChange::Scope::Enum as MementoScope,
-		Struct,
+		MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
+		StateConfigurationState,
 	},
 	dev_log,
 };

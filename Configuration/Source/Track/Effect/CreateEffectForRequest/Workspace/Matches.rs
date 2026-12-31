@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(&str) -> bool`: returns true for every workspace method claimed by
-//!   `EffectClaims::Claims("Workspace")`.
+//!   `EffectClaims::Claimed_Exact("Workspace", MethodName)`.
 //!
 //! ## Limits
 //!
@@ -11,5 +11,5 @@
 
 /// Returns whether `MethodName` is a workspace method.
 pub fn Fn(MethodName:&str) -> bool {
-	crate::EffectClaims::Claims("Workspace").contains(&MethodName)
+	crate::EffectClaims::Claimed_Exact("Workspace", MethodName)
 }

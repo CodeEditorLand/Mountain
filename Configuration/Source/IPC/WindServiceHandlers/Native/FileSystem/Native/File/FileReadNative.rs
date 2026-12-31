@@ -26,12 +26,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!("vfs-verbose", "readFile: {}", Path);
 
-	let Port = Async::Adapter::New(Local::Struct::New());
+	let Port = Async::Adapter::New(Local::PortLocal::New());
 
 	let Bytes =
 		Port.Read(std::path::Path::new(&Path)).await.map_err(|Error| {
 			match Error {
-				Error @ Hosted::File::Port::Error::Enum::Not_Found(_) => {
+				Error @ Hosted::File::Port::Error::PortErrorEnum::Not_Found(_) => {
 					format!(
 						"readFile: {} resource not found (path: {})",
 						Error, Path
@@ -51,7 +51,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use serde_json::{Value, json};
-use Hosted::File::Port::{Async, Async::Trait as _, Local};
+use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,

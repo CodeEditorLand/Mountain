@@ -175,7 +175,7 @@ pub async fn Fn(
 	);
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let _ = Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 
@@ -200,8 +200,8 @@ use serde_json::{Value, json};
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
 		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

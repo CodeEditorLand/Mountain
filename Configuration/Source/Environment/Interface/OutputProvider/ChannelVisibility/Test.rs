@@ -198,16 +198,16 @@ use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };
@@ -216,5 +216,5 @@ use super::{
 		CloseChannel_With::Fn as CloseChannel_With,
 		RevealChannel_With::Fn as RevealChannel_With,
 	},
-	Types::ChannelsState::Type as ChannelsState,
+	Types::ChannelsState::TypesChannelsStateTypeType as ChannelsState,
 };

@@ -14,7 +14,7 @@
 /// Reads a `{ line, character }` (or `_line`/`_character`) zero-based value or
 /// a `{ lineNumber, column }` one-based value into the zero-based DTO
 /// position.
-pub fn Fn(Value:&Value) -> Position::Struct {
+pub fn Fn(Value:&Value) -> Position::DTOPosition {
 	let (Line, Character) = match Value.get("line").is_some()
 		|| Value.get("character").is_some()
 		|| Value.get("_line").is_some()
@@ -52,7 +52,7 @@ pub fn Fn(Value:&Value) -> Position::Struct {
 		},
 	};
 
-	Position::Struct { Column:Character as u32, LineNumber:Line as u32 }
+	Position::DTOPosition { Column:Character as u32, LineNumber:Line as u32 }
 }
 
 use Common::LanguageFeature::DTO::Position;

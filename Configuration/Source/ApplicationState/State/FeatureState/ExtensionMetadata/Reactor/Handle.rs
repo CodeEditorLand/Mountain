@@ -13,7 +13,7 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 use super::{
 	Command::Command,
 	ExtensionMetadataReactor::ExtensionMetadataReactor,
-	Snapshot::Type as SnapshotMap,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
 };
 
 /// Bounded capacity of the extension metadata actor's command mailbox.

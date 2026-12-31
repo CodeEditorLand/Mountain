@@ -1,14 +1,14 @@
 //! # Track::Model::Reachability::Fn: returns the operations an earlier domain shadows or may shadow.
 
 /// Returns the operations an earlier domain shadows or may shadow.
-pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Struct> {
-	let mut Out:Vec<Struct> = Vec::new();
+pub fn Fn(Domains:&[Domain::ModelDomain]) -> Vec<ModelReachability> {
+	let mut Out:Vec<ModelReachability> = Vec::new();
 
 	for (Index, Each) in Domains.iter().enumerate() {
 		for Operation in &Each.Operation {
 			match Earlier(Domains, Index, Operation) {
 				Some((By, State)) => {
-					Out.push(Struct {
+					Out.push(ModelReachability {
 						By,
 
 						Domain:Each.Name.clone(),
@@ -29,6 +29,6 @@ pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Struct> {
 
 use crate::Track::{
 	Model::Domain,
-	Predicate::{Evaluate, Evaluation::Type as Evaluation},
+	Predicate::{Evaluate, Evaluation::PredicateEvaluation as Evaluation},
 };
-use super::{Earlier::Fn as Earlier, Struct::Struct};
+use super::{Earlier::Fn as Earlier, Struct::ModelReachability};

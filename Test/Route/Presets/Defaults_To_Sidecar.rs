@@ -6,13 +6,13 @@ fn Fn() {
 
 	assert_eq!(Route.Route, "Sidecar");
 
-	assert_eq!(Route.Shell, Shell::Enum::Enum::Tauri);
+	assert_eq!(Route.Shell, Shell::Enum::DimensionShell::Tauri);
 
-	assert_eq!(Route.Workbench, Workbench::Enum::Enum::Static);
+	assert_eq!(Route.Workbench, Workbench::Enum::DimensionWorkbench::Static);
 
-	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::Enum::CocoonNode);
+	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::CocoonNode);
 
-	assert_eq!(Route.Transport, Transport::Enum::Enum::TauriIPC);
+	assert_eq!(Route.Transport, Transport::Enum::DimensionTransportEnum::TauriIPC);
 
 	assert_eq!(
 		Route.Compile,

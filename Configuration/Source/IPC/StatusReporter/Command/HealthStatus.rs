@@ -38,8 +38,8 @@ use tauri::Manager;
 
 use crate::{
 	IPC::StatusReporter::{
-		HealthMonitor::Struct as HealthMonitor,
-		Reporter::{Read, Struct as Reporter},
+		HealthMonitor::HealthHealthMonitorRow as HealthMonitor,
+		Reporter::{Read, StatusReporterReporter as Reporter},
 	},
 	dev_log,
 };

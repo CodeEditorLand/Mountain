@@ -36,4 +36,4 @@ fn Fn() {
 	assert_eq!(State.NextRunID.Peek(), 1);
 }
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::Struct as TestingState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::TestingTestingState as TestingState;

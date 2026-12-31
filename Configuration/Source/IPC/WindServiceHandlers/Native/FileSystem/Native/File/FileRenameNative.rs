@@ -49,7 +49,7 @@ pub async fn Fn(
 		)
 		.await;
 
-	Async::Adapter::New(Local::Struct::New())
+	Async::Adapter::New(Local::PortLocal::New())
 		.Rename(
 			std::path::Path::new(&Source),
 			std::path::Path::new(&Target),
@@ -63,7 +63,7 @@ pub async fn Fn(
 	// Notify Cocoon so `onDidRenameFiles` fires for extensions (GitLens, etc.)
 	dev_log!("vfs", "file:rename ok {} -> {}", Source, Target);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidRenameFiles".to_string(),
@@ -85,7 +85,7 @@ pub async fn Fn(
 	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"FileSystem:FileRenameNative",
 		),
 	)
@@ -94,10 +94,10 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use Hosted::File::Port::{Async, Async::Trait as _, Local};
+use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -89,7 +89,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 use proc_macro2::{Literal, TokenStream};
 use quote::{format_ident, quote};
 

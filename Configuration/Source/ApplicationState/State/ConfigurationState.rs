@@ -144,7 +144,7 @@
 
 /// Configuration and storage state.
 #[derive(Clone)]
-pub struct Struct {
+pub struct StateConfigurationState {
 	/// Merged global configuration from all sources.
 	///
 	/// Default mode: shared locked tree. `ReactorConfiguration`: handle to
@@ -219,7 +219,7 @@ pub struct Struct {
 
 	/// Per-state memento change listeners, storage-target metadata sidecars
 	/// and persistence flush hooks shared by both storage modes.
-	pub MementoChangeRegistry:Arc<MementoChange::Registry::Struct>,
+	pub MementoChangeRegistry:Arc<MementoChange::Registry::MementoChangeRegistryRow>,
 }
 
 #[cfg(not(feature = "ReactorMementos"))]
@@ -339,6 +339,6 @@ use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	dev_log,
 };

@@ -9,7 +9,7 @@
 //!
 //! - Infallible: neither handle is validated.
 
-impl Struct {
+impl RunTimeApplicationRunTime {
 	/// Creates a new runtime instance with the given scheduler and environment.
 	pub fn Create(
 		Scheduler:Arc<Scheduler>,
@@ -24,7 +24,7 @@ impl Struct {
 
 use std::sync::Arc;
 
-use Echo::Scheduler::Struct as Scheduler;
+use Echo::Scheduler::EchoScheduler as Scheduler;
 
-use super::Struct;
+use super::RunTimeApplicationRunTime;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

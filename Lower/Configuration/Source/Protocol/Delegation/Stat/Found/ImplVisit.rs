@@ -17,4 +17,4 @@ impl<'ast> syn::visit::Visit<'ast> for Found {
 }
 
 
-use super::Struct::Struct as Found;
+use super::Struct::StatFound as Found;

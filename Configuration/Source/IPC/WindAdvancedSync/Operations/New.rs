@@ -98,23 +98,23 @@ use std::sync::{Arc, Mutex};
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 		WindAdvancedSync::{
 			Document::{
-				DocumentSynchronization::Struct as DocumentSynchronization,
-				SyncStatus::Struct as SyncStatus,
+				DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+				SyncStatus::DocumentSyncStatus as SyncStatus,
 			},
 			UI::{
-				GridLayout::Struct as GridLayout,
-				LayoutState::Struct as LayoutState,
-				RealTimeUpdateManager::Struct as RealTimeUpdateManager,
-				UIStateSynchronization::Struct as UIStateSynchronization,
-				ViewState::Struct as ViewState,
-				WindAdvancedSync::Struct as WindAdvancedSync,
+				GridLayout::UIGridLayout as GridLayout,
+				LayoutState::UILayoutState as LayoutState,
+				RealTimeUpdateManager::UIRealTimeUpdateManager as RealTimeUpdateManager,
+				UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization,
+				ViewState::UIViewState as ViewState,
+				WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 			},
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
 #[cfg(feature = "ReactorWindSync")]
 use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor;

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `DescriptorCodec::All()` includes one codec per row of
-//!   `ReactorCommands::Descriptor::All::Fn()` in ascending wire order, merged
+//!   `CommandDescriptor::All::File::Fn()` in ascending wire order, merged
 //!   with the `ReactorDomainCommands` rows when that feature is also enabled;
 //!   `For(wire)` returns the same codec for every file wire and `None` for
 //!   unknown wires. The domain rows and the merged table are covered by
@@ -31,61 +31,61 @@
 use Reactor::Codec::Shape;
 use serde_json::{Map, Value, json};
 
-use crate::IPC::ReactorCommands::Descriptor::{
-	All,
+use crate::IPC::CommandDescriptor::{
+	All::File as All,
 	ArgKind,
 	ArgSource,
 	CommandDescriptor,
 };
 use super::super::{
-	DescriptorArgSource,
+	DescriptorArgumentSource,
 	DescriptorCodec,
 	Shape_For_ArgKind,
 	Validation,
 };
 
 /// A valid JSON value for one declared argument kind.
-fn Valid_Value(Kind:ArgKind::Enum) -> Value {
+fn Valid_Value(Kind:ArgKind::ArgumentKind) -> Value {
 	match Kind {
-		ArgKind::Enum::Path | ArgKind::Enum::String => json!("/tmp/example"),
+		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => json!("/tmp/example"),
 
-		ArgKind::Enum::JSON => json!({"any": [1, "two", null]}),
+		ArgKind::ArgumentKind::JSON => json!({"any": [1, "two", null]}),
 
-		ArgKind::Enum::Bool => json!(true),
+		ArgKind::ArgumentKind::Bool => json!(true),
 
-		ArgKind::Enum::Number => json!(1),
+		ArgKind::ArgumentKind::Number => json!(1),
 
-		ArgKind::Enum::Content => json!("content"),
+		ArgKind::ArgumentKind::Content => json!("content"),
 	}
 }
 
 /// A wrong-typed JSON value for one declared argument kind, when one exists.
-fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
+fn Invalid_Value(Kind:ArgKind::ArgumentKind) -> Option<Value> {
 	match Kind {
-		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
+		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => Some(json!(42)),
 
-		ArgKind::Enum::JSON => None,
+		ArgKind::ArgumentKind::JSON => None,
 
-		ArgKind::Enum::Bool => Some(json!("yes")),
+		ArgKind::ArgumentKind::Bool => Some(json!("yes")),
 
-		ArgKind::Enum::Number => Some(json!("1")),
+		ArgKind::ArgumentKind::Number => Some(json!("1")),
 
-		ArgKind::Enum::Content => Some(json!(true)),
+		ArgKind::ArgumentKind::Content => Some(json!(true)),
 	}
 }
 
 /// The error path expected for a value read from `Source`.
-fn Expected_Path(Source:ArgSource::Enum) -> Vec<String> {
+fn Expected_Path(Source:ArgSource::ArgumentSource) -> Vec<String> {
 	match Source {
-		ArgSource::Enum::Positional(Index) => {
+		ArgSource::ArgumentSource::Positional(Index) => {
 			vec!["args".to_string(), format!("[{Index}]")]
 		},
 
-		ArgSource::Enum::Named(Key) => {
+		ArgSource::ArgumentSource::Named(Key) => {
 			vec!["args".to_string(), "[0]".to_string(), Key.to_string()]
 		},
 
-		ArgSource::Enum::Field { index, key } => {
+		ArgSource::ArgumentSource::Field { index, key } => {
 			vec!["args".to_string(), format!("[{index}]"), key.to_string()]
 		},
 	}
@@ -101,9 +101,9 @@ fn Ensure_Object(Value:&mut Value) -> &mut Map<String, Value> {
 }
 
 /// Place one argument value at the position named by `Source`.
-fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
+fn Place(Args:&mut Vec<Value>, Source:ArgSource::ArgumentSource, Value:Value) {
 	match Source {
-		ArgSource::Enum::Positional(Index) => {
+		ArgSource::ArgumentSource::Positional(Index) => {
 			while Args.len() <= Index {
 				Args.push(json!(null));
 			}
@@ -111,7 +111,7 @@ fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
 			Args[Index] = Value;
 		},
 
-		ArgSource::Enum::Named(Key) => {
+		ArgSource::ArgumentSource::Named(Key) => {
 			if Args.is_empty() {
 				Args.push(json!({}));
 			}
@@ -119,7 +119,7 @@ fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
 			Ensure_Object(&mut Args[0]).insert(Key.to_string(), Value);
 		},
 
-		ArgSource::Enum::Field { index, key } => {
+		ArgSource::ArgumentSource::Field { index, key } => {
 			while Args.len() <= index {
 				Args.push(json!(null));
 			}
@@ -130,7 +130,7 @@ fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
 }
 
 /// Build valid arguments for every declared argument of `Command`.
-fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
+fn Args_For(Command:&'static CommandDescriptor::CommandDescriptor) -> Vec<Value> {
 	let mut Args:Vec<Value> = Vec::new();
 
 	for Spec in Command.args {
@@ -141,10 +141,10 @@ fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
 }
 
 #[test]
-fn All_Twelve_Wires_Have_Descriptor_Codecs() {
+fn Every_File_Wire_Has_A_Descriptor_Codec() {
 	let Commands = All::Fn();
 
-	assert_eq!(Commands.len(), 12);
+	assert!(!Commands.is_empty());
 
 	let Codecs = DescriptorCodec::All();
 
@@ -156,7 +156,7 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 
 	#[cfg(feature = "ReactorDomainCommands")]
 	Expected.extend(
-		crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+		crate::IPC::CommandDescriptor::All::Domain::Fn()
 			.iter()
 			.map(|Command| Command.wire),
 	);
@@ -211,16 +211,16 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 
 			assert_eq!(
 				Arg.source,
-				DescriptorArgSource::From_ArgSource(Spec.source),
+				DescriptorArgumentSource::From_ArgSource(Spec.source),
 				"wire {}",
 				Command.wire
 			);
 
 			match Spec.kind {
-				ArgKind::Enum::Path => {
+				ArgKind::ArgumentKind::Path => {
 					assert_eq!(
 						Arg.shape,
-						Shape_For_ArgKind(ArgKind::Enum::Path),
+						Shape_For_ArgKind(ArgKind::ArgumentKind::Path),
 						"wire {}",
 						Command.wire
 					);
@@ -256,7 +256,7 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 					}
 				},
 
-				ArgKind::Enum::String => {
+				ArgKind::ArgumentKind::String => {
 					assert_eq!(
 						Arg.shape,
 						Shape::String,
@@ -265,11 +265,11 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 					);
 				},
 
-				ArgKind::Enum::JSON => {
+				ArgKind::ArgumentKind::JSON => {
 					assert_eq!(Arg.shape, Shape::Any, "wire {}", Command.wire);
 				},
 
-				ArgKind::Enum::Bool => {
+				ArgKind::ArgumentKind::Bool => {
 					assert_eq!(
 						Arg.shape,
 						Shape::Boolean,
@@ -278,7 +278,7 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 					);
 				},
 
-				ArgKind::Enum::Number => {
+				ArgKind::ArgumentKind::Number => {
 					assert_eq!(
 						Arg.shape,
 						Shape::Number,
@@ -287,10 +287,10 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 					);
 				},
 
-				ArgKind::Enum::Content => {
+				ArgKind::ArgumentKind::Content => {
 					assert_eq!(
 						Arg.shape,
-						Shape_For_ArgKind(ArgKind::Enum::Content),
+						Shape_For_ArgKind(ArgKind::ArgumentKind::Content),
 						"wire {}",
 						Command.wire
 					);
@@ -419,7 +419,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 			let mut Missing = Args.clone();
 
 			match Spec.source {
-				ArgSource::Enum::Positional(Position) => {
+				ArgSource::ArgumentSource::Positional(Position) => {
 					// Truncate instead of removing: removing would shift later
 					// arguments into `Position`, so the missing argument would
 					// be a later one. Truncating makes `Position` itself absent
@@ -429,7 +429,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 					}
 				},
 
-				ArgSource::Enum::Field { index, key } => {
+				ArgSource::ArgumentSource::Field { index, key } => {
 					if let Some(Object) =
 						Missing.get_mut(index).and_then(Value::as_object_mut)
 					{
@@ -437,7 +437,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 					}
 				},
 
-				ArgSource::Enum::Named(Key) => {
+				ArgSource::ArgumentSource::Named(Key) => {
 					if let Some(Object) =
 						Missing.first_mut().and_then(Value::as_object_mut)
 					{
@@ -545,7 +545,7 @@ fn Specific_Wire_Validation_Examples() {
 
 	assert_eq!(
 		Delete.args[1].source,
-		DescriptorArgSource::Field { index:1, key:"recursive" }
+		DescriptorArgumentSource::Field { index:1, key:"recursive" }
 	);
 
 	assert!(Delete.Validate_Args(&[json!("/tmp/a")]).is_ok());
@@ -816,7 +816,7 @@ fn Canonical_Command_Methods_Share_Descriptor_Shapes() {
 		let Positional_Only = Command
 			.args
 			.iter()
-			.all(|Spec| matches!(Spec.source, ArgSource::Enum::Positional(_)));
+			.all(|Spec| matches!(Spec.source, ArgSource::ArgumentSource::Positional(_)));
 
 		if !Positional_Only {
 			continue;

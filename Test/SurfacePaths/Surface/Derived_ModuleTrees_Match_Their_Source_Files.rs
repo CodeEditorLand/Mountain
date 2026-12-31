@@ -40,7 +40,7 @@ use std::path::Path;
 
 use Common::Surface::Identity::{
 	Classify::Check::Fn as Check,
-	Kind::Enum as Kind,
+	Kind::IdentityKindEnum as Kind,
 };
 
 use Common::Surface::Path::Build::SourceFile;

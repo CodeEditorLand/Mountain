@@ -2,7 +2,7 @@
 
 /// One registered provider entry.
 #[derive(Clone, Debug)]
-pub(crate) struct Struct {
+pub(crate) struct TypesProvider {
 	/// Provider kind.
 	pub(crate) Kind:Kind,
 
@@ -19,5 +19,5 @@ use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
 use crate::dev_log;
-use super::{Kind::Enum as Kind, Phase::Enum as Phase};
+use super::{Kind::TypesKindEnum as Kind, Phase::TypesPhaseEnum as Phase};
 

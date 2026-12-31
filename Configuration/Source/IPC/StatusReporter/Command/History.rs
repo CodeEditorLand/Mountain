@@ -42,6 +42,6 @@ pub async fn mountain_get_ipc_status_history(
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::Reporter::{Read, Struct as Reporter},
+	IPC::StatusReporter::Reporter::{Read, StatusReporterReporter as Reporter},
 	dev_log,
 };

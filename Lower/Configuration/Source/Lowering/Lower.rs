@@ -44,8 +44,8 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::TokenStream as Token;
 
 use crate::Model::{
-	Operation::Kind::Enum as Kind,
-	Shape::Projection::Struct as Projection,
+	Operation::Kind::OperationKindEnum as Kind,
+	Shape::Projection::ShapeProjection as Projection,
 };
 use super::{
 	Contract::Schema::Const as SCHEMA,

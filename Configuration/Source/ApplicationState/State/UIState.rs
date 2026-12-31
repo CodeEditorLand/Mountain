@@ -54,7 +54,7 @@
 
 /// User interface request state containing pending UI interactions.
 #[derive(Clone)]
-pub struct Struct {
+pub struct StateUIState {
 	/// Pending user interface request organized by request ID.
 	/// Each request has a oneshot sender for sending the response back.
 	#[cfg(not(feature = "ReactorUIState"))]
@@ -63,7 +63,7 @@ pub struct Struct {
 			bbtree::unsync::BBTreeMap<
 				String,
 				tokio::sync::oneshot::Sender<
-					Result<serde_json::Value, Error_Common::Enum>,
+					Result<serde_json::Value, Error_Common::ErrorCommon>,
 				>,
 			>,
 		>,

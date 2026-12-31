@@ -3,7 +3,7 @@
 /// Reads the payload positions array into provider positions.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
 	Payload:&Value,
-) -> Vec<Position::Struct> {
+) -> Vec<Position::DTOPosition> {
 	Payload
 		.get("positions")
 		.and_then(Value::as_array)
@@ -17,7 +17,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::{
 		DTO::{Position, ProviderType},
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use serde::Serialize;
@@ -29,6 +29,6 @@ use crate::{
 		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
 		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

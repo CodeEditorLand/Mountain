@@ -15,12 +15,12 @@
 /// Returns `InstallError::Enum::SourceMissing` when the path does not exist
 /// and `InstallError::Enum::SignatureArchiveRequired` for any existing path:
 /// the caller must supply the detached signature archive.
-pub fn Fn(Path:&Path) -> Result<(), InstallError::Enum> {
+pub fn Fn(Path:&Path) -> Result<(), InstallError::ContractInstallError> {
 	if !Path.exists() {
-		return Err(InstallError::Enum::SourceMissing(Path.to_path_buf()));
+		return Err(InstallError::ContractInstallError::SourceMissing(Path.to_path_buf()));
 	}
 
-	Err(InstallError::Enum::SignatureArchiveRequired(
+	Err(InstallError::ContractInstallError::SignatureArchiveRequired(
 		Path.display().to_string(),
 	))
 }

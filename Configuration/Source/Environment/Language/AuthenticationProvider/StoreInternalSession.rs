@@ -7,8 +7,8 @@ pub(crate) async fn Fn(
 
 	ProviderID:&str,
 
-	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
-) -> Result<Value, Error_Common::Enum> {
+	Session:&Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
+) -> Result<Value, Error_Common::ErrorCommon> {
 	let Serialized = SerializeSession::Fn(Session)?;
 
 	crate::MainThreadWrite!(
@@ -47,8 +47,8 @@ use tauri::Manager;
 use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };
 

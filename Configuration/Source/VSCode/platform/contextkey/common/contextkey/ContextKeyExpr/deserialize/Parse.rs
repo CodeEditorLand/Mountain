@@ -28,7 +28,7 @@ pub(crate) fn Fn(Source:&str) -> Result<WhenExpression, String> {
 	}
 
 	let mut Machine =
-		Parser::Struct { Position:0, Tokens:Tokenize::Fn(Trimmed)? };
+		Parser::ParseParser { Position:0, Tokens:Tokenize::Fn(Trimmed)? };
 
 	let Expression = Machine.ParseOr()?;
 
@@ -50,4 +50,4 @@ pub mod Parser;
 #[path = "Parse/Tokenize.rs"]
 pub mod Tokenize;
 
-use super::Contract::WhenExpression::Enum as WhenExpression;
+use super::Contract::WhenExpression::ContractWhenExpression as WhenExpression;

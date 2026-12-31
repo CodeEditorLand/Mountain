@@ -5,7 +5,7 @@
 /// # Errors
 ///
 /// Returns `Err` when the reply is not an object.
-pub fn Fn(Reply:&Value) -> Result<Stat::Struct, String> {
+pub fn Fn(Reply:&Value) -> Result<Stat::DTOStat, String> {
 	let Object = Reply
 		.as_object()
 		.ok_or_else(|| "provider returned a non-object stat".to_string())?;
@@ -14,7 +14,7 @@ pub fn Fn(Reply:&Value) -> Result<Stat::Struct, String> {
 		Object.get(Key).and_then(Value::as_u64).unwrap_or(0)
 	};
 
-	Ok(Stat::Struct {
+	Ok(Stat::DTOStat {
 		CreationTime:Number("ctime"),
 
 		FileType:Number("type") as u8,

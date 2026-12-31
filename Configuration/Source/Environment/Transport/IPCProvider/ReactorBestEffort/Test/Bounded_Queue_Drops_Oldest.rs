@@ -37,13 +37,13 @@ async fn Overflow_Evicts_Oldest_And_Counts_Dropped() {
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.submitted, 7);
+	assert_eq!(snapshot.submitted.Value(), 7);
 
-	assert_eq!(snapshot.dropped, 3);
+	assert_eq!(snapshot.dropped.Value(), 3);
 
-	assert_eq!(snapshot.pending, 4);
+	assert_eq!(snapshot.pending.Value(), 4);
 
-	assert_eq!(snapshot.delivered, 0);
+	assert_eq!(snapshot.delivered.Value(), 0);
 
 	assert_eq!(snapshot.last_gaps.len(), 3);
 
@@ -70,7 +70,7 @@ async fn Overflow_Evicts_Oldest_And_Counts_Dropped() {
 			.all(|gap| gap.attempts == 0 && gap.sidecar == "cocoon")
 	);
 
-	wait_until(|| proactor.metrics().delivered == 4).await;
+	wait_until(|| proactor.metrics().delivered.Value() == 4).await;
 
 	assert_eq!(
 		transport.delivered_methods(),
@@ -79,15 +79,15 @@ async fn Overflow_Evicts_Oldest_And_Counts_Dropped() {
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.pending, 0);
+	assert_eq!(snapshot.pending.Value(), 0);
 
-	assert_eq!(snapshot.dropped, 3);
+	assert_eq!(snapshot.dropped.Value(), 3);
 
-	assert_eq!(snapshot.failed, 0);
+	assert_eq!(snapshot.failed.Value(), 0);
 
-	assert_eq!(snapshot.gaps_evicted, 0);
+	assert_eq!(snapshot.gaps_evicted.Value(), 0);
 
-	assert_eq!(snapshot.delivered, 4);
+	assert_eq!(snapshot.delivered.Value(), 4);
 }
 
 #[tokio::test]
@@ -106,11 +106,11 @@ async fn Overflow_Is_Per_Sidecar_Lane() {
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.submitted, 5);
+	assert_eq!(snapshot.submitted.Value(), 5);
 
-	assert_eq!(snapshot.dropped, 1);
+	assert_eq!(snapshot.dropped.Value(), 1);
 
-	assert_eq!(snapshot.pending, 4);
+	assert_eq!(snapshot.pending.Value(), 4);
 
 	assert_eq!(snapshot.last_gaps.len(), 1);
 
@@ -118,7 +118,7 @@ async fn Overflow_Is_Per_Sidecar_Lane() {
 
 	assert_eq!(snapshot.last_gaps[0].method, "a-0");
 
-	wait_until(|| proactor.metrics().delivered == 4).await;
+	wait_until(|| proactor.metrics().delivered.Value() == 4).await;
 
 	let delivered = transport.delivered.lock().unwrap();
 

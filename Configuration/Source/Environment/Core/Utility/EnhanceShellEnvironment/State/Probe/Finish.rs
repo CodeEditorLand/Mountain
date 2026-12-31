@@ -74,5 +74,5 @@ use Hosted::Time::Clock as _;
 
 use super::{
 	super::super::Environment::IsPortableEnvironmentName::Fn as IsPortableEnvironmentName,
-	Struct as Probe,
+	StateProbe as Probe,
 };

@@ -56,10 +56,10 @@ pub fn Fn() -> Suite {
 		use crate::{
 			ApplicationState::{
 				DTO::Document::DocumentStateDTO::{
-					ApplyOutcome::Enum as ApplyOutcome,
-					Struct as DocumentStateDTO,
+					ApplyOutcome::DocumentStateDTOApplyOutcome as ApplyOutcome,
+					DocumentDocumentStateDTO as DocumentStateDTO,
 				},
-				State::FeatureState::Editor::Documents::Struct as DocumentsState,
+				State::FeatureState::Editor::Documents::EditorDocuments as DocumentsState,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
@@ -631,7 +631,7 @@ pub fn Fn() -> Suite {
 		// Descriptor coverage: every model:*/textFile:* IPC/handler row and the
 		// Model Service row are attributed to Model with the Mountain
 		// owner/native implementation; the capability query projects
-		// Instance<SurfaceSchema> rows and the universal ownership graph.
+		// canonical Container<SurfaceKind> rows and their Link<Owns> ownership edges.
 		Checks.push(Verify(
 			"descriptor-capability-coverage",
 			"VSCode::Documents::Descriptor",
@@ -643,32 +643,32 @@ pub fn Fn() -> Suite {
 				assert!(!Rows.is_empty());
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Family == "Service" && Row.Member == "Model"
+					Row.Body.Family == "Service" && Row.Body.Member == "Model"
 				}));
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Shape == "IPC" && Row.Member == "model:open"
+					Row.Body.Shape == "IPC" && Row.Body.Member == "model:open"
 				}));
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Shape == "IPC" && Row.Member == "textFile:read"
+					Row.Body.Shape == "IPC" && Row.Body.Member == "textFile:read"
 				}));
 
 				for Row in &Rows {
-					if Row.Shape == "IPC" || Row.Shape == "Handler" {
-						assert_eq!(Row.Capability, "Model");
+					if Row.Body.Shape == "IPC" || Row.Body.Shape == "Handler" {
+						assert_eq!(Row.Body.Capability, "Model");
 
-						assert_eq!(Row.Owner, "Mountain");
+						assert_eq!(Row.Body.Owner, "Mountain");
 
-						assert_eq!(Row.Tier, "Mountain");
+						assert_eq!(Row.Body.Tier, "Mountain");
 
 						assert_eq!(
-							Row.Implementation,
+							Row.Body.Implementation,
 							Common::Surface::State::Implementation::Enum::Native
 						);
 
 						assert!(
-							Row.State
+							Row.Body.State
 								>= Common::Surface::State::Lifecycle::Enum::Implemented
 						);
 					}
@@ -683,9 +683,24 @@ pub fn Fn() -> Suite {
 				let Graph =
 					crate::Surface::Projection::Capability::Graph("Model");
 
-				assert_eq!(Graph.Nodes.len(), Rows.len());
+				assert_eq!(
+					Graph
+						.Containers
+						.iter()
+						.filter(|Each| matches!(
+							Each,
+							Common::Notice::ContainerRef::Resolved(_, TypeTag)
+								if TypeTag.as_str() == "SurfaceDescriptor"
+						))
+						.count(),
+					Rows.len()
+				);
 
-				assert!(!Graph.Edges.is_empty());
+				assert!(!Graph.Links.is_empty());
+
+				Graph.Validate().expect("capability container graph validates");
+
+				assert!(Graph.Is_Acyclic());
 
 				assert_eq!(
 					crate::Surface::Projection::Capability::Instances("Model")

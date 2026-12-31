@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::ClearAll: ClearAll
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
-impl Struct {
+impl DiagnosticsDiagnostics {
 	/// Clears all diagnostics.
 	pub fn ClearAll(&self) {
 		let mut Owners = Vec::new();
@@ -25,7 +25,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDiagnostics")]
-impl Struct {
+impl DiagnosticsDiagnostics {
 	/// Clears all diagnostics.
 	///
 	/// # Reactor mode
@@ -45,9 +45,9 @@ impl Struct {
 
 use std::sync::Arc;
 
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::{
-	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct,
+	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::DiagnosticsDiagnostics,
 	dev_log,
 };

@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::State::FileKey: leaf
 
 /// One cached file-data entry keyed by `(requestId, dataId)`.
-pub(crate) type Type = (u64, String);
+pub(crate) type StateFileKey = (u64, String);
 
 use std::sync::{LazyLock, Mutex};
 

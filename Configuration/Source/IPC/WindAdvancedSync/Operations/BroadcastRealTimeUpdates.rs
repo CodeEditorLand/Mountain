@@ -79,6 +79,6 @@ use std::time::Duration;
 use tokio::time::interval;
 
 use crate::{
-	IPC::WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync,
+	IPC::WindAdvancedSync::UI::WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 	dev_log,
 };

@@ -1,6 +1,6 @@
 /// Product identity and packaging flags.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(in crate::IPC::WindServiceAdapters) struct Struct {
+pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationProductConfiguration {
 	/// Short product name.
 	pub name_short:String,
 
@@ -21,4 +21,4 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::ProductConfiguration::Struct as ProductConfiguration;
+use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::ProductConfiguration::MountainSandboxConfigurationProductConfiguration as ProductConfiguration;

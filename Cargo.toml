@@ -207,7 +207,7 @@ ReactorCoverage = []
 ReactorBestEffort = []
 # Build-script migration gate: no runtime dependency; the build script checks
 # CARGO_FEATURE_REACTOR_BUILD for its typed incremental execution lane.
-ReactorParity = []
+ReactorParity = ["ReactorSchema"]
 ReactorSchema = []
 ReactorConformance = []
 ReactorRPC = []

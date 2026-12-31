@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Clear: Clear
 
-impl Struct {
+impl ExtensionStateScannedExtensionsRow {
 	/// Clears all scanned extensions.
 	///
 	/// Default mode only: removes every key from the shared map one at a time.
@@ -42,8 +42,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ExtensionState::ScannedExtensions::Struct,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+		State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow,
 	},
 	dev_log,
 };

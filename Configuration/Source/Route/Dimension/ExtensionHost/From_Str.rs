@@ -1,22 +1,6 @@
-//! # LibraryMountain::Route::Dimension::ExtensionHost::From_Str: env parsing
+//! # LibraryMountain::Route::Dimension::ExtensionHost::From_Str: env parsing (canonical enum parser)
 
-/// Parses the env spelling.
-pub fn Fn(Text:&str) -> Option<Enum> {
-	match Text {
-		"ServerNode" => Some(Enum::ServerNode),
+use super::Enum::DimensionExtensionHost;
 
-		"CocoonNode" => Some(Enum::CocoonNode),
-
-		"CocoonInProcess" => Some(Enum::CocoonInProcess),
-
-		"GroveWASM" => Some(Enum::GroveWASM),
-
-		"WebWorker" => Some(Enum::WebWorker),
-
-		"None" => Some(Enum::None),
-
-		_ => None,
-	}
-}
-
-use super::Enum::Enum;
+/// Parses the env spelling; delegates to the canonical enum From_Str.
+pub fn Fn(Text:&str) -> Option<DimensionExtensionHost> { DimensionExtensionHost::From_Str(Text) }

@@ -20,7 +20,7 @@
 /// text to insert; part of the collection sent when a document is edited.
 #[derive(Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct DocumentRPCModelContentChangeDTORowType {
 	/// The range of text to replace
 	pub Range:RPCRangeDTO,
 
@@ -38,4 +38,4 @@ pub mod IsReplacement;
 
 use serde::Deserialize;
 
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO;

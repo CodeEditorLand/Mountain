@@ -41,8 +41,8 @@ pub fn Fn() -> Suite {
 	{
 		use crate::{
 			ApplicationState::{
-				DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-				State::FeatureState::Surface::OutputChannels::Struct as OutputChannelsState,
+				DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
+				State::FeatureState::Surface::OutputChannels::SurfaceOutputChannels as OutputChannelsState,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
@@ -423,8 +423,8 @@ pub fn Fn() -> Suite {
 		// attributes every output:* wire/handler row, the createOutputChannel
 		// Surface row and the OutputChannel Service row to the OutputChannel
 		// capability with the Mountain owner/native implementation; the
-		// capability query projects them into Instance<SurfaceSchema> rows and a
-		// universal ownership graph.
+		// capability query projects them into canonical Container<SurfaceKind>
+		// rows and their Link<Owns> ownership edges.
 		Checks.push(Verify(
 			"descriptor-capability-coverage",
 			"VSCode::OutputChannels::Descriptor",
@@ -436,28 +436,28 @@ pub fn Fn() -> Suite {
 				assert!(!Rows.is_empty());
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Family == "Service" && Row.Member == "OutputChannel"
+					Row.Body.Family == "Service" && Row.Body.Member == "OutputChannel"
 				}));
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Shape == "IPC" && Row.Member == "output:create"
+					Row.Body.Shape == "IPC" && Row.Body.Member == "output:create"
 				}));
 
 				for Row in &Rows {
-					if Row.Shape == "IPC" || Row.Shape == "Handler" {
-						assert_eq!(Row.Capability, "OutputChannel");
+					if Row.Body.Shape == "IPC" || Row.Body.Shape == "Handler" {
+						assert_eq!(Row.Body.Capability, "OutputChannel");
 
-						assert_eq!(Row.Owner, "Mountain");
+						assert_eq!(Row.Body.Owner, "Mountain");
 
-						assert_eq!(Row.Tier, "Mountain");
+						assert_eq!(Row.Body.Tier, "Mountain");
 
 						assert_eq!(
-							Row.Implementation,
+							Row.Body.Implementation,
 							Common::Surface::State::Implementation::Enum::Native
 						);
 
 						assert!(
-							Row.State
+							Row.Body.State
 								>= Common::Surface::State::Lifecycle::Enum::Implemented
 						);
 					}
@@ -474,9 +474,24 @@ pub fn Fn() -> Suite {
 				let Graph =
 					crate::Surface::Projection::Capability::Graph("OutputChannel");
 
-				assert_eq!(Graph.Nodes.len(), Rows.len());
+				assert_eq!(
+					Graph
+						.Containers
+						.iter()
+						.filter(|Each| matches!(
+							Each,
+							Common::Notice::ContainerRef::Resolved(_, TypeTag)
+								if TypeTag.as_str() == "SurfaceDescriptor"
+						))
+						.count(),
+					Rows.len()
+				);
 
-				assert!(!Graph.Edges.is_empty());
+				assert!(!Graph.Links.is_empty());
+
+				Graph.Validate().expect("capability container graph validates");
+
+				assert!(Graph.Is_Acyclic());
 
 				assert_eq!(
 					crate::Surface::Projection::Capability::Instances(

@@ -18,7 +18,7 @@
 //!   `SessionInterceptor`.
 
 #[tonic::async_trait]
-impl RendererServiceTrait for Struct {
+impl RendererServiceTrait for ServiceRendererService {
 	type OpenStreamStream =
 		Pin<Box<dyn Stream<Item = Result<Envelope, Status>> + Send + 'static>>;
 
@@ -110,7 +110,7 @@ impl RendererServiceTrait for Struct {
 			ServiceConfig::StreamBuffer::Const,
 		);
 
-		let Connection = Arc::new(RendererConnection::Struct {
+		let Connection = Arc::new(RendererConnection::ContractRendererConnection {
 			ChannelID,
 
 			ActiveOperations:Arc::new(BBTreeMap::new()),
@@ -136,7 +136,7 @@ impl RendererServiceTrait for Struct {
 			request.into_inner(),
 		);
 
-		Ok(Response::new(Box::pin(ConnectionStream::Struct {
+		Ok(Response::new(Box::pin(ConnectionStream::ContractConnectionStream {
 			Inner:tokio_stream::wrappers::ReceiverStream::new(OutRx),
 
 			Service:self.clone(),
@@ -182,7 +182,7 @@ impl RendererServiceTrait for Struct {
 			ServiceConfig::WatchBuffer::Const,
 		);
 
-		let Connection = Arc::new(RendererConnection::Struct {
+		let Connection = Arc::new(RendererConnection::ContractRendererConnection {
 			ChannelID,
 
 			ActiveOperations:Arc::new(BBTreeMap::new()),
@@ -203,7 +203,7 @@ impl RendererServiceTrait for Struct {
 			Filter
 		);
 
-		Ok(Response::new(Box::pin(ConnectionStream::Struct {
+		Ok(Response::new(Box::pin(ConnectionStream::ContractConnectionStream {
 			Inner:tokio_stream::wrappers::ReceiverStream::new(OutRx),
 
 			Service:self.clone(),
@@ -238,7 +238,7 @@ use super::super::{
 		},
 		SpawnRendererReadPump,
 	},
-	Struct,
+	ServiceRendererService,
 };
 use crate::dev_log;
 

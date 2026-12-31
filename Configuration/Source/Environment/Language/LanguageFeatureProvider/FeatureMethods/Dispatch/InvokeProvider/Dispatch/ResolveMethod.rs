@@ -8,8 +8,8 @@
 /// vanilla method; callers must use `Forward::Request_Method` with the exact
 /// direction-specific method instead.
 pub(crate) fn Fn(
-	ProviderKind:ProviderType::Enum,
-) -> Result<String, Error_Common::Enum> {
+	ProviderKind:ProviderType::DTOProviderType,
+) -> Result<String, Error_Common::ErrorCommon> {
 	#[cfg(feature = "Surface_Generated")]
 	if let Some(Method) = crate::Generated::Provide_Method(ProviderKind) {
 		return Ok(Method.to_string());
@@ -19,7 +19,7 @@ pub(crate) fn Fn(
 		return Ok(Method.to_string());
 	}
 
-	Err(Error_Common::Enum::IPCError {
+	Err(Error_Common::ErrorCommon::IPCError {
 		Description:format!(
 			"{:?} provider has no single vanilla ExtHostLanguageFeatures \
 			 method",
@@ -38,11 +38,11 @@ use serde_json::{Value, json};
 use tokio::sync::watch;
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };

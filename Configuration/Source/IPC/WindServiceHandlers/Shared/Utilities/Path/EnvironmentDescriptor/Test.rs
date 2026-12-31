@@ -13,7 +13,7 @@
 /// nullability.
 #[test]
 fn SerializesTypedWireKeys() {
-	let Descriptor = Schema::Struct {
+	let Descriptor = Schema::EnvironmentDescriptorSchema {
 		schema:Schema::Const.to_string(),
 
 		user_data_dir:"/ud".to_string(),
@@ -77,7 +77,7 @@ fn SerializesTypedWireKeys() {
 	assert_eq!(Object.get("devLog"), Some(&serde_json::Value::Null));
 
 	let WithTrace =
-		Schema::Struct { dev_log:Some("ipc".to_string()), ..Descriptor };
+		Schema::EnvironmentDescriptorSchema { dev_log:Some("ipc".to_string()), ..Descriptor };
 
 	assert_eq!(
 		serde_json::to_value(&WithTrace)

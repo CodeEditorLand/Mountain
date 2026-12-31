@@ -9,7 +9,7 @@ pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	Resource:Option<&Value>,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	let Global =
 		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 

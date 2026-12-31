@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindConfigurationService {
 	/// Writes `value` for `key` to user settings with default overrides.
 	///
 	/// # Errors
@@ -20,7 +20,7 @@ impl Struct {
 
 				Target::Enum::User,
 
-				Overrides::Struct::default(),
+				Overrides::DTOOverrides::default(),
 
 				None,
 			)

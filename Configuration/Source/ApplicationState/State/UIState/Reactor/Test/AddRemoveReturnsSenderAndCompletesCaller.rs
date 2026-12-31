@@ -52,4 +52,4 @@ fn Fn() {
 
 use serde_json::{Value, json};
 
-use crate::ApplicationState::State::UIState::Struct as UIState;
+use crate::ApplicationState::State::UIState::StateUIState as UIState;

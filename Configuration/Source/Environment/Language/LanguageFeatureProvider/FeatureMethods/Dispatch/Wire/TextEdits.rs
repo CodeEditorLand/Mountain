@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::TextEdits: fn
 
 /// Maps an extHost `TextEdit` DTO array to typed edits.
-pub(crate) fn Fn(Value:&Value) -> Option<Vec<TextEditDTO::Struct>> {
+pub(crate) fn Fn(Value:&Value) -> Option<Vec<TextEditDTO::DTOTextEdit>> {
 	Value
 		.as_array()?
 		.iter()
@@ -11,14 +11,14 @@ pub(crate) fn Fn(Value:&Value) -> Option<Vec<TextEditDTO::Struct>> {
 			let (StartLine, StartColumn, EndLine, EndColumn) =
 				FlatRange::Fn(Object.get("range")?)?;
 
-			Some(TextEditDTO::Struct {
+			Some(TextEditDTO::DTOTextEdit {
 				NewText:Object
 					.get("newText")
 					.or_else(|| Object.get("text"))?
 					.as_str()?
 					.to_string(),
 
-				Range:RangeDTO::Struct {
+				Range:RangeDTO::DTORange {
 					EndColumn,
 					EndLineNumber:EndLine,
 					StartColumn,

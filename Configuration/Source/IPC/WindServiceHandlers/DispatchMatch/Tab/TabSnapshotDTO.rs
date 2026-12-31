@@ -24,4 +24,4 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 use serde_json::{Value, json};
 
-use super::TabSnapshot::Struct as TabSnapshot;
+use super::TabSnapshot::TabTabSnapshot as TabSnapshot;

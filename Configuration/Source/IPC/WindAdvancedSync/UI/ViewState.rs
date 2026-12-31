@@ -1,6 +1,6 @@
 /// View state
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct UIViewState {
 	/// Zoom factor; `New` starts at 1.0.
 	pub zoom_level:f32,
 
@@ -22,10 +22,10 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-		WindAdvancedSync::UI::ViewState::Struct as ViewState,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
+		WindAdvancedSync::UI::ViewState::UIViewState as ViewState,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

@@ -11,7 +11,7 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 use super::{
 	Command::Command,
 	OutputChannelsReactor::OutputChannelsReactor,
-	Snapshot::Type as SnapshotMap,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
 };
 
 /// Bounded capacity of the output channels actor's command mailbox.
@@ -246,6 +246,6 @@ impl Handle {
 }
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	dev_log,
 };

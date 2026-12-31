@@ -14,7 +14,7 @@
 
 /// Aggregated health snapshot with score, findings and recovery count.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct HealthHealthMonitorRow {
 	/// Health score from 0 to 100 as last written by a health check.
 	pub health_score:f64,
 
@@ -22,7 +22,7 @@ pub struct Struct {
 	pub last_health_check:u64,
 
 	/// Findings that drove deductions in the last health check.
-	pub issues_detected:Vec<HealthIssue::Struct>,
+	pub issues_detected:Vec<HealthIssue::HealthHealthIssueRow>,
 
 	/// Number of automatic recovery attempts recorded.
 	pub recovery_attempts:u32,

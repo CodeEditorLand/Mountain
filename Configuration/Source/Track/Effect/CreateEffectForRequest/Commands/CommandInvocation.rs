@@ -13,7 +13,7 @@
 /// One parsed command invocation: the command id/args plus the Cocoon
 /// `ExtHostCommands` fallback shape the `VSCodeAPI/commands/executeCommand`
 /// tile produced.
-pub(crate) struct Struct {
+pub(crate) struct CommandsCommandInvocation {
 	/// Command id to execute.
 	pub(crate) CommandID:String,
 

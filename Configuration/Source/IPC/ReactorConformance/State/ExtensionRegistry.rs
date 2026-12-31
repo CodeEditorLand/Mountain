@@ -26,8 +26,8 @@ pub fn Fn() -> Suite {
 		use tauri::Wry;
 
 		use crate::{
-			ApplicationState::State::ExtensionState::ExtensionRegistry::Struct as ExtensionRegistry,
-			Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
+			ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow as ExtensionRegistry,
+			Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 		use super::Check::Fn as Verify;

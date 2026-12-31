@@ -281,14 +281,14 @@ use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
 
 use crate::Model::Expression::{
-	Arithmetic::Enum as Arithmetic,
-	Comparison::Enum as Comparison,
-	Expression::Enum as Expression,
-	Intrinsic::Enum as Intrinsic,
-	Logic::Enum as Logic,
+	Arithmetic::ExpressionArithmetic as Arithmetic,
+	Comparison::ExpressionComparison as Comparison,
+	Expression::ExpressionExpression as Expression,
+	Intrinsic::ExpressionIntrinsic as Intrinsic,
+	Logic::ExpressionLogic as Logic,
 };
 use super::super::{
-	Contract::Context::Struct as Context,
+	Contract::Context::ContractContextRow as Context,
 	Operation::Argument::Fn as Argument_,
 	Type::Snake::Fn as Snake,
 };

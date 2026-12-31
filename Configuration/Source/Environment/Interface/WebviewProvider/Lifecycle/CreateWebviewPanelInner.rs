@@ -16,7 +16,7 @@ pub(crate) async fn Fn(
 	panel_options_value:Value,
 
 	content_options_value:Value,
-) -> Result<String, Error_Common::Enum> {
+) -> Result<String, Error_Common::ErrorCommon> {
 	let handle = Hosted::Identity::UUID::Mint();
 
 	let ExtensionIdentifier = M!(extension_data_value
@@ -40,11 +40,11 @@ pub(crate) async fn Fn(
 
 	let state = WebviewStateDTO {
 		ContentOptions:{
-			let Eliminated:Webview::DTO::Struct = serde_json::from_value(
+			let Eliminated:Webview::DTO::WebviewDTORow = serde_json::from_value(
 				content_options_value.clone(),
 			)
 			.map_err(|error| {
-				Error_Common::Enum::InvalidArgument {
+				Error_Common::ErrorCommon::InvalidArgument {
 					ArgumentName:"ContentOptions".into(),
 					Reason:error.to_string(),
 				}
@@ -161,7 +161,7 @@ pub(crate) async fn Fn(
 			error
 		);
 
-		Error_Common::Enum::UserInterfaceInteraction {
+		Error_Common::ErrorCommon::UserInterfaceInteraction {
 			Reason:error.to_string(),
 		}
 	})?;
@@ -239,7 +239,7 @@ pub(crate) async fn Fn(
 			json!({ "Handle": handle.clone(), "Title": title_clone, "ViewType": view_type.clone() }),
 		)
 		.map_err(|error| {
-			Error_Common::Enum::IPCError { Description:format!("Failed to emit Webview creation event: {}", error) }
+			Error_Common::ErrorCommon::IPCError { Description:format!("Failed to emit Webview creation event: {}", error) }
 		})?;
 
 	Ok(handle)
@@ -250,7 +250,7 @@ use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 
 use crate::{
-	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	Binary::Build::Support::WebviewNative,
 	dev_log,
 };

@@ -27,4 +27,4 @@ fn Fn() {
 	);
 }
 
-use super::super::Struct as CertificateManager;
+use super::super::CertificateManagerCertificateManager as CertificateManager;

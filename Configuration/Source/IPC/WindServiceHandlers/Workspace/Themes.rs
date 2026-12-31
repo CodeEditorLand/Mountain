@@ -68,6 +68,6 @@ use crate::{
 		ThemesList::Fn as ThemesList,
 		ThemesSet::Fn as ThemesSet,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

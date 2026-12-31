@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::AddOrUpdate: AddOrUpdate
 
-impl Struct {
+impl SurfaceOutputChannels {
 	/// Adds or updates an output channel.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn AddOrUpdate(&self, id:String, channel:OutputChannelStateDTO) {
@@ -29,8 +29,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-		State::FeatureState::Surface::OutputChannels::Struct,
+		DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
+		State::FeatureState::Surface::OutputChannels::SurfaceOutputChannels,
 	},
 	dev_log,
 };

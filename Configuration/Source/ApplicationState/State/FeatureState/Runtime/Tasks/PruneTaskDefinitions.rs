@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::PruneTaskDefinitions: PruneTaskDefinitions
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
 	pub(crate) fn PruneTaskDefinitions(&self) {
@@ -39,7 +39,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
 	///
@@ -63,7 +63,7 @@ use serde_json::Value;
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Tasks::{
 		MaxRetainedDefinitions::Const as MaxRetainedDefinitions,
-		Struct,
+		RuntimeTasksRow,
 	},
 	dev_log,
 };

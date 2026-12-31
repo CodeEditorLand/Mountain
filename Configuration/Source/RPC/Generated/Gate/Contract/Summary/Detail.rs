@@ -1,8 +1,8 @@
 //! # LibraryMountain::RPC::Generated::Gate::Contract::Summary::Detail: one-line gate detail
 
-use super::Struct;
+use super::ContractSummaryRow;
 
-impl Struct {
+impl ContractSummaryRow {
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {
 		format!(

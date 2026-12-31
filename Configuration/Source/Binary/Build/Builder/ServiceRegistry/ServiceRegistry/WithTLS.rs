@@ -9,7 +9,7 @@
 //!
 //! - Certificates are provisioned on demand, not at construction.
 
-impl Struct {
+impl ServiceRegistryServiceRegistry {
 	/// Create a new ServiceRegistry instance with TLS support
 	///
 	/// # Parameters
@@ -38,8 +38,8 @@ use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 
-use super::Struct;
+use super::ServiceRegistryServiceRegistry;
 use crate::{
-	Binary::Build::Support::CertificateManager::CertificateManager::Struct as CertificateManager,
+	Binary::Build::Support::CertificateManager::CertificateManager::CertificateManagerCertificateManager as CertificateManager,
 	dev_log,
 };

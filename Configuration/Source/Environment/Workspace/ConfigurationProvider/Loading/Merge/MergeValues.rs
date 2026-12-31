@@ -46,7 +46,7 @@ pub(crate) fn Fn_With(Base:&mut Value, Overlay:Value, Overwrite:bool) {
 use std::{path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::{Duration, Instant}};
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
@@ -55,11 +55,11 @@ use tauri::Manager;
 
 use crate::{
 	ApplicationState::DTO::Workspace::{
-		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	},
 	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 use self::Fn as MergeValues;

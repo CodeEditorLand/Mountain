@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetGlobalMementoValueWithTarget: SetGlobalMementoValueWithTarget
 
-impl Struct {
+impl StateConfigurationState {
 	/// Writes a global memento value and records `Target` metadata, emitting
 	/// the scoped change events with `External: false`.
 	pub async fn SetGlobalMementoValueWithTarget(
@@ -25,8 +25,8 @@ impl Struct {
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Scope::Enum as MementoScope,
+		Scope::MementoChangeScopeEnum as MementoScope,
 		Target::Enum as MementoTarget,
 	},
-	Struct,
+	StateConfigurationState,
 };

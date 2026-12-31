@@ -33,10 +33,10 @@ pub fn Fn() -> Suite {
 				Internal::Persistence::MementoStore,
 				State::ConfigurationState::{
 					ReactorMemento::Handle::Handle as MementoHandle,
-					Struct as ConfigurationState,
+					StateConfigurationState as ConfigurationState,
 				},
 			},
-			IPC::ReactorConformance::Runtime::{Run, TempDir},
+			IPC::ReactorConformance::Runtime::{Run, TempDirectory},
 		};
 		use super::Check::Fn as Verify;
 
@@ -754,7 +754,7 @@ pub fn Fn() -> Suite {
 							for Index in 0..16u32 {
 								let Shared = Handle.clone();
 
-								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 									Shared
 										.SetValue(
 											format!("key{Index}"),
@@ -796,7 +796,7 @@ pub fn Fn() -> Suite {
 					"Mementos::Persistence",
 					Family,
 					|| {
-						let Dir = TempDir::Fn("mementos");
+						let Dir = TempDirectory::Fn("mementos");
 
 						Run(async move {
 							let Path = Dir.join("global.json");

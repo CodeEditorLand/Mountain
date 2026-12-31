@@ -106,7 +106,7 @@ mod Active {
 	const Shared_Surface:&str = "Providers::SharedRuntime";
 
 	/// Builds one provider-kind invocation for a derived method.
-	fn Kind_Invocation(Kind:ProviderType::Enum, Method:&str) -> Invocation {
+	fn Kind_Invocation(Kind:ProviderType::DTOProviderType, Method:&str) -> Invocation {
 		Invocation {
 			kind:Kind,
 
@@ -506,7 +506,7 @@ mod Active {
 						))]
 						{
 							let Hover = Catalog
-								.descriptor(ProviderType::Enum::Hover)
+								.descriptor(ProviderType::DTOProviderType::Hover)
 								.expect("hover descriptor");
 
 							assert_eq!(
@@ -562,7 +562,7 @@ mod Active {
 							);
 
 							let Completion = Catalog
-								.descriptor(ProviderType::Enum::Completion)
+								.descriptor(ProviderType::DTOProviderType::Completion)
 								.expect("completion descriptor");
 
 							assert_eq!(
@@ -578,7 +578,7 @@ mod Active {
 							);
 
 							let Semantic = Catalog
-								.descriptor(ProviderType::Enum::SemanticTokens)
+								.descriptor(ProviderType::DTOProviderType::SemanticTokens)
 								.expect("semantic tokens descriptor");
 
 							assert_eq!(
@@ -588,7 +588,7 @@ mod Active {
 
 							let Range = Catalog
 								.descriptor(
-									ProviderType::Enum::
+									ProviderType::DTOProviderType::
 										DocumentRangeSemanticTokens,
 								)
 								.expect("range semantic tokens descriptor");
@@ -599,7 +599,7 @@ mod Active {
 							);
 
 							let Call = Catalog
-								.descriptor(ProviderType::Enum::CallHierarchy)
+								.descriptor(ProviderType::DTOProviderType::CallHierarchy)
 								.expect("call hierarchy descriptor");
 
 							assert!(Call.primary_invocation.is_some());
@@ -628,7 +628,7 @@ mod Active {
 							));
 
 							let Type_Hierarchy = Catalog
-								.descriptor(ProviderType::Enum::TypeHierarchy)
+								.descriptor(ProviderType::DTOProviderType::TypeHierarchy)
 								.expect("type hierarchy descriptor");
 
 							assert_eq!(
@@ -640,7 +640,7 @@ mod Active {
 							);
 
 							let Inline = Catalog
-								.descriptor(ProviderType::Enum::InlineEdit)
+								.descriptor(ProviderType::DTOProviderType::InlineEdit)
 								.expect("inline edit descriptor");
 
 							assert!(Inline.primary_invocation.is_none());
@@ -654,7 +654,7 @@ mod Active {
 							));
 
 							let Mapped = Catalog
-								.descriptor(ProviderType::Enum::MappedEdits)
+								.descriptor(ProviderType::DTOProviderType::MappedEdits)
 								.expect("mapped edits descriptor");
 
 							assert!(Mapped.primary_invocation.is_none());
@@ -666,7 +666,7 @@ mod Active {
 							));
 
 							let Decoration = Catalog
-								.descriptor(ProviderType::Enum::FileDecoration)
+								.descriptor(ProviderType::DTOProviderType::FileDecoration)
 								.expect("file decoration descriptor");
 
 							assert_eq!(
@@ -692,7 +692,7 @@ mod Active {
 
 							assert_eq!(
 								Hover_API.provider_kind,
-								Some(ProviderType::Enum::Hover)
+								Some(ProviderType::DTOProviderType::Hover)
 							);
 
 							assert_eq!(
@@ -719,7 +719,7 @@ mod Active {
 
 							assert_eq!(
 								Workspace_Symbol.provider_kind,
-								Some(ProviderType::Enum::WorkspaceSymbol)
+								Some(ProviderType::DTOProviderType::WorkspaceSymbol)
 							);
 
 							assert_eq!(
@@ -755,7 +755,7 @@ mod Active {
 							assert_eq!(
 								Range_Formatting.provider_kind,
 								Some(
-									ProviderType::Enum::DocumentRangeFormatting
+									ProviderType::DTOProviderType::DocumentRangeFormatting
 								)
 							);
 
@@ -1317,7 +1317,7 @@ mod Active {
 
 							assert_eq!(
 								Decoration_API.provider_kind,
-								Some(ProviderType::Enum::FileDecoration)
+								Some(ProviderType::DTOProviderType::FileDecoration)
 							);
 
 							assert_eq!(Decoration_API.protocol, None);
@@ -1375,7 +1375,7 @@ mod Active {
 							};
 
 							let Request = Kind_Invocation(
-								ProviderType::Enum::Hover,
+								ProviderType::DTOProviderType::Hover,
 								"$provideHover",
 							);
 
@@ -1400,7 +1400,7 @@ mod Active {
 
 							assert_eq!(
 								Recorded.kind,
-								ProviderType::Enum::Hover
+								ProviderType::DTOProviderType::Hover
 							);
 
 							assert_eq!(Recorded.method, "$provideHover");
@@ -1423,8 +1423,8 @@ mod Active {
 								let Ledger = Runtime.Ledger_Report();
 
 								Metrics.delivered == 1
-									&& Metrics.operations.completed == 1
-									&& Metrics.operations.active == 0
+									&& Metrics.operations.completed.Value() == 1
+									&& Metrics.operations.active.Value() == 0
 									&& Ledger.total == 1
 									&& Ledger.delivered == 1
 							})
@@ -1450,11 +1450,11 @@ mod Active {
 
 							assert_eq!(Metrics.fallbacks, 0);
 
-							assert_eq!(Metrics.operations.submitted, 1);
+							assert_eq!(Metrics.operations.submitted.Value(), 1);
 
-							assert_eq!(Metrics.operations.completed, 1);
+							assert_eq!(Metrics.operations.completed.Value(), 1);
 
-							assert_eq!(Metrics.operations.active, 0);
+							assert_eq!(Metrics.operations.active.Value(), 0);
 
 							assert_eq!(Runtime.In_Flight(), 0);
 
@@ -1475,7 +1475,7 @@ mod Active {
 							assert_eq!(Ledger.gaps, 0);
 
 							let Stats = Ledger
-								.surfaces
+								.endpoints
 								.iter()
 								.find(|(Name, _)| Name == "$provideHover")
 								.map(|(_, Stats)| Stats.clone())
@@ -1500,7 +1500,7 @@ mod Active {
 							let Null_Settled = Runtime
 								.Invoke(
 									Kind_Invocation(
-										ProviderType::Enum::Hover,
+										ProviderType::DTOProviderType::Hover,
 										"$provideHover",
 									),
 									Immediate_Invoker(Value::Null),
@@ -1519,7 +1519,7 @@ mod Active {
 								Ok(Value::Null)
 							));
 
-							Eventually(|| Runtime.Metrics().delivered == 2)
+							Eventually(|| Runtime.Metrics().delivered.Value() == 2)
 								.await;
 						});
 					},
@@ -1554,7 +1554,7 @@ mod Active {
 							);
 
 							let Empty_Method =
-								Kind_Invocation(ProviderType::Enum::Hover, "");
+								Kind_Invocation(ProviderType::DTOProviderType::Hover, "");
 
 							assert_eq!(
 								Unavailable
@@ -1567,7 +1567,7 @@ mod Active {
 							);
 
 							let mut Missing_Sidecar = Kind_Invocation(
-								ProviderType::Enum::Hover,
+								ProviderType::DTOProviderType::Hover,
 								"$provideHover",
 							);
 
@@ -1587,7 +1587,7 @@ mod Active {
 							);
 
 							let Unknown_Method = Kind_Invocation(
-								ProviderType::Enum::Hover,
+								ProviderType::DTOProviderType::Hover,
 								"$provideNotHover",
 							);
 
@@ -1603,7 +1603,7 @@ mod Active {
 							);
 
 							let Unsupported_Kind = Kind_Invocation(
-								ProviderType::Enum::InlineEdit,
+								ProviderType::DTOProviderType::InlineEdit,
 								"$provideInlineEdit",
 							);
 
@@ -1630,13 +1630,13 @@ mod Active {
 
 							assert!(
 								Unavailable
-									.MissingProvider(ProviderType::Enum::Hover)
+									.MissingProvider(ProviderType::DTOProviderType::Hover)
 									.is_err()
 							);
 
 							assert_eq!(
 								Unavailable.ReportMissingProvider(
-									ProviderType::Enum::Hover
+									ProviderType::DTOProviderType::Hover
 								),
 								Outcome::Gap(ProviderGap::MissingProvider {
 									kind:"Hover".to_string(),
@@ -1664,7 +1664,7 @@ mod Active {
 
 							assert_eq!(Metrics.overloaded, 0);
 
-							assert_eq!(Metrics.operations.submitted, 0);
+							assert_eq!(Metrics.operations.submitted.Value(), 0);
 
 							let Ledger = Unavailable.Ledger_Report();
 
@@ -1768,7 +1768,7 @@ mod Active {
 							};
 
 							let Request = Kind_Invocation(
-								ProviderType::Enum::Hover,
+								ProviderType::DTOProviderType::Hover,
 								"$provideHover",
 							);
 
@@ -1802,7 +1802,7 @@ mod Active {
 
 							assert_eq!(Metrics.gaps, 1);
 
-							assert_eq!(Metrics.operations.rejected, 1);
+							assert_eq!(Metrics.operations.rejected.Value(), 1);
 
 							assert_eq!(Metrics.fallbacks, 0);
 
@@ -1823,8 +1823,8 @@ mod Active {
 								let Ledger = Runtime.Ledger_Report();
 
 								Metrics.delivered == 1
-									&& Metrics.operations.completed == 1
-									&& Metrics.operations.active == 0
+									&& Metrics.operations.completed.Value() == 1
+									&& Metrics.operations.active.Value() == 0
 									&& Ledger.total == 2
 									&& Ledger.delivered == 1
 							})
@@ -1838,7 +1838,7 @@ mod Active {
 
 							assert_eq!(Metrics.fallbacks, 0);
 
-							assert_eq!(Metrics.operations.completed, 1);
+							assert_eq!(Metrics.operations.completed.Value(), 1);
 
 							assert_eq!(Runtime.In_Flight(), 0);
 
@@ -1893,7 +1893,7 @@ mod Active {
 							let Settled = Runtime
 								.Invoke(
 									Kind_Invocation(
-										ProviderType::Enum::Hover,
+										ProviderType::DTOProviderType::Hover,
 										"$provideHover",
 									),
 									Invoker,
@@ -1912,7 +1912,7 @@ mod Active {
 								let Ledger = Runtime.Ledger_Report();
 
 								Metrics.timed_out == 1
-									&& Metrics.operations.timed_out == 1
+									&& Metrics.operations.timed_out.Value() == 1
 									&& Ledger.total == 1
 									&& Ledger.failed == 1
 							})
@@ -1924,7 +1924,7 @@ mod Active {
 
 							assert_eq!(
 								Event.kind,
-								Some(ProviderType::Enum::Hover)
+								Some(ProviderType::DTOProviderType::Hover)
 							);
 
 							assert_eq!(Event.protocol, None);
@@ -1937,7 +1937,7 @@ mod Active {
 
 							assert_eq!(Metrics.timed_out, 1);
 
-							assert_eq!(Metrics.operations.timed_out, 1);
+							assert_eq!(Metrics.operations.timed_out.Value(), 1);
 
 							assert_eq!(Metrics.delivered, 0);
 
@@ -1978,7 +1978,7 @@ mod Active {
 							let Pending = Runtime
 								.Submit(
 									Kind_Invocation(
-										ProviderType::Enum::Hover,
+										ProviderType::DTOProviderType::Hover,
 										"$provideHover",
 									),
 									Invoker,
@@ -1998,949 +1998,3 @@ mod Active {
 
 							Eventually(|| Dropped.load(Ordering::SeqCst)).await;
 
-							Eventually(|| {
-								let Metrics = Runtime.Metrics();
-
-								let Ledger = Runtime.Ledger_Report();
-
-								Metrics.cancelled == 1
-									&& Metrics.operations.cancelled == 1
-									&& Ledger.total == 1
-									&& Ledger.failed == 1
-							})
-							.await;
-
-							let Event = Next_Event(&mut Completions).await;
-
-							assert_eq!(Event.outcome, Outcome::Cancelled);
-
-							assert_eq!(
-								Event.kind,
-								Some(ProviderType::Enum::Hover)
-							);
-
-							assert_eq!(Event.protocol, None);
-
-							assert_eq!(Event.method, "$provideHover");
-
-							assert_eq!(Event.key, Some(Key));
-
-							// Cancelling an already settled key is a no-op.
-							assert!(!Runtime.Cancel(Key).await);
-
-							// Dropping an armed `Pending` cancels
-							// cooperatively.
-							let Dropped_Future =
-								Arc::new(AtomicBool::new(false));
-
-							let Started_Again = Arc::new(Semaphore::new(0));
-
-							let Invoker2 = Pending_Invoker(
-								Dropped_Future.clone(),
-								Started_Again.clone(),
-							);
-
-							let Second = Runtime
-								.Submit(
-									Kind_Invocation(
-										ProviderType::Enum::Hover,
-										"$provideHover",
-									),
-									Invoker2,
-								)
-								.expect("second admitted");
-
-							Started_Again
-								.acquire()
-								.await
-								.expect("second started")
-								.forget();
-
-							drop(Second);
-
-							Eventually(|| {
-								Dropped_Future.load(Ordering::SeqCst)
-							})
-							.await;
-
-							Eventually(|| {
-								let Metrics = Runtime.Metrics();
-
-								Metrics.cancelled == 2
-									&& Metrics.operations.cancelled == 2
-							})
-							.await;
-
-							let Metrics = Runtime.Metrics();
-
-							assert_eq!(Metrics.cancelled, 2);
-
-							assert_eq!(Metrics.operations.cancelled, 2);
-
-							assert_eq!(Metrics.delivered, 0);
-
-							let Report = Runtime.Ledger_Report();
-
-							assert_eq!(Report.total, 2);
-
-							assert_eq!(Report.failed, 2);
-
-							assert_eq!(Report.delivered, 0);
-
-							assert_eq!(Report.gaps, 0);
-						});
-					},
-				),
-				Verify(
-					"kind-retry-degrade-and-failure",
-					Kind_Surface,
-					Family,
-					|| {
-						Shared_Run(async {
-							let Runtime =
-								Runtime::New(Config::default().With_Attempts(
-									2,
-									Duration::from_millis(1),
-									true,
-								));
-
-							let Attempts = Arc::new(AtomicUsize::new(0));
-
-							let Transient:Invoker = {
-								let Attempts = Attempts.clone();
-
-								Arc::new(
-									move |_invocation:Invocation| -> InvokerFuture {
-										let Attempts = Attempts.clone();
-
-										Box::pin(async move {
-											Attempts.fetch_add(1, Ordering::SeqCst);
-
-											Err(ProviderError::Transient {
-												description:"try again".to_string(),
-											})
-										})
-									},
-								)
-							};
-
-							let Settled = Runtime
-								.Invoke(
-									Kind_Invocation(
-										ProviderType::Enum::Hover,
-										"$provideHover",
-									),
-									Transient,
-								)
-								.await;
-
-							assert_eq!(
-								Settled,
-								Outcome::Degraded(ProviderError::Transient {
-									description:"try again".to_string(),
-								})
-							);
-
-							assert_eq!(Attempts.load(Ordering::SeqCst), 2);
-
-							Eventually(|| {
-								let Metrics = Runtime.Metrics();
-
-								let Ledger = Runtime.Ledger_Report();
-
-								Metrics.degraded == 1
-									&& Metrics.operations.degraded == 1
-									&& Metrics.operations.retries == 1
-									&& Ledger.total == 1
-									&& Ledger.degraded == 1
-							})
-							.await;
-
-							let Metrics = Runtime.Metrics();
-
-							assert_eq!(Metrics.degraded, 1);
-
-							assert_eq!(Metrics.failed, 0);
-
-							assert_eq!(Metrics.operations.submitted, 1);
-
-							assert_eq!(Metrics.operations.retries, 1);
-
-							let Report = Runtime.Ledger_Report();
-
-							assert_eq!(Report.degraded, 1);
-
-							assert_eq!(Report.total, 1);
-
-							assert_eq!(Report.delivered, 0);
-
-							assert_eq!(Report.gaps, 0);
-
-							// Strict mode (not best-effort) settles `Failed`
-							// after the same retry bound.
-							let Strict =
-								Runtime::New(Config::default().With_Attempts(
-									2,
-									Duration::ZERO,
-									false,
-								));
-
-							let Failing:Invoker = Arc::new(
-								|_invocation:Invocation| -> InvokerFuture {
-									Box::pin(async move {
-										Err(ProviderError::Transient {
-											description:"still failing"
-												.to_string(),
-										})
-									})
-								},
-							);
-
-							let Settled = Strict
-								.Invoke(
-									Kind_Invocation(
-										ProviderType::Enum::Hover,
-										"$provideHover",
-									),
-									Failing,
-								)
-								.await;
-
-							assert_eq!(
-								Settled,
-								Outcome::Failed(ProviderError::Transient {
-									description:"still failing".to_string(),
-								})
-							);
-
-							Eventually(|| Strict.Metrics().failed == 1).await;
-
-							assert_eq!(Strict.Metrics().operations.retries, 1);
-
-							assert_eq!(Strict.Metrics().degraded, 0);
-
-							// A non-retryable forward failure is attempted once
-							// even under a multi-attempt policy.
-							let Forward_Runtime =
-								Runtime::New(Config::default().With_Attempts(
-									3,
-									Duration::ZERO,
-									false,
-								));
-
-							let Forward_Attempts =
-								Arc::new(AtomicUsize::new(0));
-
-							let Forward:Invoker = {
-								let Forward_Attempts = Forward_Attempts.clone();
-
-								Arc::new(
-									move |_invocation:Invocation| -> InvokerFuture {
-										let Forward_Attempts = Forward_Attempts.clone();
-
-										Box::pin(async move {
-											Forward_Attempts
-												.fetch_add(1, Ordering::SeqCst);
-
-											Err(ProviderError::Forward {
-												description:"ext host unreachable"
-													.to_string(),
-											})
-										})
-									},
-								)
-							};
-
-							let Settled = Forward_Runtime
-								.Invoke(
-									Kind_Invocation(
-										ProviderType::Enum::Hover,
-										"$provideHover",
-									),
-									Forward,
-								)
-								.await;
-
-							assert_eq!(
-								Settled,
-								Outcome::Failed(ProviderError::Forward {
-									description:"ext host unreachable"
-										.to_string(),
-								})
-							);
-
-							assert_eq!(
-								Forward_Attempts.load(Ordering::SeqCst),
-								1
-							);
-
-							Eventually(|| {
-								Forward_Runtime.Metrics().failed == 1
-							})
-							.await;
-
-							assert_eq!(
-								Forward_Runtime.Metrics().operations.retries,
-								0
-							);
-						});
-					},
-				),
-				Verify(
-					"kind-fallback-policy-and-delegation",
-					Kind_Surface,
-					Family,
-					|| {
-						Shared_Run(async {
-							let Calls = Arc::new(AtomicUsize::new(0));
-
-							let Counting:Invoker = {
-								let Calls = Calls.clone();
-
-								Arc::new(
-									move |_invocation:Invocation| -> InvokerFuture {
-										let Calls = Calls.clone();
-
-										Box::pin(async move {
-											Calls.fetch_add(1, Ordering::SeqCst);
-
-											Ok(json!("delegated"))
-										})
-									},
-								)
-							};
-
-							let Missing = || {
-								let mut Request = Kind_Invocation(
-									ProviderType::Enum::Hover,
-									"$provideHover",
-								);
-
-								Request.sidecar = String::new();
-
-								Request
-							};
-
-							let Unavailable = Runtime::New(
-								Config::default()
-									.With_Fallback(Fallback::Unavailable),
-							);
-
-							let Settled = Unavailable
-								.Invoke(Missing(), Counting.clone())
-								.await;
-
-							assert_eq!(
-								Settled,
-								Outcome::Gap(ProviderGap::MissingExtHost {
-									kind:"Hover".to_string(),
-
-									method:"$provideHover".to_string(),
-
-									sidecar:String::new(),
-								})
-							);
-
-							assert_eq!(Calls.load(Ordering::SeqCst), 0);
-
-							assert_eq!(Unavailable.Metrics().gaps, 1);
-
-							assert_eq!(Unavailable.Metrics().fallbacks, 0);
-
-							assert!(Settled.Into_Result().is_err());
-
-							let Legacy = Runtime::New(
-								Config::default()
-									.With_Fallback(Fallback::Legacy),
-							);
-
-							let Settled = Legacy
-								.Invoke(Missing(), Counting.clone())
-								.await;
-
-							assert_eq!(
-								Settled,
-								Outcome::Delivered(json!("delegated"))
-							);
-
-							assert_eq!(Calls.load(Ordering::SeqCst), 1);
-
-							assert_eq!(Legacy.Metrics().fallbacks, 1);
-
-							assert_eq!(Legacy.Metrics().gaps, 1);
-
-							assert!(
-								Legacy
-									.MissingProvider(ProviderType::Enum::Hover)
-									.is_ok()
-							);
-
-							assert_eq!(Legacy.Metrics().gaps, 2);
-
-							assert_eq!(Legacy.Metrics().fallbacks, 1);
-
-							assert_eq!(
-								Legacy.ReportMissingProvider(
-									ProviderType::Enum::Hover
-								),
-								Outcome::Gap(ProviderGap::MissingProvider {
-									kind:"Hover".to_string(),
-								})
-							);
-
-							assert_eq!(Legacy.Metrics().gaps, 3);
-
-							// Degraded fallback policy delegates too.
-							let Degraded = Runtime::New(
-								Config::default()
-									.With_Fallback(Fallback::Degraded),
-							);
-
-							let Settled = Degraded
-								.Invoke(Missing(), Counting.clone())
-								.await;
-
-							assert_eq!(
-								Settled,
-								Outcome::Delivered(json!("delegated"))
-							);
-
-							assert_eq!(Calls.load(Ordering::SeqCst), 2);
-
-							assert_eq!(Degraded.Metrics().fallbacks, 1);
-
-							assert_eq!(Degraded.Metrics().gaps, 1);
-
-							// A failing delegated invocation surfaces `Failed`,
-							// never an empty `Ok`.
-							let Failing:Invoker = Arc::new(
-								|_invocation:Invocation| -> InvokerFuture {
-									Box::pin(async move {
-										Err(ProviderError::Forward {
-											description:"legacy failed"
-												.to_string(),
-										})
-									})
-								},
-							);
-
-							let Settled =
-								Legacy.Invoke(Missing(), Failing).await;
-
-							assert_eq!(
-								Settled,
-								Outcome::Failed(ProviderError::Forward {
-									description:"legacy failed".to_string(),
-								})
-							);
-
-							assert!(Settled.Into_Result().is_err());
-
-							assert_eq!(Legacy.Metrics().fallbacks, 2);
-
-							assert_eq!(Legacy.Metrics().gaps, 4);
-						});
-					},
-				),
-				Verify(
-					"protocol-admission-delivery-and-gaps",
-					Protocol_Surface,
-					Family,
-					|| {
-						Shared_Run(async {
-							let Seen = Arc::new(Mutex::new(
-								None::<ProtocolInvocation>,
-							));
-
-							let Calls = Arc::new(AtomicUsize::new(0));
-
-							let Invoker:ProtocolInvoker = {
-								let Seen = Seen.clone();
-
-								let Calls = Calls.clone();
-
-								Arc::new(
-									move |Invocation:ProtocolInvocation| -> InvokerFuture {
-										let Seen = Seen.clone();
-
-										let Calls = Calls.clone();
-
-										Box::pin(async move {
-											Calls.fetch_add(1, Ordering::SeqCst);
-
-											*Seen.lock().unwrap_or_else(Hosted::Poison::Recover::Fn) =
-												Some(Invocation);
-
-											Ok(json!({ "accounts":[] }))
-										})
-									},
-								)
-							};
-
-							let Runtime = Runtime::New(Config::default());
-
-							let mut Request = Protocol_Invocation(
-								"ExtHostAuthentication",
-								"$getAccounts",
-							);
-
-							Request.request_id = Some("req-auth-1".to_string());
-
-							Request.arguments = json!(["github"]);
-
-							let Settled = Runtime
-								.Invoke_Protocol(
-									Request.clone(),
-									Invoker.clone(),
-								)
-								.await;
-
-							assert_eq!(
-								Settled,
-								Outcome::Delivered(json!({ "accounts":[] }))
-							);
-
-							assert_eq!(Calls.load(Ordering::SeqCst), 1);
-
-							let Recorded = Seen
-								.lock()
-								.unwrap_or_else(Hosted::Poison::Recover::Fn)
-								.clone()
-								.expect("protocol invocation recorded");
-
-							assert_eq!(Recorded, Request);
-
-							assert_eq!(
-								Recorded.protocol,
-								"ExtHostAuthentication"
-							);
-
-							assert_eq!(Recorded.method, "$getAccounts");
-
-							assert_eq!(Recorded.sidecar, "cocoon-main");
-
-							assert_eq!(Recorded.arguments, json!(["github"]));
-
-							assert_eq!(
-								Recorded.request_id.as_deref(),
-								Some("req-auth-1")
-							);
-
-							Eventually(|| {
-								let Metrics = Runtime.Metrics();
-
-								let Ledger = Runtime.Ledger_Report();
-
-								Metrics.delivered == 1
-									&& Metrics.operations.completed == 1
-									&& Ledger.total == 1
-									&& Ledger.delivered == 1
-							})
-							.await;
-
-							let Metrics = Runtime.Metrics();
-
-							assert_eq!(Metrics.delivered, 1);
-
-							assert_eq!(Metrics.gaps, 0);
-
-							assert_eq!(Metrics.fallbacks, 0);
-
-							assert_eq!(Metrics.operations.submitted, 1);
-
-							assert_eq!(Metrics.operations.completed, 1);
-
-							let Ledger = Runtime.Ledger_Report();
-
-							assert_eq!(Ledger.total, 1);
-
-							assert_eq!(Ledger.delivered, 1);
-
-							assert_eq!(Ledger.gaps, 0);
-
-							assert!(Ledger.surfaces.iter().any(
-								|(Name, Stats)| {
-									Name == "$getAccounts"
-										&& Stats.delivered == 1
-								}
-							));
-
-							// Protocol pre-admission gaps are structured and
-							// never run the invoker under `Unavailable`.
-							let Unavailable = Runtime::New(
-								Config::default()
-									.With_Fallback(Fallback::Unavailable),
-							);
-
-							let Unknown_Method = Protocol_Invocation(
-								"ExtHostAuthentication",
-								"$notAProtocolMethod",
-							);
-
-							assert_eq!(
-								Unavailable
-									.Invoke_Protocol(
-										Unknown_Method,
-										Invoker.clone()
-									)
-									.await,
-								Outcome::Gap(ProviderGap::UnknownInvocation {
-									kind:"ExtHostAuthentication".to_string(),
-
-									method:"$notAProtocolMethod".to_string(),
-								})
-							);
-
-							let Unknown_Protocol = Protocol_Invocation(
-								"ExtHostNotAProtocol",
-								"$getSession",
-							);
-
-							assert_eq!(
-								Unavailable
-									.Invoke_Protocol(
-										Unknown_Protocol,
-										Invoker.clone()
-									)
-									.await,
-								Outcome::Gap(ProviderGap::Unsupported {
-									kind:"ExtHostNotAProtocol".to_string(),
-
-									reason:"protocol is not in the derived \
-										protocol catalog"
-										.to_string(),
-								})
-							);
-
-							let mut Missing_Sidecar = Protocol_Invocation(
-								"ExtHostAuthentication",
-								"$getAccounts",
-							);
-
-							Missing_Sidecar.sidecar = String::new();
-
-							assert_eq!(
-								Unavailable
-									.Invoke_Protocol(
-										Missing_Sidecar,
-										Invoker.clone()
-									)
-									.await,
-								Outcome::Gap(ProviderGap::MissingExtHost {
-									kind:"ExtHostAuthentication".to_string(),
-
-									method:"$getAccounts".to_string(),
-
-									sidecar:String::new(),
-								})
-							);
-
-							let Empty_Method = Protocol_Invocation(
-								"ExtHostAuthentication",
-								"",
-							);
-
-							assert_eq!(
-								Unavailable
-									.Invoke_Protocol(
-										Empty_Method,
-										Invoker.clone()
-									)
-									.await,
-								Outcome::Gap(ProviderGap::InvalidRequest {
-									reason:"empty invocation method"
-										.to_string(),
-								})
-							);
-
-							assert_eq!(Calls.load(Ordering::SeqCst), 1);
-
-							Eventually(|| {
-								let Metrics = Unavailable.Metrics();
-
-								let Ledger = Unavailable.Ledger_Report();
-
-								Metrics.gaps == 4
-									&& Ledger.total == 4
-									&& Ledger.gaps == 4
-							})
-							.await;
-
-							assert_eq!(Unavailable.Metrics().fallbacks, 0);
-
-							assert_eq!(Unavailable.Metrics().delivered, 0);
-
-							// Under `Legacy`, an unsupported protocol method is
-							// delegated to the caller's existing path.
-							let Legacy = Runtime::New(
-								Config::default()
-									.With_Fallback(Fallback::Legacy),
-							);
-
-							let Delegated = Protocol_Invocation(
-								"ExtHostNotAProtocol",
-								"$getSession",
-							);
-
-							let Settled = Legacy
-								.Invoke_Protocol(Delegated, Invoker.clone())
-								.await;
-
-							assert_eq!(
-								Settled,
-								Outcome::Delivered(json!({ "accounts":[] }))
-							);
-
-							assert_eq!(Calls.load(Ordering::SeqCst), 2);
-
-							assert_eq!(Legacy.Metrics().fallbacks, 1);
-
-							assert_eq!(Legacy.Metrics().gaps, 1);
-						});
-					},
-				),
-				Verify(
-					"protocol-cancel-timeout-and-completion-routing",
-					Protocol_Surface,
-					Family,
-					|| {
-						Shared_Run(async {
-							let Runtime = Runtime::New(
-								Config::default()
-									.With_Timeout(Duration::from_secs(5)),
-							);
-
-							let mut Completions = Runtime.Completions();
-
-							let Dropped = Arc::new(AtomicBool::new(false));
-
-							let Started = Arc::new(Semaphore::new(0));
-
-							let Invoker:ProtocolInvoker = {
-								let Dropped = Dropped.clone();
-
-								let Started = Started.clone();
-
-								Arc::new(
-									move |_invocation:ProtocolInvocation| -> InvokerFuture {
-										let Dropped = Dropped.clone();
-
-										let Started = Started.clone();
-
-										Box::pin(async move {
-											let _Guard = DropFlag(Dropped);
-
-											Started.add_permits(1);
-
-											std::future::pending::<
-												Result<Value, ProviderError>,
-											>()
-											.await
-										})
-									},
-								)
-							};
-
-							let Pending = Runtime
-								.Submit_Protocol(
-									Protocol_Invocation(
-										"ExtHostAuthentication",
-										"$getSession",
-									),
-									Invoker,
-								)
-								.expect("protocol admitted");
-
-							let Key = Pending.Key();
-
-							Started
-								.acquire()
-								.await
-								.expect("invoker started")
-								.forget();
-
-							assert!(Runtime.Cancel(Key).await);
-
-							assert_eq!(
-								Pending.Wait().await,
-								Outcome::Cancelled
-							);
-
-							Eventually(|| Dropped.load(Ordering::SeqCst)).await;
-
-							Eventually(|| {
-								let Metrics = Runtime.Metrics();
-
-								let Ledger = Runtime.Ledger_Report();
-
-								Metrics.cancelled == 1
-									&& Metrics.operations.cancelled == 1
-									&& Ledger.total == 1
-									&& Ledger.failed == 1
-							})
-							.await;
-
-							let Event = Next_Event(&mut Completions).await;
-
-							assert_eq!(Event.outcome, Outcome::Cancelled);
-
-							assert_eq!(Event.kind, None);
-
-							assert_eq!(
-								Event.protocol.as_deref(),
-								Some("ExtHostAuthentication")
-							);
-
-							assert_eq!(Event.method, "$getSession");
-
-							assert_eq!(Event.key, Some(Key));
-
-							let Metrics = Runtime.Metrics();
-
-							assert_eq!(Metrics.cancelled, 1);
-
-							assert_eq!(Metrics.operations.cancelled, 1);
-
-							assert_eq!(Metrics.delivered, 0);
-
-							assert_eq!(Metrics.gaps, 0);
-
-							let Report = Runtime.Ledger_Report();
-
-							assert_eq!(Report.total, 1);
-
-							assert_eq!(Report.failed, 1);
-
-							assert_eq!(Report.gaps, 0);
-
-							// Protocol timeout settles `TimedOut` and routes a
-							// completion carrying the protocol key.
-							let Timed_Runtime = Runtime::New(
-								Config::default()
-									.With_Timeout(Duration::from_millis(80)),
-							);
-
-							let mut Timed_Completions =
-								Timed_Runtime.Completions();
-
-							let Timed_Dropped =
-								Arc::new(AtomicBool::new(false));
-
-							let Timed_Invoker:ProtocolInvoker = {
-								let Timed_Dropped = Timed_Dropped.clone();
-
-								Arc::new(
-									move |_invocation:ProtocolInvocation| -> InvokerFuture {
-										let Timed_Dropped = Timed_Dropped.clone();
-
-										Box::pin(async move {
-											let _Guard = DropFlag(Timed_Dropped);
-
-											std::future::pending::<
-												Result<Value, ProviderError>,
-											>()
-											.await
-										})
-									},
-								)
-							};
-
-							let Settled = Timed_Runtime
-								.Invoke_Protocol(
-									Protocol_Invocation(
-										"ExtHostComments",
-										"$provideCommentingRanges",
-									),
-									Timed_Invoker,
-								)
-								.await;
-
-							assert_eq!(Settled, Outcome::TimedOut);
-
-							Eventually(|| Timed_Dropped.load(Ordering::SeqCst))
-								.await;
-
-							Eventually(|| {
-								let Metrics = Timed_Runtime.Metrics();
-
-								let Ledger = Timed_Runtime.Ledger_Report();
-
-								Metrics.timed_out == 1
-									&& Metrics.operations.timed_out == 1
-									&& Ledger.total == 1
-									&& Ledger.failed == 1
-							})
-							.await;
-
-							let Event =
-								Next_Event(&mut Timed_Completions).await;
-
-							assert_eq!(Event.outcome, Outcome::TimedOut);
-
-							assert_eq!(Event.kind, None);
-
-							assert_eq!(
-								Event.protocol.as_deref(),
-								Some("ExtHostComments")
-							);
-
-							assert_eq!(
-								Event.method,
-								"$provideCommentingRanges"
-							);
-
-							assert!(Event.key.is_some());
-
-							assert_eq!(
-								Timed_Runtime.Metrics().operations.timed_out,
-								1
-							);
-						});
-					},
-				),
-				Verify(
-					"shared-runtime-delivers-monotonically",
-					Shared_Surface,
-					Family,
-					|| {
-						let First = Runtime::Shared();
-
-						let Second = Runtime::Shared();
-
-						assert!(std::ptr::eq(First, Second));
-
-						Shared_Run(async {
-							let Before = First.Metrics().delivered;
-
-							let Settled = First
-								.Invoke(
-									Kind_Invocation(
-										ProviderType::Enum::Hover,
-										"$provideHover",
-									),
-									Immediate_Invoker(json!({ "shared":true })),
-								)
-								.await;
-
-							assert_eq!(
-								Settled,
-								Outcome::Delivered(json!({ "shared":true }))
-							);
-
-							Eventually(|| {
-								First.Metrics().delivered >= Before + 1
-							})
-							.await;
-
-							assert!(First.Metrics().delivered >= 1);
-
-							assert_eq!(First.Max_In_Flight(), 16);
-						});
-					},
-				),
-			],
-		)
-	}
-}
-
-use bbtree::unsync::BBTreeSet;

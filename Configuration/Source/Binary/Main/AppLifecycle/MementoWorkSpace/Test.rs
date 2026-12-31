@@ -649,8 +649,8 @@ use serde_json::{Value, json};
 
 use super::{Boot, Fn as Enter, Path as WorkSpaceMementoPath};
 use crate::ApplicationState::{
-	DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	State::ApplicationState::Struct as ApplicationState,
+	DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
+	State::ApplicationState::StateApplicationState as ApplicationState,
 };
 
 use bbtree::unsync::BBTreeMap;

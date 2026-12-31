@@ -27,7 +27,7 @@ async fn Per_Sidecar_Order_Is_Fifo() {
 		proactor.submit(job("beta", &format!("b-{index}")));
 	}
 
-	wait_until(|| proactor.metrics().delivered == 8).await;
+	wait_until(|| proactor.metrics().delivered.Value() == 8).await;
 
 	let delivered = transport.delivered.lock().unwrap();
 
@@ -51,15 +51,15 @@ async fn Per_Sidecar_Order_Is_Fifo() {
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.submitted, 8);
+	assert_eq!(snapshot.submitted.Value(), 8);
 
-	assert_eq!(snapshot.delivered, 8);
+	assert_eq!(snapshot.delivered.Value(), 8);
 
-	assert_eq!(snapshot.pending, 0);
+	assert_eq!(snapshot.pending.Value(), 0);
 
-	assert_eq!(snapshot.dropped, 0);
+	assert_eq!(snapshot.dropped.Value(), 0);
 
-	assert_eq!(snapshot.failed, 0);
+	assert_eq!(snapshot.failed.Value(), 0);
 }
 
 #[tokio::test]
@@ -72,7 +72,7 @@ async fn Single_Sidecar_Retains_Submission_Order() {
 		proactor.submit(job("cocoon", &format!("m-{index}")));
 	}
 
-	wait_until(|| proactor.metrics().delivered == 8).await;
+	wait_until(|| proactor.metrics().delivered.Value() == 8).await;
 
 	assert_eq!(
 		transport.delivered_methods(),

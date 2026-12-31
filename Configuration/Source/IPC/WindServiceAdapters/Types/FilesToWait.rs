@@ -13,12 +13,12 @@
 
 /// `--wait` payload for one launcher wait request.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TypesFilesToWait {
 	/// Marker file URI used to signal launcher readiness.
 	pub wait_marker_file_uri:String,
 
 	/// Files whose close events the launcher waits on.
-	pub paths:Vec<FileToOpenOrCreate::Struct>,
+	pub paths:Vec<FileToOpenOrCreate::TypesFileToOpenOrCreate>,
 }
 
 use serde::{Deserialize, Serialize};

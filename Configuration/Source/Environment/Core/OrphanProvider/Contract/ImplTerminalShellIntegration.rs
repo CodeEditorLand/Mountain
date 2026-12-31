@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplTerminalShellIntegration: leaf
 
 #[async_trait]
-impl Terminal::ShellIntegration::Trait for MountainEnvironment {
+impl Terminal::ShellIntegration::TerminalShellIntegrationTrait for MountainEnvironment {
 	/// Registers a shell-integration provider for an existing terminal.
 	async fn RegisterShellIntegration(
 		&self,
@@ -11,9 +11,9 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if self.ApplicationState.Feature.Terminals.Get(TerminalID).is_none() {
-			return Err(Error_Common::Enum::FeatureNotAvailable {
+			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 				FeatureName:format!(
 					"Terminal::ShellIntegration::RegisterShellIntegration({})",
 					TerminalID
@@ -41,7 +41,7 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 		&self,
 
 		TerminalID:u64,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		if !self
 			.ApplicationState
 			.Feature
@@ -79,7 +79,7 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 		TerminalID:u64,
 
 		CommandLine:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self
 			.ApplicationState
 			.Feature
@@ -88,7 +88,7 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 			.ShellIntegrations
 			.Contains(&TerminalID.to_string())
 		{
-			return Err(Error_Common::Enum::FeatureNotAvailable {
+			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 				FeatureName:format!(
 					"Terminal::ShellIntegration::ExecuteCommand({}):not-registered",
 					TerminalID
@@ -99,7 +99,7 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 		let Some(Terminal) =
 			self.ApplicationState.Feature.Terminals.Get(TerminalID)
 		else {
-			return Err(Error_Common::Enum::FeatureNotAvailable {
+			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 				FeatureName:format!(
 					"Terminal::ShellIntegration::ExecuteCommand({})",
 					TerminalID
@@ -108,7 +108,7 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 		};
 
 		let Some(Sender) = Terminal.PTYInputTransmitter else {
-			return Err(Error_Common::Enum::FeatureNotAvailable {
+			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 				FeatureName:format!(
 					"Terminal::ShellIntegration::ExecuteCommand({}):no-input-channel",
 					TerminalID
@@ -117,7 +117,7 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 		};
 
 		Sender.send(format!("{}\r", CommandLine)).await.map_err(|Error| {
-			Error_Common::Enum::ExternalServiceError {
+			Error_Common::ErrorCommon::ExternalServiceError {
 				ServiceName:"terminal".to_string(),
 
 				Description:Error.to_string(),
@@ -133,8 +133,8 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 
 		TerminalID:u64,
 	) -> Result<
-		Option<Terminal::ShellIntegration::DTO::TerminalShellType::Enum>,
-		Error_Common::Enum,
+		Option<Terminal::ShellIntegration::DTO::TerminalShellType::DTOTerminalShellType>,
+		Error_Common::ErrorCommon,
 	> {
 		let Some(Terminal) =
 			self.ApplicationState.Feature.Terminals.Get(TerminalID)
@@ -164,7 +164,7 @@ use Common::{
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
 use super::super::Reconnect::ShellTypeOf::Fn as ShellTypeOf;

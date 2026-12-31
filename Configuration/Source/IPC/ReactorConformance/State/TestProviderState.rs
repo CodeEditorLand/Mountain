@@ -28,7 +28,7 @@ pub fn Fn() -> Suite {
 		use bbtree::unsync::BBTreeMap;
 
 		use crate::{
-			ApplicationState::State::TestProviderState::Struct as TestProviderState,
+			ApplicationState::State::TestProviderState::StateTestProviderState as TestProviderState,
 			Environment::TestProvider::{
 				TestControllerState,
 				TestResult,
@@ -60,7 +60,7 @@ pub fn Fn() -> Suite {
 		let Read = "TestProviderState::Read";
 
 		let Controller = |Identifier:&str, Label:&str, SideCar:Option<&str>| {
-			TestControllerState::Struct {
+			TestControllerState::TestProviderTestControllerState {
 				ControllerIdentifier:Identifier.to_string(),
 
 				Label:Label.to_string(),
@@ -77,12 +77,12 @@ pub fn Fn() -> Suite {
 		};
 
 		let QueuedRun = |Identifier:&str, ControllerIdentifier:&str| {
-			TestRun::Struct {
+			TestRun::TestProviderTestRun {
 				RunIdentifier:Identifier.to_string(),
 
 				ControllerIdentifier:ControllerIdentifier.to_string(),
 
-				Status:TestRunStatus::Enum::Queued,
+				Status:TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
 
 				StartedAt:Hosted::Time::Now_Millis::Fn(),
 
@@ -90,8 +90,8 @@ pub fn Fn() -> Suite {
 			}
 		};
 
-		let Outcome = |TestIdentifier:&str, Status:TestRunStatus::Enum| {
-			TestResult::Struct {
+		let Outcome = |TestIdentifier:&str, Status:TestRunStatus::TestProviderTestRunStatusEnumType| {
+			TestResult::TestProviderTestResultRowType {
 				TestIdentifier:TestIdentifier.to_string(),
 
 				FullName:format!("suite::{TestIdentifier}"),
@@ -490,7 +490,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Stored.Status,
-								TestRunStatus::Enum::Queued
+								TestRunStatus::TestProviderTestRunStatusEnumType::Queued
 							);
 
 							assert!(Stored.Results.is_empty());
@@ -499,7 +499,7 @@ pub fn Fn() -> Suite {
 								Handle
 									.UpdateRunStatus(
 										"tp.insert-run.r1",
-										TestRunStatus::Enum::Running,
+										TestRunStatus::TestProviderTestRunStatusEnumType::Running,
 									)
 									.await
 							);
@@ -510,7 +510,7 @@ pub fn Fn() -> Suite {
 										"tp.insert-run.r1",
 										vec![Outcome(
 											"tp.insert-run.test-one",
-											TestRunStatus::Enum::Passed,
+											TestRunStatus::TestProviderTestRunStatusEnumType::Passed,
 										)],
 									)
 									.await
@@ -520,7 +520,7 @@ pub fn Fn() -> Suite {
 								Handle
 									.Run("tp.insert-run.r1")
 									.map(|Run| Run.Status),
-								Some(TestRunStatus::Enum::Running)
+								Some(TestRunStatus::TestProviderTestRunStatusEnumType::Running)
 							);
 
 							assert_eq!(
@@ -553,7 +553,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Replaced.Status,
-								TestRunStatus::Enum::Queued
+								TestRunStatus::TestProviderTestRunStatusEnumType::Queued
 							);
 
 							assert!(Replaced.Results.is_empty());
@@ -648,7 +648,7 @@ pub fn Fn() -> Suite {
 								Handle
 									.UpdateRunStatus(
 										"tp.status.r1",
-										TestRunStatus::Enum::Running,
+										TestRunStatus::TestProviderTestRunStatusEnumType::Running,
 									)
 									.await
 							);
@@ -657,14 +657,14 @@ pub fn Fn() -> Suite {
 								Handle
 									.Run("tp.status.r1")
 									.map(|Run| Run.Status),
-								Some(TestRunStatus::Enum::Running)
+								Some(TestRunStatus::TestProviderTestRunStatusEnumType::Running)
 							);
 
 							assert!(
 								Handle
 									.UpdateRunStatus(
 										"tp.status.r1",
-										TestRunStatus::Enum::Failed,
+										TestRunStatus::TestProviderTestRunStatusEnumType::Failed,
 									)
 									.await
 							);
@@ -673,7 +673,7 @@ pub fn Fn() -> Suite {
 								Handle
 									.Run("tp.status.r1")
 									.map(|Run| Run.Status),
-								Some(TestRunStatus::Enum::Failed)
+								Some(TestRunStatus::TestProviderTestRunStatusEnumType::Failed)
 							);
 
 							let Before = Handle.Snapshot();
@@ -682,7 +682,7 @@ pub fn Fn() -> Suite {
 								!Handle
 									.UpdateRunStatus(
 										"tp.status.missing",
-										TestRunStatus::Enum::Passed,
+										TestRunStatus::TestProviderTestRunStatusEnumType::Passed,
 									)
 									.await
 							);
@@ -725,11 +725,11 @@ pub fn Fn() -> Suite {
 										vec![
 											Outcome(
 												"tp.results.test-one",
-												TestRunStatus::Enum::Passed,
+												TestRunStatus::TestProviderTestRunStatusEnumType::Passed,
 											),
 											Outcome(
 												"tp.results.test-two",
-												TestRunStatus::Enum::Failed,
+												TestRunStatus::TestProviderTestRunStatusEnumType::Failed,
 											),
 										],
 									)
@@ -747,7 +747,7 @@ pub fn Fn() -> Suite {
 									.Results
 									.get("tp.results.test-one")
 									.map(|Result| Result.Status),
-								Some(TestRunStatus::Enum::Passed)
+								Some(TestRunStatus::TestProviderTestRunStatusEnumType::Passed)
 							);
 
 							assert_eq!(
@@ -755,7 +755,7 @@ pub fn Fn() -> Suite {
 									.Results
 									.get("tp.results.test-two")
 									.map(|Result| Result.Status),
-								Some(TestRunStatus::Enum::Failed)
+								Some(TestRunStatus::TestProviderTestRunStatusEnumType::Failed)
 							);
 
 							assert_eq!(
@@ -774,7 +774,7 @@ pub fn Fn() -> Suite {
 										"tp.results.r1",
 										vec![Outcome(
 											"tp.results.test-one",
-											TestRunStatus::Enum::Errored,
+											TestRunStatus::TestProviderTestRunStatusEnumType::Errored,
 										)],
 									)
 									.await
@@ -791,7 +791,7 @@ pub fn Fn() -> Suite {
 									.Results
 									.get("tp.results.test-one")
 									.map(|Result| Result.Status),
-								Some(TestRunStatus::Enum::Errored)
+								Some(TestRunStatus::TestProviderTestRunStatusEnumType::Errored)
 							);
 
 							assert_eq!(
@@ -799,7 +799,7 @@ pub fn Fn() -> Suite {
 									.Results
 									.get("tp.results.test-two")
 									.map(|Result| Result.Status),
-								Some(TestRunStatus::Enum::Failed)
+								Some(TestRunStatus::TestProviderTestRunStatusEnumType::Failed)
 							);
 
 							// An empty result list on an existing run succeeds
@@ -828,7 +828,7 @@ pub fn Fn() -> Suite {
 										"tp.results.missing",
 										vec![Outcome(
 											"tp.results.test-x",
-											TestRunStatus::Enum::Passed,
+											TestRunStatus::TestProviderTestRunStatusEnumType::Passed,
 										)],
 									)
 									.await
@@ -911,7 +911,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Handle.Run("tp.read.run").map(|Run| Run.Status),
-								Some(TestRunStatus::Enum::Queued)
+								Some(TestRunStatus::TestProviderTestRunStatusEnumType::Queued)
 							);
 
 							assert!(AfterController.ActiveRuns.is_empty());

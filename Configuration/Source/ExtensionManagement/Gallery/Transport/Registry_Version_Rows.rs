@@ -20,7 +20,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Preferred:&str,
 
-	Options:&Query_Options::Struct,
+	Options:&Query_Options::OptionsQuery_Options,
 ) -> Option<Value> {
 	const Page_Size:usize = 100;
 
@@ -109,7 +109,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 					continue;
 				}
 
-				let mut Candidates:Vec<Version_Candidate::Struct> = Vec::new();
+				let mut Candidates:Vec<Version_Candidate::CandidateVersion_Candidate> = Vec::new();
 
 				Push_Candidate::Fn(&mut Candidates, Version, Row);
 

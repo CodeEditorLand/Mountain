@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorDocuments"))]
-impl Default for Struct {
+impl Default for EditorWorkingCopy {
 	fn default() -> Self {
 		dev_log!(
 			"workingcopy",
@@ -18,7 +18,7 @@ impl Default for Struct {
 /// task is spawned here, so `default()` stays valid outside a Tokio runtime;
 /// the actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDocuments")]
-impl Default for Struct {
+impl Default for EditorWorkingCopy {
 	fn default() -> Self {
 		dev_log!(
 			"workingcopy",
@@ -34,6 +34,6 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct,
+	ApplicationState::State::FeatureState::Editor::WorkingCopy::EditorWorkingCopy,
 	dev_log,
 };

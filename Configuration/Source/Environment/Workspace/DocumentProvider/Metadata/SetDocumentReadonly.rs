@@ -12,7 +12,7 @@ pub(crate) async fn Fn(
 	uri:&Url,
 
 	is_readonly:bool,
-) -> Result<bool, Error_Common::Enum> {
+) -> Result<bool, Error_Common::ErrorCommon> {
 	dev_log!(
 		"model",
 		"[DocumentProvider] Setting readonly={} for: {}",
@@ -50,7 +50,7 @@ pub(crate) async fn Fn(
 		.is_none();
 
 	if Missing {
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"URI".into(),
 			Reason:format!("Document is not open: {}", uri),
 		});
@@ -72,6 +72,6 @@ use Common::Error::Common as Error_Common;
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
 	dev_log,
 };

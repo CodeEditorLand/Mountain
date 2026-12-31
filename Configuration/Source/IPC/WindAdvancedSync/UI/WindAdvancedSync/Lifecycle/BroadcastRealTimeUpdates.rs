@@ -1,4 +1,4 @@
-impl Struct {
+impl UIWindAdvancedSync {
 	/// Broadcast real-time updates
 	pub(in crate::IPC::WindAdvancedSync) async fn BroadcastRealTimeUpdates(
 		&self,

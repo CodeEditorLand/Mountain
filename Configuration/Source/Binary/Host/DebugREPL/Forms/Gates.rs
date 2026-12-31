@@ -53,10 +53,10 @@ const EnvFlags:&[&str] = &[
 	"CdpPort",
 	"ResearchPreview",
 	"Trace",
-	"LandRoute",
-	"LandProfile",
-	"LandShell",
-	"LandWorkbench",
+	Common::Domain::Route::Environment::Route,
+	Common::Domain::Route::Environment::Profile,
+	Common::Domain::Route::Environment::Shell,
+	Common::Domain::Route::Environment::Workbench,
 	"DebugServer",
 	"Inspect",
 	"Disable",
@@ -72,7 +72,7 @@ pub fn Names() -> Vec<&'static str> {
 /// The requested route preset (`LandRoute`), sanitised for the `state` line.
 pub fn Route() -> String {
 	let Raw =
-		Hosted::Environment::Read::String("LandRoute").unwrap_or_default();
+		Hosted::Environment::Read::String(Common::Domain::Route::Environment::Route).unwrap_or_default();
 
 	let Trimmed = Raw.trim();
 

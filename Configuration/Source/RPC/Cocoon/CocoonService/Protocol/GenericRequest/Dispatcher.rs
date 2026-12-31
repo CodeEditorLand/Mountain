@@ -109,7 +109,7 @@ mod Routes;
 
 /// Dispatch one `GenericRequest` by method name to its handler atom.
 pub async fn Fn(
-	Service:&Struct,
+	Service:&CocoonCocoonService,
 
 	request:Request<GenericRequestMsg>,
 ) -> Result<Response<GenericResponse>, Status> {
@@ -226,104 +226,104 @@ pub async fn Fn(
 	};
 
 	let Response = Ok(match Route {
-		Enum::FSReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
+		DispatcherRoute::FSReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
 
-		Enum::FSWriteFile => {
+		DispatcherRoute::FSWriteFile => {
 			FileSystem::WriteFile::Fn(RequestID, Params, Environment).await
 		},
 
-		Enum::FSStat => FileSystem::Stat::Fn(RequestID, Params).await,
+		DispatcherRoute::FSStat => FileSystem::Stat::Fn(RequestID, Params).await,
 
-		Enum::FSReaddir => FileSystem::Readdir::Fn(RequestID, Params).await,
+		DispatcherRoute::FSReaddir => FileSystem::Readdir::Fn(RequestID, Params).await,
 
-		Enum::FSCreateDir => {
+		DispatcherRoute::FSCreateDir => {
 			FileSystem::CreateDir::Fn(RequestID, Params, Environment).await
 		},
 
-		Enum::FSDelete => {
+		DispatcherRoute::FSDelete => {
 			FileSystem::Delete::Fn(RequestID, Params, Environment).await
 		},
 
-		Enum::FSRename => {
+		DispatcherRoute::FSRename => {
 			FileSystem::Rename::Fn(RequestID, Params, Environment).await
 		},
 
-		Enum::CommandsExecute => {
+		DispatcherRoute::CommandsExecute => {
 			Commands::Execute::Fn(RequestID, Params, Environment).await
 		},
 
-		Enum::ExecuteCommand => {
+		DispatcherRoute::ExecuteCommand => {
 			Commands::ExecuteCommand::Fn(RequestID, Params, Environment).await
 		},
 
-		Enum::UnregisterCommand => {
+		DispatcherRoute::UnregisterCommand => {
 			Commands::UnregisterCommand::Fn(RequestID, Params, Environment)
 				.await
 		},
 
-		Enum::RegisterCommand => {
+		DispatcherRoute::RegisterCommand => {
 			Commands::RegisterCommand::Fn(RequestID, Params, Environment).await
 		},
 
-		Enum::GetCommands => {
+		DispatcherRoute::GetCommands => {
 			Commands::GetCommands::Fn(RequestID, Environment).await
 		},
 
-		Enum::ShowOpenDialog => {
+		DispatcherRoute::ShowOpenDialog => {
 			WindowDialogs::ShowOpenDialog::Fn(RequestID, Params, Environment)
 				.await
 		},
 
-		Enum::ShowSaveDialog => {
+		DispatcherRoute::ShowSaveDialog => {
 			WindowDialogs::ShowSaveDialog::Fn(RequestID, Params, Environment)
 				.await
 		},
 
-		Enum::ShowInputBox => {
+		DispatcherRoute::ShowInputBox => {
 			WindowDialogs::ShowInputBox::Fn(RequestID, Params, Environment)
 				.await
 		},
 
-		Enum::OpenExternal => {
+		DispatcherRoute::OpenExternal => {
 			WindowDialogs::OpenExternal::Fn(RequestID, Params, Environment)
 		},
 
-		Enum::ShowTextDocument => {
+		DispatcherRoute::ShowTextDocument => {
 			WindowDialogs::ShowTextDocument::Fn(RequestID, Params, Environment)
 				.await
 		},
 
-		Enum::ShowInformation => {
+		DispatcherRoute::ShowInformation => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
 				Params,
 				Environment,
-				Severity::Enum::Info,
+				Severity::DTOSeverityEnum::Info,
 			)
 			.await
 		},
 
-		Enum::ShowWarning => {
+		DispatcherRoute::ShowWarning => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
 				Params,
 				Environment,
-				Severity::Enum::Warning,
+				Severity::DTOSeverityEnum::Warning,
 			)
 			.await
 		},
 
-		Enum::ShowError => {
+		DispatcherRoute::ShowError => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
 				Params,
 				Environment,
-				Severity::Enum::Error,
+				Severity::DTOSeverityEnum::Error,
 			)
 			.await
 		},
 
-		Enum::ShowMessage => {
+		DispatcherRoute::ShowMessage => {
 			WindowDialogs::ShowMessageRequest::Fn(
 				RequestID,
 				Params,
@@ -332,7 +332,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Enum::CreateStatusBarItem => {
+		DispatcherRoute::CreateStatusBarItem => {
 			WindowDialogs::CreateStatusBarItem::Fn(
 				RequestID,
 				Params,
@@ -340,11 +340,11 @@ pub async fn Fn(
 			)
 		},
 
-		Enum::SetStatusBarText => {
+		DispatcherRoute::SetStatusBarText => {
 			WindowDialogs::SetStatusBarText::Fn(RequestID, Params, Environment)
 		},
 
-		Enum::CreateWebviewPanel => {
+		DispatcherRoute::CreateWebviewPanel => {
 			WindowDialogs::CreateWebviewPanel::Fn(
 				RequestID,
 				Params,
@@ -352,35 +352,35 @@ pub async fn Fn(
 			)
 		},
 
-		Enum::SetWebviewHTML => {
+		DispatcherRoute::SetWebviewHTML => {
 			WindowDialogs::SetWebviewHTML::Fn(RequestID, Params, Environment)
 		},
 
-		Enum::OpenDocument => {
+		DispatcherRoute::OpenDocument => {
 			WindowDialogs::OpenDocument::Fn(RequestID, Params, Environment)
 		},
 
-		Enum::SaveAll => {
+		DispatcherRoute::SaveAll => {
 			WindowDialogs::SaveAll::Fn(RequestID, Params, Environment)
 		},
 
-		Enum::ApplyEdit => {
+		DispatcherRoute::ApplyEdit => {
 			WindowDialogs::ApplyEdit::Fn(RequestID, Params, Environment).await
 		},
 
-		Enum::ReadFileURI => {
+		DispatcherRoute::ReadFileURI => {
 			FileSystem::ReadFileURI::Fn(RequestID, Params).await
 		},
 
-		Enum::WriteFileURI => {
+		DispatcherRoute::WriteFileURI => {
 			FileSystem::WriteFileURI::Fn(RequestID, Params, Environment).await
 		},
 
-		Enum::StatURI => FileSystem::StatURI::Fn(RequestID, Params).await,
+		DispatcherRoute::StatURI => FileSystem::StatURI::Fn(RequestID, Params).await,
 
-		Enum::ReaddirURI => FileSystem::ReaddirURI::Fn(RequestID, Params).await,
+		DispatcherRoute::ReaddirURI => FileSystem::ReaddirURI::Fn(RequestID, Params).await,
 
-		Enum::Copy => {
+		DispatcherRoute::Copy => {
 			FileSystem::Copy::Fn(RequestID, Params, Environment).await
 		},
 
@@ -391,8 +391,8 @@ pub async fn Fn(
 		// `SearchProvider::TextSearch`) which use `ignore::WalkBuilder`
 		// + `grep-searcher` - respecting `.gitignore`, doing parallel
 		// walks, and producing properly-constructed `URL` results.
-		Enum::FindFiles => {
-			use Common::{Workspace, Workspace::Provider::Trait as _};
+		DispatcherRoute::FindFiles => {
+			use Common::{Workspace, Workspace::Provider::WorkspaceProviderTrait as _};
 
 			match Environment
 				.FindFilesInWorkSpace(
@@ -431,8 +431,8 @@ pub async fn Fn(
 			}
 		},
 
-		Enum::FindTextInFiles => {
-			use Common::{Search, Search::Trait as _};
+		DispatcherRoute::FindTextInFiles => {
+			use Common::{Search, Search::WorkbenchSearch as _};
 
 			// VS Code's `workspace.findTextInFiles` takes a
 			// `TextSearchQuery` in field `pattern` (or passed flat
@@ -484,7 +484,7 @@ pub async fn Fn(
 		// the generic JSON request channel instead of typed proto methods
 		// because `PrepareCallHierarchy` was never added to Vine.proto.
 		// Params shape: `{ uri, position: { line, character } }`.
-		Enum::CallHierarchy => {
+		DispatcherRoute::CallHierarchy => {
 			let URI_Raw = M!(Params |> Key("uri") |> Texted |> Or(""));
 
 			let Line = M!(
@@ -508,7 +508,7 @@ pub async fn Fn(
 					match Environment
 						.PrepareCallHierarchy(
 							DocURI,
-							Position::Struct {
+							Position::DTOPosition {
 								Column:Char as u32,
 
 								LineNumber:Line as u32,
@@ -537,7 +537,7 @@ pub async fn Fn(
 			}
 		},
 
-		Enum::TypeHierarchy => {
+		DispatcherRoute::TypeHierarchy => {
 			let URI_Raw = M!(Params |> Key("uri") |> Texted |> Or(""));
 
 			let Line = M!(
@@ -561,7 +561,7 @@ pub async fn Fn(
 					match Environment
 						.PrepareTypeHierarchy(
 							DocURI,
-							Position::Struct {
+							Position::DTOPosition {
 								Column:Char as u32,
 
 								LineNumber:Line as u32,
@@ -590,7 +590,7 @@ pub async fn Fn(
 			}
 		},
 
-		Enum::ProviderAcknowledge => {
+		DispatcherRoute::ProviderAcknowledge => {
 			Providers::Acknowledge::Fn(
 				RequestID,
 				&Request.method,
@@ -600,7 +600,7 @@ pub async fn Fn(
 		},
 
 		#[cfg(not(feature = "ReactorTasks"))]
-		Enum::TaskProvider => {
+		DispatcherRoute::TaskProvider => {
 			Providers::TaskProvider::Fn(
 				RequestID,
 				&Request.method,
@@ -610,7 +610,7 @@ pub async fn Fn(
 		},
 
 		#[cfg(feature = "ReactorTasks")]
-		Enum::TaskProvider => {
+		DispatcherRoute::TaskProvider => {
 			Providers::TaskProvider::Fn(
 				RequestID,
 				&Request.method,
@@ -620,7 +620,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Enum::ProviderBoundary => {
+		DispatcherRoute::ProviderBoundary => {
 			if !crate::RPC::CocoonService::Protocol::GenericNotification::LanguageProviders::Dispatch::HandleProviderBoundary::Fn(
 					&Request.method,
 
@@ -645,11 +645,11 @@ pub async fn Fn(
 			)
 		},
 
-		Enum::RegisterFileSystemProvider => {
+		DispatcherRoute::RegisterFileSystemProvider => {
 			FileSystem::RegisterProvider::Fn(RequestID, Params)
 		},
 
-		Enum::UnregisterFileSystemProvider => {
+		DispatcherRoute::UnregisterFileSystemProvider => {
 			// The bare `unregisterProvider` wire name is shared by several
 			// MainThread shapes. A positional string (or `{ vendor }`) names a
 			// language-model provider vendor rather than a file-system
@@ -715,7 +715,7 @@ pub async fn Fn(
 			}
 		},
 
-		Enum::AsExternalURI => {
+		DispatcherRoute::AsExternalURI => {
 			Providers::AsExternalURI::Resolution::Fn::Fn(
 				RequestID,
 				Params,
@@ -724,11 +724,11 @@ pub async fn Fn(
 			.await
 		},
 
-		Enum::DecorationsChanged => {
+		DispatcherRoute::DecorationsChanged => {
 			Providers::DecorationsChanged::Fn(RequestID, Params, Environment)
 		},
 
-		Enum::ComputeFullSyntaxHighlighting => {
+		DispatcherRoute::ComputeFullSyntaxHighlighting => {
 			Languages::ComputeFullSyntaxHighlighting::Fn(
 				RequestID,
 				Params,
@@ -737,7 +737,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Enum::TokensAtPosition => {
+		DispatcherRoute::TokensAtPosition => {
 			Languages::TokensAtPosition::Fn(RequestID, Params, Environment)
 				.await
 		},
@@ -777,7 +777,7 @@ use serde_json::{Value, json};
 use tonic::{Request, Response, Status};
 use url::Url;
 use Common::{
-	LanguageFeature::{DTO::Position, Registry::Trait as _},
+	LanguageFeature::{DTO::Position, Registry::ContractRegistryTrait as _},
 	UserInterface::DTO::Severity,
 };
 use Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
@@ -790,5 +790,5 @@ use super::{
 	Providers,
 	WindowDialogs,
 };
-use crate::{RPC::CocoonService::Struct, dev_log};
-use self::Route::Enum;
+use crate::{RPC::CocoonService::CocoonCocoonService, dev_log};
+use self::Route::DispatcherRoute;

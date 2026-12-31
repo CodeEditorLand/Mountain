@@ -10,12 +10,12 @@ use bbtree::unsync::BBTreeMap;
 
 use super::{
 	Command::Command,
-	Snapshot::Struct as Snapshot,
-	StartOutcome::Struct as StartOutcome,
+	Snapshot::ReactorSnapshotRowType as Snapshot,
+	StartOutcome::ReactorStartOutcome as StartOutcome,
 };
 use crate::ApplicationState::{
-	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-	State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule,
+	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
 };
 
 /// Typed reactor that solely owns the terminal registry.

@@ -12,7 +12,7 @@
 
 /// Remove the request from the in-flight table once the handler returned. Safe
 /// to call after [`super::Consume::Fn`] already removed it.
-pub fn Fn(Admission:&Admission::Struct) {
+pub fn Fn(Admission:&Admission::StateAdmission) {
 	let Some((ID, Registry)) = &Admission.Scope else {
 		return;
 	};

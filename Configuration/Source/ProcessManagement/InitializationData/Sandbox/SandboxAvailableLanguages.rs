@@ -47,4 +47,4 @@ pub(crate) fn Fn(State:&ApplicationState) -> Value {
 
 use serde_json::{Value, json};
 
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;

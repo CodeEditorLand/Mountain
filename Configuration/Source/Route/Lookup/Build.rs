@@ -13,8 +13,8 @@ pub(super) fn Fn(
 	Transport_Text:&str,
 
 	Compile_Text:&str,
-) -> Struct {
-	Struct {
+) -> RouteRecordRow {
+	RouteRecordRow {
 		Route:Name.to_string(),
 
 		Shell:Shell::From_Str::Fn(Shell_Text).expect("preset shell"),
@@ -38,5 +38,5 @@ pub(super) fn Fn(
 
 use crate::Route::{
 	Dimension::{ExtensionHost, Shell, Transport, Workbench},
-	Record::Struct,
+	Record::RouteRecordRow,
 };

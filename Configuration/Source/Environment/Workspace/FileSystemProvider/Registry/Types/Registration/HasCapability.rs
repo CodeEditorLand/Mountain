@@ -13,4 +13,4 @@ use parking_lot::RwLock;
 use serde_json::{Value, json};
 
 use crate::dev_log;
-use super::Struct as Registration;
+use super::TypesRegistration as Registration;

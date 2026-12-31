@@ -9,7 +9,7 @@
 //!
 //! - Callers must unregister on success and error paths.
 
-impl Struct {
+impl MountainVinegRPCServiceMountainVinegRPCService {
 	/// Registers an operation for potential cancellation.
 	/// Call this only from handlers that will also call UnregisterOperation
 	/// on both the success and error completion paths.
@@ -37,5 +37,5 @@ impl Struct {
 	}
 }
 
-use super::super::Struct;
+use super::super::MountainVinegRPCServiceMountainVinegRPCService;
 use crate::dev_log;

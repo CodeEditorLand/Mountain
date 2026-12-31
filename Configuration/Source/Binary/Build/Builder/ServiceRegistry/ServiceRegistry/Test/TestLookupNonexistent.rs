@@ -12,4 +12,4 @@ fn Fn() {
 	);
 }
 
-use super::super::Struct as ServiceRegistry;
+use super::super::ServiceRegistryServiceRegistry as ServiceRegistry;

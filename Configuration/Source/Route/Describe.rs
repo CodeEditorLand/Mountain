@@ -1,7 +1,7 @@
 //! # LibraryMountain::Route::Describe: one-line route description
 
 /// One-line route description for boot logs.
-pub fn Fn(Route:&Struct) -> String {
+pub fn Fn(Route:&RouteRecordRow) -> String {
 	format!(
 		"Route={} Shell={} Workbench={} ExtensionHost={} Transport={} Compile={}",
 		Route.Route,
@@ -15,5 +15,5 @@ pub fn Fn(Route:&Struct) -> String {
 
 use crate::Route::{
 	Dimension::{ExtensionHost, Shell, Transport, Workbench},
-	Record::Struct,
+	Record::RouteRecordRow,
 };

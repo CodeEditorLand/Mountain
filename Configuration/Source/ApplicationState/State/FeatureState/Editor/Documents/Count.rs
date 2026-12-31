@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Count: Count
 
-impl Struct {
+impl EditorDocuments {
 	/// Gets the count of open documents.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Count(&self) -> usize {
@@ -35,8 +35,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-		State::FeatureState::Editor::Documents::Struct,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+		State::FeatureState::Editor::Documents::EditorDocuments,
 	},
 	dev_log,
 };

@@ -33,4 +33,4 @@ pub fn Fn(LockPath:&FSPath) -> Result<Record, ReadFailure> {
 
 use std::path::Path as FSPath;
 
-use super::{ReadFailure::Enum as ReadFailure, Record::Struct as Record};
+use super::{ReadFailure::LockReadFailure as ReadFailure, Record::LockRecordRow as Record};

@@ -14,7 +14,7 @@ use std::sync::{
 
 use tokio::sync::Semaphore;
 
-use super::super::{Handle::Handle, Lane::Enum as Lane, Submit};
+use super::super::{Handle::Handle, Lane::ReactorLanesLaneEnum as Lane, Submit};
 
 #[tokio::test]
 async fn DirectSpawnReturnsTypedOutput() {

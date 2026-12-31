@@ -64,48 +64,18 @@ async fn Fn() {
 	// Sessions: registering focuses the new session and clears the stack
 	// item; unregistering the focused session promotes the first remaining
 	// session id in sorted order and clears a stack item it owns.
-	let SessionA = DebugSessionEntry {
-		SessionID:"session-a".to_string(),
+	let SessionA = DebugSessionEntry::New("session-a".to_string(), "node".to_string(), "cocoon-main".to_string(), None, Some(101));
 
-		DebugType:"node".to_string(),
+	let SessionB = DebugSessionEntry::New("session-b".to_string(), "chrome".to_string(), "cocoon-b".to_string(), None, None);
 
-		SideCarIdentifier:"cocoon-main".to_string(),
-
-		StdinSender:None,
-
-		ChildPID:Some(101),
-	};
-
-	let SessionB = DebugSessionEntry {
-		SessionID:"session-b".to_string(),
-
-		DebugType:"chrome".to_string(),
-
-		SideCarIdentifier:"cocoon-b".to_string(),
-
-		StdinSender:None,
-
-		ChildPID:None,
-	};
-
-	let SessionC = DebugSessionEntry {
-		SessionID:"session-c".to_string(),
-
-		DebugType:"python".to_string(),
-
-		SideCarIdentifier:"cocoon-c".to_string(),
-
-		StdinSender:None,
-
-		ChildPID:Some(303),
-	};
+	let SessionC = DebugSessionEntry::New("session-c".to_string(), "python".to_string(), "cocoon-c".to_string(), None, Some(303));
 
 	State.RegisterDebugSession(SessionA.clone()).await.expect("registered");
 
 	assert_eq!(State.GetActiveDebugSessionID().as_deref(), Some("session-a"));
 
 	assert_eq!(
-		State.GetDebugSession("session-a").map(|Session| Session.SessionID),
+		State.GetDebugSession("session-a").map(|Session| Session.Body.SessionID),
 		Some("session-a".to_string())
 	);
 
@@ -150,7 +120,7 @@ async fn Fn() {
 		State
 			.UnregisterDebugSession("session-b")
 			.await
-			.map(|Session| Session.SessionID),
+			.map(|Session| Session.Body.SessionID),
 		Some("session-b".to_string())
 	);
 
@@ -268,7 +238,7 @@ async fn Fn() {
 use serde_json::json;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	BreakpointEntry::Struct as BreakpointEntry,
-	DebugSessionEntry::Struct as DebugSessionEntry,
-	DebugState::Struct as DebugState,
+	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+	DebugSessionEntry,
+	DebugState::DebugDebugStateRow as DebugState,
 };

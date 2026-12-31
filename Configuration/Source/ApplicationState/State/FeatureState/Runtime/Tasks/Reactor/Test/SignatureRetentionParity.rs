@@ -69,5 +69,5 @@ fn Fn() {
 
 use crate::ApplicationState::State::FeatureState::Runtime::Tasks::{
 	MaxRetainedSignatures::Const as MaxRetainedSignatures,
-	Struct as Tasks,
+	RuntimeTasksRow as Tasks,
 };

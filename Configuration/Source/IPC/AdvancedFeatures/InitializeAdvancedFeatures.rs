@@ -29,7 +29,7 @@ pub fn InitializeAdvancedFeatures(
 
 	let features_clone = features.clone();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		match features_clone.StartMonitoring().await {
 			Err(e) => {
 				dev_log!(
@@ -51,7 +51,7 @@ use std::sync::Arc;
 use tauri::Manager;
 
 use crate::{
-	IPC::AdvancedFeatures::Features::Struct as Features,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	IPC::AdvancedFeatures::Features::AdvancedFeaturesFeatures as Features,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

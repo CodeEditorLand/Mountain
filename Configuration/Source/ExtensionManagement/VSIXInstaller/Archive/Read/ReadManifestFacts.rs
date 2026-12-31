@@ -3,7 +3,7 @@
 /// Reads publisher, name and version from the archive manifest.
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	VSIXPath:&Path,
-) -> Result<ManifestFacts::Struct, InstallError::Enum> {
+) -> Result<ManifestFacts::ContractManifestFacts, InstallError::ContractInstallError> {
 	let Manifest = ReadFullManifest::Fn(VSIXPath)?;
 
 	let Facts = Hosted::ExtensionCompatibility::Manifest_Facts(&Manifest)
@@ -11,19 +11,19 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 			match Why {
 			Hosted::ExtensionCompatibility::Refusal::ManifestFieldMissing {
 				Field,
-			} => InstallError::Enum::ManifestFieldMissing(Field),
+			} => InstallError::ContractInstallError::ManifestFieldMissing(Field),
 
 			Hosted::ExtensionCompatibility::Refusal::ManifestFieldInvalid {
 				Field,
-			} => InstallError::Enum::ManifestFieldInvalid(Field),
+			} => InstallError::ContractInstallError::ManifestFieldInvalid(Field),
 
-			_ => InstallError::Enum::ManifestMissing(String::from(
+			_ => InstallError::ContractInstallError::ManifestMissing(String::from(
 				"VSIX manifest facts invalid",
 			)),
 		}
 		})?;
 
-	Ok(ManifestFacts::Struct {
+	Ok(ManifestFacts::ContractManifestFacts {
 		Name:Facts.Name,
 
 		Publisher:Facts.Publisher,
@@ -45,7 +45,7 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::{
 		Archive::Read::ReadFullManifest,
 		Contract::{InstallError, ManifestFacts},

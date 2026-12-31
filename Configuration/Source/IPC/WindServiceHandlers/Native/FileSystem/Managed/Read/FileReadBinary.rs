@@ -33,7 +33,7 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("File path must be a string".to_string())?;
 
-	let provider:Arc<dyn Reader::Trait> = RunTime.Environment.Require();
+	let provider:Arc<dyn Reader::ContractReader> = RunTime.Environment.Require();
 
 	let content = M!(provider
 		.ReadFile(&PathBuf::from(path))
@@ -48,10 +48,10 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
+use Common::{Environment::Requires::EnvironmentRequires as _, FileSystem::Reader};
 use serde_json::{Value, json};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

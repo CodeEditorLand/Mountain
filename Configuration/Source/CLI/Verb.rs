@@ -22,7 +22,7 @@
 
 /// The Mountain verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
-pub enum Enum {
+pub enum CLIVerbEnum {
 	/// Launch the editor with the given folders and optional workspace file
 	#[command(name = "Open")]
 	Open {

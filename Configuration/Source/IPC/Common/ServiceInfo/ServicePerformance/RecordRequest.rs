@@ -1,4 +1,4 @@
-impl Struct {
+impl ServiceInfoServicePerformance {
 	/// Record one request and fold its response time into the average.
 	pub fn RecordRequest(&mut self, ResponseTimeMs:f64) {
 		self.RequestCount += 1;

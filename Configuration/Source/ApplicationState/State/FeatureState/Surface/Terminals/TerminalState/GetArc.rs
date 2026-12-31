@@ -10,7 +10,7 @@
 //! `TerminalState` (`UpdateTitle`, `UpdateShellType`, `UpdateCWD`, `Start`,
 //! `AppendOutput`).
 
-impl Struct {
+impl TerminalsTerminalState {
 	/// Gets a terminal's Arc<Mutex<>> by its ID for direct manipulation.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn GetArc(&self, id:u64) -> Option<Arc<Mutex<TerminalStateDTO>>> {
@@ -35,8 +35,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::TerminalState::Struct,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState,
 	},
 	dev_log,
 };

@@ -12,9 +12,9 @@
 
 /// Message cache contents and counters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct AdvancedFeaturesMessageCache {
 	/// Cached entries keyed by message id.
-	pub cached_messages:BBTreeMap<String, CachedMessage::Struct>,
+	pub cached_messages:BBTreeMap<String, CachedMessage::AdvancedFeaturesCachedMessage>,
 
 	/// Number of lookups that found an entry.
 	pub cache_hits:u64,

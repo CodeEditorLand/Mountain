@@ -79,4 +79,4 @@ use tauri::AppHandle;
 use url::Url;
 
 use super::{EmitCommand, EmitEvent, EmitPath};
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;

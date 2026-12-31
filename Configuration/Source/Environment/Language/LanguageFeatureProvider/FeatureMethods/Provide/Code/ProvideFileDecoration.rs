@@ -40,10 +40,10 @@ pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	resource_uri:Url,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::super::Forward::Request_Method::Fn(
 		Environment,
-		ProviderType::Enum::FileDecoration,
+		ProviderType::DTOProviderType::FileDecoration,
 		&resource_uri,
 		INVOCATION_METHOD,
 		vec![json!({ "external": resource_uri.to_string(), "$mid": 1 })],

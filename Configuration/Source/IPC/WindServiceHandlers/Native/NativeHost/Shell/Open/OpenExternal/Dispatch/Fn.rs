@@ -62,7 +62,7 @@ pub async fn Fn(
 			None,
 		);
 
-		let mut Evaluations:Vec<OpenerEvaluation::Struct> =
+		let mut Evaluations:Vec<OpenerEvaluation::ContractOpenerEvaluation> =
 			Vec::with_capacity(Candidates.len());
 
 		for Candidate in &Candidates {
@@ -307,6 +307,6 @@ use super::super::{
 	URI::{NowMillis, SchemeOf},
 };
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

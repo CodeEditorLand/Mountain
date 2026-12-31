@@ -11,10 +11,10 @@ use tokio::sync::{OnceCell, oneshot};
 use super::{Command::Command, UIStateReactor::UIStateReactor};
 use crate::{
 	IPC::WindAdvancedSync::UI::{
-		GridLayout::Struct as GridLayout,
-		LayoutState::Struct as LayoutState,
-		UIStateSynchronization::Struct as UIStateSynchronization,
-		ViewState::Struct as ViewState,
+		GridLayout::UIGridLayout as GridLayout,
+		LayoutState::UILayoutState as LayoutState,
+		UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization,
+		ViewState::UIViewState as ViewState,
 	},
 	dev_log,
 };

@@ -80,8 +80,8 @@ use tauri::Emitter;
 
 use crate::{
 	IPC::WindAdvancedSync::UI::{
-		RealTimeUpdate::Struct as RealTimeUpdate,
-		WindAdvancedSync::Struct as WindAdvancedSync,
+		RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
+		WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 	},
 	dev_log,
 };

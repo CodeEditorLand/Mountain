@@ -23,51 +23,55 @@ use super::Current;
 pub fn Fn() {
 	let Report = Current::Fn();
 
+	let Body = &Report.Body;
+
+	let Counts = &Body.Counts.Body;
+
 	dev_log!(
 		"lifecycle",
 		"[LandFix:Feature] schema={} profile={} base={} flavor={} reactor={} \
 		 selected_by={} features={} enabled={} reactor_features={} degraded={} \
 		 unavailable={} capabilities={} warnings={}",
-		Report.Schema,
-		Report.Profile,
-		Report.Base,
-		Report.Flavor,
-		Report.Reactor,
-		Report.SelectedBy,
-		Report.Counts.Features,
-		Report.Counts.Enabled,
-		Report.Counts.Reactor,
-		Report.Counts.Degraded,
-		Report.Counts.Unavailable,
-		Report.Counts.Capabilities,
-		Report.Counts.Warnings,
+		Body.Schema,
+		Body.Profile,
+		Body.Base,
+		Body.Flavor,
+		Body.Reactor,
+		Body.SelectedBy,
+		Counts.Features.Value(),
+		Counts.Enabled.Value(),
+		Counts.Reactor.Value(),
+		Counts.Degraded.Value(),
+		Counts.Unavailable.Value(),
+		Counts.Capabilities.Value(),
+		Counts.Warnings.Value(),
 	);
 
-	for Warning in &Report.Warnings {
+	for Warning in &Body.Warnings {
 		dev_log!("lifecycle", "[LandFix:Feature] warning: {}", Warning);
 	}
 
 	#[cfg(all(feature = "Telemetry", debug_assertions))]
 	{
-		let Features = Report.Counts.Features.to_string();
+		let Features = Counts.Features.Value().to_string();
 
-		let Reactor = Report.Counts.Reactor.to_string();
+		let Reactor = Counts.Reactor.Value().to_string();
 
-		let Degraded = Report.Counts.Degraded.to_string();
+		let Degraded = Counts.Degraded.Value().to_string();
 
-		let Unavailable = Report.Counts.Unavailable.to_string();
+		let Unavailable = Counts.Unavailable.Value().to_string();
 
-		let Warnings = Report.Counts.Warnings.to_string();
+		let Warnings = Counts.Warnings.Value().to_string();
 
 		crate::Diagnostics::Emit::EmitEvent::Fn(
 			"mountain:feature:availability",
 			&[
-				("feature.profile", Report.Profile.as_str()),
-				("feature.base", Report.Base.as_str()),
-				("feature.flavor", Report.Flavor.as_str()),
+				("feature.profile", Body.Profile.as_str()),
+				("feature.base", Body.Base.as_str()),
+				("feature.flavor", Body.Flavor.as_str()),
 				(
 					"feature.reactor",
-					if Report.Reactor { "true" } else { "false" },
+					if Body.Reactor { "true" } else { "false" },
 				),
 				("feature.count", Features.as_str()),
 				("feature.reactor_count", Reactor.as_str()),

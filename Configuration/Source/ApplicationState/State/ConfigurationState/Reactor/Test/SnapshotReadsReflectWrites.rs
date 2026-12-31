@@ -82,4 +82,4 @@ fn Fn() {
 
 use serde_json::json;
 
-use crate::ApplicationState::State::ConfigurationState::Struct as ConfigurationState;
+use crate::ApplicationState::State::ConfigurationState::StateConfigurationState as ConfigurationState;

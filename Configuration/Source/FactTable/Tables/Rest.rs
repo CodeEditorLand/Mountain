@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `AgentDirectories::Struct`, `Constants::Struct`, `TauriConfig::Struct`,
-//!   `Lifecycle::Struct` and `EffectClaims::Struct`: marker types implementing
-//!   `FactTable::Contract::Trait::Trait` for the five direct Rest-fact tables
+//! - `AgentDirectories::Struct`, `Constants::Struct`, `TauriConfig::Struct`
+//!   and `Lifecycle::Struct`: marker types implementing
+//!   `FactTable::Contract::Trait::Trait` for the four direct Rest-fact tables
 //!   re-exported from `Tables`.
 //!
 //! ## Limits

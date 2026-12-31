@@ -22,7 +22,7 @@
 
 /// Returns the current workspace identifier or the `NO_WORKSPACE` sentinel.
 pub(crate) fn CurrentIdentifier(
-	State:&crate::ApplicationState::State::ApplicationState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 ) -> String {
 	State.GetWorkSpaceIdentifier().unwrap_or_else(|Error| {
 		dev_log!(
@@ -46,7 +46,7 @@ pub(crate) fn AppDataDir() -> std::path::PathBuf {
 /// `PreviousIdentifier` for default-mode folder updates.
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 pub(crate) fn SyncReconcile(
-	State:&crate::ApplicationState::State::ApplicationState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 
 	PreviousIdentifier:&str,
 ) {
@@ -63,7 +63,7 @@ pub(crate) fn SyncReconcile(
 /// hydration or reset under `ReactorWorkspaceState`.
 #[cfg(feature = "ReactorWorkspaceState")]
 pub(crate) async fn Reconcile(
-	State:&crate::ApplicationState::State::ApplicationState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 
 	PreviousIdentifier:&str,
 ) {

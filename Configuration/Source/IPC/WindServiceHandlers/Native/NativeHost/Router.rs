@@ -284,7 +284,7 @@ pub(crate) async fn route(
 			| "nativeHost:releaseAgentsWindowInvitation"
 			| "nativeHost:markAgentsWindowInvitationShown"
 			| "nativeHost:getAgentHostEditorState"
-			| "nativeHost:updateAgentHostEditorState" => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:Router"))),
+			| "nativeHost:updateAgentHostEditorState" => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router"))),
 
 			// ── Auxiliary window ───────────────────────────────────────────
 			Store::Foundation::Vocabulary::IPC::Native_Host_Open_Auxiliary_Window => {
@@ -304,7 +304,7 @@ pub(crate) async fn route(
 					command
 				);
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:Router")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router")))
 			},
 
 			// ── Window control (AppHandle-managed) ──────────────────────────
@@ -418,7 +418,7 @@ pub(crate) async fn route(
 			| Store::Foundation::Vocabulary::IPC::Native_Host_Update_Window_Accent_Color => {
 				dev_log!("window", "{}", command);
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:Router")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router")))
 			},
 
 			// ── OS operations ───────────────────────────────────────────────
@@ -526,7 +526,7 @@ pub(crate) async fn route(
 				Some(Ok(json!({"username":"","password":""})))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Lookup_Kerberos_Authorization => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:Router"))),
+			Store::Foundation::Vocabulary::IPC::Native_Host_Lookup_Kerberos_Authorization => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router"))),
 
 			Store::Foundation::Vocabulary::IPC::Native_Host_Load_Certificates => Some(Ok(json!([]))),
 
@@ -602,7 +602,7 @@ pub(crate) async fn route(
 			Store::Foundation::Vocabulary::IPC::Native_Host_Show_Previous_Window_Tab
 			| Store::Foundation::Vocabulary::IPC::Native_Host_Show_Next_Window_Tab
 			| Store::Foundation::Vocabulary::IPC::Native_Host_Merge_All_Window_Tabs
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Toggle_Window_Tabs_Bar => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:Router"))),
+			| Store::Foundation::Vocabulary::IPC::Native_Host_Toggle_Window_Tabs_Bar => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router"))),
 
 			// ── Shell command install ───────────────────────────────────────
 			Store::Foundation::Vocabulary::IPC::Native_Host_Install_Shell_Command => {
@@ -649,7 +649,7 @@ use serde_json::{Value, json};
 
 use crate::{
 	IPC::WindServiceHandlers::Native::NativeHost,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

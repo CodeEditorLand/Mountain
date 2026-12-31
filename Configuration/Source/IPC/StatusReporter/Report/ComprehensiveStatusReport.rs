@@ -17,15 +17,15 @@
 /// Combined status report: basic IPC slice, performance metrics, health
 /// snapshot and assembly timestamp.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ReportComprehensiveStatusReport {
 	/// Basic IPC status slice (`IPCStatusReport::Struct`).
-	pub basic_status:IPCStatusReport::Struct,
+	pub basic_status:IPCStatusReport::ReportIPCStatusReport,
 
 	/// Cached performance snapshot (`PerformanceMetrics::Struct`).
-	pub performance_metrics:PerformanceMetrics::Struct,
+	pub performance_metrics:PerformanceMetrics::ReportPerformanceMetricsRow,
 
 	/// Last health snapshot (`HealthMonitor::Struct`).
-	pub health_status:HealthMonitor::Struct,
+	pub health_status:HealthMonitor::HealthHealthMonitorRow,
 
 	/// Unix epoch timestamp in milliseconds when the report was assembled.
 	pub timestamp:u64,

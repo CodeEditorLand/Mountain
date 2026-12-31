@@ -38,7 +38,7 @@
 /// Stores dynamically registered keyboard shortcuts.
 #[cfg(not(feature = "ReactorKeybindings"))]
 #[derive(Clone)]
-pub struct Struct {
+pub struct KeybindingsKeybindingStateRow {
 	/// Entries and resolved cache behind one mutex.
 	Inner:Arc<Mutex<Keybindings>>,
 
@@ -53,7 +53,7 @@ pub struct Struct {
 /// keybinding-state reactor that solely owns the aggregate.
 #[cfg(feature = "ReactorKeybindings")]
 #[derive(Clone)]
-pub struct Struct {
+pub struct KeybindingsKeybindingStateRow {
 	/// Handle to the keybinding-state reactor.
 	Handle:super::Reactor::Handle::Handle,
 }
@@ -93,6 +93,6 @@ use serde::{Deserialize, Serialize};
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 use crate::{
-	ApplicationState::State::FeatureState::Editor::Keybindings::Keybindings::Struct as Keybindings,
+	ApplicationState::State::FeatureState::Editor::Keybindings::Keybindings::KeybindingsKeybindings as Keybindings,
 	dev_log,
 };

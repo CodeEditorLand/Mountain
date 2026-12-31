@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::SetActiveStackItem: SetActiveStackItem
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Records the focused stack item (`stackFrame` or `thread` DTO).
 	pub fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
 		*self.ActiveStackItem.lock() = Item;
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Records the focused stack item (`stackFrame` or `thread` DTO).
 	pub async fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
 		self.Sessions.SetActiveStackItem(Item).await;
@@ -24,6 +24,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

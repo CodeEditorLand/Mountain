@@ -34,7 +34,7 @@ pub const DefaultTimeout:u64 =
 	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds("DebugREPL.Call");
 
 /// Dispatches one renderer IPC method and returns its JSON result.
-pub fn Fn(Request:&Request::Struct) -> String {
+pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 	let (Method, Params, Timeout, Correlation) = match &Request.JSON {
 		Some(JSON) => {
 			let Params =
@@ -134,13 +134,13 @@ pub fn Fn(Request:&Request::Struct) -> String {
 		}
 	}
 
-	let Transport = TauriRendererTransport::Struct::New(Handle);
+	let Transport = TauriRendererTransport::TransportTauriRendererTransport::New(Handle);
 
 	let (Sender, Receiver) = std::sync::mpsc::channel();
 
 	let TaskMethod = Method.clone();
 
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let _ = Sender.send(
 			DispatchRendererMethod::Fn(
 				&Transport,
@@ -196,7 +196,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Transport::RendererAdapter::{
 		Operations::DispatchRendererMethod,
 		Transport::TauriRendererTransport,

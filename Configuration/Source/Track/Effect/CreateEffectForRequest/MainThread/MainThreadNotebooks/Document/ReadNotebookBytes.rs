@@ -38,7 +38,7 @@ pub(in super::super) async fn Fn(
 			&URI_Text,
 		);
 
-	let FSReader:Arc<dyn Reader::Trait> = run_time.Environment.Require();
+	let FSReader:Arc<dyn Reader::ContractReader> = run_time.Environment.Require();
 
 	FSReader.ReadFile(&Path).await.ok()
 }
@@ -46,9 +46,9 @@ pub(in super::super) async fn Fn(
 use std::{path::PathBuf, sync::Arc};
 
 use serde_json::Value;
-use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
+use Common::{Environment::Requires::EnvironmentRequires as _, FileSystem::Reader};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

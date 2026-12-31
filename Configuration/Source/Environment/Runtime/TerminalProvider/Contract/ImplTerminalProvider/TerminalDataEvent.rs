@@ -14,7 +14,7 @@
 
 /// Borrowed `sky://terminal/data` payload for the Reactor fan-out path.
 #[derive(Clone, serde::Serialize)]
-pub(super) struct Struct<'a> {
+pub(super) struct ImplTerminalProviderTerminalDataEvent<'a> {
 	pub(super) data:&'a str,
 
 	pub(super) id:u64,

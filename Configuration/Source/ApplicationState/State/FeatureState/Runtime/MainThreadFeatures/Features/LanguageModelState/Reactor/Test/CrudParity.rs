@@ -302,8 +302,8 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-	Core::Registry::Struct as Registry,
-	Features::LanguageModelState::Struct as LanguageModelState,
+	Core::Registry::CoreRegistryRowType as Registry,
+	Features::LanguageModelState::FeaturesLanguageModelState as LanguageModelState,
 };
 
 use serde_json::json;

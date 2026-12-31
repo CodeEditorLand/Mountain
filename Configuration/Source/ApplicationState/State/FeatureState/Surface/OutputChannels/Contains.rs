@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Contains: Contains
 
-impl Struct {
+impl SurfaceOutputChannels {
 	/// Checks if an output channel exists.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Contains(&self, id:&str) -> bool {
@@ -19,8 +19,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-		State::FeatureState::Surface::OutputChannels::Struct,
+		DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
+		State::FeatureState::Surface::OutputChannels::SurfaceOutputChannels,
 	},
 	dev_log,
 };

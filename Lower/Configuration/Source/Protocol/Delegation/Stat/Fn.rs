@@ -1,8 +1,8 @@
-//! # Protocol::Delegation::Stat::Fn: derive the four realisations from one Mountain root.
+//! # Protocol::Delegation::Stat::Fn: derive the two realisations from one Mountain root.
 
-/// Derive the four realisations from one Mountain root.
-pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
-	let mut Out:Vec<Realization::Struct> = Vec::new();
+/// Derive the two realisations from one Mountain root.
+pub fn Fn(Root:&Path) -> Result<Vec<Realization::DelegationRealization>, Vec<String>> {
+	let mut Out:Vec<Realization::DelegationRealization> = Vec::new();
 
 	for (Name, Relative) in SOURCES {
 		let Parsed = crate::Track::Syntax::Read::Fn(&Root.join(Relative))?;
@@ -45,12 +45,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
 		let Representation = match *Name {
 			"NativeIPC" => "IStat",
 
-			"CocoonRPC" => "StatResponse",
-
 			_ => "CommonDTO",
 		};
 
-		Out.push(Realization::Struct {
+		Out.push(Realization::DelegationRealization {
 			Authority:Authority.to_string(),
 
 			File:Relative.to_string(),

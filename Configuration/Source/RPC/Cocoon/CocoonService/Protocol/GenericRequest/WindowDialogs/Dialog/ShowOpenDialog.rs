@@ -99,8 +99,8 @@ pub async fn Fn(
 	});
 
 	match Environment
-		.ShowOpenDialog(Some(OpenDialog::Struct {
-			Base:Dialog::Struct {
+		.ShowOpenDialog(Some(OpenDialog::DTOOpenDialog {
+			Base:Dialog::DTODialog {
 				Title:Text_Of::Fn(Options, "title"),
 
 				DefaultPath:DefaultPath_Of::Fn(Options),
@@ -156,7 +156,7 @@ use tonic::Response;
 use Common::UserInterface::{
 	DTO::{Dialog, OpenDialog},
 	Provider,
-	Provider::Trait as _,
+	Provider::UserInterfaceProviderTrait as _,
 };
 use Vine::Generated::GenericResponse;
 

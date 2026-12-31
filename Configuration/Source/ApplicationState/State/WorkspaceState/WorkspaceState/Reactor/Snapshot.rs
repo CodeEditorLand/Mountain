@@ -5,7 +5,7 @@
 /// The actor replaces the whole snapshot on every write; readers borrow the
 /// latest published `Arc<Struct>` and clone only the field they need.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ReactorSnapshotRowType {
 	/// Currently open workspace folders.
 	pub(crate) WorkSpaceFolders:Vec<WorkSpaceFolderStateDTO>,
 
@@ -22,7 +22,7 @@ pub struct Struct {
 	pub(crate) ActiveDocumentURI:Option<String>,
 }
 
-impl Struct {
+impl ReactorSnapshotRowType {
 	/// Empty workspace aggregate: no folders, untrusted, no configuration path,
 	/// default window state and no active document.
 	pub fn new() -> Self {
@@ -41,6 +41,6 @@ impl Struct {
 }
 
 use crate::ApplicationState::DTO::{
-	Surface::WindowStateDTO::Struct as WindowStateDTO,
-	Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+	Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 };

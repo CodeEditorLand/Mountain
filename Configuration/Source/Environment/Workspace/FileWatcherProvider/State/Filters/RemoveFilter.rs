@@ -10,11 +10,11 @@ pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) {
 use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
@@ -23,6 +23,6 @@ use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::{
 	super::super::super::MountainEnvironment::MountainEnvironment,
-	Watchers::WatcherState::Struct as WatcherState,
+	Watchers::WatcherState::WatchersWatcherState as WatcherState,
 };
 use crate::dev_log;

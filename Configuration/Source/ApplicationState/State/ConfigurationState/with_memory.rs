@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::with_memory: with_memory
 
-impl Struct {
+impl StateConfigurationState {
 	/// Runs `Access` with the current in-memory configuration layer (no
 	/// clone).
 	///
@@ -33,8 +33,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		State::ConfigurationState::Struct,
+		DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
+		State::ConfigurationState::StateConfigurationState,
 	},
 	dev_log,
 };

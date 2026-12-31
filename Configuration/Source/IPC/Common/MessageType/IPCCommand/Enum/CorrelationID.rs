@@ -1,4 +1,4 @@
-impl Enum {
+impl MessageTypeIPCCommandEnum {
 	/// The existing correlation id carried by a `Cancel` variant.
 	pub fn CorrelationID(&self) -> Option<&str> {
 		match self {

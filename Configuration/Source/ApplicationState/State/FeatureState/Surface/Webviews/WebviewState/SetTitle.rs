@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::SetTitle: SetTitle
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Updates the title of the active webview `id` through the owning reactor.
 	///
 	/// Mirrors `BBTreeMap::update`: an absent id is a no-op and a new snapshot
@@ -16,8 +16,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-		State::FeatureState::Surface::Webviews::WebviewState::Struct,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewState::WebviewsWebviewState,
 	},
 	dev_log,
 };

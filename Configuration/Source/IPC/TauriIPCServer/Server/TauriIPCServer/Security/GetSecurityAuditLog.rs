@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerTauriIPCServer {
 	/// Returns up to `limit` audit events, newest first.
 	///
 	/// # Errors

@@ -24,7 +24,7 @@
 pub struct Source(u16);
 
 impl Source {
-	/// Rest `effectClaims` row (`crate::EffectClaims::Rows`).
+/// Rest `effectClaims` row (`crate::EffectClaims::All()`).
 	pub const EffectClaim:Self = Self(1 << 0);
 
 	/// Maintain-generated RPC method row (`Generated::RPC::METHODS`).
@@ -39,7 +39,7 @@ impl Source {
 	/// Maintain-generated gap row (`Generated::RPC::GAPS`).
 	pub const RPCGap:Self = Self(1 << 4);
 
-	/// `ReactorCommands` command descriptor (`Descriptor::All::Fn()`).
+	/// `ReactorCommands` command descriptor (`CommandDescriptor::All::File::Fn()`).
 	pub const Descriptor:Self = Self(1 << 5);
 
 	/// Every individual source flag with its stable report label.

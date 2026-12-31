@@ -10,5 +10,5 @@ use parking_lot::RwLock;
 use serde_json::{Value, json};
 
 use crate::dev_log;
-use super::super::Types::State::Struct as State;
+use super::super::Types::State::TypesStateRow as State;
 use self::Const as Registry;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::New: New
 
-impl Struct {
+impl SurfaceTreeViewStateDTO {
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -10,7 +10,7 @@ impl Struct {
 	pub fn New(
 		ViewIdentifier:String,
 
-		Provider:Option<Arc<dyn TreeView::Provider::Trait + Send + Sync>>,
+		Provider:Option<Arc<dyn TreeView::Provider::TreeViewProviderTrait + Send + Sync>>,
 
 		SideCarIdentifier:Option<String>,
 
@@ -65,10 +65,10 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-use Common::{TreeView, TreeView::Provider::Trait as _};
+use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};
 
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{
-	Struct,
+	SurfaceTreeViewStateDTO,
 	Support::{
 		MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength,
 		MaxViewIdentifierLength::Const as MaxViewIdentifierLength,

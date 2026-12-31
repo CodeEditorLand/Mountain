@@ -7,7 +7,7 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{EntryCommand::Command, EntrySnapshot::Type as SnapshotMap};
+use super::{EntryCommand::Command, EntrySnapshot::ReactorEntrySnapshot as SnapshotMap};
 
 /// Typed reactor that solely owns the per-URI decoration entries.
 ///

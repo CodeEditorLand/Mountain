@@ -20,15 +20,15 @@ pub fn Fn(Command:&str) -> EchoPriority {
 	match Common::IPC::Channel::Enum::from_str(Command) {
 		Ok(Channel) => {
 			match Channel.Priority() {
-				Common::IPC::Channel::Priority::Enum::High => {
+				Common::IPC::Channel::Priority::ChannelPriorityEnum::High => {
 					EchoPriority::High
 				},
 
-				Common::IPC::Channel::Priority::Enum::Normal => {
+				Common::IPC::Channel::Priority::ChannelPriorityEnum::Normal => {
 					EchoPriority::Normal
 				},
 
-				Common::IPC::Channel::Priority::Enum::Low => EchoPriority::Low,
+				Common::IPC::Channel::Priority::ChannelPriorityEnum::Low => EchoPriority::Low,
 			}
 		},
 
@@ -36,4 +36,4 @@ pub fn Fn(Command:&str) -> EchoPriority {
 	}
 }
 
-use Echo::Task::Priority::Enum as EchoPriority;
+use Echo::Task::Priority::TaskPriorityEnum as EchoPriority;

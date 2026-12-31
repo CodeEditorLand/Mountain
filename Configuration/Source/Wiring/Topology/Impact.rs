@@ -48,6 +48,6 @@ pub fn Fn(Graph:&Connective, Target:&Node) -> Vec<Node> {
 }
 
 use Compositional::Graph::{
-	Structure::Connective::Struct as Connective,
-	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
+	Structure::Connective::StructureConnective as Connective,
+	Vocabulary::{Edge::VocabularyEdge as Edge, Node::VocabularyNode as Node},
 };

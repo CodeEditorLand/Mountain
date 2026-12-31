@@ -10,9 +10,9 @@
 //! - Idempotent; clearing an already empty slot is a no-op.
 
 #[cfg(feature = "RouteCocoon")]
-impl Struct {
+impl TransportgRPCRendererTransport {
 	/// Detaches the emitter; `Emit` refuses again until a stream attaches.
 	pub fn Detach(&self) { *self.Attached.write() = None; }
 }
 
-use super::Struct;
+use super::TransportgRPCRendererTransport;

@@ -19,7 +19,7 @@ use crate::{
 	Track::Predicate::{
 		Enumeration,
 		Evaluate,
-		Evaluation::Type as Evaluation,
+		Evaluation::PredicateEvaluation as Evaluation,
 		Extraction,
 		Forms,
 	},

@@ -61,20 +61,20 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Provider:Arc<dyn Secret::Provider::Trait> = RunTime.Environment.Require();
+	let Provider:Arc<dyn Secret::Provider::SecretProviderTrait> = RunTime.Environment.Require();
 
 	Run(Provider.as_ref(), Arguments).await
 }
 
 /// The generated `SurfaceDescriptor` row for the `secrets:workbench` IPC entry.
-pub(crate) fn Descriptor() -> Result<Common::Notice::NoticeBody, String> {
+pub(crate) fn Descriptor() -> Result<Common::Notice::SurfaceDescriptor, String> {
 	crate::Generated_Transport_SurfaceDescriptor::By_Kind(
 		Common::Surface::Kind::Enum::HostBoundaryIPC,
 	)
 	.into_iter()
 	.find(|Row| {
-		Row.Shape == "IPC"
-			&& Row.Member == Store::Foundation::Vocabulary::IPC::Secrets_Workbench
+		Row.Body.Shape == "IPC"
+			&& Row.Body.Member == Store::Foundation::Vocabulary::IPC::Secrets_Workbench
 	})
 	.ok_or_else(|| {
 		"secrets:workbench: generated HostBoundaryIPC descriptor row is missing; \
@@ -86,7 +86,7 @@ pub(crate) fn Descriptor() -> Result<Common::Notice::NoticeBody, String> {
 /// Runs one workbench secret operation through the generic
 /// `Bridge<RequestResponse>` surface over the generated descriptor row.
 pub(crate) async fn Run(
-	Provider:&dyn Secret::Provider::Trait,
+	Provider:&dyn Secret::Provider::SecretProviderTrait,
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
@@ -94,7 +94,7 @@ pub(crate) async fn Run(
 
 	let Bridge = Common::Surface::Runtime::Bridge::<
 		Common::Surface::Pattern::RequestResponse,
-	>::New(Descriptor, "MountainIPCInvoke".to_string());
+	>::New(Descriptor.Body, "MountainIPCInvoke".to_string());
 
 	let Codec = Common::Surface::Runtime::JsonCodec;
 
@@ -119,7 +119,7 @@ pub(crate) async fn Run(
 
 /// Dispatches one workbench secret operation through the keyring provider.
 pub(crate) async fn Dispatch(
-	Provider:&dyn Secret::Provider::Trait,
+	Provider:&dyn Secret::Provider::SecretProviderTrait,
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
@@ -223,19 +223,19 @@ mod Test {
 		Entries:Mutex<BTreeMap<String, String>>,
 	}
 
-	impl Common::Environment::Trait for FakeProvider {}
+	impl Common::Environment::RuntimeEnvironment for FakeProvider {}
 
 	#[async_trait]
-	impl Secret::Provider::Trait for FakeProvider {
+	impl Secret::Provider::SecretProviderTrait for FakeProvider {
 		async fn GetSecret(
 			&self,
 
 			ExtensionIdentifier:String,
 
 			Key:String,
-		) -> Result<Option<String>, Error_Common::Enum> {
+		) -> Result<Option<String>, Error_Common::ErrorCommon> {
 			if Key == "fail" {
-				return Err(Error_Common::Enum::SecretsAccess {
+				return Err(Error_Common::ErrorCommon::SecretsAccess {
 					Key,
 					Reason:"keyring unavailable".to_string(),
 				});
@@ -254,9 +254,9 @@ mod Test {
 			Key:String,
 
 			Value:String,
-		) -> Result<(), Error_Common::Enum> {
+		) -> Result<(), Error_Common::ErrorCommon> {
 			if Key == "fail" {
-				return Err(Error_Common::Enum::SecretsAccess {
+				return Err(Error_Common::ErrorCommon::SecretsAccess {
 					Key,
 					Reason:"keyring unavailable".to_string(),
 				});
@@ -275,9 +275,9 @@ mod Test {
 			ExtensionIdentifier:String,
 
 			Key:String,
-		) -> Result<(), Error_Common::Enum> {
+		) -> Result<(), Error_Common::ErrorCommon> {
 			if Key == "fail" {
-				return Err(Error_Common::Enum::SecretsAccess {
+				return Err(Error_Common::ErrorCommon::SecretsAccess {
 					Key,
 					Reason:"keyring unavailable".to_string(),
 				});
@@ -294,7 +294,7 @@ mod Test {
 			&self,
 
 			ExtensionIdentifier:String,
-		) -> Result<Vec<String>, Error_Common::Enum> {
+		) -> Result<Vec<String>, Error_Common::ErrorCommon> {
 			let _ = ExtensionIdentifier;
 
 			Ok(self.Entries.lock().unwrap().keys().cloned().collect())
@@ -305,18 +305,18 @@ mod Test {
 	fn descriptor_row_is_the_generated_ipc_entry_and_builds_the_generic_bridge() {
 		let Row = Descriptor().expect("generated secrets:workbench descriptor row");
 
-		assert_eq!(Row.ID, "HostBoundaryIPC:IPC.secrets:workbench");
+		assert_eq!(Row.NoticeID, "HostBoundaryIPC:IPC.secrets:workbench");
 
-		assert_eq!(Row.Kind, Common::Surface::Kind::Enum::HostBoundaryIPC);
+		assert_eq!(Row.Body.Kind, Common::Surface::Kind::Enum::HostBoundaryIPC);
 
-		assert_eq!(Row.Pattern, Common::Surface::Pattern::Enum::Command);
+		assert_eq!(Row.Body.Pattern, Common::Surface::Pattern::Enum::Command);
 
-		Common::Surface::Validate::Descriptor(&Row)
+		Common::Surface::Validate::Notice_Row(&Row)
 			.expect("generated descriptor row must validate");
 
 		let Bridge = Common::Surface::Runtime::Bridge::<
 			Common::Surface::Pattern::RequestResponse,
-		>::New(Row, "MountainIPCInvoke".to_string());
+		>::New(Row.Body, "MountainIPCInvoke".to_string());
 
 		assert_eq!(Bridge.Surface().Describe().Member, "secrets:workbench");
 
@@ -400,19 +400,19 @@ mod Test {
 	use Common::{
 		Error::Common as Error_Common,
 		Secret,
-		Secret::Provider::Trait as _,
+		Secret::Provider::SecretProviderTrait as _,
 	};
 }
 
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Secret,
-	Secret::Provider::Trait as _,
+	Secret::Provider::SecretProviderTrait as _,
 	Surface::Runtime::Codec as _,
 };
 use serde_json::{Value, json};
 
 use super::super::Namespace;
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime, dev_log};

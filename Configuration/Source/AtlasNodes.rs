@@ -5,8 +5,10 @@
 //! - `NODES`: `Composite::Structure::Atlas::Node::Struct::Text` lines for the
 //!   `Mountain.Wiring` graph: nine nodes and fifteen edges matching
 //!   `Wiring::Topology::Nodes::Fn()` and `Wiring::Topology::Connections::Fn()`.
-//! - `MUST` stay equal to the wiring graph; the `Wiring` test compares node
-//!   kinds/names and edge count.
+//! - `NODES` is the checked-in projection of `Wiring::Descriptor::Atlas_Text()` (the
+//!   canonical `Row<WiringNodeKind>`/`Row<WiringEdgeKind>` rows); `Expected_Text()` exposes the
+//!   canonical projection and the `Wiring` test asserts `NODES == Expected_Text()` plus node
+//!   kinds/names and edge count against the folded graph.
 //!
 //! ## Limits
 //!
@@ -14,6 +16,9 @@
 //!   dispatch does not read it.
 //! - The parent is the `Wiring.rs` file node so the semantic graph connects to
 //!   its source; the node file itself is the `nodes` attribute.
+
+/// The canonical Atlas node projection of the Mountain `$executeCommand` wiring graph.
+pub fn Expected_Text() -> String { crate::Wiring::Descriptor::Atlas_Text() }
 
 /// The Atlas nodes of the Mountain `$executeCommand` wiring graph.
 pub const NODES:&str = r#"Mountain.Wiring|Wiring|Land/Element/Mountain/Configuration/Source/Wiring.rs|nodes=Land/Element/Mountain/Configuration/Source/AtlasNodes.rs,owner=Mountain,version=0.1

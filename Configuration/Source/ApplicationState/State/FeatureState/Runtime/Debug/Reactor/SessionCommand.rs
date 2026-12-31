@@ -4,8 +4,8 @@ use serde_json::Value;
 use tokio::sync::oneshot;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	BreakpointEntry::Struct as BreakpointEntry,
-	DebugSessionEntry::Struct as DebugSessionEntry,
+	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+	DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
 };
 
 /// Typed commands accepted by the debug session/breakpoint reactor.

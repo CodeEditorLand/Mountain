@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplURIHandler: leaf
 
 #[async_trait]
-impl URIHandler::Trait for MountainEnvironment {
+impl URIHandler::SurfaceURIHandler for MountainEnvironment {
 	/// Stores a URI handler for `Scheme` under `ProviderHandle`.
 	async fn RegisterURIHandler(
 		&self,
@@ -11,7 +11,7 @@ impl URIHandler::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorRegistry"))]
 		let Handle = self.ApplicationState.GetNextProviderHandle();
 
@@ -40,7 +40,7 @@ impl URIHandler::Trait for MountainEnvironment {
 		&self,
 
 		Handle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
 			Remove(&format!("uriHandler:{}", Handle))
@@ -62,7 +62,7 @@ impl URIHandler::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 
 		Options:Option<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
 			Insert(
@@ -86,7 +86,7 @@ impl URIHandler::Trait for MountainEnvironment {
 		&self,
 
 		OpenerID:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
 			Remove(&OpenerID)
@@ -102,8 +102,8 @@ impl URIHandler::Trait for MountainEnvironment {
 		URI:Url,
 
 		Options:Option<Value>,
-	) -> Result<bool, Error_Common::Enum> {
-		<MountainEnvironment as Common::Environment::Values::Trait>::OpenExternal(
+	) -> Result<bool, Error_Common::ErrorCommon> {
+		<MountainEnvironment as Common::Environment::Values::EnvironmentValues>::OpenExternal(
 			self,
 
 			URI,
@@ -114,8 +114,8 @@ impl URIHandler::Trait for MountainEnvironment {
 	}
 
 	/// Resolves `URI` through the host's environment values implementation.
-	async fn AsExternalURI(&self, URI:Url) -> Result<Url, Error_Common::Enum> {
-		<MountainEnvironment as Common::Environment::Values::Trait>::AsExternalURI(
+	async fn AsExternalURI(&self, URI:Url) -> Result<Url, Error_Common::ErrorCommon> {
+		<MountainEnvironment as Common::Environment::Values::EnvironmentValues>::AsExternalURI(
 			self, URI,
 		)
 		.await
@@ -136,6 +136,6 @@ use Common::{
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };

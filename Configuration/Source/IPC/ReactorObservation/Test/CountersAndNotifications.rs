@@ -43,7 +43,7 @@ fn Fn() {
 	assert_eq!(AfterSuccess.failure_gaps, Before.failure_gaps);
 
 	let (_, Stats) = AfterSuccess
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == Success)
 		.expect("success surface retained");
@@ -70,7 +70,7 @@ fn Fn() {
 	assert_eq!(AfterFailure.failure_gaps, AfterSuccess.failure_gaps + 1);
 
 	let (_, Stats) = AfterFailure
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == FailedCommand)
 		.expect("failure surface retained");
@@ -112,7 +112,7 @@ fn Fn() {
 	assert_eq!(AfterEvent.notifications, AfterFailure.notifications + 1);
 
 	let (_, Stats) = AfterEvent
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == Event)
 		.expect("event surface retained");
@@ -135,7 +135,7 @@ fn Fn() {
 	assert_eq!(AfterNotification.failure_gaps, AfterEvent.failure_gaps);
 
 	let (_, Stats) = AfterNotification
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == Notification)
 		.expect("notification surface retained");
@@ -164,7 +164,7 @@ fn Fn() {
 	);
 
 	let (_, Stats) = AfterFailedNotification
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == FailedNotification)
 		.expect("failed notification surface retained");

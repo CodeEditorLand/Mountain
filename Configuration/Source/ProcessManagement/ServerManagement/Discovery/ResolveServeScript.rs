@@ -17,13 +17,13 @@
 /// Returns `FileSystemNotFound` when none of the candidate paths exist.
 pub(crate) fn Fn(
 	ApplicationHandle:&AppHandle,
-) -> Result<PathBuf, Error_Common::Enum> {
+) -> Result<PathBuf, Error_Common::ErrorCommon> {
 	let Candidates = Candidates::Fn(Some(ApplicationHandle));
 
 	let ScriptPath =
 		Candidates.iter().find(|Path| Path.exists()).cloned().ok_or_else(
 			|| {
-				Error_Common::Enum::FileSystemNotFound(
+				Error_Common::ErrorCommon::FileSystemNotFound(
 					format!(
 						"Vanilla server entry not found. Tried: {}. Build the Rest tree \
 					 (Element/Rest/Target/Microsoft/VSCode/serve.js) before launching \

@@ -1,4 +1,4 @@
-impl Struct {
+impl AdvancedFeaturesFeatures {
 	/// Set `connection_uptime` to the seconds since `last_update`, stamp
 	/// `last_update` with now and return a clone of the stats.
 	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn CalculatePerformanceStats(

@@ -10,7 +10,7 @@ use std::sync::{
 		atomic::{AtomicU64, Ordering},
 	};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};

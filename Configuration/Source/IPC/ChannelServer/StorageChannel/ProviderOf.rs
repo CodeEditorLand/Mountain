@@ -1,7 +1,7 @@
 /// Resolves the storage provider from the managed runtime.
 pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(
 	Transport:&dyn RendererTransport,
-) -> Result<std::sync::Arc<dyn Storage::Provider::Trait>, String> {
+) -> Result<std::sync::Arc<dyn Storage::Provider::StorageProviderTrait>, String> {
 	let ApplicationHandle =
 		Transport.Application_Handle().ok_or_else(|| {
 			"ApplicationRunTime not found in app state".to_string()
@@ -17,17 +17,17 @@ pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(
 }
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::Manager;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 		Operations::DispatchRendererMethod,
 	},
 };

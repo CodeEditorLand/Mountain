@@ -15,7 +15,7 @@ impl WatcherState {
 				// Bounded: a burst (git checkout, build output) drops excess
 				// events instead of growing the queue without bound.
 				let (tx, mut rx) = TokioMPSC::channel::<
-					Common::FileSystem::Watcher::Event::Struct,
+					Common::FileSystem::Watcher::Event::WatcherEventRow,
 				>(4096);
 
 				let state = Arc::new(WatcherState {
@@ -35,18 +35,18 @@ impl WatcherState {
 
 				let state_clone = state.clone();
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					use tauri::Emitter;
 
 					while let Some(
-						Common::FileSystem::Watcher::Event::Struct {
+						Common::FileSystem::Watcher::Event::WatcherEventRow {
 							Handle,
 							Kind,
 							Path,
 						},
 					) = rx.recv().await
 					{
-						let ipc_provider:Arc<dyn IPC::Provider::Trait> =
+						let ipc_provider:Arc<dyn IPC::Provider::IPCProviderTrait> =
 							env_clone.Require();
 
 						// State-machine guard: the primary entry owns the
@@ -283,11 +283,11 @@ use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use bbtree::unsync::BBTreeMap;
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
@@ -309,6 +309,6 @@ use super::{
 		},
 		WatcherHandleKnown::Fn as WatcherHandleKnown,
 	},
-	Struct as WatcherState,
+	WatchersWatcherState as WatcherState,
 };
 use crate::dev_log;

@@ -5,7 +5,7 @@
 /// state, matching `Event` semantics). The snapshot lives in
 /// `ApplicationState.Feature.MainThread.Services.PowerState`.
 pub(crate) async fn Fn(
-	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct,
+	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState,
 ) {
 	let Current = PowerSnapshot {
 		Battery:IsOnBatteryPower(),
@@ -192,7 +192,7 @@ use serde_json::{Value, json};
 
 use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::NowMillis::Fn as NowMillis;
 
-use super::PowerSnapshot::Struct as PowerSnapshot;
+use super::PowerSnapshot::PowerPowerSnapshot as PowerSnapshot;
 
 use super::Probes::CurrentThermalState::Fn as CurrentThermalState;
 

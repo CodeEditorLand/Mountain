@@ -4,8 +4,8 @@ use serde_json::Value;
 use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
-	DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration,
+	DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
+	DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
 };
 
 /// Immutable snapshot of the debug provider, adapter-factory and

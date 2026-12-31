@@ -27,8 +27,8 @@ pub(crate) fn Fn(
 	SessionID:u32,
 
 	Stored:&Value,
-) -> Window::DTO::Session::QuickPickSession::Struct {
-	Window::DTO::Session::QuickPickSession::Struct {
+) -> Window::DTO::Session::QuickPickSession::SessionQuickPickSession {
+	Window::DTO::Session::QuickPickSession::SessionQuickPickSession {
 		ID:Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
 			as u32,
 
@@ -225,7 +225,7 @@ mod Tests {
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

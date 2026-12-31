@@ -2,7 +2,7 @@
 
 /// The generated `Generated::RPC::HANDLERS` layer.
 #[cfg(feature = "Surface_Generated")]
-pub struct Struct;
+pub struct TileSetRPC;
 
 #[cfg(feature = "Surface_Generated")]
 pub mod ImplTileSet;

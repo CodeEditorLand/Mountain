@@ -45,7 +45,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			.map_err(|Error| format!("setContext relay failed: {}", Error))?;
 
 		Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"Command:Bootstrap",
 			),
 		)
@@ -70,7 +70,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, WebviewWindow, Wry};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

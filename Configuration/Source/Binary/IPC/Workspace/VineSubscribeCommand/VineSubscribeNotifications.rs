@@ -27,7 +27,7 @@
 /// verify the channel is registered. Never returns `Err`.
 #[tauri::command]
 pub async fn vine_subscribe_notifications(
-	channel:Channel<NotificationFramePayload::Struct>,
+	channel:Channel<NotificationFramePayload::VineSubscribeCommandNotificationFramePayload>,
 ) -> Result<usize, String> {
 	let mut Receiver = SubscribeNotifications();
 
@@ -39,11 +39,11 @@ pub async fn vine_subscribe_notifications(
 		SubscriberCount
 	);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		loop {
 			match Receiver.recv().await {
 				Ok(Frame) => {
-					match channel.send(NotificationFramePayload::Struct {
+					match channel.send(NotificationFramePayload::VineSubscribeCommandNotificationFramePayload {
 						method:Frame.Method,
 						parameters:Frame.Parameters,
 						side_car_identifier:Frame.SideCarIdentifier,

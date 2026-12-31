@@ -11,7 +11,7 @@ use super::Outcome::ProviderError;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Target {
 	/// A `ProviderType::Enum` language-feature provider kind.
-	Kind(ProviderType::Enum),
+	Kind(ProviderType::DTOProviderType),
 
 	/// A non-`ProviderType` ExtHost reverse protocol key from
 	/// `Providers::Catalog::protocols()`, for example `ExtHostAuthentication`.
@@ -22,7 +22,7 @@ pub enum Target {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Invocation {
 	/// Provider kind the invocation targets.
-	pub kind:ProviderType::Enum,
+	pub kind:ProviderType::DTOProviderType,
 
 	/// Exact ExtHost reverse-RPC method, for example `$provideHover`.
 	pub method:String,

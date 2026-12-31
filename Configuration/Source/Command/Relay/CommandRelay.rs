@@ -17,7 +17,7 @@
 ///
 /// Implementors own the transport. Callers own the id.
 #[async_trait]
-pub trait Trait: Send + Sync {
+pub trait RelayCommandRelay: Send + Sync {
 	/// Hands `ID`, with `Args`, to whichever surface owns it.
 	///
 	/// # Errors

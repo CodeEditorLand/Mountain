@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetDebugConsole: GetDebugConsole
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns the debug console snapshot recorded for `SessionID`.
 	pub fn GetDebugConsole(&self, SessionID:&str) -> Option<serde_json::Value> {
 		self.DebugConsoles.read(SessionID, |_, Entry| Entry.clone())
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns the debug console snapshot recorded for `SessionID`.
 	pub fn GetDebugConsole(&self, SessionID:&str) -> Option<serde_json::Value> {
 		self.Sessions
@@ -25,6 +25,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

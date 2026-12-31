@@ -20,7 +20,7 @@
 //!   `call` params JSON); `Args` is for simple word forms.
 
 /// One parsed request: either a plain `form arg...` line or a JSON object.
-pub struct Struct {
+pub struct DebugREPLRequestRow {
 	/// Lower-cased form name (first word, or JSON `form`).
 	pub Form:String,
 
@@ -35,7 +35,7 @@ pub struct Struct {
 }
 
 /// Parses one request line into a `Struct` or a structured failure.
-pub fn Parse(Line:&str) -> Result<Struct, Failure> {
+pub fn Parse(Line:&str) -> Result<DebugREPLRequestRow, Failure> {
 	let Trimmed = Line.trim();
 
 	if Trimmed.starts_with('{') {
@@ -47,7 +47,7 @@ pub fn Parse(Line:&str) -> Result<Struct, Failure> {
 			Failure::New("parse", "JSON request must be an object")
 		})?;
 
-		return Ok(Struct {
+		return Ok(DebugREPLRequestRow {
 			Form:Object
 				.get("form")
 				.and_then(Value::as_str)
@@ -68,7 +68,7 @@ pub fn Parse(Line:&str) -> Result<Struct, Failure> {
 		None => (Trimmed, ""),
 	};
 
-	Ok(Struct {
+	Ok(DebugREPLRequestRow {
 		Form:Form.to_lowercase(),
 		Rest:Rest.to_string(),
 		Args:Words(Rest),

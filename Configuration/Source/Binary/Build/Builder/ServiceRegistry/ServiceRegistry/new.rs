@@ -9,7 +9,7 @@
 //!
 //! - Logs the creation; cannot fail.
 
-impl Struct {
+impl ServiceRegistryServiceRegistry {
 	/// Creates an empty HTTP-only registry.
 	pub fn new() -> Self {
 		dev_log!("lifecycle", "[ServiceRegistry] Creating new ServiceRegistry");
@@ -22,5 +22,5 @@ use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 
-use super::Struct;
+use super::ServiceRegistryServiceRegistry;
 use crate::dev_log;

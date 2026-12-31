@@ -210,7 +210,7 @@
 //!   report keeps the report's zero-failure, zero-gap invariant; register
 //!   `GapSuites()` separately when the gap inventory should be visible.
 //! - Every check runs in isolation; a panic becomes `Failed` with the panic
-//!   message. Filesystem fixtures live in a fresh unique `Runtime::TempDir`
+//!   message. Filesystem fixtures live in a fresh unique `Runtime::TempDirectory`
 //!   removed when the suite finishes; storage checks use fresh
 //!   `ConfigurationState` handles with unique keys. No external network,
 //!   sidecar or extension host is used.

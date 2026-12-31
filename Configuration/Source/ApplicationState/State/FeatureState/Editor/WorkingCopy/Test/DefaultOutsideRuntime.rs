@@ -13,4 +13,4 @@ fn Fn() {
 	assert!(!State.IsDirty("file:///outside.rs"));
 }
 
-use crate::ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct as WorkingCopy;
+use crate::ApplicationState::State::FeatureState::Editor::WorkingCopy::EditorWorkingCopy as WorkingCopy;

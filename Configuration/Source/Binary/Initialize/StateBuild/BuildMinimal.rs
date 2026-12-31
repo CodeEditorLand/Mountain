@@ -24,6 +24,6 @@ pub fn Fn<Handle>(_app_handle:Handle) -> Result<ApplicationState, String> {
 }
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Every row of `ReactorCommands::Descriptor::All::Fn()` is registered under
+//! - Every row of `CommandDescriptor::All::File::Fn()` is registered under
 //!   id = `wire`, plane `Wind`, mechanism `Descriptor`, namespace/name split at
 //!   the first `:` (falling back to the last `.`), provider = handler `target`,
-//!   source `ReactorCommands::Descriptor`.
+//!   source `CommandDescriptor::File`.
 //! - The contract is `Contract::ReadOnlyRequest()` when the wire verb (text
 //!   after the last `:`) starts with `read`, `stat`, `exists` or `realpath`,
 //!   otherwise `Contract::Request()`.
@@ -45,7 +45,7 @@ pub fn Collect(
 
 	Provenance:&mut ProvenanceMap,
 ) {
-	for Command in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+	for Command in crate::IPC::CommandDescriptor::All::File::Fn() {
 		let (Namespace, Name) = Split_Wire(Command.wire);
 
 		let Contract = Contract_Of(Command.wire);
@@ -72,7 +72,7 @@ pub fn Collect(
 				capability:Some(Command.capability),
 				fallback:Some(Command.fallback),
 				provider:Command.target.to_string(),
-				source:"ReactorCommands::Descriptor".to_string(),
+				source:"CommandDescriptor::File".to_string(),
 			},
 		);
 	}
@@ -107,28 +107,28 @@ pub fn Contract_Of(Wire:&str) -> Contract {
 
 /// The declared type label of one argument kind.
 pub fn Arg_Type(
-	Kind:crate::IPC::ReactorCommands::Descriptor::ArgKind::Enum,
+	Kind:crate::IPC::CommandDescriptor::ArgKind::ArgumentKind,
 ) -> &'static str {
-	use crate::IPC::ReactorCommands::Descriptor::ArgKind::Enum;
+	use crate::IPC::CommandDescriptor::ArgKind::ArgumentKind;
 
 	match Kind {
-		Enum::Path => "path",
+		ArgumentKind::Path => "path",
 
-		Enum::String => "string",
+		ArgumentKind::String => "string",
 
-		Enum::JSON => "json",
+		ArgumentKind::JSON => "json",
 
-		Enum::Bool => "bool",
+		ArgumentKind::Bool => "bool",
 
-		Enum::Number => "number",
+		ArgumentKind::Number => "number",
 
-		Enum::Content => "content",
+		ArgumentKind::Content => "content",
 	}
 }
 
 /// Synthesize the typed signature of one compiled command descriptor.
 pub fn Signature_Of(
-	Command:&crate::IPC::ReactorCommands::Descriptor::CommandDescriptor::Struct,
+	Command:&crate::IPC::CommandDescriptor::CommandDescriptor::CommandDescriptor,
 ) -> Signature {
 	let Params:Vec<Param> = Command
 		.args

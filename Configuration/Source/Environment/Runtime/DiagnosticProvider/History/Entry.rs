@@ -14,7 +14,7 @@
 /// One recorded diagnostic snapshot for an owner/resource pair.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
+pub(crate) struct HistoryEntryRowType {
 	/// Monotonic sequence number assigned when the snapshot was recorded.
 	pub Sequence:u64,
 
@@ -38,4 +38,4 @@ pub(crate) struct Struct {
 }
 
 use serde::{Deserialize, Serialize};
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;

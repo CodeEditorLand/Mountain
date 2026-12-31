@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::GetURIs: GetURIs
 
-impl Struct {
+impl EditorDocuments {
 	/// Gets all document URIs.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn GetURIs(&self) -> Vec<String> {
@@ -26,8 +26,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-		State::FeatureState::Editor::Documents::Struct,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+		State::FeatureState::Editor::Documents::EditorDocuments,
 	},
 	dev_log,
 };

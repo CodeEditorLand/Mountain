@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::SetSelection: SetSelection
 
-impl Struct {
+impl SurfaceTreeViews {
 	/// Replaces the ordered selected handles for the view under `id`.
 	///
 	/// Does nothing when `id` is not registered: `BBTreeMap::update` runs the
@@ -25,4 +25,4 @@ impl Struct {
 	}
 }
 
-use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct;
+use crate::ApplicationState::State::FeatureState::Surface::TreeViews::SurfaceTreeViews;

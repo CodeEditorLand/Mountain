@@ -21,7 +21,7 @@ pub(in crate::IPC::TauriIPCServer) type MessageQueue =
 
 /// Mountain-side IPC server stored in Tauri app state.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ServerTauriIPCServer {
 	/// Tauri app handle used to emit events to Wind.
 	pub(in crate::IPC::TauriIPCServer) app_handle:AppHandle,
 
@@ -54,7 +54,7 @@ pub struct Struct {
 	/// `Cancellation::Consume` removes when a cancel arrives. Arc-backed so
 	/// clones of the managed server share one table.
 	pub(crate) inflight_registry:
-		crate::IPC::Cancellation::State::Registry::Type,
+		crate::IPC::Cancellation::State::Registry::StateRegistryType,
 
 	/// Number of entries in `inflight_registry`. The sync `bbtree::BBTreeMap`
 	/// has no `len()`, and scanning the tree on every correlated request was
@@ -94,27 +94,27 @@ use tokio::{
 
 use crate::{
 	IPC::TauriIPCServer::{
-		Compression::MessageCompressor::Struct as MessageCompressor,
+		Compression::MessageCompressor::CompressionMessageCompressor as MessageCompressor,
 		Connection::{
-			ConnectionPool::Struct as ConnectionPool,
-			ConnectionStats::Struct as ConnectionStats,
+			ConnectionPool::ConnectionConnectionPool as ConnectionPool,
+			ConnectionStats::ConnectionConnectionStats as ConnectionStats,
 		},
 		Dispose,
 		InitializeDefaults,
 		ProcessMessageQueue,
 		Security::{
-			EncryptedMessage::Struct as EncryptedMessage,
-			PermissionManager::Struct as PermissionManager,
-			SecureMessageChannel::Struct as SecureMessageChannel,
-			SecurityContext::Struct as SecurityContext,
-			SecurityEvent::Struct as SecurityEvent,
+			EncryptedMessage::SecurityEncryptedMessage as EncryptedMessage,
+			PermissionManager::SecurityPermissionManager as PermissionManager,
+			SecureMessageChannel::SecuritySecureMessageChannel as SecureMessageChannel,
+			SecurityContext::SecuritySecurityContext as SecurityContext,
+			SecurityEvent::SecuritySecurityEvent as SecurityEvent,
 		},
 		SendMessage,
 		Server::{
-			ConnectionStatus::Struct as ConnectionStatus,
-			ListenerCallback::Type as ListenerCallback,
-			TauriIPCMessage::Struct as TauriIPCMessage,
-			TauriIPCServer::Struct as TauriIPCServer,
+			ConnectionStatus::ServerConnectionStatusRow as ConnectionStatus,
+			ListenerCallback::ServerListenerCallbackType as ListenerCallback,
+			TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage,
+			TauriIPCServer::ServerTauriIPCServer as TauriIPCServer,
 		},
 		StartHealthMonitoring,
 		ValidatePermission,

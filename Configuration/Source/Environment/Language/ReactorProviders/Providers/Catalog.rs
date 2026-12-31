@@ -143,7 +143,7 @@ pub struct Catalog {
 /// Mutable accumulator for one provider kind while deriving its descriptor.
 struct KindBuilder {
 	/// Provider kind being accumulated.
-	kind:ProviderType::Enum,
+	kind:ProviderType::DTOProviderType,
 
 	/// Registration wires grouped under the kind.
 	wires:Vec<RegistrationWire>,
@@ -321,7 +321,7 @@ impl Catalog {
 	pub fn descriptors(&self) -> &[Descriptor] { &self.descriptors }
 
 	/// Look up one provider kind descriptor.
-	pub fn descriptor(&self, kind:ProviderType::Enum) -> Option<&Descriptor> {
+	pub fn descriptor(&self, kind:ProviderType::DTOProviderType) -> Option<&Descriptor> {
 		self.descriptors.iter().find(|descriptor| descriptor.kind == kind)
 	}
 
@@ -669,7 +669,7 @@ fn Match_Kind(
 	name:&str,
 
 	descriptors:&[Descriptor],
-) -> Option<ProviderType::Enum> {
+) -> Option<ProviderType::DTOProviderType> {
 	let stripped = name.strip_prefix("register").unwrap_or(name);
 
 	let candidate =
@@ -679,7 +679,7 @@ fn Match_Kind(
 		return None;
 	}
 
-	let mut best:Option<(usize, ProviderType::Enum)> = None;
+	let mut best:Option<(usize, ProviderType::DTOProviderType)> = None;
 
 	for descriptor in descriptors {
 		for wire in &descriptor.registration_wires {
@@ -730,8 +730,8 @@ fn Wire_Token(wire:&str) -> String {
 /// registration table, and each wire's kind is matched through the generated
 /// generated facts (`Provide_Method`, `ILanguageFeaturesService` surfaces) plus
 /// the kind label and legacy wire tokens. No camelCase wire is listed by hand.
-fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
-	let mut kinds:Vec<ProviderType::Enum> = Vec::new();
+fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::DTOProviderType)> {
+	let mut kinds:Vec<ProviderType::DTOProviderType> = Vec::new();
 
 	for &(_, kind) in
 		crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::Registration::Const
@@ -743,9 +743,12 @@ fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 
 	let mut wires:Vec<&'static str> = Vec::new();
 
-	for &(key, ..) in crate::MainThreadOwnership::Rows() {
-		let Some(wire) = key.strip_prefix("MainThreadLanguageFeaturesShape.$")
-		else {
+	for Row in crate::MainThreadOwnership::Rows() {
+		if Row.Body.Shape != "MainThreadLanguageFeaturesShape" {
+			continue;
+		}
+
+		let Some(wire) = Row.Body.Member.strip_prefix('$') else {
 			continue;
 		};
 
@@ -754,10 +757,10 @@ fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 		}
 	}
 
-	let mut assigned:Vec<Option<ProviderType::Enum>> =
+	let mut assigned:Vec<Option<ProviderType::DTOProviderType>> =
 		wires.iter().map(|wire| Match_MainThread_Wire(wire, &kinds)).collect();
 
-	let matched:Vec<ProviderType::Enum> =
+	let matched:Vec<ProviderType::DTOProviderType> =
 		assigned.iter().flatten().copied().collect();
 
 	let unmatched:Vec<usize> = assigned
@@ -766,7 +769,7 @@ fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 		.filter_map(|(index, kind)| kind.is_none().then_some(index))
 		.collect();
 
-	let remaining:Vec<ProviderType::Enum> = kinds
+	let remaining:Vec<ProviderType::DTOProviderType> = kinds
 		.iter()
 		.copied()
 		.filter(|kind| {
@@ -791,8 +794,8 @@ fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 fn Match_MainThread_Wire(
 	wire:&str,
 
-	kinds:&[ProviderType::Enum],
-) -> Option<ProviderType::Enum> {
+	kinds:&[ProviderType::DTOProviderType],
+) -> Option<ProviderType::DTOProviderType> {
 	let token = Wire_Token(wire);
 
 	if token.is_empty() {
@@ -801,7 +804,7 @@ fn Match_MainThread_Wire(
 
 	let wire_words = Wire_Words(wire);
 
-	let mut best:Option<(u32, ProviderType::Enum)> = None;
+	let mut best:Option<(u32, ProviderType::DTOProviderType)> = None;
 
 	let mut ambiguous = false;
 
@@ -831,13 +834,13 @@ fn Match_MainThread_Wire(
 /// Keep the highest-scoring kind; a tie between two different kinds marks the
 /// match ambiguous.
 fn Record_Best(
-	best:&mut Option<(u32, ProviderType::Enum)>,
+	best:&mut Option<(u32, ProviderType::DTOProviderType)>,
 
 	ambiguous:&mut bool,
 
 	score:u32,
 
-	kind:ProviderType::Enum,
+	kind:ProviderType::DTOProviderType,
 ) {
 	match best {
 		None => *best = Some((score, kind)),
@@ -857,7 +860,7 @@ fn Record_Best(
 /// Normalized tokens that identify one provider kind: its label, its legacy
 /// registration wire token, and under `Surface_Generated` its generated
 /// `Provide_Method` and feature-surface member.
-fn Kind_Tokens(kind:ProviderType::Enum) -> Vec<String> {
+fn Kind_Tokens(kind:ProviderType::DTOProviderType) -> Vec<String> {
 	let mut tokens:Vec<String> = Vec::new();
 
 	tokens.push(Normalize(&format!("{kind:?}")));
@@ -900,7 +903,7 @@ fn Kind_Tokens(kind:ProviderType::Enum) -> Vec<String> {
 }
 
 /// Legacy snake-case registration wire for one provider kind.
-fn Legacy_Wire(kind:ProviderType::Enum) -> Option<&'static str> {
+fn Legacy_Wire(kind:ProviderType::DTOProviderType) -> Option<&'static str> {
 	crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::Registration::Const
 		.iter()
 		.find_map(|&(wire, candidate)| (candidate == kind).then_some(wire))
@@ -910,11 +913,13 @@ fn Legacy_Wire(kind:ProviderType::Enum) -> Option<&'static str> {
 /// MainThread method for the provider kind. Used only to pair the one
 /// upstream-named registration wire whose token shares no substring with its
 /// kind label or generated provide method.
-fn Kind_Has_Provide_Method(kind:ProviderType::Enum) -> bool {
+fn Kind_Has_Provide_Method(kind:ProviderType::DTOProviderType) -> bool {
 	let token = Normalize(&format!("{kind:?}"));
 
-	crate::EffectClaims::Rows.iter().any(|&(domain, method, _)| {
-		domain == "MainThread"
+	crate::EffectClaims::All().iter().any(|&Row| {
+		let (method, _) = crate::EffectClaims::Method_Of(Row);
+
+		crate::EffectClaims::Domain_Of(Row) == "MainThread"
 			&& (method.starts_with("provide") || method.starts_with("prepare"))
 			&& Normalize(method).contains(token.as_str())
 	})
@@ -1028,7 +1033,7 @@ pub(crate) fn Normalize(text:&str) -> String {
 
 /// Provider kinds and camelCase registration wires derived from the
 /// manifest-declared relay invocations in `Relay_Providers`.
-fn Relay_Kinds() -> Vec<(ProviderType::Enum, &'static str)> {
+fn Relay_Kinds() -> Vec<(ProviderType::DTOProviderType, &'static str)> {
 	let mut kinds = Vec::new();
 
 	for &(wire, registration_wire) in Relay_Providers {
@@ -1044,7 +1049,7 @@ fn Relay_Kinds() -> Vec<(ProviderType::Enum, &'static str)> {
 		};
 
 		let Ok(kind) =
-			serde_json::from_str::<ProviderType::Enum>(&format!("\"{token}\""))
+			serde_json::from_str::<ProviderType::DTOProviderType>(&format!("\"{token}\""))
 		else {
 			continue;
 		};
@@ -1088,7 +1093,8 @@ fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
 	#[cfg(feature = "Surface_Generated")]
 	{
 		crate::Surface::Projection::Surfaces::Rows().iter().any(|row| {
-			row.Surface
+			row.Body
+				.Member
 				.strip_prefix("VSCodeAPI/")
 				.and_then(|rest| rest.split_once('/'))
 				.is_some_and(|(_, member)| member == wire)
@@ -1108,7 +1114,7 @@ fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
 /// against the generated `VSCodeAPI/<namespace>/register*Provider` surface rows
 /// for kinds the map omits (CallHierarchy, TypeHierarchy, WorkspaceSymbol,
 /// FileDecoration).
-fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
+fn Feature_Surface(kind:ProviderType::DTOProviderType) -> Option<&'static str> {
 	#[cfg(feature = "Surface_Generated")]
 	{
 		if let Some(surface) = crate::Generated::ILanguageFeaturesService(kind)
@@ -1118,8 +1124,10 @@ fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 
 		let token = Normalize(&format!("{kind:?}"));
 
-		for row in crate::Surface::Projection::Surfaces::Rows() {
-			let Some(rest) = row.Surface.strip_prefix("VSCodeAPI/") else {
+		for &row in crate::Surface::Projection::Surfaces::Rows() {
+			let surface = row.Body.Member.as_str();
+
+			let Some(rest) = surface.strip_prefix("VSCodeAPI/") else {
 				continue;
 			};
 
@@ -1132,7 +1140,7 @@ fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 			};
 
 			if Normalize(member) == token {
-				return Some(row.Surface);
+				return Some(surface);
 			}
 		}
 
@@ -1156,8 +1164,9 @@ fn Generated_Surface(namespace:&str, name:&str) -> Option<&'static str> {
 
 		crate::Surface::Projection::Surfaces::Rows()
 			.iter()
-			.find(|row| row.Surface == surface.as_str())
-			.map(|row| row.Surface)
+			.copied()
+			.find(|row| row.Body.Member == surface.as_str())
+			.map(|row| row.Body.Member.as_str())
 	}
 
 	#[cfg(not(feature = "Surface_Generated"))]

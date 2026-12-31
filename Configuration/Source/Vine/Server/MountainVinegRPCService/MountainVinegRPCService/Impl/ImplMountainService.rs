@@ -21,7 +21,7 @@
 //! - Unhandled notifications return `Ok(Empty)` after logging and emitting.
 
 #[tonic::async_trait]
-impl MountainService for Struct {
+impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 	type OpenChannelFromCocoonStream = std::pin::Pin<
 		Box<
 			dyn tonic::codegen::tokio_stream::Stream<
@@ -550,7 +550,7 @@ impl MountainService for Struct {
 						// Reuse the typed ResizeTerminal handler; it only reads
 						// the shared environment.
 						let Service =
-							crate::RPC::CocoonService::Struct::new(
+							crate::RPC::CocoonService::CocoonCocoonService::new(
 								self.RunTime.Environment.clone(),
 							);
 
@@ -1299,7 +1299,7 @@ impl MountainService for Struct {
 
 						use Common::{
 							Diagnostic,
-							Diagnostic::Manager::Trait as _,
+							Diagnostic::Manager::DiagnosticManager as _,
 						};
 
 						let _ = self
@@ -1602,8 +1602,8 @@ use Vine::{
 		RPCError,
 		mountain_service_server::MountainService,
 	},
-	Host::VineHost::Trait as VineHost,
+	Host::VineHost::HostVineHost as VineHost,
 };
 
-use super::super::{super::SpawnCocoonChannelReadPump, Struct};
+use super::super::{super::SpawnCocoonChannelReadPump, MountainVinegRPCServiceMountainVinegRPCService};
 use crate::{Track, dev_log};

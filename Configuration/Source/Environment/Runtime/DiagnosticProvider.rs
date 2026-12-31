@@ -116,7 +116,7 @@
 // remote-host relay.
 
 #[async_trait]
-impl Diagnostic::Manager::Trait for MountainEnvironment {
+impl Diagnostic::Manager::DiagnosticManager for MountainEnvironment {
 	/// Sets or updates diagnostics for multiple resources from a specific
 	/// owner (`OwnerMarkersSet` / `MarkersChanged`). Empty marker arrays or
 	/// `None` clear diagnostics for that URI.
@@ -126,7 +126,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		Owner:String,
 
 		EntriesDTOValue:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Setting diagnostics for owner: {}",
@@ -134,7 +134,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		);
 
 		let Entries = EntriesDTOValue.as_array().ok_or_else(|| {
-			Error_Common::Enum::InvalidArgument {
+			Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"EntriesDTOValue".to_string(),
 				Reason:"Failed to deserialize diagnostic entries: expected an \
 				         array of [uri, markers] entries"
@@ -410,7 +410,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		&self,
 
 		Owner:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Clearing all diagnostics for owner: {}",
@@ -530,7 +530,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		&self,
 
 		ResourceURIFilterOption:Option<Value>,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Getting all diagnostics with filter: {:?}",
@@ -690,7 +690,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		}
 
 		let Serialized = serde_json::to_value(&ResultList)
-			.map_err(|Error| Error_Common::Enum::from(Error))?;
+			.map_err(|Error| Error_Common::ErrorCommon::from(Error))?;
 
 		if let Some(Key) = CacheKey {
 			Cache::Put(Key, Serialized.clone());
@@ -710,7 +710,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		&self,
 
 		Name:String,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		let Handle = crate::MainThreadNext!(
 			self.ApplicationState
 				.Feature
@@ -747,7 +747,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		&self,
 
 		Handle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Key = Handle.to_string();
 
 		let Removed = crate::MainThreadWrite!(
@@ -804,7 +804,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		&self,
 
 		Handle:u32,
-	) -> Result<Option<DiagnosticCollection>, Error_Common::Enum> {
+	) -> Result<Option<DiagnosticCollection>, Error_Common::ErrorCommon> {
 		let Key = Handle.to_string();
 
 		let Some(Entry) = self
@@ -831,7 +831,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 	/// Returns every named diagnostic collection.
 	async fn GetDiagnosticCollections(
 		&self,
-	) -> Result<Vec<DiagnosticCollection>, Error_Common::Enum> {
+	) -> Result<Vec<DiagnosticCollection>, Error_Common::ErrorCommon> {
 		let mut Collections = Vec::new();
 
 		for Entry in self
@@ -869,7 +869,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"languages.onDidChangeDiagnostics",
 
@@ -904,11 +904,11 @@ mod Test;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Common::{
-	Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO,
+	Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO,
 	Diagnostic,
 	Diagnostic::{
-		DTO::DiagnosticCollection::Struct as DiagnosticCollection,
-		Manager::Trait as _,
+		DTO::DiagnosticCollection::DTODiagnosticCollection as DiagnosticCollection,
+		Manager::DiagnosticManager as _,
 	},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,

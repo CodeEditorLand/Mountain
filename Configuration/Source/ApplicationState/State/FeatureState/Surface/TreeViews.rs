@@ -43,7 +43,7 @@
 
 /// Active tree views state containing tree views by ID.
 #[derive(Clone)]
-pub struct Struct {
+pub struct SurfaceTreeViews {
 	/// Active tree views organized by ID.
 	///
 	/// Default mode: shared map mutated in place. `ReactorSurfaceState`:
@@ -93,6 +93,6 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 
 use crate::{
-	ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
+	ApplicationState::DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
 	dev_log,
 };

@@ -284,7 +284,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::{Captures as _, Matcher};
@@ -305,11 +305,11 @@ use tauri::Emitter;
 use super::super::{
 	super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	Types::{
-		CaptureGroup::Struct as CaptureGroup,
-		ColumnRange::Struct as ColumnRange,
-		FileMatch::Struct as FileMatch,
-		PerFileSink::Struct as PerFileSink,
-		TextMatch::Struct as TextMatch,
+		CaptureGroup::TypesCaptureGroupRowType as CaptureGroup,
+		ColumnRange::TypesColumnRangeRowType as ColumnRange,
+		FileMatch::TypesFileMatchRowType as FileMatch,
+		PerFileSink::TypesPerFileSink as PerFileSink,
+		TextMatch::TypesTextMatchRowType as TextMatch,
 	},
 };
 use crate::dev_log;

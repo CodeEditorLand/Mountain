@@ -1,6 +1,6 @@
-impl Struct {
+impl ServiceInfoServiceRegistryRow {
 	/// All registered services whose `IsHealthy` returns `false`.
-	pub fn UnhealthyServices(&self) -> Vec<&ServiceInfo::Struct> {
+	pub fn UnhealthyServices(&self) -> Vec<&ServiceInfo::ServiceInfoServiceInfo> {
 		self.Services.values().filter(|S| !S.IsHealthy()).collect()
 	}
 }

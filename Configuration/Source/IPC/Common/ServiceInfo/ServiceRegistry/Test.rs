@@ -7,7 +7,7 @@ fn discovery_interval_follows_the_injected_clock() {
 	let Clock = Arc::new(Manual_Clock::New(0));
 
 	let mut Registry =
-		super::Struct::With_Clock(Duration::from_secs(60), Clock.clone());
+		super::ServiceInfoServiceRegistryRow::With_Clock(Duration::from_secs(60), Clock.clone());
 
 	assert!(!Registry.ShouldDiscover());
 

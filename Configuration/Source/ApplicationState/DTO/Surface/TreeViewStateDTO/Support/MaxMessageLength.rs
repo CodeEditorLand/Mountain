@@ -5,4 +5,4 @@ pub(crate) const Const:usize = 1024;
 
 use std::sync::Arc;
 
-use Common::{TreeView, TreeView::Provider::Trait as _};
+use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};

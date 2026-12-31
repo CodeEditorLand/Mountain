@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::WithCommands: WithCommands
 
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Executes a closure with access to the command registry.
 	///
 	/// Synchronous in both modes. Default mode passes the shared map; reactor
@@ -31,7 +31,7 @@ use parking_lot::Mutex;
 use tauri::Wry;
 
 use crate::{
-	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
-	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
+	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
+	Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler,
 	dev_log,
 };

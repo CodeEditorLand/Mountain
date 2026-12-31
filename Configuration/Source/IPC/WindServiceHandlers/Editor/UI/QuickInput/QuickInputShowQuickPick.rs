@@ -35,7 +35,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Items:Vec<QuickPickItem::Struct> = M!(Arguments
+	let Items:Vec<QuickPickItem::DTOQuickPickItem> = M!(Arguments
 		.first()
 		.and_then(|V| V.as_array())
 		.map(|Arr| {
@@ -79,7 +79,7 @@ pub async fn Fn(
 						.and_then(Value::as_u64)
 						.and_then(|Each| u32::try_from(Each).ok());
 
-					Some(QuickPickItem::Struct {
+					Some(QuickPickItem::DTOQuickPickItem {
 						Label,
 						Description,
 						Detail,
@@ -97,7 +97,7 @@ pub async fn Fn(
 		})
 		|> Default);
 
-	let Options = QuickPick::Struct {
+	let Options = QuickPick::DTOQuickPick {
 		CanPickMany:Some(M!(
 			Arguments
 				|> Key(1)
@@ -153,7 +153,7 @@ pub async fn Fn(
 
 	use Common::UserInterface::{
 		DTO::{QuickPick, QuickPickItem},
-		Provider::Trait as _,
+		Provider::UserInterfaceProviderTrait as _,
 	};
 
 	match RunTime
@@ -179,7 +179,7 @@ pub async fn Fn(
 
 		None => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"UI:QuickInputShowQuickPick",
 				),
 			)
@@ -191,4 +191,4 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

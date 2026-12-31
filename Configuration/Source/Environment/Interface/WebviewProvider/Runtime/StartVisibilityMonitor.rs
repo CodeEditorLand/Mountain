@@ -16,7 +16,7 @@ pub(crate) fn Fn(
 
 	let HandleForTask = Handle.clone();
 
-	let Task = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	let Task = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut Interval =
 			tokio::time::interval(std::time::Duration::from_millis(500));
 
@@ -101,7 +101,7 @@ pub(crate) async fn Fn(
 
 	let HandleForTask = Handle.clone();
 
-	let Task = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	let Task = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut Interval =
 			tokio::time::interval(std::time::Duration::from_millis(500));
 
@@ -186,8 +186,8 @@ use super::{
 };
 use crate::{
 	ApplicationState::State::FeatureState::Surface::Webviews::{
-		WebviewRuntime::Struct as WebviewRuntime,
-		WebviewState::Struct as WebviewState,
+		WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
+		WebviewState::WebviewsWebviewState as WebviewState,
 	},
 	dev_log,
 };

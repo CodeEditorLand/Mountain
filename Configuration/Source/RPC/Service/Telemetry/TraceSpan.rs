@@ -15,7 +15,7 @@
 /// OTel trace span: models a single span with trace ID, span ID, parent, name,
 /// and timing.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TelemetryTraceSpan {
 	/// Trace identifier of the span.
 	pub trace_id:String,
 

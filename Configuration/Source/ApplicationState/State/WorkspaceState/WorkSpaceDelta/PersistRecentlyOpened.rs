@@ -55,4 +55,4 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 	);
 }
 
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO;

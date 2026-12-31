@@ -14,12 +14,12 @@
 
 /// Single-tick basic IPC status report.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ReportIPCStatusReport {
 	/// Unix epoch timestamp in milliseconds when the report was generated.
 	pub timestamp:u64,
 
 	/// Connectivity slice.
-	pub connection_status:ConnectionStatus::Struct,
+	pub connection_status:ConnectionStatus::ReportConnectionStatusRow,
 
 	/// Current IPC message queue depth.
 	pub message_queue_size:usize,
@@ -28,7 +28,7 @@ pub struct Struct {
 	pub active_listeners:Vec<String>,
 
 	/// Per-channel message counters.
-	pub recent_messages:Vec<MessageStats::Struct>,
+	pub recent_messages:Vec<MessageStats::ReportMessageStats>,
 
 	/// Cumulative failed-operation count at generation time.
 	pub error_count:u32,

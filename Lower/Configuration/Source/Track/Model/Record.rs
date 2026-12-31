@@ -22,21 +22,21 @@
 
 /// One derived Track model.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct ModelRecordRow {
 	/// The domains, in dispatch order.
-	pub Domain:Vec<Domain::Struct>,
+	pub Domain:Vec<Domain::ModelDomain>,
 
 	/// The registration table, in source order.
-	pub Provider:Vec<Provider::Struct>,
+	pub Provider:Vec<Provider::ModelProvider>,
 
 	/// The disagreements the derivation could prove.
-	pub Finding:Vec<Finding::Struct>,
+	pub Finding:Vec<Finding::ModelFinding>,
 
 	/// The realisations of `FileSystem.Stat`, one per realisation source.
-	pub Realization:Vec<crate::Protocol::Delegation::Realization::Struct>,
+	pub Realization:Vec<crate::Protocol::Delegation::Realization::DelegationRealization>,
 
 	/// The delegation surface of the Cocoon service.
-	pub Delegate:Vec<crate::Protocol::Delegation::Delegate::Struct>,
+	pub Delegate:Vec<crate::Protocol::Delegation::Delegate::DelegationDelegate>,
 
 	/// Every file the derivation read, relative to Mountain's root.
 	///

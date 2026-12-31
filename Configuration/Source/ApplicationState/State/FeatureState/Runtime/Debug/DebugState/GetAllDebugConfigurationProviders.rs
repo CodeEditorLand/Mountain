@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetAllDebugConfigurationProviders: GetAllDebugConfigurationProviders
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Gets all registered debug configuration providers.
 	pub fn GetAllDebugConfigurationProviders(
 		&self,
@@ -11,7 +11,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Gets all registered debug configuration providers.
 	pub fn GetAllDebugConfigurationProviders(
 		&self,
@@ -38,8 +38,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration,
-		DebugState::Struct,
+		DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
+		DebugState::DebugDebugStateRow,
 	},
 	dev_log,
 };

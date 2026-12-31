@@ -7,4 +7,4 @@ pub fn Fn() -> Node {
 	)
 }
 
-use Compositional::Graph::Vocabulary::Node::Enum as Node;
+use Compositional::Graph::Vocabulary::Node::VocabularyNode as Node;

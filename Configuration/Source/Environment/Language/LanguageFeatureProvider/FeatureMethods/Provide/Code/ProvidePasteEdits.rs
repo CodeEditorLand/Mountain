@@ -48,7 +48,7 @@ pub(crate) async fn Fn(
 	data_transfer_dto:Value,
 
 	context_dto:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	let RequestIdentifier = super::super::super::NextRequestIdentifier::Fn();
 
 	crate::Environment::LanguageFeatureProvider::DataTransfer::Data::Record::Fn(
@@ -64,7 +64,7 @@ pub(crate) async fn Fn(
 	let (Handle, Response) =
 		super::super::super::Forward::Request_Method_With_Handle::Fn(
 			Environment,
-			ProviderType::Enum::DocumentPasteEdit,
+			ProviderType::DTOProviderType::DocumentPasteEdit,
 			&document_uri,
 			"$providePasteEdits",
 			vec![
@@ -79,7 +79,7 @@ pub(crate) async fn Fn(
 
 	Ok(Response.map(|Reply| {
 		super::super::super::Resolve::RecordAndAnnotate::Fn(
-			ProviderType::Enum::DocumentPasteEdit,
+			ProviderType::DTOProviderType::DocumentPasteEdit,
 			Handle,
 			Reply,
 		)

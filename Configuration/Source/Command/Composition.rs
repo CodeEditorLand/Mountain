@@ -22,7 +22,7 @@
 /// The composition's UI-side command bridge, or `None` where no relay is
 /// provided.
 #[Rail::when("Capability/CommandRelay")]
-pub type Relay = Option<std::sync::Arc<dyn super::Relay::CommandRelay::Trait>>;
+pub type Relay = Option<std::sync::Arc<dyn super::Relay::CommandRelay::RelayCommandRelay>>;
 
 /// Placeholder seam type in compositions without the `CommandRelay`
 /// capability.

@@ -7,7 +7,7 @@
 /// deduplicated, `Or` is distributed out of `And`, constants are folded and
 /// `Not` only wraps a leaf (`Defined` or `Matches`).
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) enum Enum {
+pub(crate) enum ContractWhenExpression {
 	/// Constant true.
 	True,
 
@@ -18,13 +18,13 @@ pub(crate) enum Enum {
 	Defined(String),
 
 	/// Logical negation of a leaf (`!key` or `!(key =~ /pattern/flags)`).
-	Not(Box<Enum>),
+	Not(Box<ContractWhenExpression>),
 
 	/// Conjunction of sub-expressions (never contains an `Or`).
-	And(Vec<Enum>),
+	And(Vec<ContractWhenExpression>),
 
 	/// Disjunction of sub-expressions.
-	Or(Vec<Enum>),
+	Or(Vec<ContractWhenExpression>),
 
 	/// `key == literal` (string-coerced comparison).
 	Equals(String, String),
@@ -44,6 +44,6 @@ pub(crate) enum Enum {
 }
 
 use super::{
-	CompareOperand::Enum as CompareOperand,
-	CompareOperator::Enum as CompareOperator,
+	CompareOperand::ContractCompareOperand as CompareOperand,
+	CompareOperator::ContractCompareOperator as CompareOperator,
 };

@@ -50,7 +50,7 @@ pub(crate) fn Fn(Validator:&Value, Input:&str) -> Option<(String, u8)> {
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

@@ -4,7 +4,7 @@
 pub fn Fn(
 	Root:&Path,
 
-	Model:&Record::Struct,
+	Model:&Record::ModelRecordRow,
 
 	Upstream:Option<&Path>,
 ) -> Result<String, String> {

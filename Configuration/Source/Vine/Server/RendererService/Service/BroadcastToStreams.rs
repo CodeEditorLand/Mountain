@@ -19,7 +19,7 @@
 /// Returns an error when no attached stream is eligible for `Channel` or when
 /// none of the eligible streams accepts the frame.
 pub(in super::super) fn Fn(
-	Connections:&Arc<RwLock<BBTreeMap<u64, Arc<RendererConnection::Struct>>>>,
+	Connections:&Arc<RwLock<BBTreeMap<u64, Arc<RendererConnection::ContractRendererConnection>>>>,
 
 	Channel:&str,
 

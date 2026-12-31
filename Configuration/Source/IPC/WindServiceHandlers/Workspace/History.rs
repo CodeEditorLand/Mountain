@@ -71,6 +71,6 @@ use crate::{
 		HistoryGoForward::Fn as HistoryGoForward,
 		HistoryPush::Fn as HistoryPush,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

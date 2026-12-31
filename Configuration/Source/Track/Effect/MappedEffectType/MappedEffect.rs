@@ -15,7 +15,7 @@
 
 /// A boxed, runnable effect: the type-erased unit of work that the dispatch
 /// logic can execute.
-pub type Type = Box<
+pub type MappedEffectTypeMappedEffect = Box<
 	dyn FnOnce(
 			Arc<ApplicationRunTime>,
 		)
@@ -27,4 +27,4 @@ use std::{future::Future, pin::Pin, sync::Arc};
 
 use serde_json::Value;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

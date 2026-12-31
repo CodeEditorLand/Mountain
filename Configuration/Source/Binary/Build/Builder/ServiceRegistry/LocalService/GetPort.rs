@@ -9,7 +9,7 @@
 //!
 //! - Does not probe whether the port is listening.
 
-impl Struct {
+impl ServiceRegistryLocalService {
 	/// Returns the TLS port when `use_tls` is set, otherwise the HTTP port.
 	///
 	/// A missing TLS port falls back to `port + 1000`.
@@ -22,4 +22,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ServiceRegistryLocalService;

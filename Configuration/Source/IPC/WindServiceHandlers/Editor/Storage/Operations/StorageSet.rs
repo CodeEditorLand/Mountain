@@ -39,7 +39,7 @@ pub async fn Fn(
 	let value =
 		Arguments.get(1).ok_or("Missing storage value".to_string())?.clone();
 
-	let provider:Arc<dyn Storage::Provider::Trait> =
+	let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
 		RunTime.Environment.Require();
 
 	M!(provider
@@ -50,20 +50,20 @@ pub async fn Fn(
 	dev_log!("storage", "set: {}", key);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("Storage:StorageSet"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Storage:StorageSet"),
 	)
 }
 
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use serde_json::Value;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

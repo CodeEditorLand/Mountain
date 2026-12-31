@@ -23,8 +23,8 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::{
-				DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-				State::FeatureState::Editor::Documents::Struct as Documents,
+				DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+				State::FeatureState::Editor::Documents::EditorDocuments as Documents,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};

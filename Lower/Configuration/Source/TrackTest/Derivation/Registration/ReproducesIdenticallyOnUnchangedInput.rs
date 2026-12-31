@@ -29,14 +29,10 @@ fn Fn() {
 		 Declining.rs",
 		"Configuration/Source/RPC/Cocoon/CocoonService/Method/\
 		 ImplCocoonService.rs",
-		"Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/\
-		 FileSystem/Stat.rs",
 		"Configuration/Source/Environment/Workspace/FileSystemProvider/\
 		 ReadOperations/StatFileImpl.rs",
 		"Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/\
 		 File/FileStatNative.rs",
-		"Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Managed/\
-		 Read/FileStat.rs",
 	] {
 		assert!(
 			First.Input.iter().any(|One| One == Each),

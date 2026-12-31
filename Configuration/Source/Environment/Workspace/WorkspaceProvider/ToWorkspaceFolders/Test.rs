@@ -8,7 +8,7 @@
 use serde_json::{Value, json};
 use url::Url;
 
-use super::{Fn as ToWorkspaceFolders, Folder::Struct as ResolvedFolder};
+use super::{Fn as ToWorkspaceFolders, Folder::ToWorkspaceFoldersFolder as ResolvedFolder};
 
 fn URI(Text:&str) -> Url { Url::parse(Text).expect("test URI") }
 

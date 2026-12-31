@@ -14,11 +14,7 @@ fn Fn() {
 	assert_eq!(State.LookupKeybinding("cmd.a"), None);
 
 	assert_eq!(
-		State.GetResolvedCache(&ResolvedKeybindingStamp {
-			Revision:0,
-			Modified:None,
-			Length:0
-		}),
+		State.GetResolvedCache(&ResolvedKeybindingStamp::New(0, None, 0)),
 		None
 	);
 
@@ -35,15 +31,9 @@ fn Fn() {
 
 	let Rules = serde_json::json!([{ "command":"cmd.a", "key":"ctrl+a" }]);
 
-	let Stamp = ResolvedKeybindingStamp {
-		Revision:State.GetRevision(),
+	let Stamp = ResolvedKeybindingStamp::New(State.GetRevision(), None, 0);
 
-		Modified:None,
-
-		Length:0,
-	};
-
-	State.SetResolvedCache(Stamp, Rules.clone());
+	State.SetResolvedCache(Stamp.clone(), Rules.clone());
 
 	assert_eq!(State.GetResolvedCache(&Stamp), Some(Rules.clone()));
 
@@ -60,18 +50,12 @@ fn Fn() {
 	// built from the new revision misses until the cache is rebuilt.
 	assert_eq!(State.GetResolvedCache(&Stamp), Some(Rules));
 
-	let CurrentStamp = ResolvedKeybindingStamp {
-		Revision:State.GetRevision(),
-
-		Modified:None,
-
-		Length:0,
-	};
+	let CurrentStamp = ResolvedKeybindingStamp::New(State.GetRevision(), None, 0);
 
 	assert_eq!(State.GetResolvedCache(&CurrentStamp), None);
 }
 
 use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
-	KeybindingState::Struct as KeybindingState,
-	ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	KeybindingState::KeybindingsKeybindingStateRow as KeybindingState,
+	ResolvedKeybindingStamp,
 };

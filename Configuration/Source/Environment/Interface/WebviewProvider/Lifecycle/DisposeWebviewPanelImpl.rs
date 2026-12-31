@@ -6,7 +6,7 @@ pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = DisposeWebviewPanelInner::Fn(env, handle.clone()).await;
@@ -44,6 +44,6 @@ use super::{
 	DisposeWebviewPanelInner,
 };
 use crate::{
-	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,
 };

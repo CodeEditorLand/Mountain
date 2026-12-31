@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Policy::From_Config` maps `Config::max_attempts` (clamped to at least
-//!   one) and `Config::backoff` onto `Reactor::Operation::AttemptPolicy`.
+//! - `Policy::From_Config` maps `Configuration::max_attempts` (clamped to at least
+//!   one) and `Configuration::backoff` onto `Reactor::Operation::AttemptPolicy`.
 //! - `should_retry` accepts only prepare-stage failures that report themselves
 //!   retryable; commit failures are never retried.
 //! - `is_best_effort` is always false: an exhausted attempt bound settles as
@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - The default `max_attempts` is one, so the policy performs no retry unless
-//!   an operator explicitly opts in through `Config::With_Attempts`. Gallery
+//!   an operator explicitly opts in through `Configuration::With_Attempts`. Gallery
 //!   transport failures are already retried (bounded, 3 attempts) inside
 //!   `Gallery::Transport::Send_With_Retry`; an outer retry re-runs the whole
 //!   prepare, including metadata resolution.
@@ -22,11 +22,11 @@ use std::time::Duration;
 use Reactor::Operation::AttemptPolicy;
 
 use super::{
-	Config::Config,
+	Config::Configuration,
 	Outcome::{Failure, Stage},
 };
 
-/// Attempt policy adapting `Config` to `Reactor::Operation::AttemptPolicy`.
+/// Attempt policy adapting `Configuration` to `Reactor::Operation::AttemptPolicy`.
 #[derive(Clone, Debug)]
 pub(crate) struct Policy {
 	/// Total attempt bound.
@@ -38,7 +38,7 @@ pub(crate) struct Policy {
 
 impl Policy {
 	/// Build the policy from proactor configuration.
-	pub(crate) fn From_Config(config:&Config) -> Self {
+	pub(crate) fn From_Config(config:&Configuration) -> Self {
 		Self { max_attempts:config.max_attempts.max(1), backoff:config.backoff }
 	}
 }

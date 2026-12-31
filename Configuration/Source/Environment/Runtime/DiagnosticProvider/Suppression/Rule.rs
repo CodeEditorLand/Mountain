@@ -19,7 +19,7 @@
 /// One suppression rule. Every configured field must match.
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
+pub(crate) struct SuppressionRuleRow {
 	/// Exact owner string to suppress (e.g. `"eslint"`).
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub Owner:Option<String>,

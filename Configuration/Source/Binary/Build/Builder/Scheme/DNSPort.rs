@@ -15,4 +15,4 @@
 /// This struct holds the DNS server port number and is managed by Tauri
 /// as application state, making it accessible to Tauri commands.
 #[derive(Clone, Debug)]
-pub struct Struct(pub u16);
+pub struct SchemeDNSPort(pub u16);

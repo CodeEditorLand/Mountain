@@ -15,7 +15,7 @@
 /// Carries a unique identifier, a type tag for dispatch, the JSON
 /// payload, and an optional source identifier.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct WebviewProviderWebviewMessageRow {
 	/// Unique identifier for this message.
 	pub MessageIdentifier:String,
 

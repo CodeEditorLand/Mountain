@@ -42,7 +42,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 
 	Services.insert(
 		Service_ID.clone(),
-		Registered::Struct {
+		Registered::LifecycleRegistered {
 			Last_Seen:Hosted::Time::Now_Millis::Fn(),
 			Registration,
 		},

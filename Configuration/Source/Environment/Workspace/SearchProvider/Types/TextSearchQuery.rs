@@ -9,7 +9,7 @@
 /// search/common/search.ts`); sent as slot 0 of the `search:textSearch` call.
 #[derive(Deserialize, Debug, Default)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
+pub(crate) struct TypesTextSearchQueryRowType {
 	/// The user's typed query.
 	pub(crate) pattern:String,
 
@@ -39,7 +39,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::{Captures as _, Matcher};

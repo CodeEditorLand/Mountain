@@ -30,7 +30,7 @@
 pub(in crate::Command::Bootstrap) fn Fn(
 	ApplicationState:&Arc<ApplicationState>,
 
-	Relay:Option<&Arc<dyn crate::Command::Relay::CommandRelay::Trait>>,
+	Relay:Option<&Arc<dyn crate::Command::Relay::CommandRelay::RelayCommandRelay>>,
 ) {
 	let Some(Relay) = Relay else {
 		return;
@@ -39,7 +39,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 	for Command in RelayCommandIDs() {
 		ApplicationState.Extension.Registry.RegisterCommand(
 			Command.to_string(),
-			CommandHandler::Enum::Relay(Arc::clone(Relay)),
+			CommandHandler::TypesCommandHandler::Relay(Arc::clone(Relay)),
 		);
 
 		if let Err(Cause) = crate::Environment::Core::ObjectOwnership::Register(
@@ -72,7 +72,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 pub(in crate::Command::Bootstrap) async fn Fn(
 	ApplicationState:&Arc<ApplicationState>,
 
-	Relay:Option<&Arc<dyn crate::Command::Relay::CommandRelay::Trait>>,
+	Relay:Option<&Arc<dyn crate::Command::Relay::CommandRelay::RelayCommandRelay>>,
 ) {
 	let Some(Relay) = Relay else {
 		return;
@@ -84,7 +84,7 @@ pub(in crate::Command::Bootstrap) async fn Fn(
 			.Registry
 			.RegisterCommand(
 				Command.to_string(),
-				CommandHandler::Enum::Relay(Arc::clone(Relay)),
+				CommandHandler::TypesCommandHandler::Relay(Arc::clone(Relay)),
 			)
 			.await;
 
@@ -122,6 +122,6 @@ fn RelayCommandIDs() -> Vec<&'static str> {
 use std::sync::Arc;
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Environment::CommandProvider::Types::CommandHandler,
 };

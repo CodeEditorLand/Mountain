@@ -94,11 +94,11 @@ use serde_json::Value;
 use crate::dev_log;
 use super::super::{
 	super::Types::{
-		Kind::Enum as Kind,
-		Phase::Enum as Phase,
-		Provider::Struct as Provider,
-		Registry::Struct as Registry,
-		Session::Struct as Session,
+		Kind::TypesKindEnum as Kind,
+		Phase::TypesPhaseEnum as Phase,
+		Provider::TypesProvider as Provider,
+		Registry::TypesRegistryRow as Registry,
+		Session::TypesSession as Session,
 	},
 	Lifecycle::{
 		LifecycleRegistry::Const as LifecycleRegistry,

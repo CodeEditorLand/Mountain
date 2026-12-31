@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use crate::{
 	Environment::Workspace::FileSystemProvider::Registry::{
 		State::Registry::Const as Registry,
-		Types::Registration::Struct as Registration,
+		Types::Registration::TypesRegistration as Registration,
 	},
 	dev_log,
 };

@@ -86,5 +86,5 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 	);
 }
 
-use super::super::Server::TauriIPCServer::Struct as TauriIPCServer;
+use super::super::Server::TauriIPCServer::ServerTauriIPCServer as TauriIPCServer;
 use crate::dev_log;

@@ -188,7 +188,7 @@ fn Fn() {
 	// State surfaces never collide with descriptor wires.
 	#[cfg(feature = "ReactorCommands")]
 	{
-		for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+		for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 			assert!(
 				!All_Surfaces.contains(Descriptor.wire),
 				"state surface collides with descriptor wire {}",

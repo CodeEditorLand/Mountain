@@ -2,7 +2,7 @@
 
 /// Version-selection options for gallery search, query and download.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct OptionsQuery_Options {
 	/// Product version used to evaluate `engines.vscode` when `Compatible` is
 	/// set (for example `"1.96.0"`).
 	pub ProductVersion:String,

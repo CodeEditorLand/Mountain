@@ -21,7 +21,7 @@
 //!   s and removes its pending entry.
 
 #[async_trait]
-impl CommandRelay for Struct {
+impl CommandRelay for RelaySkyCommandRelay {
 	/// Emits `sky://command/execute` on the `main` webview.
 	///
 	/// # Errors
@@ -97,8 +97,8 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 
-use super::Struct;
+use super::RelaySkyCommandRelay;
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::Relay::CommandRelay::Trait as CommandRelay,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
+	Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay,
 };

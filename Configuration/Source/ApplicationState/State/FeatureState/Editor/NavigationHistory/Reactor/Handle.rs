@@ -11,7 +11,7 @@ use tokio::sync::{OnceCell, oneshot};
 use super::{
 	Command::Command,
 	NavigationHistoryReactor::NavigationHistoryReactor,
-	Snapshot::Struct as Snapshot,
+	Snapshot::ReactorSnapshotRowType as Snapshot,
 };
 use crate::dev_log;
 

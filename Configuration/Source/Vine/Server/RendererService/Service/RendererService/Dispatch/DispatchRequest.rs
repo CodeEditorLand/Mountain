@@ -16,13 +16,13 @@
 //! - Cancellation races the dispatch future; cooperative cancel verbs are not
 //!   invoked.
 
-impl Struct {
+impl ServiceRendererService {
 	/// Runs one validated request through the shared renderer dispatch seam
 	/// and maps its outcome to a `GenericResponse`.
 	pub(in super::super::super::super) async fn Dispatch_Request(
 		&self,
 
-		Connection:&Arc<RendererConnection::Struct>,
+		Connection:&Arc<RendererConnection::ContractRendererConnection>,
 
 		RequestData:GenericRequest,
 	) -> GenericResponse {
@@ -195,11 +195,11 @@ use super::super::{
 			ValidateParameter,
 		},
 	},
-	Struct,
+	ServiceRendererService,
 };
 use crate::{
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 		Operations::DispatchRendererMethod,
 	},
 	dev_log,

@@ -6,7 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-use Common::StatusBar::DTO::Struct as StatusBarDTO;
+use Common::StatusBar::DTO::StatusBarDTORow as StatusBarDTO;
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -14,7 +14,7 @@ use super::{
 	MarkersReactor::MarkersReactor,
 	Snapshot::Snapshot,
 };
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO;
 
 /// Bounded capacity of the markers actor's command mailbox.
 pub(super) const CommandCapacity:usize = 64;

@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindConfigurationService {
 	/// Reads the value of `key` with default overrides.
 	///
 	/// # Errors
@@ -14,7 +14,7 @@ impl Struct {
 			.GetConfigurationValue(
 				Some(key.to_string()),
 
-				Overrides::Struct::default(),
+				Overrides::DTOOverrides::default(),
 			)
 			.await
 			|> Text)

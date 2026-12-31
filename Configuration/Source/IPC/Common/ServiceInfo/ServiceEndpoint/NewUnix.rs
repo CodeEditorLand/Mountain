@@ -1,4 +1,4 @@
-impl Struct {
+impl ServiceInfoServiceEndpoint {
 	/// Build a Unix domain socket endpoint (`Protocol: "unix"`, `Port: 0`).
 	pub fn NewUnix(Path:impl Into<String>) -> Self {
 		Self {

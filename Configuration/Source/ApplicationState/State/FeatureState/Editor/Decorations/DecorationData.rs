@@ -2,7 +2,7 @@
 
 /// A single file/folder decoration: badge letter, tooltip, color hint.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct DecorationsDecorationDataRowType {
 	/// Single character badge shown in the explorer (e.g. "M" for modified).
 	pub Badge:Option<String>,
 

@@ -2,8 +2,8 @@
 
 /// Derives a text tab from an editor when no tab record exists.
 pub(crate) fn Fn(
-	Editor:&Window::DTO::Editor::TextEditor::Struct,
-) -> Window::DTO::Tab::Tab::Struct {
+	Editor:&Window::DTO::Editor::TextEditor::EditorTextEditor,
+) -> Window::DTO::Tab::Tab::TabTab {
 	let Label = Editor
 		.DocumentURI
 		.path()
@@ -13,7 +13,7 @@ pub(crate) fn Fn(
 		.unwrap_or("Untitled")
 		.to_string();
 
-	Window::DTO::Tab::Tab::Struct {
+	Window::DTO::Tab::Tab::TabTab {
 		Label,
 
 		IsActive:Editor.IsActive,
@@ -26,7 +26,7 @@ pub(crate) fn Fn(
 
 		IsGroupActive:Editor.IsActive,
 
-		InputKind:Window::DTO::Tab::TabInputKind::Enum::TextInput,
+		InputKind:Window::DTO::Tab::TabInputKind::TabTabInputKind::TextInput,
 
 		Input:json!({ "uri": Editor.DocumentURI.to_string() }),
 	}
@@ -34,7 +34,7 @@ pub(crate) fn Fn(
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

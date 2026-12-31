@@ -24,7 +24,7 @@ use tokio::{
 use crate::{
 	IPC::TauriIPCServer::Compression::{
 		CompressionRatio::Fn as CompressionRatio,
-		MessageCompressor::Struct as MessageCompressor,
+		MessageCompressor::CompressionMessageCompressor as MessageCompressor,
 	},
 	dev_log,
 };

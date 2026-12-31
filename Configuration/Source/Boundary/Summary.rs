@@ -18,7 +18,7 @@
 /// Product-plane boundary report.
 #[cfg(feature = "Surface_Generated")]
 #[derive(Clone, Debug, Default)]
-pub struct Struct {
+pub struct BoundarySummaryRow {
 	/// Product source files scanned.
 	pub Files_Scanned:usize,
 

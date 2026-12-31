@@ -27,7 +27,11 @@ pub fn Ext_Host_Domains() -> Vec<&'static str> {
 
 	let mut Out:Vec<&'static str> = Vec::new();
 
-	for &(Domain, Method, _) in crate::Surface::Projection::EffectClaims::All() {
+	for &Row in crate::Surface::Projection::EffectClaims::All() {
+		let Domain = crate::Surface::Projection::EffectClaims::Domain_Of(Row);
+
+		let (Method, _) = crate::Surface::Projection::EffectClaims::Method_Of(Row);
+
 		let Prefix = Method
 			.split(|Each:char| Each == ':' || Each == '.')
 			.next()

@@ -268,7 +268,7 @@ fn Param_Shape(Descriptor:&Descriptor, Index:usize, Param:&Param) -> Shape {
 	{
 		if Descriptor.mechanism == Reactor::Schema::Mechanism::Descriptor {
 			if let Some(Command) =
-				crate::IPC::ReactorCommands::Descriptor::Find::Fn(
+				crate::IPC::CommandDescriptor::Find::Fn(
 					&Descriptor.id,
 				) {
 				if let Some(Spec) = Command.args.get(Index) {
@@ -282,7 +282,7 @@ fn Param_Shape(Descriptor:&Descriptor, Index:usize, Param:&Param) -> Shape {
 	{
 		if Descriptor.mechanism == Reactor::Schema::Mechanism::Descriptor {
 			if let Some(Command) =
-				crate::IPC::ReactorDomainCommands::Descriptor::Find::Fn(
+				crate::IPC::CommandDescriptor::Find::Fn(
 					&Descriptor.id,
 				) {
 				if let Some(Spec) = Command.args.get(Index) {

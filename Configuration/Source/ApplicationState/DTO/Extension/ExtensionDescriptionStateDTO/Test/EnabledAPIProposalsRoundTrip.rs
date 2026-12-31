@@ -65,4 +65,4 @@ fn enabled_api_proposals_round_trip() {
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO;

@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Locations: fn
 
 /// Maps an extHost location or `LocationLink` DTO array to typed locations.
-pub(crate) fn Fn(Value:&Value) -> Option<Vec<LocationDTO::Struct>> {
+pub(crate) fn Fn(Value:&Value) -> Option<Vec<LocationDTO::DTOLocation>> {
 	Value
 		.as_array()?
 		.iter()
@@ -18,8 +18,8 @@ pub(crate) fn Fn(Value:&Value) -> Option<Vec<LocationDTO::Struct>> {
 				.and_then(FlatRange)
 				.or_else(|| Object.get("targetRange").and_then(FlatRange))?;
 
-			Some(LocationDTO::Struct {
-				Range:RangeDTO::Struct {
+			Some(LocationDTO::DTOLocation {
+				Range:RangeDTO::DTORange {
 					EndColumn,
 					EndLineNumber:EndLine,
 					StartColumn,

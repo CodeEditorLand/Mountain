@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetWorkSpaceConfiguration: GetWorkSpaceConfiguration
 
-impl Struct {
+impl StateConfigurationState {
 	/// Gets the workspace configuration.
 	pub fn GetWorkSpaceConfiguration(&self) -> serde_json::Value {
 		self.with_workspace(|Value| Value.clone())
@@ -13,8 +13,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		State::ConfigurationState::Struct,
+		DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
+		State::ConfigurationState::StateConfigurationState,
 	},
 	dev_log,
 };

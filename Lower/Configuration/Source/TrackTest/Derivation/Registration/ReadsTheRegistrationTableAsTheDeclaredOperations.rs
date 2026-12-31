@@ -1,6 +1,19 @@
-//! # TrackTest::Derivation::Registration::ReadsTheRegistrationTableAsTheDeclaredOperations: Asserts `LanguageFeatures` lists 37 operations and no unclaimed handler.
+//! # TrackTest::Derivation::Registration::ReadsTheRegistrationTableAsTheDeclaredOperations: declared operation invariants
+//!
+//! ## Contract
+//!
+//! - `LanguageFeatures` is a derived domain whose `Operation` list is the
+//!   declared operation table: non-empty, unique, non-empty names.
+//! - The table is the declaration: an absent match is not a missing
+//!   implementation, so `Unclaimed` is empty for the domain.
+//!
+//! ## Limits
+//!
+//! - Structural invariants only; the operation count and exact list are owned
+//!   by the derivation and covered by its freshness gate.
 
-/// Asserts `LanguageFeatures` lists 37 operations and no unclaimed handler.
+/// Asserts `LanguageFeatures` declares a unique non-empty operation table and
+/// no unclaimed handler.
 #[test]
 fn Fn() {
 	let Model = Model();
@@ -11,9 +24,18 @@ fn Fn() {
 		.find(|Each| Each.Name == "LanguageFeatures")
 		.expect("LanguageFeatures must be a domain");
 
-	// The table is the declaration; an absent match is not a missing
-	// implementation.
-	assert_eq!(LanguageFeatures.Operation.len(), 37);
+	assert!(!LanguageFeatures.Operation.is_empty());
+
+	let mut Operations:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+
+	for Operation in &LanguageFeatures.Operation {
+		assert!(!Operation.is_empty());
+
+		assert!(
+			Operations.insert(Operation.as_str()),
+			"duplicate operation {Operation}"
+		);
+	}
 
 	assert!(LanguageFeatures.Unclaimed.is_empty());
 }

@@ -46,7 +46,7 @@ fn Fn() {
 				let StatusUpdated = Handle
 					.UpdateRunStatus(
 						&RunIdentifier,
-						TestRunStatus::Enum::Running,
+						TestRunStatus::TestProviderTestRunStatusEnumType::Running,
 					)
 					.await;
 
@@ -57,7 +57,7 @@ fn Fn() {
 							&RunIdentifier,
 							vec![ResultRecord(
 								&format!("test{Index}"),
-								TestRunStatus::Enum::Passed,
+								TestRunStatus::TestProviderTestRunStatusEnumType::Passed,
 							)],
 						)
 						.await,
@@ -91,7 +91,7 @@ fn Fn() {
 				.Run(&format!("test-run-{Index}"))
 				.expect("run must exist");
 
-			assert_eq!(Run.Status, TestRunStatus::Enum::Running);
+			assert_eq!(Run.Status, TestRunStatus::TestProviderTestRunStatusEnumType::Running);
 
 			assert_eq!(Run.ControllerIdentifier, format!("ctrl{Index}"));
 
@@ -101,7 +101,7 @@ fn Fn() {
 				Run.Results
 					.get(&format!("test{Index}"))
 					.map(|Result| Result.Status),
-				Some(TestRunStatus::Enum::Passed)
+				Some(TestRunStatus::TestProviderTestRunStatusEnumType::Passed)
 			);
 		}
 
@@ -120,7 +120,7 @@ fn Fn() {
 						"shared",
 						vec![ResultRecord(
 							&format!("shared{Index}"),
-							TestRunStatus::Enum::Passed,
+							TestRunStatus::TestProviderTestRunStatusEnumType::Passed,
 						)],
 					)
 					.await
@@ -142,12 +142,12 @@ fn Fn() {
 		// Concurrent status updates on the same run all succeed; the final
 		// status is one of the written values.
 		let Statuses = [
-			TestRunStatus::Enum::Queued,
-			TestRunStatus::Enum::Running,
-			TestRunStatus::Enum::Passed,
-			TestRunStatus::Enum::Failed,
-			TestRunStatus::Enum::Skipped,
-			TestRunStatus::Enum::Errored,
+			TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
+			TestRunStatus::TestProviderTestRunStatusEnumType::Running,
+			TestRunStatus::TestProviderTestRunStatusEnumType::Passed,
+			TestRunStatus::TestProviderTestRunStatusEnumType::Failed,
+			TestRunStatus::TestProviderTestRunStatusEnumType::Skipped,
+			TestRunStatus::TestProviderTestRunStatusEnumType::Errored,
 		];
 
 		let mut StatusTasks = Vec::new();
@@ -171,14 +171,14 @@ fn Fn() {
 				.contains(&Handle.Run("shared").expect("shared run").Status)
 		);
 
-		assert_eq!(SharedRun.Status, TestRunStatus::Enum::Queued);
+		assert_eq!(SharedRun.Status, TestRunStatus::TestProviderTestRunStatusEnumType::Queued);
 	});
 }
 
 use crate::{
 	ApplicationState::State::TestProviderState::{
 		Reactor::TestHelpers::{Controller, ResultRecord, Run},
-		Struct as TestProviderState,
+		StateTestProviderState as TestProviderState,
 	},
 	Environment::TestProvider::TestRunStatus,
 };

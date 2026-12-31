@@ -45,7 +45,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 		if Folders.is_empty() {
 			return Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Command:PickWorkspaceFolder:NoFolders",
 				),
 			);
@@ -133,7 +133,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				);
 
 				return Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Command:PickWorkspaceFolder:PickerFailed",
 					),
 				);
@@ -142,7 +142,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 		if Response.is_null() {
 			return Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Command:PickWorkspaceFolder:Cancelled",
 				),
 			);
@@ -189,7 +189,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 			None => {
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Command:PickWorkspaceFolder:SelectionMissing",
 					),
 				)
@@ -201,8 +201,8 @@ pub(in crate::Command::Bootstrap) fn Fn(
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use Common::{
-	Effect::RunTime::Trait as _,
-	Environment::Requires::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
+	Environment::Requires::EnvironmentRequires as _,
 	IPC::SkyEvent,
 };
 use serde_json::{Value, json};
@@ -210,6 +210,6 @@ use tauri::{AppHandle, WebviewWindow, Wry};
 
 use super::{PickWorkspaceFolderOptions, WorkspaceFolderParent};
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -73,4 +73,4 @@ pub(crate) use Registry::{
 		Resolved::Fn as Resolved,
 	},
 };
-pub(crate) use Types::Kind::Enum as Kind;
+pub(crate) use Types::Kind::TypesKindEnum as Kind;

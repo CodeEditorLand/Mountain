@@ -8,11 +8,11 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 	RunTime:&Arc<ApplicationRunTime>,
 
 	Scheme:&str,
-) -> Vec<OpenerCandidate::Struct> {
+) -> Vec<OpenerCandidate::ContractOpenerCandidate> {
 	let Services =
 		&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
 
-	let mut Candidates:Vec<OpenerCandidate::Struct> = Vec::new();
+	let mut Candidates:Vec<OpenerCandidate::ContractOpenerCandidate> = Vec::new();
 
 	for Key in Services.URIOpeners.Keys() {
 		if Key.starts_with("uriHandler:") {
@@ -57,7 +57,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 		let RegisteredAt = M!(Numbered(Entry, "registeredAt", 0));
 
-		Candidates.push(OpenerCandidate::Struct {
+		Candidates.push(OpenerCandidate::ContractOpenerCandidate {
 			OpenerID,
 
 			ExtensionID:M!(Entry
@@ -81,7 +81,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 			.any(|Each| Each.OpenerID == Registration.OpenerID);
 
 		if !AlreadyListed && !Registration.OpenerID.is_empty() {
-			Candidates.push(OpenerCandidate::Struct {
+			Candidates.push(OpenerCandidate::ContractOpenerCandidate {
 				OpenerID:Registration.OpenerID,
 
 				ExtensionID:Registration.ExtensionID,
@@ -108,4 +108,4 @@ use super::super::{
 	Contract::OpenerCandidate,
 	URI::{ExtensionIDOf, SchemesOf},
 };
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

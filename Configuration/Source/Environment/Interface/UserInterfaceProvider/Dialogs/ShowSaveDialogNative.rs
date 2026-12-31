@@ -5,8 +5,8 @@
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
-	Options:Option<SaveDialog::Struct>,
-) -> Result<Option<PathBuf>, Error_Common::Enum> {
+	Options:Option<SaveDialog::DTOSaveDialog>,
+) -> Result<Option<PathBuf>, Error_Common::ErrorCommon> {
 	let mut Builder = Environment.ApplicationHandle.dialog().file();
 
 	match Options {
@@ -64,10 +64,10 @@ pub(crate) async fn Fn(
 	}
 
 	let Some(Picked) =
-		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || Builder.blocking_save_file()).await
+		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || Builder.blocking_save_file()).await
 			.await
 			.map_err(|Error| {
-				Error_Common::Enum::UserInterfaceInteraction {
+				Error_Common::ErrorCommon::UserInterfaceInteraction {
 					Reason:format!("Dialog task failed: {}", Error),
 				}
 			})?
@@ -79,7 +79,7 @@ pub(crate) async fn Fn(
 		Ok(Path) => Ok(Some(Path)),
 
 		Err(_) => {
-			Err(Error_Common::Enum::UserInterfaceInteraction {
+			Err(Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:String::from("Save dialog returned a non-path result"),
 			})
 		},

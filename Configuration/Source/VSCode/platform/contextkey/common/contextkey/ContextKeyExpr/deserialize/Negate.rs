@@ -147,8 +147,8 @@ fn Flip(Operator:CompareOperator) -> CompareOperator {
 
 use super::{
 	Contract::{
-		CompareOperator::Enum as CompareOperator,
-		WhenExpression::Enum as WhenExpression,
+		CompareOperator::ContractCompareOperator as CompareOperator,
+		WhenExpression::ContractWhenExpression as WhenExpression,
 	},
 	Normalize,
 };

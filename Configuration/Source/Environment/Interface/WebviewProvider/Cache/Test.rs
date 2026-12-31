@@ -55,7 +55,7 @@ use super::{
 	State::{
 		Cache::Fn as Cache,
 		CacheCapacity::Const as CacheCapacity,
-		Entry::Struct as Entry,
+		Entry::StateEntryRowType as Entry,
 	},
 	*,
 };

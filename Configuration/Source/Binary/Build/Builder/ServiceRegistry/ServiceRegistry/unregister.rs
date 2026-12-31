@@ -9,7 +9,7 @@
 //!
 //! - Logs the attempt; no error channel.
 
-impl Struct {
+impl ServiceRegistryServiceRegistry {
 	/// Remove a service from the registry
 	///
 	/// # Parameters
@@ -31,8 +31,8 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ServiceRegistryServiceRegistry;
 use crate::{
-	Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService,
+	Binary::Build::Builder::ServiceRegistry::LocalService::ServiceRegistryLocalService as LocalService,
 	dev_log,
 };

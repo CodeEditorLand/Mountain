@@ -11,8 +11,8 @@ use bbtree::unsync::BBTreeMap;
 
 use super::{SessionCommand::SessionCommand, SessionSnapshot::SessionSnapshot};
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	BreakpointEntry::Struct as BreakpointEntry,
-	DebugSessionEntry::Struct as DebugSessionEntry,
+	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+	DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
 };
 
 /// Typed reactor that solely owns the debug session, breakpoint, focus,
@@ -95,7 +95,7 @@ impl Reactor for SessionReactor {
 	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
 		match command {
 			SessionCommand::RegisterSession { entry, reply } => {
-				let SessionID = entry.SessionID.clone();
+				let SessionID = entry.Body.SessionID.clone();
 
 				self.DebugSessions.insert(SessionID.clone(), entry);
 

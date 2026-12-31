@@ -6,25 +6,25 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	VSIXPath:&Path,
 
 	InstalledAt:&Path,
-) -> Result<(), InstallError::Enum> {
+) -> Result<(), InstallError::ContractInstallError> {
 	let mut Archive =
 		ZipArchive::new(File::open(VSIXPath).map_err(|Error| {
-			InstallError::Enum::ArchiveRead(Error.to_string())
+			InstallError::ContractInstallError::ArchiveRead(Error.to_string())
 		})?)
-		.map_err(|Error| InstallError::Enum::ArchiveRead(Error.to_string()))?;
+		.map_err(|Error| InstallError::ContractInstallError::ArchiveRead(Error.to_string()))?;
 
 	fs::create_dir_all(InstalledAt)
-		.map_err(|Error| InstallError::Enum::FilesystemIO(Error.to_string()))?;
+		.map_err(|Error| InstallError::ContractInstallError::FilesystemIO(Error.to_string()))?;
 
 	for Index in 0..Archive.len() {
 		let mut Entry = Archive.by_index(Index).map_err(|Error| {
-			InstallError::Enum::ArchiveRead(Error.to_string())
+			InstallError::ContractInstallError::ArchiveRead(Error.to_string())
 		})?;
 
 		let EntryName = Entry
 			.name()
 			.map_err(|Error| {
-				InstallError::Enum::ArchiveRead(Error.to_string())
+				InstallError::ContractInstallError::ArchiveRead(Error.to_string())
 			})?
 			.to_string();
 
@@ -38,7 +38,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 			Some(Name) => Name,
 
 			None => {
-				return Err(InstallError::Enum::ArchiveRead(format!(
+				return Err(InstallError::ContractInstallError::ArchiveRead(format!(
 					"zip-slip entry rejected: {}",
 					EntryName
 				)));
@@ -64,7 +64,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 		if Entry.is_dir() {
 			fs::create_dir_all(&Target).map_err(|Error| {
-				InstallError::Enum::FilesystemIO(Error.to_string())
+				InstallError::ContractInstallError::FilesystemIO(Error.to_string())
 			})?;
 
 			continue;
@@ -73,7 +73,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		match Target.parent() {
 			Some(Parent) => {
 				fs::create_dir_all(Parent).map_err(|Error| {
-					InstallError::Enum::FilesystemIO(Error.to_string())
+					InstallError::ContractInstallError::FilesystemIO(Error.to_string())
 				})?;
 			},
 
@@ -81,11 +81,11 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		}
 
 		let mut Output = File::create(&Target).map_err(|Error| {
-			InstallError::Enum::FilesystemIO(Error.to_string())
+			InstallError::ContractInstallError::FilesystemIO(Error.to_string())
 		})?;
 
 		io::copy(&mut Entry, &mut Output).map_err(|Error| {
-			InstallError::Enum::FilesystemIO(Error.to_string())
+			InstallError::ContractInstallError::FilesystemIO(Error.to_string())
 		})?;
 
 		// Preserve Unix executable bits recorded in the VSIX. Extensions
@@ -189,7 +189,7 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };

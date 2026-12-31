@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::GetSerializer: GetSerializer
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Returns the panel serializer registered for `ViewType`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn GetSerializer(
@@ -34,10 +34,10 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 		State::FeatureState::Surface::Webviews::{
-			WebviewProviderRegistration::Struct as WebviewProviderRegistration,
-			WebviewState::Struct,
+			WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+			WebviewState::WebviewsWebviewState,
 		},
 	},
 	dev_log,

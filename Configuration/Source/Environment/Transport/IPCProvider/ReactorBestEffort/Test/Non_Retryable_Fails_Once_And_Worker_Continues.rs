@@ -31,21 +31,21 @@ async fn Permanent_Failure_Is_Not_Retried_And_Next_Job_Runs() {
 	proactor.submit(job("cocoon", "next"));
 
 	wait_until(|| {
-		proactor.metrics().failed == 1 && proactor.metrics().delivered == 1
+		proactor.metrics().failed.Value() == 1 && proactor.metrics().delivered.Value() == 1
 	})
 	.await;
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.submitted, 2);
+	assert_eq!(snapshot.submitted.Value(), 2);
 
-	assert_eq!(snapshot.failed, 1);
+	assert_eq!(snapshot.failed.Value(), 1);
 
-	assert_eq!(snapshot.delivered, 1);
+	assert_eq!(snapshot.delivered.Value(), 1);
 
-	assert_eq!(snapshot.retried, 0);
+	assert_eq!(snapshot.retried.Value(), 0);
 
-	assert_eq!(snapshot.pending, 0);
+	assert_eq!(snapshot.pending.Value(), 0);
 
 	assert_eq!(snapshot.last_gaps.len(), 1);
 

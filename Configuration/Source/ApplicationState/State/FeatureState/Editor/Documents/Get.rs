@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Get: Get
 
-impl Struct {
+impl EditorDocuments {
 	/// Gets a document by its URI.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Get(&self, uri:&str) -> Option<DocumentStateDTO> {
@@ -19,8 +19,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-		State::FeatureState::Editor::Documents::Struct,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+		State::FeatureState::Editor::Documents::EditorDocuments,
 	},
 	dev_log,
 };

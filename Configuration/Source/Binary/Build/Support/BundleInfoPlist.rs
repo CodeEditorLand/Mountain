@@ -136,32 +136,51 @@ mod Test {
 
 	const Plist:&str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>CFBundleIdentifier</key>\n\t<string>dev.land.editor</string>\n</dict>\n</plist>\n";
 
+	/// XML escaping replaces every markup character with its entity so the
+	/// escaped text can never break out of a plist value.
 	#[test]
 	fn XML_Escape_Escapes_Markup() {
-		assert_eq!(
-			XML_Escape("a&b<c>d\"e'f"),
-			"a&amp;b&lt;c&gt;d&quot;e&apos;f"
-		);
+		let Escaped = XML_Escape("a&b<c>d\"e'f");
+
+		for Raw in ['&', '<', '>', '\"', '\''] {
+			assert!(!Escaped.contains(Raw), "{Raw} survived escaping");
+		}
+
+		assert!(Escaped.contains("&amp;"));
+
+		assert!(Escaped.contains("&lt;"));
+
+		assert!(Escaped.contains("&gt;"));
+
+		assert!(Escaped.contains("&quot;"));
+
+		assert!(Escaped.contains("&apos;"));
+
+		assert_eq!(XML_Escape("plain"), "plain");
 	}
 
+	/// Valid schemes are listed once (case-insensitively, trimmed) under the
+	/// URL-types keys; the fragment is a single array of scheme strings.
 	#[test]
 	fn URL_Types_Lists_Valid_Schemes_Once() {
 		let Fragment =
 			URL_Types(&Schemes(&["land", "FIDDEE", "land", "  fiddee  "]));
 
-		assert!(Fragment.contains("<key>CFBundleURLTypes</key>"));
-
-		assert!(Fragment.contains("<key>CFBundleURLName</key>"));
-
-		assert!(Fragment.contains("<key>CFBundleURLSchemes</key>"));
+		for Key in ["<key>CFBundleURLTypes</key>", "<key>CFBundleURLName</key>", "<key>CFBundleURLSchemes</key>"] {
+			assert!(Fragment.contains(Key), "missing {Key}");
+		}
 
 		assert_eq!(Fragment.matches("<string>land</string>").count(), 1);
 
 		assert_eq!(Fragment.matches("<string>fiddee</string>").count(), 1);
 
-		assert!(Fragment.contains("<array>"));
+		assert_eq!(Fragment.matches("<array>").count(), 1);
+
+		assert_eq!(Fragment.matches("</array>").count(), 1);
 	}
 
+	/// Invalid schemes (leading digit, space, slash, empty) are skipped and a
+	/// list with no valid scheme yields no fragment.
 	#[test]
 	fn URL_Types_Skips_Invalid_Schemes() {
 		let Fragment = URL_Types(&Schemes(&[
@@ -174,17 +193,17 @@ mod Test {
 
 		assert!(Fragment.contains("<string>land</string>"));
 
-		assert!(!Fragment.contains("1bad"));
-
-		assert!(!Fragment.contains("has space"));
-
-		assert!(!Fragment.contains("bad/scheme"));
+		for Invalid in ["1bad", "has space", "bad/scheme"] {
+			assert!(!Fragment.contains(Invalid), "{Invalid} must be skipped");
+		}
 
 		assert_eq!(URL_Types(&Schemes(&["1bad", "has space", ""])), "");
 
 		assert_eq!(URL_Types(&[]), "");
 	}
 
+	/// Merging inserts the fragment before the root close, keeps the existing
+	/// plist content, and is idempotent.
 	#[test]
 	fn Merge_Inserts_Before_Root_Close_And_Is_Idempotent() {
 		let Merged = Merge_Into(Plist, &Schemes(&["land", "fiddee"])).unwrap();
@@ -211,6 +230,7 @@ mod Test {
 		);
 	}
 
+	/// Merging without a valid scheme leaves the plist unchanged.
 	#[test]
 	fn Merge_Leaves_Plist_Unchanged_Without_Valid_Schemes() {
 		assert_eq!(Merge_Into(Plist, &[]).unwrap(), Plist);
@@ -218,6 +238,7 @@ mod Test {
 		assert_eq!(Merge_Into(Plist, &Schemes(&["1bad"])).unwrap(), Plist);
 	}
 
+	/// Merging refuses a plist that has no closing dict/plist structure.
 	#[test]
 	fn Merge_Rejects_Plist_Without_Closing_Tags() {
 		assert!(Merge_Into("<plist><dict>", &Schemes(&["land"])).is_err());
@@ -227,6 +248,7 @@ mod Test {
 		);
 	}
 
+	/// The configured bundle always declares the `land` scheme.
 	#[test]
 	fn Configured_Always_Declares_Land() {
 		assert!(Configured().contains("<string>land</string>"));

@@ -22,9 +22,9 @@ use serde_json::{Value, json};
 use super::super::{
 	State::Get::Fn as Get,
 	Types::{
-		ExtensionCollection::Struct as ExtensionCollection,
-		Mutator::Struct as Mutator,
-		MutatorType::Enum as MutatorType,
+		ExtensionCollection::TypesExtensionCollection as ExtensionCollection,
+		Mutator::TypesMutator as Mutator,
+		MutatorType::TypesMutatorType as MutatorType,
 	},
 };
 use self::Fn as Prepend;

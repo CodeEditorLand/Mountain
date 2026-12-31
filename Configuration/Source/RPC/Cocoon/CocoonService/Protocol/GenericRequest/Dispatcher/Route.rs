@@ -3,7 +3,7 @@
 /// Dispatch target for one generic-request method name (aliases share a
 /// variant).
 #[derive(Clone, Copy)]
-pub(super) enum Enum {
+pub(super) enum DispatcherRoute {
 	/// Read a file by path (`fs.readFile`, `File_Read`).
 	FSReadFile,
 

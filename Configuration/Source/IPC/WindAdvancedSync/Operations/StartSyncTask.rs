@@ -36,7 +36,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 	let runtime = Sync.runtime.clone();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut interval = interval(Duration::from_secs(5));
 
 		loop {
@@ -77,7 +77,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let EmitEnabled =
 		Hosted::Environment::Read::String("LAND_SYNC_STATUS_EMIT").is_some();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut interval = interval(Duration::from_secs(5));
 
 		loop {
@@ -175,10 +175,10 @@ mod Test {
 
 	use super::SyncOnce::Fn as SyncOnce;
 	use crate::IPC::WindAdvancedSync::Document::{
-		DocumentSynchronization::Struct as DocumentSynchronization,
-		SyncState::Enum as SyncState,
-		SyncStatus::Struct as SyncStatus,
-		SynchronizedDocument::Struct as SynchronizedDocument,
+		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+		SyncState::DocumentSyncState as SyncState,
+		SyncStatus::DocumentSyncStatus as SyncStatus,
+		SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
 	};
 }
 
@@ -191,10 +191,10 @@ use tokio::time::interval;
 use crate::{
 	IPC::WindAdvancedSync::{
 		Document::{
-			DocumentSynchronization::Struct as DocumentSynchronization,
-			SyncState::Enum as SyncState,
+			DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+			SyncState::DocumentSyncState as SyncState,
 		},
-		UI::WindAdvancedSync::Struct as WindAdvancedSync,
+		UI::WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 	},
 	dev_log,
 };

@@ -7,7 +7,7 @@ pub(crate) async fn Fn(
 	handle:String,
 
 	options_value:Value,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Setting options for Webview: {}",
@@ -20,7 +20,7 @@ pub(crate) async fn Fn(
 				options_value.clone(),
 			)
 			.map_err(|error| {
-				Error_Common::Enum::SerializationError {
+				Error_Common::ErrorCommon::SerializationError {
 					Description:format!(
 						"Failed to parse Webview options: {}",
 						error
@@ -32,7 +32,7 @@ pub(crate) async fn Fn(
 			match M!(options_map |> Key("title") |> Texted) {
 				Some(title) => {
 					webview_window.set_title(title).map_err(|error| {
-						Error_Common::Enum::UserInterfaceInteraction {
+						Error_Common::ErrorCommon::UserInterfaceInteraction {
 							Reason:format!(
 								"Failed to set Webview title: {}",
 								error
@@ -75,7 +75,7 @@ pub(crate) async fn Fn(
 			json!({ "Handle": handle, "Options": options_value }),
 		)
 		.map_err(|error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Failed to emit Webview options changed event: {}",
 					error
@@ -89,10 +89,10 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};

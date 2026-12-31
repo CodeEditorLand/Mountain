@@ -38,7 +38,7 @@ pub async fn Fn(
 	RunTime.Environment.ApplicationState.Feature.Documents.Remove(URI).await;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("Model:ModelClose"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Model:ModelClose"),
 	)
 }
 
@@ -46,4 +46,4 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

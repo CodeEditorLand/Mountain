@@ -58,6 +58,6 @@ pub(in super::super) async fn Fn(
 }
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };

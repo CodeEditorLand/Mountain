@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::UpdateRuntime: UpdateRuntime
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Applies `Update` to the runtime entry for `ID`; answers whether the
 	/// entry existed.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
@@ -38,10 +38,10 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 		State::FeatureState::Surface::Webviews::{
-			WebviewRuntime::Struct as WebviewRuntime,
-			WebviewState::Struct,
+			WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
+			WebviewState::WebviewsWebviewState,
 		},
 	},
 	dev_log,

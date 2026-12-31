@@ -2,7 +2,7 @@
 
 /// Queue plus its single-flusher flag for one sidecar.
 #[derive(Default)]
-pub(crate) struct Struct {
+pub(crate) struct StateEntryRowType {
 	/// Pending `(method, parameters)` notifications in FIFO order.
 	pub(crate) Queue:VecDeque<(String, Value)>,
 

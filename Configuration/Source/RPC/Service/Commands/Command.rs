@@ -16,7 +16,7 @@
 /// Command definition: identifies a registered command by id, title, and
 /// optional description.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct CommandsCommandRow {
 	/// Command identifier.
 	pub id:String,
 

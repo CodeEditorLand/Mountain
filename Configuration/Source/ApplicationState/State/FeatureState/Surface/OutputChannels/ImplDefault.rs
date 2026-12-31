@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorOutput"))]
-impl Default for Struct {
+impl Default for SurfaceOutputChannels {
 	fn default() -> Self {
 		dev_log!(
 			"output",
@@ -16,7 +16,7 @@ impl Default for Struct {
 /// nothing, so `default()` stays valid outside a Tokio runtime; the actor
 /// starts lazily on the first async write.
 #[cfg(feature = "ReactorOutput")]
-impl Default for Struct {
+impl Default for SurfaceOutputChannels {
 	fn default() -> Self {
 		dev_log!(
 			"output",
@@ -33,8 +33,8 @@ use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-		State::FeatureState::Surface::OutputChannels::Struct,
+		DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
+		State::FeatureState::Surface::OutputChannels::SurfaceOutputChannels,
 	},
 	dev_log,
 };

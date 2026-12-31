@@ -11,7 +11,7 @@ pub(crate) fn Fn(
 	StoredValue:Option<&Value>,
 
 	ArgumentName:&str,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	let Some(StoredValue) = StoredValue else {
 		return Ok(());
 	};
@@ -72,7 +72,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use async_trait::async_trait;
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};

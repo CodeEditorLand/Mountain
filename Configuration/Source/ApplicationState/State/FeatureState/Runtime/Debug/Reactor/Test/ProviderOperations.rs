@@ -17,21 +17,21 @@ async fn Fn() {
 	let Provider =
 		State.GetDebugConfigurationProvider("node").expect("provider");
 
-	assert_eq!(Provider.ProviderHandle, 10);
+	assert_eq!(Provider.Body.ProviderHandle, 10);
 
-	assert_eq!(Provider.SideCarIdentifier, "sidecar-a");
+	assert_eq!(Provider.Body.SideCarIdentifier, "sidecar-a");
 
-	assert!(!Provider.HasProvideMethod);
+	assert!(!Provider.Body.HasProvideMethod);
 
-	assert!(!Provider.HasResolveMethod);
+	assert!(!Provider.Body.HasResolveMethod);
 
-	assert!(!Provider.HasResolve2Method);
+	assert!(!Provider.Body.HasResolve2Method);
 
 	let List = State.GetDebugConfigurationProviders("node");
 
 	assert_eq!(List.len(), 1);
 
-	assert_eq!(List[0].ProviderHandle, 10);
+	assert_eq!(List[0].Body.ProviderHandle, 10);
 
 	State
 		.RegisterDebugConfigurationProvider(
@@ -45,14 +45,14 @@ async fn Fn() {
 	let Provider =
 		State.GetDebugConfigurationProvider("node").expect("provider");
 
-	assert_eq!(Provider.ProviderHandle, 20);
+	assert_eq!(Provider.Body.ProviderHandle, 20);
 
-	assert_eq!(Provider.SideCarIdentifier, "sidecar-b");
+	assert_eq!(Provider.Body.SideCarIdentifier, "sidecar-b");
 
 	let Handles:Vec<u32> = State
 		.GetDebugConfigurationProviders("node")
 		.iter()
-		.map(|Provider| Provider.ProviderHandle)
+		.map(|Provider| Provider.Body.ProviderHandle)
 		.collect();
 
 	assert_eq!(Handles, vec![10, 20]);
@@ -71,14 +71,14 @@ async fn Fn() {
 	let Provider =
 		State.GetDebugConfigurationProvider("node").expect("provider");
 
-	assert_eq!(Provider.ProviderHandle, 10);
+	assert_eq!(Provider.Body.ProviderHandle, 10);
 
-	assert_eq!(Provider.SideCarIdentifier, "sidecar-a2");
+	assert_eq!(Provider.Body.SideCarIdentifier, "sidecar-a2");
 
 	let Handles:Vec<u32> = State
 		.GetDebugConfigurationProviders("node")
 		.iter()
-		.map(|Provider| Provider.ProviderHandle)
+		.map(|Provider| Provider.Body.ProviderHandle)
 		.collect();
 
 	assert_eq!(Handles, vec![20, 10]);
@@ -89,7 +89,7 @@ async fn Fn() {
 		State
 			.GetAllDebugConfigurationProviders()
 			.get("node")
-			.map(|Provider| Provider.ProviderHandle),
+			.map(|Provider| Provider.Body.ProviderHandle),
 		Some(10)
 	);
 
@@ -111,35 +111,35 @@ async fn Fn() {
 	let Provider =
 		State.GetDebugConfigurationProvider("node").expect("provider");
 
-	assert!(Provider.HasProvideMethod);
+	assert!(Provider.Body.HasProvideMethod);
 
-	assert!(!Provider.HasResolveMethod);
+	assert!(!Provider.Body.HasResolveMethod);
 
-	assert!(Provider.HasResolve2Method);
+	assert!(Provider.Body.HasResolve2Method);
 
 	let List = State.GetDebugConfigurationProviders("node");
 
 	let Handle10 = List
 		.iter()
-		.find(|Provider| Provider.ProviderHandle == 10)
+		.find(|Provider| Provider.Body.ProviderHandle == 10)
 		.expect("handle 10");
 
-	assert!(Handle10.HasProvideMethod);
+	assert!(Handle10.Body.HasProvideMethod);
 
-	assert!(!Handle10.HasResolveMethod);
+	assert!(!Handle10.Body.HasResolveMethod);
 
-	assert!(Handle10.HasResolve2Method);
+	assert!(Handle10.Body.HasResolve2Method);
 
 	let Handle20 = List
 		.iter()
-		.find(|Provider| Provider.ProviderHandle == 20)
+		.find(|Provider| Provider.Body.ProviderHandle == 20)
 		.expect("handle 20");
 
-	assert!(!Handle20.HasProvideMethod);
+	assert!(!Handle20.Body.HasProvideMethod);
 
-	assert!(!Handle20.HasResolveMethod);
+	assert!(!Handle20.Body.HasResolveMethod);
 
-	assert!(!Handle20.HasResolve2Method);
+	assert!(!Handle20.Body.HasResolve2Method);
 
 	// Unregistering the latest handle removes the latest entry and drops the
 	// matching list entry, keeping the other list entry.
@@ -148,22 +148,22 @@ async fn Fn() {
 		.await
 		.expect("removed");
 
-	assert_eq!(Removed.ProviderHandle, 10);
+	assert_eq!(Removed.Body.ProviderHandle, 10);
 
-	assert_eq!(Removed.SideCarIdentifier, "sidecar-a2");
+	assert_eq!(Removed.Body.SideCarIdentifier, "sidecar-a2");
 
-	assert!(Removed.HasProvideMethod);
+	assert!(Removed.Body.HasProvideMethod);
 
-	assert!(!Removed.HasResolveMethod);
+	assert!(!Removed.Body.HasResolveMethod);
 
-	assert!(Removed.HasResolve2Method);
+	assert!(Removed.Body.HasResolve2Method);
 
 	assert!(State.GetDebugConfigurationProvider("node").is_none());
 
 	let Handles:Vec<u32> = State
 		.GetDebugConfigurationProviders("node")
 		.iter()
-		.map(|Provider| Provider.ProviderHandle)
+		.map(|Provider| Provider.Body.ProviderHandle)
 		.collect();
 
 	assert_eq!(Handles, vec![20]);
@@ -176,7 +176,7 @@ async fn Fn() {
 	let Handles:Vec<u32> = State
 		.GetDebugConfigurationProviders("node")
 		.iter()
-		.map(|Provider| Provider.ProviderHandle)
+		.map(|Provider| Provider.Body.ProviderHandle)
 		.collect();
 
 	assert_eq!(Handles, vec![20]);
@@ -204,6 +204,7 @@ async fn Fn() {
 			.UnregisterDebugConfigurationProviderByHandle(2)
 			.await
 			.expect("removed")
+			.Body
 			.ProviderHandle,
 		2
 	);
@@ -213,7 +214,7 @@ async fn Fn() {
 	let Handles:Vec<u32> = State
 		.GetDebugConfigurationProviders("chrome")
 		.iter()
-		.map(|Provider| Provider.ProviderHandle)
+		.map(|Provider| Provider.Body.ProviderHandle)
 		.collect();
 
 	assert_eq!(Handles, vec![1]);
@@ -231,7 +232,7 @@ async fn Fn() {
 	assert_eq!(
 		State
 			.GetDebugAdapterDescriptorFactory("node")
-			.map(|Factory| (Factory.FactoryHandle, Factory.SideCarIdentifier)),
+			.map(|Factory| (Factory.Body.FactoryHandle, Factory.Body.SideCarIdentifier)),
 		Some((30, "sidecar-a".to_string()))
 	);
 
@@ -247,7 +248,7 @@ async fn Fn() {
 	assert_eq!(
 		State
 			.GetDebugAdapterDescriptorFactory("node")
-			.map(|Factory| (Factory.FactoryHandle, Factory.SideCarIdentifier)),
+			.map(|Factory| (Factory.Body.FactoryHandle, Factory.Body.SideCarIdentifier)),
 		Some((31, "sidecar-b".to_string()))
 	);
 
@@ -267,16 +268,16 @@ async fn Fn() {
 		.await
 		.expect("removed");
 
-	assert_eq!(RemovedFactory.FactoryHandle, 30);
+	assert_eq!(RemovedFactory.Body.FactoryHandle, 30);
 
-	assert_eq!(RemovedFactory.SideCarIdentifier, "sidecar-c");
+	assert_eq!(RemovedFactory.Body.SideCarIdentifier, "sidecar-c");
 
 	assert!(State.GetDebugAdapterDescriptorFactory("python").is_none());
 
 	assert_eq!(
 		State
 			.GetDebugAdapterDescriptorFactory("node")
-			.map(|Factory| Factory.FactoryHandle),
+			.map(|Factory| Factory.Body.FactoryHandle),
 		Some(31)
 	);
 
@@ -292,6 +293,7 @@ async fn Fn() {
 			.UnregisterDebugAdapterDescriptorFactoryByHandle(31)
 			.await
 			.expect("removed")
+			.Body
 			.FactoryHandle,
 		31
 	);
@@ -351,4 +353,4 @@ async fn Fn() {
 
 use serde_json::{Value, json};
 
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct as DebugState;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow as DebugState;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetExpanded: SetExpanded
 
-impl Struct {
+impl SurfaceTreeViewStateDTO {
 	/// Records whether the tree item under `Handle` is expanded.
 	///
 	/// Matches upstream `ExtHostTreeView.setExpanded`
@@ -11,4 +11,4 @@ impl Struct {
 	}
 }
 
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO;

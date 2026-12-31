@@ -138,7 +138,7 @@ fn build_description_maps_unreadable_or_unparseable_manifest_to_manifest_missing
 
 	assert!(matches!(
 		BuildDescription::Fn(&Root.join("absent")),
-		Err(InstallError::Enum::ManifestMissing(_))
+		Err(InstallError::ContractInstallError::ManifestMissing(_))
 	));
 
 	let Unparseable = Root.join("acme.broken-1.0.0");
@@ -150,7 +150,7 @@ fn build_description_maps_unreadable_or_unparseable_manifest_to_manifest_missing
 
 	assert!(matches!(
 		BuildDescription::Fn(&Unparseable),
-		Err(InstallError::Enum::ManifestMissing(_))
+		Err(InstallError::ContractInstallError::ManifestMissing(_))
 	));
 
 	let Empty = Root.join("acme.empty-1.0.0");
@@ -162,7 +162,7 @@ fn build_description_maps_unreadable_or_unparseable_manifest_to_manifest_missing
 
 	assert!(matches!(
 		BuildDescription::Fn(&Empty),
-		Err(InstallError::Enum::ManifestMissing(_))
+		Err(InstallError::ContractInstallError::ManifestMissing(_))
 	));
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -353,7 +353,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::{
 		Contract::InstallError,
 		Install::BuildDescription,

@@ -20,7 +20,7 @@ pub async fn Fn(
 		Version,
 		TargetPlatform,
 		true,
-		&Query_Options::Struct::default(),
+		&Query_Options::OptionsQuery_Options::default(),
 	)
 	.await
 }

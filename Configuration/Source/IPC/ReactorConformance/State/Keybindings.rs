@@ -21,7 +21,7 @@ pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorKeybindings")]
 	{
 		use crate::{
-			ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct as KeybindingState,
+			ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow as KeybindingState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 

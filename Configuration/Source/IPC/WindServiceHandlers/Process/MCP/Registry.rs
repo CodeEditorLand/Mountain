@@ -10,7 +10,7 @@ mod List;
 mod Remove;
 
 /// In-memory MCP registry: installed servers plus the gallery manifest.
-pub(super) struct Struct {
+pub(super) struct MCPRegistryRow {
 	pub(super) Installed:BBTreeMap<String, Value>,
 
 	/// Installed server ids in insertion order (lists `Installed`).

@@ -1,6 +1,6 @@
 /// Synchronization status
 #[derive(Clone, Serialize, Deserialize, Debug)]
-pub struct Struct {
+pub struct DocumentSyncStatus {
 	/// Number of tracked documents.
 	pub total_documents:u32,
 
@@ -26,13 +26,13 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 		WindAdvancedSync::Document::{
-			SyncState::Enum as SyncState,
-			SyncStatus::Struct as SyncStatus,
+			SyncState::DocumentSyncState as SyncState,
+			SyncStatus::DocumentSyncStatus as SyncStatus,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

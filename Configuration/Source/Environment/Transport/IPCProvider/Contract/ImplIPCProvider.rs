@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::Contract::ImplIPCProvider: leaf
 
 #[async_trait]
-impl IPC::Provider::Trait for MountainEnvironment {
+impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 	/// Sends a fire-and-forget notification to a specified sidecar.
 	async fn SendNotificationToSideCar(
 		&self,
@@ -11,7 +11,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		Method:String,
 
 		Parameters:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(feature = "ReactorBestEffort")]
 		{
 			let Start = crate::IPC::DevLog::NowNano::Fn();
@@ -31,7 +31,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 					"notification submission failed",
 				) {
 					Some(Description) => {
-						Err(Error_Common::Enum::IPCError { Description })
+						Err(Error_Common::ErrorCommon::IPCError { Description })
 					},
 
 					None => Ok(()),
@@ -87,7 +87,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 							Err(Error) => {
 								(
 									"error",
-									Err(Error_Common::Enum::IPCError {
+									Err(Error_Common::ErrorCommon::IPCError {
 										Description:Error.to_string(),
 									}),
 								)
@@ -151,14 +151,14 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 
 		Notifications:Vec<(String, Value)>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(feature = "ReactorBestEffort")]
 		{
 			let Start = crate::IPC::DevLog::NowNano::Fn();
 
 			let mut Outcome = "accepted";
 
-			let mut Answer:Result<(), Error_Common::Enum> = Ok(());
+			let mut Answer:Result<(), Error_Common::ErrorCommon> = Ok(());
 
 			for (Method, Parameters) in Notifications {
 				let Submitted = super::super::ReactorBestEffort::Submit::Fn(
@@ -176,7 +176,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 						Submitted.kind(),
 					);
 
-					Answer = Err(Error_Common::Enum::IPCError { Description });
+					Answer = Err(Error_Common::ErrorCommon::IPCError { Description });
 
 					break;
 				}
@@ -224,7 +224,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 							)
 							.await
 						{
-							Failure = Some(Error_Common::Enum::IPCError {
+							Failure = Some(Error_Common::ErrorCommon::IPCError {
 								Description:Error.to_string(),
 							});
 
@@ -298,7 +298,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		Parameters:Value,
 
 		TimeoutMilliseconds:u64,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let Answer = SendRequestRaw(
@@ -341,7 +341,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		TimeoutMilliseconds:u64,
 
 		CancelSignal:watch::Receiver<bool>,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let (Answer, Outcome) = SendRequestCancellableRaw(
@@ -376,7 +376,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		TimeoutMilliseconds:u64,
 
 		Priority:u8,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let Answer = SendRequestWithPriority(
@@ -420,7 +420,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		TimeoutMilliseconds:u64,
 
 		DeduplicationKey:String,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let Answer = SendRequestDeduplicated(
@@ -459,7 +459,7 @@ use std::sync::{
 		atomic::{AtomicU64, Ordering},
 	};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};

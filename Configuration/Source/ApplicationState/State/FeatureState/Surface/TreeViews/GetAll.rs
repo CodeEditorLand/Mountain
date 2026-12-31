@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::GetAll: GetAll
 
-impl Struct {
+impl SurfaceTreeViews {
 	/// Gets all active tree views.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn GetAll(&self) -> BBTreeMap<String, TreeViewStateDTO> {
@@ -27,8 +27,8 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
-		State::FeatureState::Surface::TreeViews::Struct,
+		DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
+		State::FeatureState::Surface::TreeViews::SurfaceTreeViews,
 	},
 	dev_log,
 };

@@ -30,16 +30,16 @@ pub(crate) async fn Fn(
 	view_identifier:String,
 
 	options:serde_json::Value,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Registering data provider for view: {}",
 		view_identifier
 	);
 
-	let options_dto:Struct =
+	let options_dto:DTOOptionsRow =
 		serde_json::from_value(options.clone()).map_err(|error| {
-			Error_Common::Enum::InvalidArgument {
+			Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Options".into(),
 				Reason:error.to_string(),
 			}
@@ -104,7 +104,7 @@ pub(crate) async fn Fn(
 			json!({ "options": options, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::UserInterfaceInteraction {
+			Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:Error.to_string(),
 			}
 		})?;
@@ -115,12 +115,12 @@ pub(crate) async fn Fn(
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
-	TreeView::DTO::Options::Struct,
+	TreeView::DTO::Options::DTOOptionsRow,
 };
 use serde_json::json;
 use tauri::Emitter;
 
 use crate::{
-	ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
+	ApplicationState::DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
 	dev_log,
 };

@@ -25,7 +25,7 @@ pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
-) -> Result<serde_json::Value, Error_Common::Enum> {
+) -> Result<serde_json::Value, Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Persisting state for view '{}'",
@@ -62,7 +62,7 @@ pub(crate) async fn Fn(
 			},
 		);
 
-	state.ok_or(Error_Common::Enum::TreeViewProviderNotFound {
+	state.ok_or(Error_Common::ErrorCommon::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
 	})
 }

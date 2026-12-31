@@ -43,10 +43,10 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Position::Struct,
+	position_dto:Position::DTOPosition,
 
 	data_transfer_dto:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	let RequestIdentifier =
 		super::super::super::super::NextRequestIdentifier::Fn();
 
@@ -63,7 +63,7 @@ pub(crate) async fn Fn(
 	let (Handle, Response) =
 		super::super::super::super::Forward::Request_Method_With_Handle::Fn(
 			Environment,
-			ProviderType::Enum::DocumentDropEdit,
+			ProviderType::DTOProviderType::DocumentDropEdit,
 			&document_uri,
 			"$provideDocumentOnDropEdits",
 			vec![
@@ -77,7 +77,7 @@ pub(crate) async fn Fn(
 
 	Ok(Response.map(|Reply| {
 		super::super::super::super::Resolve::RecordAndAnnotate::Fn(
-			ProviderType::Enum::DocumentDropEdit,
+			ProviderType::DTOProviderType::DocumentDropEdit,
 			Handle,
 			Reply,
 		)

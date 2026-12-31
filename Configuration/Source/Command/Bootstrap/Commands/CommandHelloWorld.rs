@@ -35,6 +35,6 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, WebviewWindow, Wry};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

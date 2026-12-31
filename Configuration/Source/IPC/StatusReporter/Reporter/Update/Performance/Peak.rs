@@ -1,6 +1,6 @@
 /// Slowest processing time in the whole ring.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
-	Reporter:&Struct,
+	Reporter:&StatusReporterReporter,
 ) -> f64 {
 	let History =
 		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
@@ -16,8 +16,8 @@ use std::time::SystemTime;
 
 use crate::{
 	IPC::{
-		StatusReporter::Reporter::{Read, Struct},
-		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
+		StatusReporter::Reporter::{Read, StatusReporterReporter},
+		TauriIPCServer::Connection::ConnectionStats::ConnectionConnectionStats as ConnectionStats,
 	},
 	dev_log,
 };

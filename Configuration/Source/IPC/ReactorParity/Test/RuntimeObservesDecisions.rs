@@ -51,7 +51,7 @@ fn Fn() {
 	assert!(Report.total >= Before + 8);
 
 	let Synthetic = Report
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == Surface)
 		.expect("synthetic surface retained");
@@ -61,7 +61,7 @@ fn Fn() {
 	assert_eq!(Synthetic.1.best_fidelity, Fidelity::Unverified);
 
 	let Notification = Report
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == "ReactorParityTest/synthetic-notification")
 		.expect("notification surface retained");
@@ -72,7 +72,7 @@ fn Fn() {
 
 	assert_eq!(
 		Report
-			.surfaces
+			.endpoints
 			.iter()
 			.find(|(Name, _)| Name == "ReactorParityTest/circuit-open")
 			.expect("circuit gap surface retained")
@@ -87,7 +87,7 @@ fn Fn() {
 	let Report = Runtime::Snapshot();
 
 	let Descriptor = Report
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == "file:readFile")
 		.expect("descriptor surface retained");

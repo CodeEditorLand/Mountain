@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetActiveDebugSessionID: GetActiveDebugSessionID
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns the focused debug session id, if one is recorded.
 	pub fn GetActiveDebugSessionID(&self) -> Option<String> {
 		self.ActiveDebugSessionID.lock().clone()
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns the focused debug session id, if one is recorded.
 	pub fn GetActiveDebugSessionID(&self) -> Option<String> {
 		self.Sessions.Read(|Snapshot| Snapshot.ActiveDebugSessionID.clone())
@@ -24,6 +24,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

@@ -2,8 +2,8 @@
 
 /// Converts a `Stat::Struct` into the `{is_directory, is_file, mtime, size,
 /// type}` JSON shape the generic `fs.stat` handlers return.
-pub fn Fn(Info:&Stat::Struct) -> Value {
-	let Bits = Type::Bits::Struct::New(Info.FileType);
+pub fn Fn(Info:&Stat::DTOStat) -> Value {
+	let Bits = Type::Bits::BitsRecordRow::New(Info.FileType);
 
 	json!({
 		"is_directory": Bits.IsDirectory(),

@@ -14,7 +14,7 @@
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
 )]
-pub enum Enum {
+pub enum HealthStatusSeverityLevelEnumType {
 	/// Lowest severity.
 	Low,
 

@@ -39,4 +39,4 @@ pub(crate) fn Fn(Terminal:&TerminalStateDTO, Data:&[u8]) -> Value {
 use serde_json::{Value, json};
 
 use super::StripRepaintBlocks::Fn as StripRepaintBlocks;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO;

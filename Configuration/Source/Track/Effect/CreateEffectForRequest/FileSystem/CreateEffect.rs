@@ -59,7 +59,7 @@ pub fn Fn<R:Runtime>(
 					return Ok(json!(payload));
 				}
 
-				let fs_reader:Arc<dyn Reader::Trait> =
+				let fs_reader:Arc<dyn Reader::ContractReader> =
 					run_time.Environment.Require();
 
 				let path = super::Paths::LocalPathOf::Fn(path_str);
@@ -109,7 +109,7 @@ pub fn Fn<R:Runtime>(
 					_ => vec![],
 				};
 
-				let fs_writer:Arc<dyn Writer::Trait> =
+				let fs_writer:Arc<dyn Writer::ContractWriter> =
 					run_time.Environment.Require();
 
 				M!(fs_writer
@@ -129,7 +129,7 @@ pub fn Fn<R:Runtime>(
 					path_str,
 				)?;
 
-				let fs_reader:Arc<dyn Reader::Trait> =
+				let fs_reader:Arc<dyn Reader::ContractReader> =
 					run_time.Environment.Require();
 
 				let path = super::Paths::LocalPathOf::Fn(path_str);
@@ -153,7 +153,7 @@ pub fn Fn<R:Runtime>(
 					path_str,
 				)?;
 
-				let fs_reader:Arc<dyn Reader::Trait> =
+				let fs_reader:Arc<dyn Reader::ContractReader> =
 					run_time.Environment.Require();
 
 				let path = super::Paths::LocalPathOf::Fn(path_str);
@@ -168,7 +168,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileSystem.CreateDirectory" => {
 			effect!(run_time, {
-				let fs_writer:Arc<dyn Writer::Trait> =
+				let fs_writer:Arc<dyn Writer::ContractWriter> =
 					run_time.Environment.Require();
 
 				let path_str = StrAt(&Parameters, 0);
@@ -185,7 +185,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileSystem.Delete" => {
 			effect!(run_time, {
-				let fs_writer:Arc<dyn Writer::Trait> =
+				let fs_writer:Arc<dyn Writer::ContractWriter> =
 					run_time.Environment.Require();
 
 				let path_str = StrAt(&Parameters, 0);
@@ -204,7 +204,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileSystem.Rename" => {
 			effect!(run_time, {
-				let fs_writer:Arc<dyn Writer::Trait> =
+				let fs_writer:Arc<dyn Writer::ContractWriter> =
 					run_time.Environment.Require();
 
 				let source = StrAt(&Parameters, 0);
@@ -227,7 +227,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileSystem.Copy" => {
 			effect!(run_time, {
-				let fs_writer:Arc<dyn Writer::Trait> =
+				let fs_writer:Arc<dyn Writer::ContractWriter> =
 					run_time.Environment.Require();
 
 				let source = StrAt(&Parameters, 0);
@@ -294,7 +294,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:FileSystem",
 					),
 				)
@@ -336,7 +336,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:FileSystem",
 					),
 				)
@@ -369,7 +369,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:FileSystem",
 					),
 				)
@@ -384,9 +384,9 @@ use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	FileSystem::{Reader, Writer},
-	IPC::Provider::Trait as _,
+	IPC::Provider::IPCProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -398,7 +398,7 @@ use crate::{
 			Object::StrObjOrPos::Fn as StrObjOrPos,
 			Text::StrAt::Fn as StrAt,
 		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

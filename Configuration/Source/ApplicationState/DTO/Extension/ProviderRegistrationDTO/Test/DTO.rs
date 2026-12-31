@@ -3,7 +3,7 @@
 pub(crate) fn Fn(Selector:serde_json::Value) -> ProviderRegistrationDTO {
 	ProviderRegistrationDTO::New(
 		1,
-		ProviderType::Enum::Hover,
+		ProviderType::DTOProviderType::Hover,
 		Selector,
 		"cocoon-main".to_string(),
 		json!("test.extension"),
@@ -15,4 +15,4 @@ use Common::LanguageFeature::DTO::ProviderType;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;

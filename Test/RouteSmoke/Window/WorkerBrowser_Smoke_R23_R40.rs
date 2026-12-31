@@ -7,13 +7,13 @@ fn Fn() {
 
 	assert_eq!(Resolution::Validate::Fn(&R23), Ok(()));
 
-	assert_eq!(R23.Shell, Shell::Enum::Enum::Browser);
+	assert_eq!(R23.Shell, Shell::Enum::DimensionShell::Browser);
 
-	assert_eq!(R23.Workbench, Workbench::Enum::Enum::Bundled);
+	assert_eq!(R23.Workbench, Workbench::Enum::DimensionWorkbench::Bundled);
 
-	assert_eq!(R23.ExtensionHost, ExtensionHost::Enum::Enum::WebWorker);
+	assert_eq!(R23.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::WebWorker);
 
-	assert_eq!(R23.Transport, Transport::Enum::Enum::WebSocketDirect);
+	assert_eq!(R23.Transport, Transport::Enum::DimensionTransportEnum::WebSocketDirect);
 
 	assert_eq!(
 		R23.Compile,
@@ -59,7 +59,7 @@ use LibraryMountain::{
 };
 
 use crate::Support::{
-	ChildGuard::Struct::Struct as Child_Guard,
+	ChildGuard::Struct::SupportChildGuard as Child_Guard,
 	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
 	Rest_File::Fn as Rest_File,
 };

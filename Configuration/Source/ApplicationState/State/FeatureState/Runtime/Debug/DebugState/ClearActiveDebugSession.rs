@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::ClearActiveDebugSession: ClearActiveDebugSession
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Clears the focused session when it matches `SessionID` and returns the
 	/// remaining focused session id.
 	pub fn ClearActiveDebugSession(&self, SessionID:&str) -> Option<String> {
@@ -16,7 +16,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Clears the focused session when it matches `SessionID` and returns the
 	/// remaining focused session id.
 	pub async fn ClearActiveDebugSession(
@@ -36,6 +36,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

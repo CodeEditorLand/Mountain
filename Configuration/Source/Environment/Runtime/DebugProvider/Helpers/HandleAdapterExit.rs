@@ -8,7 +8,7 @@ pub(crate) async fn Fn(
 
 	Handle:&tauri::AppHandle<tauri::Wry>,
 
-	IPCProvider:Arc<dyn IPC::Provider::Trait>,
+	IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait>,
 
 	SessionID:&str,
 ) {
@@ -43,7 +43,7 @@ pub(crate) async fn Fn(
 
 	M!(IPCProvider
 	.SendNotificationToSideCar(
-		Entry.SideCarIdentifier.clone(),
+		Entry.Body.SideCarIdentifier.clone(),
 
 		format!(
 			"{}$acceptDebugSessionTerminated",
@@ -53,7 +53,7 @@ pub(crate) async fn Fn(
 
 		json!([{
 			"id": SessionID,
-			"type": Entry.DebugType,
+			"type": Entry.Body.DebugType,
 		}]),
 	)
 	.await |> Best_Effort(|Error| dev_log!(
@@ -71,11 +71,11 @@ use std::sync::Arc;
 
 use Common::{
 	Debug,
-	Debug::Trait as _,
-	Environment::Requires::Trait as _,
+	Debug::ContractDebug as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -84,10 +84,10 @@ use url::Url;
 
 use crate::{
 	ApplicationState::State::{
-		ApplicationState::Struct as ApplicationState,
+		ApplicationState::StateApplicationState as ApplicationState,
 		FeatureState::Runtime::Debug::{
-			BreakpointEntry::Struct as BreakpointEntry,
-			DebugSessionEntry::Struct as DebugSessionEntry,
+			BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+			DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
 		},
 	},
 	Environment::MountainEnvironment::MountainEnvironment,

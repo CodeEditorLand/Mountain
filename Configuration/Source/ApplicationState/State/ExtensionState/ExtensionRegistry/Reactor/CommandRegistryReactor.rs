@@ -10,7 +10,7 @@ use bbtree::BBTreeMap;
 use tauri::Wry;
 
 use super::CommandRegistryCommand::CommandRegistryCommand;
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
 
 /// Typed reactor that solely owns the command map.
 ///

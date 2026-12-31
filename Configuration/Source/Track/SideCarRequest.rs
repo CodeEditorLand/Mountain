@@ -95,7 +95,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Runtime};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Fn as CreateEffectForRequest,
 	dev_log,
 };

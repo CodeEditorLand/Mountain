@@ -35,13 +35,13 @@ pub(crate) async fn Fn(
 	SessionID:&str,
 
 	TargetSideCar:&str,
-) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Error_Common::Enum> {
+) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Error_Common::ErrorCommon> {
 	// Connect to an already-running debug adapter over a Unix
 	// domain socket (macOS/Linux) or named pipe (Windows). The
 	// descriptor shape is `{ type: "pipeServer", path }`.
 	let PipePath = M!(Descriptor |> Key("path") |> Texted)
 		.ok_or_else(|| {
-			Error_Common::Enum::InvalidArgument {
+			Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Descriptor.path".into(),
 				Reason:"pipeServer adapter descriptor missing 'path'".into(),
 			}
@@ -61,7 +61,7 @@ pub(crate) async fn Fn(
 		tokio::io::split(
 			tokio::net::UnixStream::connect(&PipePath).await.map_err(
 				|Error| {
-					Error_Common::Enum::IPCError {
+					Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"Failed to connect to debug adapter pipe '{}' for \
 							 session {}: {}",
@@ -82,7 +82,7 @@ pub(crate) async fn Fn(
 			tokio::net::windows::named_pipe::ClientOptions::new()
 				.open(&PipePath)
 				.map_err(|Error| {
-					Error_Common::Enum::IPCError {
+					Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"Failed to open named pipe '{}' for session {}: {}",
 							PipePath, SessionID, Error
@@ -97,7 +97,7 @@ pub(crate) async fn Fn(
 
 	let PipeWriterSessionID = SessionID.to_string();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut Pipe = WriteHalf;
 
 		use tokio::io::AsyncWriteExt;
@@ -133,10 +133,10 @@ pub(crate) async fn Fn(
 
 	let PipeReaderEnvironment = Environment.clone();
 
-	let PipeReaderIPC:Arc<dyn Common::IPC::Provider::Trait> =
+	let PipeReaderIPC:Arc<dyn Common::IPC::Provider::IPCProviderTrait> =
 		Environment.Require();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut Reader = BufReader::new(ReadHalf);
 
 		let mut Header = String::new();
@@ -291,7 +291,7 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 };
 use serde_json::{Value, json};

@@ -29,6 +29,6 @@ pub(in super::super) async fn Fn(
 	}
 }
 
-use Common::Secret::Provider::Trait as _;
+use Common::Secret::Provider::SecretProviderTrait as _;
 
 use crate::dev_log;

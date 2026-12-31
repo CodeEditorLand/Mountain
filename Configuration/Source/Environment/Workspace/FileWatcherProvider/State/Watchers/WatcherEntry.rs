@@ -3,7 +3,7 @@
 /// Internal entry tracked per registered watcher. The `Watcher` handle must
 /// be kept alive for the lifetime of the registration; dropping it releases
 /// the OS resources.
-pub struct Struct {
+pub struct WatchersWatcherEntry {
 	/// Live notify watcher; dropping it releases OS resources.
 	pub(crate) Watcher:RecommendedWatcher,
 
@@ -19,11 +19,11 @@ use std::{path::PathBuf, sync::{Arc, Mutex}, time::Duration};
 
 use bbtree::unsync::BBTreeMap;
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};

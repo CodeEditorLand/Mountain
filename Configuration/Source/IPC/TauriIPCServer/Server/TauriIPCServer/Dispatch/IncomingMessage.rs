@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerTauriIPCServer {
 	/// Invokes every listener registered for the message's channel; listener
 	/// errors and a missing channel are logged.
 	///

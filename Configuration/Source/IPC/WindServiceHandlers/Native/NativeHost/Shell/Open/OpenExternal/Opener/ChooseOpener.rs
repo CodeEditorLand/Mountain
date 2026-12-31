@@ -3,9 +3,9 @@
 /// Picks the best valid opener: `Preferred` (3) wins, a single (or first)
 /// `Default` (2) wins next; `Option` (1) and `None` (0) never auto-open.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
-	Evaluations:&[OpenerEvaluation::Struct],
-) -> Option<OpenerEvaluation::Struct> {
-	let mut Valid:Vec<&OpenerEvaluation::Struct> = Evaluations
+	Evaluations:&[OpenerEvaluation::ContractOpenerEvaluation],
+) -> Option<OpenerEvaluation::ContractOpenerEvaluation> {
+	let mut Valid:Vec<&OpenerEvaluation::ContractOpenerEvaluation> = Evaluations
 		.iter()
 		.filter(|Evaluation| {
 			Evaluation.Error.is_none() && Evaluation.Priority > 0

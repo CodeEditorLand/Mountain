@@ -40,7 +40,7 @@ pub async fn Fn(
 		|> Context("storage:delete failed"))?;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"Storage:StorageDelete",
 		),
 	)
@@ -48,7 +48,7 @@ pub async fn Fn(
 
 use std::sync::Arc;
 
-use Common::{Storage, Storage::Provider::Trait as _};
+use Common::{Storage, Storage::Provider::StorageProviderTrait as _};
 use serde_json::Value;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

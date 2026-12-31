@@ -22,9 +22,9 @@ use crate::dev_log;
 use super::{
 	super::{
 		super::Types::{
-			Kind::Enum as Kind,
-			Phase::Enum as Phase,
-			Registry::Struct as Registry,
+			Kind::TypesKindEnum as Kind,
+			Phase::TypesPhaseEnum as Phase,
+			Registry::TypesRegistryRow as Registry,
 		},
 		Lifecycle::LifecycleRegistry::Const as LifecycleRegistry,
 	},

@@ -31,7 +31,7 @@
 /// # Errors
 /// Returns a string error when no IPC server is attached or the
 /// `performance_metrics` lock is poisoned.
-pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
+pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 	let Server =
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
@@ -104,8 +104,8 @@ pub mod Processor;
 
 use crate::{
 	IPC::{
-		StatusReporter::Reporter::{Read, Struct},
-		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
+		StatusReporter::Reporter::{Read, StatusReporterReporter},
+		TauriIPCServer::Connection::ConnectionStats::ConnectionConnectionStats as ConnectionStats,
 	},
 	dev_log,
 };

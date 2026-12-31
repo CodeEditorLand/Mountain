@@ -10,7 +10,7 @@
 //!
 //! - Subsequent attaches only bump the stream counter.
 
-impl Struct {
+impl ServiceRendererService {
 	/// Installs the renderer transport in the emit port when the first stream
 	/// attaches and wires its emitter to this service's connection table.
 	pub(in super::super) fn Attach_Transport(&self) {
@@ -23,7 +23,7 @@ impl Struct {
 		let Connections = self.Connections.clone();
 
 		self.Transport.Attach({
-			let Eliminated:gRPCEmitter::Type =
+			let Eliminated:gRPCEmitter::ContractgRPCEmitter =
 				Arc::new(move |Channel:&str, Payload:Value| {
 					BroadcastToStreams::Fn(&Connections, Channel, Payload)
 				});
@@ -49,8 +49,8 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use super::super::{super::BroadcastToStreams, Struct};
+use super::super::{super::BroadcastToStreams, ServiceRendererService};
 use crate::Transport::RendererAdapter::{
-	Contract::{RendererTransport::Trait as RendererTransport, gRPCEmitter},
+	Contract::{RendererTransport::ContractRendererTransport as RendererTransport, gRPCEmitter},
 	Operations::Install,
 };

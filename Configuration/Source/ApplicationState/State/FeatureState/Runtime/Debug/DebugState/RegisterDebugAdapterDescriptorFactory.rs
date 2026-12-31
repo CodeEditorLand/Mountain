@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RegisterDebugAdapterDescriptorFactory: RegisterDebugAdapterDescriptorFactory
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Registers a debug adapter descriptor factory.
 	pub fn RegisterDebugAdapterDescriptorFactory(
 		&self,
@@ -21,10 +21,10 @@ impl Struct {
 
 		let _ = self.DebugAdapterDescriptorFactories.insert(
 			debug_type,
-			DebugAdapterDescriptorFactoryRegistration {
-				FactoryHandle:factory_handle,
-				SideCarIdentifier:sidecar_identifier,
-			},
+			DebugAdapterDescriptorFactoryRegistration::New(
+				factory_handle,
+				sidecar_identifier,
+			),
 		);
 
 		Ok(())
@@ -32,7 +32,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Registers a debug adapter descriptor factory.
 	pub async fn RegisterDebugAdapterDescriptorFactory(
 		&self,
@@ -71,8 +71,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
-		DebugState::Struct,
+		DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
+		DebugState::DebugDebugStateRow,
 	},
 	dev_log,
 };

@@ -16,7 +16,7 @@
 /// Transition: Queued → Running → one of the terminal states
 /// (Passed, Failed, Skipped, Errored).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
+pub enum TestProviderTestRunStatusEnumType {
 	/// Test is queued and awaiting execution.
 	Queued,
 

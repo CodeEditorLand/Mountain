@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::DebugProvider::Contract::ImplDebug: leaf
 
 #[async_trait]
-impl Debug::Trait for MountainEnvironment {
+impl Debug::ContractDebug for MountainEnvironment {
 	/// Registers a debug configuration provider for `DebugType`.
 	async fn RegisterDebugConfigurationProvider(
 		&self,
@@ -11,7 +11,7 @@ impl Debug::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RegisterDebugConfigurationProvider")?;
 
 		RegisterDebugConfigurationProvider::Fn(
@@ -32,7 +32,7 @@ impl Debug::Trait for MountainEnvironment {
 		FactoryHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RegisterDebugAdapterDescriptorFactory")?;
 
 		RegisterDebugAdapterDescriptorFactory::Fn(
@@ -51,7 +51,7 @@ impl Debug::Trait for MountainEnvironment {
 		FolderURI:Option<Url>,
 
 		Configuration:Value,
-	) -> Result<String, Error_Common::Enum> {
+	) -> Result<String, Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::StartDebugging")?;
 
 		let SessionID = StartDebugging::Fn::Fn(
@@ -92,7 +92,7 @@ impl Debug::Trait for MountainEnvironment {
 		Command:String,
 
 		Arguments:Value,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::SendCommand")?;
 
 		SendCommand::Fn(self, SessionID, Command, Arguments).await
@@ -103,7 +103,7 @@ impl Debug::Trait for MountainEnvironment {
 		&self,
 
 		SessionID:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::StopDebugging")?;
 
 		let StoppedSidecar = self
@@ -111,7 +111,7 @@ impl Debug::Trait for MountainEnvironment {
 			.Feature
 			.Debug
 			.GetDebugSession(&SessionID)
-			.map(|Session| Session.SideCarIdentifier);
+			.map(|Session| Session.Body.SideCarIdentifier);
 
 		let ActiveBefore =
 			self.ApplicationState.Feature.Debug.GetActiveDebugSessionID();
@@ -177,7 +177,7 @@ impl Debug::Trait for MountainEnvironment {
 	}
 
 	/// Returns every tracked debug session.
-	async fn GetDebugSessions(&self) -> Result<Vec<Value>, Error_Common::Enum> {
+	async fn GetDebugSessions(&self) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		if IsStockDebugOwner() {
 			return Ok(Vec::new());
 		}
@@ -203,7 +203,7 @@ impl Debug::Trait for MountainEnvironment {
 	}
 
 	/// Returns every stored breakpoint.
-	async fn GetBreakpoints(&self) -> Result<Vec<Value>, Error_Common::Enum> {
+	async fn GetBreakpoints(&self) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::GetBreakpoints")?;
 
 		Ok(self.ApplicationState.Feature.Debug.GetBreakpoints())
@@ -215,7 +215,7 @@ impl Debug::Trait for MountainEnvironment {
 		&self,
 
 		Breakpoints:Vec<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::AddBreakpoints")?;
 
 		let Entries = BreakpointEntries::Fn(&Breakpoints);
@@ -251,7 +251,7 @@ impl Debug::Trait for MountainEnvironment {
 		&self,
 
 		Breakpoints:Vec<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RemoveBreakpoints")?;
 
 		let mut IDs:Vec<String> = Breakpoints
@@ -331,7 +331,7 @@ impl Debug::Trait for MountainEnvironment {
 		FactoryHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RegisterDebugAdapterTrackerFactory")?;
 
 		crate::MainThreadWrite!(
@@ -363,7 +363,7 @@ impl Debug::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RegisterDebugVisualizationProvider")?;
 
 		crate::MainThreadWrite!(
@@ -391,7 +391,7 @@ impl Debug::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RegisterDebugVisualizationTreeProvider")?;
 
 		crate::MainThreadWrite!(
@@ -426,7 +426,7 @@ impl Debug::Trait for MountainEnvironment {
 		Expression:String,
 
 		Context:Option<String>,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::Evaluate")?;
 
 		let State = &self.ApplicationState.Feature.Debug;
@@ -434,7 +434,7 @@ impl Debug::Trait for MountainEnvironment {
 		if State.GetDebugSession(&SessionID).is_none()
 			&& State.GetDebugAdapterHandle(&SessionID).is_none()
 		{
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"SessionID".to_string(),
 
 				Reason:format!(
@@ -458,7 +458,7 @@ impl Debug::Trait for MountainEnvironment {
 	}
 
 	/// Returns the stored task definitions as debug tasks.
-	async fn FetchDebugTasks(&self) -> Result<Vec<Value>, Error_Common::Enum> {
+	async fn FetchDebugTasks(&self) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorTasks"))]
 		{
 			Ok(self
@@ -487,7 +487,7 @@ impl Debug::Trait for MountainEnvironment {
 	/// `None` when no session is running.
 	async fn GetActiveDebugSession(
 		&self,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		if IsStockDebugOwner() {
 			return Ok(None);
 		}
@@ -535,7 +535,7 @@ impl Debug::Trait for MountainEnvironment {
 	/// thread is focused.
 	async fn GetActiveStackItem(
 		&self,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		if IsStockDebugOwner() {
 			return Ok(None);
 		}
@@ -565,7 +565,7 @@ impl Debug::Trait for MountainEnvironment {
 	/// console buffer when no session is focused.
 	async fn GetActiveDebugConsole(
 		&self,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		if IsStockDebugOwner() {
 			return Ok(None);
 		}
@@ -595,7 +595,7 @@ impl Debug::Trait for MountainEnvironment {
 		FolderURI:Option<Url>,
 
 		Configuration:Value,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let DebugType = Configuration
 			.get("type")
 			.and_then(Value::as_str)
@@ -603,7 +603,7 @@ impl Debug::Trait for MountainEnvironment {
 			.to_string();
 
 		if DebugType.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Configuration".to_string(),
 
 				Reason:"Missing 'type' field in debug configuration."
@@ -627,14 +627,14 @@ impl Debug::Trait for MountainEnvironment {
 			return Ok(Some(Configuration));
 		}
 
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
+		let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = self.Require();
 
 		let FolderURIValue = FolderURI.as_ref().map(|Url| Url.as_str());
 
 		let mut ResolvedValue:Option<Value> = None;
 
 		for Registration in &Providers {
-			if !Registration.HasResolveMethod {
+			if !Registration.Body.HasResolveMethod {
 				continue;
 			}
 
@@ -642,7 +642,7 @@ impl Debug::Trait for MountainEnvironment {
 				crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 					&IPCProvider,
 
-					&Registration.SideCarIdentifier,
+					&Registration.Body.SideCarIdentifier,
 
 					&format!(
 						"{}$resolveDebugConfiguration",
@@ -651,7 +651,7 @@ impl Debug::Trait for MountainEnvironment {
 					),
 
 					json!([
-						Registration.ProviderHandle,
+						Registration.Body.ProviderHandle,
 
 						FolderURIValue,
 
@@ -709,7 +709,7 @@ impl Debug::Trait for MountainEnvironment {
 		DebugType:String,
 
 		FolderURI:Option<Url>,
-	) -> Result<Vec<Value>, Error_Common::Enum> {
+	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.Debug;
 
 		let Providers = State.GetDebugConfigurationProviders(&DebugType);
@@ -720,7 +720,7 @@ impl Debug::Trait for MountainEnvironment {
 				.unwrap_or_default());
 		}
 
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
+		let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = self.Require();
 
 		let FolderURIValue = FolderURI.as_ref().map(|Url| Url.as_str());
 
@@ -729,7 +729,7 @@ impl Debug::Trait for MountainEnvironment {
 		let mut Called = false;
 
 		for Registration in &Providers {
-			if !Registration.HasProvideMethod {
+			if !Registration.Body.HasProvideMethod {
 				continue;
 			}
 
@@ -738,7 +738,7 @@ impl Debug::Trait for MountainEnvironment {
 			match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 				&IPCProvider,
 
-				&Registration.SideCarIdentifier,
+				&Registration.Body.SideCarIdentifier,
 
 				&format!(
 					"{}$provideDebugConfigurations",
@@ -746,7 +746,7 @@ impl Debug::Trait for MountainEnvironment {
 					Target::Enum::ExtHostDebugService.GetTargetPrefix()
 				),
 
-				json!([Registration.ProviderHandle, FolderURIValue]),
+				json!([Registration.Body.ProviderHandle, FolderURIValue]),
 
 				5000,
 			)
@@ -757,7 +757,7 @@ impl Debug::Trait for MountainEnvironment {
 				Value::Array(Provided) => Configurations.extend(Provided),
 
 				Other => {
-					return Err(Error_Common::Enum::IPCError {
+					return Err(Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"provideDebugConfigurations returned a \
 							 non-array response: {}",
@@ -790,7 +790,7 @@ impl Debug::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"debug.onDidChangeBreakpoints",
 
@@ -805,7 +805,7 @@ impl Debug::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"debug.onDidStartDebugSession",
 
@@ -820,7 +820,7 @@ impl Debug::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"debug.onDidTerminateDebugSession",
 
@@ -835,7 +835,7 @@ impl Debug::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"debug.onDidChangeActiveDebugSession",
 
@@ -850,7 +850,7 @@ impl Debug::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"debug.onDidReceiveDebugSessionCustomEvent",
 
@@ -865,11 +865,11 @@ use std::sync::Arc;
 
 use Common::{
 	Debug,
-	Debug::Trait as _,
-	Environment::Requires::Trait as _,
+	Debug::ContractDebug as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -896,10 +896,10 @@ use super::super::{
 };
 use crate::{
 	ApplicationState::State::{
-		ApplicationState::Struct as ApplicationState,
+		ApplicationState::StateApplicationState as ApplicationState,
 		FeatureState::Runtime::Debug::{
-			BreakpointEntry::Struct as BreakpointEntry,
-			DebugSessionEntry::Struct as DebugSessionEntry,
+			BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+			DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
 		},
 	},
 	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::AddOrUpdate: AddOrUpdate
 
-impl Struct {
+impl TerminalsTerminalState {
 	/// Adds or updates a terminal.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn AddOrUpdate(&self, id:u64, terminal:TerminalStateDTO) {
@@ -45,8 +45,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::TerminalState::Struct,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState,
 	},
 	dev_log,
 };

@@ -67,33 +67,33 @@ pub fn Fn(
 	VSIXPath:&Path,
 
 	SignatureArchivePath:&Path,
-) -> Result<SignatureReport::Struct, InstallError::Enum> {
+) -> Result<SignatureReport::ContractSignatureReport, InstallError::ContractInstallError> {
 	if !VSIXPath.exists() {
-		return Err(InstallError::Enum::SourceMissing(VSIXPath.to_path_buf()));
+		return Err(InstallError::ContractInstallError::SourceMissing(VSIXPath.to_path_buf()));
 	}
 
 	if !SignatureArchivePath.exists() {
-		return Err(InstallError::Enum::SourceMissing(
+		return Err(InstallError::ContractInstallError::SourceMissing(
 			SignatureArchivePath.to_path_buf(),
 		));
 	}
 
 	let mut Archive =
 		ZipArchive::new(File::open(SignatureArchivePath).map_err(|Error| {
-			InstallError::Enum::SignatureArchiveInvalid(format!(
+			InstallError::ContractInstallError::SignatureArchiveInvalid(format!(
 				"{}: {Error}",
 				SignatureArchivePath.display()
 			))
 		})?)
 		.map_err(|Error| {
-			InstallError::Enum::SignatureArchiveInvalid(format!(
+			InstallError::ContractInstallError::SignatureArchiveInvalid(format!(
 				"{} is not a readable zip: {Error}",
 				SignatureArchivePath.display()
 			))
 		})?;
 
 	if Archive.len() > MAX_SIGNATURE_ARCHIVE_ENTRIES {
-		return Err(InstallError::Enum::SignatureArchiveInvalid(format!(
+		return Err(InstallError::ContractInstallError::SignatureArchiveInvalid(format!(
 			"{} has {} entries (limit {MAX_SIGNATURE_ARCHIVE_ENTRIES})",
 			SignatureArchivePath.display(),
 			Archive.len()
@@ -104,14 +104,14 @@ pub fn Fn(
 
 	{
 		let Entry = Archive.by_name(MANIFEST_ENTRY).map_err(|Error| {
-			InstallError::Enum::SignatureManifestMissing(format!(
+			InstallError::ContractInstallError::SignatureManifestMissing(format!(
 				"{}: {MANIFEST_ENTRY} is missing: {Error}",
 				SignatureArchivePath.display()
 			))
 		})?;
 
 		if Entry.size() > MAX_MANIFEST_BYTES {
-			return Err(InstallError::Enum::SignatureManifestInvalid(format!(
+			return Err(InstallError::ContractInstallError::SignatureManifestInvalid(format!(
 				"{MANIFEST_ENTRY} is {} bytes (limit {MAX_MANIFEST_BYTES})",
 				Entry.size()
 			)));
@@ -121,14 +121,14 @@ pub fn Fn(
 			.take(MAX_MANIFEST_BYTES + 1)
 			.read_to_end(&mut ManifestBytes)
 			.map_err(|Error| {
-				InstallError::Enum::SignatureManifestInvalid(format!(
+				InstallError::ContractInstallError::SignatureManifestInvalid(format!(
 					"{MANIFEST_ENTRY} is unreadable: {Error}"
 				))
 			})?;
 	}
 
 	if ManifestBytes.len() as u64 > MAX_MANIFEST_BYTES {
-		return Err(InstallError::Enum::SignatureManifestInvalid(format!(
+		return Err(InstallError::ContractInstallError::SignatureManifestInvalid(format!(
 			"{MANIFEST_ENTRY} exceeds the {MAX_MANIFEST_BYTES}-byte limit"
 		)));
 	}
@@ -137,14 +137,14 @@ pub fn Fn(
 
 	{
 		let Entry = Archive.by_name(SIGNATURE_ENTRY).map_err(|Error| {
-			InstallError::Enum::SignatureMissing(format!(
+			InstallError::ContractInstallError::SignatureMissing(format!(
 				"{}: {SIGNATURE_ENTRY} is missing: {Error}",
 				SignatureArchivePath.display()
 			))
 		})?;
 
 		if Entry.size() > MAX_SIGNATURE_BYTES {
-			return Err(InstallError::Enum::SignatureInvalid(format!(
+			return Err(InstallError::ContractInstallError::SignatureInvalid(format!(
 				"{SIGNATURE_ENTRY} is {} bytes (limit {MAX_SIGNATURE_BYTES})",
 				Entry.size()
 			)));
@@ -154,14 +154,14 @@ pub fn Fn(
 			.take(MAX_SIGNATURE_BYTES + 1)
 			.read_to_end(&mut SignatureBytes)
 			.map_err(|Error| {
-				InstallError::Enum::SignatureInvalid(format!(
+				InstallError::ContractInstallError::SignatureInvalid(format!(
 					"{SIGNATURE_ENTRY} is unreadable: {Error}"
 				))
 			})?;
 	}
 
 	if SignatureBytes.len() as u64 > MAX_SIGNATURE_BYTES {
-		return Err(InstallError::Enum::SignatureInvalid(format!(
+		return Err(InstallError::ContractInstallError::SignatureInvalid(format!(
 			"{SIGNATURE_ENTRY} exceeds the {MAX_SIGNATURE_BYTES}-byte limit"
 		)));
 	}
@@ -173,7 +173,7 @@ pub fn Fn(
 	let Manifest = Signature_Manifest::Fn(&ManifestBytes)?;
 
 	let PackageBytes = fs::read(VSIXPath).map_err(|Error| {
-		InstallError::Enum::ArchiveRead(format!(
+		InstallError::ContractInstallError::ArchiveRead(format!(
 			"{}: {Error}",
 			VSIXPath.display()
 		))
@@ -181,7 +181,7 @@ pub fn Fn(
 
 	let VerifiedEntries = Signature_Package::Fn(&Manifest, &PackageBytes)?;
 
-	Ok(SignatureReport::Struct {
+	Ok(SignatureReport::ContractSignatureReport {
 		SignerSubject:Signer.Subject,
 
 		SignerIssuer:Signer.Issuer,

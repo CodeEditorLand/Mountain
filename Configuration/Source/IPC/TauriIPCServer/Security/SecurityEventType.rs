@@ -1,5 +1,5 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum Enum {
+pub enum SecuritySecurityEventType {
 	PermissionDenied,
 
 	AccessGranted,
@@ -32,7 +32,7 @@ use tokio::{
 };
 
 use crate::{
-	IPC::TauriIPCServer::Security::SecurityEventType::Enum as SecurityEventType,
+	IPC::TauriIPCServer::Security::SecurityEventType::SecuritySecurityEventType as SecurityEventType,
 	dev_log,
 };
 

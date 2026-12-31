@@ -58,7 +58,7 @@
 //!   is not in the index until this host reads or writes it.
 
 #[async_trait]
-impl Secret::Provider::Trait for MountainEnvironment {
+impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 	/// Retrieves a secret from the OS keychain.
 	///
 	/// Returns `Ok(None)` when the entry does not exist.
@@ -73,7 +73,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		ExtensionIdentifier:String,
 
 		Key:String,
-	) -> Result<Option<String>, Error_Common::Enum> {
+	) -> Result<Option<String>, Error_Common::ErrorCommon> {
 		EnsureKeyringStore::Fn();
 
 		dev_log!(
@@ -110,7 +110,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 			Err(KeyringError::NoEntry) => Ok(None),
 
 			Err(Error) => {
-				Err(Error_Common::Enum::SecretsAccess {
+				Err(Error_Common::ErrorCommon::SecretsAccess {
 					Key,
 					Reason:Error.to_string(),
 				})
@@ -131,7 +131,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		Key:String,
 
 		Value:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		EnsureKeyringStore::Fn();
 
 		dev_log!(
@@ -159,7 +159,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		));
 
 		Entry.set_password(&Value).map_err(|Error| {
-			Error_Common::Enum::SecretsAccess {
+			Error_Common::ErrorCommon::SecretsAccess {
 				Key:Key.clone(),
 				Reason:Error.to_string(),
 			}
@@ -186,7 +186,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		ExtensionIdentifier:String,
 
 		Key:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		EnsureKeyringStore::Fn();
 
 		dev_log!(
@@ -223,7 +223,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 			},
 
 			Err(Error) => {
-				Err(Error_Common::Enum::SecretsAccess {
+				Err(Error_Common::ErrorCommon::SecretsAccess {
 					Key,
 					Reason:Error.to_string(),
 				})
@@ -240,7 +240,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		&self,
 
 		ExtensionIdentifier:String,
-	) -> Result<Vec<String>, Error_Common::Enum> {
+	) -> Result<Vec<String>, Error_Common::ErrorCommon> {
 		let Keys:Vec<String> = self
 			.ApplicationState
 			.Feature
@@ -288,7 +288,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"secret.onDidChangeSecret",
 
@@ -330,7 +330,7 @@ mod Test;
 use Common::{
 	Error::Common as Error_Common,
 	Secret,
-	Secret::Provider::Trait as _,
+	Secret::Provider::SecretProviderTrait as _,
 };
 use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};

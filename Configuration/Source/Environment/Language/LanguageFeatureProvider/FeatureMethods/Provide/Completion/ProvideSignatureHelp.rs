@@ -32,14 +32,14 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Position::Struct,
+	position_dto:Position::DTOPosition,
 
 	context_dto:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	let (Handle, Response) =
 		super::super::super::super::Forward::Request_With_Handle::Fn(
 			Environment,
-			ProviderType::Enum::SignatureHelp,
+			ProviderType::DTOProviderType::SignatureHelp,
 			&document_uri,
 			vec![
 				json!({ "external": document_uri.to_string(), "$mid": 1 }),
@@ -51,7 +51,7 @@ pub(crate) async fn Fn(
 
 	Ok(Response.map(|Reply| {
 		super::super::super::super::Resolve::RecordAndAnnotate::Fn(
-			ProviderType::Enum::SignatureHelp,
+			ProviderType::DTOProviderType::SignatureHelp,
 			Handle,
 			Reply,
 		)

@@ -8,7 +8,7 @@ pub(crate) fn Fn<F>(
 	ChannelIdentifier:&str,
 
 	Emit:F,
-) -> Result<(), Error_Common::Enum>
+) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	match {
@@ -24,7 +24,7 @@ where
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputClear.AsStr(), Payload).map_err(
 				|Error| {
-					Error_Common::Enum::UserInterfaceInteraction {
+					Error_Common::ErrorCommon::UserInterfaceInteraction {
 						Reason:Error,
 					}
 				},
@@ -52,7 +52,7 @@ pub(crate) async fn Fn<F>(
 	ChannelIdentifier:&str,
 
 	Emit:F,
-) -> Result<(), Error_Common::Enum>
+) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	match {
@@ -66,7 +66,7 @@ where
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputClear.AsStr(), Payload).map_err(
 				|Error| {
-					Error_Common::Enum::UserInterfaceInteraction {
+					Error_Common::ErrorCommon::UserInterfaceInteraction {
 						Reason:Error,
 					}
 				},
@@ -92,8 +92,8 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };
-use super::super::Types::ChannelsState::Type as ChannelsState;
+use super::super::Types::ChannelsState::TypesChannelsStateTypeType as ChannelsState;

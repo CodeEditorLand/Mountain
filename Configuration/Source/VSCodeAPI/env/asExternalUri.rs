@@ -34,7 +34,7 @@
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
-pub struct Struct;
+pub struct asExternalURI;
 
 #[path = "asExternalUri/Contract.rs"]
 pub mod Contract;

@@ -1,7 +1,7 @@
 //! # LibraryMountain::RPC::Generated::Family::Resolve_Surface: classify and render a shape surface
 
 use crate::RPC::Dispatch::{
-	Outcome::Enum as Outcome,
+	Outcome::DispatchOutcomeEnum as Outcome,
 	Resolve::Fn as Dispatch_Resolve,
 };
 

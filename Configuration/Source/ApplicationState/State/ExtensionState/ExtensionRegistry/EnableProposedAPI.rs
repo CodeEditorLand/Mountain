@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::EnableProposedAPI: EnableProposedAPI
 
 #[cfg(not(feature = "ReactorRegistry"))]
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Appends a proposed API name to an extension's enabled list.
 	///
 	/// Default mode only: synchronous in-place update. Under `ReactorRegistry`
@@ -21,7 +21,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorRegistry")]
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Appends a proposed API name to an extension's enabled list.
 	///
 	/// # Reactor mode
@@ -57,8 +57,8 @@ use parking_lot::Mutex;
 use tauri::Wry;
 
 use crate::{
-	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
+	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
 #[cfg(not(feature = "ReactorRegistry"))]
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

@@ -31,7 +31,7 @@
 //! - Rules match exact strings only (no regular expressions or globs beyond a
 //!   trailing `*` on `resource`).
 
-impl Rule::Struct {
+impl Rule::SuppressionRuleRow {
 	/// True when no field is configured; such a rule never suppresses.
 	pub(crate) fn IsEmpty(&self) -> bool {
 		self.Owner.is_none()
@@ -137,7 +137,7 @@ pub(crate) fn ResourceMatches(Pattern:&str, Resource:&str) -> bool {
 /// Resolves the `suppress` filter value into the rules to apply.
 pub(crate) fn RulesOf(
 	Raw:&Value,
-) -> Result<Vec<Rule::Struct>, Error_Common::Enum> {
+) -> Result<Vec<Rule::SuppressionRuleRow>, Error_Common::ErrorCommon> {
 	match Raw {
 		Value::Null => Ok(Vec::new()),
 
@@ -158,7 +158,7 @@ pub(crate) fn RulesOf(
 		},
 
 		Other => {
-			Err(Error_Common::Enum::InvalidArgument {
+			Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"suppress".to_string(),
 
 				Reason:format!(
@@ -171,9 +171,9 @@ pub(crate) fn RulesOf(
 	}
 }
 
-fn ParseRule(Raw:&Value) -> Result<Rule::Struct, Error_Common::Enum> {
-	serde_json::from_value::<Rule::Struct>(Raw.clone()).map_err(|Error| {
-		Error_Common::Enum::InvalidArgument {
+fn ParseRule(Raw:&Value) -> Result<Rule::SuppressionRuleRow, Error_Common::ErrorCommon> {
+	serde_json::from_value::<Rule::SuppressionRuleRow>(Raw.clone()).map_err(|Error| {
+		Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"suppress".to_string(),
 
 			Reason:format!("Failed to parse suppression rule: {}", Error),
@@ -182,7 +182,7 @@ fn ParseRule(Raw:&Value) -> Result<Rule::Struct, Error_Common::Enum> {
 }
 
 struct RegistryState {
-	Rules:Vec<Rule::Struct>,
+	Rules:Vec<Rule::SuppressionRuleRow>,
 
 	Revision:u64,
 }
@@ -196,14 +196,14 @@ fn Shared() -> &'static Mutex<RegistryState> {
 }
 
 /// Returns a clone of every registered suppression rule.
-pub(crate) fn All() -> Vec<Rule::Struct> { M!(Locked(Shared())).Rules.clone() }
+pub(crate) fn All() -> Vec<Rule::SuppressionRuleRow> { M!(Locked(Shared())).Rules.clone() }
 
 /// Monotonic revision of the registered rules; bumps on every change.
 pub(crate) fn Revision() -> u64 { M!(Locked(Shared())).Revision }
 
 /// Replaces the registered rules with `Rules` and returns the new count.
 #[allow(dead_code)]
-pub(crate) fn Replace(Rules:Vec<Rule::Struct>) -> usize {
+pub(crate) fn Replace(Rules:Vec<Rule::SuppressionRuleRow>) -> usize {
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Rules = Rules;
@@ -215,7 +215,7 @@ pub(crate) fn Replace(Rules:Vec<Rule::Struct>) -> usize {
 
 /// Appends one registered rule and returns the new count.
 #[allow(dead_code)]
-pub(crate) fn Add(Rule:Rule::Struct) -> usize {
+pub(crate) fn Add(Rule:Rule::SuppressionRuleRow) -> usize {
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Rules.push(Rule);
@@ -242,6 +242,6 @@ use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;
 use Common::{
-	Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO,
+	Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO,
 	Error::Common as Error_Common,
 };

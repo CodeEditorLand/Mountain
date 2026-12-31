@@ -2,7 +2,7 @@
 
 /// Webview message handler context; unused here (`Messaging.rs` declares its
 /// own).
-pub(crate) struct Struct {
+pub(crate) struct TypesWebviewMessageContextRowType {
 	/// Webview window handle.
 	pub(crate) Handle:String,
 
@@ -19,7 +19,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Webview,
-	Webview::Provider::Trait as _,
+	Webview::Provider::WebviewProviderTrait as _,
 };
 
 use async_trait::async_trait;
@@ -30,6 +30,6 @@ use tauri::{Emitter, Manager};
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewProviderRegistration::Struct as WebviewProviderRegistration;
+use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration;
 
 use bbtree::unsync::BBTreeMap;

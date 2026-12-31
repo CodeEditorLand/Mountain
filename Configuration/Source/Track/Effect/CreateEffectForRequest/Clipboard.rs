@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Matches::Fn(&str) -> bool`: true for the methods generated
-//!   `EffectClaims::Claims("Clipboard")` lists (`Clipboard.Read`,
+//!   `EffectClaims::Claimed_Exact("Clipboard", MethodName)` accepts (`Clipboard.Read`,
 //!   `Clipboard.Write` and the MainThread clipboard methods `readText` and
 //!   `writeText`); the list is derived, not hand-listed here.
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,

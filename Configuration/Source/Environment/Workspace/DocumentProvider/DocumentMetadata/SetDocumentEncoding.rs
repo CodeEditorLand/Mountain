@@ -14,12 +14,12 @@ impl crate::Environment::MountainEnvironment::MountainEnvironment {
 		URI:&url::Url,
 
 		Encoding:&str,
-	) -> Result<bool, Common::Error::Common::Enum> {
+	) -> Result<bool, Common::Error::Common::ErrorCommon> {
 		Metadata::SetDocumentEncoding::Fn(self, URI, Encoding).await
 	}
 }
 
-use Common::{Document, Document::Provider::Trait as _};
+use Common::{Document, Document::Provider::DocumentProviderTrait as _};
 use async_trait::async_trait;
 
 use super::super::Metadata;

@@ -27,7 +27,7 @@ pub mod ImplHas;
 #[derive(Clone)]
 /// Echo-backed runtime that drives `Action::Struct` pipelines through the
 /// work-stealing scheduler.
-pub struct Struct {
+pub struct RunTimeApplicationRunTime {
 	/// Shared handle to the application's central Echo scheduler.
 	pub Scheduler:Arc<Scheduler>,
 
@@ -37,6 +37,6 @@ pub struct Struct {
 
 use std::sync::Arc;
 
-use Echo::Scheduler::Struct as Scheduler;
+use Echo::Scheduler::EchoScheduler as Scheduler;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

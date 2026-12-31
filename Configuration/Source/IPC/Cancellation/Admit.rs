@@ -32,10 +32,10 @@ pub fn Fn(
 	CorrelationID:Option<&str>,
 
 	Command:&str,
-) -> Admission::Struct {
+) -> Admission::StateAdmission {
 	let ID =
 		M!(Let_Some(CorrelationID.filter(|ID| !ID.trim().is_empty()), ID, {
-			return Admission::Struct {
+			return Admission::StateAdmission {
 				CorrelationID:None,
 
 				Token:None,
@@ -55,7 +55,7 @@ pub fn Fn(
 			// The server is registered before the first invoke in a live
 			// app; a miss here means the command ran outside that path.
 			// Degrade to uncorrelated rather than failing the call.
-			return Admission::Struct {
+			return Admission::StateAdmission {
 				CorrelationID:Some(ID.to_string()),
 
 				Token:None,
@@ -83,7 +83,7 @@ pub fn Fn(
 					ID
 				);
 
-				return Admission::Struct {
+				return Admission::StateAdmission {
 					CorrelationID:Some(ID.to_string()),
 
 					Count:None,
@@ -176,7 +176,7 @@ pub fn Fn(
 	#[cfg(feature = "ReactorBestEffort")]
 	let DiagnosticChannel = Channel.clone();
 
-	let Entry = InFlight::Struct {
+	let Entry = InFlight::StateInFlight {
 		Bound:Arc::new(Mutex::new(Target::Enum::Unbound)),
 
 		Cancelled:Token.clone(),
@@ -243,7 +243,7 @@ pub fn Fn(
 	};
 
 	if !Registered {
-		return Admission::Struct {
+		return Admission::StateAdmission {
 			CorrelationID:Some(ID.to_string()),
 
 			Token:None,
@@ -256,7 +256,7 @@ pub fn Fn(
 		};
 	}
 
-	Admission::Struct {
+	Admission::StateAdmission {
 		CorrelationID:Some(ID.to_string()),
 
 		Count:Some(Server.inflight_count.clone()),
@@ -280,7 +280,7 @@ use tauri::{AppHandle, Manager};
 
 use super::State::{Admission, ChannelOf, InFlight, InflightLimit, Target};
 use crate::{
-	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
+	IPC::TauriIPCServer::Server::TauriIPCServer::ServerTauriIPCServer as TauriIPCServer,
 	dev_log,
 };
 

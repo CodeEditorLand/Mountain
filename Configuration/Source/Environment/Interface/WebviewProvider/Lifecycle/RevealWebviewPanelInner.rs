@@ -7,7 +7,7 @@ pub(crate) async fn Fn(
 	handle:String,
 
 	_show_options_value:Value,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Revealing WebviewPanel: {}",
@@ -17,13 +17,13 @@ pub(crate) async fn Fn(
 	match env.ApplicationHandle.get_webview_window(&handle) {
 		Some(webview_window) => {
 			webview_window.show().map_err(|error| {
-				Error_Common::Enum::UserInterfaceInteraction {
+				Error_Common::ErrorCommon::UserInterfaceInteraction {
 					Reason:format!("Failed to show Webview window: {}", error),
 				}
 			})?;
 
 			webview_window.set_focus().map_err(|error| {
-				Error_Common::Enum::UserInterfaceInteraction {
+				Error_Common::ErrorCommon::UserInterfaceInteraction {
 					Reason:format!("Failed to focus Webview window: {}", error),
 				}
 			})?;
@@ -51,7 +51,7 @@ pub(crate) async fn Fn(
 					json!({ "Handle": handle }),
 				)
 				.map_err(|error| {
-					Error_Common::Enum::IPCError {
+					Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"Failed to emit Webview revealed event: {}",
 							error
@@ -89,6 +89,6 @@ use super::super::super::super::super::{
 	Utility,
 };
 use crate::{
-	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,
 };

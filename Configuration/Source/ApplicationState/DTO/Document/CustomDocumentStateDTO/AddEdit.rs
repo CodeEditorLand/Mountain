@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::AddEdit: AddEdit
 
-impl Struct {
+impl DocumentCustomDocumentStateDTO {
 	/// Adds an edit entry to the edits map with bounds checking.
 	///
 	/// # Errors
@@ -33,5 +33,5 @@ use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::{
 	MaxEditsPerDocument::Const as MaxEditsPerDocument,
-	Struct,
+	DocumentCustomDocumentStateDTO,
 };

@@ -39,10 +39,10 @@ pub(crate) async fn Fn(
 	modified_version_dto:Value,
 
 	context_dto:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::super::Forward::Request::Fn(
 		Environment,
-		ProviderType::Enum::StructuralDiff,
+		ProviderType::DTOProviderType::StructuralDiff,
 		&modified_uri,
 		vec![
 			json!({ "external": original_uri.to_string(), "$mid": 1 }),

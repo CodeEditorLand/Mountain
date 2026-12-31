@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::OnDidChangeMementoTarget: OnDidChangeMementoTarget
 
-impl Struct {
+impl StateConfigurationState {
 	/// Subscribes to storage-target metadata changes.
 	///
 	/// `Scope: None` receives events for both scopes; `Some(scope)` receives
@@ -21,8 +21,8 @@ use std::sync::Arc;
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Scope::Enum as MementoScope,
-		Subscription::Struct as Subscription,
+		Scope::MementoChangeScopeEnum as MementoScope,
+		Subscription::MementoChangeSubscription as Subscription,
 	},
-	Struct,
+	StateConfigurationState,
 };

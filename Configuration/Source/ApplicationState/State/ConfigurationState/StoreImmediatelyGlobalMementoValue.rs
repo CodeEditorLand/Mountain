@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::StoreImmediatelyGlobalMementoValue: StoreImmediatelyGlobalMementoValue
 
-impl Struct {
+impl StateConfigurationState {
 	/// Writes or removes (`None`) a global memento value with `Target`
 	/// metadata, then awaits `FlushMemento`.
 	pub async fn StoreImmediatelyGlobalMementoValue(
@@ -24,8 +24,8 @@ impl Struct {
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Scope::Enum as MementoScope,
+		Scope::MementoChangeScopeEnum as MementoScope,
 		Target::Enum as MementoTarget,
 	},
-	Struct,
+	StateConfigurationState,
 };

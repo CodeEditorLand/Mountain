@@ -105,7 +105,7 @@ struct Candidate {
 /// Remove stale entries first, then the oldest live entries, only as many as
 /// needed to leave room for one new admission at `Limit`.
 pub(in crate::IPC::Cancellation) fn Evict(
-	Registry:&Registry::Type,
+	Registry:&Registry::StateRegistryType,
 
 	Count:&AtomicUsize,
 
@@ -190,7 +190,7 @@ pub(in crate::IPC::Cancellation) fn Evict(
 /// Remove one candidate if it is still present; decrement the shared count by
 /// one only when this call actually removed it.
 fn RemoveOne(
-	Registry:&Registry::Type,
+	Registry:&Registry::StateRegistryType,
 
 	Count:&AtomicUsize,
 
@@ -611,8 +611,8 @@ mod Test {
 		AdmittedAt:u64,
 
 		Sequence:u64,
-	) -> InFlight::Struct {
-		InFlight::Struct {
+	) -> InFlight::StateInFlight {
+		InFlight::StateInFlight {
 			Command:Command.to_string(),
 
 			Channel:"wind".to_string(),
@@ -650,7 +650,7 @@ mod Test {
 				as u64,
 		);
 
-		let Registry:Registry::Type = Arc::new(BBTreeMap::new());
+		let Registry:Registry::StateRegistryType = Arc::new(BBTreeMap::new());
 
 		let Count = Arc::new(AtomicUsize::new(0));
 
@@ -727,7 +727,7 @@ mod Test {
 	fn oldest_live_entry_is_evicted_only_when_no_stale_and_counted() {
 		let Now = Hosted::Time::Now_Millis::Fn();
 
-		let Registry:Registry::Type = Arc::new(BBTreeMap::new());
+		let Registry:Registry::StateRegistryType = Arc::new(BBTreeMap::new());
 
 		let Count = Arc::new(AtomicUsize::new(0));
 
@@ -738,7 +738,7 @@ mod Test {
 				.insert(
 					"wind-oldest".to_string(),
 					(|Command:&str, Token:Cancellation, Sequence:u64| {
-						InFlight::Struct {
+						InFlight::StateInFlight {
 							Command:Command.to_string(),
 
 							Channel:"wind".to_string(),

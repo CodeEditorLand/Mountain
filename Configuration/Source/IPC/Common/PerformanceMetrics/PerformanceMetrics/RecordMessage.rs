@@ -1,4 +1,4 @@
-impl Struct {
+impl PerformanceMetricsPerformanceMetrics {
 	/// Fold one latency sample into the running mean and peak, increment
 	/// `TotalMessages` and stamp `LastUpdated`.
 	pub fn RecordMessage(&mut self, Latency:Duration) {

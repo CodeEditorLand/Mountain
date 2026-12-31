@@ -42,7 +42,7 @@ pub async fn Fn(
 
 	if TerminalID == 0 {
 		return Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"Terminal:LocalPTYResize",
 			),
 		);
@@ -52,13 +52,13 @@ pub async fn Fn(
 
 	let Rows = if Rows == 0 { 1 } else { Rows };
 
-	let Provider:Arc<dyn Terminal::Provider::Trait> =
+	let Provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 		RunTime.Environment.Require();
 
 	match Provider.ResizeTerminal(TerminalID, Columns, Rows).await {
 		Ok(_) => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Terminal:LocalPTYResize",
 				),
 			)
@@ -80,7 +80,7 @@ pub async fn Fn(
 			);
 
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Terminal:LocalPTYResize",
 				),
 			)
@@ -91,8 +91,8 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
-	Services::Surface::{Terminal, Terminal::Provider::Trait as _},
+	Environment::Requires::EnvironmentRequires as _,
+	Services::Surface::{Terminal, Terminal::Provider::TerminalProviderTrait as _},
 };
 use serde_json::Value;
 
@@ -101,5 +101,5 @@ use crate::{
 		ArgU64::Fn as ArgU64,
 		ArgU64Or::Fn as ArgU64Or,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

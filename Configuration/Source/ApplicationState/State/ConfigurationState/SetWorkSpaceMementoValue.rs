@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetWorkSpaceMementoValue: SetWorkSpaceMementoValue
 
-impl Struct {
+impl StateConfigurationState {
 	/// Sets a value in workspace memento storage.
 	///
 	/// Default mode inserts into the shared concurrent map. `ReactorMementos`
@@ -60,8 +60,8 @@ impl Struct {
 
 use crate::{
 	ApplicationState::State::ConfigurationState::{
-		MementoChange::Scope::Enum as MementoScope,
-		Struct,
+		MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
+		StateConfigurationState,
 	},
 	dev_log,
 };

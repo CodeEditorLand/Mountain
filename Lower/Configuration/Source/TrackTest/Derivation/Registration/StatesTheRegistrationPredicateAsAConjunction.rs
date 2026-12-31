@@ -37,9 +37,9 @@ fn Fn() {
 
 use crate::{
 	Track::Predicate::{
-		Enum::Type as Predicate,
+		Enum::TrackPredicateType as Predicate,
 		Evaluate,
-		Evaluation::Type as Evaluation,
+		Evaluation::PredicateEvaluation as Evaluation,
 	},
 	TrackTest::Support::Model::Model::Fn as Model,
 };

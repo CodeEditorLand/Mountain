@@ -12,10 +12,10 @@ pub(crate) fn Fn(
 	Key:&str,
 
 	Language:Option<&str>,
-) -> Option<InspectResult::Struct> {
+) -> Option<InspectResult::DTOInspectResult> {
 	let Layers = Layers.Normalized();
 
-	let mut result_dto = InspectResult::Struct::default();
+	let mut result_dto = InspectResult::DTOInspectResult::default();
 
 	result_dto.DefaultValue =
 		super::Lookup::Dotted(&Layers.Default, Key).cloned();

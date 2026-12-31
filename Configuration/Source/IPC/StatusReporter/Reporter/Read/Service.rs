@@ -17,7 +17,7 @@
 /// # Errors
 /// Never returns `Err`; the `Result` matches the shared reader shape.
 pub(crate) async fn Fn(
-	Reporter:&Struct,
+	Reporter:&StatusReporterReporter,
 
 	ServiceName:&str,
 ) -> Result<Option<ServiceInfo>, String> {
@@ -27,6 +27,6 @@ pub(crate) async fn Fn(
 }
 
 use crate::IPC::StatusReporter::{
-	Health::ServiceInfo::Struct as ServiceInfo,
-	Reporter::Struct,
+	Health::ServiceInfo::HealthServiceInfoRow as ServiceInfo,
+	Reporter::StatusReporterReporter,
 };

@@ -16,7 +16,7 @@
 
 /// One method of the Cocoon service.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct DelegationDelegate {
 	/// The method name.
 	pub Name:String,
 

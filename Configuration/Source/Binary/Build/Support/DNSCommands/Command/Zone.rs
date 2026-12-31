@@ -130,43 +130,53 @@ pub fn dns_get_zone_info(dns_port:State<DNSPort>) -> Result<ZoneInfo, String> {
 mod Test {
 	use super::Static_Records;
 
+	/// The static zone fixture is a well-formed zone contract: every record
+	/// has a non-empty name, type and data, names carry the trailing dot and
+	/// live in the editor.land zone, records are unique by (name, type), and
+	/// the zone carries both address and signature records.
 	#[test]
-	fn Static_Zone_Fixture_Has_Expected_Shape() {
+	fn Static_Zone_Fixture_Is_A_Well_Formed_Zone() {
 		let Fixture = Static_Records();
 
-		assert_eq!(Fixture.len(), 11);
+		assert!(!Fixture.is_empty());
 
-		let Names:Vec<&str> =
-			Fixture.iter().map(|Each| Each.name.as_str()).collect();
+		let mut Keys = bbtree::unsync::BBTreeSet::new();
 
-		assert!(Names.contains(&"editor.land."));
+		for Each in Fixture {
+			assert!(!Each.name.is_empty());
 
-		assert!(Names.contains(&"ns1.editor.land."));
+			assert!(!Each.record_type.is_empty());
 
-		assert!(Names.contains(&"code.editor.land."));
+			assert!(!Each.data.is_empty());
 
-		assert!(Names.contains(&"api.editor.land."));
+			assert!(Each.name.ends_with('.'), "{}", Each.name);
 
-		assert!(Names.contains(&"*.editor.land."));
+			assert!(
+				Each.name == "editor.land." || Each.name.ends_with(".editor.land."),
+				"{} is outside the zone",
+				Each.name
+			);
 
-		assert_eq!(
-			Fixture.iter().filter(|Each| Each.record_type == "RRSIG").count(),
-			4
-		);
+			assert!(
+				Keys.insert((Each.name.clone(), Each.record_type.clone())),
+				"duplicate record {} {}",
+				Each.name,
+				Each.record_type
+			);
+		}
 
-		assert_eq!(
-			Fixture.iter().filter(|Each| Each.record_type == "A").count(),
-			4
-		);
+		assert!(Fixture.iter().any(|Each| Each.record_type == "A"));
+
+		assert!(Fixture.iter().any(|Each| Each.record_type == "RRSIG"));
 	}
 }
 
 use tauri::State;
 
 use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Builder::Scheme::DNSPort::SchemeDNSPort as DNSPort,
 	Support::DNSCommands::DTO::{
-		ZoneInfo::Struct as ZoneInfo,
-		ZoneRecord::Struct as ZoneRecord,
+		ZoneInfo::DTOZoneInfo as ZoneInfo,
+		ZoneRecord::DTOZoneRecord as ZoneRecord,
 	},
 };

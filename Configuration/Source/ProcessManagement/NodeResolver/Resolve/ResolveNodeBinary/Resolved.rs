@@ -9,7 +9,7 @@
 //! - Private to `ResolveNodeBinary`; only `Fn::Fn` reads and sets it.
 
 /// Process-lifetime cache of the resolved Node binary.
-pub(crate) static Const:OnceLock<ResolvedNode::Struct> = OnceLock::new();
+pub(crate) static Const:OnceLock<ResolvedNode::ContractResolvedNode> = OnceLock::new();
 
 use std::sync::OnceLock;
 

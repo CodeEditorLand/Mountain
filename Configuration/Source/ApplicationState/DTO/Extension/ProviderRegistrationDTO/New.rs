@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::New: New
 
-impl Struct {
+impl ExtensionProviderRegistrationDTO {
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -9,7 +9,7 @@ impl Struct {
 	pub fn New(
 		Handle:u32,
 
-		ProviderType:ProviderType::Enum,
+		ProviderType:ProviderType::DTOProviderType,
 
 		Selector:Value,
 
@@ -42,5 +42,5 @@ use serde_json::Value;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{
 	MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength,
-	Struct,
+	ExtensionProviderRegistrationDTO,
 };

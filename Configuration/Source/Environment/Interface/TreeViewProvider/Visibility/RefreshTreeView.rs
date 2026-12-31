@@ -25,7 +25,7 @@ pub(crate) async fn Fn(
 	view_identifier:String,
 
 	items_to_refresh:Option<serde_json::Value>,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Refreshing view '{}'",
@@ -33,7 +33,7 @@ pub(crate) async fn Fn(
 	);
 
 	if !env.ApplicationState.Feature.TreeViews.Contains(&view_identifier) {
-		return Err(Error_Common::Enum::TreeViewProviderNotFound {
+		return Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
 			ViewIdentifier:view_identifier,
 		});
 	}
@@ -44,7 +44,7 @@ pub(crate) async fn Fn(
 			json!({ "itemsToRefresh": items_to_refresh, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::UserInterfaceInteraction {
+			Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:Error.to_string(),
 			}
 		})

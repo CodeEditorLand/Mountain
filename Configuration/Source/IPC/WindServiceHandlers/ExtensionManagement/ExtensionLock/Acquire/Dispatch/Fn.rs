@@ -29,7 +29,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 			let State = Table
 				.entry(ExtensionID.clone())
-				.or_insert_with(ExtensionState::Struct::default);
+				.or_insert_with(ExtensionState::ContractExtensionState::default);
 
 			if State.Held.is_none() {
 				State.Held = Some(RequestID.clone());
@@ -37,7 +37,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				State.HeldWindow = WindowID.clone();
 
 				return Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"ExtensionLock:Acquire",
 					),
 				);
@@ -45,7 +45,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 			let (Sender, Receiver) = oneshot::channel();
 
-			State.Waiters.push_back(Waiter::Struct {
+			State.Waiters.push_back(Waiter::ContractWaiterRow {
 				RequestID:RequestID.clone(),
 				WindowID:WindowID.clone(),
 				Sender,
@@ -54,14 +54,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			Receiver
 		};
 
-		let mut Pending = Guard::Struct { ExtensionID, RequestID, Armed:true };
+		let mut Pending = Guard::ContractGuardRow { ExtensionID, RequestID, Armed:true };
 
 		match Receiver.await {
 			Ok(()) => {
 				Pending.Armed = false;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"ExtensionLock:Acquire",
 					),
 				)
@@ -105,14 +105,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		// queued or after the actor granted (but before it was observed) sends
 		// the synchronous cleanup command to the owning actor.
 		let mut Pending =
-			Guard::Struct { ExtensionID, RequestID, Actor, Armed:true };
+			Guard::ContractGuardRow { ExtensionID, RequestID, Actor, Armed:true };
 
 		match Response.await {
 			Ok(Grant::Granted) => {
 				Pending.Armed = false;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"ExtensionLock:Acquire",
 					),
 				)

@@ -22,7 +22,7 @@ use super::{
 
 /// Accumulates dense same-style tokens and tracks UTF-16 coverage.
 pub struct Sink {
-	Tokens:Vec<Token::Struct>,
+	Tokens:Vec<Token::SyntaxHighlightingToken>,
 
 	Covered:u64,
 
@@ -65,7 +65,7 @@ impl Sink {
 
 		self.Covered = self.Covered.saturating_add(Length);
 
-		self.Tokens.push(Token::Struct {
+		self.Tokens.push(Token::SyntaxHighlightingToken {
 			Length:Length as u32,
 
 			Foreground,
@@ -83,7 +83,7 @@ impl Sink {
 
 	/// Finishes the token stream, adding a default-foreground tail for any
 	/// source not covered because the token budget was reached.
-	pub fn Finish(mut self, Source:&str) -> Vec<Token::Struct> {
+	pub fn Finish(mut self, Source:&str) -> Vec<Token::SyntaxHighlightingToken> {
 		let Total = Source.encode_utf16().count() as u64;
 
 		let Remaining = Total.saturating_sub(self.Covered);
@@ -103,7 +103,7 @@ impl Sink {
 		}
 
 		if self.Tokens.len() < MAX_TOKENS || self.Tokens.is_empty() {
-			self.Tokens.push(Token::Struct {
+			self.Tokens.push(Token::SyntaxHighlightingToken {
 				Length,
 
 				Foreground:FOREGROUND_DEFAULT,

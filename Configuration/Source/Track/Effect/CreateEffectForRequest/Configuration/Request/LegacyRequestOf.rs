@@ -57,5 +57,5 @@ use super::{
 		},
 		Target::LegacyTargetOf::Fn as LegacyTargetOf,
 	},
-	ConfigurationRequest::Struct as ConfigurationRequest,
+	ConfigurationRequest::RequestConfigurationRequest as ConfigurationRequest,
 };

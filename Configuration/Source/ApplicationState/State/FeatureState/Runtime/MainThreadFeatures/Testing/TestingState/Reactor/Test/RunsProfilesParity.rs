@@ -256,6 +256,6 @@ fn Fn() {
 	});
 }
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::Struct as TestingState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::TestingTestingState as TestingState;
 
 use serde_json::json;

@@ -3,7 +3,7 @@
 /// Notifies Cocoon of added/removed extensions, pushes the refreshed language
 /// registry and activates `onStartupFinished` without blocking the caller.
 pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIDs:Vec<String>) {
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		match Vine::Client::Dispatch::SendRequest::Fn(
 			&crate::Relay::Target::Const.to_string(),
 			"$deltaExtensions".to_string(),

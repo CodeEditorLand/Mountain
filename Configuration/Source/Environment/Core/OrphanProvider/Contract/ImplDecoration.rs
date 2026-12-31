@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplDecoration: leaf
 
 #[async_trait]
-impl Decoration::Trait for MountainEnvironment {
+impl Decoration::ContractDecoration for MountainEnvironment {
 	/// Registers the ext-host file-decoration provider under `ProviderHandle`.
 	async fn RegisterFileDecorationProvider(
 		&self,
@@ -9,7 +9,7 @@ impl Decoration::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Registration = ProviderRegistrationDTO {
 			ExtensionIdentifier:json!(SideCarIdentifier.clone()),
 
@@ -17,7 +17,7 @@ impl Decoration::Trait for MountainEnvironment {
 
 			Options:None,
 
-			ProviderType:ProviderType::Enum::FileDecoration,
+			ProviderType:ProviderType::DTOProviderType::FileDecoration,
 
 			Selector:json!([{ "language": "*" }]),
 
@@ -45,7 +45,7 @@ impl Decoration::Trait for MountainEnvironment {
 		&self,
 
 		ProviderHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorExtensionState"))]
 		self.ApplicationState
 			.Extension
@@ -67,8 +67,8 @@ impl Decoration::Trait for MountainEnvironment {
 		&self,
 
 		ResourceURI:Url,
-	) -> Result<Option<Value>, Error_Common::Enum> {
-		<MountainEnvironment as Common::LanguageFeature::Registry::Trait>::ProvideFileDecoration(
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
+		<MountainEnvironment as Common::LanguageFeature::Registry::ContractRegistryTrait>::ProvideFileDecoration(
 			self,
 
 			ResourceURI,
@@ -91,6 +91,6 @@ use Common::{
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };

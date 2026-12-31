@@ -45,20 +45,20 @@ pub async fn Fn(
 	let content_len = content_bytes.len();
 
 	{
-		let Eliminated:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
+		let Eliminated:Arc<dyn Writer::ContractWriter> = RunTime.Environment.Require();
 
 		Eliminated
 	}
 	.WriteFile(&PathBuf::from(path), content_bytes, true, true)
 	.await
-	.map_err(|e:Error_Common::Enum| {
+	.map_err(|e:Error_Common::ErrorCommon| {
 		format!("Failed to write binary file: {}", e)
 	})?;
 
 	dev_log!("vfs-verbose", "writeBinary: {} ({} bytes)", path, content_len);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"FileSystem:FileWriteBinary",
 		),
 	)
@@ -67,7 +67,7 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc};
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	FileSystem::Writer,
 };
@@ -75,6 +75,6 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::BufferBytes::Fn as decode_content,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

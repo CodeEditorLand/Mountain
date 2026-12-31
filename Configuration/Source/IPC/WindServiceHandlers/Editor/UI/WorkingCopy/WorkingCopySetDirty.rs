@@ -53,7 +53,7 @@ pub async fn Fn(
 		.await;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"UI:WorkingCopySetDirty",
 		),
 	)
@@ -65,5 +65,5 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgBoolTrue::Fn as ArgBoolTrue,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

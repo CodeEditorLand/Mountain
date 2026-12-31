@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorLifecycle"))]
-impl Default for Struct {
+impl Default for RuntimeLifecyclePhaseRow {
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
@@ -22,7 +22,7 @@ impl Default for Struct {
 /// valid outside a Tokio runtime; the actor starts lazily on the first async
 /// write.
 #[cfg(feature = "ReactorLifecycle")]
-impl Default for Struct {
+impl Default for RuntimeLifecyclePhaseRow {
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
@@ -45,7 +45,7 @@ use tokio::sync::Notify;
 use Common::IPC::SkyEvent;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Struct,
+	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::RuntimeLifecyclePhaseRow,
 	IPC::SkyEmit::LogSkyEmit,
 	Lifecycle::{Eventually, Ready, Restored, Starting},
 	dev_log,

@@ -297,6 +297,6 @@ fn Dedup(Expr:Vec<WhenExpression>) -> Vec<WhenExpression> {
 
 use super::{
 	Compare,
-	Contract::WhenExpression::Enum as WhenExpression,
+	Contract::WhenExpression::ContractWhenExpression as WhenExpression,
 	Negate,
 };

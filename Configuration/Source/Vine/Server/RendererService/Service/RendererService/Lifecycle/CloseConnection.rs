@@ -11,7 +11,7 @@
 //!
 //! - Connection `0` is never removed; closing an unknown channel is a no-op.
 
-impl Struct {
+impl ServiceRendererService {
 	/// Removes one stream connection, cancels its in-flight operations and
 	/// releases the renderer transport when no stream remains. Idempotent:
 	/// the read pump and the outbound stream guard both call it.
@@ -46,4 +46,4 @@ impl Struct {
 	}
 }
 
-use super::super::Struct;
+use super::super::ServiceRendererService;

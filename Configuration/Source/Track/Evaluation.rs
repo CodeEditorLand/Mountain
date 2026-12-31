@@ -12,4 +12,4 @@
 //! - Carries no reason or source text for `Unknown`.
 
 /// The answer an evaluation can give.
-pub type Enum = Hosted::Predicate::Evaluation::Enum;
+pub type TrackEvaluation = Hosted::Predicate::Evaluation::PredicateEvaluationEnum;

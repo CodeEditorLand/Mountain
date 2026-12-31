@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindServiceAdapter {
 	/// Parses Mountain's sandbox configuration and converts it to Wind's
 	/// desktop configuration.
 	///

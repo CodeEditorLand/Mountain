@@ -36,8 +36,8 @@ use tauri::Manager;
 
 use crate::{
 	IPC::AdvancedFeatures::{
-		CollaborationSession::Struct as CollaborationSession,
-		Features::Struct as Features,
+		CollaborationSession::AdvancedFeaturesCollaborationSession as CollaborationSession,
+		Features::AdvancedFeaturesFeatures as Features,
 	},
 	dev_log,
 };

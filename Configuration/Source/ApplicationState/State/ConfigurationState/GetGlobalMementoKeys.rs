@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetGlobalMementoKeys: GetGlobalMementoKeys
 
-impl Struct {
+impl StateConfigurationState {
 	/// Returns every key present in global memento storage, ascending,
 	/// regardless of storage target metadata.
 	pub fn GetGlobalMementoKeys(&self) -> Vec<String> {
@@ -9,6 +9,6 @@ impl Struct {
 }
 
 use crate::ApplicationState::State::ConfigurationState::{
-	MementoChange::Scope::Enum as MementoScope,
-	Struct,
+	MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
+	StateConfigurationState,
 };

@@ -23,7 +23,7 @@ pub(crate) fn Fn(
 
 		"url:registerHandler" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"URL:HandlerRegistered",
 				),
 			))
@@ -40,5 +40,5 @@ use serde_json::Value;
 use super::super::URLHandler::Create_URI::Fn as Create_URI;
 use crate::{
 	IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

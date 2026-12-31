@@ -12,11 +12,11 @@ use tokio::sync::{OnceCell, oneshot};
 use super::{
 	Command::Command,
 	KeybindingsReactor::KeybindingsReactor,
-	Snapshot::Struct as Snapshot,
+	Snapshot::ReactorSnapshotRowType as Snapshot,
 };
 
 use crate::{
-	ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::KeybindingsResolvedKeybindingStamp as ResolvedKeybindingStamp,
 	dev_log,
 };
 

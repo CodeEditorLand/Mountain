@@ -11,29 +11,29 @@ pub struct Metrics {
 	pub operations:MetricsSnapshot,
 
 	/// Settlements with `Outcome::Delivered`.
-	pub delivered:u64,
+	pub delivered:Common::Notice::ContainerCount,
 
 	/// Settlements with `Outcome::Failed`.
-	pub failed:u64,
+	pub failed:Common::Notice::ContainerCount,
 
 	/// Settlements with `Outcome::Degraded`.
-	pub degraded:u64,
+	pub degraded:Common::Notice::ContainerCount,
 
 	/// Pre-admission or settlement gaps (`Outcome::Gap`).
-	pub gaps:u64,
+	pub gaps:Common::Notice::ContainerCount,
 
 	/// Settlements with `Outcome::TimedOut`.
-	pub timed_out:u64,
+	pub timed_out:Common::Notice::ContainerCount,
 
 	/// Settlements with `Outcome::Cancelled`.
-	pub cancelled:u64,
+	pub cancelled:Common::Notice::ContainerCount,
 
 	/// Admissions refused because every in-flight permit was taken.
-	pub overloaded:u64,
+	pub overloaded:Common::Notice::ContainerCount,
 
 	/// Admissions refused because the completion mailbox was closed.
-	pub closed:u64,
+	pub closed:Common::Notice::ContainerCount,
 
 	/// Structural gaps delegated to the caller's existing provider path.
-	pub fallbacks:u64,
+	pub fallbacks:Common::Notice::ContainerCount,
 }

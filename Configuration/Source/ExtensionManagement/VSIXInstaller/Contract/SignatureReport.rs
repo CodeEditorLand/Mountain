@@ -23,7 +23,7 @@ pub enum Trust {
 /// Evidence produced by `Verify_Signature_Archive::Fn` for a signed VSIX whose
 /// integrity checks all passed.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractSignatureReport {
 	/// Subject distinguished name of the embedded signer certificate.
 	pub SignerSubject:String,
 

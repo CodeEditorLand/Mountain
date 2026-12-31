@@ -38,7 +38,7 @@ pub(super) fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("Shim:NativeBus"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Shim:NativeBus"),
 	)
 }
 

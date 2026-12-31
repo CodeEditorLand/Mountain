@@ -9,7 +9,7 @@
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	ProviderKind:ProviderType::Enum,
+	ProviderKind:ProviderType::DTOProviderType,
 
 	Method:&str,
 
@@ -48,7 +48,7 @@ pub(crate) async fn Fn(
 		return Value::Null;
 	}
 
-	if let Some(Kind) = Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)
+	if let Some(Kind) = Lifecycle::Types::Kind::TypesKindEnum::FromProvider(ProviderKind)
 	{
 		Lifecycle::EnsureProvider(Handle, Kind);
 

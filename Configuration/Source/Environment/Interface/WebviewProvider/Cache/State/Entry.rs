@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::State::Entry: leaf
 
 /// One cached webview payload and its insertion time.
-pub(crate) struct Struct {
+pub(crate) struct StateEntryRowType {
 	/// Last HTML set for the pair.
 	pub(crate) HTML:String,
 
@@ -21,5 +21,5 @@ use super::{
 	Cache::Fn as Cache,
 	CacheCapacity::Const as CacheCapacity,
 };
-use self::Struct as Entry;
+use self::StateEntryRowType as Entry;
 

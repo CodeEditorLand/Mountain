@@ -15,7 +15,7 @@ use crate::Generated::{
 };
 
 /// Input tables for `Evaluate`.
-pub struct Struct<'a> {
+pub struct ContractInputRow<'a> {
 	/// Generated dispatch rows.
 	pub Dispatch:&'a [Dispatch_Row],
 

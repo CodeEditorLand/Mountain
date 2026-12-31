@@ -49,7 +49,7 @@ pub async fn Fn(
 		.await;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsSet"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("UI:DecorationsSet"),
 	)
 }
 
@@ -59,5 +59,5 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgVal::Fn as ArgVal,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

@@ -1,8 +1,8 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveFeature: leaf
 
-/// Resolves the generated row for a `ProviderType` through the feature map.
+/// Resolves the canonical surface row for a `ProviderType` through the feature map.
 #[cfg(feature = "Surface_Generated")]
-pub fn Fn(feature_type:ProviderType::Enum) -> Option<Resolution> {
+pub fn Fn(feature_type:ProviderType::DTOProviderType) -> Option<&'static Common::Notice::SurfaceDescriptor> {
 	ResolveRow(ResolveSurface(feature_type)?)
 }
 
@@ -14,12 +14,11 @@ use Common::{
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
 use super::{
-	Resolution::Struct as Resolution,
 	ResolveRow::Fn as ResolveRow,
 	ResolveSurface::Fn as ResolveSurface,
 };

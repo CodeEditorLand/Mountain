@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Every canonical descriptor owned by `ReactorDomainCommands::Descriptor`
+//! - Every canonical descriptor owned by `CommandDescriptor::Domain`
 //!   carries a synthesized signature and has exactly one `MethodCodec` derived
 //!   by `Codecs::From_Schema` / reachable through `Codecs::Current()`.
 //! - The codec's parameters follow the descriptor's `ArgSpec` declaration order
@@ -31,37 +31,37 @@ use serde_json::{Map, Value, json};
 
 use crate::IPC::{
 	ReactorCodecs::{Codecs, DescriptorCodec, Shape_For_Domain_ArgKind},
-	ReactorDomainCommands::Descriptor::{All as Domain_All, ArgKind},
+	CommandDescriptor::{All::Domain as Domain_All, ArgKind},
 	ReactorSchema::Canonical::Canonical,
 };
 
 /// A valid JSON value for one declared domain argument kind.
-fn Valid_Value(Kind:ArgKind::Enum) -> Value {
+fn Valid_Value(Kind:ArgKind::ArgumentKind) -> Value {
 	match Kind {
-		ArgKind::Enum::Path | ArgKind::Enum::String => json!("/tmp/example"),
+		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => json!("/tmp/example"),
 
-		ArgKind::Enum::JSON => json!({"any": [1, "two", null]}),
+		ArgKind::ArgumentKind::JSON => json!({"any": [1, "two", null]}),
 
-		ArgKind::Enum::Bool => json!(true),
+		ArgKind::ArgumentKind::Bool => json!(true),
 
-		ArgKind::Enum::Number => json!(1),
+		ArgKind::ArgumentKind::Number => json!(1),
 
-		ArgKind::Enum::Content => json!("content"),
+		ArgKind::ArgumentKind::Content => json!("content"),
 	}
 }
 
 /// A wrong-typed JSON value for one declared argument kind, when one exists.
-fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
+fn Invalid_Value(Kind:ArgKind::ArgumentKind) -> Option<Value> {
 	match Kind {
-		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
+		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => Some(json!(42)),
 
-		ArgKind::Enum::JSON => None,
+		ArgKind::ArgumentKind::JSON => None,
 
-		ArgKind::Enum::Bool => Some(json!("yes")),
+		ArgKind::ArgumentKind::Bool => Some(json!("yes")),
 
-		ArgKind::Enum::Number => Some(json!("1")),
+		ArgKind::ArgumentKind::Number => Some(json!("1")),
 
-		ArgKind::Enum::Content => Some(json!(true)),
+		ArgKind::ArgumentKind::Content => Some(json!(true)),
 	}
 }
 
@@ -78,7 +78,7 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 			.find(Command.wire)
 			.unwrap_or_else(|| panic!("missing descriptor {}", Command.wire));
 
-		if Descriptor.source != "ReactorDomainCommands::Descriptor" {
+		if Descriptor.source != "CommandDescriptor::Domain" {
 			// An earlier schema source owns the id; the domain row adds
 			// nothing and keeps the earlier descriptor and codec.
 			continue;
@@ -205,7 +205,7 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 			.find(Command.wire)
 			.unwrap_or_else(|| panic!("missing descriptor {}", Command.wire))
 			.source
-			!= "ReactorDomainCommands::Descriptor"
+			!= "CommandDescriptor::Domain"
 		{
 			continue;
 		}

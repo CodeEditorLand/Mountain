@@ -9,9 +9,9 @@
 //!
 //! - Constant only.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Keyring entry name for CA certificate
 	pub(crate) const KeyringCACertificate:&'static str = "ca_certificate";
 }
 
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;

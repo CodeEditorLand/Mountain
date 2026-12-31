@@ -2,7 +2,7 @@
 
 /// One selected source module, as the consumer reads it.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct ShapeProjection {
 	/// The schema the producer wrote.
 	pub(crate) Schema:String,
 
@@ -12,4 +12,4 @@ pub(crate) struct Struct {
 
 use serde::Deserialize;
 
-use super::Module::Struct as Module;
+use super::Module::ShapeModule as Module;

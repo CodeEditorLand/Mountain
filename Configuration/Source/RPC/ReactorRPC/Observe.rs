@@ -255,23 +255,16 @@ impl Registry {
 
 	/// Snapshot the three bounded registries without mutating them.
 	pub fn snapshot(&self) -> DiagnosticsSnapshot {
-		DiagnosticsSnapshot {
-			requests:self.requests.report(),
-
-			notifications:self.notifications.report(),
-
-			gaps:self.gaps.entries(),
-
-			gap_total:self.gaps.total(),
-
-			gap_evicted:self.gaps.evicted(),
-
-			gap_capacity:self.gaps.capacity(),
-
-			request_capacity:self.requests.capacity(),
-
-			notification_capacity:self.notifications.capacity(),
-		}
+		super::Snapshot::Of(
+			self.requests.report(),
+			self.notifications.report(),
+			self.gaps.entries(),
+			self.gaps.total(),
+			self.gaps.evicted(),
+			self.gaps.capacity(),
+			self.requests.capacity(),
+			self.notifications.capacity(),
+		)
 	}
 }
 

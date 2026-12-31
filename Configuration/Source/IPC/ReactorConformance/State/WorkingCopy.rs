@@ -21,7 +21,7 @@ pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorDocuments")]
 	{
 		use crate::{
-			ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct as WorkingCopy,
+			ApplicationState::State::FeatureState::Editor::WorkingCopy::EditorWorkingCopy as WorkingCopy,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 		use super::Check::Fn as Verify;

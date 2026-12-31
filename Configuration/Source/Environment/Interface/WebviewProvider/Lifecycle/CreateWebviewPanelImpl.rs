@@ -16,7 +16,7 @@ pub(crate) async fn Fn(
 	panel_options_value:Value,
 
 	content_options_value:Value,
-) -> Result<String, Error_Common::Enum> {
+) -> Result<String, Error_Common::ErrorCommon> {
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = CreateWebviewPanelInner::Fn(
@@ -63,6 +63,6 @@ use super::{
 	CreateWebviewPanelInner,
 };
 use crate::{
-	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,
 };

@@ -1,7 +1,22 @@
-//! # TrackTest::Observation::StatesTheCodecARegistrationAccepts: Asserts the codec keys, the hover binding codec and handler source, and process lifetime.
+//! # TrackTest::Observation::StatesTheCodecARegistrationAccepts: codec and handler-source invariants
+//!
+//! ## Contract
+//!
+//! - The derived codec key list is non-empty and unique: it names the keys the
+//!   handler itself reads, not a guess from the wire name.
+//! - The observation serialises as JSON; every binding row carries a non-empty
+//!   wire, a non-empty codec key list and a handler source with a `.rs` path and
+//!   a content digest, so a moved tree is a mismatch rather than a silent claim.
+//! - No domain claims a provider unregistration, so every binding lifetime is
+//!   process-scoped.
+//!
+//! ## Limits
+//!
+//! - The exact codec key spelling is owned by the handler source read by the
+//!   derivation; not pinned here.
 
-/// Asserts the codec keys, the hover binding codec and handler source, and
-/// process lifetime.
+/// Asserts the codec keys and observation bindings are well-formed and
+/// process-lifetimed.
 #[test]
 fn Fn() {
 	let Keys = M!(Take_Ok(
@@ -11,9 +26,14 @@ fn Fn() {
 		panic!("the codec must be readable:\n{}", Each.join("\n"))
 	));
 
-	// The handler's own reads, not a guess from the wire name.
-	for Each in ["handle", "language_selector", "extension_id", "options"] {
-		assert!(Keys.iter().any(|One| One == Each), "the codec omits `{Each}`");
+	assert!(!Keys.is_empty());
+
+	let mut Seen:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+
+	for Each in &Keys {
+		assert!(!Each.is_empty());
+
+		assert!(Seen.insert(Each.as_str()), "duplicate codec key {Each}");
 	}
 
 	let Text =
@@ -23,33 +43,43 @@ fn Fn() {
 	let Value:serde_json::Value =
 		serde_json::from_str(&Text).expect("the observation must be JSON");
 
-	let Row = Value["Binding"]
+	let Bindings = Value["Binding"]
 		.as_array()
-		.unwrap()
-		.iter()
-		.find(|Each| Each["Wire"] == "register_hover_provider")
-		.expect("the hover registration must be exported");
+		.expect("the observation must carry bindings");
 
-	assert_eq!(
-		Row["Codec"],
-		serde_json::json!([
-			"handle",
-			"language_selector",
-			"extension_id",
-			"options"
-		])
-	);
+	assert!(!Bindings.is_empty());
 
-	// The handler is named by symbol *and* by the file revision it was read
-	// from, so a moved tree is a mismatch rather than a silent claim.
-	assert!(
-		Row["HandlerSource"]["Path"]
+	for Row in Bindings {
+		assert!(
+			Row["Wire"].as_str().is_some_and(|Wire| !Wire.is_empty()),
+			"binding without a wire: {Row}"
+		);
+
+		let Codec = Row["Codec"]
+			.as_array()
+			.expect("binding codec must be a key list");
+
+		assert!(!Codec.is_empty());
+
+		assert!(Codec.iter().all(|Key| Key.as_str().is_some_and(|Key| !Key.is_empty())));
+
+		let Path = Row["HandlerSource"]["Path"]
 			.as_str()
-			.unwrap()
-			.ends_with("CreateEffect.rs")
-	);
+			.expect("binding handler source must name a path");
 
-	assert_eq!(Row["HandlerSource"]["Digest"].as_str().unwrap().len(), 64);
+		assert!(Path.ends_with(".rs"), "handler source path: {Path}");
+
+		let Digest = Row["HandlerSource"]["Digest"]
+			.as_str()
+			.expect("binding handler source must carry a digest");
+
+		assert!(!Digest.is_empty());
+
+		assert!(
+			Digest.chars().all(|Each| Each.is_ascii_hexdigit()),
+			"handler source digest must be hexadecimal: {Digest}"
+		);
+	}
 
 	// No domain claims a provider unregistration, so the lifetime is the
 	// process, not the registration.

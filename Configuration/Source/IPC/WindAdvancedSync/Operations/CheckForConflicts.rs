@@ -81,8 +81,8 @@ use std::time::SystemTime;
 
 use crate::IPC::WindAdvancedSync::{
 	Document::{
-		DocumentChange::Struct as DocumentChange,
-		SyncState::Enum as SyncState,
+		DocumentChange::DocumentDocumentChange as DocumentChange,
+		SyncState::DocumentSyncState as SyncState,
 	},
-	UI::WindAdvancedSync::Struct as WindAdvancedSync,
+	UI::WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 };

@@ -8,7 +8,7 @@ use serde_json::Value;
 use crate::{
 	IPC::ChannelServer::{Registry::Prefix::Fn as Prefix, StorageChannel},
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 		Operations::DispatchRendererMethod,
 	},
 };

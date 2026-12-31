@@ -247,12 +247,12 @@ use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
 use quote::quote;
 
 use crate::Model::{
-	Operation::Kind::Enum as Kind,
-	Shape::Type::Struct as Type,
+	Operation::Kind::OperationKindEnum as Kind,
+	Shape::Type::ModelShapeRow as Type,
 };
 use super::{
 	super::{
-		Contract::Context::Struct as Context,
+		Contract::Context::ContractContextRow as Context,
 		Operation::{Delegate::Fn as Delegate_, Lower::Fn as Operation_},
 	},
 	Rust::Fn as Rust,

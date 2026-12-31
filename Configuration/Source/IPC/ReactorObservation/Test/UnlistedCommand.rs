@@ -26,7 +26,7 @@ fn Fn() {
 	let Report = Snapshot::Fn();
 
 	let (_, Stats) = Report
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == Command)
 		.expect("unlisted command recorded");

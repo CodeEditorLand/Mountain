@@ -567,7 +567,7 @@ fn Default_Collection_Reads_Generated_Model_Not_Extension_Manifests() {
 use std::{path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::{Duration, Instant}};
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
@@ -576,8 +576,8 @@ use tauri::Manager;
 
 use crate::{
 	ApplicationState::DTO::Workspace::{
-		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	},
 	Environment::{
 		ConfigurationProvider::Runtime::{
@@ -586,7 +586,7 @@ use crate::{
 		},
 		Utility,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 use super::{
@@ -605,7 +605,7 @@ use super::{
 	},
 	Paths::FolderContainingResource::Fn as FolderContainingResource,
 	State::{
-		CachedSettingsValue::Struct as CachedSettingsValue,
+		CachedSettingsValue::StateCachedSettingsValue as CachedSettingsValue,
 		ClearSettingsFileCache::Fn as ClearSettingsFileCache,
 		SettingsFileCache::Fn as SettingsFileCache,
 	},

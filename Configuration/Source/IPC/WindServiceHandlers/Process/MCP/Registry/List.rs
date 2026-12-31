@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::Registry::List: list installed servers in insertion order
 
-impl Struct {
+impl MCPRegistryRow {
 	/// Returns every installed server in insertion order.
 	pub(in crate::IPC::WindServiceHandlers::Process::MCP) fn List(
 		&self,
@@ -14,4 +14,4 @@ impl Struct {
 
 use serde_json::Value;
 
-use super::Struct;
+use super::MCPRegistryRow;

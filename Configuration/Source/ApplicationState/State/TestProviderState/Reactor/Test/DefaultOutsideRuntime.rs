@@ -34,5 +34,5 @@ fn Fn() {
 
 use crate::ApplicationState::State::TestProviderState::{
 	Reactor::Handle::Handle,
-	Struct as TestProviderState,
+	StateTestProviderState as TestProviderState,
 };

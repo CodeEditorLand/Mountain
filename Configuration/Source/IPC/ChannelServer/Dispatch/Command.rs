@@ -83,11 +83,11 @@ use tauri::{AppHandle, Manager};
 use crate::{
 	IPC::ChannelServer::{
 		Contract::{
-			ChannelReply::Struct as ChannelReply,
+			ChannelReply::ContractChannelReply as ChannelReply,
 			FrameBatch,
-			Shared::Type as Shared,
+			Shared::ContractShared as Shared,
 		},
 		Dispatch::{ProcessBatch, ProcessFrame},
 	},
-	Transport::RendererAdapter::Transport::TauriRendererTransport::Struct as TauriRendererTransport,
+	Transport::RendererAdapter::Transport::TauriRendererTransport::TransportTauriRendererTransport as TauriRendererTransport,
 };

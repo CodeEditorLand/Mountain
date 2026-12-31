@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::UnregisterProvider: UnregisterProvider
 
-impl Struct {
+impl ExtensionStateProviderRegistrationRow {
 	/// Unregisters a language provider.
 	///
 	/// Default mode only: synchronous in-place removal; an absent handle is a
@@ -54,8 +54,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		State::ExtensionState::ProviderRegistration::Struct,
+		DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow,
 	},
 	dev_log,
 };

@@ -1,9 +1,9 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::Types::DedupEntry: leaf
 
 /// One in-flight deduplicated request and its waiting callers.
-pub(crate) struct Struct {
+pub(crate) struct TypesDedupEntry {
 	/// One-shot senders for every caller waiting on this request.
-	pub(crate) Waiters:Vec<oneshot::Sender<Result<Value, Error_Common::Enum>>>,
+	pub(crate) Waiters:Vec<oneshot::Sender<Result<Value, Error_Common::ErrorCommon>>>,
 }
 
 use std::sync::{
@@ -13,7 +13,7 @@ use std::sync::{
 		atomic::{AtomicU64, Ordering},
 	};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};

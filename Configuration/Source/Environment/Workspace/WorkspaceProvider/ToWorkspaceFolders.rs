@@ -36,10 +36,10 @@ pub fn Fn(
 	ConfiguredFolders:&[Value],
 
 	WorkspaceConfigFile:&Url,
-) -> Vec<Folder::Struct> {
+) -> Vec<Folder::ToWorkspaceFoldersFolder> {
 	let RelativeTo = Dirname(WorkspaceConfigFile);
 
-	let mut Result:Vec<Folder::Struct> = Vec::new();
+	let mut Result:Vec<Folder::ToWorkspaceFoldersFolder> = Vec::new();
 
 	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
@@ -88,7 +88,7 @@ pub fn Fn(
 			_ => BasenameOrAuthority(&URI),
 		};
 
-		Result.push(Folder::Struct {
+		Result.push(Folder::ToWorkspaceFoldersFolder {
 			Index:Result.len(),
 
 			Name,

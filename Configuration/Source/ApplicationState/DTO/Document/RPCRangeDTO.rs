@@ -23,7 +23,7 @@
 /// LSP position/range definitions.
 #[derive(Deserialize, Debug, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct DocumentRPCRangeDTORowType {
 	/// Start line number (0-based)
 	pub StartLineNumber:usize,
 

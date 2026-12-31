@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::GetWorkingDirectory: GetWorkingDirectory
 
-impl Struct {
+impl SurfaceTerminalStateDTO {
 	/// Returns the working directory as a string, or an empty string if unset.
 	pub fn GetWorkingDirectory(&self) -> String {
 		self.CurrentWorkingDirectory
@@ -22,5 +22,5 @@ use tokio::{
 	task::JoinHandle,
 };
 
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO;
 

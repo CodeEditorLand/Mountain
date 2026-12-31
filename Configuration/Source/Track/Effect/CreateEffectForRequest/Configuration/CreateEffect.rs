@@ -202,7 +202,7 @@ mod Test {
 use serde_json::Value;
 use tauri::Runtime;
 
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+use crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect;
 use super::{
 	Operation::{
 		InspectValue::Fn as InspectValue,

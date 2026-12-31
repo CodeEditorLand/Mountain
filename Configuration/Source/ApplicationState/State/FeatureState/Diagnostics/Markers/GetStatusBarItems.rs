@@ -3,7 +3,7 @@
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
 	/// Gets all active status bar items.
-	pub fn GetStatusBarItems(&self) -> BBTreeMap<String, Struct> {
+	pub fn GetStatusBarItems(&self) -> BBTreeMap<String, StatusBarDTORow> {
 		self.ActiveStatusBarItems.range_cloned::<String, _>(..).collect()
 	}
 }
@@ -11,7 +11,7 @@ impl MarkerState {
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
 	/// Gets all active status bar items.
-	pub fn GetStatusBarItems(&self) -> BBTreeMap<String, Struct> {
+	pub fn GetStatusBarItems(&self) -> BBTreeMap<String, StatusBarDTORow> {
 		self.Handle.Read(|Snapshot| {
 			Snapshot
 				.ActiveStatusBarItems
@@ -28,12 +28,12 @@ use std::sync::{
 	};
 
 use bbtree::unsync::BBTreeMap;
-use Common::StatusBar::DTO::Struct;
+use Common::StatusBar::DTO::StatusBarDTORow;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-		State::FeatureState::Diagnostics::Markers::Struct as MarkerState,
+		DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
+		State::FeatureState::Diagnostics::Markers::DiagnosticsMarkers as MarkerState,
 	},
 	dev_log,
 };

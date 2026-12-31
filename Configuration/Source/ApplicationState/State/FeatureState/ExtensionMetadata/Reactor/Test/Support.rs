@@ -4,7 +4,7 @@ use std::ops::ControlFlow;
 
 use serde_json::{Map, Value};
 
-use super::super::Snapshot::Type as SnapshotMap;
+use super::super::Snapshot::ReactorSnapshotTypeType as SnapshotMap;
 
 /// Builds a metadata field map from a JSON object literal.
 pub(super) fn Fields(Value:Value) -> Map<String, Value> {

@@ -14,7 +14,7 @@ pub fn Fn(method:&str) -> bool {
 
 	matches!(
 		action,
-		SwallowAction::Enum::Swallow | SwallowAction::Enum::Discard
+		SwallowAction::SwallowMapSwallowAction::Swallow | SwallowAction::SwallowMapSwallowAction::Discard
 	)
 }
 

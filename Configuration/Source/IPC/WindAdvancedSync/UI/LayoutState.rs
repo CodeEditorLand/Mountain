@@ -1,6 +1,6 @@
 /// Editor layout state
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct UILayoutState {
 	/// Editor group identifiers.
 	pub editor_groups:Vec<String>,
 
@@ -19,13 +19,13 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 		WindAdvancedSync::UI::{
-			GridLayout::Struct as GridLayout,
-			LayoutState::Struct as LayoutState,
+			GridLayout::UIGridLayout as GridLayout,
+			LayoutState::UILayoutState as LayoutState,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

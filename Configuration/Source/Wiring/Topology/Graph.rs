@@ -16,4 +16,4 @@ pub fn Fn() -> Result<Connective, String> {
 	Ok(Folded)
 }
 
-use Compositional::Graph::Structure::Connective::Struct as Connective;
+use Compositional::Graph::Structure::Connective::StructureConnective as Connective;

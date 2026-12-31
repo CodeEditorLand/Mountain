@@ -15,7 +15,7 @@ pub(crate) fn Fn(ID:&str) -> &'static str {
 	}
 }
 
-use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
+use Common::Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _};
 use serde_json::Value;
 
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;

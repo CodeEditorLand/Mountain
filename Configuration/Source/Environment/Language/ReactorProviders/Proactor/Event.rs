@@ -16,7 +16,7 @@ pub struct CompletionEvent {
 	/// Provider kind when known (always known for a pre-admission gap and for
 	/// `Delivered`/`Failed`/`Degraded` settlements; looked up for
 	/// `Cancelled`/`TimedOut`).
-	pub kind:Option<ProviderType::Enum>,
+	pub kind:Option<ProviderType::DTOProviderType>,
 
 	/// Protocol key when the operation targeted a non-`ProviderType` protocol
 	/// (`None` for provider-kind operations).

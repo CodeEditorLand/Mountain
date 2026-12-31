@@ -27,5 +27,5 @@ pub fn Fn(Vql:&Value) -> serde_json::Value {
 
 use crate::IPC::ChannelServer::VQL::{
 	Convert::ToJSON::Fn as To_JSON,
-	Model::Value::Enum as Value,
+	Model::Value::ModelValueEnum as Value,
 };

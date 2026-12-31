@@ -15,4 +15,4 @@ pub fn Fn(Form:&Predicate) -> bool {
 	}
 }
 
-use super::Enum::Type as Predicate;
+use super::Enum::TrackPredicateType as Predicate;

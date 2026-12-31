@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::SetState: SetState
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Updates the `state` field of an existing execution.
 	pub fn SetState(&self, id:u64, state:&str) {
 		let _ = self.ActiveExecutions.update(&id, |_, Entry| {
@@ -16,7 +16,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Updates the `state` field of an existing execution.
 	///
 	/// # Reactor mode
@@ -38,6 +38,6 @@ use std::sync::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow,
 	dev_log,
 };

@@ -26,7 +26,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		let Blocking_Path = Path.clone();
 
 		Hosted::Execution::Spawn::Blocking(
-			Hosted::Execution::Lane::Enum::Normal,
+			Hosted::Execution::Lane::ExecutionLane::Normal,
 			move || {
 				Hosted::File::Canonical::Resolve(std::path::Path::new(
 					&Blocking_Path,

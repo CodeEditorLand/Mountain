@@ -156,6 +156,6 @@ fn View(Identifier:&str, Title:Option<&str>) -> TreeViewStateDTO {
 }
 
 use crate::ApplicationState::{
-	DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
-	State::FeatureState::Surface::TreeViews::Struct as TreeViews,
+	DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
+	State::FeatureState::Surface::TreeViews::SurfaceTreeViews as TreeViews,
 };

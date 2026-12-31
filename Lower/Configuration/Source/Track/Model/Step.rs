@@ -20,7 +20,7 @@
 
 /// One dispatcher step, `Try!` or `TryDeclining!`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct ModelStepRow {
 	/// The domain's module name.
 	pub Name:String,
 

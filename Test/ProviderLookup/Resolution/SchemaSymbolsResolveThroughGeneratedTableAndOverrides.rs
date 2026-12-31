@@ -14,51 +14,51 @@ fn Fn() {
 
 	let mut Previous:Option<&str> = None;
 
-	for Row in GeneratedRows {
+	for &Row in GeneratedRows {
 		assert!(
-			Previous.map_or(true, |Prev| Prev < Row.Surface),
+			Previous.map_or(true, |Prev| Prev < Row.Body.Member.as_str()),
 			"generated rows sorted at {}",
-			Row.Surface
+			Row.Body.Member.as_str()
 		);
 
-		Previous = Some(Row.Surface);
+		Previous = Some(Row.Body.Member.as_str());
 
 		assert!(
-			GeneratedSurfaces.insert(Row.Surface.to_string()),
+			GeneratedSurfaces.insert(Row.Body.Member.as_str().to_string()),
 			"duplicate generated surface {}",
-			Row.Surface
+			Row.Body.Member.as_str()
 		);
 
 		assert!(
-			matches!(Row.Provider, "Native" | "Passthrough"),
+			matches!(Row.Body.Provider.as_str(), "Native" | "Passthrough"),
 			"provider for {} is {}",
-			Row.Surface,
-			Row.Provider
+			Row.Body.Member.as_str(),
+			Row.Body.Provider.as_str()
 		);
 
 		let Resolution =
-			ProviderLookup::Resolution::ResolveRow::Fn(Row.Surface)
+			ProviderLookup::Resolution::ResolveRow::Fn(Row.Body.Member.as_str())
 				.unwrap_or_else(|| {
-					panic!("ResolveRow missing {}", Row.Surface)
+					panic!("ResolveRow missing {}", Row.Body.Member.as_str())
 				});
 
-		assert_eq!(Resolution.Surface, Row.Surface);
+		assert_eq!(Resolution.Body.Member.as_str(), Row.Body.Member.as_str());
 
-		assert_eq!(Resolution.Tile, Row.Tile);
+		assert_eq!(Resolution.Body.Tile.as_str(), Row.Body.Tile.as_str());
 
-		assert_eq!(Resolution.Match, Row.Match);
+		assert_eq!(Resolution.Body.Match.as_str(), Row.Body.Match.as_str());
 
 		assert_eq!(
-			Resolution.Provider,
-			Expected_Provider(Row.Surface, Row.Provider),
+			Resolution.Body.Provider.as_str(),
+			Expected_Provider(Row.Body.Member.as_str(), Row.Body.Provider.as_str()),
 			"provider for {}",
-			Row.Surface
+			Row.Body.Member.as_str()
 		);
 
 		#[cfg(feature = "Surface_Override")]
 		let ExpectedState = if OverrideSurfaces::Rows()
 			.iter()
-			.any(|Override| Override.Surface == Row.Surface)
+			.any(|Override| Override.Body.Member.as_str() == Row.Body.Member.as_str())
 		{
 			"Override"
 		} else {
@@ -69,14 +69,14 @@ fn Fn() {
 		let ExpectedState = "ProductTile";
 
 		assert_eq!(
-			Resolution.State, ExpectedState,
+			Resolution.Body.RowState.as_str(), ExpectedState,
 			"state for {}",
-			Row.Surface
+			Row.Body.Member.as_str()
 		);
 	}
 
 	assert_eq!(
-		GeneratedRows.iter().filter(|Row| Row.Provider == "Native").count(),
+		GeneratedRows.iter().filter(|Row| Row.Body.Provider.as_str() == "Native").count(),
 		28,
 		"Native row count"
 	);
@@ -84,7 +84,7 @@ fn Fn() {
 	assert_eq!(
 		GeneratedRows
 			.iter()
-			.filter(|Row| Row.Provider == "Passthrough")
+			.filter(|Row| Row.Body.Provider.as_str() == "Passthrough")
 			.count(),
 		375,
 		"Passthrough row count"
@@ -125,20 +125,20 @@ fn Fn() {
 							panic!("ResolveFeature missing {Variant:?}")
 						});
 
-				assert_eq!(Resolution.Surface, Surface);
+				assert_eq!(Resolution.Body.Member.as_str(), Surface);
 
 				let Row = Surface::Projection::Contract::Registry::Find(Surface)
 					.unwrap_or_else(|| {
 						panic!("registry missing variant surface {Surface}")
 					});
 
-				assert_eq!(Resolution.Tile, Row.Tile);
+				assert_eq!(Resolution.Body.Tile.as_str(), Row.Body.Tile.as_str());
 
-				assert_eq!(Resolution.Match, Row.Match);
+				assert_eq!(Resolution.Body.Match.as_str(), Row.Body.Match.as_str());
 
 				assert_eq!(
-					Resolution.Provider,
-					Expected_Provider(Surface, Row.Provider),
+					Resolution.Body.Provider.as_str(),
+					Expected_Provider(Surface, Row.Body.Provider.as_str()),
 					"provider for {Surface}"
 				);
 
@@ -183,69 +183,77 @@ fn Fn() {
 
 	assert_eq!(NativeHandlers.len(), 28, "Native handler count");
 
-	for Handler in NativeHandlers {
+	for &Handler in NativeHandlers {
+		let Handler_Surface =
+			Surface::Projection::Surfaces::Surface_Name(Handler);
+
+		let Handler_Args = Handler.Body.Event.as_str();
+
+		let Handler_Result = Handler.Body.Response.as_str();
 		assert_eq!(
-			Surface::Projection::Contract::Registry::Find(Handler.Surface)
+			Surface::Projection::Contract::Registry::Find(Handler_Surface)
 				.unwrap_or_else(|| {
-					panic!("Native handler surface missing {}", Handler.Surface)
+					panic!("Native handler surface missing {}", Handler_Surface)
 				})
-				.Provider,
+				.Body
+				.Provider
+				.as_str(),
 			"Native",
 			"Native handler provider for {}",
-			Handler.Surface
+			Handler_Surface
 		);
 
 		assert_eq!(
 			Surface::Projection::Contract::Registry::Native(
-				Handler.Surface,
-				Handler.Args
+				Handler_Surface,
+				Handler_Args
 			),
-			Ok(Handler.Result.to_string())
+			Ok(Handler_Result.to_string())
 		);
 
 		assert_eq!(
-			ProviderLookup::Native::Native::Fn(Handler.Surface, Handler.Args),
-			Ok(Handler.Result.to_string())
+			ProviderLookup::Native::Native::Fn(Handler_Surface, Handler_Args),
+			Ok(Handler_Result.to_string())
 		);
 
 		assert_eq!(
 			Surface::Projection::Contract::Registry::Handle(
-				Handler.Surface,
-				Handler.Args
+				Handler_Surface,
+				Handler_Args
 			),
-			Ok(Handler.Result.to_string())
+			Ok(Handler_Result.to_string())
 		);
 
 		assert_eq!(
-			ProviderLookup::Resolution::ResolveRow::Fn(Handler.Surface)
-				.map(|Row| Row.Provider),
+			ProviderLookup::Resolution::ResolveRow::Fn(Handler_Surface)
+				.map(|Row| Row.Body.Provider.as_str()),
 			Some("Native")
 		);
 
-		if LibraryMountain::Tile::Registry::Known::Fn(Handler.Surface) {
+		if LibraryMountain::Tile::Registry::Known::Fn(Handler_Surface) {
 			let Tile = LibraryMountain::Tile::Layer::Handle::Fn(
-				Handler.Surface,
-				Handler.Args,
+				Handler_Surface,
+				Handler_Args,
 			)
 			.expect("manual tile")
 			.expect("tile result");
 
 			assert_eq!(
 				ProviderLookup::Native::Handle::Fn(
-					Handler.Surface,
-					Handler.Args
+					Handler_Surface,
+					Handler_Args
 				),
 				Ok(Tile),
 				"manual tile owns {}",
-				Handler.Surface
+				Handler_Surface
 			);
 
 			continue;
 		}
 
 		assert_eq!(
-			ProviderLookup::Native::Handle::Fn(Handler.Surface, Handler.Args),
-			Ok(Handler.Result.to_string())
+			ProviderLookup::Native::Handle::Fn(Handler_Surface, Handler_Args),
+			Ok(Handler_Result.to_string())
 		);
 	}
 
@@ -257,99 +265,99 @@ fn Fn() {
 
 	let mut Previous:Option<&str> = None;
 
-	for Override in OverrideRows {
+	for &Override in OverrideRows {
 		assert!(
-			Previous.map_or(true, |Prev| Prev < Override.Surface),
+			Previous.map_or(true, |Prev| Prev < Override.Body.Member.as_str()),
 			"override rows sorted at {}",
-			Override.Surface
+			Override.Body.Member.as_str()
 		);
 
-		Previous = Some(Override.Surface);
+		Previous = Some(Override.Body.Member.as_str());
 
-		let Row = Surface::Projection::Contract::Registry::Find(Override.Surface)
+		let Row = Surface::Projection::Contract::Registry::Find(Override.Body.Member.as_str())
 			.unwrap_or_else(|| {
 				panic!(
 					"override surface missing from generated table: {}",
-					Override.Surface
+					Override.Body.Member.as_str()
 				)
 			});
 
 		assert!(
-			GeneratedSurfaces.contains(Override.Surface),
+			GeneratedSurfaces.contains(Override.Body.Member.as_str()),
 			"override surface missing from generated table: {}",
-			Override.Surface
+			Override.Body.Member.as_str()
 		);
 
 		assert_eq!(
-			Override.State, "Override",
+			Override.Body.RowState.as_str(), "Override",
 			"override state for {}",
-			Override.Surface
+			Override.Body.Member.as_str()
 		);
 
 		assert_eq!(
-			Override.Tile, Row.Tile,
+			Override.Body.Tile.as_str(), Row.Body.Tile.as_str(),
 			"override tile for {}",
-			Override.Surface
+			Override.Body.Member.as_str()
 		);
 
 		assert_eq!(
-			Override.Match, Row.Match,
+			Override.Body.Match.as_str(), Row.Body.Match.as_str(),
 			"override match for {}",
-			Override.Surface
+			Override.Body.Member.as_str()
 		);
 
 		assert_eq!(
-			Row.Provider, "Passthrough",
+			Row.Body.Provider.as_str(), "Passthrough",
 			"override reclassifies a generated Passthrough row for {}",
-			Override.Surface
+			Override.Body.Member.as_str()
 		);
 
 		assert!(
-			matches!(Override.Provider, "Native" | "Relay" | "Discard"),
+			matches!(Override.Body.Provider.as_str(), "Native" | "Relay" | "Discard"),
 			"override provider for {} is {}",
-			Override.Surface,
-			Override.Provider
+			Override.Body.Member.as_str(),
+			Override.Body.Provider.as_str()
 		);
 
 		let Resolution =
-			ProviderLookup::Resolution::ResolveRow::Fn(Override.Surface)
+			ProviderLookup::Resolution::ResolveRow::Fn(Override.Body.Member.as_str())
 				.unwrap_or_else(|| {
 					panic!(
 						"ResolveRow missing override surface {}",
-						Override.Surface
+						Override.Body.Member.as_str()
 					)
 				});
 
-		assert_eq!(Resolution.Surface, Override.Surface);
+		assert_eq!(Resolution.Body.Member.as_str(), Override.Body.Member.as_str());
 
-		assert_eq!(Resolution.Tile, Override.Tile);
+		assert_eq!(Resolution.Body.Tile.as_str(), Override.Body.Tile.as_str());
 
-		assert_eq!(Resolution.Match, Override.Match);
+		assert_eq!(Resolution.Body.Match.as_str(), Override.Body.Match.as_str());
 
 		assert_eq!(
-			Resolution.Provider,
-			Expected_Provider(Override.Surface, Row.Provider),
+			Resolution.Body.Provider.as_str(),
+			Expected_Provider(Override.Body.Member.as_str(), Row.Body.Provider.as_str()),
 			"provider for {}",
-			Override.Surface
+			Override.Body.Member.as_str()
 		);
 
 		#[cfg(feature = "Surface_Override")]
 		assert_eq!(
-			Resolution.State, "Override",
+			Resolution.Body.RowState.as_str(), "Override",
 			"override wins for {}",
-			Override.Surface
+			Override.Body.Member.as_str()
 		);
 
 		#[cfg(not(feature = "Surface_Override"))]
 		assert_eq!(
-			Resolution.State, "ProductTile",
+			Resolution.Body.RowState.as_str(), "ProductTile",
 			"generated row without override for {}",
-			Override.Surface
+			Override.Body.Member.as_str()
 		);
 	}
 
 	#[cfg(feature = "Surface_Override")]
-	for Variant in [ProviderType::Enum::Definition, ProviderType::Enum::Hover] {
+	for Variant in [ProviderType::DTOProviderType::Definition, ProviderType::DTOProviderType::Hover] {
 		let Resolution =
 			ProviderLookup::Resolution::ResolveFeature::Fn(Variant)
 				.unwrap_or_else(|| {
@@ -357,17 +365,17 @@ fn Fn() {
 				});
 
 		assert_eq!(
-			Resolution.State, "Override",
+			Resolution.Body.RowState.as_str(), "Override",
 			"override ResolveFeature state for {Variant:?}"
 		);
 
 		assert_eq!(
-			Resolution.Provider, "Discard",
+			Resolution.Body.Provider.as_str(), "Discard",
 			"override ResolveFeature provider for {Variant:?}"
 		);
 
 		assert_eq!(
-			ProviderLookup::Native::Handle::Fn(Resolution.Surface, "[]")
+			ProviderLookup::Native::Handle::Fn(Resolution.Body.Member.as_str(), "[]")
 				.unwrap_or_else(|Error| {
 					panic!("override Handle for {Variant:?}: {Error}")
 				}),

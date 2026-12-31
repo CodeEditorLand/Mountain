@@ -8,7 +8,7 @@ use ::Reactor::{
 };
 
 use super::Command::Command;
-use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::Struct as UIStateSynchronization;
+use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization;
 
 /// Typed reactor that solely owns the UI-state aggregate.
 ///

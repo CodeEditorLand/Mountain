@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for HealthStatusHealthMonitor {
 	fn default() -> Self {
 		Self {
 			HealthScore:100,

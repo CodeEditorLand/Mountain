@@ -10,7 +10,7 @@ pub(crate) async fn Fn(
 	Method:&str,
 
 	Parameters:Vec<Value>,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	let mut Args:Vec<Value> = Vec::with_capacity(1 + Parameters.len());
 
 	Args.push(json!(Registration.Handle));
@@ -39,4 +39,4 @@ use Common::{
 use serde_json::{Value, json};
 use url::Url;
 
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;

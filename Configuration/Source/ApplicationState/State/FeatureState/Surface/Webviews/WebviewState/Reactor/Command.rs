@@ -3,10 +3,10 @@
 use tokio::sync::oneshot;
 
 use crate::ApplicationState::{
-	DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	State::FeatureState::Surface::Webviews::{
-		WebviewProviderRegistration::Struct as WebviewProviderRegistration,
-		WebviewRuntime::Struct as WebviewRuntime,
+		WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+		WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
 	},
 };
 

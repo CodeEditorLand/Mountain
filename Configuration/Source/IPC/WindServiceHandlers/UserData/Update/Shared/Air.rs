@@ -208,4 +208,4 @@ use Air::Vine::Generated::air::{
 };
 
 #[cfg(feature = "AirIntegration")]
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

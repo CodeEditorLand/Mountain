@@ -52,7 +52,7 @@ const MaxAdmitted:usize = 64;
 const MaxPendingNotifications:usize = 64;
 
 /// Per-connection concurrent Cocoon stream session controller.
-struct Struct {
+struct MountainVinegRPCServiceCocoonSession {
 	/// Registry channel id carried on every outbound `Envelope`.
 	ChannelID:u64,
 
@@ -97,7 +97,7 @@ impl Drop for NotificationGuard {
 	}
 }
 
-impl Struct {
+impl MountainVinegRPCServiceCocoonSession {
 	/// Builds a session controller for one Cocoon stream channel.
 	fn New(ChannelID:u64, OutTx:tokio::sync::mpsc::Sender<Envelope>) -> Self {
 		Self {
@@ -467,7 +467,7 @@ pub(super) async fn Run(
 
 	OutTx:tokio::sync::mpsc::Sender<Envelope>,
 ) {
-	let mut Session = Struct::New(ChannelID, OutTx);
+	let mut Session = MountainVinegRPCServiceCocoonSession::New(ChannelID, OutTx);
 
 	loop {
 		let FrameResult = tokio::select! {
@@ -555,7 +555,7 @@ use Vine::Generated::{
 	mountain_service_server::MountainService as _,
 };
 
-use super::MountainVinegRPCService::Struct as MountainVinegRPCService;
+use super::MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService as MountainVinegRPCService;
 use crate::dev_log;
 
 use bbtree::unsync::BBTreeSet;

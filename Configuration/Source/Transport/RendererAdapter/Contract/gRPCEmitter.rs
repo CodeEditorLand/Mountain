@@ -11,7 +11,7 @@
 
 /// Event sink attached by `RendererService` while a renderer stream is open.
 #[cfg(feature = "RouteCocoon")]
-pub type Type = Arc<dyn Fn(&str, Value) -> Result<(), String> + Send + Sync>;
+pub type ContractgRPCEmitter = Arc<dyn Fn(&str, Value) -> Result<(), String> + Send + Sync>;
 
 use std::sync::Arc;
 

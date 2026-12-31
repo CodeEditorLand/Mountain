@@ -11,7 +11,7 @@
 //!
 //! - Buffers only the trailer frame; data frames stream as they arrive.
 
-impl HTTPBody for Struct {
+impl HTTPBody for ServicegRPCWebBody {
 	type Data = Bytes;
 
 	type Error = tonic::Status;
@@ -88,5 +88,5 @@ use http_body::{Body as HTTPBody, Frame};
 
 use super::{
 	super::super::Framing::{EncodeStatusTrailer, EncodeTrailerFrame},
-	Struct,
+	ServicegRPCWebBody,
 };

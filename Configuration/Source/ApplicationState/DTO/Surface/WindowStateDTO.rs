@@ -34,7 +34,7 @@
 /// whether it is focused, active or fullscreen, and its current zoom level.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct SurfaceWindowStateDTORowType {
 	/// Whether the window currently has input focus
 	#[serde(default = "Support::DefaultFocused::Fn")]
 	pub IsFocused:bool,

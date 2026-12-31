@@ -84,6 +84,6 @@ pub(crate) fn Fn(
 }
 
 use serde_json::Value;
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::dev_log;

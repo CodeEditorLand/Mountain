@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Reactor::Snapshot: Snapshot
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::Type as Phase,
+	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase,
 	Lifecycle::Starting,
 };
 

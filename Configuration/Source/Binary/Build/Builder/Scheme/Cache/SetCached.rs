@@ -48,7 +48,7 @@ pub(crate) fn Fn(path:&str, entry:CacheEntry) {
 
 use super::{
 	Cache::Static as Cache,
-	CacheEntry::Struct as CacheEntry,
+	CacheEntry::CacheCacheEntry as CacheEntry,
 	CacheTTL::Const as CacheTTL,
 	MaxCacheEntries::Const as MaxCacheEntries,
 };

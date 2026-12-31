@@ -167,5 +167,5 @@ use tauri::{Emitter, Runtime};
 
 use crate::Track::Effect::{
 	CreateEffectForRequest::MainThread::Utilities::KeyAt::Fn as KeyAt,
-	MappedEffectType::MappedEffect::Type as MappedEffect,
+	MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 };

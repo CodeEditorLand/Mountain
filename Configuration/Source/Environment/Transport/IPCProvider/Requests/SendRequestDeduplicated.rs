@@ -11,7 +11,7 @@ pub(crate) async fn Fn(
 	TimeoutMilliseconds:u64,
 
 	DeduplicationKey:String,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	let MapKey = format!(
 		"{}\u{1f}{}\u{1f}{}",
 		SideCarIdentifier, Method, DeduplicationKey
@@ -46,7 +46,7 @@ pub(crate) async fn Fn(
 
 		let SideCarForTask = SideCarIdentifier.clone();
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			let Outcome = SendRequestRaw(
 				&SideCarForTask,
 				Method,
@@ -72,7 +72,7 @@ pub(crate) async fn Fn(
 	}
 
 	Receiver.await.unwrap_or_else(|_| {
-		Err(Error_Common::Enum::IPCError {
+		Err(Error_Common::ErrorCommon::IPCError {
 			Description:format!(
 				"deduplicated request '{}' to '{}' was dropped",
 				MethodForError, SideCarIdentifier
@@ -88,7 +88,7 @@ use std::sync::{
 		atomic::{AtomicU64, Ordering},
 	};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
@@ -98,7 +98,7 @@ use super::{
 	super::super::{
 		super::super::MountainEnvironment::MountainEnvironment,
 		State::DedupTable::Fn as DedupTable,
-		Types::DedupEntry::Struct as DedupEntry,
+		Types::DedupEntry::TypesDedupEntry as DedupEntry,
 	},
 	SendRequestRaw::Fn as SendRequestRaw,
 };

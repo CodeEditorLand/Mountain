@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Contains: Contains
 
-impl Struct {
+impl SurfaceTreeViews {
 	/// Checks if a tree view exists.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Contains(&self, id:&str) -> bool {
@@ -19,8 +19,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
-		State::FeatureState::Surface::TreeViews::Struct,
+		DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
+		State::FeatureState::Surface::TreeViews::SurfaceTreeViews,
 	},
 	dev_log,
 };

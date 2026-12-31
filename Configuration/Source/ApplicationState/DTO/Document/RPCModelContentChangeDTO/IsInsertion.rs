@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCModelContentChangeDTO::IsInsertion: IsInsertion
 
-impl Struct {
+impl DocumentRPCModelContentChangeDTORowType {
 	/// Checks if this is an insertion operation (empty range).
 	pub fn IsInsertion(&self) -> bool {
 		self.Range.IsEmpty() && !self.Text.is_empty()
@@ -10,6 +10,6 @@ impl Struct {
 use serde::Deserialize;
 
 use crate::ApplicationState::DTO::Document::{
-	RPCModelContentChangeDTO::Struct,
-	RPCRangeDTO::Struct as RPCRangeDTO,
+	RPCModelContentChangeDTO::DocumentRPCModelContentChangeDTORowType,
+	RPCRangeDTO::DocumentRPCRangeDTORowType as RPCRangeDTO,
 };

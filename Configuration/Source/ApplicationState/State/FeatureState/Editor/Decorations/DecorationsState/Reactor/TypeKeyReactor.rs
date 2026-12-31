@@ -8,7 +8,7 @@ use ::Reactor::{
 };
 use bbtree::unsync::BBTreeSet;
 
-use super::{TypeKeyCommand::Command, TypeKeySnapshot::Type as SnapshotSet};
+use super::{TypeKeyCommand::Command, TypeKeySnapshot::ReactorTypeKeySnapshot as SnapshotSet};
 
 /// Typed reactor that solely owns the set of known decoration type keys.
 ///

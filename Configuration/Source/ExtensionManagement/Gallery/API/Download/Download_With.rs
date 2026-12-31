@@ -16,7 +16,7 @@ pub async fn Fn(
 		Identifier,
 		Version,
 		TargetPlatform,
-		&Query_Options::Struct::default(),
+		&Query_Options::OptionsQuery_Options::default(),
 	)
 	.await
 }

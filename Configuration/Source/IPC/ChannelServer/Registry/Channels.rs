@@ -85,7 +85,7 @@ use serde_json::Value;
 use crate::{
 	IPC::ChannelServer::StorageChannel,
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 		Operations::DispatchRendererMethod,
 	},
 };

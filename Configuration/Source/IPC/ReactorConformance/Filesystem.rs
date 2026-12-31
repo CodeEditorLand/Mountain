@@ -5,13 +5,13 @@
 //! - `Fn()` builds one behavioural `Suite` named `"FileSystem::Differential"`
 //!   for family `"FileSystem"`.
 //! - With `ReactorCommands` compiled, the suite iterates
-//!   `ReactorCommands::Descriptor::All::Fn()` in table order (strict ascending
+//!   `CommandDescriptor::All::File::Fn()` in table order (strict ascending
 //!   wire order) and appends the cases registered for each wire. A descriptor
 //!   wire with no registered cases appends a `Gap` check so it can never be
 //!   certified `Exact`.
 //! - For the six context-free wires (`file:exists`, `file:readFile`,
 //!   `file:readdir`, `file:realpath`, `file:stat`, `file:writeFile`) each case
-//!   compares the native handler with `ReactorCommands::Dispatch::Try::Fn` and
+//!   compares the native handler with `CommandRuntime::Dispatch::Try::Fn::<Slice::File>` and
 //!   records `Passed` only on exact outcome parity (metadata shape, size, type
 //!   and bytes for writes).
 //! - For the six detached write wires (`file:cloneFile`, `file:copy`,
@@ -30,7 +30,7 @@
 //!   suite detects drift between the two paths but does not independently
 //!   specify expected results. For the six detached write wires the documented
 //!   native contract is the oracle; the native handler itself is not invoked.
-//! - Fixtures live under a unique `Runtime::TempDir` removed when the suite
+//! - Fixtures live under a unique `Runtime::TempDirectory` removed when the suite
 //!   finishes; cases never depend on the current working directory.
 
 use Reactor::Conformance::{Check, Suite};
@@ -85,11 +85,11 @@ pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorCommands")]
 	{
 		super::Runtime::Run(async {
-			let Dir = super::Runtime::TempDir::Fn("filesystem");
+			let Dir = super::Runtime::TempDirectory::Fn("filesystem");
 
 			let mut Checks:Vec<Check> = Vec::new();
 
-			for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn()
+			for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn()
 			{
 				let Wire = Descriptor.wire;
 

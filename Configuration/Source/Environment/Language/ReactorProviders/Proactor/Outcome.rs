@@ -69,13 +69,13 @@ pub enum ProviderError {
 
 impl ProviderError {
 	/// Build a `Forward` error from the existing provider path error.
-	pub fn FromCommon(error:Error_Common::Enum) -> Self {
+	pub fn FromCommon(error:Error_Common::ErrorCommon) -> Self {
 		Self::Forward { description:error.to_string() }
 	}
 
 	/// Convert into the crate's common error type.
-	pub fn IntoCommon(self) -> Error_Common::Enum {
-		Error_Common::Enum::IPCError { Description:self.to_string() }
+	pub fn IntoCommon(self) -> Error_Common::ErrorCommon {
+		Error_Common::ErrorCommon::IPCError { Description:self.to_string() }
 	}
 
 	/// Whether the attempt policy may retry this error.
@@ -84,8 +84,8 @@ impl ProviderError {
 	}
 }
 
-impl From<Error_Common::Enum> for ProviderError {
-	fn from(error:Error_Common::Enum) -> Self { Self::FromCommon(error) }
+impl From<Error_Common::ErrorCommon> for ProviderError {
+	fn from(error:Error_Common::ErrorCommon) -> Self { Self::FromCommon(error) }
 }
 
 impl fmt::Display for ProviderError {
@@ -174,8 +174,8 @@ pub enum ProviderGap {
 
 impl ProviderGap {
 	/// Convert into the crate's common error type.
-	pub fn IntoCommon(self) -> Error_Common::Enum {
-		Error_Common::Enum::IPCError { Description:self.to_string() }
+	pub fn IntoCommon(self) -> Error_Common::ErrorCommon {
+		Error_Common::ErrorCommon::IPCError { Description:self.to_string() }
 	}
 }
 
@@ -264,7 +264,7 @@ impl Outcome {
 	/// Convert into the provider-path result shape: only `Delivered` is
 	/// `Ok`; every failure, gap, timeout and cancellation is a structured
 	/// `IPCError`.
-	pub fn Into_Result(self) -> Result<Value, Error_Common::Enum> {
+	pub fn Into_Result(self) -> Result<Value, Error_Common::ErrorCommon> {
 		match self {
 			Self::Delivered(value) => Ok(value),
 
@@ -275,13 +275,13 @@ impl Outcome {
 			Self::Gap(gap) => Err(gap.IntoCommon()),
 
 			Self::TimedOut => {
-				Err(Error_Common::Enum::IPCError {
+				Err(Error_Common::ErrorCommon::IPCError {
 					Description:"provider operation timed out".to_string(),
 				})
 			},
 
 			Self::Cancelled => {
-				Err(Error_Common::Enum::IPCError {
+				Err(Error_Common::ErrorCommon::IPCError {
 					Description:"provider operation cancelled".to_string(),
 				})
 			},
@@ -327,6 +327,6 @@ impl Outcome {
 }
 
 /// Provider kind label helper used by errors and events.
-pub(crate) fn Kind_Label(kind:ProviderType::Enum) -> String {
+pub(crate) fn Kind_Label(kind:ProviderType::DTOProviderType) -> String {
 	format!("{kind:?}")
 }

@@ -32,17 +32,17 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 	// Empty and non-JSON input.
 	assert!(matches!(
 		Signature_Manifest::Fn(&[]),
-		Err(InstallError::Enum::SignatureManifestInvalid(_))
+		Err(InstallError::ContractInstallError::SignatureManifestInvalid(_))
 	));
 
 	assert!(matches!(
 		Signature_Manifest::Fn(b"not json"),
-		Err(InstallError::Enum::SignatureManifestInvalid(_))
+		Err(InstallError::ContractInstallError::SignatureManifestInvalid(_))
 	));
 
 	assert!(matches!(
 		Signature_Manifest::Fn(b"[]"),
-		Err(InstallError::Enum::SignatureManifestInvalid(_))
+		Err(InstallError::ContractInstallError::SignatureManifestInvalid(_))
 	));
 
 	// Missing `package`, wrong `package.size`, missing/bad digests.
@@ -148,7 +148,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 					&serde_json::to_vec(&Bad)
 						.expect("serialise malformed manifest")
 				),
-				Err(InstallError::Enum::SignatureManifestInvalid(_))
+				Err(InstallError::ContractInstallError::SignatureManifestInvalid(_))
 			),
 			"expected SignatureManifestInvalid for {Label}"
 		);

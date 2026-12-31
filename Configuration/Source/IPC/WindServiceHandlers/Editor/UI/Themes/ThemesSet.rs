@@ -55,7 +55,7 @@ pub async fn Fn(
 
 			Target::Enum::User,
 
-			Overrides::Struct::default(),
+			Overrides::DTOOverrides::default(),
 
 			None,
 		)
@@ -99,13 +99,13 @@ pub async fn Fn(
 		Configuration,
 		Configuration::{
 			DTO::{Overrides, Target},
-			Provider::Trait as _,
+			Provider::ConfigurationProvider as _,
 		},
 		IPC::SkyEvent,
 	};
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("UI:ThemesSet"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("UI:ThemesSet"),
 	)
 }
 
@@ -113,4 +113,4 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

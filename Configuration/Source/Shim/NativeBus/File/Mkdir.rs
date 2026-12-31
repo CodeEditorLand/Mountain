@@ -24,7 +24,7 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 		.map_err(|e| format!("file:mkdir failed for {}: {}", path, e))?;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("Shim:NativeBus"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Shim:NativeBus"),
 	)
 }
 

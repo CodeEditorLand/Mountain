@@ -49,5 +49,5 @@ use serde_json::{Value, json};
 
 use super::super::{
 	State::Get::Fn as Get,
-	Types::ExtensionCollection::Struct as ExtensionCollection,
+	Types::ExtensionCollection::TypesExtensionCollection as ExtensionCollection,
 };

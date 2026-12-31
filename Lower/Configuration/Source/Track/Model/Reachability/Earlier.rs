@@ -3,7 +3,7 @@
 /// The first earlier domain that claims an operation without declining, with
 /// its state.
 pub(crate) fn Fn(
-	Domains:&[Domain::Struct],
+	Domains:&[Domain::ModelDomain],
 
 	Index:usize,
 
@@ -47,5 +47,5 @@ pub(crate) fn Fn(
 
 use crate::Track::{
 	Model::Domain,
-	Predicate::{Evaluate, Evaluation::Type as Evaluation},
+	Predicate::{Evaluate, Evaluation::PredicateEvaluation as Evaluation},
 };

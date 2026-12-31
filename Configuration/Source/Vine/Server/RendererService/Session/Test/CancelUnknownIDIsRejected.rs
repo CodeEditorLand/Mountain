@@ -15,4 +15,4 @@ fn Fn() {
 	assert!(Session.Contains(1));
 }
 
-use super::{super::Admission::Struct as Table, Admit};
+use super::{super::Admission::SessionAdmissionRow as Table, Admit};

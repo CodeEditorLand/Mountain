@@ -88,18 +88,18 @@ pub async fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("NativeHost:Reload"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Reload"),
 	)
 }
 
 use std::{sync::Arc, time::Duration};
 
-use Common::{Storage, Storage::Provider::Trait as _};
+use Common::{Storage, Storage::Provider::StorageProviderTrait as _};
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use super::PanelStateKey::Const as PanelStateKey;
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

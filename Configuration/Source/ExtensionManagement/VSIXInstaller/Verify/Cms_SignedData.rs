@@ -55,8 +55,8 @@ const OID_SIGNED_DATA:&[u8] =
 
 const OID_DATA:&[u8] = &[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x01];
 
-fn Invalid(Reason:String) -> InstallError::Enum {
-	InstallError::Enum::SignatureInvalid(format!("CMS/PKCS#7: {Reason}"))
+fn Invalid(Reason:String) -> InstallError::ContractInstallError {
+	InstallError::ContractInstallError::SignatureInvalid(format!("CMS/PKCS#7: {Reason}"))
 }
 
 /// Reads one definite-length DER TLV and returns it with the remaining input.
@@ -130,7 +130,7 @@ pub fn Fn(
 	SignatureBytes:&[u8],
 
 	SignedBytes:&[u8],
-) -> Result<Signer, InstallError::Enum> {
+) -> Result<Signer, InstallError::ContractInstallError> {
 	let (ContentInfo, Trailing) = Read_Tlv(SignatureBytes).map_err(Invalid)?;
 
 	if !Trailing.is_empty() {
@@ -267,7 +267,7 @@ pub fn Fn(
 	let (SignerInfo, OtherSigners) = Read_Tlv(SignerInfos).map_err(Invalid)?;
 
 	if !OtherSigners.is_empty() {
-		return Err(InstallError::Enum::SignatureUnsupported(String::from(
+		return Err(InstallError::ContractInstallError::SignatureUnsupported(String::from(
 			"CMS SignedData with more than one SignerInfo is not verified",
 		)));
 	}
@@ -349,7 +349,7 @@ pub fn Fn(
 			Eliminated
 		})
 	} else {
-		return Err(InstallError::Enum::SignatureUnsupported(format!(
+		return Err(InstallError::ContractInstallError::SignatureUnsupported(format!(
 			"CMS digest algorithm OID 0x{} (only SHA-256/384/512 are verified)",
 			Hosted::Hex::Fn(DigestOID.Content)
 		)));
@@ -389,7 +389,7 @@ pub fn Fn(
 		Eliminated
 	} && SignatureOID.Content != ExpectedSignatureOID
 	{
-		return Err(InstallError::Enum::SignatureUnsupported(format!(
+		return Err(InstallError::ContractInstallError::SignatureUnsupported(format!(
 			"CMS signature algorithm OID 0x{} (only RSA PKCS#1 v1.5 is verified)",
 			Hosted::Hex::Fn(SignatureOID.Content)
 		)));

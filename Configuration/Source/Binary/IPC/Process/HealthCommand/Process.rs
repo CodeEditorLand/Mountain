@@ -66,7 +66,7 @@ use std::sync::Arc;
 use tauri::Manager;
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Binary::IPC::Process::HealthCommand::Search::cocoon_search_service_health,
 	IPC::WindServiceHandlers::UserData::Update::Shared,
 };

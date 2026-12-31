@@ -27,7 +27,7 @@ pub mod WithPriority;
 
 /// A standard IPC message envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct MessageTypeIPCMessage {
 	/// Message identifier, serialized as `ID`.
 	#[serde(rename = "ID")]
 	pub ID:String,
@@ -47,7 +47,7 @@ pub struct Struct {
 	pub CorrelationID:Option<String>,
 
 	/// Message priority.
-	pub Priority:MessagePriority::Enum,
+	pub Priority:MessagePriority::MessageTypeMessagePriorityEnumType,
 }
 
 use serde::{Deserialize, Serialize};

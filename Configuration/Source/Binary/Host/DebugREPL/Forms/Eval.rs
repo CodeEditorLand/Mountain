@@ -152,7 +152,7 @@ pub fn Run(Js:&str, Timeout:u64) -> Result<(u64, Value, bool), Failure> {
 }
 
 /// Evaluates JS in the live WebView and returns its JSON value.
-pub fn Fn(Request:&Request::Struct) -> String {
+pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 	let (Js, Timeout, Wait) = match &Request.JSON {
 		Some(JSON) => {
 			let Timeout = JSON

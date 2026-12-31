@@ -29,7 +29,7 @@ pub mod ImplDefault;
 
 /// Request/error counters and running average latency for one service.
 #[derive(Debug, Clone, Serialize)]
-pub struct Struct {
+pub struct ServiceInfoServicePerformance {
 	/// Total requests recorded.
 	pub RequestCount:u64,
 

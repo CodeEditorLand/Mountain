@@ -4,8 +4,8 @@ use std::path::Path;
 
 use super::Fn as LanguageIDForPath;
 use crate::ApplicationState::{
-	DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	State::ExtensionState::ScannedExtensions::Struct as ScannedExtensions,
+	DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+	State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
 };
 
 /// Builds a minimal extension description carrying one `contributes.languages`

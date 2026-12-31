@@ -28,7 +28,7 @@
 /// This merged view is what application features query.
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct WorkspaceMergedConfigurationStateDTO {
 	/// Merged configuration data from all sources
 	pub Data:Value,
 }

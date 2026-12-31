@@ -2,8 +2,8 @@
 
 use crate::IPC::WindAdvancedSync::{
 	Document::{
-		ChangeType::Enum as ChangeType,
-		DocumentChange::Struct as DocumentChange,
+		ChangeType::DocumentChangeType as ChangeType,
+		DocumentChange::DocumentDocumentChange as DocumentChange,
 	},
 	UI::WindAdvancedSync::Reactor::{
 		DocumentSync::Handle::Handle as DocumentSyncHandle,

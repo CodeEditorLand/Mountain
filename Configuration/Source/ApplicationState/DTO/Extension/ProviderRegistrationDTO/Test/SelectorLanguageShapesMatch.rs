@@ -35,6 +35,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{
-	Struct as ProviderRegistrationDTO,
+	ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Test::DTO::Fn as DTO,
 };

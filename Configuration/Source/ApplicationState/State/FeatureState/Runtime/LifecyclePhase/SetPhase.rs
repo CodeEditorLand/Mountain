@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::SetPhase: SetPhase
 
 #[cfg(not(feature = "ReactorLifecycle"))]
-impl Struct {
+impl RuntimeLifecyclePhaseRow {
 	/// Advance the lifecycle phase. Only advances forward - never backwards.
 	pub fn SetPhase(&self, NewPhase:Phase) {
 		let mut Guard = self.CurrentPhase.lock();
@@ -23,7 +23,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorLifecycle")]
-impl Struct {
+impl RuntimeLifecyclePhaseRow {
 	/// Advance the lifecycle phase through the owning reactor. Only advances
 	/// forward - never backwards.
 	///
@@ -47,8 +47,8 @@ use Common::IPC::SkyEvent;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::{
-		Phase::Type as Phase,
-		Struct,
+		Phase::LifecyclePhasePhaseType as Phase,
+		RuntimeLifecyclePhaseRow,
 	},
 	IPC::SkyEmit::LogSkyEmit,
 	Lifecycle::{Eventually, Ready, Restored, Starting},

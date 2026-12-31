@@ -2,7 +2,7 @@
 
 /// One candidate version extracted from a registry entry.
 #[derive(Clone)]
-pub(in crate::ExtensionManagement::Gallery) struct Struct {
+pub(in crate::ExtensionManagement::Gallery) struct CandidateVersion_Candidate {
 	/// Version string.
 	pub(in crate::ExtensionManagement::Gallery) Version:String,
 

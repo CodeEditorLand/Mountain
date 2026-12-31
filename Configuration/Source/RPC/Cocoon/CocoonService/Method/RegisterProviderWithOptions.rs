@@ -1,6 +1,6 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::RegisterProviderWithOptions: provider registration
 
-impl Struct {
+impl CocoonCocoonService {
 	/// Registers a language feature provider and persists the sender's
 	/// registration options (semantic-token legend, trigger characters, edit
 	/// kinds, ...) when one was supplied.
@@ -9,7 +9,7 @@ impl Struct {
 
 		handle:u32,
 
-		provider_type:ProviderType::Enum,
+		provider_type:ProviderType::DTOProviderType,
 
 		language_selector:&str,
 
@@ -66,7 +66,7 @@ use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	dev_log,
 };
-use super::super::Struct;
+use super::super::CocoonCocoonService;

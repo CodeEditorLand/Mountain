@@ -15,7 +15,7 @@ tokio::task_local! {
 	/// The admitted request's correlation id and the registry it lives in.
 	/// Set once by `Scoped` around the dispatch future; read by `BindCurrent`
 	/// from inside a handler.
-	pub static Const: (String, Registry::Type);
+	pub static Const: (String, Registry::StateRegistryType);
 }
 
 use super::Registry;

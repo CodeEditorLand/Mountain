@@ -362,7 +362,7 @@ fn InstallSync(app_state:&ApplicationState, Loaded:BBTreeMap<String, Value>) {
 
 			if Hosted::Execution::Runtime::Available() {
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 						Configuration.SetWorkSpaceMemento(Loaded).await;
 					},
@@ -389,7 +389,7 @@ use serde_json::Value;
 use crate::{
 	ApplicationState::{
 		Internal::Persistence::MementoStore,
-		State::ApplicationState::Struct as ApplicationState,
+		State::ApplicationState::StateApplicationState as ApplicationState,
 	},
 	dev_log,
 };

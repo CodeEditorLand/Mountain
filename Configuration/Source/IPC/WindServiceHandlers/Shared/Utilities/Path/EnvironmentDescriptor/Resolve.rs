@@ -40,7 +40,7 @@ pub fn Fn(
 	ApplicationHandle:&tauri::AppHandle,
 
 	ScanPaths:&[std::path::PathBuf],
-) -> Result<Schema::Struct, String> {
+) -> Result<Schema::EnvironmentDescriptorSchema, String> {
 	let PathResolver = ApplicationHandle.path();
 
 	// The built-in extensions root is whatever the scan-path configuration
@@ -109,7 +109,7 @@ pub fn Fn(
 		Some(DevLogEnvironmentValue)
 	};
 
-	Ok(Schema::Struct {
+	Ok(Schema::EnvironmentDescriptorSchema {
 		schema:Schema::Const.to_string(),
 
 		user_data_dir:AppDataDir.to_string_lossy().into_owned(),

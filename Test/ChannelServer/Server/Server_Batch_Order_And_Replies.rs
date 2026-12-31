@@ -123,11 +123,11 @@ use LibraryMountain::{
 		Protocol::{
 			Codec::Decode,
 			Encode::{EncodeCancel, EncodeRequest},
-			Shape::{Frame::Enum as Frame, RequestType, ResponseType},
+			Shape::{Frame::ShapeFrame as Frame, RequestType, ResponseType},
 		},
 		VQL::Convert::ToJSON,
 	},
-	Transport::RendererAdapter::Contract::RendererTransport::Trait as RendererTransport,
+	Transport::RendererAdapter::Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 };
 
 use crate::Support::Hex_Bytes::Fn as Hex_Bytes;

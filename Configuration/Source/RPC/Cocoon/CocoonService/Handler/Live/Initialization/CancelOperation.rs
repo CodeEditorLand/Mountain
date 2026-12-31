@@ -19,7 +19,7 @@
 
 /// Cancel the operation registered under the request's id.
 pub async fn Fn(
-	Service:&Struct,
+	Service:&CocoonCocoonService,
 
 	Request:CancelOperationRequest,
 ) -> Result<Response<Empty>, Status> {
@@ -60,4 +60,4 @@ pub async fn Fn(
 use tonic::{Response, Status};
 use Vine::Generated::{CancelOperationRequest, Empty};
 
-use crate::{RPC::CocoonService::Struct, dev_log};
+use crate::{RPC::CocoonService::CocoonCocoonService, dev_log};

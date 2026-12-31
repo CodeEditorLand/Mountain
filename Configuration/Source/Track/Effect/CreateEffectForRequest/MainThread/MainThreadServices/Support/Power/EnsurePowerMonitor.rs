@@ -4,7 +4,7 @@
 /// `MainThreadServices` effect or from the startup hook; the Tauri async
 /// runtime owns the monitor task.
 pub(crate) fn Fn(
-	State:Arc<crate::ApplicationState::State::ApplicationState::Struct>,
+	State:Arc<crate::ApplicationState::State::ApplicationState::StateApplicationState>,
 ) {
 	static Started:std::sync::atomic::AtomicBool =
 		std::sync::atomic::AtomicBool::new(false);
@@ -13,7 +13,7 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	let _ = Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, MonitorPowerEvents(State));
+	let _ = Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, MonitorPowerEvents(State));
 }
 
 use std::sync::Arc;

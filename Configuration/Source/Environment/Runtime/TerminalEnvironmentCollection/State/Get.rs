@@ -11,6 +11,6 @@ use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
 use super::{
-	super::Types::ExtensionCollection::Struct as ExtensionCollection,
+	super::Types::ExtensionCollection::TypesExtensionCollection as ExtensionCollection,
 	Registry::Const as Registry,
 };

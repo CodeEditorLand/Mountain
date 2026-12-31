@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorTerminalState"))]
-impl Default for Struct {
+impl Default for TerminalsTerminalState {
 	fn default() -> Self {
 		dev_log!(
 			"terminal",
@@ -27,7 +27,7 @@ impl Default for Struct {
 /// valid outside a Tokio runtime; the actor starts lazily on the first async
 /// write.
 #[cfg(feature = "ReactorTerminalState")]
-impl Default for Struct {
+impl Default for TerminalsTerminalState {
 	fn default() -> Self {
 		dev_log!(
 			"terminal",
@@ -47,10 +47,10 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 		State::FeatureState::Surface::Terminals::{
-			TerminalState::Struct,
-			Terminals::Struct as Terminals,
+			TerminalState::TerminalsTerminalState,
+			Terminals::TerminalsTerminals as Terminals,
 		},
 	},
 	dev_log,

@@ -14,15 +14,15 @@
 //! - Does not check that the path is executable or is a Node binary.
 
 /// Returns the `Pick` override path when it exists.
-pub fn Fn() -> Option<ResolvedNode::Struct> {
+pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 	let Raw = Hosted::Environment::Read::String("Pick")?;
 
 	let Expanded = ExpandHome::Fn(&Raw);
 
 	if Expanded.exists() {
-		Some(ResolvedNode::Struct {
+		Some(ResolvedNode::ContractResolvedNode {
 			Path:Expanded,
-			Source:NodeSource::Enum::Override,
+			Source:NodeSource::ContractNodeSource::Override,
 		})
 	} else {
 		dev_log!(

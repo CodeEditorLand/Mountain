@@ -12,5 +12,5 @@
 
 /// Returns `true` when `MethodName` is `Document.Save` or `Document.SaveAs`.
 pub fn Fn(MethodName:&str) -> bool {
-	crate::EffectClaims::Claims("Documents").contains(&MethodName)
+	crate::EffectClaims::Claimed_Exact("Documents", MethodName)
 }

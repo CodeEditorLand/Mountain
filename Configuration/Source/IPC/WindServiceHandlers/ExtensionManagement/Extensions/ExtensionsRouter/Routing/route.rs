@@ -37,7 +37,7 @@ pub(crate) async fn Fn(
 				dev_log!("extensions", "extensions:activate id={}", ExtensionID);
 
 				if ExtensionID.is_empty() {
-					Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
+					Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter")))
 				} else if crate::ExtensionManagement::Enablement::Query::IsDisabled::Fn(
 					&RunTime.Environment,
 					&ExtensionID,
@@ -50,7 +50,7 @@ pub(crate) async fn Fn(
 						ExtensionID
 					);
 
-					Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
+					Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter")))
 				} else {
 					// Exact activation first: `ActivateExtension` sends
 					// `$activate` with the real extension id and records
@@ -230,7 +230,7 @@ pub(crate) async fn Fn(
 						);
 					}
 
-					Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
+					Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter")))
 				}
 			},
 
@@ -337,7 +337,7 @@ pub(crate) async fn Fn(
 					.to_string();
 
 				let Options =
-					crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(
+					crate::ExtensionManagement::Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(
 						&Arguments,
 					);
 
@@ -433,7 +433,7 @@ pub(crate) async fn Fn(
 				) = super::super::Query::Search_Arguments::Fn(&Arguments);
 
 				let Options =
-					crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(
+					crate::ExtensionManagement::Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(
 						&Arguments,
 					);
 
@@ -533,7 +533,7 @@ pub(crate) async fn Fn(
 
 				crate::ExtensionManagement::Enablement::Delta::Sync::Fn(&RunTime.Environment);
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter")))
 			},
 
 			// Mirror write for VS Code's `extensionsIdentifiers/enabled`
@@ -568,7 +568,7 @@ pub(crate) async fn Fn(
 
 				crate::ExtensionManagement::Enablement::Delta::Sync::Fn(&RunTime.Environment);
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter")))
 			},
 
 			Store::Foundation::Vocabulary::IPC::Extensions_Download => {
@@ -602,7 +602,7 @@ pub(crate) async fn Fn(
 					.to_string();
 
 				let Options =
-					crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(
+					crate::ExtensionManagement::Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(
 						&Arguments,
 					);
 
@@ -766,7 +766,7 @@ pub(crate) async fn Fn(
 					Updated
 				);
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter")))
 			},
 
 			// Local VSIX install.
@@ -807,7 +807,7 @@ pub(crate) async fn Fn(
 				let ExtID = ArgString(&Arguments, 0);
 
 				if ExtID.is_empty() {
-					return Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")));
+					return Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter")));
 				}
 
 				dev_log!(
@@ -830,7 +830,7 @@ pub(crate) async fn Fn(
 
 							"",
 
-							&crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::default(),
+							&crate::ExtensionManagement::Gallery::Options::Query_Options::OptionsQuery_Options::default(),
 						)
 						.await
 					} else {
@@ -1161,7 +1161,7 @@ pub(crate) async fn Fn(
 				match Failed {
 					Some(Why) => Some(Err(Why)),
 
-					None => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter"))),
+					None => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter"))),
 				}
 			},
 
@@ -1324,12 +1324,12 @@ pub(crate) async fn Fn(
 									To
 								);
 
-								Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
+								Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter")))
 							},
 						}
 					},
 
-					_ => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter"))),
+					_ => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter"))),
 				}
 			},
 
@@ -1359,7 +1359,7 @@ pub(crate) async fn Fn(
 					Removed
 				);
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter")))
 			},
 
 			"extensions:zip" => {
@@ -1575,7 +1575,7 @@ pub(crate) async fn Fn(
 
 use std::sync::Arc;
 
-use Common::ExtensionManagement::Trait as _;
+use Common::ExtensionManagement::ContractExtensionManagement as _;
 use serde_json::{Value, json};
 
 use crate::{
@@ -1600,6 +1600,6 @@ use crate::{
 			Wire::JSONValueHelpers::ArgString::Fn as ArgString,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

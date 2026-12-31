@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::AddOrUpdate: AddOrUpdate
 
-impl Struct {
+impl EditorDocuments {
 	/// Adds or updates a document.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn AddOrUpdate(&self, uri:String, document:DocumentStateDTO) {
@@ -23,8 +23,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-		State::FeatureState::Editor::Documents::Struct,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+		State::FeatureState::Editor::Documents::EditorDocuments,
 	},
 	dev_log,
 };

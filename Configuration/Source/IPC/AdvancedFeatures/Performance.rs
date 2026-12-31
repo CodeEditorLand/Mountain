@@ -32,8 +32,8 @@ use tauri::Manager;
 
 use crate::{
 	IPC::AdvancedFeatures::{
-		Features::Struct as Features,
-		PerformanceStats::Struct as PerformanceStats,
+		Features::AdvancedFeaturesFeatures as Features,
+		PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 	},
 	dev_log,
 };

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetGlobalConfiguration: SetGlobalConfiguration
 
 #[cfg(not(feature = "ReactorConfiguration"))]
-impl Struct {
+impl StateConfigurationState {
 	/// Sets the global configuration.
 	///
 	/// Default mode only: synchronous locked write. Under
@@ -19,7 +19,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorConfiguration")]
-impl Struct {
+impl StateConfigurationState {
 	/// Sets the global configuration.
 	///
 	/// # Reactor mode
@@ -42,8 +42,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		State::ConfigurationState::Struct,
+		DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
+		State::ConfigurationState::StateConfigurationState,
 	},
 	dev_log,
 };

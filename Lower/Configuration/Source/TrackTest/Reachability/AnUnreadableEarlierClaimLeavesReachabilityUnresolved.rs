@@ -17,6 +17,6 @@ fn Fn() {
 }
 
 use crate::{
-	Track::Predicate::Enum::Type as Predicate,
+	Track::Predicate::Enum::TrackPredicateType as Predicate,
 	TrackTest::Support::Fixture::Fixture::Fn as Fixture,
 };

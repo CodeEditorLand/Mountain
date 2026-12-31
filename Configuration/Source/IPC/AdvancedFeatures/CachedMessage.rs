@@ -12,7 +12,7 @@
 
 /// One TTL-bound cache entry.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct AdvancedFeaturesCachedMessage {
 	/// The cached JSON payload.
 	pub data:serde_json::Value,
 

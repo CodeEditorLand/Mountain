@@ -45,7 +45,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
 use super::super::super::super::Utilities::{
 	HandleValue::Fn as HandleValue,
 	NowMillis::Fn as NowMillis,

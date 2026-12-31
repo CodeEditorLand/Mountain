@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::FlushMemento: FlushMemento
 
-impl Struct {
+impl StateConfigurationState {
 	/// Awaits every registered persistence flush hook in registration order.
 	///
 	/// Scope writes await their actor reply (or apply synchronously) before
@@ -15,4 +15,4 @@ impl Struct {
 	}
 }
 
-use crate::ApplicationState::State::ConfigurationState::Struct;
+use crate::ApplicationState::State::ConfigurationState::StateConfigurationState;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::GetProvidersForDocument: GetProvidersForDocument
 
-impl Struct {
+impl ExtensionStateProviderRegistrationRow {
 	/// Gets every provider whose selector accepts `DocumentURI` for
 	/// `Language`.
 	///
@@ -35,8 +35,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		State::ExtensionState::ProviderRegistration::Struct,
+		DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow,
 	},
 	dev_log,
 };

@@ -79,7 +79,7 @@ mod HandleFor;
 
 /// Maps a `register_*_provider` method name to its `ProviderType` and
 /// registers it, returning whether the method was recognised.
-pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
+pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 	if HandleProviderBoundary::Fn(Method, &Params, &Service.Environment) {
 		return true;
 	}
@@ -178,7 +178,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 						|> Or(json!(false))),
 				})),
 
-				ProviderType:ProviderType::Enum::Authentication,
+				ProviderType:ProviderType::DTOProviderType::Authentication,
 
 				Selector:json!([{ "provider": ID }]),
 
@@ -252,7 +252,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 
 				Options:Some(json!({ "type": TaskType })),
 
-				ProviderType:ProviderType::Enum::Task,
+				ProviderType:ProviderType::DTOProviderType::Task,
 
 				Selector:json!([{ "language": "*" }]),
 
@@ -295,7 +295,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 /// `ReactorTasks` mode: stores the extHost task provider handle asynchronously
 /// before the derived `ProviderRegistration` fallback is recorded.
 #[cfg(feature = "ReactorTasks")]
-pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&Struct) {
+pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&CocoonCocoonService) {
 	let TaskType = M!(Params |> Key("type") |> Texted |> Or("") |> Genic);
 
 	let ProvidedHandle = HandleOf::Fn(&Params);
@@ -342,7 +342,7 @@ pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&Struct) {
 
 		Options:Some(json!({ "type": TaskType })),
 
-		ProviderType:ProviderType::Enum::Task,
+		ProviderType:ProviderType::DTOProviderType::Task,
 
 		Selector:json!([{ "language": "*" }]),
 
@@ -370,11 +370,11 @@ use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::{Value, json};
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::{
 		FileSystemProvider::Registry,
 		MountainEnvironment::MountainEnvironment,
 	},
-	RPC::CocoonService::Struct,
+	RPC::CocoonService::CocoonCocoonService,
 	dev_log,
 };

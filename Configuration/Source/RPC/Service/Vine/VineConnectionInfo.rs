@@ -14,7 +14,7 @@
 /// Vine gRPC connection info: identifies a remote gRPC service by name and
 /// endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct VineVineConnectionInfo {
 	/// Name of the remote gRPC service.
 	pub service_name:String,
 

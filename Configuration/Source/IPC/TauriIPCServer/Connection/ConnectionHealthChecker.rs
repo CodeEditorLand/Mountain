@@ -3,7 +3,7 @@ pub mod New;
 pub mod CheckConnectionHealth;
 
 /// Stateless health checker for connection handles.
-pub(in crate::IPC::TauriIPCServer) struct Struct {}
+pub(in crate::IPC::TauriIPCServer) struct ConnectionConnectionHealthChecker {}
 
 use std::{io::{Read, Write}, sync::{
 		Arc,
@@ -27,8 +27,8 @@ use tokio::{
 
 use crate::{
 	IPC::TauriIPCServer::Connection::{
-		ConnectionHandle::Struct as ConnectionHandle,
-		ConnectionHealthChecker::Struct as ConnectionHealthChecker,
+		ConnectionHandle::ConnectionConnectionHandle as ConnectionHandle,
+		ConnectionHealthChecker::ConnectionConnectionHealthChecker as ConnectionHealthChecker,
 	},
 	dev_log,
 };

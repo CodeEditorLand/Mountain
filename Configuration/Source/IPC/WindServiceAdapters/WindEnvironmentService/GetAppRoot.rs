@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindEnvironmentService {
 	/// Reads the `APP_ROOT` environment variable.
 	///
 	/// # Errors

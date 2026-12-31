@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorExtensionState"))]
-impl Default for Struct {
+impl Default for ExtensionStateProviderRegistrationRow {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -21,7 +21,7 @@ impl Default for Struct {
 /// spawns nothing, so `default()` stays valid outside a Tokio runtime; the
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorExtensionState")]
-impl Default for Struct {
+impl Default for ExtensionStateProviderRegistrationRow {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -42,8 +42,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-		State::ExtensionState::ProviderRegistration::Struct,
+		DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+		State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow,
 	},
 	dev_log,
 };

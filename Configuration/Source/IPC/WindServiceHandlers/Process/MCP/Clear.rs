@@ -3,7 +3,7 @@
 /// Drops installed servers and the gallery manifest (tests).
 pub fn Fn() {
 	if let Ok(mut Guard) = State::Fn().lock() {
-		*Guard = Registry::Struct::New();
+		*Guard = Registry::MCPRegistryRow::New();
 	}
 }
 

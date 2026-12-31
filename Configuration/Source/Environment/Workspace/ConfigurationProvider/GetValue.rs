@@ -38,7 +38,7 @@
 pub mod GetConfigurationValue;
 
 use Common::{
-	Configuration::DTO::{Overrides, Overrides::Struct},
+	Configuration::DTO::{Overrides, Overrides::DTOOverrides},
 	Error::Common as Error_Common,
 };
 use serde_json::Value;

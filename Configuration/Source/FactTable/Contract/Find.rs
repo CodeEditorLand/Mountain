@@ -1,7 +1,7 @@
 //! # LibraryMountain::FactTable::Contract::Find: table key lookup
 
 /// Returns the first row of `Table` whose key equals `Key`.
-pub fn Fn<Table:crate::FactTable::Contract::Trait::Trait>(
+pub fn Fn<Table:crate::FactTable::Contract::Trait::FactTableContract>(
 	Key:&str,
 
 	Key_Of:impl Fn(&'static Table::Row) -> &'static str,

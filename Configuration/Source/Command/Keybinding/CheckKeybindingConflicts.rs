@@ -36,7 +36,7 @@ pub async fn CheckKeybindingConflicts(
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
-	let Provider:Arc<dyn Keybinding::Trait> = RunTime.Environment.Require();
+	let Provider:Arc<dyn Keybinding::WorkbenchKeybinding> = RunTime.Environment.Require();
 
 	let Rules = M!(Provider
 		.GetResolvedKeybinding()
@@ -76,15 +76,15 @@ pub async fn CheckKeybindingConflicts(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Keybinding,
-	Keybinding::Trait as _,
+	Keybinding::WorkbenchKeybinding as _,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as Runtime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,
 };

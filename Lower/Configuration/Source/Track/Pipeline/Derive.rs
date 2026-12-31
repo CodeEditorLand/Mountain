@@ -9,8 +9,9 @@
 //!   registration table, stat realisations, delegate surface and input list.
 //! - `MUST` read the canonical `Store::Upstream::EffectClaim` rows from
 //!   `Target/Knowledge.redb` once and pass them to `Matches`, because the
-//!   domains' `Matches::Fn` predicates delegate to `EffectClaims::Claims`/
-//!   `Matches`; the store path is declared in `Input`.
+//!   domains' `Matches::Fn` predicates delegate to
+//!   `EffectClaims::Claimed_Exact`/`Matches`; the store path is declared in
+//!   `Input`.
 //! - `MUST` read the generated language-feature surface table
 //!   (`Configuration/Generated/Surface/ILanguageFeaturesService.rs`) for the provider rows and
 //!   as the `LanguageFeatures` domain's operations, and
@@ -35,7 +36,7 @@
 //!   is not compared.
 
 /// Derive the whole model from one Mountain root.
-pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
+pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 	let Dispatcher =
 		Read::Fn(&Root.join(crate::Track::Path::Dispatcher::Const))?;
 
@@ -54,7 +55,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		vec![format!("effect claim rows ({}): {Each}", crate::Track::Path::Claims::Const)]
 	})?
 	.into_iter()
-	.fold(crate::Track::Declaration::Claims::Table::Type::new(), |mut Acc, Row| {
+	.fold(crate::Track::Declaration::Claims::Table::ClaimsTable::new(), |mut Acc, Row| {
 		Acc.entry(Row.Domain).or_default().push((Row.Method, Row.Kind));
 
 		Acc
@@ -74,9 +75,9 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 
 	Input.push(crate::Track::Path::RegistrationMatches::Const.to_string());
 
-	let mut Domain:Vec<Domain::Struct> = Vec::new();
+	let mut Domain:Vec<Domain::ModelDomain> = Vec::new();
 
-	let mut Finding:Vec<Finding::Struct> = Vec::new();
+	let mut Finding:Vec<Finding::ModelFinding> = Vec::new();
 
 	for (Index, Step) in Steps.iter().enumerate() {
 		let MatchesRelative = format!(
@@ -178,7 +179,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		};
 
 		for Each in &Unimplemented {
-			Finding.push(Finding::Struct {
+			Finding.push(Finding::ModelFinding {
 				Detail:format!(
 					"`{0}Matches` claims `{1}` but `{0}CreateEffect` has no \
 					 arm for it, so the dispatcher returns its \
@@ -195,7 +196,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		}
 
 		for Each in &Unclaimed {
-			Finding.push(Finding::Struct {
+			Finding.push(Finding::ModelFinding {
 				Detail:format!(
 					"`{0}CreateEffect` implements `{1}` but no form of \
 					 `{0}Matches` accepts it, so the arm is unreachable",
@@ -210,7 +211,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 			});
 		}
 
-		Domain.push(Domain::Struct {
+		Domain.push(Domain::ModelDomain {
 			Declining:Step.Declining,
 
 			Enumeration,
@@ -235,7 +236,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 	// later domain is dead when an earlier one claims the method and cannot
 	// decline.
 	for Each in Reachability::Fn::Fn(&Domain) {
-		Finding.push(Finding::Struct {
+		Finding.push(Finding::ModelFinding {
 			Detail:match Each.State.as_str() {
 				"Shadowed" => {
 					format!(
@@ -294,7 +295,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 	for Each in &Realization {
 		match Each.Authority.as_str() {
 			"NoLocalCheckObserved" => {
-				Finding.push(Finding::Struct {
+				Finding.push(Finding::ModelFinding {
 					Detail:format!(
 						"`{}` stats a path without consulting `PathSecurity`; \
 						 if a check applies, it is at transport admission and \
@@ -322,7 +323,7 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 
 	Input.push(crate::Protocol::Delegation::Service::Source::Const.to_string());
 
-	Ok(Record::Struct {
+	Ok(Record::ModelRecordRow {
 		Delegate,
 		Domain,
 		Finding,
@@ -340,7 +341,7 @@ use crate::Track::{
 	Predicate::{
 		Enumeration,
 		Evaluate,
-		Evaluation::Type as Evaluation,
+		Evaluation::PredicateEvaluation as Evaluation,
 		Exact,
 		Extraction,
 		Matches,

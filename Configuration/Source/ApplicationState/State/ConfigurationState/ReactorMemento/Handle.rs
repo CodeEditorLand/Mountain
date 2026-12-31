@@ -13,7 +13,7 @@ use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 use super::{
 	Command::Command,
 	MementoReactor::MementoReactor,
-	Snapshot::Type as SnapshotMap,
+	Snapshot::ReactorMementoSnapshotType as SnapshotMap,
 };
 
 /// Bounded capacity of a memento scope actor's command mailbox.

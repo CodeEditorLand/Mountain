@@ -28,7 +28,7 @@ pub mod ImplCommandRelay;
 /// Emits `sky://command/execute`, which
 /// `Element/Sky/Source/Function/Sky/Bridge/InstallCommands.ts` maps onto
 /// `ICommandService.executeCommand`.
-pub struct Struct {
+pub struct RelaySkyCommandRelay {
 	/// The application handle used to resolve the `main` webview per call.
 	ApplicationHandle:AppHandle<Wry>,
 }

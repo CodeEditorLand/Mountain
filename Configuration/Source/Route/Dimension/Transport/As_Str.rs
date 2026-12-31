@@ -1,26 +1,6 @@
-//! # LibraryMountain::Route::Dimension::Transport::As_Str: env spelling
+//! # LibraryMountain::Route::Dimension::Transport::As_Str: env spelling (canonical enum method)
 
-/// Spelling used in env and logs.
-pub fn Fn(Value:Enum) -> &'static str {
-	match Value {
-		Enum::ServerWS => "ServerWS",
+use super::Enum::DimensionTransportEnum;
 
-		Enum::TauriIPC => "TauriIPC",
-
-		Enum::TauriChannel => "TauriChannel",
-
-		Enum::TauriEvents => "TauriEvents",
-
-		Enum::WebSocketDirect => "WebSocketDirect",
-
-		Enum::VinegRPC => "VinegRPC",
-
-		Enum::VinegRPCWeb => "VinegRPCWeb",
-
-		Enum::ElectronIPC => "ElectronIPC",
-
-		Enum::None => "None",
-	}
-}
-
-use super::Enum::Enum;
+/// Spelling used in env and logs; delegates to the canonical enum As_Str.
+pub fn Fn(Value:DimensionTransportEnum) -> &'static str { Value.As_Str() }

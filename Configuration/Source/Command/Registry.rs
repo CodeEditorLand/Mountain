@@ -37,3 +37,6 @@
 include!("../../Generated/Rest/Commands.rs");
 
 include!("../../Generated/ContributionRegistry.rs");
+
+/// Container/Carrier projection of the generated command catalogue and contribution gateway rows.
+pub mod Projection;

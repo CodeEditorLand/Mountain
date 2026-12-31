@@ -156,7 +156,7 @@ pub fn Fn(
 	)?;
 
 	let Interceptor =
-		Vine::Server::Security::SessionInterceptor::Struct::FromPolicy(
+		Vine::Server::Security::SessionInterceptor::SecuritySessionInterceptor::FromPolicy(
 			&RoutePolicy,
 		);
 
@@ -277,7 +277,7 @@ use tauri::{AppHandle, Manager};
 use tonic::{service::interceptor::InterceptedService, transport::Server};
 use tower::Layer as _;
 use Vine::{
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 	Generated::{
 		cocoon_service_server::CocoonServiceServer,
 		mountain_service_server::MountainServiceServer,
@@ -286,12 +286,12 @@ use Vine::{
 };
 
 use super::{
-	MountainVinegRPCService::MountainVinegRPCService::Struct as MountainVinegRPCService,
-	RendererService::Service::RendererService::Struct as RendererService,
-	gRPCWeb::Service::gRPCWebLayer::Struct as gRPCWebLayer,
+	MountainVinegRPCService::MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService as MountainVinegRPCService,
+	RendererService::Service::RendererService::ServiceRendererService as RendererService,
+	gRPCWeb::Service::gRPCWebLayer::ServicegRPCWebLayer as gRPCWebLayer,
 };
 use crate::{
-	RPC::Cocoon::CocoonService::Struct as CocoonServiceImpl,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RPC::Cocoon::CocoonService::CocoonCocoonService as CocoonServiceImpl,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

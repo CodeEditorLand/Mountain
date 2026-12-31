@@ -97,7 +97,7 @@ fn Fn() {
 
 		assert!(
 			!Handle
-				.UpdateRunStatus("missing", TestRunStatus::Enum::Running)
+				.UpdateRunStatus("missing", TestRunStatus::TestProviderTestRunStatusEnumType::Running)
 				.await
 		);
 
@@ -105,7 +105,7 @@ fn Fn() {
 			!Handle
 				.StoreTestResults(
 					"missing",
-					vec![ResultRecord("test-x", TestRunStatus::Enum::Passed)],
+					vec![ResultRecord("test-x", TestRunStatus::TestProviderTestRunStatusEnumType::Passed)],
 				)
 				.await
 		);
@@ -115,13 +115,13 @@ fn Fn() {
 		// Status update and result storage on an existing run.
 		assert!(
 			Handle
-				.UpdateRunStatus("run-b1", TestRunStatus::Enum::Running)
+				.UpdateRunStatus("run-b1", TestRunStatus::TestProviderTestRunStatusEnumType::Running)
 				.await
 		);
 
 		assert_eq!(
 			Handle.Run("run-b1").map(|Run| Run.Status),
-			Some(TestRunStatus::Enum::Running)
+			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Running)
 		);
 
 		assert!(
@@ -129,8 +129,8 @@ fn Fn() {
 				.StoreTestResults(
 					"run-b1",
 					vec![
-						ResultRecord("test-1", TestRunStatus::Enum::Passed),
-						ResultRecord("test-2", TestRunStatus::Enum::Failed),
+						ResultRecord("test-1", TestRunStatus::TestProviderTestRunStatusEnumType::Passed),
+						ResultRecord("test-2", TestRunStatus::TestProviderTestRunStatusEnumType::Failed),
 					],
 				)
 				.await
@@ -142,12 +142,12 @@ fn Fn() {
 
 		assert_eq!(
 			Stored.Results.get("test-1").map(|Result| Result.Status),
-			Some(TestRunStatus::Enum::Passed)
+			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Passed)
 		);
 
 		assert_eq!(
 			Stored.Results.get("test-2").map(|Result| Result.Status),
-			Some(TestRunStatus::Enum::Failed)
+			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Failed)
 		);
 
 		// Storing a result with an existing test identifier replaces it and
@@ -156,7 +156,7 @@ fn Fn() {
 			Handle
 				.StoreTestResults(
 					"run-b1",
-					vec![ResultRecord("test-1", TestRunStatus::Enum::Errored)],
+					vec![ResultRecord("test-1", TestRunStatus::TestProviderTestRunStatusEnumType::Errored)],
 				)
 				.await
 		);
@@ -167,12 +167,12 @@ fn Fn() {
 
 		assert_eq!(
 			Replaced.Results.get("test-1").map(|Result| Result.Status),
-			Some(TestRunStatus::Enum::Errored)
+			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Errored)
 		);
 
 		assert_eq!(
 			Replaced.Results.get("test-2").map(|Result| Result.Status),
-			Some(TestRunStatus::Enum::Failed)
+			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Failed)
 		);
 
 		// Storing an empty result list on an existing run is a no-op success.
@@ -182,33 +182,33 @@ fn Fn() {
 
 		// Run-status derivation parity with `CalculateRunStatus`: empty results
 		// are Passed, Errored wins over Failed, Failed wins over Passed.
-		assert_eq!(DeriveRunStatus(&Stored), TestRunStatus::Enum::Failed);
+		assert_eq!(DeriveRunStatus(&Stored), TestRunStatus::TestProviderTestRunStatusEnumType::Failed);
 
-		assert_eq!(DeriveRunStatus(&Replaced), TestRunStatus::Enum::Errored);
+		assert_eq!(DeriveRunStatus(&Replaced), TestRunStatus::TestProviderTestRunStatusEnumType::Errored);
 
 		assert_eq!(
-			DeriveRunStatus(&TestRun::Struct {
+			DeriveRunStatus(&TestRun::TestProviderTestRun {
 				RunIdentifier:"run-empty".to_string(),
 				ControllerIdentifier:"alpha".to_string(),
-				Status:TestRunStatus::Enum::Queued,
+				Status:TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
 				StartedAt:Hosted::Time::Now_Millis::Fn(),
 				Results:BBTreeMap::new(),
 			}),
-			TestRunStatus::Enum::Passed
+			TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 		);
 
 		assert_eq!(
-			DeriveRunStatus(&TestRun::Struct {
+			DeriveRunStatus(&TestRun::TestProviderTestRun {
 				RunIdentifier:"run-passed".to_string(),
 				ControllerIdentifier:"alpha".to_string(),
-				Status:TestRunStatus::Enum::Queued,
+				Status:TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
 				StartedAt:Hosted::Time::Now_Millis::Fn(),
 				Results:BBTreeMap::from([(
 					"test-ok".to_string(),
-					ResultRecord("test-ok", TestRunStatus::Enum::Passed),
+					ResultRecord("test-ok", TestRunStatus::TestProviderTestRunStatusEnumType::Passed),
 				)]),
 			}),
-			TestRunStatus::Enum::Passed
+			TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 		);
 
 		// Inserting an existing run identifier replaces the whole record.
@@ -216,7 +216,7 @@ fn Fn() {
 
 		let Reinserted = Handle.Run("run-b1").expect("run-b1");
 
-		assert_eq!(Reinserted.Status, TestRunStatus::Enum::Queued);
+		assert_eq!(Reinserted.Status, TestRunStatus::TestProviderTestRunStatusEnumType::Queued);
 
 		assert!(Reinserted.Results.is_empty());
 
@@ -228,25 +228,25 @@ fn Fn() {
 	});
 }
 
-fn DeriveRunStatus(Run:&TestRun::Struct) -> TestRunStatus::Enum {
+fn DeriveRunStatus(Run:&TestRun::TestProviderTestRun) -> TestRunStatus::TestProviderTestRunStatusEnumType {
 	if Run.Results.is_empty() {
-		TestRunStatus::Enum::Passed
+		TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 	} else {
 		let HasFailed = Run
 			.Results
 			.values()
-			.any(|R| R.Status == TestRunStatus::Enum::Failed);
+			.any(|R| R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Failed);
 
 		if Run
 			.Results
 			.values()
-			.any(|R| R.Status == TestRunStatus::Enum::Errored)
+			.any(|R| R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Errored)
 		{
-			TestRunStatus::Enum::Errored
+			TestRunStatus::TestProviderTestRunStatusEnumType::Errored
 		} else if HasFailed {
-			TestRunStatus::Enum::Failed
+			TestRunStatus::TestProviderTestRunStatusEnumType::Failed
 		} else {
-			TestRunStatus::Enum::Passed
+			TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 		}
 	}
 }

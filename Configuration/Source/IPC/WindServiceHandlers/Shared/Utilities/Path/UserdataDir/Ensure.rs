@@ -46,7 +46,7 @@ pub fn Fn() {
 		),
 	];
 
-	let Port = Hosted::File::Port::Local::Struct::New();
+	let Port = Hosted::File::Port::Local::PortLocal::New();
 
 	for Directory in &Dirs {
 		if let Err(E) =
@@ -87,6 +87,6 @@ pub fn Fn() {
 	dev_log!("lifecycle", "userdata dirs initialized at: {}/User/", Base);
 }
 
-use Hosted::File::Port::{Local, Provider, Provider::Trait as _};
+use Hosted::File::Port::{Local, Provider, Provider::PortProvider as _};
 
 use crate::dev_log;

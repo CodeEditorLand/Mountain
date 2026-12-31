@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ClearAllMementoValues: ClearAllMementoValues
 
-impl Struct {
+impl StateConfigurationState {
 	/// Default-mode synchronous core: clears the scope map and records the
 	/// change events and target metadata.
 	#[cfg(not(feature = "ReactorMementos"))]
@@ -64,8 +64,8 @@ impl Struct {
 #[cfg(not(feature = "ReactorMementos"))]
 use crate::ApplicationState::State::ConfigurationState::ReplaceMemento;
 use crate::ApplicationState::State::ConfigurationState::{
-	MementoChange::Scope::Enum as MementoScope,
-	Struct,
+	MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
+	StateConfigurationState,
 };
 
 use bbtree::unsync::BBTreeMap;

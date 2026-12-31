@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Notice`: one structured fallback/degradation record naming the feature,
+//! - `Notice = Container<FallbackNoticeKind>` (`Row<FallbackNoticeKind>`): one
+//!   canonical Container/Notice row whose `Body` (`NoticeFields`) names the feature,
 //!   its declared snapshot state, the runtime state and a static reason.
 //! - `Record(Notice)`: appends the notice to the bounded process-wide ledger
 //!   (`Capacity` 64, oldest evicted first) and emits the structured OTel
@@ -20,13 +21,9 @@
 //! - The ledger keeps notices, not counts: repeated identical notices are
 //!   retained as separate entries up to the bound.
 
-use std::{collections::VecDeque, sync::{LazyLock, Mutex}};
-
-use Common::Domain::FeatureAvailability::Availability::Availability;
-
-/// One fallback or degradation notice.
+/// Typed body of one fallback or degradation notice.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Notice {
+pub struct NoticeFields {
 	/// Feature or capability id that fell back or degraded.
 	pub Feature:&'static str,
 
@@ -40,8 +37,34 @@ pub struct Notice {
 	pub Reason:&'static str,
 }
 
+/// Canonical Container subject kind for one fallback notice.
+Common::Define_Notice_Kind!(FallbackNoticeKind, "FallbackNotice", NoticeFields);
+
+/// One fallback or degradation notice: canonical `Container<FallbackNoticeKind>` row.
+pub type Notice = Common::Notice::Row<FallbackNoticeKind>;
+
 /// Maximum number of retained fallback notices.
 pub const Capacity:usize = 64;
+
+static Next_Identity:AtomicU64 = AtomicU64::new(0);
+
+/// Builds one fallback notice row with a unique canonical identity.
+pub fn New(
+	Feature:&'static str,
+
+	Declared:Availability,
+
+	Runtime:Availability,
+
+	Reason:&'static str,
+) -> Notice {
+	let Sequence = Next_Identity.fetch_add(1, Ordering::Relaxed);
+
+	Notice::From_Body(
+		format!("FallbackNotice:{Feature}:{Sequence}"),
+		NoticeFields { Feature, Declared, Runtime, Reason },
+	)
+}
 
 static Ledger_State:LazyLock<Mutex<VecDeque<Notice>>> =
 	LazyLock::new(|| Mutex::new(VecDeque::new()));
@@ -57,7 +80,7 @@ pub fn Record(Notice:&Notice) {
 			Guard.pop_front();
 		}
 
-		Guard.push_back(*Notice);
+		Guard.push_back(Notice.clone());
 	}
 
 	Emit(Notice);
@@ -73,7 +96,7 @@ pub fn Observe(
 
 	Reason:&'static str,
 ) {
-	Record(&Notice { Feature, Declared, Runtime, Reason });
+	Record(&New(Feature, Declared, Runtime, Reason));
 }
 
 /// Returns the bounded ledger, oldest first.
@@ -82,18 +105,20 @@ pub fn Ledger() -> Vec<Notice> {
 		.lock()
 		.unwrap_or_else(Hosted::Poison::Recover::Fn)
 		.iter()
-		.copied()
+		.cloned()
 		.collect()
 }
 
 /// Emits the structured OTel counter and span for one notice.
 #[cfg(all(feature = "Telemetry", debug_assertions))]
 fn Emit(Notice:&Notice) {
+	let Body = &Notice.Body;
+
 	let Attributes = [
-		("feature", Notice.Feature),
-		("declared", Notice.Declared.Key()),
-		("runtime", Notice.Runtime.Key()),
-		("reason", Notice.Reason),
+		("feature", Body.Feature),
+		("declared", Body.Declared.Key()),
+		("runtime", Body.Runtime.Key()),
+		("reason", Body.Reason),
 	];
 
 	crate::Diagnostics::Emit::EmitMetric::Fn(
@@ -112,3 +137,13 @@ fn Emit(Notice:&Notice) {
 /// Telemetry is compiled out without `Telemetry` plus debug assertions.
 #[cfg(not(all(feature = "Telemetry", debug_assertions)))]
 fn Emit(_Notice:&Notice) {}
+
+use std::{
+	collections::VecDeque,
+	sync::{
+		atomic::{AtomicU64, Ordering},
+		LazyLock, Mutex,
+	},
+};
+
+use Common::Domain::FeatureAvailability::Availability::Availability;

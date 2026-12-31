@@ -85,7 +85,7 @@
 /// Registry of in-flight task executions.
 #[cfg(not(feature = "ReactorTasks"))]
 #[derive(Clone)]
-pub struct Struct {
+pub struct RuntimeTasksRow {
 	/// Executions: run-ID → full execution state JSON.
 	pub ActiveExecutions:Arc<BBTreeMap<u64, Value>>,
 
@@ -118,7 +118,7 @@ pub struct Struct {
 /// latest immutable snapshot and whose writers are async typed commands.
 #[cfg(feature = "ReactorTasks")]
 #[derive(Clone)]
-pub struct Struct {
+pub struct RuntimeTasksRow {
 	/// Handle to the task registry reactor; reads borrow the latest immutable
 	/// snapshot and writes are typed commands.
 	pub Reactor:Reactor::TasksHandle::TasksHandle,

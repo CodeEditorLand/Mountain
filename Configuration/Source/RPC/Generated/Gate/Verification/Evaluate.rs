@@ -10,15 +10,15 @@
 
 use super::super::Contract::{
 	ExpectedGaps::Const as EXPECTED_GAPS,
-	Input::Struct as Input,
-	Lookup::Trait as Lookup,
+	Input::ContractInputRow as Input,
+	Lookup::ContractLookup as Lookup,
 	Summary,
 };
 
 /// Evaluates the route gate over `Input` using `Lookup`.
-pub fn Fn<L:Lookup>(Input:&Input, Lookup:&L) -> Summary::Struct {
+pub fn Fn<L:Lookup>(Input:&Input, Lookup:&L) -> Summary::ContractSummaryRow {
 	let mut Summary =
-		Summary::Struct { Gap_Expected:EXPECTED_GAPS.len(), ..Default::default() };
+		Summary::ContractSummaryRow { Gap_Expected:EXPECTED_GAPS.len(), ..Default::default() };
 
 	for Row in Input.Dispatch {
 		Summary.Dispatch_Total += 1;

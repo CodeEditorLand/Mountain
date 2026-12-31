@@ -38,4 +38,4 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 
 use serde_json::Value;
 
-use crate::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter::Struct as WatchFilter;
+use crate::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter::FiltersWatchFilter as WatchFilter;

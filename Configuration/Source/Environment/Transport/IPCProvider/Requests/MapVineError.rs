@@ -1,8 +1,8 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::Requests::MapVineError: leaf
 
 /// Maps a Vine error into the shared IPC error shape.
-pub(crate) fn Fn(Error:impl std::fmt::Display) -> Error_Common::Enum {
-	Error_Common::Enum::IPCError { Description:Error.to_string() }
+pub(crate) fn Fn(Error:impl std::fmt::Display) -> Error_Common::ErrorCommon {
+	Error_Common::ErrorCommon::IPCError { Description:Error.to_string() }
 }
 
 use std::sync::{
@@ -12,7 +12,7 @@ use std::sync::{
 		atomic::{AtomicU64, Ordering},
 	};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};

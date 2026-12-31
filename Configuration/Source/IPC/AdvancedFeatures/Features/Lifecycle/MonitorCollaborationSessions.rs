@@ -1,4 +1,4 @@
-impl Struct {
+impl AdvancedFeaturesFeatures {
 	/// Every 30 seconds, starting after the first interval, prune idle sessions
 	/// through `PublishActiveSessions` and log the active count; an emit
 	/// failure is logged.

@@ -99,9 +99,9 @@
 //!   language subtag and does not check installed language packs.
 
 #[async_trait]
-impl Common::Environment::Values::Trait for MountainEnvironment {
+impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 	/// Returns a stable digest of the host machine name.
-	async fn GetMachineID(&self) -> Result<String, Error_Common::Enum> {
+	async fn GetMachineID(&self) -> Result<String, Error_Common::ErrorCommon> {
 		let Host = Hosted::Environment::Read::String("COMPUTERNAME")
 			.or_else(|| Hosted::Environment::Read::String("HOSTNAME"))
 			.unwrap_or_else(|| "land".to_string());
@@ -114,14 +114,14 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	}
 
 	/// Returns the process-lifetime session identifier.
-	async fn GetSessionID(&self) -> Result<String, Error_Common::Enum> {
+	async fn GetSessionID(&self) -> Result<String, Error_Common::ErrorCommon> {
 		Ok(SessionIdentifier::Const
 			.get_or_init(Hosted::Identity::UUID::Mint)
 			.clone())
 	}
 
 	/// Returns the UI language identifier.
-	async fn GetLanguage(&self) -> Result<String, Error_Common::Enum> {
+	async fn GetLanguage(&self) -> Result<String, Error_Common::ErrorCommon> {
 		let Configured = ConfigurationLookup::Fn(self, "locale")
 			.await
 			.and_then(|Each| Each.as_str().map(str::to_string));
@@ -130,12 +130,12 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	}
 
 	/// Returns the application name.
-	async fn GetAppName(&self) -> Result<String, Error_Common::Enum> {
+	async fn GetAppName(&self) -> Result<String, Error_Common::ErrorCommon> {
 		Ok(self.ApplicationHandle.package_info().name.clone())
 	}
 
 	/// Returns the application resource root path.
-	async fn GetAppRoot(&self) -> Result<String, Error_Common::Enum> {
+	async fn GetAppRoot(&self) -> Result<String, Error_Common::ErrorCommon> {
 		if let Ok(ResourceDirectory) =
 			self.ApplicationHandle.path().resource_dir()
 		{
@@ -152,23 +152,23 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	}
 
 	/// Returns the application host identifier.
-	async fn GetAppHost(&self) -> Result<String, Error_Common::Enum> {
+	async fn GetAppHost(&self) -> Result<String, Error_Common::ErrorCommon> {
 		Ok("desktop".to_string())
 	}
 
 	/// Returns the application URI scheme.
-	async fn GetURIScheme(&self) -> Result<String, Error_Common::Enum> {
+	async fn GetURIScheme(&self) -> Result<String, Error_Common::ErrorCommon> {
 		Ok(ResolveURIScheme::Fn())
 	}
 
 	/// Returns the clipboard's current text.
-	async fn GetClipboard(&self) -> Result<String, Error_Common::Enum> {
+	async fn GetClipboard(&self) -> Result<String, Error_Common::ErrorCommon> {
 		crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Read_Text()
-			.map_err(|Reason| Error_Common::Enum::UserInterfaceInteraction { Reason })
+			.map_err(|Reason| Error_Common::ErrorCommon::UserInterfaceInteraction { Reason })
 	}
 
 	/// Returns the default shell path, or `None` when unknown.
-	async fn GetShell(&self) -> Result<Option<String>, Error_Common::Enum> {
+	async fn GetShell(&self) -> Result<Option<String>, Error_Common::ErrorCommon> {
 		let (DefaultProfile, _) = ResolveTerminalProfiles::Fn(self).await;
 
 		if DefaultProfile.Path.is_empty() {
@@ -179,7 +179,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	}
 
 	/// Reports whether telemetry is enabled by configuration.
-	async fn IsTelemetryEnabled(&self) -> Result<bool, Error_Common::Enum> {
+	async fn IsTelemetryEnabled(&self) -> Result<bool, Error_Common::ErrorCommon> {
 		let Level = ConfigurationLookup::Fn(self, "telemetry.telemetryLevel")
 			.await
 			.and_then(|Each| Each.as_str().map(str::to_string));
@@ -194,18 +194,18 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	/// Returns the remote name, or `None` when not remote.
 	async fn GetRemoteName(
 		&self,
-	) -> Result<Option<String>, Error_Common::Enum> {
+	) -> Result<Option<String>, Error_Common::ErrorCommon> {
 		Ok(Hosted::Environment::Read::String("VSCODE_REMOTE_NAME")
 			.filter(|Value| !Value.is_empty()))
 	}
 
 	/// Returns the UI kind (`Desktop`).
-	async fn GetUIKind(&self) -> Result<UIKind, Error_Common::Enum> {
+	async fn GetUIKind(&self) -> Result<UIKind, Error_Common::ErrorCommon> {
 		Ok(UIKind::Desktop)
 	}
 
 	/// Returns the current log level parsed from `RUST_LOG`.
-	async fn GetLogLevel(&self) -> Result<LogLevel, Error_Common::Enum> {
+	async fn GetLogLevel(&self) -> Result<LogLevel, Error_Common::ErrorCommon> {
 		let Configured = Hosted::Environment::Read::String("RUST_LOG")
 			.unwrap_or_default()
 			.to_lowercase();
@@ -232,7 +232,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 		URI:Url,
 
 		Options:Option<Value>,
-	) -> Result<bool, Error_Common::Enum> {
+	) -> Result<bool, Error_Common::ErrorCommon> {
 		let AllowTunneling = Options
 			.as_ref()
 			.and_then(|Each| {
@@ -244,7 +244,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 
 		let Target = match AllowTunneling {
 				true => {
-					match Common::Environment::Values::Trait::AsExternalURI(
+					match Common::Environment::Values::EnvironmentValues::AsExternalURI(
 						self,
 						URI.clone(),
 					)
@@ -273,7 +273,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 			Target.as_str(),
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::ExternalServiceError {
+			Error_Common::ErrorCommon::ExternalServiceError {
 				ServiceName:"open".to_string(),
 				Description:Error,
 			}
@@ -284,7 +284,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 
 	/// Resolves `URI` through the shared tunnel/remote authority resolver,
 	/// opening a tunnel on demand when a remote loopback URI has none.
-	async fn AsExternalURI(&self, URI:Url) -> Result<Url, Error_Common::Enum> {
+	async fn AsExternalURI(&self, URI:Url) -> Result<Url, Error_Common::ErrorCommon> {
 		match crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalURI::Resolution::ResolveWithTunnel::Fn(
 			&URI, self,
 		)
@@ -292,7 +292,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 		{
 			Ok(Resolved) => Ok(Resolved),
 
-			Err(Reason) => Err(Error_Common::Enum::ExternalServiceError {
+			Err(Reason) => Err(Error_Common::ErrorCommon::ExternalServiceError {
 				ServiceName:"Tunnel".to_string(),
 
 				Description:format!("asExternalUri: {}", Reason),
@@ -305,7 +305,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeShell",
 			ListenerHandle,
@@ -319,7 +319,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeTelemetryEnabled",
 			ListenerHandle,
@@ -333,7 +333,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeLogLevel",
 			ListenerHandle,
@@ -347,7 +347,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeRemoteName",
 			ListenerHandle,
@@ -367,8 +367,8 @@ use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, sync::Once
 
 use Common::{
 	Environment::Values::DTO::{
-		LogLevel::Enum as LogLevel,
-		UIKind::Enum as UIKind,
+		LogLevel::DTOLogLevel as LogLevel,
+		UIKind::DTOUIKind as UIKind,
 	},
 	Error::Common as Error_Common,
 };

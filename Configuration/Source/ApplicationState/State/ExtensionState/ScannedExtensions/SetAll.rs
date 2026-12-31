@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::SetAll: SetAll
 
-impl Struct {
+impl ExtensionStateScannedExtensionsRow {
 	/// Sets all scanned extensions.
 	///
 	/// Default mode only: removes every existing key one at a time, then
@@ -76,8 +76,8 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ExtensionState::ScannedExtensions::Struct,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+		State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow,
 	},
 	dev_log,
 };

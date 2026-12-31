@@ -13,8 +13,8 @@ pub(crate) async fn Fn(
 
 	document_uri:&Url,
 
-	feature_type:ProviderType::Enum,
-) -> Result<Option<ProviderRegistrationDTO>, Error_Common::Enum> {
+	feature_type:ProviderType::DTOProviderType,
+) -> Result<Option<ProviderRegistrationDTO>, Error_Common::ErrorCommon> {
 	ReconcileLifecycle(Environment);
 
 	let mut Providers = Vec::new();
@@ -65,7 +65,7 @@ pub(crate) async fn Fn(
 		// `scheme` and `pattern` against the document URI.
 		if Provider.MatchesSelector(document_uri.as_str(), &LanguageID) {
 			if let Some(Kind) =
-				Lifecycle::Types::Kind::Enum::FromProvider(feature_type)
+				Lifecycle::Types::Kind::TypesKindEnum::FromProvider(feature_type)
 			{
 				Lifecycle::Registry::Lifecycle::EnsureProvider::Fn(
 					Provider.Handle,
@@ -79,7 +79,7 @@ pub(crate) async fn Fn(
 
 	#[cfg(feature = "Surface_Generated")]
 	if let Some(Resolution) = ResolveFeature(feature_type) {
-		if Resolution.Provider == "Discard" {
+		if Resolution.Body.Provider == "Discard" {
 			return Ok(None);
 		}
 
@@ -89,9 +89,9 @@ pub(crate) async fn Fn(
 			 '{}'; generated surface '{}' ({}, {})",
 			feature_type,
 			LanguageID,
-			Resolution.Surface,
-			Resolution.Provider,
-			Resolution.State
+			Resolution.Body.Member.as_str(),
+			Resolution.Body.Provider.as_str(),
+			Resolution.Body.RowState.as_str()
 		);
 
 		return Ok(None);
@@ -116,7 +116,7 @@ use Common::{
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::{
 		Language::LanguageFeatureProvider::State::LanguageIDForPath::Fn as LanguageIDForPath,
 		LanguageFeatureProvider::Lifecycle,
@@ -126,10 +126,7 @@ use crate::{
 use super::{
 	super::{
 		Native::Handle::Fn as Handle,
-		Resolution::{
-			Resolution::Struct as Resolution,
-			ResolveFeature::Fn as ResolveFeature,
-		},
+		Resolution::ResolveFeature::Fn as ResolveFeature,
 	},
 	ReconcileLifecycle::Fn as ReconcileLifecycle,
 };

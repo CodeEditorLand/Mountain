@@ -113,7 +113,7 @@ pub(crate) fn SendSync<C:Send + 'static>(Handle:&ReactorHandle<C>, Command:C) {
 
 			if Hosted::Execution::Runtime::Available() {
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 						let _ = Handle.send(Command).await;
 					},

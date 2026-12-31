@@ -26,31 +26,31 @@ use super::Gap;
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BestEffortMetrics {
 	/// Jobs accepted into a sidecar lane.
-	pub submitted:u64,
+	pub submitted:Common::Notice::ContainerCount,
 
 	/// Jobs delivered successfully to a connected sidecar.
-	pub delivered:u64,
+	pub delivered:Common::Notice::ContainerCount,
 
 	/// Jobs handed to the existing offline notification queue.
-	pub queued_offline:u64,
+	pub queued_offline:Common::Notice::ContainerCount,
 
 	/// Extra delivery attempts spent after a first failure.
-	pub retried:u64,
+	pub retried:Common::Notice::ContainerCount,
 
 	/// Jobs evicted by per-sidecar lane overflow (drop-oldest).
-	pub dropped:u64,
+	pub dropped:Common::Notice::ContainerCount,
 
 	/// Jobs that exhausted their bounded delivery attempts.
-	pub failed:u64,
+	pub failed:Common::Notice::ContainerCount,
 
 	/// Submissions refused before enqueue because no Tokio runtime exists.
-	pub degraded:u64,
+	pub degraded:Common::Notice::ContainerCount,
 
 	/// Jobs currently retained across all lanes.
-	pub pending:usize,
+	pub pending:Common::Notice::ContainerCount,
 
 	/// Gap entries evicted from the bounded gap ring.
-	pub gaps_evicted:u64,
+	pub gaps_evicted:Common::Notice::ContainerCount,
 
 	/// Retained gap entries, oldest-first.
 	pub last_gaps:Vec<Gap>,

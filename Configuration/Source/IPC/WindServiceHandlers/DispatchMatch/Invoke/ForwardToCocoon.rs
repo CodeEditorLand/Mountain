@@ -411,15 +411,15 @@ pub mod Classify {
 #[cfg(feature = "ReactorBestEffort")]
 pub mod Failure {
 	use serde_json::Value;
-	use Store::Foundation::Discard::{self, Reason::Struct as Reason};
+	use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
 
 	use super::Accounting;
 
 	/// Map a Vine forwarding error to a static reason code.
-	pub fn ReasonOf(Error:&Vine::Error::VineError::Enum) -> &'static str {
+	pub fn ReasonOf(Error:&Vine::Error::VineError::ErrorVineError) -> &'static str {
 		use Vine::Error::{
-			Delivery::Enum as Delivery,
-			VineError::Enum as VineError,
+			Delivery::ErrorDelivery as Delivery,
+			VineError::ErrorVineError as VineError,
 		};
 
 		match Error {
@@ -644,7 +644,7 @@ pub mod Deferred {
 	use std::fmt::Debug;
 
 	use serde_json::Value;
-	use Store::Foundation::Discard::{self, Reason::Struct as Reason};
+	use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
 
 	/// Build the outcome for a deferred command Cocoon rejected.
 	///
@@ -897,7 +897,7 @@ mod Test {
 
 	#[test]
 	fn vine_error_reasons_are_explicit() {
-		use Vine::Error::VineError::Enum as VineError;
+		use Vine::Error::VineError::ErrorVineError as VineError;
 
 		assert_eq!(
 			Failure::ReasonOf(&VineError::RequestTimeout {
@@ -962,7 +962,7 @@ mod Test {
 #[cfg(all(test, not(feature = "ReactorBestEffort")))]
 mod Test {
 	use serde_json::Value;
-	use Store::Foundation::Discard::{self, Reason::Struct as Reason};
+	use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
 
 	use crate::{IPC::WindServiceHandlers::Shared::Utilities, dev_log};
 

@@ -71,7 +71,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileWatcher.Unwatch" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Watcher::Trait> =
+				let provider:Arc<dyn Watcher::ContractWatcher> =
 					run_time.Environment.Require();
 
 				let Handle =
@@ -167,7 +167,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileWatcher.Unregister" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Watcher::Trait> =
+				let provider:Arc<dyn Watcher::ContractWatcher> =
 					run_time.Environment.Require();
 
 				let Handle =
@@ -232,7 +232,7 @@ pub fn Fn<R:Runtime>(
 							);
 
 								return Store::Foundation::Discard::Ack::Fn(
-								Store::Foundation::Discard::Reason::Struct::New(
+								Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 									"Effect:FileWatcher",
 								),
 							);
@@ -301,7 +301,7 @@ pub fn Fn<R:Runtime>(
 					}
 
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:FileWatcher",
 						),
 					);
@@ -384,14 +384,14 @@ pub fn Fn<R:Runtime>(
 						}
 
 						return Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:FileWatcher",
 							),
 						);
 					}
 				}
 
-				let provider:Arc<dyn Watcher::Trait> =
+				let provider:Arc<dyn Watcher::ContractWatcher> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -408,7 +408,7 @@ pub fn Fn<R:Runtime>(
 
 use std::sync::{Arc, atomic::Ordering};
 
-use Common::{Environment::Requires::Trait as _, FileSystem::Watcher};
+use Common::{Environment::Requires::EnvironmentRequires as _, FileSystem::Watcher};
 use serde_json::{Value, json};
 use tauri::Runtime;
 
@@ -420,7 +420,7 @@ use crate::{
 			Shape::StripFileURI::Fn as StripFileURI,
 			Text::StringAt::Fn as StringAt,
 		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 };
 use super::{
@@ -431,7 +431,7 @@ use super::{
 	Path::WatchResourceURI::Fn as WatchResourceURI,
 	Provider::{
 		NextProviderWatchSession::Static as NextProviderWatchSession,
-		ProviderWatch::Struct as ProviderWatch,
+		ProviderWatch::ProviderProviderWatch as ProviderWatch,
 		ProviderWatchMap::Fn as ProviderWatchMap,
 		SessionKey::Fn as SessionKey,
 	},

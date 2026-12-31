@@ -152,7 +152,7 @@ pub async fn Fn(
 									);
 
 									return Store::Foundation::Discard::Ack::Fn(
-										Store::Foundation::Discard::Reason::Struct::New(
+										Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 											"Workspace:Enter:LifecycleBeginRefused",
 										),
 									);
@@ -216,7 +216,7 @@ pub async fn Fn(
 								);
 
 								return Store::Foundation::Discard::Ack::Fn(
-									Store::Foundation::Discard::Reason::Struct::New(
+									Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 										"Workspace:Enter:LifecycleStartRefused",
 									),
 								);
@@ -359,7 +359,7 @@ pub async fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"Workspaces:EnterWorkSpace",
 		),
 	)
@@ -373,10 +373,10 @@ use tauri::{AppHandle, Manager};
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast::Fn as UpdateWorkSpaceFoldersAndBroadcast,
 	},
 	Environment::Workspace::WorkspaceProvider::ToWorkspaceFolders,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

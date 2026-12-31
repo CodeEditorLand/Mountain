@@ -51,4 +51,4 @@ fn Fn() {
 	});
 }
 
-use crate::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Struct as TerminalState;
+use crate::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState as TerminalState;

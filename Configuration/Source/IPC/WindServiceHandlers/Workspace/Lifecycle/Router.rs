@@ -79,6 +79,6 @@ use crate::{
 		},
 		Workspace::Lifecycle::LifecycleAdvancePhase::Fn as LifecycleAdvancePhase,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

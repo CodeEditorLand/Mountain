@@ -2,43 +2,45 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()` returns the generated `ProfileSnapshot` for the running binary and
-//!   the `Source` that selected it through the generated typed runtime API
-//!   (`Generated_FeatureCore::Runtime::Profile::Select`): `"environment"` when
-//!   the environment selector matched a profile from
-//!   `LAND_PROFILE`/`LandProfile`/`Profile`; `"compiled-features"` when the
-//!   compiled Cargo gates were matched against every generated `PROFILES` row
-//!   through `Common::Domain::FeatureAvailability::SelectProfile::Fn` with the
-//!   generated `Runtime::Flavor::Current` value (runtime `ProductFlavor`
-//!   override, else the selected profile flavor) as the tie-breaking flavor
-//!   hint; `"none"` when no generated profile matches.
-//! - `Ambiguous` is true only for a compiled-features selection where more than
-//!   one generated profile tied for the best match.
+//! - `Fn()` returns the canonical `Row<ProfileSelectionKind>` selection row for the running binary:
+//!   `Body.Profile` is the generated `ProfileSnapshot`, `Body.Source` is the selector that chose it
+//!   through the generated typed runtime API (`Generated_FeatureCore::Runtime::Profile::Select`):
+//!   `"environment"` when the environment selector matched a profile from
+//!   `LAND_PROFILE`/`LandProfile`/`Profile`; `"compiled-features"` when the compiled Cargo gates
+//!   were matched against every generated `PROFILES` row through
+//!   `Common::Domain::FeatureAvailability::SelectProfile::Fn` with the generated
+//!   `Runtime::Flavor::Current` value (runtime `ProductFlavor` override, else the selected profile
+//!   flavor) as the tie-breaking flavor hint; `"none"` when no generated profile matches.
+//! - `Body.Ambiguous` is true only for a compiled-features selection where more than one
+//!   generated profile tied for the best match.
 //!
 //! ## Limits
 //!
-//! - Reads the runtime environment only through the generated `Runtime`
-//!   selectors (`Runtime::Flavor::Current`); it does not read Cargo features
-//!   directly (the generated compile-time feature constants are the one gate
-//!   reader).
-//! - Selection is a snapshot: environment changes after first access do not
-//!   re-select.
+//! - Reads the runtime environment only through the generated `Runtime` selectors
+//!   (`Runtime::Flavor::Current`); it does not read Cargo features directly (the generated
+//!   compile-time feature constants are the one gate reader).
+//! - Selection is a snapshot: environment changes after first access do not re-select.
 
 use crate::Generated_FeatureCore::{ProfileSnapshot, Runtime};
 
-/// The selected profile snapshot and how it was chosen.
-#[derive(Clone, Copy, Debug)]
-pub struct Selection {
+/// Typed body of one profile selection row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SelectionFields {
 	/// The chosen generated profile snapshot, if any.
 	pub Profile:Option<&'static ProfileSnapshot>,
 
 	/// `"environment"`, `"compiled-features"` or `"none"`.
 	pub Source:&'static str,
 
-	/// Whether multiple generated profiles tied for the compiled-features
-	/// match.
+	/// Whether multiple generated profiles tied for the compiled-features match.
 	pub Ambiguous:bool,
 }
+
+/// Canonical Container subject kind for one profile selection row.
+Common::Define_Notice_Kind!(ProfileSelectionKind, "FeatureAvailabilitySelection", SelectionFields);
+
+/// The selected profile snapshot and how it was chosen: canonical `Container<ProfileSelectionKind>` row.
+pub type Selection = Common::Notice::Row<ProfileSelectionKind>;
 
 /// Selects the generated profile snapshot for the running build.
 pub fn Fn() -> Selection {
@@ -46,15 +48,23 @@ pub fn Fn() -> Selection {
 
 	match Runtime::Profile::Select(Flavor.as_deref()) {
 		Some(Selected) => {
-			Selection {
-				Profile:Some(Selected.Profile),
+			Selection::From_Body(
+				String::from("FeatureAvailabilitySelection"),
 
-				Source:Selected.Source,
+				SelectionFields {
+					Profile:Some(Selected.Profile),
 
-				Ambiguous:Selected.Ambiguous,
-			}
+					Source:Selected.Source,
+
+					Ambiguous:Selected.Ambiguous,
+				},
+			)
 		},
 
-		None => Selection { Profile:None, Source:"none", Ambiguous:false },
+		None => Selection::From_Body(
+			String::from("FeatureAvailabilitySelection"),
+
+			SelectionFields { Profile:None, Source:"none", Ambiguous:false },
+		),
 	}
 }

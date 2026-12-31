@@ -17,7 +17,7 @@
 //!   alias handles; callers clear `ProviderRegistration` in the same boundary.
 
 #[cfg(not(feature = "ReactorRegistry"))]
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Resets the provider-handle counter to `1`.
 	///
 	/// Default mode only: synchronous relaxed atomic store.
@@ -33,7 +33,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorRegistry")]
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Resets the provider-handle counter to `1` through the owning actor.
 	///
 	/// # Reactor mode
@@ -64,8 +64,8 @@ use parking_lot::Mutex;
 use tauri::Wry;
 
 use crate::{
-	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
+	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
 #[cfg(not(feature = "ReactorRegistry"))]
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

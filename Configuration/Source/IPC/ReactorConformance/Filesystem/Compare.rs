@@ -4,7 +4,7 @@
 //!
 //! - `Fn(wire, name, arguments, direct)` invokes the native handler `direct`
 //!   with a copy of `arguments`, then invokes
-//!   `ReactorCommands::Dispatch::Try::Fn(wire, arguments)`.
+//!   `CommandRuntime::Dispatch::Try::Fn::<Slice::File>(wire, arguments)`.
 //! - The check is named `"{wire}/{name}"`, belongs to `surface = wire` and
 //!   family `"FileSystem"`, and passes only when the fast path returned `Some`
 //!   of exactly the native `Result<Value, String>`.
@@ -37,7 +37,7 @@ where
 	let Native = Direct(Arguments.to_vec()).await;
 
 	let Fast =
-		crate::IPC::ReactorCommands::Dispatch::Try::Fn(Wire, Arguments).await;
+		crate::IPC::CommandRuntime::Dispatch::Try::Fn::<crate::IPC::CommandRuntime::Slice::File>(Wire, Arguments).await;
 
 	if Fast == Some(Native.clone()) {
 		Check::Passed(Name, Wire, "FileSystem")

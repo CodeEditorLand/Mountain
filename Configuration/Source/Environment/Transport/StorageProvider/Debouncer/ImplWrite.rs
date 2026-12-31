@@ -22,7 +22,7 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use async_trait::async_trait;
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
@@ -35,7 +35,7 @@ use super::{
 		MountainEnvironment::MountainEnvironment,
 		Utility,
 	},
-	CountingWriter::Struct as CountingWriter,
+	CountingWriter::DebouncerCountingWriter as CountingWriter,
 };
 use crate::dev_log;
 

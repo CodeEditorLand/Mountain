@@ -2,7 +2,7 @@
 
 /// The authored `Surface::Projection::Surfaces::Override_Rows()` layer.
 #[cfg(feature = "Surface_Override")]
-pub struct Struct;
+pub struct TileSetOverride;
 
 #[cfg(feature = "Surface_Override")]
 pub mod ImplTileSet;

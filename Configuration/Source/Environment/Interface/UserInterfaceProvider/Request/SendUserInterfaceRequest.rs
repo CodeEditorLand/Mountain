@@ -32,7 +32,7 @@ pub(crate) async fn Fn<TPayload:Serialize + Clone>(
 	EventName:&str,
 
 	Payload:TPayload,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	SendWithOrigin(
 		Environment,
 		EventName,
@@ -54,7 +54,7 @@ pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 	Payload:TPayload,
 
 	OriginValue:Common::IPC::Origin::Origin,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	let RequestIdentifier = Hosted::Identity::UUID::Mint();
 
 	let (Sender, Receiver) = tokio::sync::oneshot::channel();
@@ -99,7 +99,7 @@ pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 			.RemovePendingRequest(&RequestIdentifier)
 			.await;
 
-		return Err(Error_Common::Enum::UserInterfaceInteraction {
+		return Err(Error_Common::ErrorCommon::UserInterfaceInteraction {
 			Reason:format!(
 				"Failed to emit UI request '{}': {}",
 				EventName,
@@ -129,7 +129,7 @@ pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 				.RemovePendingRequest(&RequestIdentifier)
 				.await;
 
-			Err(Error_Common::Enum::UserInterfaceInteraction {
+			Err(Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:format!(
 					"UI response channel closed for request ID: {}",
 					RequestIdentifier
@@ -163,7 +163,7 @@ pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 				.RemovePendingRequest(&RequestIdentifier)
 				.await;
 
-			Err(Error_Common::Enum::UserInterfaceInteraction {
+			Err(Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:format!(
 					"UI request timed out for request ID: {}",
 					RequestIdentifier
@@ -199,6 +199,6 @@ use tokio::time::{Duration, timeout};
 
 use super::super::{
 	super::super::{MountainEnvironment::MountainEnvironment, Utility},
-	Types::UserInterfaceRequest::Struct as UserInterfaceRequest,
+	Types::UserInterfaceRequest::TypesUserInterfaceRequest as UserInterfaceRequest,
 };
 use crate::dev_log;

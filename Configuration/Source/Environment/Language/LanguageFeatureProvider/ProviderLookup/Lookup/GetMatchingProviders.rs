@@ -15,8 +15,8 @@ pub(crate) async fn Fn(
 
 	document_uri:&Url,
 
-	feature_type:ProviderType::Enum,
-) -> Result<Vec<ProviderRegistrationDTO>, Error_Common::Enum> {
+	feature_type:ProviderType::DTOProviderType,
+) -> Result<Vec<ProviderRegistrationDTO>, Error_Common::ErrorCommon> {
 	ReconcileLifecycle(Environment);
 
 	let mut Providers = Vec::new();
@@ -65,7 +65,7 @@ pub(crate) async fn Fn(
 
 		if Provider.MatchesSelector(document_uri.as_str(), &LanguageID) {
 			if let Some(Kind) =
-				Lifecycle::Types::Kind::Enum::FromProvider(feature_type)
+				Lifecycle::Types::Kind::TypesKindEnum::FromProvider(feature_type)
 			{
 				Lifecycle::Registry::Lifecycle::EnsureProvider::Fn(
 					Provider.Handle,
@@ -87,7 +87,7 @@ use Common::{
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::{
 		Language::LanguageFeatureProvider::State::LanguageIDForPath::Fn as LanguageIDForPath,
 		LanguageFeatureProvider::Lifecycle,

@@ -10,7 +10,7 @@
 //!   test/common/uri.test.ts` and `vs/base/common/uri.ts` (cited per check).
 //! - Windows path-spelling checks follow the vendored test's `isWindows` branch
 //!   and report `Unsupported` on other platforms.
-//! - File-service checks exercise `ReactorCommands::Dispatch::Try::Fn` for
+//! - File-service checks exercise `CommandRuntime::Dispatch::Try::Fn::<Slice::File>` for
 //!   `file:writeFile`, `file:readFile`, `file:exists`, `file:delete`,
 //!   `file:realpath`, `file:mkdir` and `file:readdir` against expectations
 //!   derived from `platform/files/test/node/diskFileSystemProvider.test.ts` and
@@ -1362,14 +1362,14 @@ fn Service_Checks() -> Vec<Check> {
 	use serde_json::Value;
 
 	use crate::IPC::{
-		ReactorCommands::Dispatch::Try::Fn as Dispatch_Try,
-		ReactorConformance::Runtime::{Run, TempDir},
+		CommandRuntime::{Dispatch::Try::Fn as Dispatch_Try, Slice},
+		ReactorConformance::Runtime::{Run, TempDirectory},
 	};
 
 	let Family = "VSCode::FileSystem";
 
 	Run(async move {
-		let Dir = TempDir::Fn("vscode-filesystem");
+		let Dir = TempDirectory::Fn("vscode-filesystem");
 
 		let Sub = Dir.join("service");
 
@@ -1384,14 +1384,14 @@ fn Service_Checks() -> Vec<Check> {
 
 		let Roundtrip_Text = Roundtrip.to_string_lossy().into_owned();
 
-		let Written = Dispatch_Try(
+		let Written = Dispatch_Try::<Slice::File>(
 			"file:writeFile",
 			&[json!(Roundtrip_Text.clone()), json!("contents")],
 		)
 		.await;
 
 		let Read =
-			Dispatch_Try("file:readFile", &[json!(Roundtrip_Text)]).await;
+			Dispatch_Try::<Slice::File>("file:readFile", &[json!(Roundtrip_Text)]).await;
 
 		Checks.push(Verify(
 			"write-then-read-roundtrip",
@@ -1429,7 +1429,7 @@ fn Service_Checks() -> Vec<Check> {
 		let Regular_Text = Regular.to_string_lossy().into_owned();
 
 		let Read_Regular =
-			Dispatch_Try("file:readFile", &[json!(Regular_Text)]).await;
+			Dispatch_Try::<Slice::File>("file:readFile", &[json!(Regular_Text)]).await;
 
 		Checks.push(Verify(
 			"reads-regular-file-bytes",
@@ -1463,13 +1463,13 @@ fn Service_Checks() -> Vec<Check> {
 		let Exists_Text = Exists_File.to_string_lossy().into_owned();
 
 		let Exists_Before =
-			Dispatch_Try("file:exists", &[json!(Exists_Text.clone())]).await;
+			Dispatch_Try::<Slice::File>("file:exists", &[json!(Exists_Text.clone())]).await;
 
 		let Deleted =
-			Dispatch_Try("file:delete", &[json!(Exists_Text.clone())]).await;
+			Dispatch_Try::<Slice::File>("file:delete", &[json!(Exists_Text.clone())]).await;
 
 		let Exists_After =
-			Dispatch_Try("file:exists", &[json!(Exists_Text)]).await;
+			Dispatch_Try::<Slice::File>("file:exists", &[json!(Exists_Text)]).await;
 
 		Checks.push(Verify(
 			"exists-true-then-false-after-delete",
@@ -1493,7 +1493,7 @@ fn Service_Checks() -> Vec<Check> {
 			Sub.join("removed-checkout").to_string_lossy().into_owned();
 
 		let Realpath =
-			Dispatch_Try("file:realpath", &[json!(Missing_Text)]).await;
+			Dispatch_Try::<Slice::File>("file:realpath", &[json!(Missing_Text)]).await;
 
 		Checks.push(Verify(
 			"missing-path-is-an-error",
@@ -1519,7 +1519,7 @@ fn Service_Checks() -> Vec<Check> {
 
 		let Nested = Root.join("child");
 
-		let Mkdir = Dispatch_Try(
+		let Mkdir = Dispatch_Try::<Slice::File>(
 			"file:mkdir",
 			&[json!(Nested.to_string_lossy().into_owned())],
 		)
@@ -1528,7 +1528,7 @@ fn Service_Checks() -> Vec<Check> {
 		std::fs::write(Root.join("a.txt"), b"a")
 			.expect("write readdir fixture");
 
-		let Listed = Dispatch_Try(
+		let Listed = Dispatch_Try::<Slice::File>(
 			"file:readdir",
 			&[json!(Root.to_string_lossy().into_owned())],
 		)

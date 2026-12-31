@@ -7,7 +7,7 @@ pub mod DecryptMessage;
 pub mod RotateKeys;
 
 /// AES-256-GCM and HMAC-SHA256 channel for IPC messages.
-pub struct Struct {
+pub struct SecuritySecureMessageChannel {
 	/// AES-256-GCM key used to seal and open messages.
 	pub(in crate::IPC::TauriIPCServer) encryption_key:LessSafeKey,
 
@@ -38,10 +38,10 @@ use tokio::{
 use crate::{
 	IPC::TauriIPCServer::{
 		Security::{
-			EncryptedMessage::Struct as EncryptedMessage,
-			SecureMessageChannel::Struct as SecureMessageChannel,
+			EncryptedMessage::SecurityEncryptedMessage as EncryptedMessage,
+			SecureMessageChannel::SecuritySecureMessageChannel as SecureMessageChannel,
 		},
-		Server::TauriIPCMessage::Struct as TauriIPCMessage,
+		Server::TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage,
 	},
 	dev_log,
 };

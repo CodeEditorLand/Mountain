@@ -25,64 +25,64 @@ pub struct Metrics {
 
 	/// New flights accepted (admitted or queued); duplicate callers are
 	/// counted as `coalesced`, not as new submissions.
-	pub submitted:u64,
+	pub submitted:Common::Notice::ContainerCount,
 
 	/// Duplicate callers coalesced onto an active or queued flight.
-	pub coalesced:u64,
+	pub coalesced:Common::Notice::ContainerCount,
 
 	/// Flights placed in the bounded FIFO queue.
-	pub queued:u64,
+	pub queued:Common::Notice::ContainerCount,
 
 	/// Flights admitted to the prepare/download operation pool.
-	pub admitted:u64,
+	pub admitted:Common::Notice::ContainerCount,
 
 	/// Settlements with `Outcome::Delivered`.
-	pub completed:u64,
+	pub completed:Common::Notice::ContainerCount,
 
 	/// Settlements with `Outcome::Failed`.
-	pub failed:u64,
+	pub failed:Common::Notice::ContainerCount,
 
 	/// Settlements with `Outcome::Degraded`.
-	pub degraded:u64,
+	pub degraded:Common::Notice::ContainerCount,
 
 	/// Settlements with `Outcome::Gap` (for example a queued flight that could
 	/// not be admitted because the runtime closed).
-	pub gaps:u64,
+	pub gaps:Common::Notice::ContainerCount,
 
 	/// Settlements with `Outcome::Cancelled`.
-	pub cancelled:u64,
+	pub cancelled:Common::Notice::ContainerCount,
 
 	/// Settlements with `Outcome::TimedOut`.
-	pub timed_out:u64,
+	pub timed_out:Common::Notice::ContainerCount,
 
 	/// Completions rejected by the owner as stale (unknown or already
 	/// settled request key).
-	pub stale:u64,
+	pub stale:Common::Notice::ContainerCount,
 
 	/// Submissions refused because the prepare pool and queue were full.
-	pub rejected_queue_full:u64,
+	pub rejected_queue_full:Common::Notice::ContainerCount,
 
 	/// Duplicate callers refused because the per-flight waiter bound was
 	/// reached.
-	pub rejected_waiters:u64,
+	pub rejected_waiters:Common::Notice::ContainerCount,
 
 	/// Submissions refused because the runtime was closed.
-	pub rejected_closed:u64,
+	pub rejected_closed:Common::Notice::ContainerCount,
 
 	/// Submissions refused by `Operations` admission itself (defensive; the
 	/// permit pool is sized for the prepare and commit bounds together).
-	pub rejected_admission:u64,
+	pub rejected_admission:Common::Notice::ContainerCount,
 
 	/// Commit operations admitted after a successful prepare.
-	pub commits_started:u64,
+	pub commits_started:Common::Notice::ContainerCount,
 
 	/// Commits that could not be admitted or returned an unexpected payload.
-	pub commit_failures:u64,
+	pub commit_failures:Common::Notice::ContainerCount,
 
 	/// Cancellation requests that arrived while a commit was already running
 	/// and were therefore deferred to the running commit.
-	pub deferred_cancels:u64,
+	pub deferred_cancels:Common::Notice::ContainerCount,
 
 	/// Ledger entries evicted because the bounded ring was full.
-	pub ledger_dropped:u64,
+	pub ledger_dropped:Common::Notice::ContainerCount,
 }

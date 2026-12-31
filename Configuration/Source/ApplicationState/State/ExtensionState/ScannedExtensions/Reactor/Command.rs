@@ -3,7 +3,7 @@
 
 use tokio::sync::oneshot;
 
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO;
 
 /// Typed commands accepted by the scanned extensions reactor.
 pub enum Command {

@@ -2,7 +2,7 @@
 
 /// Per-panel runtime state that is not part of the serialisable panel DTO.
 #[derive(Clone, Default)]
-pub struct Struct {
+pub struct WebviewsWebviewRuntime {
 	/// Panel handle this runtime entry belongs to.
 	pub Handle:String,
 
@@ -31,8 +31,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-		State::FeatureState::Surface::Webviews::WebviewPerformance::Struct as WebviewPerformance,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewPerformance::WebviewsWebviewPerformance as WebviewPerformance,
 	},
 	dev_log,
 };

@@ -1,8 +1,8 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::BridgeFailure: leaf
 
 /// Maps a bridge error string to a typed Common error.
-pub(crate) fn Fn(Reason:String) -> Error_Common::Enum {
-	Error_Common::Enum::IPCError { Description:Reason }
+pub(crate) fn Fn(Reason:String) -> Error_Common::ErrorCommon {
+	Error_Common::ErrorCommon::IPCError { Description:Reason }
 }
 
 use std::path::PathBuf;

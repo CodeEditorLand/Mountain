@@ -3,7 +3,7 @@
 /// Collects the stored MCP server definitions (objects carrying a `launch`)
 /// in registry order for `$onDidChangeMcpServerDefinitions`.
 pub(crate) fn Fn(
-	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct,
+	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState,
 ) -> Vec<Value> {
 	let mut Definitions = Vec::new();
 

@@ -27,7 +27,7 @@ pub fn Route(
 	match Command {
 		"playwright:__initialize" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Playwright:Initialized",
 				),
 			))
@@ -35,7 +35,7 @@ pub fn Route(
 
 		"playwright:click" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Playwright:Clicked",
 				),
 			))
@@ -43,7 +43,7 @@ pub fn Route(
 
 		"playwright:hover" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Playwright:Hovered",
 				),
 			))
@@ -51,7 +51,7 @@ pub fn Route(
 
 		"playwright:drag" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Playwright:Dragged",
 				),
 			))
@@ -59,7 +59,7 @@ pub fn Route(
 
 		"playwright:fill" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Playwright:Filled",
 				),
 			))
@@ -67,7 +67,7 @@ pub fn Route(
 
 		"playwright:select" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Playwright:Selected",
 				),
 			))
@@ -75,7 +75,7 @@ pub fn Route(
 
 		"playwright:screenshot" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Playwright:Screenshot",
 				),
 			))
@@ -83,7 +83,7 @@ pub fn Route(
 
 		"playwright:snapshot" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Playwright:Snapshot",
 				),
 			))
@@ -91,7 +91,7 @@ pub fn Route(
 
 		"playwright:evaluate" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Playwright:Evaluate",
 				),
 			))

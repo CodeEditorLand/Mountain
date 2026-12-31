@@ -10,7 +10,7 @@
 //!   with previous snapshots.
 
 /// Immutable output channels snapshot keyed by channel id.
-pub type Type =
+pub type ReactorSnapshotTypeType =
 	bbtree::unsync::BBTreeMap<String, std::sync::Arc<OutputChannelStateDTO>>;
 
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO;

@@ -71,10 +71,10 @@ pub(crate) async fn Fn(
 		.get(&change.document_id)
 		.cloned();
 
-	let Reader:std::sync::Arc<dyn Common::FileSystem::Reader::Trait> =
+	let Reader:std::sync::Arc<dyn Common::FileSystem::Reader::ContractReader> =
 		Sync.runtime.Environment.Require();
 
-	let Writer:std::sync::Arc<dyn Common::FileSystem::Writer::Trait> =
+	let Writer:std::sync::Arc<dyn Common::FileSystem::Writer::ContractWriter> =
 		Sync.runtime.Environment.Require();
 
 	let NewContent:Option<String> = match Document.as_ref() {
@@ -252,10 +252,10 @@ pub(crate) async fn Fn(
 		State.synchronized_documents.get(&change.document_id).cloned()
 	});
 
-	let Reader:std::sync::Arc<dyn Common::FileSystem::Reader::Trait> =
+	let Reader:std::sync::Arc<dyn Common::FileSystem::Reader::ContractReader> =
 		Sync.runtime.Environment.Require();
 
-	let Writer:std::sync::Arc<dyn Common::FileSystem::Writer::Trait> =
+	let Writer:std::sync::Arc<dyn Common::FileSystem::Writer::ContractWriter> =
 		Sync.runtime.Environment.Require();
 
 	let NewContent:Option<String> = match Document.as_ref() {
@@ -381,18 +381,18 @@ pub(crate) async fn Fn(
 use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, path::PathBuf, time::SystemTime};
 
 use Common::{
-	Environment::Requires::Trait as _,
-	FileSystem::{Reader::Trait as _, Writer::Trait as _},
+	Environment::Requires::EnvironmentRequires as _,
+	FileSystem::{Reader::ContractReader as _, Writer::ContractWriter as _},
 };
 
 use crate::{
 	IPC::WindAdvancedSync::{
 		Document::{
-			ChangeType::Enum as ChangeType,
-			DocumentChange::Struct as DocumentChange,
-			SyncState::Enum as SyncState,
+			ChangeType::DocumentChangeType as ChangeType,
+			DocumentChange::DocumentDocumentChange as DocumentChange,
+			SyncState::DocumentSyncState as SyncState,
 		},
-		UI::WindAdvancedSync::Struct as WindAdvancedSync,
+		UI::WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 	},
 	dev_log,
 };

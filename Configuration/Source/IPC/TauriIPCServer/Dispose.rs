@@ -52,5 +52,5 @@ pub(crate) fn Fn(Server:&TauriIPCServer) -> Result<(), String> {
 
 use std::sync::atomic::Ordering;
 
-use super::super::Server::TauriIPCServer::Struct as TauriIPCServer;
+use super::super::Server::TauriIPCServer::ServerTauriIPCServer as TauriIPCServer;
 use crate::dev_log;

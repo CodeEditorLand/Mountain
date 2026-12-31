@@ -1,13 +1,13 @@
 //! # LibraryMountain::RPC::Service::Telemetry::TelemetryService::RecordSpan: record a span
 
-impl Struct {
+impl TelemetryTelemetryService {
 	/// Records one trace span when the gate is open.
 	///
 	/// With the `Telemetry` feature and a non-negative `start_time` the span
 	/// is forwarded to the `Diagnostics::Emit::EmitSpan` OTLP pipe. The DTO
 	/// timestamps are Unix-epoch nanoseconds; `end_time` is carried as an
 	/// attribute because the emitter stamps the completion time itself.
-	pub fn RecordSpan(&self, Span:&TraceSpan::Struct) {
+	pub fn RecordSpan(&self, Span:&TraceSpan::TelemetryTraceSpan) {
 		if !self.Enabled {
 			return;
 		}
@@ -49,4 +49,4 @@ impl Struct {
 }
 
 use crate::dev_log;
-use super::{super::TraceSpan, Struct};
+use super::{super::TraceSpan, TelemetryTelemetryService};

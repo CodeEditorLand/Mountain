@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::SetDebugConfigurationProviderCapabilities: SetDebugConfigurationProviderCapabilities
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Updates the provider capability flags recorded at registration time.
 	pub fn SetDebugConfigurationProviderCapabilities(
 		&self,
@@ -25,13 +25,13 @@ impl Struct {
 				)
 			})?;
 
-		Registration.HasProvideMethod = has_provide;
+		Registration.Body.HasProvideMethod = has_provide;
 
-		Registration.HasResolveMethod = has_resolve;
+		Registration.Body.HasResolveMethod = has_resolve;
 
-		Registration.HasResolve2Method = has_resolve2;
+		Registration.Body.HasResolve2Method = has_resolve2;
 
-		let ProviderHandle = Registration.ProviderHandle;
+		let ProviderHandle = Registration.Body.ProviderHandle;
 
 		let _ = self
 			.DebugConfigurationProviders
@@ -44,12 +44,12 @@ impl Struct {
 			let mut Updated = false;
 
 			for Provider in &mut Providers {
-				if Provider.ProviderHandle == ProviderHandle {
-					Provider.HasProvideMethod = has_provide;
+				if Provider.Body.ProviderHandle == ProviderHandle {
+					Provider.Body.HasProvideMethod = has_provide;
 
-					Provider.HasResolveMethod = has_resolve;
+					Provider.Body.HasResolveMethod = has_resolve;
 
-					Provider.HasResolve2Method = has_resolve2;
+					Provider.Body.HasResolve2Method = has_resolve2;
 
 					Updated = true;
 				}
@@ -57,11 +57,11 @@ impl Struct {
 
 			if !Updated {
 				if let Some(Last) = Providers.last_mut() {
-					Last.HasProvideMethod = has_provide;
+					Last.Body.HasProvideMethod = has_provide;
 
-					Last.HasResolveMethod = has_resolve;
+					Last.Body.HasResolveMethod = has_resolve;
 
-					Last.HasResolve2Method = has_resolve2;
+					Last.Body.HasResolve2Method = has_resolve2;
 				}
 			}
 
@@ -75,7 +75,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Updates the provider capability flags recorded at registration time.
 	pub async fn SetDebugConfigurationProviderCapabilities(
 		&self,
@@ -107,6 +107,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

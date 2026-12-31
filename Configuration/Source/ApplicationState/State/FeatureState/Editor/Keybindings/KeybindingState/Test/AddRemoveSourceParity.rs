@@ -116,4 +116,4 @@ fn Fn() {
 	assert_eq!(State.GetRevision(), 9);
 }
 
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct as KeybindingState;
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow as KeybindingState;

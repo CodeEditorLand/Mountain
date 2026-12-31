@@ -2,10 +2,10 @@
 
 /// Normalizes the ext-host `filters` map/array and the DTO `filterList` into
 /// `FileFilter` entries.
-pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::Struct>> {
+pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::DTOFileFilter>> {
 	let Raw = Options.get("filters").or_else(|| Options.get("filterList"))?;
 
-	let mut Filters:Vec<FileFilter::Struct> = Vec::new();
+	let mut Filters:Vec<FileFilter::DTOFileFilter> = Vec::new();
 
 	match Raw {
 		Value::Object(Map) => {
@@ -23,7 +23,7 @@ pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::Struct>> {
 					.unwrap_or_default();
 
 				if !ExtensionList.is_empty() {
-					Filters.push(FileFilter::Struct {
+					Filters.push(FileFilter::DTOFileFilter {
 						Name:Name.clone(),
 
 						ExtensionList,
@@ -58,7 +58,7 @@ pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::Struct>> {
 					.unwrap_or_default();
 
 				if !ExtensionList.is_empty() {
-					Filters.push(FileFilter::Struct { Name, ExtensionList });
+					Filters.push(FileFilter::DTOFileFilter { Name, ExtensionList });
 				}
 			}
 		},

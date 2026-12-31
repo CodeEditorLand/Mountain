@@ -9,7 +9,7 @@ impl MountainEnvironment {
 		&self,
 
 		RunIdentifier:&str,
-	) -> TestRunStatus::Enum {
+	) -> TestRunStatus::TestProviderTestRunStatusEnumType {
 		#[cfg(not(feature = "ReactorTestProvider"))]
 		let TestRunRecord = self
 			.ApplicationState
@@ -30,28 +30,28 @@ impl MountainEnvironment {
 		match TestRunRecord {
 			Some(TestRunRecord) => {
 				if TestRunRecord.Results.is_empty() {
-					TestRunStatus::Enum::Passed
+					TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 				} else {
 					let HasFailed = TestRunRecord
 						.Results
 						.values()
-						.any(|R| R.Status == TestRunStatus::Enum::Failed);
+						.any(|R| R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Failed);
 
 					if TestRunRecord
 						.Results
 						.values()
-						.any(|R| R.Status == TestRunStatus::Enum::Errored)
+						.any(|R| R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Errored)
 					{
-						TestRunStatus::Enum::Errored
+						TestRunStatus::TestProviderTestRunStatusEnumType::Errored
 					} else if HasFailed {
-						TestRunStatus::Enum::Failed
+						TestRunStatus::TestProviderTestRunStatusEnumType::Failed
 					} else {
-						TestRunStatus::Enum::Passed
+						TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 					}
 				}
 			},
 
-			None => TestRunStatus::Enum::Errored,
+			None => TestRunStatus::TestProviderTestRunStatusEnumType::Errored,
 		}
 	}
 }
@@ -59,11 +59,11 @@ impl MountainEnvironment {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	Testing,
-	Testing::Trait as _,
+	Testing::QualityTesting as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -77,6 +77,6 @@ use super::super::super::super::{
 	TestRunStatus,
 };
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

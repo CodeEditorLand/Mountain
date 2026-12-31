@@ -78,9 +78,9 @@
 /// Workspace state containing all workspace-related fields.
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 #[derive(Clone)]
-pub struct Struct {
+pub struct WorkspaceStateWorkspaceStateRow {
 	/// Workspace record behind one mutex.
-	Inner:Arc<Mutex<Workspace::Struct>>,
+	Inner:Arc<Mutex<Workspace::WorkspaceStateWorkspace>>,
 
 	/// Workspace trust status (security).
 	IsTrusted:Arc<AtomicBool>,
@@ -92,7 +92,7 @@ pub struct Struct {
 /// workspace-state reactor that solely owns the aggregate.
 #[cfg(feature = "ReactorWorkspaceState")]
 #[derive(Clone)]
-pub struct Struct {
+pub struct WorkspaceStateWorkspaceStateRow {
 	/// Handle to the workspace-state reactor.
 	Handle:Reactor::Handle::Handle,
 }
@@ -148,8 +148,8 @@ use parking_lot::Mutex;
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 use crate::{
 	ApplicationState::DTO::{
-		Surface::WindowStateDTO::Struct as WindowStateDTO,
-		Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+		Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	},
 	dev_log,
 };

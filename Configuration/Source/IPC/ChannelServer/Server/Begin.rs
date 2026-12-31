@@ -1,6 +1,6 @@
 /// What `Begin` wants the caller to do next.
 #[derive(Clone, Debug, PartialEq)]
-pub enum Enum {
+pub enum ServerBegin {
 	/// Reply to the renderer with these exact frame bytes.
 	Reply(Vec<u8>),
 
@@ -33,9 +33,9 @@ use serde_json::Value;
 use crate::IPC::ChannelServer::{
 	Protocol::{
 		self,
-		Shape::{Frame::Enum as Frame, RequestType, ResponseType},
+		Shape::{Frame::ShapeFrame as Frame, RequestType, ResponseType},
 	},
 	Registry,
-	Server::{Begin::Enum as Begin, CallKind::Enum as CallKind},
+	Server::{Begin::ServerBegin as Begin, CallKind::ServerCallKind as CallKind},
 	VQL,
 };

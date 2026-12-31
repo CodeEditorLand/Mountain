@@ -4,7 +4,7 @@ use crate::Generated::RPC::{Dispatch as Dispatch_Row, Gap, Handler};
 
 /// Result of classifying one RPC surface against the generated tables.
 #[derive(Clone, Copy, Debug)]
-pub enum Enum {
+pub enum DispatchOutcomeEnum {
 	/// A generated handler row serves the surface.
 	Handler {
 		/// Shape-level handler row from `HANDLERS`.

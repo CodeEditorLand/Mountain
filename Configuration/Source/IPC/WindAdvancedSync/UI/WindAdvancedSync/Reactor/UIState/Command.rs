@@ -2,7 +2,7 @@
 
 use tokio::sync::oneshot;
 
-use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::Struct as UIStateSynchronization;
+use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization;
 
 /// Typed commands accepted by the UI-state reactor.
 pub enum Command {

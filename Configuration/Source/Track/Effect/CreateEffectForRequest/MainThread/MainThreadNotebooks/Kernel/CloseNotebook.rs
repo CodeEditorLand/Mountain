@@ -132,7 +132,7 @@ pub async fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"Effect:MainThreadNotebooks:CloseNotebook",
 		),
 	)
@@ -144,7 +144,7 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 use Common::IPC::SkyEvent;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
 use super::super::super::super::Utilities::{
 	KeyText::Fn as KeyText,
 	ValueAt::Fn as ValueAt,

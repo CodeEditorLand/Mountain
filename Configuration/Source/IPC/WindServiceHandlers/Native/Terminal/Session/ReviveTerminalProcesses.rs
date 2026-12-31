@@ -46,7 +46,7 @@ pub async fn Fn(
 				);
 
 				return Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Terminal:ReviveTerminalProcesses",
 					),
 				);
@@ -55,7 +55,7 @@ pub async fn Fn(
 
 	if States.is_empty() {
 		return Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"Terminal:ReviveTerminalProcesses",
 			),
 		);
@@ -243,7 +243,7 @@ pub async fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"Terminal:ReviveTerminalProcesses",
 		),
 	)
@@ -251,10 +251,10 @@ pub async fn Fn(
 
 use std::sync::Arc;
 
-use Common::Services::Surface::Terminal::Provider::Trait as _;
+use Common::Services::Surface::Terminal::Provider::TerminalProviderTrait as _;
 use serde_json::{Value, json};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

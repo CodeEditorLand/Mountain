@@ -9,7 +9,7 @@ use ::Reactor::{
 use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 
-use super::{Command::Command, Snapshot::Type as SnapshotMap};
+use super::{Command::Command, Snapshot::ReactorMementoSnapshotType as SnapshotMap};
 
 /// Typed reactor that solely owns one memento scope's map.
 ///

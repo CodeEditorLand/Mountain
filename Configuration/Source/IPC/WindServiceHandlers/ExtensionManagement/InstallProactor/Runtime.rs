@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Runtime::New(Config)` spawns one `InstallProactor` through
+//! - `Runtime::New(Configuration)` spawns one `InstallProactor` through
 //!   `Reactor::Actor::spawn_proactor` on the current Tokio runtime, binds an
 //!   `Operations<Reply, Failure>` handle to the actor's bounded completion
 //!   mailbox with `max_in_flight + commit_capacity` permits plus
@@ -11,7 +11,7 @@
 //!   handle.
 //! - `Runtime::Shared()` builds the process-wide runtime once behind
 //!   `OnceLock`, entered on the dedicated shared Tokio runtime
-//!   (`Shared::Get()`), configured from `Config::From_Env()`.
+//!   (`Shared::Get()`), configured from `Configuration::From_Env()`.
 //! - `Runtime::Enabled()` reads the runtime activation gate
 //!   `LAND_EXTENSION_INSTALL_PROACTOR` (`1`/`true`/`on`/`yes`, trimmed and
 //!   case-insensitive); every other value or an unset variable keeps the legacy
@@ -34,7 +34,7 @@
 //!   commits running, returning the typed `CancelReport`; `Shutdown()` marks
 //!   the runtime closed and then cancels everything cancellable.
 //! - `Snapshot()`, `Subscribe()`, `Metrics()`, `Ledger()`, `Completions()`,
-//!   `In_Flight()`, `Max_In_Flight()`, `Config()` and `Is_Closed()` are the
+//!   `In_Flight()`, `Max_In_Flight()`, `Configuration()` and `Is_Closed()` are the
 //!   read-only observation surface; readers never take the coordinator lock for
 //!   `Snapshot`/`Subscribe`.
 //!
@@ -62,7 +62,7 @@ use Reactor::{Actor::spawn_proactor, Operation::Operations, RequestKey};
 use tokio::sync::{broadcast, oneshot, watch};
 
 use super::{
-	Config::Config,
+	Config::Configuration,
 	Event::{CompletionEvent, LedgerEntry, Snapshot},
 	Key::FlightKey,
 	Metrics::Metrics,
@@ -116,12 +116,12 @@ pub struct Runtime {
 	shared:Arc<Shared_State>,
 
 	/// Sanitized configuration this runtime was built with.
-	config:Config,
+	config:Configuration,
 }
 
 impl Runtime {
 	/// Build a runtime on the current Tokio runtime context.
-	pub fn New(config:Config) -> Self {
+	pub fn New(config:Configuration) -> Self {
 		let config = config.Sanitized();
 
 		let (completions, _) = broadcast::channel(config.completion_capacity);
@@ -176,7 +176,7 @@ impl Runtime {
 		SHARED.get_or_init(|| {
 			let _guard = Shared::Get().enter();
 
-			Self::New(Config::From_Env())
+			Self::New(Configuration::From_Env())
 		})
 	}
 
@@ -203,7 +203,7 @@ impl Runtime {
 		let mut coordinator = Lock(&self.shared);
 
 		if coordinator.closed {
-			coordinator.counters.rejected_closed += 1;
+			coordinator.counters.rejected_closed += Common::Notice::ContainerCount::One();
 
 			coordinator.Publish(&self.shared.latest);
 
@@ -221,7 +221,7 @@ impl Runtime {
 				.unwrap_or(false);
 
 			if full {
-				coordinator.counters.rejected_waiters += 1;
+				coordinator.counters.rejected_waiters += Common::Notice::ContainerCount::One();
 
 				coordinator.Publish(&self.shared.latest);
 
@@ -243,7 +243,7 @@ impl Runtime {
 				flight.request
 			};
 
-			coordinator.counters.coalesced += 1;
+			coordinator.counters.coalesced += Common::Notice::ContainerCount::One();
 
 			coordinator.Publish(&self.shared.latest);
 
@@ -266,7 +266,7 @@ impl Runtime {
 				.unwrap_or(false);
 
 			if full {
-				coordinator.counters.rejected_waiters += 1;
+				coordinator.counters.rejected_waiters += Common::Notice::ContainerCount::One();
 
 				coordinator.Publish(&self.shared.latest);
 
@@ -281,7 +281,7 @@ impl Runtime {
 				flight.coalesced += 1;
 			}
 
-			coordinator.counters.coalesced += 1;
+			coordinator.counters.coalesced += Common::Notice::ContainerCount::One();
 
 			coordinator.Publish(&self.shared.latest);
 
@@ -310,7 +310,7 @@ impl Runtime {
 				},
 
 				Err(outcome) => {
-					coordinator.counters.rejected_admission += 1;
+					coordinator.counters.rejected_admission += Common::Notice::ContainerCount::One();
 
 					coordinator.Publish(&self.shared.latest);
 
@@ -320,7 +320,7 @@ impl Runtime {
 		}
 
 		if coordinator.queue.len() >= self.config.max_queue {
-			coordinator.counters.rejected_queue_full += 1;
+			coordinator.counters.rejected_queue_full += Common::Notice::ContainerCount::One();
 
 			coordinator.Publish(&self.shared.latest);
 
@@ -337,9 +337,9 @@ impl Runtime {
 
 		coordinator.queue.push_back(flight);
 
-		coordinator.counters.submitted += 1;
+		coordinator.counters.submitted += Common::Notice::ContainerCount::One();
 
-		coordinator.counters.queued += 1;
+		coordinator.counters.queued += Common::Notice::ContainerCount::One();
 
 		coordinator.Publish(&self.shared.latest);
 
@@ -361,7 +361,7 @@ impl Runtime {
 
 			match active_state {
 				Some((Stage::Committing, ..)) => {
-					coordinator.counters.deferred_cancels += 1;
+					coordinator.counters.deferred_cancels += Common::Notice::ContainerCount::One();
 
 					coordinator.Publish(&self.shared.latest);
 
@@ -467,7 +467,7 @@ impl Runtime {
 					},
 
 					Stage::Committing => {
-						coordinator.counters.deferred_cancels += 1;
+						coordinator.counters.deferred_cancels += Common::Notice::ContainerCount::One();
 
 						report.commits_left_running += 1;
 					},
@@ -524,7 +524,7 @@ impl Runtime {
 	}
 
 	/// Sanitized configuration this runtime was built with.
-	pub fn Config(&self) -> &Config { &self.config }
+	pub fn Config(&self) -> &Configuration { &self.config }
 
 	/// Newest published immutable snapshot.
 	pub fn Snapshot(&self) -> Arc<Snapshot> {

@@ -6,7 +6,7 @@
 /// wall-clock gap larger than 45 s that the monotonic clock did not see (the
 /// host slept between ticks).
 pub(crate) async fn Fn(
-	State:Arc<crate::ApplicationState::State::ApplicationState::Struct>,
+	State:Arc<crate::ApplicationState::State::ApplicationState::StateApplicationState>,
 ) {
 	Register();
 

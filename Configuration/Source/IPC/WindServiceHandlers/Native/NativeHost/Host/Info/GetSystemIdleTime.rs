@@ -165,21 +165,21 @@ mod X11 {
 		pub event_mask:c_ulong,
 	}
 
-	type OpenDisplayFn = unsafe extern "C" fn(*const c_char) -> *mut c_void;
+	type OpenDisplayFunction = unsafe extern "C" fn(*const c_char) -> *mut c_void;
 
-	type DefaultRootWindowFn = unsafe extern "C" fn(*mut c_void) -> c_ulong;
+	type DefaultRootWindowFunction = unsafe extern "C" fn(*mut c_void) -> c_ulong;
 
-	type AllocInfoFn = unsafe extern "C" fn() -> *mut ScreenSaverInfo;
+	type AllocInfoFunction = unsafe extern "C" fn() -> *mut ScreenSaverInfo;
 
-	type QueryInfoFn = unsafe extern "C" fn(
+	type QueryInfoFunction = unsafe extern "C" fn(
 		*mut c_void,
 		c_ulong,
 		*mut ScreenSaverInfo,
 	) -> c_int;
 
-	type CloseDisplayFn = unsafe extern "C" fn(*mut c_void) -> c_int;
+	type CloseDisplayFunction = unsafe extern "C" fn(*mut c_void) -> c_int;
 
-	type FreeFn = unsafe extern "C" fn(*mut c_void);
+	type FreeFunction = unsafe extern "C" fn(*mut c_void);
 
 	#[link(name = "dl")]
 	unsafe extern "C" {
@@ -225,23 +225,23 @@ mod X11 {
 	/// `X11` and `Xss` must be live handles returned by `dlopen`.
 	unsafe fn Probe(X11:*mut c_void, Xss:*mut c_void) -> Option<u64> {
 		unsafe {
-			let Open:Option<OpenDisplayFn> =
+			let Open:Option<OpenDisplayFunction> =
 				std::mem::transmute(dlsym(X11, c"XOpenDisplay".as_ptr()));
 
-			let Root:Option<DefaultRootWindowFn> =
+			let Root:Option<DefaultRootWindowFunction> =
 				std::mem::transmute(dlsym(X11, c"XDefaultRootWindow".as_ptr()));
 
-			let Alloc:Option<AllocInfoFn> = std::mem::transmute(dlsym(
+			let Alloc:Option<AllocInfoFunction> = std::mem::transmute(dlsym(
 				Xss,
 				c"XScreenSaverAllocInfo".as_ptr(),
 			));
 
-			let Query:Option<QueryInfoFn> = std::mem::transmute(dlsym(
+			let Query:Option<QueryInfoFunction> = std::mem::transmute(dlsym(
 				Xss,
 				c"XScreenSaverQueryInfo".as_ptr(),
 			));
 
-			let Close:Option<CloseDisplayFn> =
+			let Close:Option<CloseDisplayFunction> =
 				std::mem::transmute(dlsym(X11, c"XCloseDisplay".as_ptr()));
 
 			let (
@@ -252,7 +252,7 @@ mod X11 {
 				Some(Close),
 				Some(Free),
 			) = (Open, Root, Alloc, Query, Close, {
-				let Eliminated:Option<FreeFn> =
+				let Eliminated:Option<FreeFunction> =
 					std::mem::transmute(dlsym(X11, c"XFree".as_ptr()));
 				Eliminated
 			})

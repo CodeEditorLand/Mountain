@@ -37,7 +37,7 @@ pub async fn Fn(
 
 	if Lifecycle.GetPhase() >= RequestedPhase {
 		return Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"UI:LifecycleWhenPhase",
 			),
 		);
@@ -57,7 +57,7 @@ pub async fn Fn(
 	.await;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New(
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"UI:LifecycleWhenPhase",
 		),
 	)
@@ -69,5 +69,5 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgU64Or::Fn as ArgU64Or,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

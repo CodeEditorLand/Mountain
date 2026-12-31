@@ -116,7 +116,7 @@ use crate::{
 			DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier,
 		},
 		State::Registry::Const as Registry,
-		Types::Registration::Struct as Registration,
+		Types::Registration::TypesRegistration as Registration,
 	},
 	dev_log,
 };

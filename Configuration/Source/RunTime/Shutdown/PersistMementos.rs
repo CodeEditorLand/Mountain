@@ -73,7 +73,7 @@ pub async fn Fn(AppState:&ApplicationState) {
 use crate::{
 	ApplicationState::{
 		Internal::Persistence::MementoStore,
-		State::ApplicationState::Struct as ApplicationState,
+		State::ApplicationState::StateApplicationState as ApplicationState,
 	},
 	dev_log,
 };

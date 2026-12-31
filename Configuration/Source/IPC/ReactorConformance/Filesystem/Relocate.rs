@@ -21,11 +21,11 @@
 use Reactor::Conformance::Check;
 use serde_json::json;
 
-use super::{super::Runtime::TempDir, Detached};
+use super::{super::Runtime::TempDirectory, Detached};
 
 /// Builds every rename/move check for `Wire` under `Sub`.
 pub(super) async fn Rename_Cases(
-	Dir:&TempDir,
+	Dir:&TempDirectory,
 
 	Wire:&str,
 
@@ -295,7 +295,7 @@ pub(super) async fn Rename_Cases(
 
 /// Builds every copy/clone check for `Wire` under `Sub`.
 pub(super) async fn Copy_Cases(
-	Dir:&TempDir,
+	Dir:&TempDirectory,
 
 	Wire:&str,
 

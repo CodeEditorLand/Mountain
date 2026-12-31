@@ -9,7 +9,7 @@ fn Fn() {
 	)
 	.expect("the fixture must parse");
 
-	let Rows:Vec<Provider::Struct> = M!(Take_Ok(
+	let Rows:Vec<Provider::ModelProvider> = M!(Take_Ok(
 		Table::Fn::Fn(&File),
 		Each,
 		Each,

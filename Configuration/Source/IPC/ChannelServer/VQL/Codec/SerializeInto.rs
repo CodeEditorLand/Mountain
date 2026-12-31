@@ -57,5 +57,5 @@ pub(in crate::IPC::ChannelServer::VQL) fn Fn(Out:&mut Vec<u8>, Value:&Value) {
 
 use crate::IPC::ChannelServer::VQL::{
 	Codec::WriteVarint::Fn as Write_Varint,
-	Model::{DataType, Value::Enum as Value},
+	Model::{DataType, Value::ModelValueEnum as Value},
 };

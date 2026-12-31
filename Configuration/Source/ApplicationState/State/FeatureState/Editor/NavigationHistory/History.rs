@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::History: History
 
 /// The history entries and the active cursor, read and moved together.
-pub(crate) struct Struct {
+pub(crate) struct NavigationHistoryHistory {
 	/// The ordered list of visited URIs (oldest first).
 	pub(crate) Stack:Vec<String>,
 

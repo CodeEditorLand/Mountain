@@ -1,6 +1,6 @@
 /// Encrypted IPC message payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct SecurityEncryptedMessage {
 	/// 12-byte AES-GCM nonce.
 	pub(in crate::IPC::TauriIPCServer) nonce:Vec<u8>,
 
@@ -32,7 +32,7 @@ use tokio::{
 };
 
 use crate::{
-	IPC::TauriIPCServer::Security::EncryptedMessage::Struct as EncryptedMessage,
+	IPC::TauriIPCServer::Security::EncryptedMessage::SecurityEncryptedMessage as EncryptedMessage,
 	dev_log,
 };
 

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorConfiguration"))]
-impl Default for Struct {
+impl Default for StateConfigurationState {
 	fn default() -> Self {
 		dev_log!(
 			"config",
@@ -27,7 +27,7 @@ impl Default for Struct {
 			),
 
 			MementoChangeRegistry:Arc::new(
-				super::MementoChange::Registry::Struct::new(),
+				super::MementoChange::Registry::MementoChangeRegistryRow::new(),
 			),
 
 			MemoryConfiguration:Arc::new(Mutex::new(
@@ -46,7 +46,7 @@ impl Default for Struct {
 /// stays valid outside a Tokio runtime; each actor starts lazily on that
 /// scope's first async write.
 #[cfg(feature = "ReactorConfiguration")]
-impl Default for Struct {
+impl Default for StateConfigurationState {
 	fn default() -> Self {
 		dev_log!(
 			"config",
@@ -70,7 +70,7 @@ impl Default for Struct {
 			),
 
 			MementoChangeRegistry:Arc::new(
-				super::MementoChange::Registry::Struct::new(),
+				super::MementoChange::Registry::MementoChangeRegistryRow::new(),
 			),
 
 			MemoryConfiguration:super::Reactor::Handle::Handle::new(),
@@ -89,8 +89,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		State::ConfigurationState::Struct,
+		DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
+		State::ConfigurationState::StateConfigurationState,
 	},
 	dev_log,
 };

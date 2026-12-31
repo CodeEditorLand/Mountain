@@ -6,7 +6,7 @@ pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
 		// Wayland-only Electron-main setting: acknowledged as a no-op on
 		// every other platform (macOS/Windows have no Wayland keymap).
 		return Some(Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"KeyboardLayout:SetWaylandKeymapDefault",
 			),
 		));

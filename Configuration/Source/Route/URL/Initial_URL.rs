@@ -6,7 +6,7 @@
 /// before delegating: `<dev>/` for an empty `Query`, `<dev>/?<Query>` for a
 /// non-empty `Query` (trailing slash trimmed from `<dev>`).
 pub fn Fn(
-	Route:&Struct,
+	Route:&RouteRecordRow,
 
 	LocalhostURL:&str,
 
@@ -35,4 +35,4 @@ pub fn Fn(
 	)
 }
 
-use crate::Route::Record::Struct;
+use crate::Route::Record::RouteRecordRow;

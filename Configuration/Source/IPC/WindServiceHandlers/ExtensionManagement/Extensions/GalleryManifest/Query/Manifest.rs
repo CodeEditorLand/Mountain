@@ -56,7 +56,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	let TargetPlatform =
 		super::super::Parse::Target_Platform_From_Args::Fn(Arguments);
 
-	let Options = Gallery::Options::Query_Options::Struct::From_Args(Arguments);
+	let Options = Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(Arguments);
 
 	// Opt-in `ReactorExtensionState` + `LAND_EXTENSION_INSTALL_PROACTOR`:
 	// single-flight the VSIX download that backs the manifest read through the

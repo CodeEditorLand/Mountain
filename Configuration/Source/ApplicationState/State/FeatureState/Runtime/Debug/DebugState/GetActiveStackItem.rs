@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetActiveStackItem: GetActiveStackItem
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns the focused stack item, if one is recorded.
 	pub fn GetActiveStackItem(&self) -> Option<serde_json::Value> {
 		self.ActiveStackItem.lock().clone()
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Returns the focused stack item, if one is recorded.
 	pub fn GetActiveStackItem(&self) -> Option<serde_json::Value> {
 		self.Sessions.Read(|Snapshot| Snapshot.ActiveStackItem.clone())
@@ -24,6 +24,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

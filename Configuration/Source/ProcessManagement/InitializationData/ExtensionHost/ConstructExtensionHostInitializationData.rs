@@ -60,7 +60,7 @@
 /// or workspace provider errors.
 pub async fn Fn(
 	Environment:&MountainEnvironment,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	dev_log!(
 		"cocoon",
 		"[InitializationData] Constructing IExtensionHostInitData for Cocoon."
@@ -70,7 +70,7 @@ pub async fn Fn(
 
 	let ApplicationHandle = &Environment.ApplicationHandle;
 
-	let ExtensionManagementProvider:Arc<dyn ExtensionManagement::Trait> =
+	let ExtensionManagementProvider:Arc<dyn ExtensionManagement::ContractExtensionManagement> =
 		Environment.Require();
 
 	let ExtensionsDTO = ExtensionManagementProvider.GetExtensions().await?;
@@ -157,7 +157,7 @@ pub async fn Fn(
 
 	crate::ExtensionManagement::Enablement::Delta::Remember::Fn(Environment);
 
-	let WorkspaceProvider:Arc<dyn Workspace::Provider::Trait> =
+	let WorkspaceProvider:Arc<dyn Workspace::Provider::WorkspaceProviderTrait> =
 		Environment.Require();
 
 	let WorkSpaceName = WorkspaceProvider
@@ -262,7 +262,7 @@ pub async fn Fn(
 			None
 		})
 		.ok_or_else(|| {
-			Error_Common::Enum::ConfigurationLoad {
+			Error_Common::ErrorCommon::ConfigurationLoad {
 				Description:"Could not resolve AppRoot from resource_dir, \
 				             ../Resources, or ../../../Sky/Target"
 					.to_string(),
@@ -281,7 +281,7 @@ pub async fn Fn(
 		&ScanPaths,
 	)
 	.map_err(|Error| {
-		Error_Common::Enum::ConfigurationLoad { Description:Error }
+		Error_Common::ErrorCommon::ConfigurationLoad { Description:Error }
 	})?;
 
 	let AppData =
@@ -295,9 +295,9 @@ pub async fn Fn(
 	// `URL::from_directory_path` fails on relative paths (common in dev
 	// launches); propagate as ConfigurationLoad instead of panicking.
 	let DirectoryURL =
-		|Path:&std::path::Path| -> Result<url::Url, Error_Common::Enum> {
+		|Path:&std::path::Path| -> Result<url::Url, Error_Common::ErrorCommon> {
 			url::Url::from_directory_path(Path).map_err(|()| {
-				Error_Common::Enum::ConfigurationLoad {
+				Error_Common::ErrorCommon::ConfigurationLoad {
 					Description:format!(
 						"Failed to build directory URL for {}",
 						Path.display()
@@ -477,13 +477,13 @@ fn ExtHostLogLevel() -> i32 {
 use std::sync::Arc;
 
 use Common::{
-	Environment::{Requires::Trait as _, Values::Trait as _},
+	Environment::{Requires::EnvironmentRequires as _, Values::EnvironmentValues as _},
 	Error::Common as Error_Common,
 	ExtensionManagement,
-	ExtensionManagement::Trait as _,
+	ExtensionManagement::ContractExtensionManagement as _,
 	Profile::Layout::Storage,
 	Workspace,
-	Workspace::Provider::Trait as _,
+	Workspace::Provider::WorkspaceProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::Manager;

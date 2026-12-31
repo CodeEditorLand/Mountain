@@ -12,7 +12,7 @@ pub fn Fn(
 	VSIXPath:&Path,
 
 	InstallRoot:&Path,
-) -> Result<InstallOutcome::Struct, InstallError::Enum> {
+) -> Result<InstallOutcome::ContractInstallOutcome, InstallError::ContractInstallError> {
 	InstallVSIX_WithPlatform::Fn(VSIXPath, InstallRoot, None)
 }
 
@@ -29,7 +29,7 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::{
 		Contract::{InstallError, InstallOutcome},
 		Install::InstallVSIX_WithPlatform,

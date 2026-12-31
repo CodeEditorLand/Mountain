@@ -2,6 +2,12 @@
 
 #[test]
 fn Fn() {
+	assert_eq!(
+		AtlasNodes::NODES,
+		AtlasNodes::Expected_Text(),
+		"AtlasNodes::NODES is the canonical Wiring::Descriptor::Atlas_Text() projection"
+	);
+
 	let Nodes =
 		Atlas::Parse_Nodes(AtlasNodes::NODES, None).expect("Atlas nodes");
 
@@ -44,12 +50,12 @@ fn Fn() {
 
 use Compositional::Graph::{
 	Structure::{
-		Connection::Struct as Connection,
-		Connective::Struct as Connective,
+		Connection::StructureConnection as Connection,
+		Connective::StructureConnective as Connective,
 	},
-	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
+	Vocabulary::{Edge::VocabularyEdge as Edge, Node::VocabularyNode as Node},
 };
-use Composite::Structure::Atlas::Atlas::Struct as Atlas;
+use Composite::Structure::Atlas::Atlas::AtlasAtlas as Atlas;
 use LibraryMountain::{
 	AtlasNodes,
 	ExtHostRPC::MainThreadCommandsShape::executeCommand,

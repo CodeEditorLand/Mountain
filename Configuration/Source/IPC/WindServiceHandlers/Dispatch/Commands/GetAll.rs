@@ -17,7 +17,7 @@
 ///
 /// Returns an error when the command registry cannot list its commands.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	use Common::Command::{Executor, Executor::Trait as _};
+	use Common::Command::{Executor, Executor::CommandExecutor as _};
 
 	Ok(json!(M!(RunTime
 		.Environment
@@ -30,4 +30,4 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

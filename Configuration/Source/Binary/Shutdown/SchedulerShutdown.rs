@@ -45,6 +45,6 @@ pub async fn SchedulerShutdown(
 
 use std::sync::Arc;
 
-use Echo::Scheduler::Struct as Scheduler;
+use Echo::Scheduler::EchoScheduler as Scheduler;
 
 use crate::dev_log;

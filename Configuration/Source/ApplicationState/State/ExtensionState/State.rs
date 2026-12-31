@@ -26,15 +26,15 @@
 //! - In-memory only; does not persist or re-scan extensions.
 
 /// Extension state combining all extension-related components.
-pub struct Struct {
+pub struct ExtensionStateStateRow {
 	/// Extension registry containing command registry and provider state.
-	pub Registry:ExtensionRegistry::Struct,
+	pub Registry:ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 
 	/// Language provider registration state.
-	pub ProviderRegistration:ProviderRegistration::Struct,
+	pub ProviderRegistration:ProviderRegistration::ExtensionStateProviderRegistrationRow,
 
 	/// Scanned extensions containing discovered extensions.
-	pub ScannedExtensions:ScannedExtensions::Struct,
+	pub ScannedExtensions:ScannedExtensions::ExtensionStateScannedExtensionsRow,
 
 	/// Fires once when the initial extension scan has written at least one
 	/// extension into `ScannedExtensions`. Callers that need extensions

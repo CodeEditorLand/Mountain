@@ -1,16 +1,6 @@
-//! # LibraryMountain::Route::Dimension::Shell::As_Str: env spelling
+//! # LibraryMountain::Route::Dimension::Shell::As_Str: env spelling (canonical enum method)
 
-/// Spelling used in env and logs.
-pub fn Fn(Value:Enum) -> &'static str {
-	match Value {
-		Enum::Tauri => "Tauri",
+use super::Enum::DimensionShell;
 
-		Enum::Browser => "Browser",
-
-		Enum::Node => "Node",
-
-		Enum::Electron => "Electron",
-	}
-}
-
-use super::Enum::Enum;
+/// Spelling used in env and logs; delegates to the canonical enum As_Str.
+pub fn Fn(Value:DimensionShell) -> &'static str { Value.As_Str() }

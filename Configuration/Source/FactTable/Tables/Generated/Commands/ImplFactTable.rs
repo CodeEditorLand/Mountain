@@ -1,6 +1,6 @@
 //! # LibraryMountain::FactTable::Tables::Generated::Commands::ImplFactTable
 
-impl crate::FactTable::Contract::Trait::Trait for super::Struct {
+impl crate::FactTable::Contract::Trait::FactTableContract for super::GeneratedCommands {
 	const NAME:&'static str = "Commands";
 
 	type Row = (&'static str, &'static str);

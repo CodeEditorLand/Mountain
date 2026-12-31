@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorExtensionState"))]
-impl Default for Struct {
+impl Default for ExtensionStateScannedExtensionsRow {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -16,7 +16,7 @@ impl Default for Struct {
 /// spawns nothing, so `default()` stays valid outside a Tokio runtime; the
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorExtensionState")]
-impl Default for Struct {
+impl Default for ExtensionStateScannedExtensionsRow {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -33,8 +33,8 @@ use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ExtensionState::ScannedExtensions::Struct,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+		State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow,
 	},
 	dev_log,
 };

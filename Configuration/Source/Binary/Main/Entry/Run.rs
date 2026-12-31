@@ -102,7 +102,7 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 				// extension-host power events do not wait for the first
 				// MainThreadServices probe.
 				if let Some(RunTime) = app_handle.try_state::<
-					Arc<crate::RunTime::ApplicationRunTime::Struct>,
+					Arc<crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime>,
 				>() {
 					crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::StartPowerMonitor::Fn(
 						RunTime.inner().Environment.ApplicationState.clone(),
@@ -153,10 +153,10 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 					crate::Route::Branch::Predicate::Server_Branch::Fn(
 						&Active_Route,
 					) || Active_Route.Workbench
-						== crate::Route::Dimension::Workbench::Enum::Enum::RemoteWeb
+						== crate::Route::Dimension::Workbench::Enum::DimensionWorkbench::RemoteWeb
 				};
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					dev_log!("lifecycle", "[Lifecycle] [Shutdown] Stopping vanilla server...");
 
 					#[cfg(feature = "RouteServer")]
@@ -244,7 +244,7 @@ use std::sync::{
 	atomic::{AtomicBool, Ordering},
 };
 
-use Echo::Scheduler::Struct as Scheduler;
+use Echo::Scheduler::EchoScheduler as Scheduler;
 use tauri::{Manager, RunEvent};
 
 use crate::{

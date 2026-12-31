@@ -62,10 +62,10 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::{
-				DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+				DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 				State::FeatureState::Surface::Webviews::{
-					WebviewProviderRegistration::Struct as WebviewProviderRegistration,
-					WebviewState::Struct as WebviewsState,
+					WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+					WebviewState::WebviewsWebviewState as WebviewsState,
 				},
 			},
 			IPC::ReactorConformance::Runtime::Run,
@@ -78,8 +78,8 @@ pub fn Fn() -> Suite {
 
 		let mut Checks:Vec<Check> = Vec::new();
 
-		let DefaultContent = || -> Common::Webview::DTO::Struct {
-			Common::Webview::DTO::Struct {
+		let DefaultContent = || -> Common::Webview::DTO::WebviewDTORow {
+			Common::Webview::DTO::WebviewDTORow {
 				EnableCommandURIs:None,
 
 				EnableScripts:Some(true),

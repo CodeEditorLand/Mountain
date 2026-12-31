@@ -15,7 +15,7 @@ pub mod ImplStream;
 
 /// Outbound stream for one connection; removes the connection when the client
 /// drops the stream.
-pub(in super::super) struct Struct {
+pub(in super::super) struct ContractConnectionStream {
 	/// Frames pushed by the service.
 	pub(in super::super) Inner:tokio_stream::wrappers::ReceiverStream<Envelope>,
 
@@ -28,4 +28,4 @@ pub(in super::super) struct Struct {
 
 use Vine::Generated::Envelope;
 
-use super::super::Service::RendererService::Struct as RendererService;
+use super::super::Service::RendererService::ServiceRendererService as RendererService;

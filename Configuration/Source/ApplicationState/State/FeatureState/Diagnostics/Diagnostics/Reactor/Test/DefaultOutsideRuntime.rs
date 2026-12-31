@@ -22,5 +22,5 @@ fn Fn() {
 
 use crate::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::{
 	Reactor::Handle::Handle,
-	Struct as DiagnosticsState,
+	DiagnosticsDiagnostics as DiagnosticsState,
 };

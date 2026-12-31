@@ -29,4 +29,4 @@ pub fn Fn(LockPath:&FSPath, Expected:&Record) {
 
 use std::path::Path as FSPath;
 
-use super::{Read, Record::Struct as Record};
+use super::{Read, Record::LockRecordRow as Record};

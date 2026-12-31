@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::New: New
 
-impl Struct {
+impl SurfaceWebviewStateDTO {
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -14,7 +14,7 @@ impl Struct {
 
 		Title:String,
 
-		ContentOptions:DTO::Struct,
+		ContentOptions:DTO::WebviewDTORow,
 
 		PanelOptions:Value,
 
@@ -83,7 +83,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Surface::WebviewStateDTO::{
-	Struct,
+	SurfaceWebviewStateDTO,
 	Support::{
 		MaxExtensionIdentifierLength::Const as MaxExtensionIdentifierLength,
 		MaxHandleLength::Const as MaxHandleLength,

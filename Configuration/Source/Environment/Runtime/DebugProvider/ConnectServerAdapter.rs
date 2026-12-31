@@ -34,13 +34,13 @@ pub(crate) async fn Fn(
 	SessionID:&str,
 
 	TargetSideCar:&str,
-) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Error_Common::Enum> {
+) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Error_Common::ErrorCommon> {
 	// Connect to an already-running debug adapter over TCP. The
 	// descriptor shape is `{ type: "server", port, host? }` where
 	// `host` defaults to 127.0.0.1. Python debugpy, Go dlv, and
 	// most language-server-driven adapters ship in this mode.
 	let Port = M!(Descriptor |> Key("port") |> Numbered).ok_or_else(|| {
-		Error_Common::Enum::InvalidArgument {
+		Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Descriptor.port".into(),
 			Reason:"server adapter descriptor missing 'port'".into(),
 		}
@@ -62,7 +62,7 @@ pub(crate) async fn Fn(
 
 	let (ReadHalf, WriteHalf) = tokio::io::split(
 		tokio::net::TcpStream::connect(&Addr).await.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Failed to connect to debug adapter server at {} for \
 					 session {}: {}",
@@ -78,7 +78,7 @@ pub(crate) async fn Fn(
 	// Writer task: drain mpsc into the TCP write half.
 	let WriterSessionID = SessionID.to_string();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut Pipe = WriteHalf;
 
 		use tokio::io::AsyncWriteExt;
@@ -116,9 +116,9 @@ pub(crate) async fn Fn(
 
 	let ReaderEnvironment = Environment.clone();
 
-	let ReaderIPC:Arc<dyn Common::IPC::Provider::Trait> = Environment.Require();
+	let ReaderIPC:Arc<dyn Common::IPC::Provider::IPCProviderTrait> = Environment.Require();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut Reader = BufReader::new(ReadHalf);
 
 		let mut Header = String::new();
@@ -269,7 +269,7 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 };
 use serde_json::{Value, json};

@@ -2,7 +2,7 @@
 
 /// Per-file `Sink` that accumulates matches in `own` and merges them into the
 /// shared results once in `finish`.
-pub(crate) struct Struct {
+pub(crate) struct TypesPerFileSink {
 	/// Path of the file being searched.
 	pub(crate) path:PathBuf,
 
@@ -40,7 +40,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::{Captures as _, Matcher};
@@ -60,7 +60,7 @@ use tauri::Emitter;
 
 use super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
-	SearchResults::Struct as SearchResults,
-	TextMatch::Struct as TextMatch,
+	SearchResults::TypesSearchResultsRow as SearchResults,
+	TextMatch::TypesTextMatchRowType as TextMatch,
 };
 use crate::dev_log;

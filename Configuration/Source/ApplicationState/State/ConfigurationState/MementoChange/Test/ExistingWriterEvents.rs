@@ -54,13 +54,13 @@ fn Fn() {
 
 			let Event = Events.first().expect("legacy event");
 
-			assert_eq!(Event.Key.as_deref(), Some("legacy"));
+			assert_eq!(Event.Body.Key.as_deref(), Some("legacy"));
 
-			assert_eq!(Event.Target, None);
+			assert_eq!(Event.Body.Target, None);
 
-			assert_eq!(Event.NewValue, Some(json!(1)));
+			assert_eq!(Event.Body.NewValue, Some(json!(1)));
 
-			assert_eq!(Event.Kind, Kind::Set);
+			assert_eq!(Event.Body.Kind, Kind::Set);
 		}
 
 		// Whole-map global writer emits per-key diff events and clears targets.
@@ -90,15 +90,15 @@ fn Fn() {
 			assert_eq!(Events.len(), 2);
 
 			assert!(Events.iter().any(|Event| {
-				Event.Key.as_deref() == Some("legacy")
-					&& Event.OldValue == Some(json!(1))
-					&& Event.NewValue == Some(json!(2))
+				Event.Body.Key.as_deref() == Some("legacy")
+					&& Event.Body.OldValue == Some(json!(1))
+					&& Event.Body.NewValue == Some(json!(2))
 			}));
 
 			assert!(Events.iter().any(|Event| {
-				Event.Key.as_deref() == Some("added")
-					&& Event.OldValue.is_none()
-					&& Event.NewValue == Some(json!(3))
+				Event.Body.Key.as_deref() == Some("added")
+					&& Event.Body.OldValue.is_none()
+					&& Event.Body.NewValue == Some(json!(3))
 			}));
 		}
 
@@ -118,9 +118,9 @@ fn Fn() {
 
 			let Event = Events.first().expect("clear event");
 
-			assert_eq!(Event.Kind, Kind::ClearAll);
+			assert_eq!(Event.Body.Kind, Kind::ClearAll);
 
-			assert_eq!(Event.Key, None);
+			assert_eq!(Event.Body.Key, None);
 		}
 
 		// Workspace writers: single set, single clear, replace, clear-all.
@@ -151,13 +151,13 @@ fn Fn() {
 
 			assert_eq!(Events.len(), 3);
 
-			assert_eq!(Events[0].Kind, Kind::Set);
+			assert_eq!(Events[0].Body.Kind, Kind::Set);
 
-			assert_eq!(Events[1].Kind, Kind::Set);
+			assert_eq!(Events[1].Body.Kind, Kind::Set);
 
-			assert_eq!(Events[2].Kind, Kind::Clear);
+			assert_eq!(Events[2].Body.Kind, Kind::Clear);
 
-			assert_eq!(Events[2].OldValue, Some(json!("value2")));
+			assert_eq!(Events[2].Body.OldValue, Some(json!("value2")));
 		}
 
 		WorkspaceEvents.lock().expect("events lock").clear();
@@ -189,15 +189,15 @@ fn Fn() {
 
 			assert_eq!(Events.len(), 2);
 
-			assert_eq!(Events[0].Kind, Kind::Set);
+			assert_eq!(Events[0].Body.Kind, Kind::Set);
 
-			assert_eq!(Events[0].OldValue, Some(json!("value")));
+			assert_eq!(Events[0].Body.OldValue, Some(json!("value")));
 
-			assert_eq!(Events[0].NewValue, Some(json!("replaced")));
+			assert_eq!(Events[0].Body.NewValue, Some(json!("replaced")));
 
-			assert_eq!(Events[1].Kind, Kind::ClearAll);
+			assert_eq!(Events[1].Body.Kind, Kind::ClearAll);
 
-			assert_eq!(Events[1].Key, None);
+			assert_eq!(Events[1].Body.Key, None);
 		}
 	});
 }
@@ -208,11 +208,11 @@ use serde_json::json;
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Event::Struct as Event,
-		Kind::Enum as Kind,
-		Scope::Enum as Scope,
+		Event::MementoChangeEventRow as Event,
+		Kind::MementoChangeKindEnum as Kind,
+		Scope::MementoChangeScopeEnum as Scope,
 	},
-	Struct as ConfigurationState,
+	StateConfigurationState as ConfigurationState,
 };
 
 use bbtree::unsync::BBTreeMap;

@@ -11,8 +11,8 @@ use tokio::sync::{OnceCell, oneshot};
 use super::{Command::Command, RealtimeUpdatesReactor::RealtimeUpdatesReactor};
 use crate::{
 	IPC::WindAdvancedSync::UI::{
-		RealTimeUpdate::Struct as RealTimeUpdate,
-		RealTimeUpdateManager::Struct as RealTimeUpdateManager,
+		RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
+		RealTimeUpdateManager::UIRealTimeUpdateManager as RealTimeUpdateManager,
 	},
 	dev_log,
 };

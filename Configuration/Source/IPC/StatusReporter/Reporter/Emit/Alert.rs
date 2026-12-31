@@ -111,12 +111,12 @@ mod Test {
 		time::Duration,
 	};
 
-	use crate::IPC::StatusReporter::Health::HealthMonitor::Struct as HealthMonitor;
+	use crate::IPC::StatusReporter::Health::HealthMonitor::HealthHealthMonitorRow as HealthMonitor;
 }
 
 use std::sync::Mutex;
 
 use crate::IPC::StatusReporter::{
-	Health::HealthMonitor::Struct as HealthMonitor,
+	Health::HealthMonitor::HealthHealthMonitorRow as HealthMonitor,
 	Reporter::Alert::Threshold::Const as Threshold,
 };

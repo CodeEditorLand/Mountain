@@ -32,7 +32,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 	// Webview panel restore: ask Cocoon to deserialize each persisted entry.
 	// Failures are per-panel so one broken serializer does not block others.
-	use Common::{Storage, Storage::Provider::Trait as _};
+	use Common::{Storage, Storage::Provider::StorageProviderTrait as _};
 
 	match Environment.GetStorageValue(true, PanelStateKey).await {
 		Ok(Some(Stored)) => {

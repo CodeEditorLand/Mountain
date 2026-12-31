@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ClearMementoValue: ClearMementoValue
 
-impl Struct {
+impl StateConfigurationState {
 	/// Default-mode synchronous core: removes the key and records the scoped
 	/// change events and target metadata.
 	#[cfg(not(feature = "ReactorMementos"))]
@@ -61,6 +61,6 @@ impl Struct {
 }
 
 use crate::ApplicationState::State::ConfigurationState::{
-	MementoChange::Scope::Enum as MementoScope,
-	Struct,
+	MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
+	StateConfigurationState,
 };

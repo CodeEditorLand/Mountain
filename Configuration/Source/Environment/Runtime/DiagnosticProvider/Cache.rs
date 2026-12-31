@@ -272,6 +272,6 @@ pub(crate) fn KeyOf(
 use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use bbtree::unsync::BBTreeMap;

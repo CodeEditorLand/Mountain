@@ -3,7 +3,7 @@
 /// Releases every lock and waiter owned by one window. A held lock is handed
 /// to the next waiter in line; empty entries are removed.
 pub fn Fn(
-	Entries:&mut bbtree::unsync::BBTreeMap<String, ExtensionState::Struct>,
+	Entries:&mut bbtree::unsync::BBTreeMap<String, ExtensionState::ContractExtensionState>,
 
 	WindowID:&str,
 ) {

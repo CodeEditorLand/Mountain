@@ -9,7 +9,7 @@
 //! - Carries data only; no behaviour.
 
 /// The boot values parsed before state and window construction.
-pub struct Struct {
+pub struct ParseOutcomeRowType {
 	/// The built Tokio runtime that drives the remaining boot steps.
 	pub Runtime:tokio::runtime::Runtime,
 
@@ -21,5 +21,5 @@ pub struct Struct {
 	pub WorkSpaceConfigurationPath:Option<std::path::PathBuf>,
 
 	/// The resolved build-organization route record.
-	pub Route:crate::Route::Record::Struct,
+	pub Route:crate::Route::Record::RouteRecordRow,
 }

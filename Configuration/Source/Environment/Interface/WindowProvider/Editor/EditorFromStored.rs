@@ -4,7 +4,7 @@
 /// record carries no usable URI.
 pub(crate) fn Fn(
 	Stored:&Value,
-) -> Option<Window::DTO::Editor::TextEditor::Struct> {
+) -> Option<Window::DTO::Editor::TextEditor::EditorTextEditor> {
 	let Text = Stored
 		.get("uri")
 		.or_else(|| Stored.get("documentURI"))
@@ -33,7 +33,7 @@ pub(crate) fn Fn(
 		.cloned()
 		.unwrap_or_default();
 
-	Some(Window::DTO::Editor::TextEditor::Struct {
+	Some(Window::DTO::Editor::TextEditor::EditorTextEditor {
 		DocumentURI:ParseURI::Fn(&Text).ok()?,
 		ViewColumn,
 		IsActive,
@@ -46,7 +46,7 @@ pub(crate) fn Fn(
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

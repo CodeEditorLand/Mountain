@@ -10,32 +10,32 @@ pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
-) -> Result<Vec<u8>, Error_Common::Enum> {
+) -> Result<Vec<u8>, Error_Common::ErrorCommon> {
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
-	let Port = Async::Adapter::New(Local::Struct::New());
+	let Port = Async::Adapter::New(Local::PortLocal::New());
 
 	// Validate that the path exists and is a file, not a directory
 
 	if Port
 		.Stat(path)
 		.await
-		.map_err(|Error| Error_Common::Enum::from(Error))?
+		.map_err(|Error| Error_Common::ErrorCommon::from(Error))?
 		.Is_Directory()
 	{
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!("Cannot read directory as file: {}", path.display()),
 		});
 	}
 
-	Port.Read(path).await.map_err(|Error| Error_Common::Enum::from(Error))
+	Port.Read(path).await.map_err(|Error| Error_Common::ErrorCommon::from(Error))
 }
 
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-use Hosted::File::Port::{Async, Async::Trait as _, Local};
+use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,

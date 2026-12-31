@@ -1,7 +1,13 @@
 //! # LibraryMountain::Binary::Build::Support::DNSCommands::Tests::DNSResolutionResultSerialization: resolution round-trip
+//!
+//! ## Contract
+//!
+//! - `DNSResolutionResult` round-trips through JSON preserving every field and
+//!   keeps its wire keys (`domain`, `record_type`, `addresses`, `ttl`,
+//!   `succeeded`, `error`), with an absent error serialised as `null`.
 
-/// Proves `DNSResolutionResult` JSON round-trip preserves domain, record
-/// type, addresses, TTL, success flag and `None` error.
+/// Proves `DNSResolutionResult` JSON round-trip is lossless and keeps the wire
+/// shape.
 #[test]
 fn Fn() {
 	let result = DNSResolutionResult {
@@ -20,21 +26,25 @@ fn Fn() {
 
 	let json = serde_json::to_string(&result).unwrap();
 
+	for Key in ["domain", "record_type", "addresses", "ttl", "succeeded", "error"] {
+		assert!(json.contains(&format!("\"{Key}\":")), "missing wire key {Key}");
+	}
+
 	let deserialized:DNSResolutionResult = serde_json::from_str(&json).unwrap();
 
-	assert_eq!(deserialized.domain, "code.editor.land.");
+	assert_eq!(deserialized.domain, result.domain);
 
-	assert_eq!(deserialized.record_type, "A");
+	assert_eq!(deserialized.record_type, result.record_type);
 
-	assert_eq!(deserialized.addresses.len(), 1);
+	assert_eq!(deserialized.addresses, result.addresses);
 
-	assert_eq!(deserialized.addresses[0], "127.0.0.1");
+	assert_eq!(deserialized.ttl, result.ttl);
 
-	assert_eq!(deserialized.ttl, 3600);
-
-	assert!(deserialized.succeeded);
+	assert_eq!(deserialized.succeeded, result.succeeded);
 
 	assert!(deserialized.error.is_none());
+
+	assert_eq!(serde_json::to_string(&deserialized).unwrap(), json);
 }
 
-use super::super::DTO::DNSResolutionResult::Struct as DNSResolutionResult;
+use super::super::DTO::DNSResolutionResult::DTODNSResolutionResult as DNSResolutionResult;

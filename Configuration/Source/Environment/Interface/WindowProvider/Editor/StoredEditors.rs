@@ -6,7 +6,7 @@ pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	ActiveURI:Option<&str>,
-) -> Vec<Window::DTO::Editor::TextEditor::Struct> {
+) -> Vec<Window::DTO::Editor::TextEditor::EditorTextEditor> {
 	let Registry =
 		&Environment.ApplicationState.Feature.MainThread.Editors.TextEditors;
 
@@ -40,7 +40,7 @@ pub(crate) fn Fn(
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

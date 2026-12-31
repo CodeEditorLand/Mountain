@@ -2,7 +2,7 @@
 
 use tokio::sync::oneshot;
 
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO;
 
 /// Typed commands accepted by the output channels reactor.
 pub enum Command {

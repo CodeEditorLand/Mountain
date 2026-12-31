@@ -30,7 +30,7 @@ pub fn Fn(
 	ApplicationState:&ApplicationState,
 
 	PathToCheck:&Path,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	// Per-call verification line is one of the highest-volume tags
 	// (~15k hits per long session). The failure path below logs its own
 	// line; the success path is auditable from IPC-side request logs.
@@ -49,7 +49,7 @@ pub fn Fn(
 	// Reject up front so the caller falls through to its not-found
 	// handler.
 	if PathToCheck.as_os_str().is_empty() {
-		return Err(Error_Common::Enum::FileSystemPermissionDenied {
+		return Err(Error_Common::ErrorCommon::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
 			Reason:"Empty path: caller must supply an explicit filesystem \
 			        path."
@@ -93,7 +93,7 @@ pub fn Fn(
 
 		let _ = Outcome.Audit.Record();
 
-		return Err(Error_Common::Enum::FileSystemPermissionDenied {
+		return Err(Error_Common::ErrorCommon::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
 			Reason:"Workspace is not trusted. File access is denied."
 				.to_string(),
@@ -159,7 +159,7 @@ pub fn Fn(
 			FolderPaths.join(", ")
 		);
 
-		Err(Error_Common::Enum::FileSystemPermissionDenied {
+		Err(Error_Common::ErrorCommon::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
 			Reason:"Path is outside of the registered workspace folders."
 				.to_string(),
@@ -172,7 +172,7 @@ use std::path::{Path, PathBuf};
 use Common::Error::Common as Error_Common;
 
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };
 use super::IsTrustedSystemPath;

@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindStorageService {
 	/// Writes `value` to `key` in workspace scope.
 	///
 	/// # Errors
@@ -14,7 +14,7 @@ impl Struct {
 		self.provider
 			.UpdateStorageValue(false, key.to_string(), Some(value))
 			.await
-			.map_err(|e:Error_Common::Enum| e.to_string())
+			.map_err(|e:Error_Common::ErrorCommon| e.to_string())
 	}
 }
 

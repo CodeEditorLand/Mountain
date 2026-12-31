@@ -11,8 +11,8 @@ impl MountainEnvironment {
 
 		RunIdentifier:&str,
 
-		Results:Vec<TestResult::Struct>,
-	) -> Result<(), Error_Common::Enum> {
+		Results:Vec<TestResult::TestProviderTestResultRowType>,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorTestProvider"))]
 		let Outcome = {
 			let mut StateGuard =
@@ -30,7 +30,7 @@ impl MountainEnvironment {
 				},
 
 				None => {
-					Err(Error_Common::Enum::TestRunNotFound {
+					Err(Error_Common::ErrorCommon::TestRunNotFound {
 						RunIdentifier:RunIdentifier.to_string(),
 					})
 				},
@@ -45,7 +45,7 @@ impl MountainEnvironment {
 			if ProviderState.StoreTestResults(RunIdentifier, Results).await {
 				Ok(())
 			} else {
-				Err(Error_Common::Enum::TestRunNotFound {
+				Err(Error_Common::ErrorCommon::TestRunNotFound {
 					RunIdentifier:RunIdentifier.to_string(),
 				})
 			}
@@ -58,11 +58,11 @@ impl MountainEnvironment {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	Testing,
-	Testing::Trait as _,
+	Testing::QualityTesting as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -76,6 +76,6 @@ use super::super::super::super::{
 	TestResult,
 };
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

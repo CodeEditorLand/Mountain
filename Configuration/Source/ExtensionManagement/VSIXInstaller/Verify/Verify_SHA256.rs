@@ -7,7 +7,7 @@
 ///
 /// Returns `InstallError::Enum::FilesystemIO` when the file cannot be read and
 /// `InstallError::Enum::ChecksumMismatch` when the digests differ.
-pub fn Fn(Path:&Path, Expected:&str) -> Result<(), InstallError::Enum> {
+pub fn Fn(Path:&Path, Expected:&str) -> Result<(), InstallError::ContractInstallError> {
 	let Expected = Expected.trim();
 
 	if Expected.is_empty() {
@@ -15,10 +15,10 @@ pub fn Fn(Path:&Path, Expected:&str) -> Result<(), InstallError::Enum> {
 	}
 
 	let (Actual, _) = Hosted::Digest::Stream::Read(Path)
-		.map_err(|Error| InstallError::Enum::FilesystemIO(Error.to_string()))?;
+		.map_err(|Error| InstallError::ContractInstallError::FilesystemIO(Error.to_string()))?;
 
 	if !Actual.eq_ignore_ascii_case(Expected) {
-		return Err(InstallError::Enum::ChecksumMismatch {
+		return Err(InstallError::ContractInstallError::ChecksumMismatch {
 			Expected:Expected.to_string(),
 			Actual,
 		});
@@ -40,7 +40,7 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };

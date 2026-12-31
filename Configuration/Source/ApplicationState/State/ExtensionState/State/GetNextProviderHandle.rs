@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::State::GetNextProviderHandle: GetNextProviderHandle
 
-impl Struct {
+impl ExtensionStateStateRow {
 	/// Gets the next available unique identifier for a provider registration.
 	///
 	/// Default mode only: delegates to the synchronous registry atomic. Under
@@ -33,7 +33,7 @@ use crate::{
 		ExtensionRegistry,
 		ProviderRegistration,
 		ScannedExtensions,
-		State::Struct,
+		State::ExtensionStateStateRow,
 	},
 	dev_log,
 };

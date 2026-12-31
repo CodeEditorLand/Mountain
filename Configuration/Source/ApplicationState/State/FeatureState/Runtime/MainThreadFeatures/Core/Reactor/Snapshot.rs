@@ -9,7 +9,7 @@
 //!   with previous snapshots.
 
 /// Immutable registry snapshot keyed by string identifier.
-pub type Type =
+pub type ReactorSnapshotTypeType =
 	BBTreeMap<String, std::sync::Arc<serde_json::Value>>;
 
 use bbtree::unsync::BBTreeMap;

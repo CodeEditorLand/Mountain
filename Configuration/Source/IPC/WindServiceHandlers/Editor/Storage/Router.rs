@@ -98,7 +98,7 @@ pub(crate) async fn route(
 				)
 				.await;
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Storage:Router")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Storage:Router")))
 			},
 
 			Store::Foundation::Vocabulary::IPC::Storage_Is_Used => {
@@ -110,7 +110,7 @@ pub(crate) async fn route(
 			Store::Foundation::Vocabulary::IPC::Storage_Close => {
 				dev_log!("storage", "{}", Store::Foundation::Vocabulary::IPC::Storage_Close);
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Storage:Router")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Storage:Router")))
 			},
 
 			// Stock VS Code exposes `onDidChangeItems` as a channel
@@ -125,7 +125,7 @@ pub(crate) async fn route(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(&ApplicationHandle, "sky://storage/changed", &Payload);
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Storage:Router")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Storage:Router")))
 			},
 
 			// Newer workbench: fallback application-scope items when the
@@ -148,7 +148,7 @@ use serde_json::{Value, json};
 
 use crate::{
 	Environment::Transport::StorageProvider::Debouncer::FlushPendingWrites::Fn as FlushPendingWrites,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 use super::{

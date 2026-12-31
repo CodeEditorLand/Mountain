@@ -44,9 +44,9 @@ mod Test;
 
 /// Comprehensive connection status tracking
 #[derive(Clone, Serialize)]
-pub struct Struct {
+pub struct CommonConnectionStatus {
 	/// Current connection state
-	pub state:ConnectionState::Enum,
+	pub state:ConnectionState::ConnectionStatusConnectionState,
 
 	/// Monotonic uptime when the connection entered its current state
 	/// (skipped for serialization as it is a process-local reading)
@@ -76,7 +76,7 @@ pub struct Struct {
 	Clock:Arc<dyn Hosted::Time::Clock>,
 }
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for CommonConnectionStatus {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
@@ -97,4 +97,4 @@ use std::{sync::Arc, time::Duration};
 
 use serde::{Deserialize, Serialize};
 
-use crate::IPC::Common::ConnectionStatus::Struct as ConnectionStatus;
+use crate::IPC::Common::ConnectionStatus::CommonConnectionStatus as ConnectionStatus;

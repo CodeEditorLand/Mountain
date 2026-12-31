@@ -32,21 +32,21 @@ async fn Exhausted_Retries_Record_Failed_Gap_And_Continue() {
 	proactor.submit(job("cocoon", "after"));
 
 	wait_until(|| {
-		proactor.metrics().delivered == 1 && proactor.metrics().failed == 1
+		proactor.metrics().delivered.Value() == 1 && proactor.metrics().failed.Value() == 1
 	})
 	.await;
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.submitted, 2);
+	assert_eq!(snapshot.submitted.Value(), 2);
 
-	assert_eq!(snapshot.failed, 1);
+	assert_eq!(snapshot.failed.Value(), 1);
 
-	assert_eq!(snapshot.delivered, 1);
+	assert_eq!(snapshot.delivered.Value(), 1);
 
-	assert_eq!(snapshot.retried, 1);
+	assert_eq!(snapshot.retried.Value(), 1);
 
-	assert_eq!(snapshot.pending, 0);
+	assert_eq!(snapshot.pending.Value(), 0);
 
 	assert_eq!(snapshot.last_gaps.len(), 1);
 
@@ -85,15 +85,15 @@ async fn Exhaustion_Of_One_Sidecar_Does_Not_Block_Another() {
 	proactor.submit(job("beta", "healthy"));
 
 	wait_until(|| {
-		proactor.metrics().failed == 1 && proactor.metrics().delivered == 1
+		proactor.metrics().failed.Value() == 1 && proactor.metrics().delivered.Value() == 1
 	})
 	.await;
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.failed, 1);
+	assert_eq!(snapshot.failed.Value(), 1);
 
-	assert_eq!(snapshot.delivered, 1);
+	assert_eq!(snapshot.delivered.Value(), 1);
 
 	assert_eq!(snapshot.last_gaps.len(), 1);
 

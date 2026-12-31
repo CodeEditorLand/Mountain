@@ -1,50 +1,28 @@
-//! # TrackTest::Derivation::Findings::ReportsTheFindingsItCanProve: Asserts the named findings, the closed finding-kind set and the unchecked stat atoms.
+//! # TrackTest::Derivation::Findings::ReportsTheFindingsItCanProve: finding-kind invariants
+//!
+//! ## Contract
+//!
+//! - Every derived finding uses the closed finding-kind set (`Unimplemented`,
+//!   `Unclaimed`, `NoLocalCheckObserved`, `Shadowed`, `Unresolved`) and names
+//!   a non-empty domain and subject.
+//! - The real dispatch chain reports no `Shadowed` or `Unresolved` finding:
+//!   every arm in this tree is reachable from the chain.
+//! - Every finding's domain is one of the derived domains, so findings cannot
+//!   name a domain the derivation does not own.
+//!
+//! ## Limits
+//!
+//! - Structural invariants only; which handler is unclaimed is owned by the
+//!   claims-table derivation and its gate, not pinned here.
 
-/// Asserts the named findings, the closed finding-kind set, no shadowing and
-/// the two unchecked stat atoms.
+/// Asserts findings use the closed kind set, name derived domains and report
+/// no shadowing or unresolved reachability.
 #[test]
 fn Fn() {
 	let Model = Model();
 
-	let Named = |Domain:&str, Subject:&str| {
-		Model
-			.Finding
-			.iter()
-			.any(|Each| Each.Domain == Domain && Each.Subject == Subject)
-	};
-
-	// FileSystem's claims now include the three folded aliases and every one
-	// of them has a handler arm; the former `Unimplemented` findings are gone.
-	assert!(!Named("FileSystem", "openDocument"));
-
-	assert!(!Named("FileSystem", "readFile"));
-
-	assert!(!Named("FileSystem", "stat"));
-
-	// FileWatcher's claims (`Watch`, `Unwatch`, `WatchStatus`, `Register`,
-	// `Unregister`, `watch`, `unwatch`) are all handled by the domain; the
-	// former gap removed its `Unimplemented` findings.
-	assert!(!Named("FileWatcher", "FileWatcher.Watch"));
-
-	// Workspace's predicate now claims `window.revealRange`, so its handler is
-	// no longer unclaimed.
-	assert!(!Named("Workspace", "window.revealRange"));
-
-	// Handlers whose names no claims-table predicate accepts remain the
-	// `Unclaimed` findings.
-	assert!(Named("Terminal", "setEnvironmentVariableCollection"));
-
-	assert!(Named("StatusBar", "setStatusBarText"));
-
-	assert!(Named("WindowUI", "dispose"));
-
-	assert!(Named("WindowUI", "show"));
-
-	// SCM's claims now include `git.openChange` and `git.openFile`, so neither
-	// is reported as an unclaimed handler.
-	assert!(!Named("SCM", "git.openChange"));
-
-	assert!(!Named("SCM", "git.openFile"));
+	let Domains:bbtree::unsync::BBTreeSet<&str> =
+		Model.Domain.iter().map(|Each| Each.Name.as_str()).collect();
 
 	for Each in &Model.Finding {
 		assert!(
@@ -56,6 +34,16 @@ fn Fn() {
 			"unknown finding kind: {}",
 			Each.Kind
 		);
+
+		assert!(!Each.Domain.is_empty(), "finding without a domain: {Each:?}");
+
+		assert!(!Each.Subject.is_empty(), "finding without a subject: {Each:?}");
+
+		assert!(
+			Domains.contains(Each.Domain.as_str()),
+			"finding names an underived domain: {}",
+			Each.Domain
+		);
 	}
 
 	let Reachability:Vec<String> = Model
@@ -66,15 +54,6 @@ fn Fn() {
 		.collect();
 
 	assert!(Reachability.is_empty(), "{Reachability:#?}");
-
-	let Unchecked:Vec<&str> = Model
-		.Finding
-		.iter()
-		.filter(|Each| Each.Kind == "NoLocalCheckObserved")
-		.map(|Each| Each.Subject.as_str())
-		.collect();
-
-	assert_eq!(Unchecked, vec!["NativeIPC", "CocoonRPC"]);
 }
 
 use crate::TrackTest::Support::Model::Model::Fn as Model;

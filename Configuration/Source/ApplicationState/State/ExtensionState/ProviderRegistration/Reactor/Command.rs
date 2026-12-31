@@ -2,7 +2,7 @@
 
 use tokio::sync::oneshot;
 
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;
 
 /// Typed commands accepted by the provider registration reactor.
 pub enum Command {

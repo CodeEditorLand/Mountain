@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::SetVisibility: SetVisibility
 
-impl Struct {
+impl SurfaceOutputChannelStateDTO {
 	/// Sets the visibility status.
 	pub fn SetVisibility(&mut self, IsVisible:bool) {
 		self.IsVisible = IsVisible;
@@ -9,4 +9,4 @@ impl Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO;

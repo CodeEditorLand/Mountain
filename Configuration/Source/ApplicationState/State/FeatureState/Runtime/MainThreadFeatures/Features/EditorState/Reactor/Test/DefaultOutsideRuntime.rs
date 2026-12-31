@@ -30,4 +30,4 @@ fn Fn() {
 	assert_eq!(State.NextGroupID.Peek(), 1);
 }
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::Struct as EditorState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::FeaturesEditorState as EditorState;

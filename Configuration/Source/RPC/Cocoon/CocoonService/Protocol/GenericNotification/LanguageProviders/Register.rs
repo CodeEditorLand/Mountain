@@ -18,7 +18,7 @@
 //!   `()`.
 
 /// Registers a language feature provider with the Cocoon service.
-pub fn Fn(Params:Value, Service:&Struct, ProvType:ProviderType::Enum) {
+pub fn Fn(Params:Value, Service:&CocoonCocoonService, ProvType:ProviderType::DTOProviderType) {
 	let Options = match &Params {
 		Value::Object(Object) => {
 			Object
@@ -43,4 +43,4 @@ pub fn Fn(Params:Value, Service:&Struct, ProvType:ProviderType::Enum) {
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
-use crate::RPC::CocoonService::Struct;
+use crate::RPC::CocoonService::CocoonCocoonService;

@@ -16,7 +16,7 @@
 
 /// Diagnostic errors state containing markers by owner and resource.
 #[derive(Clone)]
-pub struct Struct {
+pub struct DiagnosticsDiagnostics {
 	/// Diagnostics map organized by owner and resource URI.
 	/// Structure: owner -> resource URI -> list of markers
 	#[cfg(not(feature = "ReactorDiagnostics"))]
@@ -64,6 +64,6 @@ pub mod Reactor;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::dev_log;

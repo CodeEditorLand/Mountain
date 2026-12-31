@@ -15,11 +15,7 @@ fn Fn() {
 	assert_eq!(State.LookupKeybinding("cmd.a"), None);
 
 	assert_eq!(
-		State.GetResolvedCache(&ResolvedKeybindingStamp {
-			Revision:0,
-			Modified:None,
-			Length:0
-		}),
+		State.GetResolvedCache(&ResolvedKeybindingStamp::New(0, None, 0)),
 		None
 	);
 
@@ -35,6 +31,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
-	KeybindingState::Struct as KeybindingState,
-	ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	KeybindingState::KeybindingsKeybindingStateRow as KeybindingState,
+	ResolvedKeybindingStamp,
 };

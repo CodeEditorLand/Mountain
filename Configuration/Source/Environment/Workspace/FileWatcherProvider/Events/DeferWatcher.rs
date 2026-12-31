@@ -39,7 +39,7 @@ pub(crate) fn Fn(
 
 	let State = State.clone();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		loop {
 			tokio::time::sleep(DeferredPollInterval).await;
 
@@ -91,11 +91,11 @@ pub(crate) fn Fn(
 use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
@@ -107,10 +107,10 @@ use super::super::{
 	State::{
 		Deferred::{
 			DeferredPollInterval::Const as DeferredPollInterval,
-			DeferredWatcher::Struct as DeferredWatcher,
+			DeferredWatcher::DeferredDeferredWatcher as DeferredWatcher,
 		},
 		Filters::RemoveFilter::Fn as RemoveFilter,
-		Watchers::WatcherState::Struct as WatcherState,
+		Watchers::WatcherState::WatchersWatcherState as WatcherState,
 	},
 };
 use crate::dev_log;

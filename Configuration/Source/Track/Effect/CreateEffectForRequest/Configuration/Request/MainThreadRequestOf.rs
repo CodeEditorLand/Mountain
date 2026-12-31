@@ -76,5 +76,5 @@ use super::{
 		},
 		Target::TargetFromInternal::Fn as TargetFromInternal,
 	},
-	ConfigurationRequest::Struct as ConfigurationRequest,
+	ConfigurationRequest::RequestConfigurationRequest as ConfigurationRequest,
 };

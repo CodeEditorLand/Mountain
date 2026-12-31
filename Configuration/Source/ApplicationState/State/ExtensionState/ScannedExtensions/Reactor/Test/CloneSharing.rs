@@ -109,8 +109,8 @@ fn Fn() {
 use serde_json::json;
 
 use crate::ApplicationState::{
-	DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	State::ExtensionState::ScannedExtensions::Struct as ScannedExtensions,
+	DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+	State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
 };
 
 fn Extension(Identifier:&str, Name:&str) -> ExtensionDescriptionStateDTO {

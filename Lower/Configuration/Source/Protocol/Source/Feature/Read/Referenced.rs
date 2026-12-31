@@ -34,5 +34,5 @@ use quote::ToTokens;
 
 use super::{
 	super::Contract::Source::Const as SOURCE,
-	Collector::Struct::Struct as Collector,
+	Collector::Struct::ReadCollector as Collector,
 };

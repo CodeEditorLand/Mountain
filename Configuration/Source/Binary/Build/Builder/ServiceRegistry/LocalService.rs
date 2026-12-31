@@ -15,7 +15,7 @@ pub mod GetPort;
 
 /// A local HTTP/HTTPS service registered with the `land://` scheme.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ServiceRegistryLocalService {
 	/// Domain name (for example `code.editor.land`).
 	pub name:String,
 

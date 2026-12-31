@@ -64,7 +64,7 @@ impl Format {
 /// Parses the `export` filter value.
 pub(crate) fn FormatOf(
 	Raw:&Value,
-) -> Result<Option<Format>, Error_Common::Enum> {
+) -> Result<Option<Format>, Error_Common::ErrorCommon> {
 	match Raw {
 		Value::Null => Ok(None),
 
@@ -81,7 +81,7 @@ pub(crate) fn FormatOf(
 				"sarif" | "sarif2.1" | "sarif-2.1.0" => Ok(Some(Format::Sarif)),
 
 				Other => {
-					Err(Error_Common::Enum::InvalidArgument {
+					Err(Error_Common::ErrorCommon::InvalidArgument {
 						ArgumentName:"export".to_string(),
 
 						Reason:format!(
@@ -102,7 +102,7 @@ pub(crate) fn FormatOf(
 		},
 
 		Other => {
-			Err(Error_Common::Enum::InvalidArgument {
+			Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"export".to_string(),
 
 				Reason:format!(
@@ -297,6 +297,6 @@ fn SarifResult(URI:&str, Marker:&MarkerDataDTO) -> Value {
 
 use serde_json::{Value, json};
 use Common::{
-	Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO,
+	Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO,
 	Error::Common as Error_Common,
 };

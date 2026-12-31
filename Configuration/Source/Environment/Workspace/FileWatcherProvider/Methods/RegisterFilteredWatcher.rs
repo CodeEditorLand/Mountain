@@ -20,7 +20,7 @@ impl MountainEnvironment {
 		Pattern:Option<String>,
 
 		Filter:WatchFilter,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = WatcherState::Get(self);
 
 		// Record the filter before the trait registration so the forwarder
@@ -31,7 +31,7 @@ impl MountainEnvironment {
 		}
 
 		let RegistrationResult =
-			<Self as Common::FileSystem::Watcher::Trait>::RegisterWatcher(
+			<Self as Common::FileSystem::Watcher::ContractWatcher>::RegisterWatcher(
 				self,
 				Handle.clone(),
 				Root,
@@ -51,11 +51,11 @@ impl MountainEnvironment {
 use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::Watcher::ContractWatcher as _,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
@@ -67,11 +67,11 @@ use super::super::{
 	State::{
 		Filters::{
 			RemoveFilter::Fn as RemoveFilter,
-			WatchFilter::Struct as WatchFilter,
+			WatchFilter::FiltersWatchFilter as WatchFilter,
 		},
 		Watchers::{
 			WatcherHandleKnown::Fn as WatcherHandleKnown,
-			WatcherState::Struct as WatcherState,
+			WatcherState::WatchersWatcherState as WatcherState,
 		},
 	},
 };

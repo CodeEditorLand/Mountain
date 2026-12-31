@@ -11,6 +11,6 @@ use serde_json::Value;
 
 use super::{
 	super::Data::Release::Fn as Release,
-	RequestGuard::Struct as RequestGuard,
+	RequestGuard::GuardRequestGuardRow as RequestGuard,
 };
 

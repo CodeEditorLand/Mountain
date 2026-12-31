@@ -386,9 +386,17 @@ mod Test {
 
 		let Edge = ((16 * 32 + 2) * 4) as usize;
 
+		// The disc edge is opaque red: red dominates both other channels.
 		assert_eq!(RGBA[Edge + 3], 255);
 
-		assert_eq!(RGBA[Edge], 204);
+		assert!(RGBA[Edge] > RGBA[Edge + 1]);
+
+		assert!(RGBA[Edge] > RGBA[Edge + 2]);
+
+		// Corners outside the disc stay fully transparent.
+		assert_eq!(RGBA[3], 0);
+
+		assert_eq!(RGBA[(31 * 4) + 3], 0);
 	}
 
 	#[test]

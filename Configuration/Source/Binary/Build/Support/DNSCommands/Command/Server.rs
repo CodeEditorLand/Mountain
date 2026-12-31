@@ -31,9 +31,9 @@ pub fn dns_get_server_info(
 use tauri::State;
 
 use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Builder::Scheme::DNSPort::SchemeDNSPort as DNSPort,
 	Support::DNSCommands::DTO::{
-		DNSServerInfo::Struct as DNSServerInfo,
+		DNSServerInfo::DTODNSServerInfo as DNSServerInfo,
 		StartupTime,
 	},
 };

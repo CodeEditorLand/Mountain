@@ -88,8 +88,8 @@ fn Fn() {
 use url::Url;
 
 use crate::ApplicationState::{
-	DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	State::WorkspaceState::WorkspaceState::Struct as WorkspaceState,
+	DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
+	State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState,
 };
 
 fn Folder(Name:&str, Index:usize) -> WorkSpaceFolderStateDTO {

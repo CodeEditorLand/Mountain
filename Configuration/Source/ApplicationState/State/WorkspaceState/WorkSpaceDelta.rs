@@ -72,7 +72,7 @@ use serde_json::{Value, json};
 use Vine::Client;
 
 use crate::{
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };

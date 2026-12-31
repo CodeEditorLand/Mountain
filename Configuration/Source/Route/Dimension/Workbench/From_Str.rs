@@ -1,26 +1,6 @@
-//! # LibraryMountain::Route::Dimension::Workbench::From_Str: env parsing
+//! # LibraryMountain::Route::Dimension::Workbench::From_Str: env parsing (canonical enum parser)
 
-/// Parses the env spelling.
-pub fn Fn(Text:&str) -> Option<Enum> {
-	match Text {
-		"Server" => Some(Enum::Server),
+use super::Enum::DimensionWorkbench;
 
-		"Static" => Some(Enum::Static),
-
-		"Bundled" => Some(Enum::Bundled),
-
-		"Sky" => Some(Enum::Sky),
-
-		"Embedded" => Some(Enum::Embedded),
-
-		"RemoteWeb" => Some(Enum::RemoteWeb),
-
-		"Desktop" => Some(Enum::Desktop),
-
-		"None" => Some(Enum::None),
-
-		_ => None,
-	}
-}
-
-use super::Enum::Enum;
+/// Parses the env spelling; delegates to the canonical enum From_Str.
+pub fn Fn(Text:&str) -> Option<DimensionWorkbench> { DimensionWorkbench::From_Str(Text) }

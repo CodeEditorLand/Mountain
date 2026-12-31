@@ -22,6 +22,6 @@ use super::{
 		Put::Fn as Put,
 	},
 	CacheCapacity::Const as CacheCapacity,
-	Entry::Struct as Entry,
+	Entry::StateEntryRowType as Entry,
 };
 use self::Fn as Cache;

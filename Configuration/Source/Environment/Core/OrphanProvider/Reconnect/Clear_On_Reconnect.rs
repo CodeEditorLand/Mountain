@@ -35,7 +35,7 @@ pub async fn Fn(Environment:&MountainEnvironment) {
 		|Handle, Provider| {
 			if matches!(
 				&Provider.ProviderType,
-				ProviderType::Enum::FileDecoration
+				ProviderType::DTOProviderType::FileDecoration
 			) {
 				DecorationHandles.push(*Handle);
 			}
@@ -67,6 +67,6 @@ use Common::{
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };

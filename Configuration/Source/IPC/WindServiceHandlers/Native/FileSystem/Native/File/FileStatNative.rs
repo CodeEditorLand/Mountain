@@ -34,7 +34,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		dev_log!("vfs-verbose", "stat: {}", Path);
 	}
 
-	let Port = Async::Adapter::New(Local::Struct::New());
+	let Port = Async::Adapter::New(Local::PortLocal::New());
 
 	let Metadata =
 		Port.Link_Stat(std::path::Path::new(&Path)).await.map_err(|E| {
@@ -51,7 +51,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			// Suffix "resource not found" on ENOENT so Wind's file-system
 			// error classifier maps this to FileSystemError.FileNotFound
 			// rather than FileSystemError.Unknown.
-			if matches!(&E, Hosted::File::Port::Error::Enum::Not_Found(_)) {
+			if matches!(&E, Hosted::File::Port::Error::PortErrorEnum::Not_Found(_)) {
 				format!("stat: {} resource not found (path: {})", E, Path)
 			} else {
 				format!("Failed to stat file: {} (path: {})", E, Path)
@@ -71,7 +71,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::Value;
-use Hosted::File::Port::{Async, Async::Trait as _, Local};
+use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{
 	IPC::{

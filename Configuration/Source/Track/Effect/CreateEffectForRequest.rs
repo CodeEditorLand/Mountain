@@ -151,16 +151,15 @@ pub fn Fn<R:Runtime>(
 	// false before any domain dispatches. The lookup is keyed by the wire
 	// method; a name an earlier domain claims keeps that domain's owner.
 	if crate::EffectClaims::Domain(MethodName) == Some("MainThread") {
-		if let Some((_Owner, RawRelay, MountainForward, _SideEffect)) =
-			crate::MainThreadOwnership::Row(MethodName)
-		{
-			if !MountainForward {
+		if let Some(Row) = crate::MainThreadOwnership::Row(MethodName) {
+			if !crate::MainThreadOwnership::Mountain_Forward(Row) {
 				return Finish::Fn(
 					MethodName,
 					EffectStart,
 					Err(format!(
 						"Method '{}' is owned by the stock renderer (generated MainThread ownership: RawRelay={}, MountainForward=false); Mountain forwarding is refused",
-						MethodName, RawRelay
+						MethodName,
+						crate::MainThreadOwnership::Raw_Relay(Row)
 					)),
 				);
 			}
@@ -239,4 +238,4 @@ pub use Domains::{
 use serde_json::Value;
 use tauri::{AppHandle, Runtime};
 
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+use crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect;

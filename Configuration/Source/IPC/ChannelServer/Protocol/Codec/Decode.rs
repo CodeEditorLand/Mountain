@@ -60,8 +60,8 @@ use crate::IPC::ChannelServer::{
 			HeaderInt::Fn as Header_Int,
 			HeaderString::Fn as Header_String,
 		},
-		Shape::{Frame::Enum as Frame, RequestType, ResponseType},
+		Shape::{Frame::ShapeFrame as Frame, RequestType, ResponseType},
 	},
 	VQL,
-	VQL::Model::Value::Enum as Value,
+	VQL::Model::Value::ModelValueEnum as Value,
 };

@@ -29,7 +29,7 @@
 /// spawn failure, data-dir failure or health timeout.
 pub(crate) async fn Fn(
 	ApplicationHandle:&AppHandle,
-) -> Result<String, Error_Common::Enum> {
+) -> Result<String, Error_Common::ErrorCommon> {
 	let ScriptPath = ResolveServeScript::Fn(ApplicationHandle)?;
 
 	let ScriptDir = ScriptPath
@@ -45,7 +45,7 @@ pub(crate) async fn Fn(
 	let DataDir = DataDir::Fn(ApplicationHandle);
 
 	std::fs::create_dir_all(&DataDir).map_err(|Error| {
-		Error_Common::Enum::IPCError {
+		Error_Common::ErrorCommon::IPCError {
 			Description:format!(
 				"Failed to create server data dir {}: {}",
 				DataDir.display(),
@@ -152,7 +152,7 @@ pub(crate) async fn Fn(
 			Ok(Handle) => Handle,
 
 			Err(Error) => {
-				return Err(Error_Common::Enum::IPCError {
+				return Err(Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Failed to spawn vanilla server with node={} \
 						 (source={}): {}. Override with Pick=/absolute/path \
@@ -192,7 +192,7 @@ pub(crate) async fn Fn(
 	if let Err(Failure) = Handle.Wait_Ready().await {
 		Stop::Fn();
 
-		return Err(Error_Common::Enum::IPCError {
+		return Err(Error_Common::ErrorCommon::IPCError {
 			Description:format!(
 				"Vanilla server failed health check: server health timeout \
 				 after {}s at {} ({})",

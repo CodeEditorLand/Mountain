@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::MigrateRuntime: MigrateRuntime
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Moves the runtime entry for `FromID` to `ToID`; answers whether a
 	/// source entry existed.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
@@ -36,8 +36,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-		State::FeatureState::Surface::Webviews::WebviewState::Struct,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewState::WebviewsWebviewState,
 	},
 	dev_log,
 };

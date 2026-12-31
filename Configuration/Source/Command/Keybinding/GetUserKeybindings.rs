@@ -77,10 +77,10 @@ pub async fn GetUserKeybindings(
 use std::sync::Arc;
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{RunTime::ApplicationRunTime::Struct as Runtime, dev_log};
+use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime, dev_log};

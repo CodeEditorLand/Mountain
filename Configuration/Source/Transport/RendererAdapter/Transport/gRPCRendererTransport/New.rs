@@ -10,7 +10,7 @@
 //! - Stores the handle only; `Emit` refuses until `Attach` is called.
 
 #[cfg(feature = "RouteCocoon")]
-impl Struct {
+impl TransportgRPCRendererTransport {
 	/// Wraps the host `AppHandle`.
 	pub fn New(Handle:AppHandle) -> Self {
 		Self { Handle, Attached:Arc::new(RwLock::new(None)) }
@@ -22,4 +22,4 @@ use std::sync::Arc;
 use parking_lot::RwLock;
 use tauri::AppHandle;
 
-use super::Struct;
+use super::TransportgRPCRendererTransport;

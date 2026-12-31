@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorRegistry"))]
-impl Default for Struct {
+impl Default for ExtensionStateExtensionRegistryRow {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -25,7 +25,7 @@ impl Default for Struct {
 /// outside a Tokio runtime; each actor starts lazily on the first async write
 /// through its handle.
 #[cfg(feature = "ReactorRegistry")]
-impl Default for Struct {
+impl Default for ExtensionStateExtensionRegistryRow {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
@@ -54,8 +54,8 @@ use parking_lot::Mutex;
 use tauri::Wry;
 
 use crate::{
-	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
+	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
 #[cfg(not(feature = "ReactorRegistry"))]
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

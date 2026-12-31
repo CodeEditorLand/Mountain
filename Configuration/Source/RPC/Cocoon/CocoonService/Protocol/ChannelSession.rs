@@ -50,7 +50,7 @@ const MaxAdmitted:usize = 64;
 const MaxPendingNotifications:usize = 64;
 
 /// Per-connection concurrent channel session controller.
-struct Struct {
+struct ProtocolChannelSession {
 	/// Registry channel id carried on every outbound `Envelope`.
 	ChannelID:u64,
 
@@ -95,7 +95,7 @@ impl Drop for NotificationGuard {
 	}
 }
 
-impl Struct {
+impl ProtocolChannelSession {
 	/// Builds a session controller for one channel.
 	fn New(ChannelID:u64, OutTx:tokio::sync::mpsc::Sender<Envelope>) -> Self {
 		Self {
@@ -455,7 +455,7 @@ pub(super) async fn Run(
 
 	OutTx:tokio::sync::mpsc::Sender<Envelope>,
 ) {
-	let mut Session = Struct::New(ChannelID, OutTx);
+	let mut Session = ProtocolChannelSession::New(ChannelID, OutTx);
 
 	loop {
 		let FrameResult = tokio::select! {
@@ -538,7 +538,7 @@ use Vine::Generated::{
 	envelope::Payload,
 };
 
-use super::super::Struct as CocoonService;
+use super::super::CocoonCocoonService as CocoonService;
 use crate::dev_log;
 
 use bbtree::unsync::BBTreeSet;

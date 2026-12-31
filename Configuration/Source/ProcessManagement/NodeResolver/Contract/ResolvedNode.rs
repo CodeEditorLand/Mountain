@@ -14,12 +14,12 @@
 
 #[derive(Debug, Clone)]
 /// Resolved Node binary and the probe that produced it.
-pub struct Struct {
+pub struct ContractResolvedNode {
 	/// Filesystem path to the Node executable, or bare `node` for PATH lookup.
 	pub Path:PathBuf,
 
 	/// Probe that produced `Path`.
-	pub Source:NodeSource::Enum,
+	pub Source:NodeSource::ContractNodeSource,
 }
 
 use std::path::PathBuf;

@@ -7,13 +7,13 @@ fn Fn() {
 
 	assert_eq!(Resolution::Validate::Fn(&Route), Ok(()));
 
-	assert_eq!(Route.Shell, Shell::Enum::Enum::Node);
+	assert_eq!(Route.Shell, Shell::Enum::DimensionShell::Node);
 
-	assert_eq!(Route.Workbench, Workbench::Enum::Enum::None);
+	assert_eq!(Route.Workbench, Workbench::Enum::DimensionWorkbench::None);
 
-	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::Enum::CocoonNode);
+	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::CocoonNode);
 
-	assert_eq!(Route.Transport, Transport::Enum::Enum::WebSocketDirect);
+	assert_eq!(Route.Transport, Transport::Enum::DimensionTransportEnum::WebSocketDirect);
 
 	assert_eq!(Route.Compile, vec!["ExtensionHost".to_string()]);
 
@@ -54,7 +54,7 @@ use LibraryMountain::{
 };
 
 use crate::Support::{
-	ChildGuard::Struct::Struct as Child_Guard,
+	ChildGuard::Struct::SupportChildGuard as Child_Guard,
 	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
 	Rest_File::Fn as Rest_File,
 };

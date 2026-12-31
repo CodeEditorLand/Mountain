@@ -42,13 +42,13 @@ pub async fn Fn(
 		);
 
 		return Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"Terminal:AttachToProcess",
 			),
 		);
 	}
 
-	let Provider:Arc<dyn Terminal::Provider::Trait> =
+	let Provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 		RunTime.Environment.Require();
 
 	// Fetch the PID so the workbench can bind its tooltip + debug adapter.
@@ -73,7 +73,7 @@ pub async fn Fn(
 			);
 
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Terminal:AttachToProcess",
 				),
 			)
@@ -88,7 +88,7 @@ pub async fn Fn(
 			);
 
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Terminal:AttachToProcess",
 				),
 			)
@@ -99,12 +99,12 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
-	Services::Surface::{Terminal, Terminal::Provider::Trait as _},
+	Environment::Requires::EnvironmentRequires as _,
+	Services::Surface::{Terminal, Terminal::Provider::TerminalProviderTrait as _},
 };
 use serde_json::{Value, json};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

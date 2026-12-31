@@ -38,7 +38,7 @@
 
 /// Spawns the read pump that dispatches inbound envelopes for one channel.
 pub(crate) fn Fn(
-	Service:super::super::Struct,
+	Service:super::super::CocoonCocoonService,
 
 	ChannelID:u64,
 
@@ -48,7 +48,7 @@ pub(crate) fn Fn(
 ) {
 	#[cfg(feature = "ReactorSessions")]
 	{
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, super::ChannelSession::Run(
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, super::ChannelSession::Run(
 			Service, ChannelID, Inbound, OutTx,
 		));
 
@@ -57,7 +57,7 @@ pub(crate) fn Fn(
 
 	#[cfg(not(feature = "ReactorSessions"))]
 	{
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			while let Some(FrameResult) = Inbound.next().await {
 				let Frame = M!(Take_Ok(FrameResult, F, Status, {
 					dev_log!(
@@ -463,9 +463,9 @@ mod Test {
 		report:&Reactor::Routing::ObservationReport,
 
 		method:&str,
-	) -> Reactor::Routing::SurfaceStats {
+	) -> Reactor::Routing::EndpointStats {
 		report
-			.surfaces
+			.endpoints
 			.iter()
 			.find(|(name, _)| name == method)
 			.map(|(_, stats)| stats.clone())
@@ -518,7 +518,7 @@ mod Test {
 
 		let snapshot = Snapshot::Fn();
 
-		let stats = Stats(&snapshot.notifications, method);
+		let stats = Stats(&snapshot.Body.notifications, method);
 
 		assert_eq!(stats.failed, 1);
 
@@ -537,7 +537,7 @@ mod Test {
 
 		let snapshot = Snapshot::Fn();
 
-		let stats = Stats(&snapshot.requests, method);
+		let stats = Stats(&snapshot.Body.requests, method);
 
 		assert_eq!(stats.failed, 1);
 

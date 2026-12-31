@@ -17,7 +17,7 @@ use serde_json::Value;
 
 use crate::dev_log;
 use super::super::{
-	super::Types::Registry::Struct as Registry,
+	super::Types::Registry::TypesRegistryRow as Registry,
 	Lifecycle::LifecycleRegistry::Const as LifecycleRegistry,
 };
 

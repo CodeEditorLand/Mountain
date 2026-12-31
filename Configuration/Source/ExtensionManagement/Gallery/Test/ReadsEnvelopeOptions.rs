@@ -4,7 +4,7 @@
 /// including `compatible`, while a top-level value still wins.
 #[test]
 fn reads_envelope_options() {
-	let Options = Query_Options::Struct::From_Args(&[json!({
+	let Options = Query_Options::OptionsQuery_Options::From_Args(&[json!({
 		"properties": {
 			"compatible": true,
 			"preRelease": false,
@@ -19,7 +19,7 @@ fn reads_envelope_options() {
 	assert!(!Options.IncludePreRelease);
 
 	assert!(
-		!Query_Options::Struct::From_Args(&[json!({
+		!Query_Options::OptionsQuery_Options::From_Args(&[json!({
 			"compatible": false,
 			"properties": { "compatible": true }
 		})])

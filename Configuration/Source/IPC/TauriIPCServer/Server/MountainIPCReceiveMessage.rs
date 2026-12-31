@@ -36,7 +36,7 @@ use tokio::{
 use crate::{
 	IPC::TauriIPCServer::{
 		ReceiveMessage,
-		Server::TauriIPCMessage::Struct as TauriIPCMessage,
+		Server::TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage,
 	},
 	dev_log,
 };

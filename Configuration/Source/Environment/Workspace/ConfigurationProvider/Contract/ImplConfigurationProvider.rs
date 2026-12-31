@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Contract::ImplConfigurationProvider: leaf
 
 #[async_trait]
-impl Configuration::Provider::Trait
+impl Configuration::Provider::ConfigurationProvider
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
 	/// Reads a configuration value for `Section` with `Overrides`.
@@ -10,8 +10,8 @@ impl Configuration::Provider::Trait
 
 		Section:Option<String>,
 
-		Overrides:Overrides::Struct,
-	) -> Result<serde_json::Value, Error_Common::Enum> {
+		Overrides:Overrides::DTOOverrides,
+	) -> Result<serde_json::Value, Error_Common::ErrorCommon> {
 		GetValue::GetConfigurationValue::Fn(self, Section, Overrides).await
 	}
 
@@ -25,10 +25,10 @@ impl Configuration::Provider::Trait
 
 		Target:Target::Enum,
 
-		Overrides:Overrides::Struct,
+		Overrides:Overrides::DTOOverrides,
 
 		ScopeToLanguage:Option<bool>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		UpdateValue::UpdateConfigurationValue::Fn(
 			self,
 			Key,
@@ -45,7 +45,7 @@ impl Configuration::Provider::Trait
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"workspace.onDidChangeConfiguration",
 
@@ -60,8 +60,8 @@ use Common::{
 	Configuration,
 	Configuration::{
 		DTO::{InspectResult, Overrides, Target},
-		Inspector::Trait as _,
-		Provider::Trait as _,
+		Inspector::ConfigurationInspector as _,
+		Provider::ConfigurationProvider as _,
 	},
 	Error::Common as Error_Common,
 };

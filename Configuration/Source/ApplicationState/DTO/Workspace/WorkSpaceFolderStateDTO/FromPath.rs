@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::FromPath: FromPath
 
-impl Struct {
+impl WorkspaceWorkSpaceFolderStateDTORowType {
 	/// Creates a new instance from a folder URL string.
 	///
 	/// # Errors
@@ -31,4 +31,4 @@ use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;
 
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType;

@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` prove a TLS registration stores the TLS port and `GetPort` returns
-//!   it.
+//! - A TLS registration stores the explicit TLS port and `GetPort` returns it;
+//!   the name, HTTP port, TLS flag and health-check path round-trip through
+//!   lookup.
 
-/// Proves a TLS service resolves its effective port to the TLS port.
+/// Proves a TLS service resolves its effective port to the TLS port and
+/// round-trips its fields.
 #[test]
 fn Fn() {
 	let registry = ServiceRegistry::new();
@@ -26,9 +28,11 @@ fn Fn() {
 
 	assert_eq!(service.tls_port, Some(8443));
 
-	assert_eq!(service.use_tls, true);
+	assert!(service.use_tls);
 
 	assert_eq!(service.GetPort(), 8443);
+
+	assert_eq!(service.HealthCheckPath.as_deref(), Some("/health"));
 }
 
-use super::super::Struct as ServiceRegistry;
+use super::super::ServiceRegistryServiceRegistry as ServiceRegistry;

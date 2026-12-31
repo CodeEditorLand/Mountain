@@ -37,11 +37,11 @@ use serde_json::Value;
 use bbtree::unsync::BBTreeMap;
 
 use super::{
-	Event::Struct as Event,
+	Event::MementoChangeEventRow as Event,
 	FlushHook,
-	Kind::Enum as Kind,
-	Scope::Enum as Scope,
-	Subscription::Struct as Subscription,
+	Kind::MementoChangeKindEnum as Kind,
+	Scope::MementoChangeScopeEnum as Scope,
+	Subscription::MementoChangeSubscription as Subscription,
 	Target::Enum as Target,
 	TargetKey,
 };
@@ -74,7 +74,7 @@ struct TargetListener {
 }
 
 /// Shared per-`ConfigurationState` memento change registry.
-pub struct Struct {
+pub struct MementoChangeRegistryRow {
 	/// Next identifier handed to a listener, flush hook or subscription.
 	NextID:AtomicU64,
 
@@ -88,7 +88,7 @@ pub struct Struct {
 	Targets:RwLock<BBTreeMap<Scope, BBTreeMap<String, Target>>>,
 
 	/// Persistence flush hooks keyed by registration identifier.
-	FlushHooks:RwLock<BBTreeMap<u64, FlushHook::Type>>,
+	FlushHooks:RwLock<BBTreeMap<u64, FlushHook::MementoChangeFlushHook>>,
 
 	/// Serializes read-modify-write mutations of the default-mode memento maps
 	/// so the old value recorded in a change event is the value the write
@@ -96,7 +96,7 @@ pub struct Struct {
 	MutationGate:Mutex<()>,
 }
 
-impl Struct {
+impl MementoChangeRegistryRow {
 	/// Creates an empty registry.
 	pub fn new() -> Self {
 		Self {
@@ -174,7 +174,7 @@ impl Struct {
 	pub fn RegisterFlushHook(
 		self: &Arc<Self>,
 
-		Hook:FlushHook::Type,
+		Hook:FlushHook::MementoChangeFlushHook,
 	) -> Subscription {
 		let ID = self.Next();
 
@@ -193,10 +193,10 @@ impl Struct {
 	}
 
 	/// Returns a snapshot of registered flush hooks in registration order.
-	pub fn FlushHooks(&self) -> Vec<FlushHook::Type> {
+	pub fn FlushHooks(&self) -> Vec<FlushHook::MementoChangeFlushHook> {
 		let Hooks = self.FlushHooks.read();
 
-		let mut Entries:Vec<(u64, FlushHook::Type)> =
+		let mut Entries:Vec<(u64, FlushHook::MementoChangeFlushHook)> =
 			Hooks.iter().map(|(ID, Hook)| (*ID, Arc::clone(Hook))).collect();
 
 		Entries.sort_by_key(|(ID, _)| *ID);
@@ -211,9 +211,9 @@ impl Struct {
 				.read()
 				.values()
 				.filter(|Listener| {
-					Listener.Scope == Change.Scope
+					Listener.Scope == Change.Body.Scope
 						&& Listener.Key.as_deref().map_or(true, |Key| {
-							Change.Key.as_deref() == Some(Key)
+							Change.Body.Key.as_deref() == Some(Key)
 						})
 				})
 				.map(|Listener| Arc::clone(&Listener.Callback))
@@ -362,21 +362,15 @@ impl Struct {
 		}
 
 		if Old.as_ref() != Some(&New) {
-			self.Publish(Event {
+			self.Publish(Event::New(
 				Scope,
-
-				Key:Some(Key.to_string()),
-
+				Some(Key.to_string()),
 				Target,
-
 				External,
-
-				OldValue:Old,
-
-				NewValue:Some(New),
-
-				Kind:Kind::Set,
-			});
+				Old,
+				Some(New),
+				Kind::Set,
+			));
 		}
 	}
 
@@ -412,21 +406,15 @@ impl Struct {
 		}
 
 		if let Some(OldValue) = Old {
-			self.Publish(Event {
+			self.Publish(Event::New(
 				Scope,
-
-				Key:Some(Key.to_string()),
-
-				Target:None,
-
+				Some(Key.to_string()),
+				None,
 				External,
-
-				OldValue:Some(OldValue),
-
-				NewValue:None,
-
-				Kind:Kind::Clear,
-			});
+				Some(OldValue),
+				None,
+				Kind::Clear,
+			));
 		}
 	}
 
@@ -483,41 +471,29 @@ impl Struct {
 			match New.get(Key) {
 				Some(NewValue) => {
 					if OldValue.as_ref() != Some(NewValue) {
-						self.Publish(Event {
+						self.Publish(Event::New(
 							Scope,
-
-							Key:Some(Key.clone()),
-
-							Target:NewTargets.get(Key).copied(),
-
+							Some(Key.clone()),
+							NewTargets.get(Key).copied(),
 							External,
-
 							OldValue,
-
-							NewValue:Some(NewValue.clone()),
-
-							Kind:Kind::Set,
-						});
+							Some(NewValue.clone()),
+							Kind::Set,
+						));
 					}
 				},
 
 				None => {
 					if OldValue.is_some() {
-						self.Publish(Event {
+						self.Publish(Event::New(
 							Scope,
-
-							Key:Some(Key.clone()),
-
-							Target:None,
-
+							Some(Key.clone()),
+							None,
 							External,
-
 							OldValue,
-
-							NewValue:None,
-
-							Kind:Kind::Clear,
-						});
+							None,
+							Kind::Clear,
+						));
 					}
 				},
 			}
@@ -535,21 +511,15 @@ impl Struct {
 		}
 
 		if HadEntries {
-			self.Publish(Event {
+			self.Publish(Event::New(
 				Scope,
-
-				Key:None,
-
-				Target:None,
-
+				None,
+				None,
 				External,
-
-				OldValue:None,
-
-				NewValue:None,
-
-				Kind:Kind::ClearAll,
-			});
+				None,
+				None,
+				Kind::ClearAll,
+			));
 		}
 	}
 }

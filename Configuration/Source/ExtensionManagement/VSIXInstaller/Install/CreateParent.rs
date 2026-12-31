@@ -3,11 +3,11 @@
 /// Creates the parent directory of the install path when present.
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	InstalledAt:&Path,
-) -> Result<(), InstallError::Enum> {
+) -> Result<(), InstallError::ContractInstallError> {
 	match InstalledAt.parent() {
 		Some(Parent) => {
 			fs::create_dir_all(Parent).map_err(|Error| {
-				InstallError::Enum::FilesystemIO(Error.to_string())
+				InstallError::ContractInstallError::FilesystemIO(Error.to_string())
 			})?;
 		},
 
@@ -30,7 +30,7 @@ use zip::ZipArchive;
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };

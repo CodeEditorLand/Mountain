@@ -17,7 +17,7 @@
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 /// Probe that produced a resolved Node binary.
-pub enum Enum {
+pub enum ContractNodeSource {
 	/// `Pick` environment variable.
 	Override,
 
@@ -48,7 +48,7 @@ pub enum Enum {
 
 // Generates `AsLabel`, the lowercase label used in log lines.
 Compositional::Names! {
-	Enum: Enum,
+	Enum: ContractNodeSource,
 
 	Get: AsLabel,
 

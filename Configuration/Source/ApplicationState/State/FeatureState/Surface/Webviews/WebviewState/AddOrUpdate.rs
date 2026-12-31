@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::AddOrUpdate: AddOrUpdate
 
-impl Struct {
+impl WebviewsWebviewState {
 	/// Adds or updates a webview.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn AddOrUpdate(&self, id:String, webview:WebviewStateDTO) {
@@ -30,8 +30,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-		State::FeatureState::Surface::Webviews::WebviewState::Struct,
+		DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewState::WebviewsWebviewState,
 	},
 	dev_log,
 };

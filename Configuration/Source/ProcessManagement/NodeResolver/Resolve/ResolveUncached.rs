@@ -16,7 +16,7 @@
 //! - Does not verify the chosen binary runs; each probe checks only existence.
 
 /// Runs the Node probe ladder and returns the first hit or the PATH fallback.
-pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
+pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractResolvedNode {
 	match TryOverride::Fn() {
 		Some(Found) => {
 			return Found;
@@ -79,10 +79,10 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 		 PATH"
 	);
 
-	ResolvedNode::Struct {
+	ResolvedNode::ContractResolvedNode {
 		Path:PathBuf::from("node"),
 
-		Source:NodeSource::Enum::Path,
+		Source:NodeSource::ContractNodeSource::Path,
 	}
 }
 

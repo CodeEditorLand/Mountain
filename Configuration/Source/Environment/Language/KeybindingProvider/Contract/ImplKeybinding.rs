@@ -1,14 +1,14 @@
 //! # LibraryMountain::Environment::Language::KeybindingProvider::Contract::ImplKeybinding: leaf
 
 #[async_trait]
-impl Keybinding::Trait for MountainEnvironment {
+impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 	/// Resolves all keybindings into a sorted JSON array.
 	///
 	/// # Errors
 	///
 	/// Returns `ConfigurationLoad` when the app config directory is
 	/// unavailable.
-	async fn GetResolvedKeybinding(&self) -> Result<Value, Error_Common::Enum> {
+	async fn GetResolvedKeybinding(&self) -> Result<Value, Error_Common::ErrorCommon> {
 		dev_log!(
 			"keybinding",
 			"[KeybindingProvider] Resolving all keybindings..."
@@ -20,7 +20,7 @@ impl Keybinding::Trait for MountainEnvironment {
 			&self.ApplicationHandle,
 		)
 			.map_err(|Error| {
-				Error_Common::Enum::ConfigurationLoad {
+				Error_Common::ErrorCommon::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
 
@@ -34,7 +34,7 @@ impl Keybinding::Trait for MountainEnvironment {
 			&self.ApplicationHandle,
 		)
 			.map_err(|Error| {
-				Error_Common::Enum::ConfigurationLoad {
+				Error_Common::ErrorCommon::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
 
@@ -116,13 +116,11 @@ impl Keybinding::Trait for MountainEnvironment {
 			.map(|Metadata| (Metadata.modified().ok(), Metadata.len()))
 			.unwrap_or((None, 0));
 
-		let Stamp = ResolvedKeybindingStamp {
-			Revision:Keybindings.GetRevision(),
-
+		let Stamp = ResolvedKeybindingStamp::New(
+			Keybindings.GetRevision(),
 			Modified,
-
 			Length,
-		};
+		);
 
 		if let Some(Cached) = Keybindings.GetResolvedCache(&Stamp) {
 			return Ok(Cached);
@@ -135,7 +133,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		let Extensions:Vec<(
 			String,
 
-			crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct,
+			crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO,
 		)> = self
 			.ApplicationState
 			.Extension
@@ -380,7 +378,7 @@ impl Keybinding::Trait for MountainEnvironment {
 
 		// Only cache when no dynamic entry mutated while we were building;
 		// a stale stamp must not survive a concurrent add/remove.
-		if Keybindings.GetRevision() == Stamp.Revision {
+		if Keybindings.GetRevision() == Stamp.Body.Revision {
 			#[cfg(not(feature = "ReactorKeybindings"))]
 			Keybindings.SetResolvedCache(Stamp, Resolved.clone());
 
@@ -419,7 +417,7 @@ impl Keybinding::Trait for MountainEnvironment {
 	/// Reuses the same merge as `GetResolvedKeybinding` so the all-rules
 	/// view (extension contributions, dynamic registrations and user
 	/// `keybindings.json`) stays consistent with resolution.
-	async fn GetAllKeybindings(&self) -> Result<Value, Error_Common::Enum> {
+	async fn GetAllKeybindings(&self) -> Result<Value, Error_Common::ErrorCommon> {
 		self.GetResolvedKeybinding().await
 	}
 
@@ -433,7 +431,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		&self,
 
 		Rule:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Command = Rule
 			.get("command")
 			.or_else(|| Rule.get("CommandID"))
@@ -451,7 +449,7 @@ impl Keybinding::Trait for MountainEnvironment {
 			.to_string();
 
 		if Command.is_empty() || Key.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Rule".to_string(),
 				Reason:"A keybinding rule requires non-empty 'command' and \
 				        'key' fields"
@@ -484,7 +482,7 @@ impl Keybinding::Trait for MountainEnvironment {
 			&self.ApplicationHandle,
 		)
 			.map_err(|Error| {
-				Error_Common::Enum::ConfigurationLoad {
+				Error_Common::ErrorCommon::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
 
@@ -515,7 +513,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		&self,
 
 		Rule:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Command = Rule
 			.get("command")
 			.or_else(|| Rule.get("CommandID"))
@@ -525,7 +523,7 @@ impl Keybinding::Trait for MountainEnvironment {
 			.to_string();
 
 		if Command.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Rule".to_string(),
 				Reason:"A keybinding rule requires a non-empty 'command' \
 				        field"
@@ -550,7 +548,7 @@ impl Keybinding::Trait for MountainEnvironment {
 			&self.ApplicationHandle,
 		)
 			.map_err(|Error| {
-				Error_Common::Enum::ConfigurationLoad {
+				Error_Common::ErrorCommon::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
 
@@ -584,7 +582,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		Key:String,
 
 		When:Option<String>,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let Resolved = self.GetResolvedKeybinding().await?;
 
 		if let Some(Rules) = Resolved.as_array() {
@@ -616,7 +614,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		Key:String,
 
 		When:Option<String>,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		self.LookupKeybinding(Key, When).await
 	}
 
@@ -629,7 +627,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		&self,
 
 		When:String,
-	) -> Result<bool, Error_Common::Enum> {
+	) -> Result<bool, Error_Common::ErrorCommon> {
 		let FolderCount =
 			self.ApplicationState.Workspace.GetWorkSpaceFolders().len();
 
@@ -650,11 +648,11 @@ impl Keybinding::Trait for MountainEnvironment {
 use std::sync::Arc;
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 	Keybinding,
-	Keybinding::Trait as _,
+	Keybinding::WorkbenchKeybinding as _,
 };
 use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
@@ -666,7 +664,7 @@ use super::super::{
 	State::{
 		DynamicKeybindingsFile::Const as DynamicKeybindingsFile,
 		HydratedDynamicFiles::Const as HydratedDynamicFiles,
-		KeybindingRule::Struct as KeybindingRule,
+		KeybindingRule::StateKeybindingRule as KeybindingRule,
 	},
 	Storage::{
 		LoadDynamicKeybindings::Fn as LoadDynamicKeybindings,
@@ -675,10 +673,10 @@ use super::super::{
 };
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
-		KeybindingEntry::Struct as KeybindingEntry,
-		ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+		KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
+		ResolvedKeybindingStamp,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,
 };

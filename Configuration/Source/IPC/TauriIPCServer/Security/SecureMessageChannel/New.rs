@@ -1,4 +1,4 @@
-impl Struct {
+impl SecuritySecureMessageChannel {
 	/// Generates fresh random AES-256-GCM and HMAC-SHA256 keys.
 	///
 	/// # Errors

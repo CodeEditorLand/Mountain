@@ -7,7 +7,7 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{Command::Command, Snapshot::Struct as Snapshot};
+use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
 use crate::dev_log;
 
 /// Typed reactor that solely owns the navigation-history aggregate.

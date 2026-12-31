@@ -61,6 +61,6 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	dev_log,
 };

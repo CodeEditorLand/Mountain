@@ -1,6 +1,6 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::UnregisterOperation: operation unregistration
 
-impl Struct {
+impl CocoonCocoonService {
 	/// Removes `request_id` from the active operation registry.
 	pub async fn UnregisterOperation(&self, request_id:u64) {
 		self.ActiveOperations.remove(&request_id);
@@ -14,4 +14,4 @@ impl Struct {
 }
 
 use crate::dev_log;
-use super::super::Struct;
+use super::super::CocoonCocoonService;

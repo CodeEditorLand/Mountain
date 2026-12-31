@@ -28,7 +28,7 @@ pub(crate) async fn ProvideTooltipImpl(
 	env:&MountainEnvironment,
 
 	entry_identifier:String,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Providing dynamic tooltip for entry: {}",
@@ -53,7 +53,7 @@ pub(crate) async fn ProvideTooltipImpl(
 			5000,
 		)
 		.await
-		.map_err(|e| Error_Common::Enum::IPCError { Description:e })?,
+		.map_err(|e| Error_Common::ErrorCommon::IPCError { Description:e })?,
 	)
 	.unwrap_or(None))
 }
@@ -66,7 +66,7 @@ use serde_json::{Value, json};
 
 use super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 	dev_log,
 };

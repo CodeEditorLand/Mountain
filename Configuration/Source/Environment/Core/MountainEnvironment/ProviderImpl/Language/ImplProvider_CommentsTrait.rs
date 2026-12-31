@@ -1,6 +1,6 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_CommentsTrait: leaf
 
-impl_provider!(Comments::Trait);
+impl_provider!(Comments::ContractComments);
 
 use std::sync::Arc;
 
@@ -13,55 +13,55 @@ use Air::Vine::Generated::air::{
 use Common::{
 	Authentication,
 	Chat,
-	Command::{Executor, Executor::Trait as _},
+	Command::{Executor, Executor::CommandExecutor as _},
 	Comments,
 	Configuration,
-	Configuration::{Inspector::Trait as _, Provider::Trait as _},
+	Configuration::{Inspector::ConfigurationInspector as _, Provider::ConfigurationProvider as _},
 	CustomEditor,
 	Debug,
 	Decoration,
 	Diagnostic,
-	Diagnostic::Manager::Trait as _,
+	Diagnostic::Manager::DiagnosticManager as _,
 	Document,
-	Document::Provider::Trait as _,
+	Document::Provider::DocumentProviderTrait as _,
 	Environment::{self, Requires},
 	Error::Common as Error_Common,
 	ExtensionManagement,
-	ExtensionManagement::Trait as _,
+	ExtensionManagement::ContractExtensionManagement as _,
 	FileSystem::{self, Reader, Watcher, Writer},
 	IPC,
-	IPC::Provider::Trait as _,
+	IPC::Provider::IPCProviderTrait as _,
 	Keybinding,
-	Keybinding::Trait as _,
+	Keybinding::WorkbenchKeybinding as _,
 	LanguageFeature::Registry,
 	LanguageModel,
 	Localization,
 	Notebook,
 	Output,
-	Output::Manager::Trait as _,
+	Output::Manager::OutputManagerTrait as _,
 	Progress,
 	Search,
-	Search::Trait as _,
+	Search::WorkbenchSearch as _,
 	Secret,
-	Secret::Provider::Trait as _,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Secret::Provider::SecretProviderTrait as _,
+	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 	SourceControlManagement,
 	StatusBar,
-	StatusBar::Provider::Trait as _,
+	StatusBar::Provider::StatusBarProviderTrait as _,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 	Synchronization,
 	Tasks,
 	Testing,
 	TreeView,
-	TreeView::Provider::Trait as _,
+	TreeView::Provider::TreeViewProviderTrait as _,
 	URIHandler,
-	UserInterface::{Provider, Provider::Trait as _},
+	UserInterface::{Provider, Provider::UserInterfaceProviderTrait as _},
 	Webview,
-	Webview::Provider::Trait as _,
+	Webview::Provider::WebviewProviderTrait as _,
 	Window,
 	Workspace,
-	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
+	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
 };
 use async_trait::async_trait;
 use serde_json::Value;
@@ -69,9 +69,9 @@ use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 		State::{
-			ApplicationState::Struct as ApplicationState,
+			ApplicationState::StateApplicationState as ApplicationState,
 			FeatureState::ExtensionMetadata,
 		},
 	},
@@ -80,4 +80,4 @@ use crate::{
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
-use super::super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
+use super::super::super::Types::MountainEnvironment::TypesMountainEnvironment as MountainEnvironment;

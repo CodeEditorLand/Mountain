@@ -2,7 +2,7 @@
 
 /// Builds the generated `StatusBarItemDTO` shape the ext host's static-entry
 /// map stores (`entryId`, `alignLeft`, ...).
-pub(crate) fn Fn(entry:&Struct) -> Value {
+pub(crate) fn Fn(entry:&StatusBarDTORow) -> Value {
 	let mut StatusBarItem = json!({
 		"accessibilityInformation": entry.AccessibilityInformation.clone(),
 		"alignLeft": entry.IsAlignedLeft,
@@ -24,11 +24,11 @@ pub(crate) fn Fn(entry:&Struct) -> Value {
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-	StatusBar::DTO::Struct,
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
+	StatusBar::DTO::StatusBarDTORow,
 };
 use serde_json::{Value, json};
 use tauri::Emitter;

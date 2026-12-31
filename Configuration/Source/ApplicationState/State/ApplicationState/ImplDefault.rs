@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ApplicationState::ImplDefault: ImplDefault
 
-impl Default for Struct {
+impl Default for StateApplicationState {
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
@@ -34,13 +34,13 @@ use Common::Error::Common as Error_Common;
 
 use crate::{
 	ApplicationState::State::{
-		ApplicationState::Struct,
-		ConfigurationState::Struct as ConfigurationState,
-		ExtensionState::State::Struct as ExtensionState,
-		FeatureState::State::Struct as FeatureState,
-		TestProviderState::Struct as TestProviderState,
-		UIState::Struct as UIState,
-		WorkspaceState::WorkspaceState::Struct as WorkspaceState,
+		ApplicationState::StateApplicationState,
+		ConfigurationState::StateConfigurationState as ConfigurationState,
+		ExtensionState::State::ExtensionStateStateRow as ExtensionState,
+		FeatureState::State::FeatureStateStateRow as FeatureState,
+		TestProviderState::StateTestProviderState as TestProviderState,
+		UIState::StateUIState as UIState,
+		WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState,
 	},
 	dev_log,
 };

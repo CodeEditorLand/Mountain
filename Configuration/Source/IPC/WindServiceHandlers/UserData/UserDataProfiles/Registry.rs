@@ -7,7 +7,7 @@ mod New;
 mod List;
 
 /// In-memory profile registry: profiles by id plus workspace associations.
-pub(super) struct Struct {
+pub(super) struct UserDataProfilesRegistryRow {
 	pub(super) Profiles:BBTreeMap<String, Value>,
 
 	/// Profile ids in insertion order (lists `Profiles`).

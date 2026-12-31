@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Remove: Remove
 
-impl Struct {
+impl EditorDocuments {
 	/// Removes a document by its URI.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Remove(&self, uri:&str) {
@@ -23,8 +23,8 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-		State::FeatureState::Editor::Documents::Struct,
+		DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+		State::FeatureState::Editor::Documents::EditorDocuments,
 	},
 	dev_log,
 };

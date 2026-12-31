@@ -21,7 +21,7 @@
 ///   order changes (or on the first snapshot), matching vanilla's
 ///   rebuild-on-group-structure model.
 pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
-	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::Struct,
+	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::FeaturesEditorState,
 
 	Groups:&[Value],
 ) -> Vec<(String, Value)> {
@@ -399,7 +399,7 @@ use serde_json::{Value, json};
 
 use super::{
 	TabGroupSnapshotDTO::Fn as TabGroupSnapshotDTO,
-	TabSnapshot::Struct as TabSnapshot,
+	TabSnapshot::TabTabSnapshot as TabSnapshot,
 	TabSnapshotDTO::Fn as TabSnapshotDTO,
 	TabSnapshotOf::Fn as TabSnapshotOf,
 	TabStateEntry::Fn as TabStateEntry,

@@ -20,12 +20,12 @@ pub mod IPC {
     pub mod Common {
         pub mod HealthStatus {
             pub mod SeverityLevel {
-                pub type Enum = Common::IPC::DTO::HealthStatus::SeverityLevel::Enum;
+                pub type HealthStatusSeverityLevelEnum = Common::IPC::DTO::HealthStatus::SeverityLevel::HealthStatusSeverityLevel;
             }
         }
         pub mod MessageType {
             pub mod MessagePriority {
-                pub type Enum = Common::IPC::DTO::MessageType::MessagePriority::Enum;
+                pub type MessageTypeMessagePriorityEnum = Common::IPC::DTO::MessageType::MessagePriority::Enum;
             }
         }
     }

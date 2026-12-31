@@ -114,7 +114,7 @@ pub fn Exact_Surfaces(Report:&Conformance_Report) -> Vec<String> {
 }
 
 /// Builds deterministic typed certificate rows for `Report`.
-pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::Type> {
+pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let mut Certificates = Report.certificates();
 
 	Certificates.sort_by(|Left, Right| {
@@ -137,9 +137,9 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::Type> {
 		.filter(|Certificate| Certificate.is_exact())
 		.count();
 
-	let Row = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
-		Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+	let Row = |Key:String, Values:Vec<Store::Derived::Column::DerivedColumn>| {
+		Store::Derived::Row::DerivedRowType {
+			Kind:Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 
 			Key,
 
@@ -151,7 +151,7 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::Type> {
 		}
 	};
 
-	let mut Rows:Vec<Store::Derived::Row::Type> =
+	let mut Rows:Vec<Store::Derived::Row::DerivedRowType> =
 		Vec::with_capacity(Certificates.len() + 1);
 
 	for Certificate in &Certificates {
@@ -240,25 +240,25 @@ pub fn Write_Requested() -> Option<PathBuf> {
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
-fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
-fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
+fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64))
 }
 
-fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Flag(Value))
+fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Flag(Value))
 }
 
-fn List(Name:&str, Values:Vec<String>) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::TextList(Values))
+fn List(Name:&str, Values:Vec<String>) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::TextList(Values))
 }
 
 use std::path::{Path as FSPath, PathBuf};

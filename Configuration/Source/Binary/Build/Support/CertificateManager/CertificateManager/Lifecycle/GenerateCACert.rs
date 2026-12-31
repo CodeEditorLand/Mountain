@@ -10,7 +10,7 @@
 //!
 //! - Key generation or signing failures propagate as `anyhow::Error`.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Generate a new self-signed CA certificate
 	///
 	/// Returns (certificate PEM, private key PEM) tuple.
@@ -73,5 +73,5 @@ impl Struct {
 
 use anyhow::Result;
 
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;
 use crate::dev_log;

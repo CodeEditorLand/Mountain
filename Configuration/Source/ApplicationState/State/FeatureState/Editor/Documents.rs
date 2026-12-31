@@ -47,7 +47,7 @@
 
 /// Open documents state containing documents by URI.
 #[derive(Clone)]
-pub struct Struct {
+pub struct EditorDocuments {
 	/// Open documents organized by URI.
 	///
 	/// Default mode: shared map mutated through interior mutability.
@@ -93,6 +93,6 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 
 use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
 	dev_log,
 };

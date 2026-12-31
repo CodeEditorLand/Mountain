@@ -2,7 +2,7 @@
 
 /// One policy value.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct SourcePolicy {
 	/// The file, relative to Mountain's root.
 	pub Source:String,
 

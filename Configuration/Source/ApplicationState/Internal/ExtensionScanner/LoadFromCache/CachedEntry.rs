@@ -2,7 +2,7 @@
 
 /// One entry in the pre-baked cache file.
 #[derive(Debug, Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct LoadFromCacheCachedEntry {
 	/// Extension identifier used as the map key.
 	pub(crate) id:String,
 
@@ -33,7 +33,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	dev_log,
 };
 

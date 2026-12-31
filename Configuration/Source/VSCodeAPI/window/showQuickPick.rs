@@ -26,7 +26,7 @@
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
-pub struct Struct;
+pub struct windowshowQuickPick;
 
 #[path = "showQuickPick/Contract.rs"]
 pub mod Contract;

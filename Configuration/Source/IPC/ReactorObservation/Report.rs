@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Report` is an immutable snapshot of the routing ledger counters (`total`,
-//!   `delivered`, `degraded`, `failed`, `gaps`, `evicted`, `surfaces`), the
+//!   `delivered`, `degraded`, `failed`, `gaps`, `evicted`, `endpoints`), the
 //!   native-only `notifications` counter, the explicit-discard counters
 //!   (`discards`, `discard_evicted`) and retained `discard_gaps`, the native
 //!   failure gap ring counters (`failure_gaps`, `failure_evicted`) and the
@@ -14,10 +14,10 @@
 //!
 //! ## Limits
 //!
-//! - Snapshot copies the retained surfaces and failures; bounded by 256
-//!   surfaces, 64 failures and 64 discard gap entries.
+//! - Snapshot copies the retained endpoints and failures; bounded by 256
+//!   endpoints, 64 failures and 64 discard gap entries.
 
-use Reactor::{Coverage::GapEntry, Routing::SurfaceStats};
+use Reactor::{Coverage::GapEntry, Routing::EndpointStats};
 
 use super::Failure::Failure;
 
@@ -39,7 +39,7 @@ pub struct Report {
 	/// Structured gap observations in the routing ledger.
 	pub gaps:u64,
 
-	/// Surfaces evicted from the bounded routing ledger.
+	/// Endpoints evicted from the bounded routing ledger.
 	pub evicted:u64,
 
 	/// Native observations classified as notifications.
@@ -61,8 +61,8 @@ pub struct Report {
 	/// Native failure gap ring entries evicted at capacity.
 	pub failure_evicted:u64,
 
-	/// Retained per-surface statistics, sorted by surface name.
-	pub surfaces:Vec<(String, SurfaceStats)>,
+	/// Retained per-endpoint statistics, sorted by endpoint name.
+	pub endpoints:Vec<(String, EndpointStats)>,
 
 	/// Retained recent failures, oldest first (bounded to 64).
 	pub failures:Vec<Failure>,

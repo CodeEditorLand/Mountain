@@ -96,4 +96,4 @@ pub async fn Fn(
 use tauri::AppHandle;
 
 use super::Parse::Target::Enum as Target;
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;

@@ -142,7 +142,7 @@ use crate::{
 		LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::ForwardCancellable,
 		MountainEnvironment::MountainEnvironment,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
 
 /// Whether `wire` is a `<protocol>$<method>` pair listed by the derived
@@ -926,7 +926,7 @@ pub async fn Reverse_Request(
 	Parameters:Value,
 
 	Timeout:u64,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	let Some((protocol, method)) = Wire.split_once('$') else {
 		return Direct_Reverse(Wire, Parameters, Timeout).await;
 	};
@@ -968,7 +968,7 @@ pub async fn Reverse_Request(
 		Outcome::Delivered(value) => Ok(value),
 
 		Outcome::Failed(ProviderError::Forward { description }) => {
-			Err(Error_Common::Enum::IPCError { Description:description })
+			Err(Error_Common::ErrorCommon::IPCError { Description:description })
 		},
 
 		other => other.Into_Result(),
@@ -1014,7 +1014,7 @@ pub async fn Sidecar_Request(
 	Parameters:Value,
 
 	Timeout:u64,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	let Some((Protocol, Method)) = Protocol_Target(Wire) else {
 		return Direct_Sidecar_Request(Sidecar, Wire, Parameters, Timeout)
 			.await;
@@ -1057,7 +1057,7 @@ pub async fn Sidecar_Request(
 		Outcome::Delivered(value) => Ok(value),
 
 		Outcome::Failed(ProviderError::Forward { description }) => {
-			Err(Error_Common::Enum::IPCError { Description:description })
+			Err(Error_Common::ErrorCommon::IPCError { Description:description })
 		},
 
 		other => other.Into_Result(),
@@ -1076,7 +1076,7 @@ async fn Direct_Sidecar_Request(
 	Parameters:Value,
 
 	Timeout:u64,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	Vine::Client::Dispatch::SendRequest::Fn(
 		Sidecar,
 		Wire.to_string(),
@@ -1085,7 +1085,7 @@ async fn Direct_Sidecar_Request(
 	)
 	.await
 	.map_err(|Error| {
-		Error_Common::Enum::IPCError { Description:Error.to_string() }
+		Error_Common::ErrorCommon::IPCError { Description:Error.to_string() }
 	})
 }
 
@@ -1118,7 +1118,7 @@ pub async fn Language_Model_Request(
 	{
 		Ok(Value_) => Ok(Value_),
 
-		Err(Error_Common::Enum::IPCError { Description }) => {
+		Err(Error_Common::ErrorCommon::IPCError { Description }) => {
 			Err(Language_Model_Error_Text(Wire, Description))
 		},
 
@@ -1133,7 +1133,7 @@ async fn Direct_Reverse(
 	Parameters:Value,
 
 	Timeout:u64,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		Wire.to_string(),
@@ -1142,7 +1142,7 @@ async fn Direct_Reverse(
 	)
 	.await
 	.map_err(|Error| {
-		Error_Common::Enum::IPCError {
+		Error_Common::ErrorCommon::IPCError {
 			Description:format!("{} failed: {:?}", Wire, Error),
 		}
 	})

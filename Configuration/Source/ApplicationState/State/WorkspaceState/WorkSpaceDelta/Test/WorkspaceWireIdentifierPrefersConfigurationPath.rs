@@ -5,7 +5,7 @@
 /// carries it and `isUntitled` is false.
 #[test]
 fn WorkspaceWireIdentifierPrefersConfigurationPath() {
-	let State = crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct::default();
+	let State = crate::ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow::default();
 
 	let Folders = vec![
 		WorkSpaceFolderStateDTO::New(
@@ -76,7 +76,7 @@ use Vine::Client;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::WorkspaceWire::Fn as WorkspaceWire,
 	},
 	IPC::SkyEmit::LogSkyEmit,

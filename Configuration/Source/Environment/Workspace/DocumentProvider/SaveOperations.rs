@@ -38,7 +38,7 @@ pub mod SaveAllDocuments;
 use std::{path::PathBuf, sync::Arc};
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::WriteFileBytes::Fn as WriteFileBytes,
 	IPC::SkyEvent,
@@ -49,7 +49,7 @@ use tauri::{Emitter, Manager};
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

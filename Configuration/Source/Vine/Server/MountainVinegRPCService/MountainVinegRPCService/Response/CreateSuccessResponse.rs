@@ -9,7 +9,7 @@
 //!
 //! - Serialization failure logs and maps to `-32603` via `CreateErrorResponse`.
 
-impl Struct {
+impl MountainVinegRPCServiceMountainVinegRPCService {
 	/// Creates a successful JSON-RPC response.
 	pub(in super::super) fn CreateSuccessResponse(
 		RequestIdentifier:u64,
@@ -45,5 +45,5 @@ impl Struct {
 use serde_json::Value;
 use Vine::Generated::GenericResponse;
 
-use super::super::Struct;
+use super::super::MountainVinegRPCServiceMountainVinegRPCService;
 use crate::dev_log;

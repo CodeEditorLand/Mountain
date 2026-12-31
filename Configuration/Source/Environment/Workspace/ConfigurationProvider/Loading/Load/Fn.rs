@@ -13,7 +13,7 @@
 /// Returns `Err` when configuration loading fails.
 pub async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"config",
 		"[ConfigurationProvider] Re-initializing and merging all \
@@ -120,7 +120,7 @@ use Common::Error::Common as Error_Common;
 use serde_json::{Map, Value};
 
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	dev_log,
 };
 use super::super::Paths::{

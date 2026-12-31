@@ -34,7 +34,7 @@ pub async fn Fn(
 	match RunTime.Environment.ApplicationState.Feature.Documents.Get(URI) {
 		None => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Model:ModelGet",
 				),
 			)
@@ -55,4 +55,4 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

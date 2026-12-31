@@ -17,44 +17,44 @@
 //! - Does not evaluate rules beyond prefix matching.
 
 /// Decide what to do with a given method name.
-pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
+pub fn Fn(method:&str) -> (SwallowAction::SwallowMapSwallowAction, RedirectTarget::SwallowMapRedirectTarget) {
 	for Row in
 		crate::Generated_Transport_SurfaceDescriptor::By_Family("SwallowPolicy")
 	{
-		if Row.Shape != "Swallow" {
+		if Row.Body.Shape != "Swallow" {
 			continue;
 		}
 
 		// Mountain exceptions applied to Common Route::Swallow.
-		if Row.Member == "search:" {
+		if Row.Body.Member == "search:" {
 			continue;
 		}
 
-		if !method.starts_with(Row.Member.as_str()) {
+		if !method.starts_with(Row.Body.Member.as_str()) {
 			continue;
 		}
 
-		let Some((Kind, Owner)) = Row.Guard.split_once(':') else {
+		let Some((Kind, Owner)) = Row.Body.Guard.split_once(':') else {
 			continue;
 		};
 
 		match Kind {
 			"SWALLOW" => {
 				return (
-					SwallowAction::Enum::Swallow,
-					if Row.Member == "output:" {
-						RedirectTarget::Enum::Output
+					SwallowAction::SwallowMapSwallowAction::Swallow,
+					if Row.Body.Member == "output:" {
+						RedirectTarget::SwallowMapRedirectTarget::Output
 					} else {
 						match Owner {
-							"Wind" => RedirectTarget::Enum::Wind,
+							"Wind" => RedirectTarget::SwallowMapRedirectTarget::Wind,
 
-							"Cocoon" => RedirectTarget::Enum::Cocoon,
+							"Cocoon" => RedirectTarget::SwallowMapRedirectTarget::Cocoon,
 
-							"Mountain" => RedirectTarget::Enum::Mountain,
+							"Mountain" => RedirectTarget::SwallowMapRedirectTarget::Mountain,
 
-							"Sky" => RedirectTarget::Enum::Sky,
+							"Sky" => RedirectTarget::SwallowMapRedirectTarget::Sky,
 
-							_ => RedirectTarget::Enum::None,
+							_ => RedirectTarget::SwallowMapRedirectTarget::None,
 						}
 					},
 				);
@@ -62,8 +62,8 @@ pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
 
 			"DISCARD" => {
 				return (
-					SwallowAction::Enum::Discard,
-					RedirectTarget::Enum::None,
+					SwallowAction::SwallowMapSwallowAction::Discard,
+					RedirectTarget::SwallowMapRedirectTarget::None,
 				);
 			},
 
@@ -71,7 +71,7 @@ pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
 		}
 	}
 
-	(SwallowAction::Enum::Passthrough, RedirectTarget::Enum::None)
+	(SwallowAction::SwallowMapSwallowAction::Passthrough, RedirectTarget::SwallowMapRedirectTarget::None)
 }
 
 use super::{RedirectTarget, SwallowAction};

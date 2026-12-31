@@ -363,12 +363,12 @@ use tauri::Manager;
 use crate::{
 	IPC::TauriIPCServer::{
 		Security::{
-			SecurityEvent::Struct as SecurityEvent,
-			SecurityEventType::Enum as SecurityEventType,
+			SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+			SecurityEventType::SecuritySecurityEventType as SecurityEventType,
 		},
 		Server::{
-			TauriIPCMessage::Struct as TauriIPCMessage,
-			TauriIPCServer::Struct as TauriIPCServer,
+			TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage,
+			TauriIPCServer::ServerTauriIPCServer as TauriIPCServer,
 		},
 	},
 	dev_log,

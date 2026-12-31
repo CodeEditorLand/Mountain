@@ -14,7 +14,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Preferred:&str,
 
-	Options:&Query_Options::Struct,
+	Options:&Query_Options::OptionsQuery_Options,
 ) -> Option<Value> {
 	if !Options.Active() {
 		return Some(Body);
@@ -44,7 +44,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		return Some(Row);
 	}
 
-	let mut Candidates:Vec<Version_Candidate::Struct> =
+	let mut Candidates:Vec<Version_Candidate::CandidateVersion_Candidate> =
 		Version_Candidates::Fn(&Body)
 			.into_iter()
 			.filter(|Each| Candidate_Accepted::Fn(Each, Options))

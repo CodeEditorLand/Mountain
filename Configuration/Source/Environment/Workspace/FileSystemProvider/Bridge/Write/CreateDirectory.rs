@@ -83,7 +83,7 @@ pub async fn Fn(
 				Ok(Reply) => {
 					match StatFromIStat::Fn(&Reply) {
 						Ok(Info) => {
-							Type::Bits::Struct::New(Info.FileType).IsDirectory()
+							Type::Bits::BitsRecordRow::New(Info.FileType).IsDirectory()
 						},
 
 						Err(_) => false,

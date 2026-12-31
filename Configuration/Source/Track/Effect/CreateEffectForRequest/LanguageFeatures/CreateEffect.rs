@@ -31,4 +31,4 @@ pub fn Fn<R:Runtime>(
 use serde_json::Value;
 use tauri::Runtime;
 
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+use crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect;

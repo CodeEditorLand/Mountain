@@ -109,7 +109,7 @@ pub fn Route(
 			Guard.Remove(&ID);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"MCP:Uninstalled",
 				),
 			))
@@ -187,7 +187,7 @@ pub fn Route(
 			Guard.Manifest = Arguments.first().cloned();
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"MCP:ManifestSet",
 				),
 			))

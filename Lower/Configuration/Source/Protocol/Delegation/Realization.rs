@@ -19,7 +19,7 @@
 
 /// One realisation of one operation.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct DelegationRealization {
 	/// The realisation's name, e.g. `NativeIPC`.
 	pub Name:String,
 
@@ -37,6 +37,6 @@ pub struct Struct {
 	/// needs control-flow evidence, which this derivation does not produce.
 	pub Authority:String,
 
-	/// `IStat`, `CommonDTO` or `StatResponse`.
+	/// `IStat` or `CommonDTO`.
 	pub Representation:String,
 }

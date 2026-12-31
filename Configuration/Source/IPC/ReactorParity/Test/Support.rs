@@ -57,7 +57,7 @@ pub fn Candidates_Unique(Candidates:&[Candidate]) -> bool {
 /// Number of compiled descriptor rows (zero without `ReactorCommands`).
 pub fn Descriptor_Count() -> usize {
 	#[cfg(feature = "ReactorCommands")]
-	let Count = crate::IPC::ReactorCommands::Descriptor::All::Fn().len();
+	let Count = crate::IPC::CommandDescriptor::All::File::Fn().len();
 
 	#[cfg(not(feature = "ReactorCommands"))]
 	let Count = 0usize;

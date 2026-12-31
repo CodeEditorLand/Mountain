@@ -315,57 +315,57 @@ fn requires_trusted_signer_only_for_require_trusted_flag() {
 /// the same message for signature variants and the existing prefix otherwise.
 #[test]
 fn maps_every_signature_install_error_to_actionable_refusal() {
-	let Cases:Vec<(InstallError::Enum, &str)> = vec![
+	let Cases:Vec<(InstallError::ContractInstallError, &str)> = vec![
 		(
-			InstallError::Enum::SignatureArchiveRequired(
+			InstallError::ContractInstallError::SignatureArchiveRequired(
 				"C:/cache/extension.vsix".to_string(),
 			),
 			"signatureArchivePath",
 		),
 		(
-			InstallError::Enum::SignatureArchiveInvalid(
+			InstallError::ContractInstallError::SignatureArchiveInvalid(
 				"not a zip".to_string(),
 			),
 			"vsce-sign",
 		),
 		(
-			InstallError::Enum::SignatureManifestMissing("missing".to_string()),
+			InstallError::ContractInstallError::SignatureManifestMissing("missing".to_string()),
 			".signature.manifest",
 		),
 		(
-			InstallError::Enum::SignatureManifestInvalid("bad".to_string()),
+			InstallError::ContractInstallError::SignatureManifestInvalid("bad".to_string()),
 			".signature.manifest",
 		),
 		(
-			InstallError::Enum::SignatureMissing("missing".to_string()),
+			InstallError::ContractInstallError::SignatureMissing("missing".to_string()),
 			".signature.p7s",
 		),
 		(
-			InstallError::Enum::SignatureInvalid("bad cms".to_string()),
+			InstallError::ContractInstallError::SignatureInvalid("bad cms".to_string()),
 			".signature.p7s",
 		),
 		(
-			InstallError::Enum::SignatureUnsupported("ecdsa".to_string()),
+			InstallError::ContractInstallError::SignatureUnsupported("ecdsa".to_string()),
 			".signature.p7s",
 		),
 		(
-			InstallError::Enum::SignaturePackageMismatch("size".to_string()),
+			InstallError::ContractInstallError::SignaturePackageMismatch("size".to_string()),
 			"do not match the signed manifest",
 		),
 		(
-			InstallError::Enum::SignatureEntryMissing("a.js".to_string()),
+			InstallError::ContractInstallError::SignatureEntryMissing("a.js".to_string()),
 			"do not match the signed manifest",
 		),
 		(
-			InstallError::Enum::SignatureEntryTampered("b.js".to_string()),
+			InstallError::ContractInstallError::SignatureEntryTampered("b.js".to_string()),
 			"do not match the signed manifest",
 		),
 		(
-			InstallError::Enum::SignatureEntryUnlisted("c.js".to_string()),
+			InstallError::ContractInstallError::SignatureEntryUnlisted("c.js".to_string()),
 			"do not match the signed manifest",
 		),
 		(
-			InstallError::Enum::SignatureUntrusted("no anchor".to_string()),
+			InstallError::ContractInstallError::SignatureUntrusted("no anchor".to_string()),
 			"requireTrusted",
 		),
 	];
@@ -384,7 +384,7 @@ fn maps_every_signature_install_error_to_actionable_refusal() {
 		assert_eq!(Install_Error_Message(Error), Message);
 	}
 
-	let Missing = InstallError::Enum::SourceMissing(PathBuf::from(
+	let Missing = InstallError::ContractInstallError::SourceMissing(PathBuf::from(
 		"missing.signature.zip",
 	));
 
@@ -400,7 +400,7 @@ fn maps_every_signature_install_error_to_actionable_refusal() {
 	assert!(MissingMessage.contains("does not exist"));
 
 	let Other =
-		InstallError::Enum::SourceMissing(PathBuf::from("missing.vsix"));
+		InstallError::ContractInstallError::SourceMissing(PathBuf::from("missing.vsix"));
 
 	assert_eq!(
 		Install_Error_Message(&Other),

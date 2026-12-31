@@ -1,6 +1,6 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseNumber: numeric comparison operand
 
-impl Struct {
+impl ParseParser {
 	/// Parses a comparison operand like VS Code's `withFloatOrStr`: the value
 	/// is read with `ParseOperand`, then a string whose `parseFloat` prefix is
 	/// numeric becomes a number; any other string stays text (and evaluates
@@ -21,6 +21,6 @@ impl Struct {
 }
 
 use super::{
-	super::super::Contract::CompareOperand::Enum as CompareOperand,
-	Struct,
+	super::super::Contract::CompareOperand::ContractCompareOperand as CompareOperand,
+	ParseParser,
 };

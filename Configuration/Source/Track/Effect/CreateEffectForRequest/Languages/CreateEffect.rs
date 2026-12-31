@@ -49,7 +49,7 @@ pub fn Fn<R:Runtime>(
 					.ScannedExtensions
 					.clone();
 
-				let Snapshot:BBTreeMap<String, crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct> = scanned
+				let Snapshot:BBTreeMap<String, crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO> = scanned
 					.range_cloned::<String, _>(..)
 					.collect();
 
@@ -256,7 +256,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Languages",
 					),
 				)
@@ -288,7 +288,7 @@ pub fn Fn<R:Runtime>(
 
 				let Some(URI) = super::Mapping::URLOf::Fn(&RawResource) else {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Languages",
 						),
 					);
@@ -328,7 +328,7 @@ pub fn Fn<R:Runtime>(
 
 				if !Status.is_object() {
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:Languages",
 						),
 					);
@@ -343,7 +343,7 @@ pub fn Fn<R:Runtime>(
 					.map_err(|Error| Error.to_string())?;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Languages",
 					),
 				)
@@ -361,7 +361,7 @@ pub fn Fn<R:Runtime>(
 					.map_err(|Error| Error.to_string())?;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Languages",
 					),
 				)
@@ -373,12 +373,12 @@ pub fn Fn<R:Runtime>(
 }
 
 
-use Common::LanguageFeature::Registry::Trait as _;
+use Common::LanguageFeature::Registry::ContractRegistryTrait as _;
 use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::{
-	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
+	Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	dev_log,
 };
 

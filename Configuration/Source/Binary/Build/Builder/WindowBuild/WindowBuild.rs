@@ -114,7 +114,7 @@ pub fn Fn(
 
 	ServerURL:String,
 
-	Route:&crate::Route::Record::Struct,
+	Route:&crate::Route::Record::RouteRecordRow,
 ) -> Result<tauri::WebviewWindow<Wry>, Box<dyn std::error::Error>> {
 	// Restore the most-recently-opened folder so the webview boots
 	// directly into the workspace. Without this, every launch lands
@@ -436,8 +436,8 @@ pub fn Fn(
 	// runs; Sky's `LoadgRPCRendererClient` reads these globals.
 	if matches!(
 		Route.Transport,
-		crate::Route::Dimension::Transport::Enum::Enum::VinegRPC
-			| crate::Route::Dimension::Transport::Enum::Enum::VinegRPCWeb
+		crate::Route::Dimension::Transport::Enum::DimensionTransportEnum::VinegRPC
+			| crate::Route::Dimension::Transport::Enum::DimensionTransportEnum::VinegRPCWeb
 	) {
 		// Precompiled template + textual JSON substitution: this is a release
 		// path executed once per main-window build, so it must not pull the

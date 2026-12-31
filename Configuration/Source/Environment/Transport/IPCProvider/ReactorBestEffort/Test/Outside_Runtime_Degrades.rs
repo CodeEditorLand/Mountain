@@ -31,19 +31,19 @@ fn Submit_Outside_Tokio_Runtime_Degrades_Without_Panicking() {
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.degraded, 1);
+	assert_eq!(snapshot.degraded.Value(), 1);
 
-	assert_eq!(snapshot.submitted, 0);
+	assert_eq!(snapshot.submitted.Value(), 0);
 
-	assert_eq!(snapshot.pending, 0);
+	assert_eq!(snapshot.pending.Value(), 0);
 
-	assert_eq!(snapshot.delivered, 0);
+	assert_eq!(snapshot.delivered.Value(), 0);
 
-	assert_eq!(snapshot.failed, 0);
+	assert_eq!(snapshot.failed.Value(), 0);
 
-	assert_eq!(snapshot.dropped, 0);
+	assert_eq!(snapshot.dropped.Value(), 0);
 
-	assert_eq!(snapshot.queued_offline, 0);
+	assert_eq!(snapshot.queued_offline.Value(), 0);
 
 	assert!(snapshot.last_gaps.is_empty());
 

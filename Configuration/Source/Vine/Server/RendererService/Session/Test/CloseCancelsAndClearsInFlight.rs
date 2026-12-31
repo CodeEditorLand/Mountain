@@ -28,6 +28,6 @@ fn Fn() {
 }
 
 use super::{
-	super::Admission::{Outcome, Struct as Table},
+	super::Admission::{Outcome, SessionAdmissionRow as Table},
 	Admit,
 };

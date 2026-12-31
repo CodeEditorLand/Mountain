@@ -4,19 +4,19 @@
 #[test]
 fn Fn() {
 	assert_eq!(
-		TileSet::Override::Struct::rows().len(),
+		TileSet::Override::TileSetOverride::rows().len(),
 		Surface::Projection::Surfaces::Override_Rows().len()
 	);
 
 	use LibraryMountain::Override;
 
-	for Row in Surface::Projection::Surfaces::Override_Rows() {
-		let Found = Find::Fn::<TileSet::Override::Struct>(Row.Surface)
+	for &Row in Surface::Projection::Surfaces::Override_Rows() {
+		let Found = Find::Fn::<TileSet::Override::TileSetOverride>(Row.Body.Member.as_str())
 			.expect("override row");
 
-		assert_eq!(Found.Surface, Row.Surface);
+		assert_eq!(Found.Body.Member, Row.Body.Member);
 
-		assert_eq!(Found.Provider, Row.Provider);
+		assert_eq!(Found.Body.Provider, Row.Body.Provider);
 	}
 }
 
@@ -30,6 +30,6 @@ use LibraryMountain::{
 		Manual,
 		Query::Find,
 		RPC,
-		Trait::Trait as TileSet_Trait,
+		Trait::MountainTileSet as TileSet_Trait,
 	},
 };

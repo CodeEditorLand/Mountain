@@ -25,13 +25,13 @@ use std::sync::Arc;
 use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::{
-	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-	State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule,
+	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
 };
 
 /// Immutable terminal registry snapshot published to readers.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ReactorSnapshotRowType {
 	/// Active terminals organized by id.
 	pub ActiveTerminals:BBTreeMap<u64, Arc<TerminalStateDTO>>,
 
@@ -45,7 +45,7 @@ pub struct Struct {
 	pub NextTerminalIdentifier:u64,
 }
 
-impl Struct {
+impl ReactorSnapshotRowType {
 	/// Creates the initial empty registry snapshot with the identifier counter
 	/// starting at 1, matching `TerminalState::default()`.
 	pub fn new() -> Self {

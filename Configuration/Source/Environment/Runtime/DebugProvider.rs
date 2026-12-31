@@ -204,8 +204,8 @@ pub(crate) fn AdmitDebugFallback(Feature:&str) -> Result<(), String> {
 
 /// Structured `NotImplemented` refusal for the Mountain-native debug fallback
 /// while the stock renderer owns the native debug path.
-pub(crate) fn RequireDebugFallback(Feature:&str) -> Result<(), Error_Common::Enum> {
-	AdmitDebugFallback(Feature).map_err(|Why| Error_Common::Enum::NotImplemented {
+pub(crate) fn RequireDebugFallback(Feature:&str) -> Result<(), Error_Common::ErrorCommon> {
+	AdmitDebugFallback(Feature).map_err(|Why| Error_Common::ErrorCommon::NotImplemented {
 		FeatureName: Why,
 	})
 }

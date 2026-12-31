@@ -83,7 +83,7 @@ pub async fn Fn(
 
 use serde_json::Value;
 use tonic::Response;
-use Common::FileSystem::Writer::Trait as _;
+use Common::FileSystem::Writer::ContractWriter as _;
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::{

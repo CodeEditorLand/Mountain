@@ -1,6 +1,6 @@
 //! # LibraryMountain::FactTable::Tables::Generated::Terminals::ImplFactTable
 
-impl crate::FactTable::Contract::Trait::Trait for super::Struct {
+impl crate::FactTable::Contract::Trait::FactTableContract for super::GeneratedTerminalsRow {
 	const NAME:&'static str = "Terminals";
 
 	type Row = (

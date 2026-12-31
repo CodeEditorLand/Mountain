@@ -223,6 +223,6 @@ fn Fn() {
 	});
 }
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::Struct as EditorState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::FeaturesEditorState as EditorState;
 
 use serde_json::json;

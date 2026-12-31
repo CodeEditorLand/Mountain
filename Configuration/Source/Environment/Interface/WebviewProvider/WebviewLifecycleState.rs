@@ -15,7 +15,7 @@
 /// Mirrors the VS Code webview state machine: Unloaded → Loading →
 /// Loaded → Visible / Hidden → Disposed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
+pub enum WebviewProviderWebviewLifecycleState {
 	/// Webview has been created but no content is loaded yet.
 	Unloaded,
 

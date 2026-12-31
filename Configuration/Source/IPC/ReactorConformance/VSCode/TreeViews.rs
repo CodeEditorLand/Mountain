@@ -50,8 +50,8 @@ pub fn Fn() -> Suite {
 	{
 		use crate::{
 			ApplicationState::{
-				DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
-				State::FeatureState::Surface::TreeViews::Struct as TreeViewsState,
+				DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
+				State::FeatureState::Surface::TreeViews::SurfaceTreeViews as TreeViewsState,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
@@ -757,8 +757,8 @@ pub fn Fn() -> Suite {
 		// Descriptor coverage: every tree:* IPC/handler row, Handler/treeView,
 		// the createTreeView Surface row and the TreeView Service row are
 		// attributed to TreeView with the Mountain owner/native implementation;
-		// the capability query projects Instance<SurfaceSchema> rows and the
-		// universal ownership graph.
+		// the capability query projects canonical Container<SurfaceKind> rows
+		// and their Link<Owns> ownership edges.
 		Checks.push(Verify(
 			"descriptor-capability-coverage",
 			"VSCode::TreeViews::Descriptor",
@@ -770,32 +770,32 @@ pub fn Fn() -> Suite {
 				assert!(!Rows.is_empty());
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Family == "Service" && Row.Member == "TreeView"
+					Row.Body.Family == "Service" && Row.Body.Member == "TreeView"
 				}));
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Shape == "IPC" && Row.Member == "tree:getChildren"
+					Row.Body.Shape == "IPC" && Row.Body.Member == "tree:getChildren"
 				}));
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Family == "Surface" && Row.Member.contains("createTreeView")
+					Row.Body.Family == "Surface" && Row.Body.Member.contains("createTreeView")
 				}));
 
 				for Row in &Rows {
-					if Row.Shape == "IPC" || Row.Shape == "Handler" {
-						assert_eq!(Row.Capability, "TreeView");
+					if Row.Body.Shape == "IPC" || Row.Body.Shape == "Handler" {
+						assert_eq!(Row.Body.Capability, "TreeView");
 
-						assert_eq!(Row.Owner, "Mountain");
+						assert_eq!(Row.Body.Owner, "Mountain");
 
-						assert_eq!(Row.Tier, "Mountain");
+						assert_eq!(Row.Body.Tier, "Mountain");
 
 						assert_eq!(
-							Row.Implementation,
+							Row.Body.Implementation,
 							Common::Surface::State::Implementation::Enum::Native
 						);
 
 						assert!(
-							Row.State
+							Row.Body.State
 								>= Common::Surface::State::Lifecycle::Enum::Implemented
 						);
 					}
@@ -810,9 +810,24 @@ pub fn Fn() -> Suite {
 				let Graph =
 					crate::Surface::Projection::Capability::Graph("TreeView");
 
-				assert_eq!(Graph.Nodes.len(), Rows.len());
+				assert_eq!(
+					Graph
+						.Containers
+						.iter()
+						.filter(|Each| matches!(
+							Each,
+							Common::Notice::ContainerRef::Resolved(_, TypeTag)
+								if TypeTag.as_str() == "SurfaceDescriptor"
+						))
+						.count(),
+					Rows.len()
+				);
 
-				assert!(!Graph.Edges.is_empty());
+				assert!(!Graph.Links.is_empty());
+
+				Graph.Validate().expect("capability container graph validates");
+
+				assert!(Graph.Is_Acyclic());
 
 				assert_eq!(
 					crate::Surface::Projection::Capability::Instances("TreeView")

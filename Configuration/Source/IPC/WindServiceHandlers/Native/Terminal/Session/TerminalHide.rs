@@ -36,11 +36,11 @@ pub async fn Fn(
 
 use std::sync::Arc;
 
-use Common::Services::Surface::Terminal::Provider::Trait as _;
+use Common::Services::Surface::Terminal::Provider::TerminalProviderTrait as _;
 
 use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgU64::Fn as ArgU64,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };

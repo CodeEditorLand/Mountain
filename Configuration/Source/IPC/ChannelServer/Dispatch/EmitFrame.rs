@@ -29,18 +29,18 @@ use tokio::sync::Mutex;
 use crate::{
 	IPC::ChannelServer::{
 		Contract::{
-			ChannelFrame::Struct as ChannelFrame,
+			ChannelFrame::ContractChannelFrame as ChannelFrame,
 			FrameEvent::Const as Frame_Event,
 		},
 		Dispatch::Command::MountainChannelFrame,
 		Server::{
-			Begin::Enum as Begin,
-			CallKind::Enum as CallKind,
-			Server::Struct as State,
+			Begin::ServerBegin as Begin,
+			CallKind::ServerCallKind as CallKind,
+			Server::ServerServer as State,
 		},
 	},
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
-		Transport::TauriRendererTransport::Struct as TauriRendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
+		Transport::TauriRendererTransport::TransportTauriRendererTransport as TauriRendererTransport,
 	},
 };

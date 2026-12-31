@@ -10,7 +10,7 @@
 //! - Derived from `Common::IPC::Channel::Enum::Priority`; no lane table is
 //!   duplicated here.
 
-use Common::IPC::Channel::Priority::Enum as Lane;
+use Common::IPC::Channel::Priority::ChannelPriorityEnum as Lane;
 
 /// Return the scheduling lane of a known wire, or `None`.
 pub fn Fn(command:&str) -> Option<Lane> {

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::RegisterTypeKey: RegisterTypeKey
 
-impl Struct {
+impl DecorationsDecorationsState {
 	/// Mark a decoration type key as registered (lazy-register).
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn RegisterTypeKey(&self, Key:&str) -> bool {
@@ -52,4 +52,4 @@ use serde_json::Value;
 
 use crate::dev_log;
 
-use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::DecorationsDecorationsState;

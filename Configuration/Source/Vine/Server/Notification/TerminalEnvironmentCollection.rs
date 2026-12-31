@@ -122,6 +122,6 @@ use serde_json::Value;
 
 use crate::{
 	Environment::TerminalEnvironmentCollection,
-	Vine::Server::MountainVinegRPCService::MountainVinegRPCService::Struct as MountainVinegRPCService,
+	Vine::Server::MountainVinegRPCService::MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService as MountainVinegRPCService,
 	dev_log,
 };

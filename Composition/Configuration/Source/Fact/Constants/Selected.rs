@@ -15,7 +15,7 @@ pub(crate) const Const:&[(&str, &str)] = &[
 
 use std::path::{Path, PathBuf};
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use self::Const as Selected;
 use crate::{

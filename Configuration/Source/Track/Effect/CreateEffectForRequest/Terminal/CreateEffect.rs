@@ -29,7 +29,7 @@ pub fn Fn<R:Runtime>(
 	match MethodName {
 		"$terminal:create" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let (ExtHostTerminalID, Options) =
@@ -47,7 +47,7 @@ pub fn Fn<R:Runtime>(
 		| "Terminal.Create"
 		| "$terminal:createTerminal" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let (ExtHostTerminalID, Options) =
@@ -58,7 +58,7 @@ pub fn Fn<R:Runtime>(
 				M!(provider.CreateTerminal(Options).await |> Text)?;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -69,7 +69,7 @@ pub fn Fn<R:Runtime>(
 		| "Terminal.SendText"
 		| "Terminal.SendTextToTerminal" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let terminal_id = I64At(&Parameters, 0) as u64;
@@ -88,7 +88,7 @@ pub fn Fn<R:Runtime>(
 		| "Terminal.Dispose"
 		| "Terminal.DisposeTerminal" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let terminal_id = I64At(&Parameters, 0) as u64;
@@ -103,7 +103,7 @@ pub fn Fn<R:Runtime>(
 
 		"Terminal.Resize" | "$terminal:resize" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let terminal_id =
@@ -123,7 +123,7 @@ pub fn Fn<R:Runtime>(
 
 		"Terminal.GetProcessID" | "Terminal.GetProcessId" => {
 			effect!(run_time, {
-				let Provider:Arc<dyn Terminal::Provider::Trait> =
+				let Provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let Handle = ValAt(&Parameters, 0);
@@ -134,7 +134,7 @@ pub fn Fn<R:Runtime>(
 					Ok(Some(PID)) => Ok(json!(PID)),
 					Ok(None) => {
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:Terminal",
 							),
 						)
@@ -152,7 +152,7 @@ pub fn Fn<R:Runtime>(
 		// implementation.
 		"$terminal:show" | "Terminal.Show" | "Terminal.ShowTerminal" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let terminal_id =
@@ -170,7 +170,7 @@ pub fn Fn<R:Runtime>(
 
 		"$terminal:hide" | "Terminal.Hide" | "Terminal.HideTerminal" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let terminal_id =
@@ -201,7 +201,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -303,7 +303,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -326,7 +326,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -351,7 +351,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -383,7 +383,7 @@ pub fn Fn<R:Runtime>(
 					.filter(|DTO| {
 						matches!(
 							DTO.ProviderType,
-							ProviderType::Enum::TerminalProfile
+							ProviderType::DTOProviderType::TerminalProfile
 						)
 					})
 					.filter_map(|DTO| {
@@ -415,7 +415,7 @@ pub fn Fn<R:Runtime>(
 					.filter(|DTO| {
 						matches!(
 							DTO.ProviderType,
-							ProviderType::Enum::TerminalLink
+							ProviderType::DTOProviderType::TerminalLink
 						)
 					})
 					.map(|DTO| json!({ "handle": DTO.Handle }))
@@ -609,7 +609,7 @@ pub fn Fn<R:Runtime>(
 		// the shared registries through the provider defaults.
 		"Terminal.RegisterProfileProvider" | "registerProfileProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let ProviderID = ProviderIDOf(&Parameters);
@@ -663,7 +663,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -707,7 +707,7 @@ pub fn Fn<R:Runtime>(
 					.await;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -717,7 +717,7 @@ pub fn Fn<R:Runtime>(
 		"Terminal.RegisterCompletionProvider"
 		| "registerCompletionProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let ProviderID = ProviderIDOf(&Parameters);
@@ -799,7 +799,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -840,7 +840,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -849,7 +849,7 @@ pub fn Fn<R:Runtime>(
 
 		"Terminal.RegisterQuickFixProvider" | "registerQuickFixProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				let ProviderID = ProviderIDOf(&Parameters);
@@ -911,7 +911,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -952,7 +952,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -964,7 +964,7 @@ pub fn Fn<R:Runtime>(
 		// registration on stop.
 		"Terminal.StartLinkProvider" | "startLinkProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::Trait> =
+				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 					run_time.Environment.Require();
 
 				#[cfg(not(feature = "ReactorRegistry"))]
@@ -1001,7 +1001,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -1022,7 +1022,7 @@ pub fn Fn<R:Runtime>(
 					.filter(|(_, DTO)| {
 						matches!(
 							DTO.ProviderType,
-							ProviderType::Enum::TerminalLink
+							ProviderType::DTOProviderType::TerminalLink
 						)
 					})
 					.map(|(Handle, _)| Handle as u32)
@@ -1045,7 +1045,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -1067,7 +1067,7 @@ pub fn Fn<R:Runtime>(
 		| "stopSendingCommandEvents" => {
 			effect!(_run_time, {
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -1222,7 +1222,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:Terminal",
 					),
 				)
@@ -1236,9 +1236,9 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	LanguageFeature::DTO::ProviderType,
-	Services::Surface::{Terminal, Terminal::Provider::Trait as _},
+	Services::Surface::{Terminal, Terminal::Provider::TerminalProviderTrait as _},
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -1255,7 +1255,7 @@ use crate::{
 			Text::StringAt::Fn as StringAt,
 			Value::ValAt::Fn as ValAt,
 		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

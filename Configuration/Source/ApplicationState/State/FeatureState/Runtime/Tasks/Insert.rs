@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::Insert: Insert
 
 #[cfg(not(feature = "ReactorTasks"))]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Inserts or replaces the stored definition for a run-ID.
 	pub fn Insert(&self, id:u64, definition:Value) {
 		let _ = self.ActiveExecutions.insert(id, definition);
@@ -11,7 +11,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorTasks")]
-impl Struct {
+impl RuntimeTasksRow {
 	/// Inserts or replaces the stored definition for a run-ID.
 	///
 	/// # Reactor mode
@@ -34,6 +34,6 @@ use std::sync::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	ApplicationState::State::FeatureState::Runtime::Tasks::RuntimeTasksRow,
 	dev_log,
 };

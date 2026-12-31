@@ -28,7 +28,7 @@ use super::{
 			UnregisterByHandle::Fn as UnregisterByHandle,
 			UnregisterByScheme::Fn as UnregisterByScheme,
 		},
-		Types::Registration::Struct as Registration,
+		Types::Registration::TypesRegistration as Registration,
 	},
 	NumberAt::Fn as NumberAt,
 	TextField::Fn as TextField,

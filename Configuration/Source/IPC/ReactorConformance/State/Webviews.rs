@@ -32,11 +32,11 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::{
-				DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+				DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 				State::FeatureState::Surface::Webviews::{
-					WebviewProviderRegistration::Struct as WebviewProviderRegistration,
-					WebviewRuntime::Struct as WebviewRuntime,
-					WebviewState::Struct as WebviewState,
+					WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+					WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
+					WebviewState::WebviewsWebviewState as WebviewState,
 				},
 			},
 			IPC::ReactorConformance::Runtime::Run,
@@ -94,7 +94,7 @@ pub fn Fn() -> Suite {
 				Handle.to_string(),
 				ViewType.to_string(),
 				format!("Panel {Handle}"),
-				Common::Webview::DTO::Struct {
+				Common::Webview::DTO::WebviewDTORow {
 					EnableCommandURIs:None,
 
 					EnableScripts:None,

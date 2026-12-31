@@ -4,7 +4,7 @@
 pub(crate) fn Fn(
 	Expression:&syn::Expr,
 
-	Steps:&mut Vec<Step::Struct>,
+	Steps:&mut Vec<Step::ModelStepRow>,
 ) -> Result<(), Vec<String>> {
 	match Expression {
 		syn::Expr::If(Value) => {

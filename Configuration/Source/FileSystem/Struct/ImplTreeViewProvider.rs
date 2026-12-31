@@ -1,7 +1,7 @@
 //! # LibraryMountain::FileSystem::Struct::ImplTreeViewProvider: TreeView provider impl
 
 #[async_trait]
-impl Common::TreeView::Provider::Trait for super::Struct {
+impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSystem {
 	// Push methods - no-ops for native providers.
 
 	/// No-op: native providers have no registration step.
@@ -11,7 +11,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_ViewIdentifier:String,
 
 		_Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
 
@@ -20,7 +20,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		&self,
 
 		_ViewIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
 
@@ -33,7 +33,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_ItemHandle:String,
 
 		_Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
 
@@ -44,7 +44,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_ViewIdentifier:String,
 
 		_ItemsToRefresh:Option<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
 
@@ -55,7 +55,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_ViewIdentifier:String,
 
 		_Message:Option<String>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
 
@@ -68,7 +68,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_Title:Option<String>,
 
 		_Description:Option<String>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
 
@@ -79,7 +79,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_ViewIdentifier:String,
 
 		_BadgeValue:Option<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
 
@@ -93,7 +93,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_ElementHandle:String,
 
 		_IsExpanded:bool,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"vfs",
 			"[FileExplorer] OnTreeNodeExpanded - native provider no-op"
@@ -110,7 +110,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_ViewIdentifier:String,
 
 		_SelectedHandles:Vec<String>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"vfs",
 			"[FileExplorer] OnTreeSelectionChanged - native provider no-op"
@@ -124,7 +124,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		&self,
 
 		_ViewIdentifier:String,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		Ok(json!({ "supported": false }))
 	}
 
@@ -135,7 +135,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_ViewIdentifier:String,
 
 		_StateValue:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
 
@@ -154,7 +154,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_ViewIdentifier:String,
 
 		ElementHandle:Option<String>,
-	) -> Result<Vec<Value>, Error_Common::Enum> {
+	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let RunTime =
 			self.AppicationHandle.state::<Arc<Runtime>>().inner().clone();
 
@@ -164,14 +164,14 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 			Some(Handle) => {
 				Url::parse(&Handle)
 					.map_err(|_| {
-						Error_Common::Enum::InvalidArgument {
+						Error_Common::ErrorCommon::InvalidArgument {
 							ArgumentName:"ElementHandle".into(),
 							Reason:"Handle is not a valid URI".into(),
 						}
 					})?
 					.to_file_path()
 					.map_err(|_| {
-						Error_Common::Enum::InvalidArgument {
+						Error_Common::ErrorCommon::InvalidArgument {
 							ArgumentName:"ElementHandle".into(),
 							Reason:"Handle URI is not a file path".into(),
 						}
@@ -188,7 +188,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 							self.CreateTreeItemDTO(
 								&Folder.Name,
 								&Folder.URI,
-								Type::Enum::Directory,
+								Type::ContractDTOEnum::Directory,
 							)
 						})
 						.collect();
@@ -200,7 +200,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 
 		dev_log!("vfs", "[FileExplorer] GetChildren {}", PathToRead.display());
 
-		let Entries:Vec<(String, Type::Enum)> =
+		let Entries:Vec<(String, Type::ContractDTOEnum)> =
 			RunTime.Run(ReadDirectory(PathToRead.clone())).await?;
 
 		Ok(Entries
@@ -225,9 +225,9 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		_ViewIdentifier:String,
 
 		ElementHandle:String,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let URI = Url::parse(&ElementHandle).map_err(|Error| {
-			Error_Common::Enum::InvalidArgument {
+			Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ElementHandle".into(),
 				Reason:Error.to_string(),
 			}
@@ -242,9 +242,9 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		let FileType = if URI.as_str().ends_with('/')
 			|| URI.to_file_path().map_or(false, |P| P.is_dir())
 		{
-			Type::Enum::Directory
+			Type::ContractDTOEnum::Directory
 		} else {
-			Type::Enum::File
+			Type::ContractDTOEnum::File
 		};
 
 		Ok(self.CreateTreeItemDTO(&Name, &URI, FileType))
@@ -254,14 +254,14 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 use std::sync::Arc;
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::{DTO::Type, ReadDirectory::Fn as ReadDirectory},
-	TreeView::Provider::Trait as _,
+	TreeView::Provider::TreeViewProviderTrait as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Manager;
 use url::Url;
 
-use crate::{RunTime::ApplicationRunTime::Struct as Runtime, dev_log};
+use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime, dev_log};

@@ -5,48 +5,48 @@
 #[test]
 fn Fn() {
 	let Surface = ProviderLookup::Resolution::ResolveSurface::Fn(
-		ProviderType::Enum::Definition,
+		ProviderType::DTOProviderType::Definition,
 	)
 	.expect("Definition surface");
 
 	assert_eq!(Surface, "VSCodeAPI/languages/registerDefinitionProvider");
 
 	let Resolution = ProviderLookup::Resolution::ResolveFeature::Fn(
-		ProviderType::Enum::Definition,
+		ProviderType::DTOProviderType::Definition,
 	)
 	.expect("Definition resolution");
 
-	assert_eq!(Resolution.Surface, Surface);
+	assert_eq!(Resolution.Body.Member.as_str(), Surface);
 
 	assert_eq!(
-		Resolution.Tile,
+		Resolution.Body.Tile.as_str(),
 		"Mountain/VSCodeAPI/languages/registerDefinitionProvider"
 	);
 
 	#[cfg(feature = "Surface_Override")]
 	assert_eq!(
-		Resolution.Provider, "Discard",
+		Resolution.Body.Provider.as_str(), "Discard",
 		"registration override classifies the surface as Discard"
 	);
 
 	#[cfg(not(feature = "Surface_Override"))]
-	assert_eq!(Resolution.Provider, "Passthrough");
+	assert_eq!(Resolution.Body.Provider.as_str(), "Passthrough");
 
 	#[cfg(feature = "Surface_Override")]
 	assert_eq!(
-		Resolution.State, "Override",
+		Resolution.Body.RowState.as_str(), "Override",
 		"override wins under Surface_Override"
 	);
 
 	#[cfg(not(feature = "Surface_Override"))]
 	assert_eq!(
-		Resolution.State, "ProductTile",
+		Resolution.Body.RowState.as_str(), "ProductTile",
 		"generated row without override"
 	);
 
 	assert_eq!(
 		ProviderLookup::Resolution::ResolveFeature::Fn(
-			ProviderType::Enum::WorkspaceSymbol
+			ProviderType::DTOProviderType::WorkspaceSymbol
 		),
 		None
 	);
@@ -64,12 +64,23 @@ fn Fn() {
 	let (NativeSurface, NativeArgs, NativeResult) =
 		Surface::Projection::Surfaces::Rows()
 			.iter()
-			.find(|Row| Row.Provider == "Native")
+			.copied()
+			.find(|Row| Row.Body.Provider == "Native")
 			.and_then(|Row| {
 				Surface::Projection::Surfaces::Native()
 					.iter()
-					.find(|Handler| Handler.Surface == Row.Surface)
-					.map(|Handler| (Row.Surface, Handler.Args, Handler.Result))
+					.copied()
+					.find(|Handler| {
+						Surface::Projection::Surfaces::Surface_Name(Handler)
+							== Row.Body.Member.as_str()
+					})
+					.map(|Handler| {
+						(
+							Row.Body.Member.as_str(),
+							Handler.Body.Event.as_str(),
+							Handler.Body.Response.as_str(),
+						)
+					})
 			})
 			.expect("a Native row with a recorded handler");
 
@@ -95,7 +106,7 @@ fn Fn() {
 
 	assert_eq!(
 		ProviderLookup::Resolution::ResolveRow::Fn(NativeSurface)
-			.map(|Row| Row.Provider),
+			.map(|Row| Row.Body.Provider.as_str()),
 		Some("Native")
 	);
 
@@ -103,7 +114,7 @@ fn Fn() {
 	// Native resolution refuses without panicking.
 	assert_eq!(
 		ProviderLookup::Native::ResolveNative::Fn(
-			ProviderType::Enum::Hover,
+			ProviderType::DTOProviderType::Hover,
 			"[]"
 		),
 		None

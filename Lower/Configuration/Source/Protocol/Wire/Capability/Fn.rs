@@ -8,8 +8,8 @@
 pub fn Fn(
 	Editor:&Path,
 
-	Provider:&[Provider::Struct],
-) -> Result<Vec<Struct>, Vec<String>> {
+	Provider:&[Provider::ModelProvider],
+) -> Result<Vec<WireCapability>, Vec<String>> {
 	let Path = Editor.join(SURFACE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -18,7 +18,7 @@ pub fn Fn(
 
 	let Surface = Surface(&Text);
 
-	let mut Out:Vec<Struct> = Vec::new();
+	let mut Out:Vec<WireCapability> = Vec::new();
 
 	for Each in Provider {
 		// VS Code spells some provider types with a `Document` prefix
@@ -60,7 +60,7 @@ pub fn Fn(
 			_ => None,
 		};
 
-		Out.push(Struct {
+		Out.push(WireCapability {
 			API:Selected.map(|(Method, ..)| Method.clone()),
 
 			Evidence:Selected.map(|(_, _, Line)| format!("{SURFACE}:{Line}")),
@@ -76,5 +76,5 @@ pub fn Fn(
 
 use std::path::Path;
 
-use super::{Parse::Fn as Surface, Struct::Struct, Surface::Const as SURFACE};
+use super::{Parse::Fn as Surface, Struct::WireCapability, Surface::Const as SURFACE};
 use crate::Track::Model::Provider;

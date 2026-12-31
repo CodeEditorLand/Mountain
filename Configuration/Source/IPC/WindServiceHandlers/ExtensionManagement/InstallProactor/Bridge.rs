@@ -69,7 +69,7 @@ pub fn Download_Work(
 
 	target_platform:&str,
 
-	options:&Query_Options::Struct,
+	options:&Query_Options::OptionsQuery_Options,
 ) -> Work {
 	let key = FlightKey::Gallery(
 		Kind::Download,
@@ -130,7 +130,7 @@ pub async fn Download(
 
 	target_platform:&str,
 
-	options:&Query_Options::Struct,
+	options:&Query_Options::OptionsQuery_Options,
 ) -> Result<Value, String> {
 	Execute(Download_Work(identifier, version, target_platform, options)).await
 }

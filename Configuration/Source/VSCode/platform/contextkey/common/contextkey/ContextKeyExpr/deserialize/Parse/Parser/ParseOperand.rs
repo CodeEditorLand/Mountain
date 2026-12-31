@@ -1,6 +1,6 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseOperand: comparison operand
 
-impl Struct {
+impl ParseParser {
 	/// Reads one value like VS Code's `Parser._value`: a bare word, a
 	/// single-quoted string, a numeric token or `in`; any other next token
 	/// yields the empty string without being consumed (this allows
@@ -26,4 +26,4 @@ impl Struct {
 	}
 }
 
-use super::{super::super::Contract::Token::Enum as Token, Struct};
+use super::{super::super::Contract::Token::ContractTokenEnum as Token, ParseParser};

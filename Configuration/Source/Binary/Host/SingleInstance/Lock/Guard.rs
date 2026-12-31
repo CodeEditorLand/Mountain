@@ -15,4 +15,4 @@ pub mod ImplDrop;
 
 /// RAII guard kept alive by `Entry::Boot::Fn`; dropping it releases the
 /// lockfile.
-pub struct Struct;
+pub struct LockGuard;

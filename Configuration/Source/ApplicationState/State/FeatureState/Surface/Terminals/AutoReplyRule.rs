@@ -10,7 +10,7 @@
 /// over a default rule with the same `Match`, and when any custom rule matches
 /// an output chunk only custom rules are sent.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct TerminalsAutoReplyRule {
 	/// Text fragment to match against PTY output lines.
 	pub Match:String,
 
@@ -26,6 +26,6 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	dev_log,
 };

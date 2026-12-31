@@ -125,11 +125,11 @@ pub fn Fn(
 }
 
 use super::{
-	StateBuildConfig::Struct as StateBuildConfig,
+	StateBuildConfig::StateBuildConfiguration as StateBuildConfig,
 	ValidateCapabilities,
 };
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,
 	dev_log,
 };

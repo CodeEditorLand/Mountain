@@ -12,4 +12,4 @@ impl Drop for Child_Guard {
 
 use std::process::Child;
 
-use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
+use crate::Support::ChildGuard::Struct::SupportChildGuard as Child_Guard;

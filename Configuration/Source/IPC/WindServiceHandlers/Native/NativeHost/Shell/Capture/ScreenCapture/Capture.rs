@@ -29,7 +29,7 @@ pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 						let _ = tokio::fs::remove_file(&Target).await;
 
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"NativeHost:ScreenCapture",
 							),
 						)
@@ -41,7 +41,7 @@ pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 				let _ = tokio::fs::remove_file(&Target).await;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"NativeHost:ScreenCapture",
 					),
 				)
@@ -54,7 +54,7 @@ pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 		let _ = Args;
 
 		Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"NativeHost:ScreenCapture",
 			),
 		)

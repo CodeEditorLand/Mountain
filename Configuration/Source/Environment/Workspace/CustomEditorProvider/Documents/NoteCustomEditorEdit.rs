@@ -65,11 +65,11 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use Common::{
 	CustomEditor,
-	CustomEditor::Trait as _,
-	Environment::Requires::Trait as _,
+	CustomEditor::ContractCustomEditor as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -89,13 +89,13 @@ use super::super::{
 		WithDocuments::Fn as WithDocuments,
 	},
 	Types::{
-		CustomEditorDocumentState::Struct as CustomEditorDocumentState,
-		CustomEditorEdit::Struct as CustomEditorEdit,
-		CustomEditorPhase::Enum as CustomEditorPhase,
+		CustomEditorDocumentState::TypesCustomEditorDocumentState as CustomEditorDocumentState,
+		CustomEditorEdit::TypesCustomEditorEdit as CustomEditorEdit,
+		CustomEditorPhase::TypesCustomEditorPhase as CustomEditorPhase,
 	},
 };
 use crate::{
-	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

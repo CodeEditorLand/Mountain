@@ -15,8 +15,8 @@
 //!
 //! - Canonical coverage iterates the live canonical schema; no method is
 //!   hand-listed except a guarded well-known `authentication.getAccounts` row.
-//! - Descriptor coverage iterates `ReactorCommands::Descriptor::All::Fn()` and
-//!   `ReactorDomainCommands::Descriptor::All::Fn()`.
+//! - Descriptor coverage iterates `CommandDescriptor::All::File::Fn()` and
+//!   `CommandDescriptor::All::Domain::Fn()`.
 //!
 //! ## Limits
 //!

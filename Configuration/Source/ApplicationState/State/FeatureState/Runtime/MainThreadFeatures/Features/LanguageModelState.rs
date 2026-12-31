@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState: LanguageModelState
 
 /// Language-model and tool registries.
-pub struct Struct {
+pub struct FeaturesLanguageModelState {
 	/// Vendor -> provider registration.
 	pub Providers:Registry,
 
@@ -69,4 +69,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::CoreRegistryRowType as Registry;

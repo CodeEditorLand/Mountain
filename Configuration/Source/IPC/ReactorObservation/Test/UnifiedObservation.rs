@@ -108,7 +108,7 @@ async fn NativeOnlyCommandRecordedOnce() {
 	assert!(After.total >= Before.total + 1);
 
 	let (_, Stats) = After
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == Command)
 		.expect("native surface retained");
@@ -160,7 +160,7 @@ async fn FallbackDiscardRecordedOnceWithFallbackRoute() {
 	assert!(After.degraded >= Before.degraded + 1);
 
 	let (_, Stats) = After
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == Command)
 		.expect("fallback surface retained");
@@ -224,7 +224,7 @@ async fn FallbackAliasFailureRecordedOnce() {
 	assert_eq!(After.failures.len(), Before.failures.len());
 
 	let (_, Stats) = After
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == Command)
 		.expect("fallback surface retained");
@@ -280,7 +280,7 @@ async fn UnavailableGapRecordedOnce() {
 	assert_eq!(After.failures.len(), Before.failures.len());
 
 	let (_, Stats) = After
-		.surfaces
+		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == Command)
 		.expect("gap surface retained");
@@ -389,7 +389,7 @@ async fn ConcurrentCallsAreRecordedOnce() {
 
 	for Command in &Commands {
 		let (_, Stats) = After
-			.surfaces
+			.endpoints
 			.iter()
 			.find(|(Name, _)| Name == Command)
 			.expect("concurrent surface retained");

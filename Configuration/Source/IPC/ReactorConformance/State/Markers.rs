@@ -21,12 +21,12 @@ pub fn Fn() -> Suite {
 	{
 
 		use url::Url;
-		use Common::StatusBar::DTO::Struct as StatusBarDTO;
+		use Common::StatusBar::DTO::StatusBarDTORow as StatusBarDTO;
 
 		use crate::{
 			ApplicationState::{
-				DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-				State::FeatureState::Diagnostics::Markers::Struct as MarkerState,
+				DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
+				State::FeatureState::Diagnostics::Markers::DiagnosticsMarkers as MarkerState,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};

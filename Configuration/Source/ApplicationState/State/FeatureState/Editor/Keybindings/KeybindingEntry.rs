@@ -2,7 +2,7 @@
 
 /// A single registered dynamic keybinding entry.
 #[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct KeybindingsKeybindingEntry {
 	/// Command identifier (e.g. "workbench.action.files.save").
 	#[serde(rename = "CommandID", alias = "CommandId")]
 	pub CommandID:String,

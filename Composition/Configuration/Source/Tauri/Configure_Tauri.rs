@@ -49,6 +49,6 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use crate::Tauri::Materialize_Static_Application_At::Fn as Materialize_Static_Application_At;

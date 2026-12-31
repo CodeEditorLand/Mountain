@@ -24,7 +24,7 @@ pub fn Fn() {
 		.is_none()
 	{
 		crate::Binary::Build::Builder::Scheme::Registry::InitServiceRegistry::Fn(
-			crate::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct::new(),
+			crate::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::ServiceRegistryServiceRegistry::new(),
 		);
 	}
 }

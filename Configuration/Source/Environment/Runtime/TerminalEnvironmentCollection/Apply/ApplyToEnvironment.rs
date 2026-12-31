@@ -40,7 +40,7 @@ use super::super::{
 	},
 	State::Get::Fn as Get,
 	Types::{
-		ExtensionCollection::Struct as ExtensionCollection,
-		MutatorType::Enum as MutatorType,
+		ExtensionCollection::TypesExtensionCollection as ExtensionCollection,
+		MutatorType::TypesMutatorType as MutatorType,
 	},
 };

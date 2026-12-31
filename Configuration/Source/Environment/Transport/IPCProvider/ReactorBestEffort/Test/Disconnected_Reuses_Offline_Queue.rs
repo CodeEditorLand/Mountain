@@ -27,21 +27,21 @@ async fn Disconnected_Job_Is_Queued_Offline_Not_Delivered() {
 
 	proactor.submit(job("cocoon", "offline-method"));
 
-	wait_until(|| proactor.metrics().queued_offline == 1).await;
+	wait_until(|| proactor.metrics().queued_offline.Value() == 1).await;
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.submitted, 1);
+	assert_eq!(snapshot.submitted.Value(), 1);
 
-	assert_eq!(snapshot.delivered, 0);
+	assert_eq!(snapshot.delivered.Value(), 0);
 
-	assert_eq!(snapshot.failed, 0);
+	assert_eq!(snapshot.failed.Value(), 0);
 
-	assert_eq!(snapshot.retried, 0);
+	assert_eq!(snapshot.retried.Value(), 0);
 
-	assert_eq!(snapshot.pending, 0);
+	assert_eq!(snapshot.pending.Value(), 0);
 
-	assert_eq!(snapshot.queued_offline, 1);
+	assert_eq!(snapshot.queued_offline.Value(), 1);
 
 	assert!(snapshot.last_gaps.is_empty());
 
@@ -69,25 +69,25 @@ async fn Reconnected_Transport_Delivers_Next_Job_Directly() {
 
 	proactor.submit(job("cocoon", "offline-method"));
 
-	wait_until(|| proactor.metrics().queued_offline == 1).await;
+	wait_until(|| proactor.metrics().queued_offline.Value() == 1).await;
 
 	transport.set_connected(true);
 
 	proactor.submit(job("cocoon", "online-method"));
 
-	wait_until(|| proactor.metrics().delivered == 1).await;
+	wait_until(|| proactor.metrics().delivered.Value() == 1).await;
 
 	let snapshot = proactor.metrics();
 
-	assert_eq!(snapshot.submitted, 2);
+	assert_eq!(snapshot.submitted.Value(), 2);
 
-	assert_eq!(snapshot.queued_offline, 1);
+	assert_eq!(snapshot.queued_offline.Value(), 1);
 
-	assert_eq!(snapshot.delivered, 1);
+	assert_eq!(snapshot.delivered.Value(), 1);
 
-	assert_eq!(snapshot.failed, 0);
+	assert_eq!(snapshot.failed.Value(), 0);
 
-	assert_eq!(snapshot.pending, 0);
+	assert_eq!(snapshot.pending.Value(), 0);
 
 	assert_eq!(transport.delivered_methods(), vec!["online-method"]);
 

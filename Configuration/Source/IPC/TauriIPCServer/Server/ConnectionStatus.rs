@@ -1,7 +1,7 @@
 /// Connection status payload emitted on `vscode-ipc-status` and returned by
 /// `mountain_ipc_get_status`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ServerConnectionStatusRow {
 	/// Whether the IPC server currently reports a connection.
 	pub connected:bool,
 }
@@ -27,7 +27,7 @@ use tokio::{
 };
 
 use crate::{
-	IPC::TauriIPCServer::Server::ConnectionStatus::Struct as ConnectionStatus,
+	IPC::TauriIPCServer::Server::ConnectionStatus::ServerConnectionStatusRow as ConnectionStatus,
 	dev_log,
 };
 

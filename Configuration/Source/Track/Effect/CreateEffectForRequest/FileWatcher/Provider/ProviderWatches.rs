@@ -9,4 +9,4 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 
 use std::sync::{Mutex, OnceLock};
 
-use super::ProviderWatch::Struct as ProviderWatch;
+use super::ProviderWatch::ProviderProviderWatch as ProviderWatch;

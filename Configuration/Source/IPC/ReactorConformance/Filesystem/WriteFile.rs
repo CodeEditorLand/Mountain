@@ -25,13 +25,13 @@ use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use Reactor::Conformance::Check;
 use serde_json::{Value, json};
 
-use super::{super::Runtime::TempDir, Compare};
+use super::{super::Runtime::TempDirectory, Compare};
 
 /// Metadata keys every write result must carry.
 const Keys:[&str; 4] = ["ctime", "mtime", "size", "type"];
 
 /// Builds every `file:writeFile` differential check.
-pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
+pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 	let mut Checks = Vec::new();
 
 	let Sub = Dir.join("writeFile");
@@ -136,7 +136,7 @@ async fn Write_Case(
 	.await;
 
 	let Fast =
-		crate::IPC::ReactorCommands::Dispatch::Try::Fn(Wire, &Fast_Args).await;
+		crate::IPC::CommandRuntime::Dispatch::Try::Fn::<crate::IPC::CommandRuntime::Slice::File>(Wire, &Fast_Args).await;
 
 	let mut Problems:Vec<String> = Vec::new();
 

@@ -9,4 +9,4 @@
 //!   for every write.
 
 /// Immutable extension metadata snapshot keyed by extension id.
-pub type Type = bbtree::BBTreeMap<String, serde_json::Value>;
+pub type ReactorSnapshotTypeType = bbtree::BBTreeMap<String, serde_json::Value>;

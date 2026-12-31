@@ -14,7 +14,7 @@
 /// Open document metadata: carries URI, version, and language ID for an open
 /// document.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct WorkspaceTextDocumentInfoRowType {
 	/// Document URI.
 	pub uri:String,
 

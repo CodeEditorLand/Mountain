@@ -8,7 +8,7 @@ pub(crate) async fn Fn(
 	channel_identifier:String,
 
 	value:String,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Appending to channel: '{}'",
@@ -18,7 +18,7 @@ pub(crate) async fn Fn(
 	// Validate input size to prevent memory exhaustion
 	if value.len() > 1_048_576 {
 		// 1MB limit per append
-		return Err(Error_Common::Enum::InvalidArgument {
+		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"Value".into(),
 			Reason:"Append value exceeds maximum size of 1MB".into(),
 		});
@@ -57,7 +57,7 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };

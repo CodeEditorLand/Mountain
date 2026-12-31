@@ -4,7 +4,7 @@
 /// default text, choices their first option, known variables their value and
 /// unknown braced variables empty text. Escaped characters are emitted
 /// literally.
-pub fn Fn(Snippet:&str, Context:&SnippetContext::Struct) -> String {
+pub fn Fn(Snippet:&str, Context:&SnippetContext::MainThreadEditorsSnippetContext) -> String {
 	let Chars:Vec<char> = Snippet.chars().collect();
 
 	let mut Out = String::new();

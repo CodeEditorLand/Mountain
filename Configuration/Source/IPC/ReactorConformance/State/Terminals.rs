@@ -28,10 +28,10 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::{
-				DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+				DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 				State::FeatureState::Surface::Terminals::{
-					AutoReplyRule::Struct as AutoReplyRule,
-					TerminalState::Struct as TerminalState,
+					AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
+					TerminalState::TerminalsTerminalState as TerminalState,
 				},
 			},
 			IPC::ReactorConformance::Runtime::Run,

@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Contract::ImplProvider: leaf
 
 #[async_trait]
-impl Provider::Trait for MountainEnvironment {
+impl Provider::UserInterfaceProviderTrait for MountainEnvironment {
 	/// Shows a message to the user with a given severity and optional action
 	/// buttons.
 	///
@@ -12,12 +12,12 @@ impl Provider::Trait for MountainEnvironment {
 	async fn ShowMessage(
 		&self,
 
-		Severity:Severity::Enum,
+		Severity:Severity::DTOSeverityEnum,
 
 		Message:String,
 
 		Options:Option<Value>,
-	) -> Result<Option<String>, Error_Common::Enum> {
+	) -> Result<Option<String>, Error_Common::ErrorCommon> {
 		dev_log!(
 			"window",
 			"[UserInterfaceProvider] Showing interactive message: {}",
@@ -51,8 +51,8 @@ impl Provider::Trait for MountainEnvironment {
 	async fn ShowOpenDialog(
 		&self,
 
-		Options:Option<OpenDialog::Struct>,
-	) -> Result<Option<Vec<PathBuf>>, Error_Common::Enum> {
+		Options:Option<OpenDialog::DTOOpenDialog>,
+	) -> Result<Option<Vec<PathBuf>>, Error_Common::ErrorCommon> {
 		dev_log!("window", "[UserInterfaceProvider] Showing open dialog.");
 
 		let OptionsValue =
@@ -76,7 +76,7 @@ impl Provider::Trait for MountainEnvironment {
 
 						None => {
 							return Err(
-								Error_Common::Enum::SerializationError {
+								Error_Common::ErrorCommon::SerializationError {
 									Description:format!(
 										"Failed to deserialize open dialog response: unexpected item {}",
 										Item
@@ -95,7 +95,7 @@ impl Provider::Trait for MountainEnvironment {
 			},
 
 			Ok(Other) => {
-				Err(Error_Common::Enum::SerializationError {
+				Err(Error_Common::ErrorCommon::SerializationError {
 					Description:format!(
 						"Failed to deserialize open dialog response: {}",
 						Other
@@ -128,8 +128,8 @@ impl Provider::Trait for MountainEnvironment {
 	async fn ShowSaveDialog(
 		&self,
 
-		Options:Option<SaveDialog::Struct>,
-	) -> Result<Option<PathBuf>, Error_Common::Enum> {
+		Options:Option<SaveDialog::DTOSaveDialog>,
+	) -> Result<Option<PathBuf>, Error_Common::ErrorCommon> {
 		dev_log!("window", "[UserInterfaceProvider] Showing save dialog.");
 
 		let OptionsValue =
@@ -149,7 +149,7 @@ impl Provider::Trait for MountainEnvironment {
 					Some(Path) => Ok(Some(Path)),
 
 					None => {
-						Err(Error_Common::Enum::SerializationError {
+						Err(Error_Common::ErrorCommon::SerializationError {
 							Description:format!(
 								"Failed to deserialize save dialog response: {}",
 								Other
@@ -182,10 +182,10 @@ impl Provider::Trait for MountainEnvironment {
 	async fn ShowQuickPick(
 		&self,
 
-		Item:Vec<QuickPickItem::Struct>,
+		Item:Vec<QuickPickItem::DTOQuickPickItem>,
 
-		Options:Option<QuickPick::Struct>,
-	) -> Result<Option<Vec<String>>, Error_Common::Enum> {
+		Options:Option<QuickPick::DTOQuickPick>,
+	) -> Result<Option<Vec<String>>, Error_Common::ErrorCommon> {
 		dev_log!(
 			"window",
 			"[UserInterfaceProvider] Showing quick pick with {} items.",
@@ -220,8 +220,8 @@ impl Provider::Trait for MountainEnvironment {
 	async fn ShowInputBox(
 		&self,
 
-		Options:Option<InputBox::Struct>,
-	) -> Result<Option<String>, Error_Common::Enum> {
+		Options:Option<InputBox::DTOInputBoxRowType>,
+	) -> Result<Option<String>, Error_Common::ErrorCommon> {
 		dev_log!("window", "[UserInterfaceProvider] Showing input box.");
 
 		// Use the Sky-listener-aligned channel (`sky://input-box/show`).
@@ -237,7 +237,7 @@ impl Provider::Trait for MountainEnvironment {
 			.await?,
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:format!(
 					"Failed to deserialize input box response: {}",
 					Error

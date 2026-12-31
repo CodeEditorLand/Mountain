@@ -22,7 +22,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 use std::sync::Arc;
 
-use Common::ExtensionManagement::Trait as _;
+use Common::ExtensionManagement::ContractExtensionManagement as _;
 use serde_json::{Value, json};
 
 use crate::{
@@ -46,6 +46,6 @@ use crate::{
 			Wire::JSONValueHelpers::ArgString::Fn as ArgString,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

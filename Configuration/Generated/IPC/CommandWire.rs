@@ -9,8 +9,9 @@
 //! - `ALL`, `COUNT`, `As_Str` and `From_Str` expose the same wires as typed
 //!   values and as exact strings.
 //! - The two `impl ... Command::Enum { fn wire }` blocks are the typed command
-//!   enum's wire mapping, generated from the descriptor rows and the typed
-//!   enum declarations.
+//!   enum's wire mapping (`crate::IPC::CommandRuntime::Command::File::Enum` and
+//!   `crate::IPC::CommandRuntime::Command::Domain::Enum`), generated from the
+//!   descriptor rows and the typed enum declarations.
 //! - The `const _: () = assert!(Valid(...));` blocks validate wire ordering,
 //!   uniqueness and non-emptiness at compile time.
 //! - `MUST NOT` be edited by hand: `Maintain CommandWire` writes this file.
@@ -18,7 +19,7 @@
 //! ## Limits
 //!
 //! - Wire metadata only: argument decoding and handler dispatch stay with the
-//!   typed `Command::Enum` decoders and the handlers.
+//!   typed `CommandRuntime` command decoders and the handlers.
 //! - A descriptor row without a typed command variant (or a typed variant with
 //!   no descriptor row) is a derivation refusal, never a silent omission.
 //!
@@ -240,7 +241,7 @@ const _: () = assert!(FileCommand::ALL.len() == FileCommand::COUNT);
 
 /// Wire mapping of the decoded file command enum (`ReactorCommands`).
 #[cfg(feature = "ReactorCommands")]
-impl crate::IPC::ReactorCommands::Command::Enum {
+impl crate::IPC::CommandRuntime::Command::File::Enum {
 	/// The canonical wire string of this decoded file command.
 	pub fn wire(&self) -> &'static str {
 		match self {
@@ -766,18 +767,6 @@ pub enum DomainCommand {
 	#[serde(rename = "storage:updateItems")]
 	StorageUpdateItems,
 
-	/// `tasks:executeTask`
-	#[serde(rename = "tasks:executeTask")]
-	TasksExecuteTask,
-
-	/// `tasks:getTaskExecution`
-	#[serde(rename = "tasks:getTaskExecution")]
-	TasksGetTaskExecution,
-
-	/// `tasks:getTasks`
-	#[serde(rename = "tasks:getTasks")]
-	TasksGetTasks,
-
 	/// `terminal:create`
 	#[serde(rename = "terminal:create")]
 	TerminalCreate,
@@ -1038,9 +1027,6 @@ const DOMAIN_WIRES:&[&str] = &[
 	"storage:optimize",
 	"storage:set",
 	"storage:updateItems",
-	"tasks:executeTask",
-	"tasks:getTaskExecution",
-	"tasks:getTasks",
 	"terminal:create",
 	"terminal:dispose",
 	"terminal:hide",
@@ -1204,9 +1190,6 @@ impl DomainCommand {
 		Self::StorageOptimize,
 		Self::StorageSet,
 		Self::StorageUpdateItems,
-		Self::TasksExecuteTask,
-		Self::TasksGetTaskExecution,
-		Self::TasksGetTasks,
 		Self::TerminalCreate,
 		Self::TerminalDispose,
 		Self::TerminalHide,
@@ -1243,7 +1226,7 @@ impl DomainCommand {
 	];
 
 	/// Number of non-file domain command wires.
-	pub const COUNT:usize = 161usize;
+	pub const COUNT:usize = 158usize;
 
 	/// The canonical wire string of this command.
 	pub const fn As_Str(self) -> &'static str {
@@ -1384,9 +1367,6 @@ const DOMAIN_ROWS_STRINGS:&[&str] = &[
 	"StorageOptimize",
 	"StorageSet",
 	"StorageUpdateItems",
-	"TasksExecuteTask",
-	"TasksGetTaskExecution",
-	"TasksGetTasks",
 	"TerminalCreate",
 	"TerminalDispose",
 	"TerminalHide",
@@ -1448,9 +1428,8 @@ const DOMAIN_ROWS_VARIANT:&[u16] = &[
 	81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96,
 	97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112,
 	113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128,
-	129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144,
-	146, 148, 150, 152, 154, 156, 158, 160, 162, 164, 166, 167, 169, 171, 173, 175,
-	177,
+	129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 143, 145, 147,
+	149, 151, 153, 155, 157, 159, 161, 163, 164, 166, 168, 170, 172, 174,
 ];
 
 const DOMAIN_ROWS_CHANNEL:&[u16] = &[
@@ -1462,17 +1441,16 @@ const DOMAIN_ROWS_CHANNEL:&[u16] = &[
 	81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96,
 	97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112,
 	113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128,
-	129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 145,
-	147, 149, 151, 153, 155, 157, 159, 161, 163, 165, 166, 168, 170, 172, 174, 176,
-	178,
+	129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 142, 144, 146, 148,
+	150, 152, 154, 156, 158, 160, 162, 163, 165, 167, 169, 171, 173, 175,
 ];
 
-const fn Build_Domain_Rows() -> [(&'static str, &'static str, &'static str); 161] {
-	let mut Out:[(&'static str, &'static str, &'static str); 161] = [("", "", ""); 161];
+const fn Build_Domain_Rows() -> [(&'static str, &'static str, &'static str); 158] {
+	let mut Out:[(&'static str, &'static str, &'static str); 158] = [("", "", ""); 158];
 
 	let mut Index = 0usize;
 
-	while Index < 161 {
+	while Index < 158 {
 		Out[Index] = (
 			Text(DOMAIN_ROWS_STRINGS, DOMAIN_ROWS_VARIANT, Index),
 			Text(DOMAIN_ROWS_STRINGS, DOMAIN_ROWS_CHANNEL, Index),
@@ -1495,7 +1473,7 @@ const _: () = assert!(DomainCommand::ALL.len() == DomainCommand::COUNT);
 
 /// Wire mapping of the decoded non-file domain command enum (`ReactorDomainCommands`).
 #[cfg(feature = "ReactorDomainCommands")]
-impl crate::IPC::ReactorDomainCommands::Command::Enum {
+impl crate::IPC::CommandRuntime::Command::Domain::Enum {
 	/// The canonical wire string of this decoded non-file domain command.
 	pub fn wire(&self) -> &'static str {
 		match self {
@@ -1624,9 +1602,6 @@ impl crate::IPC::ReactorDomainCommands::Command::Enum {
 			Self::StorageOptimize => DomainCommand::StorageOptimize.As_Str(),
 			Self::StorageSet { .. } => DomainCommand::StorageSet.As_Str(),
 			Self::StorageUpdateItems { .. } => DomainCommand::StorageUpdateItems.As_Str(),
-			Self::TasksExecuteTask { .. } => DomainCommand::TasksExecuteTask.As_Str(),
-			Self::TasksGetTaskExecution { .. } => DomainCommand::TasksGetTaskExecution.As_Str(),
-			Self::TasksGetTasks { .. } => DomainCommand::TasksGetTasks.As_Str(),
 			Self::TerminalCreate { .. } => DomainCommand::TerminalCreate.As_Str(),
 			Self::TerminalDispose { .. } => DomainCommand::TerminalDispose.As_Str(),
 			Self::TerminalHide { .. } => DomainCommand::TerminalHide.As_Str(),

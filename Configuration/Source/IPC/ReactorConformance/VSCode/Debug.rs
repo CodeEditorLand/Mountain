@@ -48,9 +48,9 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::State::FeatureState::Runtime::Debug::{
-				BreakpointEntry::Struct as BreakpointEntry,
-				DebugSessionEntry::Struct as DebugSessionEntry,
-				DebugState::Struct as DebugState,
+				BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+				DebugSessionEntry,
+				DebugState::DebugDebugStateRow as DebugState,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
@@ -316,24 +316,12 @@ pub fn Fn() -> Suite {
 
 				Run(async {
 					State
-						.RegisterDebugSession(DebugSessionEntry {
-							SessionID:"session-a".to_string(),
-							DebugType:"node".to_string(),
-							SideCarIdentifier:"cocoon-a".to_string(),
-							StdinSender:None,
-							ChildPID:Some(1234),
-						})
+						.RegisterDebugSession(DebugSessionEntry::New("session-a".to_string(), "node".to_string(), "cocoon-a".to_string(), None, Some(1234)))
 						.await
 						.expect("register session a");
 
 					State
-						.RegisterDebugSession(DebugSessionEntry {
-							SessionID:"session-b".to_string(),
-							DebugType:"chrome".to_string(),
-							SideCarIdentifier:"cocoon-b".to_string(),
-							StdinSender:None,
-							ChildPID:Some(4321),
-						})
+						.RegisterDebugSession(DebugSessionEntry::New("session-b".to_string(), "chrome".to_string(), "cocoon-b".to_string(), None, Some(4321)))
 						.await
 						.expect("register session b");
 
@@ -342,16 +330,17 @@ pub fn Fn() -> Suite {
 					let SessionA =
 						State.GetDebugSession("session-a").expect("session a");
 
-					assert_eq!(SessionA.DebugType, "node");
+					assert_eq!(SessionA.Body.DebugType, "node");
 
-					assert_eq!(SessionA.SideCarIdentifier, "cocoon-a");
+					assert_eq!(SessionA.Body.SideCarIdentifier, "cocoon-a");
 
-					assert_eq!(SessionA.ChildPID, Some(1234));
+					assert_eq!(SessionA.Body.ChildPID, Some(1234));
 
 					assert_eq!(
 						State
 							.GetDebugSession("session-b")
 							.expect("session b")
+							.Body
 							.DebugType,
 						"chrome"
 					);
@@ -359,13 +348,7 @@ pub fn Fn() -> Suite {
 					// Re-registering the same id replaces the entry rather
 					// than duplicating the session.
 					State
-						.RegisterDebugSession(DebugSessionEntry {
-							SessionID:"session-a".to_string(),
-							DebugType:"pwa-node".to_string(),
-							SideCarIdentifier:"cocoon-a".to_string(),
-							StdinSender:None,
-							ChildPID:Some(5678),
-						})
+						.RegisterDebugSession(DebugSessionEntry::New("session-a".to_string(), "pwa-node".to_string(), "cocoon-a".to_string(), None, Some(5678)))
 						.await
 						.expect("replace session a");
 
@@ -375,14 +358,15 @@ pub fn Fn() -> Suite {
 						.GetDebugSession("session-a")
 						.expect("replaced session a");
 
-					assert_eq!(Replaced.DebugType, "pwa-node");
+					assert_eq!(Replaced.Body.DebugType, "pwa-node");
 
-					assert_eq!(Replaced.ChildPID, Some(5678));
+					assert_eq!(Replaced.Body.ChildPID, Some(5678));
 
 					assert_eq!(
 						State
 							.GetDebugSession("session-b")
 							.expect("session b")
+							.Body
 							.DebugType,
 						"chrome"
 					);

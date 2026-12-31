@@ -17,7 +17,7 @@
 /// time, and per-test results. Stored in
 /// `TestProviderState::Struct::ActiveRuns` for the run duration.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct TestProviderTestRun {
 	/// Unique identifier for this test run.
 	pub RunIdentifier:String,
 
@@ -25,13 +25,13 @@ pub struct Struct {
 	pub ControllerIdentifier:String,
 
 	/// Current lifecycle status (Queued, Running, ...).
-	pub Status:TestRunStatus::Enum,
+	pub Status:TestRunStatus::TestProviderTestRunStatusEnumType,
 
 	/// Wall-clock epoch milliseconds when this run started.
 	pub StartedAt:u64,
 
 	/// Per-test outcomes keyed by test identifier.
-	pub Results:bbtree::unsync::BBTreeMap<String, TestResult::Struct>,
+	pub Results:bbtree::unsync::BBTreeMap<String, TestResult::TestProviderTestResultRowType>,
 }
 
 use crate::Environment::TestProvider::{TestResult, TestRunStatus};

@@ -31,7 +31,7 @@ fn signature_package_accepts_match_and_detects_tampering() {
 
 	assert!(matches!(
 		Signature_Package::Fn(&Matching, &Appended),
-		Err(InstallError::Enum::SignaturePackageMismatch(_))
+		Err(InstallError::ContractInstallError::SignaturePackageMismatch(_))
 	));
 
 	// Same package bytes, manifest records a different package digest.
@@ -41,7 +41,7 @@ fn signature_package_accepts_match_and_detects_tampering() {
 
 	assert!(matches!(
 		Signature_Package::Fn(&Wrong_Package_Digest, &Package),
-		Err(InstallError::Enum::SignaturePackageMismatch(_))
+		Err(InstallError::ContractInstallError::SignaturePackageMismatch(_))
 	));
 
 	// Re-zipped package with changed content; the manifest's package digest is
@@ -62,7 +62,7 @@ fn signature_package_accepts_match_and_detects_tampering() {
 			),
 			&Mutated
 		),
-		Err(InstallError::Enum::SignatureEntryTampered(_))
+		Err(InstallError::ContractInstallError::SignatureEntryTampered(_))
 	));
 
 	// Entry size differs from the manifest while the digest is recomputed for
@@ -81,7 +81,7 @@ fn signature_package_accepts_match_and_detects_tampering() {
 
 	assert!(matches!(
 		Signature_Package::Fn(&Wrong_Size, &Mutated),
-		Err(InstallError::Enum::SignatureEntryTampered(_))
+		Err(InstallError::ContractInstallError::SignatureEntryTampered(_))
 	));
 
 	// Manifest lists an entry the package does not carry.
@@ -96,7 +96,7 @@ fn signature_package_accepts_match_and_detects_tampering() {
 
 	assert!(matches!(
 		Signature_Package::Fn(&With_Extra, &Mutated),
-		Err(InstallError::Enum::SignatureEntryMissing(_))
+		Err(InstallError::ContractInstallError::SignatureEntryMissing(_))
 	));
 
 	// Package carries an entry the manifest does not cover.
@@ -105,7 +105,7 @@ fn signature_package_accepts_match_and_detects_tampering() {
 
 	assert!(matches!(
 		Signature_Package::Fn(&Without_Main, &Mutated),
-		Err(InstallError::Enum::SignatureEntryUnlisted(_))
+		Err(InstallError::ContractInstallError::SignatureEntryUnlisted(_))
 	));
 
 	// Package bytes that are not a zip at all.
@@ -116,7 +116,7 @@ fn signature_package_accepts_match_and_detects_tampering() {
 			&Manifest_For(Not_Zip, &[("extension/package.json", b"{}")]),
 			Not_Zip
 		),
-		Err(InstallError::Enum::ArchiveRead(_))
+		Err(InstallError::ContractInstallError::ArchiveRead(_))
 	));
 }
 
@@ -148,7 +148,7 @@ fn Manifest_For(
 	Package:&[u8],
 
 	Listed:&[(&str, &[u8])],
-) -> Signature_Manifest::Struct {
+) -> Signature_Manifest::VerifySignature_Manifest {
 	let mut Entries = serde_json::Map::new();
 
 	for (Path, Content) in Listed {

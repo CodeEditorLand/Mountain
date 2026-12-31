@@ -22,7 +22,7 @@
 
 /// The ObservationMain verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
-pub enum Enum {
+pub enum CLIVerbEnum {
 	/// Derive the Track model and write one observation file
 	#[command(name = "Observe")]
 	Observe {

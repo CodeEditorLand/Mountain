@@ -19,7 +19,7 @@
 
 /// One domain in the dispatcher.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct ModelDomain {
 	/// The domain's module name.
 	pub Name:String,
 
@@ -48,4 +48,4 @@ pub struct Struct {
 	pub Unclaimed:Vec<String>,
 }
 
-use crate::Track::Predicate::Enum::Type as Predicate;
+use crate::Track::Predicate::Enum::TrackPredicateType as Predicate;

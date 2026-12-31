@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindFileService {
 	/// Returns the stat result for `path` as JSON.
 	///
 	/// # Errors
@@ -13,7 +13,7 @@ impl Struct {
 			self.reader
 				.StatFile(&PathBuf::from(path))
 				.await
-				.map_err(|e:Error_Common::Enum| e.to_string())?
+				.map_err(|e:Error_Common::ErrorCommon| e.to_string())?
 		))
 	}
 }

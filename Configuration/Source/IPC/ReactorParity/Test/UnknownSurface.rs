@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorParity::Test::UnknownSurface: an unlisted method resolves to the UnlistedSurface gap
+//! # LibraryMountain::IPC::ReactorParity::Test::UnknownSurface: an unlisted method resolves to the UnlistedEndpoint gap
 
 use Reactor::Routing::{Fidelity, Policy};
 
@@ -34,7 +34,7 @@ fn Fn() {
 
 		assert_eq!(Decision.fidelity, Fidelity::Incompatible);
 
-		assert_eq!(Decision.reason, "UnlistedSurface");
+		assert_eq!(Decision.reason, "UnlistedEndpoint");
 
 		assert!(!Decision.is_parity());
 
@@ -46,5 +46,5 @@ fn Fn() {
 
 	assert_eq!(Report.total, Catalog.entries().len());
 
-	assert!(Report.gap_surfaces.iter().all(|Surface| *Surface != Unknown));
+	assert!(Report.gap_endpoints.iter().all(|Surface| *Surface != Unknown));
 }

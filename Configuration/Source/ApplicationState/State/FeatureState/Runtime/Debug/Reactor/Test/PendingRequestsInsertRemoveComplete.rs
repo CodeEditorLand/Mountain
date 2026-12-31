@@ -95,4 +95,4 @@ async fn Fn() {
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct as DebugState;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow as DebugState;

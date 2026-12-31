@@ -89,6 +89,6 @@ fn Fn() {
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
 	Core::Reactor::IDCounterHandle::Handle as CounterHandle,
-	Features::EditorState::Struct as EditorState,
-	Testing::TestingState::Struct as TestingState,
+	Features::EditorState::FeaturesEditorState as EditorState,
+	Testing::TestingState::TestingTestingState as TestingState,
 };

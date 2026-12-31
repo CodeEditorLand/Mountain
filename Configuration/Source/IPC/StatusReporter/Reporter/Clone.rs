@@ -13,8 +13,8 @@
 //!   other; only the `Struct` shell itself is new.
 
 /// Returns a second handle over the same shared reporter state.
-pub(crate) fn Fn(Reporter:&Struct) -> Struct {
-	Struct {
+pub(crate) fn Fn(Reporter:&StatusReporterReporter) -> StatusReporterReporter {
+	StatusReporterReporter {
 		discovered_services:Reporter.discovered_services.clone(),
 
 		error_count:Reporter.error_count.clone(),
@@ -35,4 +35,4 @@ pub(crate) fn Fn(Reporter:&Struct) -> Struct {
 	}
 }
 
-use super::Struct;
+use super::StatusReporterReporter;

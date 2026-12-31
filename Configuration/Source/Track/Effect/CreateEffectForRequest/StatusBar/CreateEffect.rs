@@ -36,7 +36,7 @@ pub fn Fn<R:Runtime>(
 		// Temporary status-bar messages from the canonical channel family.
 		"$statusBar:set-message" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Trait> = run_time.Environment.Require();
+				let provider:Arc<dyn StatusBarProviderTrait> = run_time.Environment.Require();
 
 				let id = IDOf::Fn(&Parameters, &["id", "messageID"]);
 
@@ -70,7 +70,7 @@ pub fn Fn<R:Runtime>(
 
 		"$statusBar:dispose-message" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Trait> = run_time.Environment.Require();
+				let provider:Arc<dyn StatusBarProviderTrait> = run_time.Environment.Require();
 
 				let id = IDOf::Fn(&Parameters, &["id", "messageID"]);
 
@@ -92,7 +92,7 @@ pub fn Fn<R:Runtime>(
 
 		"$setStatusBarMessage" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Trait> = run_time.Environment.Require();
+				let provider:Arc<dyn StatusBarProviderTrait> = run_time.Environment.Require();
 
 				let message_id = Parameters
 					.get(0)
@@ -115,7 +115,7 @@ pub fn Fn<R:Runtime>(
 
 		"$disposeStatusBarMessage" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Trait> = run_time.Environment.Require();
+				let provider:Arc<dyn StatusBarProviderTrait> = run_time.Environment.Require();
 
 				let message_id = Parameters
 					.get(0)
@@ -161,12 +161,12 @@ mod Test {
 
 use std::sync::Arc;
 
-use Common::{Environment::Requires::Trait as _, StatusBar::Provider::Trait};
+use Common::{Environment::Requires::EnvironmentRequires as _, StatusBar::Provider::StatusBarProviderTrait};
 use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-	MappedEffectType::MappedEffect::Type as MappedEffect,
+	MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 };
 use super::Parameters::IDOf;

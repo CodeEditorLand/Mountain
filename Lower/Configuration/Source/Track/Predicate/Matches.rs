@@ -22,5 +22,5 @@ pub fn Fn(Source:&syn::File, Table:&Table) -> Result<Predicate, String> {
 	}
 }
 
-use crate::Track::Declaration::Claims::Table::Type as Table;
-use super::{Enum::Type as Predicate, Forms};
+use crate::Track::Declaration::Claims::Table::ClaimsTable as Table;
+use super::{Enum::TrackPredicateType as Predicate, Forms};

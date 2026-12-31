@@ -34,7 +34,7 @@ pub struct Entry {
 
 /// Parsed `.signature.manifest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Struct {
+pub struct VerifySignature_Manifest {
 	/// Recorded total VSIX file size in bytes.
 	pub PackageSize:u64,
 
@@ -49,8 +49,8 @@ pub struct Struct {
 /// bytes per package entry.
 const MAX_MANIFEST_BYTES:usize = 32 * 1024 * 1024;
 
-fn Invalid(Reason:String) -> InstallError::Enum {
-	InstallError::Enum::SignatureManifestInvalid(Reason)
+fn Invalid(Reason:String) -> InstallError::ContractInstallError {
+	InstallError::ContractInstallError::SignatureManifestInvalid(Reason)
 }
 
 /// Reads `digests.sha256` as standard base64 for exactly 32 bytes and returns
@@ -59,7 +59,7 @@ fn Digest_Hex(
 	Value:Option<&Value>,
 
 	What:&str,
-) -> Result<String, InstallError::Enum> {
+) -> Result<String, InstallError::ContractInstallError> {
 	let Digests = Value.and_then(Value::as_object).ok_or_else(|| {
 		Invalid(format!("{What}: `digests` object is missing"))
 	})?;
@@ -91,7 +91,7 @@ fn Digest_Hex(
 /// or non-integer `size`, a missing/non-base64/wrong-length SHA-256 digest, a
 /// non-base64 or non-UTF-8 entry key, a duplicate decoded path, or an empty
 /// entry map.
-pub fn Fn(Bytes:&[u8]) -> Result<Struct, InstallError::Enum> {
+pub fn Fn(Bytes:&[u8]) -> Result<VerifySignature_Manifest, InstallError::ContractInstallError> {
 	if Bytes.is_empty() {
 		return Err(Invalid(String::from(".signature.manifest is empty")));
 	}
@@ -177,7 +177,7 @@ pub fn Fn(Bytes:&[u8]) -> Result<Struct, InstallError::Enum> {
 
 	Entries.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 
-	Ok(Struct { PackageSize, PackageSHA256, Entries })
+	Ok(VerifySignature_Manifest { PackageSize, PackageSHA256, Entries })
 }
 
 

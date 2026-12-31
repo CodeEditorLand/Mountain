@@ -19,7 +19,7 @@ impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
 				true => {},
 
 				false => {
-					self.Out.push(Struct {
+					self.Out.push(FeatureContract {
 						Line:Node.span().start().line,
 
 						Name,
@@ -40,5 +40,5 @@ impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
 
 use quote::ToTokens;
 
-use crate::Protocol::Source::Feature::Contract::Struct::Struct;
-use super::Struct::Struct as Located;
+use crate::Protocol::Source::Feature::Contract::Struct::FeatureContract;
+use super::Struct::ReadLocated as Located;

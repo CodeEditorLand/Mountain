@@ -22,15 +22,15 @@
 /// Holds the registry of test controllers and currently active test runs.
 /// Stored inside `ApplicationState` behind a `tokio::sync::RwLock`.
 #[derive(Debug)]
-pub struct Struct {
+pub struct StateTestProviderState {
 	/// Registered test controllers, keyed by `ControllerIdentifier`.
 	#[cfg(not(feature = "ReactorTestProvider"))]
 	pub Controllers:
-		bbtree::unsync::BBTreeMap<String, TestControllerState::Struct>,
+		bbtree::unsync::BBTreeMap<String, TestControllerState::TestProviderTestControllerState>,
 
 	/// Active test runs, keyed by `RunIdentifier`.
 	#[cfg(not(feature = "ReactorTestProvider"))]
-	pub ActiveRuns:bbtree::unsync::BBTreeMap<String, TestRun::Struct>,
+	pub ActiveRuns:bbtree::unsync::BBTreeMap<String, TestRun::TestProviderTestRun>,
 
 	/// `ReactorTestProvider` mode: handle to the typed test-provider reactor,
 	/// which solely owns the controllers and active runs after start.

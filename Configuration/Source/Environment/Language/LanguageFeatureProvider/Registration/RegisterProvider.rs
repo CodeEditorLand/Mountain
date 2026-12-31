@@ -6,14 +6,14 @@ pub(crate) async fn Fn(
 
 	side_car_identifier:String,
 
-	provider_type:ProviderType::Enum,
+	provider_type:ProviderType::DTOProviderType,
 
 	selector_dto:Value,
 
 	extension_identifier_dto:Value,
 
 	options_dto:Option<Value>,
-) -> Result<u32, Error_Common::Enum> {
+) -> Result<u32, Error_Common::ErrorCommon> {
 	#[cfg(not(feature = "ReactorRegistry"))]
 	let handle = Environment.ApplicationState.GetNextProviderHandle();
 
@@ -50,7 +50,7 @@ pub(crate) async fn Fn(
 		.await;
 
 	if !Accepted {
-		return Err(Error_Common::Enum::ProviderRegistration {
+		return Err(Error_Common::ErrorCommon::ProviderRegistration {
 			ProviderType:format!("{:?}", provider_type),
 
 			Reason:"provider handle already registered by another owner"
@@ -59,7 +59,7 @@ pub(crate) async fn Fn(
 	}
 
 	if let Some(Kind) =
-		Lifecycle::Types::Kind::Enum::FromProvider(provider_type)
+		Lifecycle::Types::Kind::TypesKindEnum::FromProvider(provider_type)
 	{
 		Lifecycle::ProviderRegistered(handle, Kind);
 	}
@@ -85,7 +85,7 @@ use Common::{
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };

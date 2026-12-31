@@ -19,6 +19,6 @@ pub(super) static Static:RwLock<Option<BBTreeMap<String, CacheEntry>>> =
 
 use std::sync::RwLock;
 
-use super::CacheEntry::Struct as CacheEntry;
+use super::CacheEntry::CacheCacheEntry as CacheEntry;
 
 use bbtree::unsync::BBTreeMap;

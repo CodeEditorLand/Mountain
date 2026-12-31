@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::UnregisterDebugSession: UnregisterDebugSession
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Removes a session from the registry. Dropping the returned entry's
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
 	/// (their `recv()` returns `None`) which closes the adapter stdin and
@@ -57,7 +57,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Removes a session from the registry. Dropping the returned entry's
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
 	/// (their `recv()` returns `None`) which closes the adapter stdin and
@@ -80,8 +80,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		DebugSessionEntry::Struct as DebugSessionEntry,
-		DebugState::Struct,
+		DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
+		DebugState::DebugDebugStateRow,
 	},
 	dev_log,
 };

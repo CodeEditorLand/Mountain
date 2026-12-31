@@ -58,7 +58,7 @@ pub async fn Fn(
 				OTelStart
 			);
 
-			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"Extension:ExtensionUninstall",
 			));
 		},
@@ -93,7 +93,7 @@ pub async fn Fn(
 		Some(Directory) => {
 			let DirectoryForBlocking = Directory.clone();
 
-			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 				VSIXInstaller::Install::UninstallExtension::Fn(
 					&DirectoryForBlocking,
 				)
@@ -232,6 +232,6 @@ use tauri::{AppHandle, Emitter};
 use crate::{
 	ExtensionManagement::VSIXInstaller,
 	IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

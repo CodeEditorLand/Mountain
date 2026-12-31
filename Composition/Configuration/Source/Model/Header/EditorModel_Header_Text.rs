@@ -6,7 +6,7 @@ pub(crate) const Const:&str = include_str!("EditorModel.md");
 
 use std::path::{Path, PathBuf};
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use self::Const as EditorModel_Header_Text;
 use crate::{

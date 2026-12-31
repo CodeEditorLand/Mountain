@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::GetAllKeybindings: GetAllKeybindings
 
 #[cfg(not(feature = "ReactorKeybindings"))]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Return all registered dynamic keybinding entries.
 	pub fn GetAllKeybindings(&self) -> Vec<KeybindingEntry> {
 		self.Inner.lock().Entries.clone()
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorKeybindings")]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Return all registered dynamic keybinding entries.
 	///
 	/// Reactor mode: synchronous clone of the entries from the latest immutable
@@ -29,8 +29,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
-		KeybindingEntry::Struct as KeybindingEntry,
-		KeybindingState::Struct,
+		KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
+		KeybindingState::KeybindingsKeybindingStateRow,
 	},
 	dev_log,
 };

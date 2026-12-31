@@ -49,7 +49,7 @@ use serde_json::Value;
 
 use crate::dev_log;
 use super::{
-	super::super::Types::Kind::Enum as Kind,
+	super::super::Types::Kind::TypesKindEnum as Kind,
 	SessionIDOf::Fn as SessionIDOf,
 };
 

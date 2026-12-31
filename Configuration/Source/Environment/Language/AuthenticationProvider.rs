@@ -117,7 +117,7 @@
 //!   when the caller omits them. `CreateSessionFromChallenges` does the same.
 
 #[async_trait]
-impl Authentication::Trait for MountainEnvironment {
+impl Authentication::ContractAuthentication for MountainEnvironment {
 	/// Returns the first stored session matching `Scopes`, or asks the
 	/// extension host when the provider is registered.
 	async fn GetSession(
@@ -128,7 +128,7 @@ impl Authentication::Trait for MountainEnvironment {
 		Scopes:Vec<String>,
 
 		Options:Option<Value>,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Sessions = SessionsFor::Fn(State, &ProviderID)?;
@@ -157,7 +157,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:"ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
@@ -176,7 +176,7 @@ impl Authentication::Trait for MountainEnvironment {
 		)
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Authentication.GetSession failed: {}",
 					Error
@@ -189,7 +189,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		if let Ok(Session) = serde_json::from_value::<
-			Authentication::DTO::Session::AuthenticationSession::Struct,
+			Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
 		>(Answer.clone())
 		{
 			if let Ok(Serialized) = serde_json::to_value(&Session) {
@@ -219,7 +219,7 @@ impl Authentication::Trait for MountainEnvironment {
 		&self,
 
 		ProviderID:String,
-	) -> Result<Vec<Value>, Error_Common::Enum> {
+	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Sessions = SessionsFor::Fn(State, &ProviderID)?;
@@ -234,7 +234,7 @@ impl Authentication::Trait for MountainEnvironment {
 					Accounts.push(
 						serde_json::to_value(&Session.Account).map_err(
 							|Error| {
-								Error_Common::Enum::SerializationError {
+								Error_Common::ErrorCommon::SerializationError {
 									Description:format!(
 										"AuthenticationAccount: {}",
 										Error
@@ -254,7 +254,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:"ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
@@ -269,7 +269,7 @@ impl Authentication::Trait for MountainEnvironment {
 		)
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Authentication.GetAccounts failed: {}",
 					Error
@@ -293,7 +293,7 @@ impl Authentication::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 
 		Options:Option<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if ProviderID.is_empty() {
 			return Err(Invalid::Fn(
 				"ProviderID",
@@ -336,7 +336,7 @@ impl Authentication::Trait for MountainEnvironment {
 		&self,
 
 		ProviderID:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		crate::MainThreadWrite!(
@@ -384,7 +384,7 @@ impl Authentication::Trait for MountainEnvironment {
 		Scopes:Vec<String>,
 
 		Options:Option<Value>,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if IsInternalProvider::Fn(&ProviderID) {
@@ -401,7 +401,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:"ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
@@ -420,7 +420,7 @@ impl Authentication::Trait for MountainEnvironment {
 		)
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Authentication.CreateSession failed: {}",
 					Error
@@ -429,7 +429,7 @@ impl Authentication::Trait for MountainEnvironment {
 		})?;
 
 		if Answer.is_null() {
-			return Err(Error_Common::Enum::FeatureNotAvailable {
+			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 				FeatureName:format!(
 					"Authentication::CreateSession for provider '{}' (the \
 					 extension host returned no session)",
@@ -439,10 +439,10 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Session = serde_json::from_value::<
-			Authentication::DTO::Session::AuthenticationSession::Struct,
+			Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
 		>(Answer.clone())
 		.map_err(|Error| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:format!(
 					"Created authentication session: {}",
 					Error
@@ -451,7 +451,7 @@ impl Authentication::Trait for MountainEnvironment {
 		})?;
 
 		let Serialized = serde_json::to_value(&Session).map_err(|Error| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:format!("AuthenticationSession: {}", Error),
 			}
 		})?;
@@ -485,14 +485,14 @@ impl Authentication::Trait for MountainEnvironment {
 		ProviderID:String,
 
 		SessionID:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if !IsInternalProvider::Fn(&ProviderID)
 			&& State.AuthenticationProviders.Contains(&ProviderID)
 		{
 			let Some(RunTime) = RuntimeOf::Fn(self) else {
-				return Err(Error_Common::Enum::IPCError {
+				return Err(Error_Common::ErrorCommon::IPCError {
 					Description:
 						"ApplicationRunTime is not managed; cannot reach \
 						the extension host authentication provider"
@@ -508,7 +508,7 @@ impl Authentication::Trait for MountainEnvironment {
 			)
 			.await
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Authentication.RemoveSession failed: {}",
 						Error
@@ -542,7 +542,7 @@ impl Authentication::Trait for MountainEnvironment {
 		ProviderID:String,
 
 		Token:String,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Sessions = SessionsFor::Fn(
 			&self.ApplicationState.Feature.MainThread.Services,
 			&ProviderID,
@@ -573,8 +573,8 @@ impl Authentication::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<
-		Vec<Authentication::DTO::Session::AuthenticationSession::Struct>,
-		Error_Common::Enum,
+		Vec<Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession>,
+		Error_Common::ErrorCommon,
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -597,7 +597,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Stored:Vec<
-			Authentication::DTO::Session::AuthenticationSession::Struct,
+			Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
 		> = SessionsFor::Fn(State, &ProviderID)?
 			.into_iter()
 			.filter(|Session| ScopesMatch::Fn(Session, &Scopes))
@@ -610,7 +610,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:"ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
@@ -629,7 +629,7 @@ impl Authentication::Trait for MountainEnvironment {
 		)
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Authentication.GetSessions failed: {}",
 					Error
@@ -642,7 +642,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if let Some(Items) = Answer.as_array() {
 			for Raw in Items {
 				if let Ok(Session) = serde_json::from_value::<
-					Authentication::DTO::Session::AuthenticationSession::Struct,
+					Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
 				>(Raw.clone())
 				{
 					if let Ok(Serialized) = serde_json::to_value(&Session) {
@@ -677,7 +677,7 @@ impl Authentication::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"authentication.onDidChangeSessions",
 			ListenerHandle,
@@ -696,7 +696,7 @@ impl Authentication::Trait for MountainEnvironment {
 		Constraint:Value,
 
 		Options:Option<Value>,
-	) -> Result<Vec<Value>, Error_Common::Enum> {
+	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
@@ -707,7 +707,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:"ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
@@ -726,7 +726,7 @@ impl Authentication::Trait for MountainEnvironment {
 		)
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Authentication.GetSessionsFromChallenges failed: {}",
 					Error
@@ -739,7 +739,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if let Some(Items) = Answer.as_array() {
 			for Raw in Items {
 				if let Ok(Session) = serde_json::from_value::<
-					Authentication::DTO::Session::AuthenticationSession::Struct,
+					Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
 				>(Raw.clone())
 				{
 					if let Ok(Serialized) = serde_json::to_value(&Session) {
@@ -779,7 +779,7 @@ impl Authentication::Trait for MountainEnvironment {
 		Constraint:Value,
 
 		Options:Option<Value>,
-	) -> Result<Value, Error_Common::Enum> {
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
@@ -790,7 +790,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:"ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
@@ -809,7 +809,7 @@ impl Authentication::Trait for MountainEnvironment {
 		)
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Authentication.CreateSessionFromChallenges failed: {}",
 					Error
@@ -818,7 +818,7 @@ impl Authentication::Trait for MountainEnvironment {
 		})?;
 
 		if Answer.is_null() {
-			return Err(Error_Common::Enum::FeatureNotAvailable {
+			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 				FeatureName:format!(
 					"Authentication::CreateSessionFromChallenges for provider \
 					 '{}' (the extension host returned no session)",
@@ -828,10 +828,10 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Session = serde_json::from_value::<
-			Authentication::DTO::Session::AuthenticationSession::Struct,
+			Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
 		>(Answer.clone())
 		.map_err(|Error| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:format!(
 					"Created authentication session from challenges: {}",
 					Error
@@ -840,7 +840,7 @@ impl Authentication::Trait for MountainEnvironment {
 		})?;
 
 		let Serialized = serde_json::to_value(&Session).map_err(|Error| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:format!("AuthenticationSession: {}", Error),
 			}
 		})?;
@@ -875,9 +875,9 @@ impl Authentication::Trait for MountainEnvironment {
 		ProviderID:String,
 
 		Details:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:"ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
@@ -919,7 +919,7 @@ impl Authentication::Trait for MountainEnvironment {
 		)
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Authentication.RegisterDynamicAuthProvider failed: {}",
 					Error
@@ -959,9 +959,9 @@ impl Authentication::Trait for MountainEnvironment {
 		&self,
 
 		Details:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:"ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
@@ -971,7 +971,7 @@ impl Authentication::Trait for MountainEnvironment {
 		ProxyAuthentication(self, &RunTime, "registerXaaAuthProvider", Details)
 			.await
 			.map_err(|Error| {
-				Error_Common::Enum::IPCError {
+				Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"Authentication.RegisterXaaAuthProvider failed: {}",
 						Error
@@ -999,7 +999,7 @@ impl Authentication::Trait for MountainEnvironment {
 		ClientID:Option<String>,
 
 		Tokens:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens"
@@ -1008,7 +1008,7 @@ impl Authentication::Trait for MountainEnvironment {
 		)
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Authentication.OnDidChangeDynamicAuthProviderTokens failed: \
 				 {}",
@@ -1108,8 +1108,8 @@ use tauri::Manager;
 use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState as ServiceState,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };
 

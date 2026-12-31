@@ -11,7 +11,7 @@
 //!   `Common::IPC::Channel::Route::{Alias, Predicate, Tier, Swallow}`,
 //!   `crate::EffectClaims` (method -> domain claims), `crate::Generated::RPC`
 //!   (generated RPC method/dispatch/gap rows, behind `Surface_Generated`) and
-//!   `crate::IPC::ReactorCommands::Descriptor` (behind `ReactorCommands`). The
+//!   `crate::IPC::CommandDescriptor::File` (behind `ReactorCommands`). The
 //!   only explicit tables are the documented semantics in
 //!   `Shape::IsNotification`, `Shape::Claim::Ext_Host_Domains()`,
 //!   `Shape::ExtHost::TIER_CAPABILITIES` and `Rules::Discard`.

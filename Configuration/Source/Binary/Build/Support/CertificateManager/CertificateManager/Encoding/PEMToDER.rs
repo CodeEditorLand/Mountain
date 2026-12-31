@@ -10,7 +10,7 @@
 //!
 //! - Single PEM block only.
 
-impl Struct {
+impl CertificateManagerCertificateManager {
 	/// Convert PEM to DER
 	pub(crate) fn PEMToDER(pem:&[u8], label:&str) -> Result<Vec<u8>> {
 		let pem_str = String::from_utf8(pem.to_vec())
@@ -33,4 +33,4 @@ impl Struct {
 
 use anyhow::Result;
 
-use super::super::Struct;
+use super::super::CertificateManagerCertificateManager;

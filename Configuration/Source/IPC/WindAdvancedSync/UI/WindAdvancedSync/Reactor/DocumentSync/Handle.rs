@@ -12,10 +12,10 @@ use tokio::sync::{OnceCell, oneshot};
 use super::{Command::Command, DocumentSyncReactor::DocumentSyncReactor};
 use crate::{
 	IPC::WindAdvancedSync::Document::{
-		DocumentChange::Struct as DocumentChange,
-		DocumentSynchronization::Struct as DocumentSynchronization,
-		SyncState::Enum as SyncState,
-		SyncStatus::Struct as SyncStatus,
+		DocumentChange::DocumentDocumentChange as DocumentChange,
+		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+		SyncState::DocumentSyncState as SyncState,
+		SyncStatus::DocumentSyncStatus as SyncStatus,
 	},
 	dev_log,
 };

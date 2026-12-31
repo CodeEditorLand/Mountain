@@ -33,6 +33,6 @@ pub fn IPCServerRegister(
 use tauri::Manager;
 
 use crate::{
-	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
+	IPC::TauriIPCServer::Server::TauriIPCServer::ServerTauriIPCServer as TauriIPCServer,
 	dev_log,
 };

@@ -96,4 +96,4 @@ fn Fn() {
 
 use serde_json::{Value, json};
 
-use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Struct as DecorationsState;
+use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::DecorationsDecorationsState as DecorationsState;

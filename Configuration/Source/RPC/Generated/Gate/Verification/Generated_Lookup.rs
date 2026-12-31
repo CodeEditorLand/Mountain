@@ -9,6 +9,6 @@
 //!
 //! - Unit handle: resolves through the generated tables only.
 
-pub(in super::super) struct Struct;
+pub(in super::super) struct VerificationGenerated_Lookup;
 
 mod ImplLookup;

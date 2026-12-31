@@ -153,8 +153,8 @@ fn Panel(Handle:&str) -> WebviewStateDTO {
 	.expect("webview DTO")
 }
 
-fn ContentOptions() -> Common::Webview::DTO::Struct {
-	Common::Webview::DTO::Struct {
+fn ContentOptions() -> Common::Webview::DTO::WebviewDTORow {
+	Common::Webview::DTO::WebviewDTORow {
 		EnableCommandURIs:None,
 
 		EnableScripts:None,
@@ -168,6 +168,6 @@ fn ContentOptions() -> Common::Webview::DTO::Struct {
 }
 
 use crate::ApplicationState::{
-	DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-	State::FeatureState::Surface::Webviews::WebviewState::Struct as WebviewState,
+	DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+	State::FeatureState::Surface::Webviews::WebviewState::WebviewsWebviewState as WebviewState,
 };

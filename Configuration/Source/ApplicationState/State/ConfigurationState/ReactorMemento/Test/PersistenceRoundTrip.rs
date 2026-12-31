@@ -127,7 +127,7 @@ use serde_json::{Value, json};
 use super::super::Handle::Handle;
 use crate::ApplicationState::{
 	Internal::Persistence::MementoStore,
-	State::ConfigurationState::Struct as ConfigurationState,
+	State::ConfigurationState::StateConfigurationState as ConfigurationState,
 };
 
 use bbtree::unsync::BBTreeMap;

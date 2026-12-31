@@ -1,4 +1,4 @@
-impl Struct {
+impl ServiceInfoServiceInfo {
 	/// Build a service in `Starting` state with empty counters and no endpoint.
 	pub fn new(Name:impl Into<String>, Version:impl Into<String>) -> Self {
 		Self::With_Clock(
@@ -29,9 +29,9 @@ impl Struct {
 
 			Name:Name.into(),
 
-			Performance:ServicePerformance::Struct::new(),
+			Performance:ServicePerformance::ServiceInfoServicePerformance::new(),
 
-			State:ServiceState::Enum::Starting,
+			State:ServiceState::ServiceInfoServiceStateEnum::Starting,
 
 			StateSince:Now,
 

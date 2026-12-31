@@ -1,10 +1,10 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::RuntimeTemps: temp fixtures are absolute, unique and removed on drop
 
-use crate::IPC::ReactorConformance::Runtime::{Run, TempDir};
+use crate::IPC::ReactorConformance::Runtime::{Run, TempDirectory};
 
 #[test]
 fn Fn() {
-	let Dir = TempDir::Fn("cleanup");
+	let Dir = TempDirectory::Fn("cleanup");
 
 	let Path = Dir.path().to_path_buf();
 
@@ -30,14 +30,14 @@ fn Fn() {
 
 	assert!(
 		!Path.exists(),
-		"TempDir must remove its tree on drop: {}",
+		"TempDirectory must remove its tree on drop: {}",
 		Path.display()
 	);
 
 	// Two temp directories stay distinct even with the same tag.
-	let A = TempDir::Fn("same-tag");
+	let A = TempDirectory::Fn("same-tag");
 
-	let B = TempDir::Fn("same-tag");
+	let B = TempDirectory::Fn("same-tag");
 
 	let A_Path = A.path().to_path_buf();
 

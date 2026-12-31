@@ -25,7 +25,7 @@
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
-pub struct Struct;
+pub struct envlogLevel;
 
 #[path = "logLevel/Contract.rs"]
 pub mod Contract;

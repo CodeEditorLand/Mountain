@@ -73,7 +73,7 @@ mod SkyEmitHandler;
 /// `deleteSecret` or `writeFile` returns `Err(Status)` after recording the
 /// failed outcome; unknown methods still acknowledge `Ok(Empty)`.
 pub async fn Fn(
-	Service:&Struct,
+	Service:&CocoonCocoonService,
 
 	request:Request<GenericNotificationMsg>,
 ) -> Result<Response<Empty>, Status> {
@@ -412,8 +412,8 @@ pub async fn Fn(
 
 use serde_json::Value;
 use tonic::{Request, Response, Status};
-use Common::FileSystem::Writer::Trait as _;
+use Common::FileSystem::Writer::ContractWriter as _;
 use Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
 
 use super::{Commands, LanguageProviders, SkyEmit, TerminalResize};
-use crate::{RPC::CocoonService::Struct, dev_log};
+use crate::{RPC::CocoonService::CocoonCocoonService, dev_log};

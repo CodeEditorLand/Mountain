@@ -17,4 +17,4 @@ fn Fn() {
 	assert!(State.Get("file:///outside.rs").is_none());
 }
 
-use crate::ApplicationState::State::FeatureState::Editor::Documents::Struct as Documents;
+use crate::ApplicationState::State::FeatureState::Editor::Documents::EditorDocuments as Documents;

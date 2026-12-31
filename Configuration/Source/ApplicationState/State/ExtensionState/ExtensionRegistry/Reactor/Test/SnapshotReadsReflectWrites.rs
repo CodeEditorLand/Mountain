@@ -105,8 +105,8 @@ use std::path::PathBuf;
 use tauri::Wry;
 
 use crate::{
-	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct as ExtensionRegistry,
-	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
+	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow as ExtensionRegistry,
+	Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler,
 };
 
 use bbtree::unsync::BBTreeMap;

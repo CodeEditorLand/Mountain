@@ -1,4 +1,4 @@
-impl Struct {
+impl IPCConfigurationBridge {
 	/// Generate a session ID from a SHA-256 hash of timestamp, random sample
 	/// and process id, truncated to 16 hex characters.
 	pub(in crate::IPC::ConfigurationBridge) async fn GenerateSessionID(

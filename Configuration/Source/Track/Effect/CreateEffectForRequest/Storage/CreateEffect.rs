@@ -43,7 +43,7 @@ pub fn Fn<R:Runtime>(
 	match MethodName {
 		"Storage.Get" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::Trait> =
+				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				let key = StringAt(&Parameters, 0);
@@ -58,7 +58,7 @@ pub fn Fn<R:Runtime>(
 
 		"Storage.Set" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::Trait> =
+				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				let key = StringAt(&Parameters, 0);
@@ -77,7 +77,7 @@ pub fn Fn<R:Runtime>(
 		// Cocoon's Memento calls this once at boot to hydrate its cache.
 		"Storage.GetItems" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::Trait> =
+				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				match provider.GetAllStorage(true).await {
@@ -120,7 +120,7 @@ pub fn Fn<R:Runtime>(
 		// or null, and records the extension id as a shared-storage watcher.
 		"initializeExtensionStorage" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::Trait> =
+				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				let shared = BoolAt(&Parameters, 0);
@@ -145,7 +145,7 @@ pub fn Fn<R:Runtime>(
 
 					Ok(None) => {
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:Storage",
 							),
 						)
@@ -163,7 +163,7 @@ pub fn Fn<R:Runtime>(
 		// watched keys.
 		"setValue" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::Trait> =
+				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				let shared = BoolAt(&Parameters, 0);
@@ -209,7 +209,7 @@ pub fn Fn<R:Runtime>(
 		// state that `GetStorageSyncPayload` can export.
 		"registerExtensionStorageKeysToSync" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::Trait> =
+				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				let shared = BoolAt(&Parameters, 0);
@@ -248,9 +248,9 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -262,7 +262,7 @@ use crate::{
 			Flag::BoolAt::Fn as BoolAt,
 			Text::StringAt::Fn as StringAt,
 		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

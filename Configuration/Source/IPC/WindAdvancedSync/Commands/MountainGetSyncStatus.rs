@@ -26,13 +26,13 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 		WindAdvancedSync::{
-			Document::SyncStatus::Struct as SyncStatus,
-			UI::WindAdvancedSync::Struct as WindAdvancedSync,
+			Document::SyncStatus::DocumentSyncStatus as SyncStatus,
+			UI::WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

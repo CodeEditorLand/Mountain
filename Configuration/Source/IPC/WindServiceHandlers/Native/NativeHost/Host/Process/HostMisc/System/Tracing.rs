@@ -16,7 +16,7 @@ pub fn Fn(Command:&str, Arguments:&[Value]) -> Result<Value, String> {
 
 		"nativeHost:stopTracing" => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"NativeHost:HostMisc",
 				),
 			)

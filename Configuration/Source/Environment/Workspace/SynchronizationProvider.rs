@@ -40,7 +40,7 @@
 //! discarded and a later pull returns what was pushed.
 
 #[async_trait]
-impl Synchronization::Trait for MountainEnvironment {
+impl Synchronization::ProjectSynchronization for MountainEnvironment {
 	/// Writes the user-data snapshot to the local sync file.
 	///
 	/// # Errors
@@ -51,9 +51,9 @@ impl Synchronization::Trait for MountainEnvironment {
 		&self,
 
 		UserData:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if !UserData.is_object() {
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:String::from(
 					"PushUserData expects a JSON object payload",
 				),
@@ -67,7 +67,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			Hosted::Persistence::Options::Options::New(SnapshotPath::Schema),
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"sync snapshot {} unavailable: {Error}",
 					Target.display()
@@ -88,7 +88,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			&Entries,
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"sync snapshot serialisation failed: {Error}"
 				),
@@ -96,7 +96,7 @@ impl Synchronization::Trait for MountainEnvironment {
 		})?;
 
 		if Body.len() > MaxSnapshotBytes::Const {
-			return Err(Error_Common::Enum::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"sync snapshot {} bytes exceeds the {} byte limit",
 					Body.len(),
@@ -106,7 +106,7 @@ impl Synchronization::Trait for MountainEnvironment {
 		}
 
 		Persistence_Store.Save(&Entries).map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"sync snapshot {} not replaced: {Error}",
 					Target.display()
@@ -131,7 +131,7 @@ impl Synchronization::Trait for MountainEnvironment {
 	///
 	/// Returns `IPCError` when the sync file is unreadable, is not JSON, or
 	/// violates the `sync-userdata` schema.
-	async fn PullUserData(&self) -> Result<Value, Error_Common::Enum> {
+	async fn PullUserData(&self) -> Result<Value, Error_Common::ErrorCommon> {
 		let Target = SnapshotPath::Fn();
 
 		let Persistence_Store = Hosted::Persistence::Store::Store::Open(
@@ -139,7 +139,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			Hosted::Persistence::Options::Options::New(SnapshotPath::Schema),
 		)
 		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
+			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"sync snapshot {} unavailable: {Error}",
 					Target.display()
@@ -151,7 +151,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			Ok(Loaded) => Loaded,
 
 			Err(Error) => {
-				return Err(Error_Common::Enum::IPCError {
+				return Err(Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"sync snapshot {} unreadable: {Error}",
 						Target.display()
@@ -168,9 +168,9 @@ impl Synchronization::Trait for MountainEnvironment {
 			);
 
 			return Store::Foundation::Discard::Ack_With::Fn::<
-				Error_Common::Enum,
+				Error_Common::ErrorCommon,
 			>(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Environment:SynchronizationProvider",
 				),
 			);
@@ -215,7 +215,7 @@ use bbtree::unsync::BBTreeMap;
 use Common::{
 	Error::Common as Error_Common,
 	Synchronization,
-	Synchronization::Trait as _,
+	Synchronization::ProjectSynchronization as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};

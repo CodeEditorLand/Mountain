@@ -6,12 +6,12 @@
 fn Fn() {
 	let Surface = "VSCodeAPI/chat/createChatParticipant";
 
-	let Resolution = ProviderLookup::Resolution::ResolveRow::Fn(Surface)
+	let Row = ProviderLookup::Resolution::ResolveRow::Fn(Surface)
 		.expect("override row");
 
-	assert_eq!(Resolution.Provider, "Relay");
+	assert_eq!(Row.Body.Provider, "Relay");
 
-	assert_eq!(Resolution.State, "Override");
+	assert_eq!(Row.Body.RowState, "Override");
 
 	let Body:Value = serde_json::from_str(
 		&ProviderLookup::Native::Handle::Fn(Surface, "[]")

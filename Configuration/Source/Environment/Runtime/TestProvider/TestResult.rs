@@ -15,7 +15,7 @@
 /// Carries the test identifier, fully-qualified name, run status,
 /// optional duration, and optional error details populated on failure.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TestProviderTestResultRowType {
 	/// Unique identifier for this test within its controller.
 	pub TestIdentifier:String,
 
@@ -23,7 +23,7 @@ pub struct Struct {
 	pub FullName:String,
 
 	/// Execution status (Passed, Failed, Skipped, Errored).
-	pub Status:TestRunStatus::Enum,
+	pub Status:TestRunStatus::TestProviderTestRunStatusEnumType,
 
 	/// Execution duration in milliseconds, if measured.
 	pub DurationMs:Option<u64>,

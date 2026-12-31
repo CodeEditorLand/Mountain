@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::GetValue: GetValue
 
-impl Struct {
+impl WorkspaceMergedConfigurationStateDTO {
 	/// Gets a specific value from the configuration using a dot-separated path.
 	/// If the section is `None`, returns the entire configuration object.
 	pub fn GetValue(&self, Section:Option<&str>) -> Value {
@@ -36,7 +36,7 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::{
-		Struct,
+		WorkspaceMergedConfigurationStateDTO,
 		Support::MaxConfigurationDepth::Const as MaxConfigurationDepth,
 	},
 	dev_log,

@@ -44,7 +44,7 @@ pub async fn Fn(
 		.clone();
 
 	M!(({
-		let Eliminated:Arc<dyn Configuration::Provider::Trait> =
+		let Eliminated:Arc<dyn Configuration::Provider::ConfigurationProvider> =
 			RunTime.Environment.Require();
 
 		Eliminated
@@ -56,7 +56,7 @@ pub async fn Fn(
 
 		Target::Enum::User,
 
-		Overrides::Struct::default(),
+		Overrides::DTOOverrides::default(),
 
 		None,
 	)
@@ -68,13 +68,13 @@ pub async fn Fn(
 		Configuration,
 		Configuration::{
 			DTO::{Overrides, Target},
-			Provider::Trait as _,
+			Provider::ConfigurationProvider as _,
 		},
-		Environment::Requires::Trait as _,
+		Environment::Requires::EnvironmentRequires as _,
 	};
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("Configuration:Update"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Configuration:Update"),
 	)
 }
 
@@ -83,6 +83,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

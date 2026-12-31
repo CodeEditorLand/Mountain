@@ -1,6 +1,6 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options::ImplDefault: ImplDefault
 
-impl Default for Struct {
+impl Default for OptionsQuery_Options {
 	fn default() -> Self {
 		Self {
 			ProductDate:None,
@@ -14,4 +14,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::OptionsQuery_Options;

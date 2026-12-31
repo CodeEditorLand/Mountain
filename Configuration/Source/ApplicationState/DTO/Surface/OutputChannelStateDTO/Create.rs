@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Create: Create
 
-impl Struct {
+impl SurfaceOutputChannelStateDTO {
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -46,7 +46,7 @@ impl Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::{
-	Struct,
+	SurfaceOutputChannelStateDTO,
 	Support::{
 		MaxChannelNameLength::Const as MaxChannelNameLength,
 		MaxLanguageIDLength::Const as MaxLanguageIDLength,

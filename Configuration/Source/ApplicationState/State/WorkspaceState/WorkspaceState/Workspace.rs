@@ -2,7 +2,7 @@
 
 /// One lock's worth of workspace state: the folder list, configuration path,
 /// window state and active document URI are read and written together.
-pub(crate) struct Struct {
+pub(crate) struct WorkspaceStateWorkspace {
 	/// Currently open workspace folders.
 	pub(crate) WorkSpaceFolders:Vec<WorkSpaceFolderStateDTO>,
 
@@ -25,8 +25,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::DTO::{
-		Surface::WindowStateDTO::Struct as WindowStateDTO,
-		Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+		Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	},
 	dev_log,
 };

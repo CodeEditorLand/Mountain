@@ -101,10 +101,10 @@ use serde_json::Value;
 use crate::{
 	IPC::WindAdvancedSync::{
 		Document::{
-			DocumentSynchronization::Struct as DocumentSynchronization,
-			SyncState::Enum as SyncState,
+			DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+			SyncState::DocumentSyncState as SyncState,
 		},
-		UI::WindAdvancedSync::Struct as WindAdvancedSync,
+		UI::WindAdvancedSync::UIWindAdvancedSync as WindAdvancedSync,
 	},
 	dev_log,
 };

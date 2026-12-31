@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::SetExtensionScanPaths: SetExtensionScanPaths
 
 #[cfg(not(feature = "ReactorRegistry"))]
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Sets the extension scan paths.
 	///
 	/// Default mode only: synchronous locked replacement. Under
@@ -20,7 +20,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorRegistry")]
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Sets the extension scan paths.
 	///
 	/// # Reactor mode
@@ -57,8 +57,8 @@ use parking_lot::Mutex;
 use tauri::Wry;
 
 use crate::{
-	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
+	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
 #[cfg(not(feature = "ReactorRegistry"))]
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

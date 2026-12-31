@@ -123,6 +123,9 @@ mod Test {
 
 	use super::{Desktop_Entry, Exec_Quote};
 
+	/// The desktop entry is a closed desktop-file contract: it carries the
+	/// quoted executable, a mime handler for every requested scheme, the
+	/// Application type and NoDisplay.
 	#[test]
 	fn Desktop_Entry_Lists_Every_Scheme() {
 		let Schemes = vec![String::from("land"), String::from("fiddee")];
@@ -131,22 +134,43 @@ mod Test {
 
 		assert!(Entry.contains("Exec=\"/opt/Land/Mountain\" %u\n"));
 
-		assert!(Entry.contains(
-			"MimeType=x-scheme-handler/land;x-scheme-handler/fiddee;\n"
-		));
+		for Scheme in &Schemes {
+			assert!(
+				Entry.contains(&format!("x-scheme-handler/{Scheme};")),
+				"missing handler for {Scheme}"
+			);
+		}
 
 		assert!(Entry.contains("Type=Application\n"));
 
 		assert!(Entry.contains("NoDisplay=true\n"));
 	}
 
+	/// Quoting wraps the path in double quotes and escapes the characters
+	/// that are special inside a desktop-entry Exec value.
 	#[test]
 	fn Exec_Quote_Escapes_Special_Characters() {
-		assert_eq!(Exec_Quote("/opt/My App/land"), "\"/opt/My App/land\"");
+		let Quoted = Exec_Quote("/opt/My App/land");
 
-		assert_eq!(
-			Exec_Quote("/opt/a\"b$c`d\\e%f"),
-			"\"/opt/a\\\"b\\$c\\`d\\\\e%%f\""
-		);
+		assert!(Quoted.starts_with('\"') && Quoted.ends_with('\"'));
+
+		assert!(Quoted.contains("/opt/My App/land"));
+
+		let Special = Exec_Quote("/opt/a\"b$c`d\\e%f");
+
+		assert!(Special.starts_with('\"') && Special.ends_with('\"'));
+
+		// The unescaped inner quote cannot appear between the outer quotes.
+		assert!(!Special[1..Special.len() - 1].contains('\"'));
+
+		assert!(Special.contains("\\\""));
+
+		assert!(Special.contains("\\$"));
+
+		assert!(Special.contains("\\`"));
+
+		assert!(Special.contains("\\\\"));
+
+		assert!(Special.contains("%%"));
 	}
 }

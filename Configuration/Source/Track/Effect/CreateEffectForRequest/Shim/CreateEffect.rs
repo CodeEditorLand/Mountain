@@ -24,7 +24,7 @@ pub fn Fn<R:Runtime>(
 	if SwallowMap::ShouldSwallow::Fn(method) {
 		Some(Ok(Box::new(
 			move |_run_time:std::sync::Arc<
-				crate::RunTime::ApplicationRunTime::Struct,
+				crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime,
 			>|
 			      -> std::pin::Pin<
 				Box<
@@ -34,7 +34,7 @@ pub fn Fn<R:Runtime>(
 			> {
 				Box::pin(async move {
 					Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Shim:SwallowedMethod",
 						),
 					)
@@ -51,5 +51,5 @@ use tauri::Runtime;
 
 use crate::{
 	Shim::SwallowMap,
-	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
+	Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 };

@@ -28,7 +28,7 @@ use std::time::Duration;
 /// Bounds, deadlines and retry policy for one extension install/download
 /// proactor runtime.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Config {
+pub struct Configuration {
 	/// Maximum concurrent prepare/download operations admitted to
 	/// `Reactor::Operation::Operations`.
 	pub max_in_flight:usize,
@@ -63,7 +63,7 @@ pub struct Config {
 	pub completion_capacity:usize,
 }
 
-impl Default for Config {
+impl Default for Configuration {
 	fn default() -> Self {
 		Self {
 			max_in_flight:2,
@@ -89,7 +89,7 @@ impl Default for Config {
 	}
 }
 
-impl Config {
+impl Configuration {
 	/// Return a copy with a different prepare/download in-flight bound.
 	pub fn With_Max_In_Flight(mut self, max_in_flight:usize) -> Self {
 		self.max_in_flight = max_in_flight.max(1);
@@ -151,7 +151,7 @@ impl Config {
 	}
 
 	/// Build a configuration from the documented positive-integer environment
-	/// overrides, falling back to `Config::default()` for every absent or
+	/// overrides, falling back to `Configuration::default()` for every absent or
 	/// invalid value.
 	pub fn From_Env() -> Self {
 		let mut config = Self::default();

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::UIState::Contains: Contains
 
 #[cfg(not(feature = "ReactorUIState"))]
-impl Struct {
+impl StateUIState {
 	/// Checks if a pending user interface request exists.
 	pub fn Contains(&self, id:&str) -> bool {
 		self.PendingUserInterfaceRequest.lock().contains_key(id)
@@ -9,7 +9,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorUIState")]
-impl Struct {
+impl StateUIState {
 	/// Checks if a pending user interface request exists.
 	///
 	/// Reactor mode: synchronous lookup in the latest immutable id snapshot,
@@ -27,7 +27,7 @@ use parking_lot::Mutex;
 #[cfg(not(feature = "ReactorUIState"))]
 use Common::Error::Common as Error_Common;
 
-use crate::ApplicationState::State::UIState::Struct;
+use crate::ApplicationState::State::UIState::StateUIState;
 #[cfg(not(feature = "ReactorUIState"))]
 use crate::dev_log;
 

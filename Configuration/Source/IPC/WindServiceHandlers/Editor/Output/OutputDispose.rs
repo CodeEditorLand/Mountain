@@ -31,7 +31,7 @@ pub async fn Fn(
 	);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("Output:OutputDispose"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Output:OutputDispose"),
 	)
 }
 

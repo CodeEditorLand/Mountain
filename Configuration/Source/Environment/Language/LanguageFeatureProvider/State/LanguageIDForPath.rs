@@ -43,7 +43,7 @@ use crate::VSCode::workbench::services::languageDetection::browser::languageDete
 /// Resolves the language id for `Path` from scanned extension language
 /// contributions and the generated built-in VS Code tables.
 pub(crate) fn Fn(
-	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
+	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow,
 
 	Path:&Path,
 ) -> String {
@@ -71,7 +71,7 @@ pub(crate) fn Fn(
 fn Offer_Scanned(
 	Selection:&mut Selection,
 
-	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
+	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow,
 ) {
 	let _ = Scanned.ScannedExtensions.scan::<String, ()>(.., |_, Extension| {
 		let Some(Entries) = Extension

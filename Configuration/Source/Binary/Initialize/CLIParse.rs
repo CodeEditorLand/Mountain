@@ -65,7 +65,7 @@ pub mod WalkUpToProjectRoot;
 ///
 /// Non-existent / non-directory folder entries are dropped with a warning;
 /// canonicalisation is best-effort and falls back to the raw path.
-pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
+pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::CLIParseOutcomeRow {
 	let mut RequestedWorkspace:Option<PathBuf> = Workspace;
 
 	let mut RequestedFolders:Vec<PathBuf> = Vec::new();
@@ -80,7 +80,7 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 		}
 	}
 
-	let mut ResolvedWorkspace:Option<(PathBuf, ParseWorkspaceFile::Struct)> =
+	let mut ResolvedWorkspace:Option<(PathBuf, ParseWorkspaceFile::WorkspaceProviderParseWorkspaceFile)> =
 		None;
 
 	if let Some(Path) = RequestedWorkspace {
@@ -173,7 +173,7 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 	}
 
 	if let Some((WorkspaceFile, Document)) = ResolvedWorkspace {
-		return Outcome::Struct {
+		return Outcome::CLIParseOutcomeRow {
 			Folders:Vec::new(),
 
 			WorkspaceFile:Some(WorkspaceFile),
@@ -202,7 +202,7 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 		})
 		.collect();
 
-	Outcome::Struct {
+	Outcome::CLIParseOutcomeRow {
 		Folders,
 
 		WorkspaceFile:None,
@@ -214,7 +214,7 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 }
 
 /// Reads and parses one `.code-workspace` file, normalising the stored path.
-fn LoadWorkspace(Path:&Path) -> Option<(PathBuf, ParseWorkspaceFile::Struct)> {
+fn LoadWorkspace(Path:&Path) -> Option<(PathBuf, ParseWorkspaceFile::WorkspaceProviderParseWorkspaceFile)> {
 	let Canonical = Hosted::File::Canonical::Fn(Path);
 
 	let Contents = match std::fs::read_to_string(&Canonical) {

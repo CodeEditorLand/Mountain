@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Replace: Replace
 
-impl Struct {
+impl SurfaceOutputChannelStateDTO {
 	/// Replaces the whole buffer content with size validation.
 	///
 	/// Matches upstream `IOutputChannel.replace` (`extHostOutput.ts:62-68`):
@@ -29,6 +29,6 @@ impl Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::{
-	Struct,
+	SurfaceOutputChannelStateDTO,
 	Support::MaxBufferSize::Const as MaxBufferSize,
 };

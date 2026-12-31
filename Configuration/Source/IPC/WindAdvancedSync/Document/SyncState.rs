@@ -1,6 +1,6 @@
 /// Document synchronization state
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Enum {
+pub enum DocumentSyncState {
 	/// Changed locally and not yet synchronized.
 	Modified,
 
@@ -22,10 +22,10 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-		WindAdvancedSync::Document::SyncState::Enum as SyncState,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
+		WindAdvancedSync::Document::SyncState::DocumentSyncState as SyncState,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

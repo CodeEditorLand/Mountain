@@ -34,12 +34,12 @@ pub(in crate::Command::LanguageFeature) async fn InvokeProvider<F, T>(
 	handler:F,
 ) -> Result<Value, String>
 where
-	F: FnOnce(Arc<dyn Registry::Trait>) -> T,
-	T: std::future::Future<Output = Result<Value, Error_Common::Enum>>, {
+	F: FnOnce(Arc<dyn Registry::ContractRegistryTrait>) -> T,
+	T: std::future::Future<Output = Result<Value, Error_Common::ErrorCommon>>, {
 	serde_json::to_value(
 		handler({
-			let Eliminated:Arc<dyn Registry::Trait> = application_handle
-				.state::<Arc<crate::RunTime::ApplicationRunTime::Struct>>()
+			let Eliminated:Arc<dyn Registry::ContractRegistryTrait> = application_handle
+				.state::<Arc<crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime>>()
 				.inner()
 				.clone()
 				.Environment
@@ -56,7 +56,7 @@ where
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	LanguageFeature::Registry,
 };

@@ -67,6 +67,6 @@ use crate::{
 		KeybindingRemove::Fn as KeybindingRemove,
 		KeybindingResolve::Fn::Fn as KeybindingResolve,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

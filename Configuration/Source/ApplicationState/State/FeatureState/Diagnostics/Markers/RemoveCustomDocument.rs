@@ -34,8 +34,8 @@ use std::sync::{
 
 use crate::{
 	ApplicationState::{
-		DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-		State::FeatureState::Diagnostics::Markers::Struct as MarkerState,
+		DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
+		State::FeatureState::Diagnostics::Markers::DiagnosticsMarkers as MarkerState,
 	},
 	dev_log,
 };

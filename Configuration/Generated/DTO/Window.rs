@@ -20,7 +20,7 @@ pub mod ApplicationState {
     pub mod DTO {
         pub mod Surface {
             pub mod WindowStateDTO {
-                pub type Struct = Common::Window::DTO::State::WindowStateSnapshot::Struct;
+                pub type SurfaceWindowStateDTORow = Common::Window::DTO::State::WindowStateSnapshot::StateWindowStateSnapshot;
             }
         }
     }

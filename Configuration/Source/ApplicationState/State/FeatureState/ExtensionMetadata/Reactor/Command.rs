@@ -3,7 +3,7 @@
 use serde_json::{Map, Value};
 use tokio::sync::oneshot;
 
-use super::Snapshot::Type as SnapshotMap;
+use super::Snapshot::ReactorSnapshotTypeType as SnapshotMap;
 
 /// Typed commands accepted by the extension metadata reactor.
 pub enum Command {

@@ -77,7 +77,7 @@ fn Fn() {
 		}));
 	}
 
-	let Stamp = ResolvedKeybindingStamp { Revision:0, Modified:None, Length:0 };
+	let Stamp = ResolvedKeybindingStamp::New(0, None, 0);
 
 	{
 		let State = State.clone();
@@ -108,18 +108,12 @@ fn Fn() {
 
 	// A cache written with the old revision stamp cannot hit the current
 	// revision's stamp.
-	let CurrentStamp = ResolvedKeybindingStamp {
-		Revision:State.GetRevision(),
-
-		Modified:None,
-
-		Length:0,
-	};
+	let CurrentStamp = ResolvedKeybindingStamp::New(State.GetRevision(), None, 0);
 
 	assert_eq!(State.GetResolvedCache(&CurrentStamp), None);
 }
 
 use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
-	KeybindingState::Struct as KeybindingState,
-	ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	KeybindingState::KeybindingsKeybindingStateRow as KeybindingState,
+	ResolvedKeybindingStamp,
 };

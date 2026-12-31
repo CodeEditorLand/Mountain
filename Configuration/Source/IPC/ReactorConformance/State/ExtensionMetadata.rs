@@ -801,7 +801,7 @@ pub fn Fn() -> Suite {
 							for Index in 0..16u32 {
 								let State = State.clone();
 
-								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 									let ID = format!("publisher.ext-{Index}");
 
 									let Merged = State
@@ -847,7 +847,7 @@ pub fn Fn() -> Suite {
 							for Index in 0..16u32 {
 								let State = State.clone();
 
-								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+								Tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 									let mut Metadata = Map::new();
 
 									Metadata.insert(
@@ -896,7 +896,7 @@ pub fn Fn() -> Suite {
 							for _ in 0..8u32 {
 								let State = State.clone();
 
-								Clears.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+								Clears.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 									State.Clear().await.expect("clear")
 								}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 							}

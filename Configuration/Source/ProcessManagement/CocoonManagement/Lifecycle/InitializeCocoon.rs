@@ -27,7 +27,7 @@ pub async fn Fn(
 	ApplicationHandle:&AppHandle,
 
 	Environment:&Arc<MountainEnvironment>,
-) -> Result<(), Error_Common::Enum> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] Initializing Cocoon sidecar manager..."

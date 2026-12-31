@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::StoreImmediatelyWorkSpaceMementoValue: StoreImmediatelyWorkSpaceMementoValue
 
-impl Struct {
+impl StateConfigurationState {
 	/// Writes or removes (`None`) a workspace memento value with `Target`
 	/// metadata, then awaits `FlushMemento`.
 	pub async fn StoreImmediatelyWorkSpaceMementoValue(
@@ -24,8 +24,8 @@ impl Struct {
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Scope::Enum as MementoScope,
+		Scope::MementoChangeScopeEnum as MementoScope,
 		Target::Enum as MementoTarget,
 	},
-	Struct,
+	StateConfigurationState,
 };

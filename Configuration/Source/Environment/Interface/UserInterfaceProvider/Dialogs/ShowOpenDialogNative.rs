@@ -5,8 +5,8 @@
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
-	Options:Option<OpenDialog::Struct>,
-) -> Result<Option<Vec<PathBuf>>, Error_Common::Enum> {
+	Options:Option<OpenDialog::DTOOpenDialog>,
+) -> Result<Option<Vec<PathBuf>>, Error_Common::ErrorCommon> {
 	let mut Builder = Environment.ApplicationHandle.dialog().file();
 
 	let (CanSelectMany, CanSelectFolders, CanSelectFiles) = match Options {
@@ -67,7 +67,7 @@ pub(crate) async fn Fn(
 	};
 
 	let PickedPaths:Option<Vec<FilePath>> =
-		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || {
+		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
 			if CanSelectFolders {
 				if CanSelectMany {
 					Builder.blocking_pick_folders()
@@ -86,7 +86,7 @@ pub(crate) async fn Fn(
 		}).await
 		.await
 		.map_err(|Error| {
-			Error_Common::Enum::UserInterfaceInteraction {
+			Error_Common::ErrorCommon::UserInterfaceInteraction {
 				Reason:format!("Dialog task failed: {}", Error),
 			}
 		})?;
@@ -102,7 +102,7 @@ pub(crate) async fn Fn(
 			Ok(Path) => Resolved.push(Path),
 
 			Err(_) => {
-				return Err(Error_Common::Enum::UserInterfaceInteraction {
+				return Err(Error_Common::ErrorCommon::UserInterfaceInteraction {
 					Reason:String::from(
 						"Open dialog returned a non-path result",
 					),

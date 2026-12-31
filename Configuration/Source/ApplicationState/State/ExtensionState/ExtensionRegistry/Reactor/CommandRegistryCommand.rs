@@ -3,7 +3,7 @@
 use tauri::Wry;
 use tokio::sync::oneshot;
 
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
 
 /// Typed commands accepted by the command registry reactor.
 pub enum CommandRegistryCommand {

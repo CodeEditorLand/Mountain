@@ -14,9 +14,9 @@ pub fn Fn(Form:&Predicate) -> Vec<String> {
 
 use super::{
 	super::{
-		Enum::Type as Predicate,
+		Enum::TrackPredicateType as Predicate,
 		Evaluate,
-		Evaluation::Type as Evaluation,
+		Evaluation::PredicateEvaluation as Evaluation,
 	},
 	Collect::Fn as Collect,
 };

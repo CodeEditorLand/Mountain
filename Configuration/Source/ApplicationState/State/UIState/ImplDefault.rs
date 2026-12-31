@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::UIState::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorUIState"))]
-impl Default for Struct {
+impl Default for StateUIState {
 	fn default() -> Self {
 		dev_log!("window", "[UIState] Initializing default UI state...");
 
@@ -15,7 +15,7 @@ impl Default for Struct {
 /// No task is spawned here, so `default()` stays valid outside a Tokio runtime;
 /// the actor starts lazily on the first async write.
 #[cfg(feature = "ReactorUIState")]
-impl Default for Struct {
+impl Default for StateUIState {
 	fn default() -> Self {
 		dev_log!("window", "[UIState] Initializing default UI state...");
 
@@ -35,4 +35,4 @@ use parking_lot::Mutex;
 #[cfg(not(feature = "ReactorUIState"))]
 use Common::Error::Common as Error_Common;
 
-use crate::{ApplicationState::State::UIState::Struct, dev_log};
+use crate::{ApplicationState::State::UIState::StateUIState, dev_log};

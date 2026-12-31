@@ -1,13 +1,13 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Contract::ImplReader: leaf
 
 #[async_trait]
-impl Reader::Trait for MountainEnvironment {
+impl Reader::ContractReader for MountainEnvironment {
 	/// Reads the full contents of a file at the given path.
 	async fn ReadFile(
 		&self,
 
 		path:&PathBuf,
-	) -> Result<Vec<u8>, Error_Common::Enum> {
+	) -> Result<Vec<u8>, Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::ReadFile::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
@@ -26,7 +26,7 @@ impl Reader::Trait for MountainEnvironment {
 		&self,
 
 		path:&PathBuf,
-	) -> Result<Stat::Struct, Error_Common::Enum> {
+	) -> Result<Stat::DTOStat, Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			let Registration = RequireRegistration(&Scheme, "Path")?;
 
@@ -46,7 +46,7 @@ impl Reader::Trait for MountainEnvironment {
 		&self,
 
 		path:&PathBuf,
-	) -> Result<Vec<(String, Type::Enum)>, Error_Common::Enum> {
+	) -> Result<Vec<(String, Type::ContractDTOEnum)>, Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			let Registration = RequireRegistration(&Scheme, "Path")?;
 
@@ -55,7 +55,7 @@ impl Reader::Trait for MountainEnvironment {
 					.await
 					.map_err(BridgeFailure)?;
 
-			let mut Mapped:Vec<(String, Type::Enum)> = Entries
+			let mut Mapped:Vec<(String, Type::ContractDTOEnum)> = Entries
 				.into_iter()
 				.map(|(Name, Bits)| (Name, Bridge::TypeFromBits::Fn(Bits)))
 				.collect();

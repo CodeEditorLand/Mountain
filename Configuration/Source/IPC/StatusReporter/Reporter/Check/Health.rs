@@ -45,7 +45,7 @@ pub mod Now {
 /// # Errors
 /// Returns a string error when a lock is poisoned or the IPC server status
 /// calls fail.
-pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
+pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 	let mut Monitor =
 		M!(Take_Ok(Reporter.health_monitor.lock(), Guard, Error, {
 			return Err(format!("Failed to access health monitor: {}", Error));
@@ -169,10 +169,10 @@ use tauri::Emitter;
 
 use crate::{
 	IPC::StatusReporter::{
-		HealthIssue::Struct as HealthIssue,
-		HealthIssueType::Enum as HealthIssueType,
-		Reporter::{Alert, Emit, Struct},
-		SeverityLevel::Enum as SeverityLevel,
+		HealthIssue::HealthHealthIssueRow as HealthIssue,
+		HealthIssueType::HealthHealthIssueType as HealthIssueType,
+		Reporter::{Alert, Emit, StatusReporterReporter},
+		SeverityLevel::HealthSeverityLevelEnum as SeverityLevel,
 	},
 	dev_log,
 };

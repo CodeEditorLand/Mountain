@@ -51,9 +51,9 @@ mod Test;
 
 /// Registered services keyed by name plus the discovery schedule.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ServiceInfoServiceRegistryRow {
 	/// Services keyed by `ServiceInfo::Struct::Name`.
-	pub Services:BBTreeMap<String, ServiceInfo::Struct>,
+	pub Services:BBTreeMap<String, ServiceInfo::ServiceInfoServiceInfo>,
 
 	/// Monotonic uptime of the last registration, removal or explicit mark.
 	pub LastDiscovery:Duration,
@@ -65,7 +65,7 @@ pub struct Struct {
 	Clock:Arc<dyn Hosted::Time::Clock>,
 }
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for ServiceInfoServiceRegistryRow {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")

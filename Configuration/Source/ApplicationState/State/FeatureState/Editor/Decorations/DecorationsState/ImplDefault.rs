@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::ImplDefault: ImplDefault
 
 #[cfg(not(feature = "ReactorDecorations"))]
-impl Default for Struct {
+impl Default for DecorationsDecorationsState {
 	fn default() -> Self {
 		dev_log!(
 			"decorations",
@@ -25,7 +25,7 @@ impl Default for Struct {
 /// outside a Tokio runtime; each actor starts lazily on that aggregate's first
 /// async write.
 #[cfg(feature = "ReactorDecorations")]
-impl Default for Struct {
+impl Default for DecorationsDecorationsState {
 	fn default() -> Self {
 		dev_log!(
 			"decorations",
@@ -53,5 +53,5 @@ use serde_json::Value;
 
 use crate::dev_log;
 
-use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::DecorationsDecorationsState;
 

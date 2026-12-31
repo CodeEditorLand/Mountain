@@ -49,8 +49,8 @@ pub async fn Fn(
 
 use crate::{
 	IPC::ChannelServer::{
-		Contract::{FrameBatch, Shared::Type as Shared},
+		Contract::{FrameBatch, Shared::ContractShared as Shared},
 		Dispatch::ProcessFrame,
 	},
-	Transport::RendererAdapter::Contract::RendererTransport::Trait as RendererTransport,
+	Transport::RendererAdapter::Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 };

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::AddKeybinding: AddKeybinding
 
 #[cfg(not(feature = "ReactorKeybindings"))]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
 	pub fn AddKeybinding(
@@ -35,7 +35,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorKeybindings")]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
 	///
@@ -78,11 +78,11 @@ use serde::{Deserialize, Serialize};
 #[cfg(not(feature = "ReactorKeybindings"))]
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
-		KeybindingEntry::Struct as KeybindingEntry,
-		KeybindingState::Struct,
+		KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
+		KeybindingState::KeybindingsKeybindingStateRow,
 	},
 	dev_log,
 };
 
 #[cfg(feature = "ReactorKeybindings")]
-use crate::{ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct, dev_log};
+use crate::{ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow, dev_log};

@@ -12,7 +12,7 @@
 
 /// Correlation id -> admitted request. Cloned out of the managed IPC server so
 /// a dispatch task can hold it without borrowing Tauri state across an await.
-pub type Type = Arc<BBTreeMap<String, InFlight::Struct>>;
+pub type StateRegistryType = Arc<BBTreeMap<String, InFlight::StateInFlight>>;
 
 use std::sync::Arc;
 

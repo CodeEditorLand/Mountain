@@ -97,4 +97,4 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::AppHandle;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

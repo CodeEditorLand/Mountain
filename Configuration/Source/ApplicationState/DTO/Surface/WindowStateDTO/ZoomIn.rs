@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::ZoomIn: ZoomIn
 
-impl Struct {
+impl SurfaceWindowStateDTORowType {
 	/// Increases the zoom level by a step.
 	///
 	/// # Errors
@@ -15,4 +15,4 @@ impl Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::SurfaceWindowStateDTORowType;

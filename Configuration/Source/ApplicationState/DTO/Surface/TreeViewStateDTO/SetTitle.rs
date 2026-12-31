@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetTitle: SetTitle
 
-impl Struct {
+impl SurfaceTreeViewStateDTO {
 	/// Sets the title with validation.
 	///
 	/// # Errors
@@ -22,9 +22,9 @@ impl Struct {
 
 use std::sync::Arc;
 
-use Common::{TreeView, TreeView::Provider::Trait as _};
+use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};
 
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{
-	Struct,
+	SurfaceTreeViewStateDTO,
 	Support::MaxTitleLength::Const as MaxTitleLength,
 };

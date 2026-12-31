@@ -95,9 +95,9 @@ pub fn Fn(
 	}
 
 	let ProviderKind = match IsDecorationRegister {
-		true => ProviderType::Enum::FileDecoration,
+		true => ProviderType::DTOProviderType::FileDecoration,
 
-		false => ProviderType::Enum::TextDocumentContent,
+		false => ProviderType::DTOProviderType::TextDocumentContent,
 	};
 
 	let DTO = match IsDecorationRegister {
@@ -172,7 +172,7 @@ use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 	dev_log,
 };

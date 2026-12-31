@@ -66,7 +66,7 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 	}
 
 	if let Err(Error) = {
-		let Eliminated:std::sync::Arc<dyn Storage::Provider::Trait> =
+		let Eliminated:std::sync::Arc<dyn Storage::Provider::StorageProviderTrait> =
 			Environment.Require();
 
 		Eliminated
@@ -87,9 +87,9 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 use std::sync::Mutex;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };
 use serde_json::{Value, json};
 

@@ -1,8 +1,8 @@
 //! # LibraryMountain::RPC::Service::Commands::CommandValidation::New: validation handle constructor
 
-impl Struct {
+impl CommandsCommandValidation {
 	/// Creates a new validation handle.
 	pub fn new() -> Self { Self {} }
 }
 
-use super::Struct;
+use super::CommandsCommandValidation;

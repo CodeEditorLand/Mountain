@@ -1,4 +1,4 @@
-impl Struct {
+impl WindServiceAdaptersWindStorageService {
 	/// Reads the value stored at `key` in workspace scope.
 	///
 	/// # Errors
@@ -10,7 +10,7 @@ impl Struct {
 			.provider
 			.GetStorageValue(false, &key)
 			.await
-			.map_err(|e:Error_Common::Enum| e.to_string())?
+			.map_err(|e:Error_Common::ErrorCommon| e.to_string())?
 			.ok_or_else(|| "Storage key not found".to_string())?)
 	}
 }

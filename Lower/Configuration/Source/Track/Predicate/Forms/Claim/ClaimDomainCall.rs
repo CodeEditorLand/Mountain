@@ -1,8 +1,9 @@
-//! # Track::Predicate::Forms::Claim::ClaimDomainCall: the domain of an EffectClaims::Matches call.
+//! # Track::Predicate::Forms::Claim::ClaimDomainCall: the domain and exactness of an EffectClaims call.
 
-/// The domain of an `EffectClaims::Matches("Domain", MethodName)` call, when
-/// `Call` is one.
-pub(crate) fn Fn(Call:&syn::ExprCall) -> Option<String> {
+/// The domain and exactness of an `EffectClaims::Matches("Domain", MethodName)`
+/// (every claim kind) or `EffectClaims::Claimed_Exact("Domain", MethodName)`
+/// (exact claims only) call, when `Call` is one.
+pub(crate) fn Fn(Call:&syn::ExprCall) -> Option<(String, bool)> {
 	let syn::Expr::Path(Func) = &*Call.func else {
 		return None;
 	};
@@ -13,11 +14,13 @@ pub(crate) fn Fn(Call:&syn::ExprCall) -> Option<String> {
 
 	let Previous = Segments.get(Segments.len().checked_sub(2)?)?;
 
-	match (Previous.ident == "EffectClaims", Last.ident == "Matches") {
-		(true, true) => {},
+	let Exact_Only = match (Previous.ident == "EffectClaims", Last.ident.to_string().as_str()) {
+		(true, "Matches") => false,
+
+		(true, "Claimed_Exact") => true,
 
 		_ => return None,
-	}
+	};
 
 	match Call.args.len() {
 		2 => {},
@@ -36,7 +39,7 @@ pub(crate) fn Fn(Call:&syn::ExprCall) -> Option<String> {
 	};
 
 	match IsMethodArgument(Call.args.get(1)) {
-		true => Some(Domain),
+		true => Some((Domain, Exact_Only)),
 
 		false => None,
 	}

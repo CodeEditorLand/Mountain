@@ -21,7 +21,7 @@ pub async fn Fn(
 
 	TargetPlatform:&str,
 
-	Options:&Query_Options::Struct,
+	Options:&Query_Options::OptionsQuery_Options,
 ) -> Result<Value, String> {
 	// A blank query is the workbench's default Marketplace view, not a
 	// "nothing to search" sentinel: ask the registry for the most-installed

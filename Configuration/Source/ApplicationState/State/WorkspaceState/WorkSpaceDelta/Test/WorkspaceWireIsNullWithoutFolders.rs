@@ -4,7 +4,7 @@
 /// workspace object.
 #[test]
 fn WorkspaceWireIsNullWithoutFolders() {
-	assert_eq!(WorkspaceWire(&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct::default()), Value::Null);
+	assert_eq!(WorkspaceWire(&crate::ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow::default()), Value::Null);
 }
 
 use Common::IPC::SkyEvent;
@@ -13,7 +13,7 @@ use Vine::Client;
 
 use crate::{
 	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::WorkspaceWire::Fn as WorkspaceWire,
 	},
 	IPC::SkyEmit::LogSkyEmit,

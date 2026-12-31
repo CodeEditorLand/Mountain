@@ -51,7 +51,7 @@
 /// Active terminals state containing terminals by ID with next identifier
 /// counter.
 #[derive(Clone)]
-pub struct Struct {
+pub struct TerminalsTerminalState {
 	/// Single mutex guarding every terminal-state invariant.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	Inner:Arc<Mutex<Terminals>>,
@@ -142,8 +142,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::{
-		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
-		State::FeatureState::Surface::Terminals::Terminals::Struct as Terminals,
+		DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::Terminals::TerminalsTerminals as Terminals,
 	},
 	dev_log,
 };

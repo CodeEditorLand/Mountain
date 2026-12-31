@@ -63,16 +63,6 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 		syn::Expr::MethodCall(Each) => {
 			let Method = Each.method.to_string();
 
-			// `EffectClaims::Claims("Domain").contains(&MethodName)`.
-			if Method == "contains"
-				&& Each.args.len() == 1
-				&& IsMethodArgument(Each.args.first())
-			{
-				if let Some(Domain) = ClaimDomain(&Each.receiver, "Claims") {
-					return ClaimForm(&Domain, Table, true);
-				}
-			}
-
 			// The receiver must be the method-name binding. A future predicate
 			// such as `Other.starts_with("register_")` would otherwise be read
 			// as a claim about the incoming method, which it is not.
@@ -100,9 +90,10 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 		},
 
 		syn::Expr::Call(Each) => {
-			// `EffectClaims::Matches("Domain", MethodName)`.
-			if let Some(Domain) = ClaimDomainCall(Each) {
-				return ClaimForm(&Domain, Table, false);
+			// `EffectClaims::Matches("Domain", MethodName)` or
+			// `EffectClaims::Claimed_Exact("Domain", MethodName)`.
+			if let Some((Domain, Exact_Only)) = ClaimDomainCall(Each) {
+				return ClaimForm(&Domain, Table, Exact_Only);
 			}
 
 			Predicate::Unsupported(Render(Expression))
@@ -115,16 +106,14 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 }
 
 use crate::Track::{
-	Declaration::Claims::Table::Type as Table,
+	Declaration::Claims::Table::ClaimsTable as Table,
 	Syntax::Find::IsMethod::Fn as IsMethod,
 };
 use super::{
-	super::Enum::Type as Predicate,
+	super::Enum::TrackPredicateType as Predicate,
 	Claim::{
-		ClaimDomain::Fn as ClaimDomain,
 		ClaimDomainCall::Fn as ClaimDomainCall,
 		ClaimForm::Fn as ClaimForm,
-		IsMethodArgument::Fn as IsMethodArgument,
 	},
 	Syntax::{
 		Literal::Fn as Literal,

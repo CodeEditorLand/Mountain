@@ -11,16 +11,16 @@ impl MountainEnvironment {
 		URI:Url,
 
 		LanguageID:String,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		let Registration =
-			crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct {
+			crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO {
 				ExtensionIdentifier:Value::Null,
 
 				Handle:0,
 
 				Options:None,
 
-				ProviderType:ProviderType::Enum::Hover,
+				ProviderType:ProviderType::DTOProviderType::Hover,
 
 				Selector:SelectorDTO,
 
@@ -51,7 +51,7 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use async_trait::async_trait;

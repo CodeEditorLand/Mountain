@@ -38,7 +38,7 @@ pub async fn Fn(
 	);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("NativeHost:Exit"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Exit"),
 	)
 }
 

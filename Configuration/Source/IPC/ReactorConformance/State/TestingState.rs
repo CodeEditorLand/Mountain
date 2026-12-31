@@ -33,7 +33,7 @@ pub fn Fn() -> Suite {
 		use serde_json::json;
 
 		use crate::{
-			ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::Struct as TestingState,
+			ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::TestingTestingState as TestingState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 

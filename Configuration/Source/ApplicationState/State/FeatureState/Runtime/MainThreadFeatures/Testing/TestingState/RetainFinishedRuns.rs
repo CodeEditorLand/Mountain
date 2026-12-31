@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::RetainFinishedRuns: RetainFinishedRuns
 
-impl Struct {
+impl TestingTestingState {
 	/// Prunes the oldest finished test runs so at most `MaxFinishedRuns`
 	/// remain, removing each pruned run's outputs, coverage and messages too.
 	///
@@ -112,6 +112,6 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::TestingTestingState;
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::MaxFinishedRuns::Const as MaxFinishedRuns;

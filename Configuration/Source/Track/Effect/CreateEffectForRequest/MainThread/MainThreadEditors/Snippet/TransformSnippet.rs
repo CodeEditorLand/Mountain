@@ -26,7 +26,7 @@
 pub fn Fn(Value:&str, Regex:&str, Format:&str, Options:&str) -> String {
 	let Ok(Compiled) = Hosted::Regex::Compile::With_Options::Fn(
 		Regex,
-		&Hosted::Regex::Compile::Options::Struct::New(
+		&Hosted::Regex::Compile::Options::CompileOptionsRow::New(
 			Options.contains('i'),
 			Options.contains('m'),
 			Options.contains('s'),

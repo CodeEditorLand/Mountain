@@ -102,6 +102,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::{
-	DTO::Surface::WindowStateDTO::Struct as WindowStateDTO,
-	State::WorkspaceState::WorkspaceState::Struct as WorkspaceState,
+	DTO::Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+	State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState,
 };

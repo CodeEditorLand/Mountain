@@ -14,4 +14,4 @@ use std::sync::OnceLock;
 
 use parking_lot::Mutex;
 
-use super::Owned::Struct as Owned;
+use super::Owned::StateOwned as Owned;

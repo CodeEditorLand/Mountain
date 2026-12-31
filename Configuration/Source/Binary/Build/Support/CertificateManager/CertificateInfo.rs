@@ -11,7 +11,7 @@
 
 /// Certificate information for display and validation.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct CertificateManagerCertificateInfo {
 	/// Certificate subject as rendered from the X.509 certificate
 	pub subject:String,
 

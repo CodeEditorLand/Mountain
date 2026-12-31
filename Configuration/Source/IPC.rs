@@ -6,7 +6,7 @@
 //!   `AdvancedFeatures`, `Cancellation`, `ConfigurationBridge`,
 //!   `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`, `DevLog`,
 //!   `SkyEmit`, `Generated`, `WindServiceHandlers` and (behind
-//!   `ReactorCommands`) `ReactorCommands`.
+//!   `ReactorCommands`/`ReactorDomainCommands`) `CommandRuntime`.
 //! - `Cancellation` owns the correlation-id cooperative cancellation shared by
 //!   the invoke path (`mountain_ipc_invoke`) and the envelope path
 //!   (`mountain_ipc_receive_message`).
@@ -57,8 +57,11 @@ pub mod Generated;
 pub mod WindServiceHandlers;
 
 /// Opt-in typed command descriptors and completion-driven file proactor.
-#[cfg(feature = "ReactorCommands")]
-pub mod ReactorCommands;
+#[cfg(any(feature = "ReactorCommands", feature = "ReactorDomainCommands"))]
+pub mod CommandRuntime;
+
+#[cfg(any(feature = "ReactorCommands", feature = "ReactorDomainCommands"))]
+pub mod CommandDescriptor;
 
 #[cfg(any(feature = "ReactorCommands", feature = "ReactorDomainCommands"))]
 pub mod ReactorDescriptor;
@@ -87,9 +90,6 @@ pub mod ReactorCodecs;
 #[cfg(feature = "ReactorObservation")]
 pub mod ReactorObservation;
 
-/// Opt-in typed descriptors and proactors for non-file IPC domains.
-#[cfg(feature = "ReactorDomainCommands")]
-pub mod ReactorDomainCommands;
 
 /// Opt-in single-owner notification/progress actor with coalescing, dedup,
 /// lazy expiry, cancellation and bounded history.

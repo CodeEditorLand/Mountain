@@ -29,7 +29,7 @@ use super::super::{
 ///
 /// Returns an error when a source file under `Configuration/Source` is
 /// unreadable or `Store::Foundation::Discard::Scan_Source::Fn` refuses it.
-pub fn Fn(MountainRoot:&Path) -> Result<Summary::Struct, String> {
+pub fn Fn(MountainRoot:&Path) -> Result<Summary::ContractSummaryRow, String> {
 	let Configuration = MountainRoot.join("Configuration");
 
 	if DISPATCH_COUNT != DISPATCH.len() {
@@ -50,7 +50,7 @@ pub fn Fn(MountainRoot:&Path) -> Result<Summary::Struct, String> {
 
 	let Scan = Scan_Tree::Fn(&Configuration.join("Source"))?;
 
-	let Input = Input::Struct {
+	let Input = Input::ContractInputRow {
 		Dispatch:DISPATCH,
 
 		Dispatch_Expected:ExpectedDispatch::Const,
@@ -62,5 +62,5 @@ pub fn Fn(MountainRoot:&Path) -> Result<Summary::Struct, String> {
 		Silent:Scan.Silent,
 	};
 
-	Ok(Evaluate::Fn(&Input, &Generated_Lookup::Struct))
+	Ok(Evaluate::Fn(&Input, &Generated_Lookup::VerificationGenerated_Lookup))
 }

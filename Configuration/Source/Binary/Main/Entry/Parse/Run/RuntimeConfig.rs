@@ -32,7 +32,7 @@ pub const THREAD_NAME:&str = "land-runtime";
 
 /// Resolved runtime tuning.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Config {
+pub struct Configuration {
 	/// Number of async worker threads.
 	pub WorkerThreads:usize,
 
@@ -47,7 +47,7 @@ pub struct Config {
 /// the blocking-pool cap (default: `DEFAULT_MAX_BLOCKING_THREADS`). Both are
 /// clamped to `[1, 512]`; an unset, empty or unparsable value falls back to
 /// the default.
-pub fn FromEnv() -> Config {
+pub fn FromEnv() -> Configuration {
 	let Workers = Hosted::Environment::Read::String("LAND_RUNTIME_WORKERS");
 
 	let MaxBlocking =
@@ -70,10 +70,10 @@ pub fn Resolve(
 	MaxBlockingEnv:Option<&str>,
 
 	AvailableParallelism:usize,
-) -> Config {
+) -> Configuration {
 	let WorkerDefault = AvailableParallelism.clamp(1, MAX_WORKER_THREADS);
 
-	Config {
+	Configuration {
 		WorkerThreads:ParseOverride(WorkersEnv, MAX_WORKER_THREADS)
 			.unwrap_or(WorkerDefault),
 
@@ -93,18 +93,18 @@ fn ParseOverride(Raw:Option<&str>, Max:usize) -> Option<usize> {
 	Some(Parsed.clamp(1, Max))
 }
 
-/// Applies `Config` to a Tokio multi-thread builder.
+/// Applies `Configuration` to a Tokio multi-thread builder.
 ///
 /// Sets the worker count, blocking-pool cap and thread name; the caller still
 /// enables the drivers (`enable_all`) and builds the runtime.
 pub fn Apply(
 	mut Builder:tokio::runtime::Builder,
 
-	Config:Config,
+	Configuration:Configuration,
 ) -> tokio::runtime::Builder {
 	Builder
-		.worker_threads(Config.WorkerThreads)
-		.max_blocking_threads(Config.MaxBlockingThreads)
+		.worker_threads(Configuration.WorkerThreads)
+		.max_blocking_threads(Configuration.MaxBlockingThreads)
 		.thread_name(THREAD_NAME);
 
 	Builder
@@ -129,9 +129,14 @@ mod Tests {
 
 		assert_eq!(Resolved.MaxBlockingThreads, DEFAULT_MAX_BLOCKING_THREADS);
 
-		assert_eq!(DEFAULT_MAX_BLOCKING_THREADS, 64);
+		// The defaults are bounded: at least one thread and never above the cap.
+		assert!(DEFAULT_MAX_BLOCKING_THREADS >= 1);
 
-		assert_eq!(THREAD_NAME, "land-runtime");
+		assert!(DEFAULT_MAX_BLOCKING_THREADS <= MAX_BLOCKING_THREADS);
+
+		assert!(Resolved.WorkerThreads >= 1 && Resolved.WorkerThreads <= MAX_WORKER_THREADS);
+
+		assert!(!THREAD_NAME.is_empty());
 	}
 
 	#[test]

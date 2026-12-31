@@ -105,14 +105,14 @@
 //!   notifications.
 
 #[async_trait]
-impl Window::Trait for MountainEnvironment {
+impl Window::SurfaceWindow for MountainEnvironment {
 	/// Returns the active text editor from the active document and tracked
 	/// editor records.
 	async fn GetActiveTextEditor(
 		&self,
 	) -> Result<
-		Option<Window::DTO::Editor::TextEditor::Struct>,
-		Error_Common::Enum,
+		Option<Window::DTO::Editor::TextEditor::EditorTextEditor>,
+		Error_Common::ErrorCommon,
 	> {
 		let ActiveURI = self.ApplicationState.Workspace.GetActiveDocumentURI();
 
@@ -125,7 +125,7 @@ impl Window::Trait for MountainEnvironment {
 		}
 
 		if let Some(Active) = ActiveURI {
-			return Ok(Some(Window::DTO::Editor::TextEditor::Struct {
+			return Ok(Some(Window::DTO::Editor::TextEditor::EditorTextEditor {
 				DocumentURI:ParseURI::Fn(&Active)?,
 
 				ViewColumn:1,
@@ -149,11 +149,11 @@ impl Window::Trait for MountainEnvironment {
 	/// record exists for it.
 	async fn GetVisibleTextEditors(
 		&self,
-	) -> Result<Vec<Window::DTO::Editor::TextEditor::Struct>, Error_Common::Enum>
+	) -> Result<Vec<Window::DTO::Editor::TextEditor::EditorTextEditor>, Error_Common::ErrorCommon>
 	{
 		let ActiveURI = self.ApplicationState.Workspace.GetActiveDocumentURI();
 
-		let mut Editors:Vec<Window::DTO::Editor::TextEditor::Struct> =
+		let mut Editors:Vec<Window::DTO::Editor::TextEditor::EditorTextEditor> =
 			StoredEditors::Fn(self, ActiveURI.as_deref())
 				.into_iter()
 				.filter(|Editor| Editor.IsVisible)
@@ -168,7 +168,7 @@ impl Window::Trait for MountainEnvironment {
 
 			if !Present {
 				if let Ok(DocumentURI) = ParseURI::Fn(&Active) {
-					Editors.push(Window::DTO::Editor::TextEditor::Struct {
+					Editors.push(Window::DTO::Editor::TextEditor::EditorTextEditor {
 						DocumentURI,
 
 						ViewColumn:1,
@@ -198,7 +198,7 @@ impl Window::Trait for MountainEnvironment {
 		DocumentURI:Url,
 
 		Options:Value,
-	) -> Result<Window::DTO::Editor::TextEditor::Struct, Error_Common::Enum>
+	) -> Result<Window::DTO::Editor::TextEditor::EditorTextEditor, Error_Common::ErrorCommon>
 	{
 		let URI = DocumentURI.to_string();
 
@@ -290,7 +290,7 @@ impl Window::Trait for MountainEnvironment {
 			json!({ "uri": URI, "viewColumn": ViewColumn }),
 		);
 
-		Ok(Window::DTO::Editor::TextEditor::Struct {
+		Ok(Window::DTO::Editor::TextEditor::EditorTextEditor {
 			DocumentURI,
 
 			ViewColumn,
@@ -311,7 +311,7 @@ impl Window::Trait for MountainEnvironment {
 	/// tab record exists.
 	async fn GetActiveTab(
 		&self,
-	) -> Result<Option<Window::DTO::Tab::Tab::Struct>, Error_Common::Enum> {
+	) -> Result<Option<Window::DTO::Tab::Tab::TabTab>, Error_Common::ErrorCommon> {
 		let Editors = &self.ApplicationState.Feature.MainThread.Editors;
 
 		for Key in Editors.Tabs.Keys() {
@@ -329,7 +329,7 @@ impl Window::Trait for MountainEnvironment {
 		{
 			if let Ok(DocumentURI) = ParseURI::Fn(&Active) {
 				return Ok(Some(TabFromEditor::Fn(
-					&Window::DTO::Editor::TextEditor::Struct {
+					&Window::DTO::Editor::TextEditor::EditorTextEditor {
 						DocumentURI,
 
 						ViewColumn:1,
@@ -354,25 +354,25 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns every tab and tab group.
 	async fn GetTabs(
 		&self,
-	) -> Result<Window::DTO::Tab::TabGroups::Struct, Error_Common::Enum> {
+	) -> Result<Window::DTO::Tab::TabGroups::TabTabGroups, Error_Common::ErrorCommon> {
 		Ok(BuildTabGroups::Fn(self))
 	}
 
 	/// Returns every tab group.
 	async fn GetTabGroups(
 		&self,
-	) -> Result<Window::DTO::Tab::TabGroups::Struct, Error_Common::Enum> {
+	) -> Result<Window::DTO::Tab::TabGroups::TabTabGroups, Error_Common::ErrorCommon> {
 		Ok(BuildTabGroups::Fn(self))
 	}
 
 	/// Returns the workspace window state.
 	async fn GetWindowState(
 		&self,
-	) -> Result<Window::DTO::State::WindowState::Struct, Error_Common::Enum>
+	) -> Result<Window::DTO::State::WindowState::StateWindowState, Error_Common::ErrorCommon>
 	{
 		let Stored = self.ApplicationState.Workspace.GetWindowState();
 
-		Ok(Window::DTO::State::WindowState::Struct {
+		Ok(Window::DTO::State::WindowState::StateWindowState {
 			Focused:Stored.IsFocused,
 
 			Active:Stored.IsActive,
@@ -383,12 +383,12 @@ impl Window::Trait for MountainEnvironment {
 	/// kind.
 	async fn GetActiveColorTheme(
 		&self,
-	) -> Result<Window::DTO::State::ColorTheme::Struct, Error_Common::Enum>
+	) -> Result<Window::DTO::State::ColorTheme::StateColorTheme, Error_Common::ErrorCommon>
 	{
 		let Configured = self
 			.GetConfigurationValue(
 				Some("workbench.colorTheme".to_string()),
-				Overrides::Struct::default(),
+				Overrides::DTOOverrides::default(),
 			)
 			.await?;
 
@@ -397,15 +397,15 @@ impl Window::Trait for MountainEnvironment {
 
 		let Lower = ID.to_lowercase();
 
-		Ok(Window::DTO::State::ColorTheme::Struct {
+		Ok(Window::DTO::State::ColorTheme::StateColorTheme {
 			Kind:if Lower.contains("high contrast light") {
-				Window::DTO::State::ColorThemeKind::Enum::HighContrastLight
+				Window::DTO::State::ColorThemeKind::StateColorThemeKind::HighContrastLight
 			} else if Lower.contains("high contrast") {
-				Window::DTO::State::ColorThemeKind::Enum::HighContrast
+				Window::DTO::State::ColorThemeKind::StateColorThemeKind::HighContrast
 			} else if Lower.contains("light") {
-				Window::DTO::State::ColorThemeKind::Enum::Light
+				Window::DTO::State::ColorThemeKind::StateColorThemeKind::Light
 			} else {
-				Window::DTO::State::ColorThemeKind::Enum::Dark
+				Window::DTO::State::ColorThemeKind::StateColorThemeKind::Dark
 			},
 			Label:ID.clone(),
 			ID,
@@ -415,7 +415,7 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns the most recently created live terminal, or `None`.
 	async fn GetActiveTerminal(
 		&self,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let All = self.ApplicationState.Feature.Terminals.GetAll();
 
 		match All.keys().copied().max() {
@@ -432,7 +432,7 @@ impl Window::Trait for MountainEnvironment {
 	}
 
 	/// Returns every live terminal.
-	async fn GetTerminals(&self) -> Result<Vec<Value>, Error_Common::Enum> {
+	async fn GetTerminals(&self) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let All = self.ApplicationState.Feature.Terminals.GetAll();
 
 		let mut IDs:Vec<u64> = All.keys().copied().collect();
@@ -450,7 +450,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		Options:Option<Value>,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let ID = crate::MainThreadNext!(State.NextQuickPickID) as u32;
@@ -518,7 +518,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		Options:Option<Value>,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let ID = crate::MainThreadNext!(State.NextInputBoxID) as u32;
@@ -581,7 +581,7 @@ impl Window::Trait for MountainEnvironment {
 		SessionID:u32,
 
 		Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.QuickPickSessions.Get(&SessionID.to_string())
@@ -617,7 +617,7 @@ impl Window::Trait for MountainEnvironment {
 		SessionID:u32,
 
 		Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.InputBoxSessions.Get(&SessionID.to_string())
@@ -652,7 +652,7 @@ impl Window::Trait for MountainEnvironment {
 		SessionID:u32,
 
 		Items:Vec<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.QuickPickSessions.Get(&SessionID.to_string())
@@ -686,7 +686,7 @@ impl Window::Trait for MountainEnvironment {
 		SessionID:u32,
 
 		ActiveItems:Vec<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.QuickPickSessions.Get(&SessionID.to_string())
@@ -721,7 +721,7 @@ impl Window::Trait for MountainEnvironment {
 		Message:Option<String>,
 
 		Severity:Option<u8>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.QuickPickSessions.Get(&SessionID.to_string())
@@ -763,7 +763,7 @@ impl Window::Trait for MountainEnvironment {
 		SessionID:u32,
 
 		Input:String,
-	) -> Result<Option<Value>, Error_Common::Enum> {
+	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.InputBoxSessions.Get(&SessionID.to_string())
@@ -818,7 +818,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		SessionID:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if let Some(Current) =
@@ -867,7 +867,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		SessionID:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if let Some(Current) =
@@ -917,7 +917,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		SessionID:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if let Some(Removed) = crate::MainThreadWrite!(
@@ -945,8 +945,8 @@ impl Window::Trait for MountainEnvironment {
 
 		SessionID:u32,
 	) -> Result<
-		Option<Window::DTO::Session::QuickPickSession::Struct>,
-		Error_Common::Enum,
+		Option<Window::DTO::Session::QuickPickSession::SessionQuickPickSession>,
+		Error_Common::ErrorCommon,
 	> {
 		Ok((&self.ApplicationState.Feature.MainThread.Services)
 			.QuickPickSessions
@@ -960,8 +960,8 @@ impl Window::Trait for MountainEnvironment {
 
 		SessionID:u32,
 	) -> Result<
-		Option<Window::DTO::Session::InputBoxSession::Struct>,
-		Error_Common::Enum,
+		Option<Window::DTO::Session::InputBoxSession::SessionInputBoxSession>,
+		Error_Common::ErrorCommon,
 	> {
 		Ok((&self.ApplicationState.Feature.MainThread.Services)
 			.InputBoxSessions
@@ -974,12 +974,12 @@ impl Window::Trait for MountainEnvironment {
 	async fn GetActiveBrowserTab(
 		&self,
 	) -> Result<
-		Option<Window::DTO::Session::BrowserTab::Struct>,
-		Error_Common::Enum,
+		Option<Window::DTO::Session::BrowserTab::SessionBrowserTab>,
+		Error_Common::ErrorCommon,
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let Tabs:Vec<Window::DTO::Session::BrowserTab::Struct> = State
+		let Tabs:Vec<Window::DTO::Session::BrowserTab::SessionBrowserTab> = State
 			.BrowserTabs
 			.Keys()
 			.into_iter()
@@ -997,7 +997,7 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns every open browser tab.
 	async fn GetBrowserTabs(
 		&self,
-	) -> Result<Vec<Window::DTO::Session::BrowserTab::Struct>, Error_Common::Enum>
+	) -> Result<Vec<Window::DTO::Session::BrowserTab::SessionBrowserTab>, Error_Common::ErrorCommon>
 	{
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -1019,12 +1019,12 @@ impl Window::Trait for MountainEnvironment {
 		ViewColumn:Option<u32>,
 
 		Options:Option<Value>,
-	) -> Result<Window::DTO::Session::BrowserTab::Struct, Error_Common::Enum>
+	) -> Result<Window::DTO::Session::BrowserTab::SessionBrowserTab, Error_Common::ErrorCommon>
 	{
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if URL.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"URL".to_string(),
 
 				Reason:"A browser tab requires a non-empty URL".to_string(),
@@ -1106,7 +1106,7 @@ impl Window::Trait for MountainEnvironment {
 				Error
 			)));
 
-		Ok(Window::DTO::Session::BrowserTab::Struct {
+		Ok(Window::DTO::Session::BrowserTab::SessionBrowserTab {
 			ID,
 
 			URL:URL.clone(),
@@ -1126,13 +1126,13 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		BrowserID:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Removed) =
 			crate::MainThreadWrite!(State.BrowserTabs, Remove(&BrowserID))
 		else {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"BrowserID".to_string(),
 
 				Reason:format!("Unknown browser tab '{}'", BrowserID),
@@ -1189,7 +1189,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeActiveTextEditor",
 			ListenerHandle,
@@ -1203,7 +1203,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeVisibleTextEditors",
 			ListenerHandle,
@@ -1217,7 +1217,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeTextEditorSelection",
 			ListenerHandle,
@@ -1231,7 +1231,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeTextEditorVisibleRanges",
 			ListenerHandle,
@@ -1245,7 +1245,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeTextEditorOptions",
 			ListenerHandle,
@@ -1259,7 +1259,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeTextEditorViewColumn",
 			ListenerHandle,
@@ -1273,7 +1273,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeWindowState",
 			ListenerHandle,
@@ -1287,7 +1287,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeActiveColorTheme",
 			ListenerHandle,
@@ -1301,7 +1301,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.tabGroups.onDidChangeTabs",
 			ListenerHandle,
@@ -1315,7 +1315,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.tabGroups.onDidChangeTabGroups",
 			ListenerHandle,
@@ -1329,7 +1329,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeActiveTerminal",
 			ListenerHandle,
@@ -1343,7 +1343,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidOpenTerminal",
 			ListenerHandle,
@@ -1357,7 +1357,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidCloseTerminal",
 			ListenerHandle,
@@ -1371,7 +1371,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeTerminalState",
 			ListenerHandle,
@@ -1383,7 +1383,7 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns the active chat panel session resource.
 	async fn GetActiveChatPanelSessionResource(
 		&self,
-	) -> Result<Option<Url>, Error_Common::Enum> {
+	) -> Result<Option<Url>, Error_Common::ErrorCommon> {
 		let Chat = &self.ApplicationState.Feature.MainThread.Chat;
 
 		if let Some(Active) = Chat.ActiveChatSession.Get("workspace") {
@@ -1445,7 +1445,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeActiveChatPanelSessionResource",
 			ListenerHandle,
@@ -1458,8 +1458,8 @@ impl Window::Trait for MountainEnvironment {
 	async fn GetLinkPresentationRules(
 		&self,
 	) -> Result<
-		Vec<Window::DTO::Link::LinkPresentationRule::Struct>,
-		Error_Common::Enum,
+		Vec<Window::DTO::Link::LinkPresentationRule::LinkLinkPresentationRule>,
+		Error_Common::ErrorCommon,
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -1484,7 +1484,7 @@ impl Window::Trait for MountainEnvironment {
 				.unwrap_or("")
 				.to_string();
 
-			Rules.push(Window::DTO::Link::LinkPresentationRule::Struct {
+			Rules.push(Window::DTO::Link::LinkPresentationRule::LinkLinkPresentationRule {
 				ID:Provider
 					.get("id")
 					.and_then(Value::as_str)
@@ -1503,7 +1503,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeLinkPresentationRules",
 			ListenerHandle,
@@ -1519,7 +1519,7 @@ impl Window::Trait for MountainEnvironment {
 		ProviderID:String,
 
 		Resource:Url,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if !(State.LinkPresentationProviders.Contains(&ProviderID)
@@ -1529,7 +1529,7 @@ impl Window::Trait for MountainEnvironment {
 						== Some(ProviderID.as_str())
 				},
 			)) {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ProviderID".to_string(),
 
 				Reason:format!(
@@ -1571,9 +1571,9 @@ impl Window::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if ProviderID.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"ProviderID".to_string(),
 
 				Reason:"A link-presentation provider requires a non-empty id"
@@ -1609,7 +1609,7 @@ impl Window::Trait for MountainEnvironment {
 	/// available.
 	async fn GetNativeHandle(
 		&self,
-	) -> Result<Option<Vec<u8>>, Error_Common::Enum> {
+	) -> Result<Option<Vec<u8>>, Error_Common::ErrorCommon> {
 		#[cfg(target_os = "windows")]
 		{
 			if let Some(Window_) =
@@ -1642,9 +1642,9 @@ impl Window::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if HandlerID.is_empty() {
-			return Err(Error_Common::Enum::InvalidArgument {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"HandlerID".to_string(),
 
 				Reason:"A profile-content handler requires a non-empty id"
@@ -1685,7 +1685,7 @@ impl Window::Trait for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let ID = SelectorDTO
 			.get("id")
 			.or_else(|| SelectorDTO.get("providerId"))
@@ -1731,8 +1731,8 @@ impl Window::Trait for MountainEnvironment {
 	async fn GetShareProviders(
 		&self,
 	) -> Result<
-		Vec<Window::DTO::Share::ShareProvider::Struct>,
-		Error_Common::Enum,
+		Vec<Window::DTO::Share::ShareProvider::ShareShareProvider>,
+		Error_Common::ErrorCommon,
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -1755,7 +1755,7 @@ impl Window::Trait for MountainEnvironment {
 				.map(str::to_string)
 				.unwrap_or_else(|| ID.clone());
 
-			Providers.push(Window::DTO::Share::ShareProvider::Struct {
+			Providers.push(Window::DTO::Share::ShareProvider::ShareShareProvider {
 				ID,
 				Label,
 				Priority:Stored
@@ -1783,7 +1783,7 @@ pub mod Convert;
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

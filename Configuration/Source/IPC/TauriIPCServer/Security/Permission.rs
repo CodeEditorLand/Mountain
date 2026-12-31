@@ -1,6 +1,6 @@
 /// Permission definition
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct SecurityPermission {
 	pub name:String,
 
 	pub description:String,
@@ -29,7 +29,7 @@ use tokio::{
 };
 
 use crate::{
-	IPC::TauriIPCServer::Security::Permission::Struct as Permission,
+	IPC::TauriIPCServer::Security::Permission::SecurityPermission as Permission,
 	dev_log,
 };
 

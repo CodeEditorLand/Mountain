@@ -12,5 +12,5 @@
 /// Returns `true` when `MethodName` is one of the three authentication
 /// methods.
 pub fn Fn(MethodName:&str) -> bool {
-	crate::EffectClaims::Claims("Authentication").contains(&MethodName)
+	crate::EffectClaims::Claimed_Exact("Authentication", MethodName)
 }

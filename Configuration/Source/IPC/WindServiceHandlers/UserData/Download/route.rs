@@ -115,7 +115,7 @@ pub(crate) async fn Fn(
 	match tokio::fs::write(&Target, &Bytes).await {
 		Ok(_) => {
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"WindServiceHandlers:Download",
 				),
 			))

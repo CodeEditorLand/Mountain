@@ -13,7 +13,7 @@
 /// Serialises a provider outcome: `Ok(None)` becomes `null`, `Err` becomes the
 /// effect error string.
 pub fn Fn<T:Serialize>(
-	Outcome:Result<Option<T>, Common::Error::Common::Enum>,
+	Outcome:Result<Option<T>, Common::Error::Common::ErrorCommon>,
 ) -> Result<Value, String> {
 	match Outcome {
 		Ok(Some(Value_)) => {
@@ -22,7 +22,7 @@ pub fn Fn<T:Serialize>(
 
 		Ok(None) => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"LanguageFeatures:NoValue",
 				),
 			)

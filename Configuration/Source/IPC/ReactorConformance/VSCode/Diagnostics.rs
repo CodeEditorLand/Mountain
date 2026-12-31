@@ -37,12 +37,12 @@ pub fn Fn() -> Suite {
 	{
 
 		use Common::Contract::Diagnostic::DTO::{
-			MarkerData::Struct as MarkerDataDTO,
-			MarkerSeverity::Enum as MarkerSeverity,
+			MarkerData::DTOMarkerData as MarkerDataDTO,
+			MarkerSeverity::DTOMarkerSeverity as MarkerSeverity,
 		};
 
 		use crate::{
-			ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct as DiagnosticsState,
+			ApplicationState::State::FeatureState::Diagnostics::Diagnostics::DiagnosticsDiagnostics as DiagnosticsState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
 		use super::Check::Fn as Verify;

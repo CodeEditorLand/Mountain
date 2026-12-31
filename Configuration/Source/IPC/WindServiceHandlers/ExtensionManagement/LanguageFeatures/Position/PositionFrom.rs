@@ -4,7 +4,7 @@
 /// (1-based) value into the zero-based provider position DTO.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
 	Value:&Value,
-) -> Position::Struct {
+) -> Position::DTOPosition {
 	let Line = Value
 		.get("line")
 		.or_else(|| Value.get("lineNumber"))
@@ -28,7 +28,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 		false => (Line as u32, Character as u32),
 	};
 
-	Position::Struct { LineNumber, Column }
+	Position::DTOPosition { LineNumber, Column }
 }
 
 use std::sync::Arc;
@@ -37,7 +37,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::{
 		DTO::{Position, ProviderType},
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use serde::Serialize;
@@ -49,6 +49,6 @@ use crate::{
 		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
 		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -9,7 +9,7 @@
 //!   previous snapshots.
 
 /// Immutable active tree views snapshot keyed by view id.
-pub type Type =
+pub type ReactorSnapshotTypeType =
 	bbtree::unsync::BBTreeMap<String, std::sync::Arc<TreeViewStateDTO>>;
 
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO;

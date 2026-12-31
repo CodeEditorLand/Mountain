@@ -27,4 +27,4 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 }
 
 
-use super::Struct::Struct as Collector;
+use super::Struct::EventCollectorRow as Collector;

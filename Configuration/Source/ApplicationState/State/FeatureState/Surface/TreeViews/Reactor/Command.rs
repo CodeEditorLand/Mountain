@@ -2,7 +2,7 @@
 
 use tokio::sync::oneshot;
 
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO;
 
 /// Typed commands accepted by the tree views reactor.
 pub enum Command {

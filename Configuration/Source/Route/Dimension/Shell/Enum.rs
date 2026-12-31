@@ -1,17 +1,4 @@
-//! # LibraryMountain::Route::Dimension::Shell::Enum: shell dimension values
+//! # LibraryMountain::Route::Dimension::Shell::Enum: Shell dimension values (canonical Common enum re-export)
 
-/// Shell values.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
-	/// Mountain's wry webview (never Electron).
-	Tauri,
-
-	/// A normal browser tab.
-	Browser,
-
-	/// No UI, just the Node server (headless).
-	Node,
-
-	/// Legacy Electron shell (not a target).
-	Electron,
-}
+/// The Shell dimension enum, owned by Common::Domain::Route::Dimension::Shell.
+pub use Common::Domain::Route::Dimension::Shell::Enum as Enum;

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::State::ImplDefault: ImplDefault
 
-impl Default for Struct {
+impl Default for CoreStateRow {
 	fn default() -> Self {
 		Self {
 			Chat:Default::default(),
@@ -29,4 +29,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::State::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::State::CoreStateRow;

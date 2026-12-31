@@ -69,7 +69,7 @@ pub(crate) async fn Fn(ExtensionIdentifier:&str, Key:&str) {
 use Common::{
 	Error::Common as Error_Common,
 	Secret,
-	Secret::Provider::Trait as _,
+	Secret::Provider::SecretProviderTrait as _,
 };
 use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};

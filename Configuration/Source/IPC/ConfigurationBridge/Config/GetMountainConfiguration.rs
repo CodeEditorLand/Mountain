@@ -1,4 +1,4 @@
-impl Struct {
+impl IPCConfigurationBridge {
 	/// Get Mountain's current configuration
 	pub(in crate::IPC::ConfigurationBridge) async fn GetMountainConfiguration(
 		&self,
@@ -8,11 +8,11 @@ impl Struct {
 			"[ConfigurationBridge] Getting Mountain configuration"
 		);
 
-		let config_provider:Arc<dyn Configuration::Provider::Trait> =
+		let config_provider:Arc<dyn Configuration::Provider::ConfigurationProvider> =
 			self.runtime.Environment.Require();
 
 		Ok(M!(config_provider
-			.GetConfigurationValue(None, Overrides::Struct::default())
+			.GetConfigurationValue(None, Overrides::DTOOverrides::default())
 			.await
 			|> Context("Failed to get Mountain configuration"))?)
 	}

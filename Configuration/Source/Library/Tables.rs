@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `AgentDirectories`, `Constants`, `TauriConfig`, `Lifecycle`,
-//!   `EffectClaims` and `MainThreadOwnership`: each one `include!`s its
-//!   generated table from `Configuration/Generated/Rest/`.
+//! - `AgentDirectories`, `Constants`, `TauriConfig` and `Lifecycle`: each one
+//!   `include!`s its generated table from `Configuration/Generated/Rest/`.
+//! - `EffectClaims` and `MainThreadOwnership`: projections over the canonical
+//!   `Container<SurfaceKind>` rows; no generated table is stored.
 //! - `TauriSecurity`: `include!`s the generated Tauri ACL/CSP table from
 //!   `Configuration/Generated/Tauri/Security.rs`.
 //! - `Walk::Fn::<Table>(Visit)` and `Find::Fn::<Table>(Key, Key_Of)`: generic

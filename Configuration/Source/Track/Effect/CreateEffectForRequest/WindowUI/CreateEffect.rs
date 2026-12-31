@@ -240,7 +240,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:WindowUI",
 					),
 				)
@@ -274,7 +274,7 @@ pub fn Fn<R:Runtime>(
 							Error
 						);
 
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
+						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Effect:WindowUI"))
 					},
 				}
 			})
@@ -283,7 +283,7 @@ pub fn Fn<R:Runtime>(
 		// Extension API `window.setStatusBarMessage(text, timeout?)`.
 		"setStatusBarMessage" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Common::StatusBar::Provider::Trait> =
+				let provider:Arc<dyn Common::StatusBar::Provider::StatusBarProviderTrait> =
 					run_time.Environment.Require();
 
 				let Text = StringAt(&Parameters, 0);
@@ -306,7 +306,7 @@ pub fn Fn<R:Runtime>(
 
 					let ID = ID.clone();
 
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						tokio::time::sleep(std::time::Duration::from_millis(
 							Timeout,
 						))
@@ -323,7 +323,7 @@ pub fn Fn<R:Runtime>(
 		// Extension API `window.createStatusBarItem(alignment?, priority?)`.
 		"createStatusBarItem" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Common::StatusBar::Provider::Trait> =
+				let provider:Arc<dyn Common::StatusBar::Provider::StatusBarProviderTrait> =
 					run_time.Environment.Require();
 
 				let Alignment =
@@ -460,7 +460,7 @@ pub fn Fn<R:Runtime>(
 					);
 
 					return Store::Foundation::Discard::Ack::Fn(
-						Store::Foundation::Discard::Reason::Struct::New(
+						Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 							"Effect:WindowUI",
 						),
 					);
@@ -540,7 +540,7 @@ pub fn Fn<R:Runtime>(
 						);
 
 						return Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:WindowUI",
 							),
 						);
@@ -561,7 +561,7 @@ pub fn Fn<R:Runtime>(
 							Some(Handle) => Ok(json!(Handle)),
 
 							None => Store::Foundation::Discard::Ack::Fn(
-								Store::Foundation::Discard::Reason::Struct::New(
+								Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 									"Effect:WindowUI",
 								),
 							),
@@ -570,7 +570,7 @@ pub fn Fn<R:Runtime>(
 
 					_ => {
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:WindowUI",
 							),
 						)
@@ -682,7 +682,7 @@ pub fn Fn<R:Runtime>(
 						);
 
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:WindowUI",
 							),
 						)
@@ -822,7 +822,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:WindowUI",
 					),
 				)
@@ -870,7 +870,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:WindowUI",
 					),
 				)
@@ -904,7 +904,7 @@ pub fn Fn<R:Runtime>(
 				.await;
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:WindowUI",
 					),
 				)
@@ -945,7 +945,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:WindowUI",
 					),
 				)
@@ -977,7 +977,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:WindowUI",
 					),
 				)
@@ -997,7 +997,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				Store::Foundation::Discard::Ack::Fn(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Effect:WindowUI",
 					),
 				)
@@ -1051,7 +1051,7 @@ pub fn Fn<R:Runtime>(
 							Some(Index) => Ok(json!(Index)),
 
 							None => Store::Foundation::Discard::Ack::Fn(
-								Store::Foundation::Discard::Reason::Struct::New(
+								Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 									"Effect:WindowUI",
 								),
 							),
@@ -1076,7 +1076,7 @@ pub fn Fn<R:Runtime>(
 
 					_ => {
 						Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
+							Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 								"Effect:WindowUI",
 							),
 						)
@@ -1119,7 +1119,7 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Generated::Contract::CrossLanguage::{
 		OutputClearDTO,
 		OutputCreateDTO,
@@ -1127,13 +1127,13 @@ use Common::{
 		OutputReplaceDTO,
 		OutputShowDTO,
 	},
-	StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _},
+	StatusBar::{DTO::StatusBarDTORow as StatusBarStruct, Provider::StatusBarProviderTrait as _},
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
 			Shape::{
@@ -1142,7 +1142,7 @@ use crate::{
 			},
 			Text::StringAt::Fn as StringAt,
 		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 	dev_log,
 };

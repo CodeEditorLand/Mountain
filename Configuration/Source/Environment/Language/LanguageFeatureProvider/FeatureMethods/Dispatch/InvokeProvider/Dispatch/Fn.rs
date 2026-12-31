@@ -11,7 +11,7 @@ pub(crate) async fn Fn(
 	registration:&ProviderRegistrationDTO,
 
 	arguments:Vec<Value>,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	let rpc_method = ResolveMethod(registration.ProviderType)?;
 
 	// Prefer the cancellation token forwarded from the `$provide*` wire as a
@@ -113,11 +113,11 @@ use serde_json::{Value, json};
 use tokio::sync::watch;
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };

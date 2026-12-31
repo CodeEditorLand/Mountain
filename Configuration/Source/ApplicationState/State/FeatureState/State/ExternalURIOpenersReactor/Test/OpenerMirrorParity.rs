@@ -111,8 +111,8 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::State::{
-	ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration,
-	Struct as FeatureState,
+	ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration,
+	FeatureStateStateRow as FeatureState,
 };
 
 fn Registration(

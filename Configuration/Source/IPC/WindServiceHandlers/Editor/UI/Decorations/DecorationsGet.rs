@@ -92,13 +92,13 @@ pub async fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsGet"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New("UI:DecorationsGet"),
 	)
 }
 
 use std::sync::Arc;
 
 use serde_json::Value;
-use Common::LanguageFeature::Registry::Trait as _;
+use Common::LanguageFeature::Registry::ContractRegistryTrait as _;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

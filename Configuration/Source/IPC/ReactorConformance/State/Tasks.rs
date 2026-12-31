@@ -27,7 +27,7 @@ pub fn Fn() -> Suite {
 		use crate::{
 			ApplicationState::State::FeatureState::Runtime::Tasks::{
 				MaxRetainedExecutions::Const as MaxRetainedExecutions,
-				Struct as Tasks,
+				RuntimeTasksRow as Tasks,
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};

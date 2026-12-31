@@ -7,13 +7,13 @@ fn Fn() {
 
 	assert_eq!(Resolution::Validate::Fn(&R6), Ok(()));
 
-	assert_eq!(R6.Shell, Shell::Enum::Enum::Tauri);
+	assert_eq!(R6.Shell, Shell::Enum::DimensionShell::Tauri);
 
-	assert_eq!(R6.Workbench, Workbench::Enum::Enum::Static);
+	assert_eq!(R6.Workbench, Workbench::Enum::DimensionWorkbench::Static);
 
-	assert_eq!(R6.ExtensionHost, ExtensionHost::Enum::Enum::GroveWASM);
+	assert_eq!(R6.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::GroveWASM);
 
-	assert_eq!(R6.Transport, Transport::Enum::Enum::TauriIPC);
+	assert_eq!(R6.Transport, Transport::Enum::DimensionTransportEnum::TauriIPC);
 
 	assert_eq!(
 		R6.Compile,
@@ -43,13 +43,13 @@ fn Fn() {
 
 	assert_eq!(Resolution::Validate::Fn(&R18), Ok(()));
 
-	assert_eq!(R18.Shell, Shell::Enum::Enum::Browser);
+	assert_eq!(R18.Shell, Shell::Enum::DimensionShell::Browser);
 
-	assert_eq!(R18.Workbench, Workbench::Enum::Enum::Bundled);
+	assert_eq!(R18.Workbench, Workbench::Enum::DimensionWorkbench::Bundled);
 
-	assert_eq!(R18.ExtensionHost, ExtensionHost::Enum::Enum::GroveWASM);
+	assert_eq!(R18.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::GroveWASM);
 
-	assert_eq!(R18.Transport, Transport::Enum::Enum::WebSocketDirect);
+	assert_eq!(R18.Transport, Transport::Enum::DimensionTransportEnum::WebSocketDirect);
 
 	assert_eq!(
 		R18.Compile,
@@ -90,7 +90,7 @@ use LibraryMountain::{
 };
 
 use crate::Support::{
-	ChildGuard::Struct::Struct as Child_Guard,
+	ChildGuard::Struct::SupportChildGuard as Child_Guard,
 	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
 	Rest_File::Fn as Rest_File,
 };

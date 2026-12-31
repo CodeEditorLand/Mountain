@@ -8,7 +8,7 @@
 /// aggregate: `Entries` reaches the decoration entries reactor and
 /// `KnownTypeKeys` reaches the type-key reactor.
 #[derive(Clone)]
-pub struct Struct {
+pub struct DecorationsDecorationsState {
 	/// Decoration values keyed by document URI.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	Entries:Arc<BBTreeMap<String, Value>>,

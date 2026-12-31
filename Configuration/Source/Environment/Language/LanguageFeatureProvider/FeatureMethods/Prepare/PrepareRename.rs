@@ -29,11 +29,11 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Position::Struct,
-) -> Result<Option<Value>, Error_Common::Enum> {
+	position_dto:Position::DTOPosition,
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	super::super::Forward::Request_Method::Fn(
 		Environment,
-		ProviderType::Enum::Rename,
+		ProviderType::DTOProviderType::Rename,
 		&document_uri,
 		"$resolveRenameLocation",
 		vec![

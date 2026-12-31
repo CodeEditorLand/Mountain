@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::IsDirty: IsDirty
 
-impl Struct {
+impl EditorWorkingCopy {
 	/// Returns `true` if the given URI has unsaved changes.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn IsDirty(&self, URI:&str) -> bool {
@@ -18,7 +18,7 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct,
+	ApplicationState::State::FeatureState::Editor::WorkingCopy::EditorWorkingCopy,
 	dev_log,
 };
 

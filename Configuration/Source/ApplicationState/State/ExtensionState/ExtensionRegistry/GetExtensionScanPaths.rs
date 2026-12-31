@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::GetExtensionScanPaths: GetExtensionScanPaths
 
-impl Struct {
+impl ExtensionStateExtensionRegistryRow {
 	/// Gets all extension scan paths.
 	///
 	/// Synchronous in both modes. Default mode clones out of the locked vector;
@@ -27,7 +27,7 @@ use parking_lot::Mutex;
 use tauri::Wry;
 
 use crate::{
-	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
-	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
+	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
+	Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler,
 	dev_log,
 };

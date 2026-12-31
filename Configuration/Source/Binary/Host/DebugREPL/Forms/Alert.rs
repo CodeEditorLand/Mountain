@@ -64,7 +64,7 @@ pub struct Options {
 }
 
 /// Builds the `ShowMessageBox` options from a plain or JSON `alert` request.
-pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
+pub fn Build(Request:&Request::DebugREPLRequestRow) -> Result<Options, Failure> {
 	let (Message, Title, Kind, Detail, Buttons, CancelID, Wait, Timeout) =
 		match &Request.JSON {
 			Some(JSON) => {
@@ -255,7 +255,7 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 }
 
 /// Opens a native message dialog and answers with the alert record.
-pub fn Fn(Request:&Request::Struct) -> String {
+pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 	let Options = match Build(Request) {
 		Ok(Each) => Each,
 
@@ -282,7 +282,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 
 	let DialogOptions = Options.Value.clone();
 
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		super::super::Alerts::Finish(ID, crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Dialog::ShowMessageBox::Fn(
 			Handle,
 

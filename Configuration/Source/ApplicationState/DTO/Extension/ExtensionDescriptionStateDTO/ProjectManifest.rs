@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ProjectManifest: project the shared manifest snapshot into a description
 
-impl Struct {
+impl ExtensionExtensionDescriptionStateDTO {
 	/// Builds a description from the one shared
 	/// `Hosted::ExtensionManifest::Parse` snapshot: neutral discovery defaults
 	/// first, then every manifest-derived field through `ApplyManifest`.
@@ -18,4 +18,4 @@ impl Struct {
 	}
 }
 
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO;

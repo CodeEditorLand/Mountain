@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::SetValue: SetValue
 
-impl Struct {
+impl WorkspaceMergedConfigurationStateDTO {
 	/// Sets a value in the configuration using a dot-separated path, creating
 	/// nested objects as needed.
 	///
@@ -49,7 +49,7 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::{
-		Struct,
+		WorkspaceMergedConfigurationStateDTO,
 		Support::MaxConfigurationDepth::Const as MaxConfigurationDepth,
 	},
 	dev_log,

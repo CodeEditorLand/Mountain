@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for PerformanceMetricsThroughputMetrics {
 	fn default() -> Self { Self::new() }
 }
 

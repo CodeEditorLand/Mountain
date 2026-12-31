@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RegisterPendingDAPRequest: RegisterPendingDAPRequest
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Registers a pending DAP request for `seq` and returns its response
 	/// receiver.
 	pub fn RegisterPendingDAPRequest(
@@ -18,7 +18,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Registers a pending DAP request for `seq` and returns its response
 	/// receiver.
 	pub async fn RegisterPendingDAPRequest(
@@ -42,6 +42,6 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow,
 	dev_log,
 };

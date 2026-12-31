@@ -43,7 +43,7 @@ pub(in super::super) fn Fn(Line:&str) -> String {
 }
 
 /// Answers the legacy plain forms; `None` for any other form.
-fn Legacy(Request:&Request::Struct) -> Option<String> {
+fn Legacy(Request:&Request::DebugREPLRequestRow) -> Option<String> {
 	match Request.Form.as_str() {
 		"ping" => Some(String::from("ok pong")),
 

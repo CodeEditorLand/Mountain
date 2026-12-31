@@ -1,6 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::ResizeTerminal: resize a terminal
 
-impl Struct {
+impl ServiceTerminalsRow {
 	/// Resizes a terminal through the attached provider.
 	///
 	/// # Errors
@@ -14,7 +14,7 @@ impl Struct {
 		Columns:u16,
 
 		Rows:u16,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		match &self.Provider {
 			Some(Provider) => {
 				Provider.ResizeTerminal(TerminalID, Columns, Rows).await
@@ -27,7 +27,7 @@ impl Struct {
 
 use Common::{
 	Error::Common as Error_Common,
-	Services::Surface::Terminal::Provider::Trait as _,
+	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
 
-use super::super::Struct;
+use super::super::ServiceTerminalsRow;

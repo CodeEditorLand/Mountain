@@ -3,8 +3,8 @@
 /// Maps a terminal shell label to `TerminalShellType`.
 pub(crate) fn Fn(
 	Name:&str,
-) -> Option<Terminal::ShellIntegration::DTO::TerminalShellType::Enum> {
-	use Common::Services::Surface::Terminal::ShellIntegration::DTO::TerminalShellType::Enum as TerminalShellType;
+) -> Option<Terminal::ShellIntegration::DTO::TerminalShellType::DTOTerminalShellType> {
+	use Common::Services::Surface::Terminal::ShellIntegration::DTO::TerminalShellType::DTOTerminalShellType as TerminalShellType;
 
 	match Name.trim().to_ascii_lowercase().as_str() {
 		"" => None,
@@ -37,6 +37,6 @@ use Common::{
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };

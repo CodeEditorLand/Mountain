@@ -25,4 +25,4 @@ fn Fn() {
 	assert_eq!(service.HealthCheckPath, Some("/health".to_string()));
 }
 
-use super::super::Struct as ServiceRegistry;
+use super::super::ServiceRegistryServiceRegistry as ServiceRegistry;

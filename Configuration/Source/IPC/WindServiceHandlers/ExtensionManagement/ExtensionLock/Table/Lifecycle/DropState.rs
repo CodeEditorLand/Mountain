@@ -2,7 +2,7 @@
 
 /// Drop an extension's entry once nothing holds or waits for it.
 pub fn Fn(
-	Entries:&mut bbtree::unsync::BBTreeMap<String, ExtensionState::Struct>,
+	Entries:&mut bbtree::unsync::BBTreeMap<String, ExtensionState::ContractExtensionState>,
 
 	ExtensionID:&str,
 ) {

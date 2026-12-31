@@ -1,6 +1,6 @@
 /// UI state synchronization
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct UIUIStateSynchronization {
 	/// Active editor identifier, if any.
 	pub active_editor:Option<String>,
 
@@ -28,14 +28,14 @@ use tauri::Manager;
 
 use crate::{
 	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 		WindAdvancedSync::UI::{
-			LayoutState::Struct as LayoutState,
-			UIStateSynchronization::Struct as UIStateSynchronization,
-			ViewState::Struct as ViewState,
+			LayoutState::UILayoutState as LayoutState,
+			UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization,
+			ViewState::UIViewState as ViewState,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
 

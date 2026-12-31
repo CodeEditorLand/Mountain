@@ -1,30 +1,30 @@
 //! # WindowDialogs::Dialog::ShowMessageRequest::Severity_Of: severity decoder
 
 /// Decode the severity from an object field or positional index.
-pub(super) fn Fn(Params:&Value) -> Severity::Enum {
+pub(super) fn Fn(Params:&Value) -> Severity::DTOSeverityEnum {
 	match super::super::super::super::Parameters::At::Fn(Params, "severity", 0)
 	{
 		Some(Value::Number(Number)) => {
 			match Number.as_i64() {
-				Some(2) => Severity::Enum::Warning,
+				Some(2) => Severity::DTOSeverityEnum::Warning,
 
-				Some(3) => Severity::Enum::Error,
+				Some(3) => Severity::DTOSeverityEnum::Error,
 
-				_ => Severity::Enum::Info,
+				_ => Severity::DTOSeverityEnum::Info,
 			}
 		},
 
 		Some(Value::String(Text)) => {
 			match Text.as_str() {
-				"warning" | "warn" => Severity::Enum::Warning,
+				"warning" | "warn" => Severity::DTOSeverityEnum::Warning,
 
-				"error" => Severity::Enum::Error,
+				"error" => Severity::DTOSeverityEnum::Error,
 
-				_ => Severity::Enum::Info,
+				_ => Severity::DTOSeverityEnum::Info,
 			}
 		},
 
-		_ => Severity::Enum::Info,
+		_ => Severity::DTOSeverityEnum::Info,
 	}
 }
 

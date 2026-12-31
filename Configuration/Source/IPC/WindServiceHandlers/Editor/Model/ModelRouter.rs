@@ -128,7 +128,7 @@ pub(crate) async fn route(
 					}
 				}
 
-				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("OpenTextDocument:Relayed")))
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("OpenTextDocument:Relayed")))
 			},
 
 			Store::Foundation::Vocabulary::IPC::Model_Update_Content => {
@@ -164,6 +164,6 @@ use crate::{
 			TextfileWrite::Fn as TextfileWrite,
 		},
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

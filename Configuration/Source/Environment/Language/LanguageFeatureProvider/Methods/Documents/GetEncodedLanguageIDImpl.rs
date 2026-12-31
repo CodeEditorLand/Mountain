@@ -10,7 +10,7 @@ impl MountainEnvironment {
 		&self,
 
 		LanguageID:String,
-	) -> Result<u32, Error_Common::Enum> {
+	) -> Result<u32, Error_Common::ErrorCommon> {
 		if let Some(Position) = {
 			let Eliminated:Vec<String> = self
 				.GetLanguages()
@@ -53,7 +53,7 @@ use Common::{
 			TextEdit,
 		},
 		Registry,
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use async_trait::async_trait;

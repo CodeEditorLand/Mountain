@@ -39,7 +39,7 @@ pub(crate) async fn Fn(
 	Command:String,
 
 	Arguments:Value,
-) -> Result<Value, Error_Common::Enum> {
+) -> Result<Value, Error_Common::ErrorCommon> {
 	dev_log!(
 		"exthost",
 		"[DebugProvider] SendCommand for session '{}' (command: '{}', args: \
@@ -78,11 +78,11 @@ pub(crate) async fn Fn(
 
 	match SessionEntry.as_ref() {
 		Some(Entry) => {
-			match Entry.StdinSender.as_ref() {
+			match Entry.Body.StdinSender.Sender() {
 				Some(Sender) => {
 					let Body =
 						serde_json::to_vec(&DAPRequest).map_err(|Error| {
-							Error_Common::Enum::IPCError {
+							Error_Common::ErrorCommon::IPCError {
 								Description:format!(
 									"Failed to serialize DAP request for \
 									 session {}: {}",
@@ -115,7 +115,7 @@ pub(crate) async fn Fn(
 						#[cfg(feature = "ReactorDebug")]
 						Debug.CancelPendingDAPRequest(RequestSeq).await;
 
-						return Err(Error_Common::Enum::IPCError {
+						return Err(Error_Common::ErrorCommon::IPCError {
 							Description:format!(
 								"Adapter stdin channel for session {} closed: \
 								 {}",
@@ -164,7 +164,7 @@ pub(crate) async fn Fn(
 	// No live stdin pipe: route into the owning sidecar.
 	let TargetSidecar = SessionEntry
 		.as_ref()
-		.map(|E| E.SideCarIdentifier.clone())
+		.map(|E| E.Body.SideCarIdentifier.clone())
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
 	// Inline-implementation adapters live inside the ext host. `StartDebugging`
@@ -176,7 +176,7 @@ pub(crate) async fn Fn(
 		.Debug
 		.GetDebugAdapterHandle(&SessionID)
 	{
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
 
 		let SendMethod = format!(
 			"{}$sendDAMessage",
@@ -252,7 +252,7 @@ pub(crate) async fn Fn(
 		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
 
-	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+	let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
 
 	match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 		&IPCProvider,
@@ -290,10 +290,10 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::{
-	Environment::Requires::Trait as _,
+	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
 use serde_json::{Value, json};
 

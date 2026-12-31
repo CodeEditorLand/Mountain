@@ -11,8 +11,8 @@
 
 /// Process-wide Grove service registry keyed by `service_id`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn()
--> &'static Mutex<BBTreeMap<String, Registered::Struct>> {
-	static Services:OnceLock<Mutex<BBTreeMap<String, Registered::Struct>>> =
+-> &'static Mutex<BBTreeMap<String, Registered::LifecycleRegistered>> {
+	static Services:OnceLock<Mutex<BBTreeMap<String, Registered::LifecycleRegistered>>> =
 		OnceLock::new();
 
 	Services.get_or_init(|| Mutex::new(BBTreeMap::new()))

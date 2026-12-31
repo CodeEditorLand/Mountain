@@ -31,5 +31,5 @@ use crate::ApplicationState::State::FeatureState::Editor::Decorations::Decoratio
 		EntryHandle::Handle as EntryHandle,
 		TypeKeyHandle::Handle as TypeKeyHandle,
 	},
-	Struct as DecorationsState,
+	DecorationsDecorationsState as DecorationsState,
 };

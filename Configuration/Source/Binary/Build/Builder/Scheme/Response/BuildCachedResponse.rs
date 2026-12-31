@@ -43,4 +43,4 @@ pub(crate) fn Fn(entry:CacheEntry) -> Response<Vec<u8>> {
 use tauri::http::response::{Builder, Response};
 
 use super::BuildErrorResponse;
-use crate::Binary::Build::Builder::Scheme::Cache::CacheEntry::Struct as CacheEntry;
+use crate::Binary::Build::Builder::Scheme::Cache::CacheEntry::CacheCacheEntry as CacheEntry;

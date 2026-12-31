@@ -3,7 +3,7 @@
 /// One matched regex capture group within the preview line.
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
+pub(crate) struct TypesCaptureGroupRowType {
 	/// 1-based capture group index (group 0 is the whole match and stays in
 	/// `columns`).
 	pub(crate) index:usize,
@@ -21,7 +21,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::{Captures as _, Matcher};

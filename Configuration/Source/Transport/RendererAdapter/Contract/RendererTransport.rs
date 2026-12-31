@@ -11,7 +11,7 @@
 //! - Two methods only: dispatch handle lookup and event emission.
 
 /// The renderer link: one dispatch handle and one event sink.
-pub trait Trait: Send + Sync {
+pub trait ContractRendererTransport: Send + Sync {
 	/// Tauri handle owning the managed `ApplicationRunTime`; `None` when the
 	/// transport has no Tauri host.
 	fn Application_Handle(&self) -> Option<AppHandle>;

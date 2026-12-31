@@ -1,6 +1,6 @@
 //! # LibraryMountain::VSCode::platform/contextkey/common/contextkey/ContextKeyExpr::deserialize::Parse::Parser::ParsePrimary: primary expression
 
-impl Struct {
+impl ParseParser {
 	/// `primary := '(' orExpr ')' | 'true' | 'false' | key (operator operand)?`
 	///
 	/// Mirrors VS Code's `Parser._primary`: unquoted `key == true` /
@@ -204,9 +204,9 @@ impl Struct {
 
 use super::{
 	super::super::Contract::{
-		CompareOperator::Enum as CompareOperator,
-		Token::Enum as Token,
-		WhenExpression::Enum as WhenExpression,
+		CompareOperator::ContractCompareOperator as CompareOperator,
+		Token::ContractTokenEnum as Token,
+		WhenExpression::ContractWhenExpression as WhenExpression,
 	},
-	Struct,
+	ParseParser,
 };

@@ -91,6 +91,6 @@ use crate::{
 		Native::FileSystem::Native::File::FileRenameNative,
 		Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

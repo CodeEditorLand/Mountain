@@ -11,11 +11,7 @@ fn Fn() {
 	assert!(State.GetAllKeybindings().is_empty());
 
 	assert_eq!(
-		State.GetResolvedCache(&ResolvedKeybindingStamp {
-			Revision:0,
-			Modified:None,
-			Length:0
-		}),
+		State.GetResolvedCache(&ResolvedKeybindingStamp::New(0, None, 0)),
 		None
 	);
 
@@ -134,43 +130,30 @@ fn Fn() {
 
 		// Resolved cache: a stamp matches only when revision, modified time and
 		// length all match; setting the cache does not bump the revision.
-		let Stamp = ResolvedKeybindingStamp {
-			Revision:State.GetRevision(),
-			Modified:None,
-			Length:0,
-		};
+		let Stamp = ResolvedKeybindingStamp::New(State.GetRevision(), None, 0);
 
 		assert_eq!(State.GetResolvedCache(&Stamp), None);
 
 		let Rules = serde_json::json!([{ "command":"cmd.a", "key":"ctrl+z" }]);
 
-		State.SetResolvedCache(Stamp, Rules.clone()).await;
+		State.SetResolvedCache(Stamp.clone(), Rules.clone()).await;
 
 		assert_eq!(State.GetRevision(), 5);
 
 		assert_eq!(State.GetResolvedCache(&Stamp), Some(Rules.clone()));
 
 		assert_eq!(
-			State.GetResolvedCache(&ResolvedKeybindingStamp {
-				Revision:Stamp.Revision + 1,
-				..Stamp
-			}),
+			State.GetResolvedCache(&ResolvedKeybindingStamp::New(Stamp.Body.Revision + 1, Stamp.Body.Modified.clone(), Stamp.Body.Length)),
 			None
 		);
 
 		assert_eq!(
-			State.GetResolvedCache(&ResolvedKeybindingStamp {
-				Length:Stamp.Length + 1,
-				..Stamp
-			}),
+			State.GetResolvedCache(&ResolvedKeybindingStamp::New(Stamp.Body.Revision, Stamp.Body.Modified.clone(), Stamp.Body.Length + 1)),
 			None
 		);
 
 		assert_eq!(
-			State.GetResolvedCache(&ResolvedKeybindingStamp {
-				Modified:Some(std::time::SystemTime::UNIX_EPOCH),
-				..Stamp
-			}),
+			State.GetResolvedCache(&ResolvedKeybindingStamp::New(Stamp.Body.Revision, Some(std::time::SystemTime::UNIX_EPOCH), Stamp.Body.Length)),
 			None
 		);
 
@@ -188,13 +171,13 @@ fn Fn() {
 		assert_eq!(State.GetResolvedCache(&Stamp), Some(Rules.clone()));
 
 		let NextStamp =
-			ResolvedKeybindingStamp { Revision:6, Modified:None, Length:0 };
+			ResolvedKeybindingStamp::New(6, None, 0);
 
 		assert_eq!(State.GetResolvedCache(&NextStamp), None);
 
 		let NextRules = serde_json::json!([]);
 
-		State.SetResolvedCache(NextStamp, NextRules.clone()).await;
+		State.SetResolvedCache(NextStamp.clone(), NextRules.clone()).await;
 
 		assert_eq!(State.GetResolvedCache(&NextStamp), Some(NextRules));
 
@@ -205,6 +188,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
-	KeybindingState::Struct as KeybindingState,
-	ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	KeybindingState::KeybindingsKeybindingStateRow as KeybindingState,
+	ResolvedKeybindingStamp,
 };

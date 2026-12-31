@@ -4,7 +4,7 @@
 /// session/stack item, console buffers and configuration caches.
 #[cfg(not(feature = "ReactorDebug"))]
 #[derive(Clone)]
-pub struct Struct {
+pub struct DebugDebugStateRow {
 	/// Debug configuration providers organized by debug type.
 	pub DebugConfigurationProviders:
 		Arc<BBTreeMap<String, DebugConfigurationProviderRegistration>>,
@@ -86,7 +86,7 @@ pub struct Struct {
 /// `Reactor::Latest`; writers are async typed commands.
 #[cfg(feature = "ReactorDebug")]
 #[derive(Clone)]
-pub struct Struct {
+pub struct DebugDebugStateRow {
 	/// Handle to the session/breakpoint/console reactor.
 	pub Sessions:super::Reactor::SessionHandle::Handle,
 
@@ -189,10 +189,10 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		BreakpointEntry::Struct as BreakpointEntry,
-		DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
-		DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration,
-		DebugSessionEntry::Struct as DebugSessionEntry,
+		BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+		DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
+		DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
+		DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
 	},
 	dev_log,
 };

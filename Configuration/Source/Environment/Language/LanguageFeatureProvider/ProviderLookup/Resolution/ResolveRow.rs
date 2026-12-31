@@ -1,35 +1,19 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveRow: leaf
 
-/// Resolves a surface row, preferring the authored `Override` table when
-/// `Surface_Override` is enabled and falling back to the generated table.
+/// Resolves a canonical surface row, preferring the authored `Override` layer when
+/// `Surface_Override` is enabled and falling back to the generated layer.
 #[cfg(feature = "Surface_Generated")]
-pub fn Fn(Surface:&str) -> Option<Resolution> {
+pub fn Fn(Surface:&str) -> Option<&'static Common::Notice::SurfaceDescriptor> {
 	#[cfg(feature = "Surface_Override")]
 	if let Some(Row) = crate::TileSet::Query::Find::Fn::<
-		crate::TileSet::Override::Struct,
+		crate::TileSet::Override::TileSetOverride,
 	>(Surface)
 	{
-		return Some(Resolution {
-			Surface:Row.Surface,
-			Tile:Row.Tile,
-			Match:Row.Match,
-			Provider:Row.Provider,
-			State:Row.State,
-		});
+		return Some(*Row);
 	}
 
-	crate::TileSet::Query::Find::Fn::<crate::TileSet::Generated::Struct>(
-		Surface,
-	)
-	.map(|Row| {
-		Resolution {
-			Surface:Row.Surface,
-			Tile:Row.Tile,
-			Match:Row.Match,
-			Provider:Row.Provider,
-			State:Row.State,
-		}
-	})
+	crate::TileSet::Query::Find::Fn::<crate::TileSet::Generated::TileSetGenerated>(Surface)
+		.map(|Row| *Row)
 }
 
 
@@ -40,8 +24,7 @@ use Common::{
 use url::Url;
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
-use super::Resolution::Struct as Resolution;

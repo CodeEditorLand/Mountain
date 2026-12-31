@@ -54,7 +54,7 @@ fn Fn() {
 	}
 
 	// Table lengths agree with the generated constants and the case stream.
-	let mut Row_Count = crate::EffectClaims::Rows.len();
+	let mut Row_Count = crate::EffectClaims::All().len();
 
 	#[cfg(feature = "Surface_Generated")]
 	{
@@ -78,7 +78,7 @@ fn Fn() {
 
 	assert_eq!(Cases.len(), Row_Count);
 
-	assert!(!crate::EffectClaims::Rows.is_empty());
+	assert!(!crate::EffectClaims::All().is_empty());
 
 	#[cfg(feature = "ReactorCommands")]
 	assert!(Support::Descriptor_Count() > 0);
@@ -147,7 +147,11 @@ fn Fn() {
 	// Rest effect claims: one legacy track candidate, owner = first domain.
 	let mut Claim_Owners:BBTreeMap<&'static str, &'static str> = BBTreeMap::new();
 
-	for &(Domain, Method, _) in crate::EffectClaims::Rows {
+	for &Row in crate::EffectClaims::All() {
+		let (Method, _) = crate::EffectClaims::Method_Of(Row);
+
+		let Domain = crate::EffectClaims::Domain_Of(Row);
+
 		Claim_Owners.entry(Method).or_insert(Domain);
 	}
 
@@ -304,7 +308,7 @@ fn Fn() {
 
 	#[cfg(feature = "ReactorCommands")]
 	{
-		use crate::IPC::ReactorCommands::Descriptor::All;
+		use crate::IPC::CommandDescriptor::All::File as All;
 
 		for Descriptor in All::Fn() {
 			let Entry =

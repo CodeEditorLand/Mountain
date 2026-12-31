@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Contract::ImplFileSystemProvider: leaf
 
 #[async_trait]
-impl FileSystem::Provider::Trait for MountainEnvironment {
+impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	/// Records the extension provider for `Scheme` in the registry.
 	async fn RegisterFileSystemProvider(
 		&self,
@@ -13,7 +13,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 
 		Options:Option<Value>,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let OptionsValue = Options.unwrap_or(Value::Null);
 
 		let mut Capabilities = OptionsValue
@@ -58,7 +58,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		)
 		.map(|_| ())
 		.map_err(|Reason| {
-			Error_Common::Enum::InvalidArgument {
+			Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"Scheme".to_string(),
 
 				Reason,
@@ -71,14 +71,14 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		&self,
 
 		Scheme:String,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let _ = Registry::Lookup::UnregisterByScheme::Fn(&Scheme);
 
 		Ok(())
 	}
 
 	/// Reads the resource at `URI`, bridging non-`file` schemes.
-	async fn ReadFile(&self, URI:Url) -> Result<Vec<u8>, Error_Common::Enum> {
+	async fn ReadFile(&self, URI:Url) -> Result<Vec<u8>, Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
 			return ReadOperations::ReadFileImpl::Fn(
 				self,
@@ -104,7 +104,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		Content:Vec<u8>,
 
 		Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
 			return WriteOperations::WriteFileImpl::Fn(
 				self,
@@ -133,7 +133,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Returns metadata for `URI`, bridging non-`file` schemes.
-	async fn Stat(&self, URI:Url) -> Result<Stat::Struct, Error_Common::Enum> {
+	async fn Stat(&self, URI:Url) -> Result<Stat::DTOStat, Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
 			return ReadOperations::StatFileImpl::Fn(
 				self,
@@ -156,7 +156,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		&self,
 
 		URI:Url,
-	) -> Result<Vec<(String, u8)>, Error_Common::Enum> {
+	) -> Result<Vec<(String, u8)>, Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
 			return Ok(ReadOperations::ReadDirectoryImpl::Fn(
 				self,
@@ -177,7 +177,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Creates the directory at `URI`, creating ancestors.
-	async fn CreateDirectory(&self, URI:Url) -> Result<(), Error_Common::Enum> {
+	async fn CreateDirectory(&self, URI:Url) -> Result<(), Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
 			return WriteOperations::CreateDirectoryImpl::Fn(
 				self,
@@ -203,7 +203,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		URI:Url,
 
 		Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Recursive =
 			Options.get("recursive").and_then(Value::as_bool).unwrap_or(true);
 
@@ -238,7 +238,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		Target:Url,
 
 		Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Overwrite =
 			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
 
@@ -285,7 +285,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		Target:Url,
 
 		Options:Value,
-	) -> Result<(), Error_Common::Enum> {
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Overwrite =
 			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
 

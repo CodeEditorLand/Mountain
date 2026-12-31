@@ -8,8 +8,8 @@
 //!
 //! - Adds no behavior; the capability methods live in `ImplHas`.
 
-impl Environment::Trait for Struct {}
+impl Environment::RuntimeEnvironment for RunTimeApplicationRunTime {}
 
 use Common::Environment;
 
-use super::Struct;
+use super::RunTimeApplicationRunTime;

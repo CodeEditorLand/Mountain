@@ -1,6 +1,6 @@
 /// Natural-language support configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(in crate::IPC::WindServiceAdapters) struct Struct {
+pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationNLSConfiguration {
 	/// Localized message table.
 	pub messages:BBTreeMap<String, String>,
 
@@ -15,6 +15,6 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::NLSConfiguration::Struct as NLSConfiguration;
+use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::NLSConfiguration::MountainSandboxConfigurationNLSConfiguration as NLSConfiguration;
 
 use bbtree::unsync::BBTreeMap;

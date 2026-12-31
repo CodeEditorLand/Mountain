@@ -14,6 +14,6 @@ use super::{
 		Put::Fn as Put,
 	},
 	Cache::Fn as Cache,
-	Entry::Struct as Entry,
+	Entry::StateEntryRowType as Entry,
 };
 

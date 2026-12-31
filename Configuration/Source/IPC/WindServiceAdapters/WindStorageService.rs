@@ -23,10 +23,10 @@ pub mod Get;
 pub mod Set;
 
 /// Wind-shaped storage service backed by a storage provider.
-pub struct Struct {
+pub struct WindServiceAdaptersWindStorageService {
 	/// Storage provider used for workspace-scope reads and writes.
 	pub(in crate::IPC::WindServiceAdapters) provider:
-		Arc<dyn Storage::Provider::Trait>,
+		Arc<dyn Storage::Provider::StorageProviderTrait>,
 }
 
 use std::sync::Arc;
@@ -34,5 +34,5 @@ use std::sync::Arc;
 use Common::{
 	Error::Common as Error_Common,
 	Storage,
-	Storage::Provider::Trait as _,
+	Storage::Provider::StorageProviderTrait as _,
 };

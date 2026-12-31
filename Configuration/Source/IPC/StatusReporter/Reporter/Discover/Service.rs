@@ -29,7 +29,7 @@
 ///
 /// # Errors
 /// Never returns `Err`; the `Result` matches the periodic-loop call shape.
-pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
+pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<Vec<ServiceInfo>, String> {
 	dev_log!("lifecycle", "Starting service discovery");
 
 	let mut Services = Vec::new();
@@ -141,10 +141,10 @@ use tauri::Emitter;
 
 use crate::{
 	IPC::StatusReporter::{
-		Reporter::Struct,
-		ServiceInfo::Struct as ServiceInfo,
-		ServiceMetrics::Struct as ServiceMetrics,
-		ServiceStatus::Enum as ServiceStatus,
+		Reporter::StatusReporterReporter,
+		ServiceInfo::HealthServiceInfoRow as ServiceInfo,
+		ServiceMetrics::HealthServiceMetrics as ServiceMetrics,
+		ServiceStatus::HealthServiceStatus as ServiceStatus,
 	},
 	dev_log,
 };

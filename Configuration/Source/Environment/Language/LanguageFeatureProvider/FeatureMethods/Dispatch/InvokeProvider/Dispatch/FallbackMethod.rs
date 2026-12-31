@@ -3,51 +3,51 @@
 /// Exact `ExtHostLanguageFeaturesShape` method for each single-method provider
 /// kind, mirroring the generated generated `Provide_Methods` table so the
 /// fallback stays vanilla even when the generated table is not compiled in.
-pub(crate) fn Fn(ProviderKind:ProviderType::Enum) -> Option<&'static str> {
+pub(crate) fn Fn(ProviderKind:ProviderType::DTOProviderType) -> Option<&'static str> {
 	Some(match ProviderKind {
-		ProviderType::Enum::Completion => "$provideCompletionItems",
-		ProviderType::Enum::Hover => "$provideHover",
-		ProviderType::Enum::SignatureHelp => "$provideSignatureHelp",
-		ProviderType::Enum::Definition => "$provideDefinition",
-		ProviderType::Enum::TypeDefinition => "$provideTypeDefinition",
-		ProviderType::Enum::Implementation => "$provideImplementation",
-		ProviderType::Enum::References => "$provideReferences",
-		ProviderType::Enum::DocumentHighlight => "$provideDocumentHighlights",
-		ProviderType::Enum::DocumentSymbol => "$provideDocumentSymbols",
-		ProviderType::Enum::WorkspaceSymbol => "$provideWorkspaceSymbols",
-		ProviderType::Enum::CodeAction => "$provideCodeActions",
-		ProviderType::Enum::CodeLens => "$provideCodeLenses",
-		ProviderType::Enum::DocumentFormatting => {
+		ProviderType::DTOProviderType::Completion => "$provideCompletionItems",
+		ProviderType::DTOProviderType::Hover => "$provideHover",
+		ProviderType::DTOProviderType::SignatureHelp => "$provideSignatureHelp",
+		ProviderType::DTOProviderType::Definition => "$provideDefinition",
+		ProviderType::DTOProviderType::TypeDefinition => "$provideTypeDefinition",
+		ProviderType::DTOProviderType::Implementation => "$provideImplementation",
+		ProviderType::DTOProviderType::References => "$provideReferences",
+		ProviderType::DTOProviderType::DocumentHighlight => "$provideDocumentHighlights",
+		ProviderType::DTOProviderType::DocumentSymbol => "$provideDocumentSymbols",
+		ProviderType::DTOProviderType::WorkspaceSymbol => "$provideWorkspaceSymbols",
+		ProviderType::DTOProviderType::CodeAction => "$provideCodeActions",
+		ProviderType::DTOProviderType::CodeLens => "$provideCodeLenses",
+		ProviderType::DTOProviderType::DocumentFormatting => {
 			"$provideDocumentFormattingEdits"
 		},
-		ProviderType::Enum::DocumentRangeFormatting => {
+		ProviderType::DTOProviderType::DocumentRangeFormatting => {
 			"$provideDocumentRangeFormattingEdits"
 		},
-		ProviderType::Enum::OnTypeFormatting => "$provideOnTypeFormattingEdits",
-		ProviderType::Enum::Rename => "$provideRenameEdits",
-		ProviderType::Enum::DocumentLink => "$provideDocumentLinks",
-		ProviderType::Enum::Color => "$provideDocumentColors",
-		ProviderType::Enum::FoldingRange => "$provideFoldingRanges",
-		ProviderType::Enum::Declaration => "$provideDeclaration",
-		ProviderType::Enum::SelectionRange => "$provideSelectionRanges",
-		ProviderType::Enum::InlayHint => "$provideInlayHints",
-		ProviderType::Enum::SemanticTokens => "$provideDocumentSemanticTokens",
-		ProviderType::Enum::DocumentRangeSemanticTokens => {
+		ProviderType::DTOProviderType::OnTypeFormatting => "$provideOnTypeFormattingEdits",
+		ProviderType::DTOProviderType::Rename => "$provideRenameEdits",
+		ProviderType::DTOProviderType::DocumentLink => "$provideDocumentLinks",
+		ProviderType::DTOProviderType::Color => "$provideDocumentColors",
+		ProviderType::DTOProviderType::FoldingRange => "$provideFoldingRanges",
+		ProviderType::DTOProviderType::Declaration => "$provideDeclaration",
+		ProviderType::DTOProviderType::SelectionRange => "$provideSelectionRanges",
+		ProviderType::DTOProviderType::InlayHint => "$provideInlayHints",
+		ProviderType::DTOProviderType::SemanticTokens => "$provideDocumentSemanticTokens",
+		ProviderType::DTOProviderType::DocumentRangeSemanticTokens => {
 			"$provideDocumentRangeSemanticTokens"
 		},
-		ProviderType::Enum::LinkedEditingRange => "$provideLinkedEditingRanges",
-		ProviderType::Enum::EvaluatableExpression => {
+		ProviderType::DTOProviderType::LinkedEditingRange => "$provideLinkedEditingRanges",
+		ProviderType::DTOProviderType::EvaluatableExpression => {
 			"$provideEvaluatableExpression"
 		},
-		ProviderType::Enum::InlineValues => "$provideInlineValues",
-		ProviderType::Enum::DocumentPasteEdit => "$providePasteEdits",
-		ProviderType::Enum::DocumentDropEdit => "$provideDocumentOnDropEdits",
-		ProviderType::Enum::InlineCompletion => "$provideInlineCompletions",
-		ProviderType::Enum::MultiDocumentHighlight => {
+		ProviderType::DTOProviderType::InlineValues => "$provideInlineValues",
+		ProviderType::DTOProviderType::DocumentPasteEdit => "$providePasteEdits",
+		ProviderType::DTOProviderType::DocumentDropEdit => "$provideDocumentOnDropEdits",
+		ProviderType::DTOProviderType::InlineCompletion => "$provideInlineCompletions",
+		ProviderType::DTOProviderType::MultiDocumentHighlight => {
 			"$provideMultiDocumentHighlights"
 		},
-		ProviderType::Enum::NewSymbolNames => "$provideNewSymbolNames",
-		ProviderType::Enum::StructuralDiff => "$provideStructuralDiff",
+		ProviderType::DTOProviderType::NewSymbolNames => "$provideNewSymbolNames",
+		ProviderType::DTOProviderType::StructuralDiff => "$provideStructuralDiff",
 		_ => return None,
 	})
 }
@@ -62,11 +62,11 @@ use serde_json::{Value, json};
 use tokio::sync::watch;
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 };
 
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };

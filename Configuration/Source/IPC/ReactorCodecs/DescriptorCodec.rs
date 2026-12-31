@@ -4,8 +4,8 @@
 //!
 //! - `For(wire)` derives a codec for one compiled command descriptor and
 //!   returns `None` for an unsupported wire. It searches the
-//!   `ReactorCommands::Descriptor::All::Fn()` table when `ReactorCommands` is
-//!   enabled and the `ReactorDomainCommands::Descriptor::All::Fn()` table when
+//!   `CommandDescriptor::All::File::Fn()` table when `ReactorCommands` is
+//!   enabled and the `CommandDescriptor::All::Domain::Fn()` table when
 //!   `ReactorDomainCommands` is enabled. `All()` derives one codec per row of
 //!   every enabled table and returns them in ascending wire order: 12 file rows
 //!   with `ReactorCommands` alone, 161 domain rows with `ReactorDomainCommands`
@@ -24,11 +24,10 @@
 //! - `Validate_Args_With(args, mode)` selects the validation posture:
 //!   `Validation::Strict` is exactly `Validate_Args`; `Validation::Decode`
 //!   additionally accepts any value for an optional boolean argument because
-//!   `ReactorCommands::Decode::DecodeArg` coerces a present non-boolean
+//!   `CommandRuntime::Decode::DecodeArg` coerces a present non-boolean
 //!   optional flag to `false`. `Validate_Args_For_Decode` is the
 //!   `Validation::Decode` convenience used by
-//!   `ReactorCommands::Decode::Validate` and
-//!   `ReactorDomainCommands::Decode::Validate`.
+//!   `CommandRuntime::Decode::Validate` (one adapter for both descriptor slices).
 //! - `Validate_Result` accepts every JSON value because descriptor result
 //!   layouts are human-readable metadata, not machine schemas.
 //!
@@ -42,8 +41,8 @@
 //! - Strict validation rejects an optional `bool` field with a non-boolean
 //!   value, while `DecodeArg` coerces it to `false`; use `Validation::Decode` /
 //!   `Validate_Args_For_Decode` for wire arguments.
-//! - `ReactorCommands::Decode::Fn::Fn` and
-//!   `ReactorDomainCommands::Decode::Fn::Fn` run `Validation::Decode` only
+//! - `CommandRuntime::Decode::Fn::Fn::<Slice::File>` and
+//!   `CommandRuntime::Decode::Fn::Fn::<Slice::Domain>` run `Validation::Decode` only
 //!   after the manual decode succeeds, so existing error strings are never
 //!   rewritten and validation can only reject input the manual decoder accepted
 //!   (a drift guard, not a second decoder).
@@ -51,7 +50,7 @@
 use serde_json::Value;
 use Reactor::Codec::{CodecError, Shape};
 
-use super::{DescriptorArg, DescriptorArgSource};
+use super::{DescriptorArgument, DescriptorArgumentSource};
 
 /// Validation posture for [`DescriptorCodec::Validate_Args_With`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,7 +71,7 @@ pub struct DescriptorCodec {
 	pub wire:String,
 
 	/// Declared arguments in descriptor order.
-	pub args:Vec<DescriptorArg>,
+	pub args:Vec<DescriptorArgument>,
 
 	/// Result shape; always `Shape::Any` for descriptor codecs.
 	pub result:Shape,
@@ -87,14 +86,14 @@ impl DescriptorCodec {
 	pub fn For(Wire:&str) -> Option<Self> {
 		#[cfg(feature = "ReactorCommands")]
 		if let Some(Command) =
-			crate::IPC::ReactorCommands::Descriptor::Find::Fn(Wire)
+			crate::IPC::CommandDescriptor::Find::Fn(Wire)
 		{
 			return Some(Self::From_Descriptor(Command));
 		}
 
 		#[cfg(feature = "ReactorDomainCommands")]
 		if let Some(Command) =
-			crate::IPC::ReactorDomainCommands::Descriptor::Find::Fn(Wire)
+			crate::IPC::CommandDescriptor::Find::Fn(Wire)
 		{
 			return Some(Self::From_Domain_Descriptor(Command));
 		}
@@ -120,14 +119,14 @@ impl DescriptorCodec {
 
 			#[cfg(feature = "ReactorCommands")]
 			Codecs.extend(
-				crate::IPC::ReactorCommands::Descriptor::All::Fn()
+				crate::IPC::CommandDescriptor::All::File::Fn()
 					.iter()
 					.map(Self::From_Descriptor),
 			);
 
 			#[cfg(feature = "ReactorDomainCommands")]
 			Codecs.extend(
-				crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+				crate::IPC::CommandDescriptor::All::Domain::Fn()
 					.iter()
 					.map(Self::From_Domain_Descriptor),
 			);
@@ -149,20 +148,20 @@ impl DescriptorCodec {
 	/// Derive a codec from one static command descriptor row.
 	#[cfg(feature = "ReactorCommands")]
 	pub fn From_Descriptor(
-		Command:&'static crate::IPC::ReactorCommands::Descriptor::CommandDescriptor::Struct,
+		Command:&'static crate::IPC::CommandDescriptor::CommandDescriptor::CommandDescriptor,
 	) -> Self {
-		let Args:Vec<DescriptorArg> = Command
+		let Args:Vec<DescriptorArgument> = Command
 			.args
 			.iter()
 			.map(|Spec| {
-				DescriptorArg {
+				DescriptorArgument {
 					name:Spec.name.to_string(),
 
 					shape:super::Shape_For_ArgKind(Spec.kind),
 
 					required:Spec.required,
 
-					source:DescriptorArgSource::From_ArgSource(Spec.source),
+					source:DescriptorArgumentSource::From_ArgSource(Spec.source),
 				}
 			})
 			.collect();
@@ -173,20 +172,20 @@ impl DescriptorCodec {
 	/// Derive a codec from one static domain command descriptor row.
 	#[cfg(feature = "ReactorDomainCommands")]
 	pub fn From_Domain_Descriptor(
-		Command:&'static crate::IPC::ReactorDomainCommands::Descriptor::CommandDescriptor::Struct,
+		Command:&'static crate::IPC::CommandDescriptor::CommandDescriptor::CommandDescriptor,
 	) -> Self {
-		let Args:Vec<DescriptorArg> = Command
+		let Args:Vec<DescriptorArgument> = Command
 			.args
 			.iter()
 			.map(|Spec| {
-				DescriptorArg {
+				DescriptorArgument {
 					name:Spec.name.to_string(),
 
 					shape:super::Shape_For_Domain_ArgKind(Spec.kind),
 
 					required:Spec.required,
 
-					source:DescriptorArgSource::From_Domain_ArgSource(
+					source:DescriptorArgumentSource::From_Domain_ArgSource(
 						Spec.source,
 					),
 				}
@@ -200,7 +199,7 @@ impl DescriptorCodec {
 	#[cfg(any(feature = "ReactorCommands", feature = "ReactorDomainCommands"))]
 	fn From_Args(
 		Wire:&str,
-		Args:Vec<DescriptorArg>,
+		Args:Vec<DescriptorArgument>,
 		Result_Layout:&str,
 	) -> Self {
 		Self {
@@ -229,14 +228,14 @@ impl DescriptorCodec {
 	) -> Result<(), CodecError> {
 		for Arg in &self.args {
 			let (Path, Found):(Vec<String>, Option<&Value>) = match Arg.source {
-				DescriptorArgSource::Positional(Index) => {
+				DescriptorArgumentSource::Positional(Index) => {
 					(
 						vec!["args".to_string(), format!("[{Index}]")],
 						Args.get(Index),
 					)
 				},
 
-				DescriptorArgSource::Named(Key) => {
+				DescriptorArgumentSource::Named(Key) => {
 					(
 						vec![
 							"args".to_string(),
@@ -249,7 +248,7 @@ impl DescriptorCodec {
 					)
 				},
 
-				DescriptorArgSource::Field { index, key } => {
+				DescriptorArgumentSource::Field { index, key } => {
 					(
 						vec![
 							"args".to_string(),

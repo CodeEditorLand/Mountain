@@ -3,11 +3,11 @@
 /// Calls `ExtHostURIOpeners$canOpenUri` for one candidate and normalizes the
 /// numeric-or-object reply.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) async fn Fn(
-	Candidate:&OpenerCandidate::Struct,
+	Candidate:&OpenerCandidate::ContractOpenerCandidate,
 
 	URI:&str,
-) -> OpenerEvaluation::Struct {
-	let mut Evaluation = OpenerEvaluation::Struct {
+) -> OpenerEvaluation::ContractOpenerEvaluation {
+	let mut Evaluation = OpenerEvaluation::ContractOpenerEvaluation {
 		OpenerID:Candidate.OpenerID.clone(),
 
 		ExtensionID:Candidate.ExtensionID.clone(),

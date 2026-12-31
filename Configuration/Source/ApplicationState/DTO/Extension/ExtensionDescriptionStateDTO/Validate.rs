@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Validate: Validate
 
-impl Struct {
+impl ExtensionExtensionDescriptionStateDTO {
 	/// Validates the extension description data.
 	///
 	/// # Errors
@@ -54,7 +54,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::{
-	Struct,
+	ExtensionExtensionDescriptionStateDTO,
 	Support::{
 		MaxActivationEvents::Const as MaxActivationEvents,
 		MaxExtensionNameLength::Const as MaxExtensionNameLength,

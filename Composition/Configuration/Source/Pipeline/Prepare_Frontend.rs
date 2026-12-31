@@ -11,7 +11,7 @@ pub fn Fn(Root:&Path) -> Result<(), String> {
 
 use std::path::{Path, PathBuf};
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use crate::{
 	Config::{Cfg::Fn as EmitCfgFlags, Environment::Fn as PrewarmEnvironment},

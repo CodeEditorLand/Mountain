@@ -40,11 +40,11 @@ pub(crate) async fn Fn(
 	ranges_dto:Value,
 
 	options_dto:Value,
-) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
+) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
 	let Some(response) =
 		super::super::super::super::Forward::Request_Method::Fn(
 			Environment,
-			ProviderType::Enum::DocumentRangeFormatting,
+			ProviderType::DTOProviderType::DocumentRangeFormatting,
 			&document_uri,
 			"$provideDocumentRangesFormattingEdits",
 			vec![
@@ -60,7 +60,7 @@ pub(crate) async fn Fn(
 
 	super::super::super::super::Wire::TextEdits::Fn(&response)
 		.ok_or_else(|| {
-			Error_Common::Enum::SerializationError {
+			Error_Common::ErrorCommon::SerializationError {
 				Description:"Failed to map extHost TextEdit DTOs into \
 			 Vec<TextEdit::Struct>"
 					.to_string(),

@@ -9,6 +9,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 use std::sync::Mutex;
 
 use super::{
-	ProviderWatch::Struct as ProviderWatch,
+	ProviderWatch::ProviderProviderWatch as ProviderWatch,
 	ProviderWatches::Static as ProviderWatches,
 };

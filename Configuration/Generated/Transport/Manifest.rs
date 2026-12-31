@@ -7,13 +7,16 @@
 //!   `Strings` pool across both tables with `u16` string indices, Copy
 //!   vocabulary enums and flat index lists for `Transports`, `Methods` and
 //!   `Events`.
+//! - `EntryRow` and `ChannelRow` alias the canonical
+//!   `Common::Transport::Manifest::Entry::EntryRow` and `ChannelRow` Container rows
+//!   (`NoticeID` plus typed Body).
 //! - `Entries()` returns every generated
-//!   `Common::Transport::Manifest::Entry::Entry` row, in declaration order:
+//!   `EntryRow` Container row, in declaration order:
 //!   IPC channels, handler-only routes, Sky events, reverse routes and derived
 //!   ExtHostRPC protocol dispatches, built one row at a time from
 //!   `ENTRY_COLUMNS` by the Common compact builder.
 //! - `Channels()` returns every generated
-//!   `Common::Transport::Manifest::Entry::Channel` row: IPC prefix channels,
+//!   `ChannelRow` Container row: IPC prefix channels,
 //!   the reverse duplex channel and the ExtHostRPC shape channels, built one
 //!   row at a time from `CHANNEL_COLUMNS` by the Common compact builder.
 //! - `ENTRY_COUNT` and `CHANNEL_COUNT` are the row counts.
@@ -25,8 +28,8 @@
 //! ## Limits
 //!
 //! - The columns are static data; `Entries()` and `Channels()` still allocate
-//!   the owned rows because `Entry::Transports`, `Channel::Methods` and
-//!   `Channel::Events` are owned vectors and cannot be built in a const
+//!   the owned rows because `EntryRow.Body.Transports`, `ChannelRow.Body.Methods` and
+//!   `ChannelRow.Body.Events` are owned vectors and cannot be built in a const
 //!   initialiser.
 //! - Source rows that are not manifest rows stay in Maintain's
 //!   `DeriveTransport::Transport::Project::Model::Classified` as generation-time
@@ -27478,12 +27481,16 @@ pub const CHANNEL_COLUMNS: ChannelColumns = ChannelColumns {
         6948, 6948, 6948, 6948, 6948, 6948, 6948,
     ],
 };
-/// Every generated manifest entry, in declaration order.
-pub fn Entries() -> Vec<Entry> {
+/// Canonical Container row alias for one generated manifest entry.
+pub type EntryRow = Common::Transport::Manifest::Entry::EntryRow;
+/// Canonical Container row alias for one generated manifest channel.
+pub type ChannelRow = Common::Transport::Manifest::Entry::ChannelRow;
+/// Every generated manifest entry Container row, in declaration order.
+pub fn Entries() -> Vec<EntryRow> {
     CompactBuild::Entries::Fn(&ENTRY_COLUMNS)
 }
-/// Every generated manifest channel, in declaration order.
-pub fn Channels() -> Vec<Channel> {
+/// Every generated manifest channel Container row, in declaration order.
+pub fn Channels() -> Vec<ChannelRow> {
     CompactBuild::Channels::Fn(&CHANNEL_COLUMNS)
 }
 /// The validated manifest catalog.
@@ -27494,11 +27501,11 @@ pub fn Channels() -> Vec<Channel> {
 pub fn Catalog() -> Result<LookupCatalog, String> {
     LookupCatalog::New(Entries(), Channels())
 }
-use Common::IPC::Channel::Priority::Enum as Priority;
+use Common::IPC::Channel::Priority::ChannelPriorityEnum as Priority;
 use Common::Transport::Manifest::Entry::Compact::Build as CompactBuild;
-use Common::Transport::Manifest::Entry::Compact::Columns::Channel::Struct as ChannelColumns;
-use Common::Transport::Manifest::Entry::Compact::Columns::Entry::Struct as EntryColumns;
+use Common::Transport::Manifest::Entry::Compact::Columns::Channel::ColumnsChannelRow as ChannelColumns;
+use Common::Transport::Manifest::Entry::Compact::Columns::Entry::ColumnsEntryRow as EntryColumns;
 use Common::Transport::Manifest::Entry::{
-    Channel, ChannelKind, Direction, Entry, Kind, Plane, ShapeSource, Wire,
+    ChannelKind, Direction, Kind, Plane, ShapeSource, Wire,
 };
 use Common::Transport::Manifest::Lookup::Catalog as LookupCatalog;

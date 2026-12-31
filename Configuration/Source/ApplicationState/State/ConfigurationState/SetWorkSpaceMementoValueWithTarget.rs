@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetWorkSpaceMementoValueWithTarget: SetWorkSpaceMementoValueWithTarget
 
-impl Struct {
+impl StateConfigurationState {
 	/// Writes a workspace memento value and records `Target` metadata,
 	/// emitting the scoped change events with `External: false`.
 	pub async fn SetWorkSpaceMementoValueWithTarget(
@@ -25,8 +25,8 @@ impl Struct {
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Scope::Enum as MementoScope,
+		Scope::MementoChangeScopeEnum as MementoScope,
 		Target::Enum as MementoTarget,
 	},
-	Struct,
+	StateConfigurationState,
 };

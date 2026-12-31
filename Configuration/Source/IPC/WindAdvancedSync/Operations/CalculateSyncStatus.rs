@@ -47,9 +47,9 @@ pub(crate) fn Fn(
 
 
 use crate::IPC::WindAdvancedSync::Document::{
-	SyncState::Enum as SyncState,
-	SyncStatus::Struct as SyncStatus,
-	SynchronizedDocument::Struct as SynchronizedDocument,
+	SyncState::DocumentSyncState as SyncState,
+	SyncStatus::DocumentSyncStatus as SyncStatus,
+	SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
 };
 
 use bbtree::unsync::BBTreeMap;

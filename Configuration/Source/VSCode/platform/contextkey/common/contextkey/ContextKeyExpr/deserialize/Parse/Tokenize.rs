@@ -313,4 +313,4 @@ fn IsWordCharacter(Character:char) -> bool {
 		)
 }
 
-use super::super::Contract::Token::Enum as Token;
+use super::super::Contract::Token::ContractTokenEnum as Token;

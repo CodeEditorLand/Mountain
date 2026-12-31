@@ -83,10 +83,10 @@ fn Fn() {
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
 	Core::{
-		IDCounter::Struct as IDCounter,
-		Registry::Struct as Registry,
-		State::Struct as MainThreadState,
+		IDCounter::CoreIDCounterRow as IDCounter,
+		Registry::CoreRegistryRowType as Registry,
+		State::CoreStateRow as MainThreadState,
 	},
-	Features::EditorState::Struct as EditorState,
-	Testing::TestingState::Struct as TestingState,
+	Features::EditorState::FeaturesEditorState as EditorState,
+	Testing::TestingState::TestingTestingState as TestingState,
 };

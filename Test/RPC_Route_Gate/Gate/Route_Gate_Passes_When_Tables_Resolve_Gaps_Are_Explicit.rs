@@ -61,9 +61,9 @@ use LibraryMountain::{
 	RPC::Gate::{
 		Contract::{
 			ExpectedGaps::Const as EXPECTED_GAPS,
-			Input::Struct as Input,
-			Lookup::Trait as Lookup,
-			Summary::Struct as Summary,
+			Input::ContractInputRow as Input,
+			Lookup::ContractLookup as Lookup,
+			Summary::ContractSummaryRow as Summary,
 		},
 		Reporting::{Check::Fn as Check, Report::Fn as Report},
 		Verification::Evaluate::Fn as Evaluate,
@@ -73,7 +73,7 @@ use LibraryMountain::{
 use crate::Support::{
 	Dispatch_Fn::Fn as Dispatch_Fn,
 	Fixture_Input::Fn as Fixture_Input,
-	FixtureLookup::Struct::Struct as Fixture_Lookup,
+	FixtureLookup::Struct::SupportFixtureLookup as Fixture_Lookup,
 	Gap_Fn::Fn as Gap_Fn,
 	Surface_Fn::Fn as Surface_Fn,
 };

@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Reactor::Transition: Transition
 
-use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::Type as Phase;
+use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase;
 
 /// The forward transition applied by the lifecycle actor.
 ///

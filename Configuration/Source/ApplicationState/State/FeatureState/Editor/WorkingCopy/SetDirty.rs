@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::SetDirty: SetDirty
 
-impl Struct {
+impl EditorWorkingCopy {
 	/// Mark a URI as dirty or clean.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn SetDirty(&self, URI:&str, Dirty:bool) {
@@ -51,7 +51,7 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct,
+	ApplicationState::State::FeatureState::Editor::WorkingCopy::EditorWorkingCopy,
 	dev_log,
 };
 

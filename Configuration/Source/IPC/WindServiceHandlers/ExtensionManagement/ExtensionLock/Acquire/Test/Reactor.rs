@@ -7,7 +7,7 @@ use tokio::{sync::oneshot, time::timeout};
 
 use super::Run;
 use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
-	Acquire::{Contract::Guard::Struct as Guard, Dispatch::Fn::Fn as Acquire},
+	Acquire::{Contract::Guard::ContractGuardRow as Guard, Dispatch::Fn::Fn as Acquire},
 	Release::Fn::Fn as Release,
 	Table::Reactor::{Command::Command as LockCommand, Runtime::ActorFor},
 };

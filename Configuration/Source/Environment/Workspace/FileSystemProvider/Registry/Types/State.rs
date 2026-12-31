@@ -2,7 +2,7 @@
 
 /// Registry state keyed in both directions so unregister-by-handle works.
 #[derive(Default)]
-pub(crate) struct Struct {
+pub(crate) struct TypesStateRow {
 	pub(crate) ByScheme:bbtree::unsync::BBTreeMap<String, Registration>,
 
 	pub(crate) ByHandle:bbtree::unsync::BBTreeMap<u64, String>,
@@ -15,5 +15,5 @@ use serde_json::{Value, json};
 use crate::dev_log;
 use super::{
 	super::State::Registry::Const as Registry,
-	Registration::Struct as Registration,
+	Registration::TypesRegistration as Registration,
 };

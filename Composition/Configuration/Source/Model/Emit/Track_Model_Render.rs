@@ -4,11 +4,11 @@
 /// documented `TrackModel.md` header followed by the lowered model and a final
 /// newline.
 pub(crate) fn Fn(
-	Model:&Lower::Track::Pipeline::Emit::Struct::Struct,
+	Model:&Lower::Track::Pipeline::Emit::Struct::PipelineEmit,
 ) -> String {
 	let Header = Store::Build::Emit::Header_Asset::Fn(TrackModel_Header_Text);
 
-	let mut Out = Hosted::Text::Builder::Struct::New();
+	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Out.Text(&Header).Text(&Model.Text).Line("");
 
@@ -17,7 +17,7 @@ pub(crate) fn Fn(
 
 use std::path::{Path, PathBuf};
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use self::Fn as Track_Model_Render;
 use crate::{

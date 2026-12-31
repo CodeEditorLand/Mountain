@@ -11,8 +11,8 @@ pub(crate) fn Fn(
 	Claim:&str,
 
 	Operation:&str,
-) -> Domain::Struct {
-	Domain::Struct {
+) -> Domain::ModelDomain {
+	Domain::ModelDomain {
 		Declining,
 
 		Enumeration:true,
@@ -33,4 +33,4 @@ pub(crate) fn Fn(
 	}
 }
 
-use crate::Track::{Model::Domain, Predicate::Enum::Type as Predicate};
+use crate::Track::{Model::Domain, Predicate::Enum::TrackPredicateType as Predicate};

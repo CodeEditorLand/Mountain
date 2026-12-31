@@ -20,7 +20,7 @@ pub mod ApplicationState {
     pub mod DTO {
         pub mod Document {
             pub mod RPCRangeDTO {
-                pub type Struct = Common::LanguageFeature::DTO::Span::Range::Struct;
+                pub type DocumentRPCRangeDTORow = Common::LanguageFeature::DTO::Span::Range::DTORange;
             }
         }
     }

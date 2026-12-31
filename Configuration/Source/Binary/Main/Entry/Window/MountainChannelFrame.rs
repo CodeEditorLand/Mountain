@@ -30,7 +30,7 @@ pub(super) async fn MountainChannelFrameCommand(
 	frame:Option<Vec<u8>>,
 
 	batch:Option<String>,
-) -> Result<crate::IPC::ChannelServer::Contract::ChannelReply::Struct, String> {
+) -> Result<crate::IPC::ChannelServer::Contract::ChannelReply::ContractChannelReply, String> {
 	crate::IPC::ChannelServer::Dispatch::Command::MountainChannelFrame(
 		App, frame, batch,
 	)

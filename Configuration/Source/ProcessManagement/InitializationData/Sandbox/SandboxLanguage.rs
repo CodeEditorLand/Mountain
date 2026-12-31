@@ -40,4 +40,4 @@ pub(crate) fn Fn(State:&ApplicationState) -> String {
 	)
 }
 
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;

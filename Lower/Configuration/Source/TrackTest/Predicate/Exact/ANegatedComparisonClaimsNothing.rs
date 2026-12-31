@@ -13,6 +13,6 @@ fn Fn() {
 }
 
 use crate::{
-	Track::Predicate::{Enum::Type as Predicate, Exact, Forms},
+	Track::Predicate::{Enum::TrackPredicateType as Predicate, Exact, Forms},
 	TrackTest::Support::Parse::Expression::Fn as Expression,
 };

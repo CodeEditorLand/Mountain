@@ -49,4 +49,4 @@ fn Fn() {
 	assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDAPSeq), 1);
 }
 
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct as DebugState;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::DebugDebugStateRow as DebugState;

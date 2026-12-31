@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::InsertExternalURIOpener: InsertExternalURIOpener
 
-impl Struct {
+impl FeatureStateStateRow {
 	/// Mirrors one external URI opener registration into the legacy
 	/// scheme-keyed `ExternalURIOpeners` index (last registration per scheme
 	/// wins).
@@ -14,7 +14,7 @@ impl Struct {
 
 		Scheme:String,
 
-		Registration:ExternalURIOpenerRegistration::Struct,
+		Registration:ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration,
 	) {
 		#[cfg(not(feature = "ReactorMainThread"))]
 		{
@@ -30,5 +30,5 @@ impl Struct {
 
 use crate::ApplicationState::State::FeatureState::State::{
 	ExternalURIOpenerRegistration,
-	Struct,
+	FeatureStateStateRow,
 };

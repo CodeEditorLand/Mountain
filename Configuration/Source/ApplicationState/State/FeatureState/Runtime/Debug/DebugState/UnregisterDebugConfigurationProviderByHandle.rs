@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::UnregisterDebugConfigurationProviderByHandle: UnregisterDebugConfigurationProviderByHandle
 
 #[cfg(not(feature = "ReactorDebug"))]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Removes the configuration provider whose handle matches.
 	pub fn UnregisterDebugConfigurationProviderByHandle(
 		&self,
@@ -13,7 +13,7 @@ impl Struct {
 		let _ = self.DebugConfigurationProviders.scan::<String, ()>(
 			..,
 			|DebugType, Provider| {
-				if Provider.ProviderHandle == handle {
+				if Provider.Body.ProviderHandle == handle {
 					Keys.push(DebugType.clone());
 				}
 
@@ -30,7 +30,7 @@ impl Struct {
 				.DebugConfigurationProviderLists
 				.read(&Key, |_, Providers| Providers.clone())
 			{
-				Providers.retain(|Provider| Provider.ProviderHandle != handle);
+				Providers.retain(|Provider| Provider.Body.ProviderHandle != handle);
 
 				if Providers.is_empty() {
 					let _ = self.DebugConfigurationProviderLists.remove(&Key);
@@ -51,7 +51,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorDebug")]
-impl Struct {
+impl DebugDebugStateRow {
 	/// Removes the configuration provider whose handle matches.
 	pub async fn UnregisterDebugConfigurationProviderByHandle(
 		&self,
@@ -75,8 +75,8 @@ use parking_lot::Mutex;
 
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
-		DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration,
-		DebugState::Struct,
+		DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
+		DebugState::DebugDebugStateRow,
 	},
 	dev_log,
 };

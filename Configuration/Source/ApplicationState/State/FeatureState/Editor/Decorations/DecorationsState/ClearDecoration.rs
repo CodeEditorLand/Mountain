@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::ClearDecoration: ClearDecoration
 
-impl Struct {
+impl DecorationsDecorationsState {
 	/// Remove the decoration for a URI.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn ClearDecoration(&self, URI:&str) {
@@ -42,4 +42,4 @@ use serde_json::Value;
 
 use crate::dev_log;
 
-use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::DecorationsDecorationsState;

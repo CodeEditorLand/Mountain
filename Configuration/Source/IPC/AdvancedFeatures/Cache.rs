@@ -35,8 +35,8 @@ use tauri::Manager;
 
 use crate::{
 	IPC::AdvancedFeatures::{
-		Features::Struct as Features,
-		MessageCache::Struct as MessageCache,
+		Features::AdvancedFeaturesFeatures as Features,
+		MessageCache::AdvancedFeaturesMessageCache as MessageCache,
 	},
 	dev_log,
 };

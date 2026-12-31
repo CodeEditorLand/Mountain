@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::OnDidChangeMementoValue: OnDidChangeMementoValue
 
-impl Struct {
+impl StateConfigurationState {
 	/// Subscribes to memento value-change events for `Scope`.
 	///
 	/// `Key: None` receives every key in the scope, including clear-all
@@ -28,9 +28,9 @@ use std::sync::Arc;
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
-		Event::Struct as Event,
-		Scope::Enum as MementoScope,
-		Subscription::Struct as Subscription,
+		Event::MementoChangeEventRow as Event,
+		Scope::MementoChangeScopeEnum as MementoScope,
+		Subscription::MementoChangeSubscription as Subscription,
 	},
-	Struct,
+	StateConfigurationState,
 };

@@ -8,7 +8,7 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(Name:&str) -> bool {
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};
 
 use Common::{
-	Effect::RunTime::Trait as _,
+	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::{
 		DTO::Type,
@@ -23,10 +23,10 @@ use tauri::Manager;
 
 use crate::{
 	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ApplicationState::Struct as ApplicationState,
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+		State::ApplicationState::StateApplicationState as ApplicationState,
 	},
 	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

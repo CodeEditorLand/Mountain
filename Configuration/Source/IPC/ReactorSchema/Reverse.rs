@@ -46,11 +46,11 @@ pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 	for Row in
 		crate::Generated_Transport_SurfaceDescriptor::By_Family("Reverse")
 	{
-		let ID = format!("{}/{}", Row.Shape, Row.Member);
+		let ID = format!("{}/{}", Row.Body.Shape, Row.Body.Member);
 
 		let Contract = Contract_Of(&ID);
 
-		let Provider = match Row.Handle.as_str() {
+		let Provider = match Row.Body.Handle.as_str() {
 			"None" | "" => String::new(),
 
 			Value => Value.to_string(),
@@ -62,7 +62,7 @@ pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 				id:ID.clone(),
 				plane:Plane::ExtHostRPC,
 				mechanism:Mechanism::ExtHostRPC,
-				namespace:Row.Request.clone(),
+				namespace:Row.Body.Request.clone(),
 				name:Wire_Of(&Row),
 				signature:None,
 				contract:Contract,
@@ -76,10 +76,10 @@ pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 }
 
 /// The handler wire encoded in a descriptor row's type signature.
-pub(crate) fn Wire_Of(Row:&Common::Notice::NoticeBody) -> String {
-	let Prefix = format!("{}.{}(", Row.Shape, Row.Member);
+pub(crate) fn Wire_Of(Row:&Common::Notice::SurfaceDescriptor) -> String {
+	let Prefix = format!("{}.{}(", Row.Body.Shape, Row.Body.Member);
 
-	if let Some(Rest) = Row.TypeSignature.strip_prefix(&Prefix) {
+	if let Some(Rest) = Row.Body.TypeSignature.strip_prefix(&Prefix) {
 		if let Some((Wire, _)) = Rest.split_once(')') {
 			return Wire.to_string();
 		}

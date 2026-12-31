@@ -11,7 +11,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Include_All_Versions:bool,
 
-	Options:&Query_Options::Struct,
+	Options:&Query_Options::OptionsQuery_Options,
 ) -> Result<Vec<Value>, String> {
 	let mut Out:Vec<Value> = Vec::new();
 

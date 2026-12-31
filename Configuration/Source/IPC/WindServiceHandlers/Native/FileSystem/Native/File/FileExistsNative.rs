@@ -27,7 +27,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// Propagate I/O errors (permission denied, broken symlink) rather than
 	// returning false. unwrap_or(false) would make errors look like "not
 	// found", causing VS Code to overwrite existing files it cannot read.
-	let Port = Async::Adapter::New(Local::Struct::New());
+	let Port = Async::Adapter::New(Local::PortLocal::New());
 
 	Ok(json!(Port.Exists(std::path::Path::new(&Path)).await.map_err(|E| {
 		format!("file:exists I/O error for {}: {}", Path, E)
@@ -38,6 +38,6 @@ use serde_json::{Value, json};
 
 use Hosted::File::Port::{Async, Local};
 
-use Hosted::File::Port::Async::Trait as _;
+use Hosted::File::Port::Async::PortAsync as _;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg;

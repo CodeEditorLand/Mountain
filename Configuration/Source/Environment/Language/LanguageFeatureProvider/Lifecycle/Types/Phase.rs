@@ -2,7 +2,7 @@
 
 /// One phase of the provider/session state machine.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Enum {
+pub(crate) enum TypesPhaseEnum {
 	/// The provider handle was registered.
 	ProviderRegistered,
 

@@ -1,44 +1,44 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Editor::TabFromStored: fn
 
 /// Builds a tab DTO from a stored tab record.
-pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::Struct {
+pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::TabTab {
 	let InputKind = match Stored
 		.get("inputKind")
 		.and_then(Value::as_u64)
 		.unwrap_or(1) as u8
 	{
-		0 => Window::DTO::Tab::TabInputKind::Enum::UnknownInput,
+		0 => Window::DTO::Tab::TabInputKind::TabTabInputKind::UnknownInput,
 
-		1 => Window::DTO::Tab::TabInputKind::Enum::TextInput,
+		1 => Window::DTO::Tab::TabInputKind::TabTabInputKind::TextInput,
 
-		2 => Window::DTO::Tab::TabInputKind::Enum::TextDiffInput,
+		2 => Window::DTO::Tab::TabInputKind::TabTabInputKind::TextDiffInput,
 
-		3 => Window::DTO::Tab::TabInputKind::Enum::TextMergeInput,
+		3 => Window::DTO::Tab::TabInputKind::TabTabInputKind::TextMergeInput,
 
-		4 => Window::DTO::Tab::TabInputKind::Enum::NotebookInput,
+		4 => Window::DTO::Tab::TabInputKind::TabTabInputKind::NotebookInput,
 
-		5 => Window::DTO::Tab::TabInputKind::Enum::NotebookDiffInput,
+		5 => Window::DTO::Tab::TabInputKind::TabTabInputKind::NotebookDiffInput,
 
-		6 => Window::DTO::Tab::TabInputKind::Enum::CustomEditorInput,
+		6 => Window::DTO::Tab::TabInputKind::TabTabInputKind::CustomEditorInput,
 
-		7 => Window::DTO::Tab::TabInputKind::Enum::WebviewEditorInput,
+		7 => Window::DTO::Tab::TabInputKind::TabTabInputKind::WebviewEditorInput,
 
-		8 => Window::DTO::Tab::TabInputKind::Enum::TerminalEditorInput,
+		8 => Window::DTO::Tab::TabInputKind::TabTabInputKind::TerminalEditorInput,
 
-		9 => Window::DTO::Tab::TabInputKind::Enum::InteractiveEditorInput,
+		9 => Window::DTO::Tab::TabInputKind::TabTabInputKind::InteractiveEditorInput,
 
-		10 => Window::DTO::Tab::TabInputKind::Enum::ChatEditorInput,
+		10 => Window::DTO::Tab::TabInputKind::TabTabInputKind::ChatEditorInput,
 
-		11 => Window::DTO::Tab::TabInputKind::Enum::MultiDiffInput,
+		11 => Window::DTO::Tab::TabInputKind::TabTabInputKind::MultiDiffInput,
 
-		_ => Window::DTO::Tab::TabInputKind::Enum::UnknownInput,
+		_ => Window::DTO::Tab::TabInputKind::TabTabInputKind::UnknownInput,
 	};
 
 	let Input = Stored.get("input").cloned().unwrap_or_else(
 		|| json!({ "uri": Stored.get("uri").cloned().unwrap_or(Value::Null) }),
 	);
 
-	Window::DTO::Tab::Tab::Struct {
+	Window::DTO::Tab::Tab::TabTab {
 		Label:TextField::Fn(Stored, &["label"])
 			.unwrap_or_else(|| Key.to_string()),
 
@@ -80,7 +80,7 @@ pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::Struct {
 
 
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,

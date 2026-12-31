@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::GetResolvedCache: GetResolvedCache
 
 #[cfg(not(feature = "ReactorKeybindings"))]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Return the cached resolved rule list when its stamp still matches.
 	pub fn GetResolvedCache(
 		&self,
@@ -19,7 +19,7 @@ impl Struct {
 }
 
 #[cfg(feature = "ReactorKeybindings")]
-impl Struct {
+impl KeybindingsKeybindingStateRow {
 	/// Return the cached resolved rule list when its stamp still matches.
 	///
 	/// Reactor mode: synchronous read of the cache from the latest immutable
@@ -53,8 +53,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
-		KeybindingState::Struct,
-		ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+		KeybindingState::KeybindingsKeybindingStateRow,
+		ResolvedKeybindingStamp::KeybindingsResolvedKeybindingStamp as ResolvedKeybindingStamp,
 	},
 	dev_log,
 };

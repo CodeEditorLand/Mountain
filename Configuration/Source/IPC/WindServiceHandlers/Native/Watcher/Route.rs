@@ -12,7 +12,7 @@ pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
 			dev_log!("watcher", "[Watcher] verbose logging = {}", Enabled);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
+				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Watcher:VerboseLogging",
 				),
 			))

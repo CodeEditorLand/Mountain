@@ -10,9 +10,9 @@
 //!   with previous snapshots.
 
 /// Immutable provider registration snapshot keyed by handle.
-pub type Type =
+pub type ReactorSnapshotTypeType =
 	BBTreeMap<u64, std::sync::Arc<ProviderRegistrationDTO>>;
 
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;
 
 use bbtree::unsync::BBTreeMap;

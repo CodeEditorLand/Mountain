@@ -19,7 +19,7 @@ use std::path::PathBuf;
 use Common::{
 	Error::Common as Error_Common,
 	Synchronization,
-	Synchronization::Trait as _,
+	Synchronization::ProjectSynchronization as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};

@@ -10,7 +10,7 @@
 //! - Clones the `Arc`; returns `None` before any `Install::Fn` or `Bind::Fn`.
 
 /// The active renderer transport, when one is installed.
-pub fn Fn() -> Option<Arc<dyn RendererTransport::Trait>> {
+pub fn Fn() -> Option<Arc<dyn RendererTransport::ContractRendererTransport>> {
 	PortSlot::Fn().read().clone()
 }
 

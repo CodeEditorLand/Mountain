@@ -75,7 +75,7 @@ pub mod Types;
 #[cfg(test)]
 mod Test;
 
-pub use Types::Registration::Struct as Registration;
+pub use Types::Registration::TypesRegistration as Registration;
 pub use Lookup::{
 	Queries::{
 		Clear::Fn as Clear,

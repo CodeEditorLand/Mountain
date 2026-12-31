@@ -22,18 +22,18 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:Position::Struct,
+	position_dto:Position::DTOPosition,
 
 	context_dto:Value,
 
 	token_value:Value,
-) -> Result<Option<Value>, Error_Common::Enum> {
+) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 	let Matching = crate::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::GetMatchingProviders::Fn(
 		Environment,
 
 		&document_uri,
 
-		ProviderType::Enum::Completion,
+		ProviderType::DTOProviderType::Completion,
 	)
 	.await?;
 
@@ -90,7 +90,7 @@ pub(crate) async fn Fn(
 		}
 
 		return Ok(Some(super::super::Annotation::RecordAndAnnotate::Fn(
-			ProviderType::Enum::Completion,
+			ProviderType::DTOProviderType::Completion,
 			Some(Handle),
 			Reply,
 		)));
@@ -98,7 +98,7 @@ pub(crate) async fn Fn(
 
 	Ok(FirstEmpty.map(|(Handle, Reply)| {
 		super::super::Annotation::RecordAndAnnotate::Fn(
-			ProviderType::Enum::Completion,
+			ProviderType::DTOProviderType::Completion,
 			Some(Handle),
 			Reply,
 		)

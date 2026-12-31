@@ -1,6 +1,6 @@
 /// Security event for auditing
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct SecuritySecurityEvent {
 	pub event_type:SecurityEventType,
 
 	pub user_id:String,
@@ -34,8 +34,8 @@ use tokio::{
 
 use crate::{
 	IPC::TauriIPCServer::Security::{
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
 	},
 	dev_log,
 };

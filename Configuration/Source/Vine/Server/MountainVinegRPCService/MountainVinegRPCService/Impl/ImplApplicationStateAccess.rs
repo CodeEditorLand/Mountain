@@ -9,8 +9,8 @@
 //!
 //! - Single constant answer.
 
-impl Vine::Host::ApplicationStateAccess::Trait for Struct {
+impl Vine::Host::ApplicationStateAccess::HostApplicationStateAccess for MountainVinegRPCServiceMountainVinegRPCService {
 	fn EmbedderName(&self) -> &'static str { crate::TauriConfig::ProductName }
 }
 
-use super::super::Struct;
+use super::super::MountainVinegRPCServiceMountainVinegRPCService;

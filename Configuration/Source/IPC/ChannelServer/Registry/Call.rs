@@ -74,13 +74,13 @@ use crate::{
 			ArgumentsOf::Fn as Arguments_Of,
 			Call::Fn as Call,
 			Method::Fn as Method,
-			Published::Struct as Published,
-			Reply::Struct as Reply,
+			Published::RegistryPublished as Published,
+			Reply::RegistryReplyRow as Reply,
 		},
 		StorageChannel,
 	},
 	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
+		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 		Operations::DispatchRendererMethod,
 	},
 };

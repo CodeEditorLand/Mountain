@@ -20,11 +20,11 @@
 //!   Value>>` registry, with every method below unchanged.
 
 #[cfg(not(feature = "ReactorMainThread"))]
-pub type Struct = Legacy;
+pub type CoreRegistryRowType = Legacy;
 
 /// `ReactorMainThread` mode: `Core::Registry::Struct` is the reactor handle.
 #[cfg(feature = "ReactorMainThread")]
-pub type Struct =
+pub type CoreRegistryRowType =
 	crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Reactor::Handle::Handle;
 
 /// In-memory key/value registry for one MainThread feature family.

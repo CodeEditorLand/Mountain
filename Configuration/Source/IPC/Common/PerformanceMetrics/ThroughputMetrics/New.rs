@@ -1,4 +1,4 @@
-impl Struct {
+impl PerformanceMetricsThroughputMetrics {
 	/// Create zeroed counters with `StartTime` set to now.
 	pub fn new() -> Self {
 		Self::With_Clock(Arc::new(Hosted::Time::System_Clock::New()))

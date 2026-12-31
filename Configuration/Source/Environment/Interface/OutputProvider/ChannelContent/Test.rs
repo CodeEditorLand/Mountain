@@ -294,7 +294,7 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };
@@ -304,5 +304,5 @@ use super::{
 		ClearChannel_With::Fn as ClearChannel_With,
 		ReplaceChannel::Fn as ReplaceChannel,
 	},
-	Types::ChannelsState::Type as ChannelsState,
+	Types::ChannelsState::TypesChannelsStateTypeType as ChannelsState,
 };

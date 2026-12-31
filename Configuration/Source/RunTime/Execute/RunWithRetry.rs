@@ -31,7 +31,7 @@ impl ApplicationRunTime {
 	pub async fn RunWithRetry<TCapabilityProvider, TError, TOutput>(
 		&self,
 
-		Effect:Action::Struct<Arc<TCapabilityProvider>, TError, TOutput>,
+		Effect:Action::EffectActionRow<Arc<TCapabilityProvider>, TError, TOutput>,
 
 		MaximumRetries:u32,
 
@@ -39,9 +39,9 @@ impl ApplicationRunTime {
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
-		<Self as Common::Environment::Has::Trait>::EnvironmentType:
-			Requires::Trait<TCapabilityProvider>,
-		TError: From<Error_Common::Enum>
+		<Self as Common::Environment::Has::EnvironmentHas>::EnvironmentType:
+			Requires::EnvironmentRequires<TCapabilityProvider>,
+		TError: From<Error_Common::ErrorCommon>
 			+ Send
 			+ Sync
 			+ 'static
@@ -52,7 +52,7 @@ impl ApplicationRunTime {
 		let mut CurrentDelay = InitialDelay;
 
 		while RetryCount <= MaximumRetries {
-			match Trait::Run(self, Effect.clone()).await {
+			match EffectRunTime::Run(self, Effect.clone()).await {
 				Ok(Result) => return Ok(Result),
 
 				Err(Error) => {
@@ -78,7 +78,7 @@ impl ApplicationRunTime {
 			}
 		}
 
-		Err(Error_Common::Enum::Unknown {
+		Err(Error_Common::ErrorCommon::Unknown {
 			Description:format!(
 				"Effect execution failed after {} retries",
 				MaximumRetries
@@ -91,12 +91,12 @@ impl ApplicationRunTime {
 use std::sync::Arc;
 
 use Common::{
-	Effect::{Action, RunTime::Trait},
-	Environment::Requires::{self, Trait as _},
+	Effect::{Action, RunTime::EffectRunTime},
+	Environment::Requires::{self, EnvironmentRequires as _},
 	Error::Common as Error_Common,
 };
 
 use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };

@@ -86,4 +86,4 @@ use bbtree::unsync::BBTreeSet;
 use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
 
-use super::{super::Contract::Context::Struct as Context, Named::Fn as Named};
+use super::{super::Contract::Context::ContractContextRow as Context, Named::Fn as Named};

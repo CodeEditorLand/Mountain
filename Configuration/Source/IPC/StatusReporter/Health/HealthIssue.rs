@@ -16,12 +16,12 @@
 
 /// One health-check finding attached to a health snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct HealthHealthIssueRow {
 	/// Kind of anomaly detected.
-	pub issue_type:HealthIssueType::Enum,
+	pub issue_type:HealthIssueType::HealthHealthIssueType,
 
 	/// Severity rating assigned to the finding.
-	pub severity:SeverityLevel::Enum,
+	pub severity:SeverityLevel::HealthSeverityLevelEnum,
 
 	/// Human-readable description of the finding.
 	pub description:String,

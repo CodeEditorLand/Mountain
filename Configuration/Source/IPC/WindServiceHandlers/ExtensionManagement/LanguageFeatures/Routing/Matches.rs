@@ -9,7 +9,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::{
 		DTO::{Position, ProviderType},
-		Registry::Trait as _,
+		Registry::ContractRegistryTrait as _,
 	},
 };
 use serde::Serialize;
@@ -21,6 +21,6 @@ use crate::{
 		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
 		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
