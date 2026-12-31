@@ -26,7 +26,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Deref;
 use std::sync::LazyLock;
 
-use Common::Surface::{Descriptor, Kind};
+use Common::Notice::NoticeBody;
+
+use Common::Surface::Kind;
 
 /// One projected ownership row: `(key, owner, raw_relay, mountain_forward, side_effect)`.
 type OwnershipRow = (&'static str, &'static str, bool, bool, &'static str);
@@ -115,7 +117,7 @@ pub mod MainThreadOwnership {
 		Out
 	}
 
-	fn Wire_Of(Row:&Descriptor::Struct) -> String {
+	fn Wire_Of(Row:&NoticeBody) -> String {
 		let Prefix = format!("{}.{}(", Row.Shape, Row.Member);
 
 		if let Some(Rest) = Row.TypeSignature.strip_prefix(&Prefix) {
@@ -462,7 +464,7 @@ pub mod Capability {
 	/// the single IPC route-tier owner (`Common::IPC::Channel::Route::Tier`) for
 	/// wire members and handler wires, or the canonical capability name in a
 	/// `Surface` family member; no hand-maintained per-capability row list exists.
-	pub fn Matches(Capability:&str, Row:&Descriptor::Struct) -> bool {
+	pub fn Matches(Capability:&str, Row:&NoticeBody) -> bool {
 		if Row.Capability == Capability
 			|| Row.Capability == format!("Tier{Capability}")
 		{
@@ -502,7 +504,7 @@ pub mod Capability {
 	}
 
 	/// Every canonical descriptor row for `Capability`, in generated order.
-	pub fn Rows(Capability:&str) -> Vec<Descriptor::Struct> {
+	pub fn Rows(Capability:&str) -> Vec<NoticeBody> {
 		crate::Generated_Transport_SurfaceDescriptor::Rows()
 			.into_iter()
 			.filter(|Row| Matches(Capability, Row))
