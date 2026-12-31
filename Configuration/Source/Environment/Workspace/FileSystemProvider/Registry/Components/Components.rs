@@ -45,11 +45,23 @@ pub fn Fn(Text:&str) -> Value {
 		},
 
 		Err(_) => {
-			// Fallback: split `scheme:rest` manually so an unusual scheme that
-			// `url` refuses still reaches the ext host with its components.
+			// Fallback: split scheme:rest manually so an unusual scheme that
+			// url refuses still reaches the ext host with its components.
+			// Must preserve query and fragment from non-standard URIs like
+			// git:/path/file.ts?ref=HEAD (single slash after scheme).
 			match Trimmed.split_once(':') {
 				Some((Scheme, Rest)) => {
-					let (Authority, Path) = match Rest.strip_prefix("//") {
+					// Extract fragment and query before splitting authority/path
+					let (RestNoFrag, Fragment) = match Rest.split_once('#') {
+						Some((Before, After)) => (Before, After.to_string()),
+						None => (Rest, String::new()),
+					};
+					let (RestNoQuery, Query) = match RestNoFrag.split_once('?') {
+						Some((Before, After)) => (Before, After.to_string()),
+						None => (RestNoFrag, String::new()),
+					};
+
+					let (Authority, Path) = match RestNoQuery.strip_prefix("//") {
 						Some(AfterAuthority) => {
 							match AfterAuthority.split_once('/') {
 								Some((Host, Tail)) => {
@@ -62,14 +74,14 @@ pub fn Fn(Text:&str) -> Value {
 							}
 						},
 
-						None => (String::new(), Rest.to_string()),
+						None => (String::new(), RestNoQuery.to_string()),
 					};
 
 					json!({
 						"authority": Authority,
-						"fragment": "",
+						"fragment": Fragment,
 						"path": Path,
-						"query": "",
+						"query": Query,
 						"scheme": Scheme.to_ascii_lowercase(),
 					})
 				},

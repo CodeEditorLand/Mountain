@@ -180,6 +180,18 @@ fn components_parse_strings_objects_and_fallback_schemes() {
 	assert_eq!(Bare["scheme"], json!(""));
 
 	assert_eq!(Bare["path"], json!("/tmp/a"));
+
+	// Git URIs use non-standard format git:/path?query (single slash after scheme)
+	// The url crate may not parse this, so fallback must preserve query and fragment.
+	let GitURI = Components("git:/path/file.ts?ref=HEAD#L1");
+
+	assert_eq!(GitURI["scheme"], json!("git"));
+
+	assert_eq!(GitURI["path"], json!("/path/file.ts"));
+
+	assert_eq!(GitURI["query"], json!("ref=HEAD"));
+
+	assert_eq!(GitURI["fragment"], json!("L1"));
 }
 
 /// `NumberAt` accepts an object field, a positional item, a numeric string
