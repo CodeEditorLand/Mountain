@@ -56,7 +56,7 @@ fn Build_Is_Deterministic_And_Current_Is_One_Instance() {
 		Current.find(&Example)
 	);
 
-	assert_eq!(Canonical::find("definitely.missing.surface"), None);
+	assert_eq!(Canonical::find("definitely.missing.endpoint"), None);
 }
 
 #[test]
