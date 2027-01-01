@@ -139,7 +139,7 @@ fn Enrich_Refuses_A_Typed_Key_Without_A_Canonical_Row() {
 		.next()
 		.expect("at least one typed API key");
 
-	Into.remove(&Victim);
+	let _ = Into.remove(&Victim);
 
 	let Err(Why) = super::super::VSCodeAPI::Enrich(&mut Into) else {
 		panic!(
@@ -148,7 +148,7 @@ fn Enrich_Refuses_A_Typed_Key_Without_A_Canonical_Row() {
 	};
 
 	assert!(
-		Why.contains(&Victim),
+		Why.contains(Victim.as_str()),
 		"error `{Why}` must name uncovered typed key `{Victim}`"
 	);
 
