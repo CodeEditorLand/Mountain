@@ -430,6 +430,7 @@ zip = { workspace = true }
 [build-dependencies]
 Hosted = { workspace = true }
 MountainComposition = { workspace = true }
+Rest = { workspace = true }
 Syntactic = { workspace = true }
 bbtree = { workspace = true }
 serde = { workspace = true }
