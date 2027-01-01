@@ -212,19 +212,15 @@ fn AuthorizationOf(Value:&Value) -> Result<AuthorizationRequest, GatewayError> {
 			Kind:"validation",
 		})?;
 
-	let Scopes:Vec<String> = FieldText(Value, "scopes")
-		.map(|_| {
-			Value
-				.get("scopes")
-				.and_then(Value::as_array)
-				.map(|Items| {
-					Items
-						.iter()
-						.filter_map(Value::as_str)
-						.map(str::to_string)
-						.collect()
-				})
-				.unwrap_or_default()
+	let Scopes:Vec<String> = Value
+		.get("scopes")
+		.and_then(Value::as_array)
+		.map(|Items| {
+			Items
+				.iter()
+				.filter_map(Value::as_str)
+				.map(str::to_string)
+				.collect()
 		})
 		.unwrap_or_default();
 
@@ -327,3 +323,297 @@ fn DeriveEndpoints(
 	))
 }
 
+
+/// Looks up the authorized session in the existing authentication owner.
+async fn SessionOf(
+	Request:&AuthorizationRequest,
+
+	Environment:&MountainEnvironment,
+) -> Result<Option<Common::Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession>, GatewayError> {
+	let Sessions = Environment
+		.GetSessions(
+			Request.ProviderID.clone(),
+
+			Request.Scopes.clone(),
+
+			Some(json!({ "silent": true })),
+		)
+		.await
+		.map_err(|Error| GatewayError {
+			Message:format!("GitHub session lookup failed: {Error}"),
+
+			Kind:"authentication",
+		})?;
+
+	Ok(Sessions.into_iter().find(|Each| Each.ID == Request.SessionID))
+}
+
+/// Resolves one authorization context into a client lease credential.
+async fn ResolveAuthorization(
+	Request:&AuthorizationRequest,
+
+	Environment:&MountainEnvironment,
+) -> Result<GatewayClient, GatewayError> {
+	let Some(Session) = SessionOf(Request, Environment).await? else {
+		return Err(GatewayError {
+			Message:String::from("GitHub session is not available"),
+
+			Kind:"authentication",
+		});
+	};
+
+	if let Some(AccountID) = &Request.AccountID {
+		if &Session.Account.ID != AccountID {
+			return Err(GatewayError {
+				Message:String::from("GitHub credential callback returned a different grant"),
+
+				Kind:"authentication",
+			});
+		}
+	}
+
+	if !ScopesMatch(&Session.Scopes, &Request.Scopes) || Session.AccessToken.is_empty() {
+		return Err(GatewayError {
+			Message:String::from("GitHub credential callback returned a different grant"),
+
+			Kind:"authentication",
+		});
+	}
+
+	let (ApiBase, GraphQl, RawBase) =
+		DeriveEndpoints(Request.AuthorizationServer.as_deref())?;
+
+	let ApiBaseUri = NormalizeReadApiBase(&ApiBase)?;
+
+	let GraphQlUri = NormalizeReadApiBase(&GraphQl)?;
+
+	let ApiUrl = Url::parse(&ApiBaseUri).map_err(|_| GatewayError {
+		Message:String::from("Invalid GitHub read API endpoint"),
+
+		Kind:"validation",
+	})?;
+
+	let GraphUrl = Url::parse(&GraphQlUri).map_err(|_| GatewayError {
+		Message:String::from("Invalid GitHub read API endpoint"),
+
+		Kind:"validation",
+	})?;
+
+	if ApiUrl.scheme() != GraphUrl.scheme()
+		|| ApiUrl.host_str() != GraphUrl.host_str()
+		|| ApiUrl.port_or_known_default() != GraphUrl.port_or_known_default()
+	{
+		return Err(GatewayError {
+			Message:String::from("GitHub credential callback returned mismatched endpoints"),
+
+			Kind:"validation",
+		});
+	}
+
+	let mut Authorization = json!({
+		"providerId": Request.ProviderID,
+		"sessionId": Request.SessionID,
+		"accountId": Session.Account.ID,
+		"scopes": Request.Scopes,
+	});
+
+	if let Some(Server) = &Request.AuthorizationServer {
+		if let Value::Object(Object) = &mut Authorization {
+			Object.insert(String::from("authorizationServer"), json!(Server));
+		}
+	}
+
+	Ok(GatewayClient {
+		Authorization,
+
+		Token:Session.AccessToken,
+
+		ApiBaseUri,
+
+		GraphQlUri,
+
+		RawBaseUri:RawBase,
+	})
+}
+
+/// Registers one anonymous client lease (`github:acquireAnonymousClient`).
+pub(crate) fn AcquireAnonymous(Arguments:&[Value]) -> Result<Value, String> {
+	let ClientID = ClientIDOf(Arguments, "github:acquireAnonymousClient")?;
+
+	let mut Guard = Locked();
+
+	if Guard.Leases.contains_key(&ClientID) {
+		return Err(String::from("GitHub client lease already exists"));
+	}
+
+	Guard.Leases.insert(
+		ClientID,
+
+		Lease {
+			Authorization:None,
+
+			Token:String::new(),
+
+			ApiBaseUri:String::from("https://api.github.com"),
+
+			GraphQlUri:String::from("https://api.github.com/graphql"),
+
+			RawBaseUri:Some(String::from("https://raw.githubusercontent.com")),
+		},
+	);
+
+	Ok(Value::Null)
+}
+
+/// Registers one account client lease (`github:acquireClient`).
+pub(crate) async fn AcquireClient(
+	Arguments:&[Value],
+
+	Environment:&MountainEnvironment,
+) -> Result<Value, String> {
+	let ClientID = ClientIDOf(Arguments, "github:acquireClient")?;
+
+	let Authorization = Arguments
+		.first()
+		.and_then(|Each| Each.get("authorization"))
+		.cloned()
+		.unwrap_or(Value::Null);
+
+	{
+		let Guard = Locked();
+
+		if Guard.Leases.contains_key(&ClientID) {
+			return Err(String::from("GitHub client lease already exists"));
+		}
+	}
+
+	let Request = match AuthorizationOf(&Authorization) {
+		Ok(Request) => Request,
+
+		Err(Error) => return Ok(ErrorResponse(&Error)),
+	};
+
+	match ResolveAuthorization(&Request, Environment).await {
+		Ok(Client) => {
+			{
+				let mut Guard = Locked();
+
+				Guard.Leases.insert(
+					ClientID,
+
+					Lease {
+						Authorization:Some(Client.Authorization.clone()),
+
+						Token:Client.Token,
+
+						ApiBaseUri:Client.ApiBaseUri,
+
+						GraphQlUri:Client.GraphQlUri,
+
+						RawBaseUri:Client.RawBaseUri,
+					},
+				);
+			}
+
+			Ok(json!([
+				{ "type": "success", "value": Client.Authorization },
+				null
+			]))
+		},
+
+		Err(Error) => Ok(ErrorResponse(&Error)),
+	}
+}
+
+/// Drops one client lease (`github:releaseClient`).
+pub(crate) fn ReleaseClient(Arguments:&[Value]) -> Result<Value, String> {
+	let ClientID = ClientIDOf(Arguments, "github:releaseClient")?;
+
+	let mut Guard = Locked();
+
+	Guard.Leases.remove(&ClientID);
+
+	Ok(Value::Null)
+}
+
+/// Flags one pending request as cancelled (`github:cancelRequest`).
+pub(crate) fn CancelRequest(Arguments:&[Value]) -> Result<Value, String> {
+	let Object = Arguments
+		.first()
+		.ok_or_else(|| String::from("github:cancelRequest: missing request"))?;
+
+	let ClientID = FieldText(Object, "clientId")
+		.filter(|Each| !Each.is_empty())
+		.map(str::to_string)
+		.ok_or_else(|| String::from("github:cancelRequest: missing clientId"))?;
+
+	let RequestID = FieldText(Object, "requestId")
+		.filter(|Each| !Each.is_empty())
+		.map(str::to_string)
+		.ok_or_else(|| String::from("github:cancelRequest: missing requestId"))?;
+
+	let mut Guard = Locked();
+
+	if let Some(Flag) = Guard.Pending.remove(&format!("{ClientID}|{RequestID}")) {
+		Flag.store(true, Ordering::Relaxed);
+	}
+
+	Ok(Value::Null)
+}
+
+/// Serves `githubCredentials:resolveClient` from the credential owner.
+pub(crate) async fn ResolveClientWire(
+	Arguments:&[Value],
+
+	Environment:&MountainEnvironment,
+) -> Result<Value, String> {
+	let Argument = Arguments.first().cloned().unwrap_or(Value::Null);
+
+	let Request = match AuthorizationOf(&Argument) {
+		Ok(Request) => Request,
+
+		Err(Error) => return Ok(ErrorResponse(&Error)),
+	};
+
+	match ResolveAuthorization(&Request, Environment).await {
+		Ok(Client) => Ok(json!([
+			{
+				"type": "success",
+				"value": {
+					"authorization": Client.Authorization,
+					"apiBaseUri": Client.ApiBaseUri,
+					"graphQlUri": Client.GraphQlUri,
+				},
+			},
+			null
+		])),
+
+		Err(Error) => Ok(ErrorResponse(&Error)),
+	}
+}
+
+/// Serves `githubCredentials:getToken` from the credential owner.
+pub(crate) async fn GetTokenWire(
+	Arguments:&[Value],
+
+	Environment:&MountainEnvironment,
+) -> Result<Value, String> {
+	let Argument = Arguments.first().cloned().unwrap_or(Value::Null);
+
+	let Request = match AuthorizationOf(&Argument) {
+		Ok(Request) => Request,
+
+		Err(Error) => return Ok(ErrorResponse(&Error)),
+	};
+
+	match SessionOf(&Request, Environment).await {
+		Ok(Some(Session)) => Ok(json!([
+			{ "type": "success", "value": Session.AccessToken },
+			null
+		])),
+
+		Ok(None) => Ok(json!([{ "type": "success", "value": null }, null])),
+
+		Err(Error) => Ok(ErrorResponse(&Error)),
+	}
+}
