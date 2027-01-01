@@ -697,6 +697,7 @@ fn Store_Fingerprint(Knowledge:&Path) -> Option<String> {
 
 /// The stage key: format, stage, store fingerprint, source fingerprint and the
 /// ordered output slots.
+#[cfg(test)]
 fn Key_Of(
 	Stage:&str,
 

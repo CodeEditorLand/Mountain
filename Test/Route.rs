@@ -26,9 +26,10 @@
 //!   `Spawns_Cocoon`, `Uses_Shims`, `Uses_Localhost` and `Initial_URL` pick the
 //!   right boot action per route (Server launches the server + URL, Static
 //!   skips Cocoon, Embedded uses the asset protocol, etc.).
-//! - `GroveWASM_Extension_Host_Is_Unavailable`: `Extension_Host_Available` is
-//!   false for the `Grove` and `GroveWeb` presets (no runnable Grove host is
-//!   launched) and true for Cocoon, WebWorker and host-less presets.
+//! - `GroveWASM_Extension_Host_Is_Available`: `Extension_Host_Available` is
+//!   true for the `Grove` and `GroveWeb` presets (Grove WASM extension host
+//!   launched via the `ExtensionHostGrove` feature) and true for Cocoon,
+//!   WebWorker, ServerNode and host-less presets.
 //! - `Dev_URL_Overrides_The_Localhost_Window`: a non-empty `LandDevURL` wins
 //!   over `LocalhostURL` for the static/sky/bundled window (with or without
 //!   `folder=...`), while Server still loads its server URL and Embedded still

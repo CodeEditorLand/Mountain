@@ -16,6 +16,7 @@
 /// explicit source-mtime preservation, sibling-temporary + rename), so the
 /// recursive helper, the synchronous materializer and the opt-in
 /// `Asset_Proactor` share one per-file copy semantics.
+#[cfg(test)]
 pub(crate) fn Fn(
 	Source:&std::path::Path,
 
@@ -39,6 +40,7 @@ pub(crate) fn Fn(
 
 /// Replace one stale directory level, then recurse; leaf files go through
 /// `Asset_Plan::Copy_File` under the original destination root.
+#[cfg(test)]
 fn Copy_Directory(
 	Source:&std::path::Path,
 

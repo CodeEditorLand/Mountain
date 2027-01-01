@@ -13,7 +13,7 @@ fn Fn() {
 
 	let Manifest_Nodes:BBTreeSet<String> = Nodes
 		.iter()
-		.filter(|Each| Each.Kind != "GraphEdge" && Each.ID != "Mountain.Wiring")
+		.filter(|Each| Each.Body.Kind != "GraphEdge" && Each.Body.ID != "Mountain.Wiring")
 		.map(|Each| {
 			format!(
 				"{}:{}",
@@ -32,7 +32,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Nodes.iter().filter(|Each| Each.Kind == "GraphEdge").count(),
+		Nodes.iter().filter(|Each| Each.Body.Kind == "GraphEdge").count(),
 		Wiring::Topology::Connections::Fn().len(),
 		"Atlas edges match Wiring::Topology::Connections::Fn"
 	);
@@ -40,8 +40,9 @@ fn Fn() {
 	assert_eq!(
 		Nodes
 			.iter()
-			.find(|Each| Each.ID == "Mountain.Wiring")
+			.find(|Each| Each.Body.ID == "Mountain.Wiring")
 			.expect("Atlas root")
+			.Body
 			.Parent
 			.as_deref(),
 		Some("Land/Element/Mountain/Configuration/Source/Wiring.rs")
