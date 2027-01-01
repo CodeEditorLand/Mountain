@@ -170,6 +170,7 @@ pub(crate) fn Run_Flagged(
 }
 
 /// `Run` with an explicit context; the testable core without env reads.
+#[cfg(test)]
 pub(crate) fn Run_With(
 	Context:&Reactor::Context,
 
@@ -197,6 +198,7 @@ pub(crate) fn Run_With(
 }
 
 /// `Run_Flagged` with an explicit context; the testable core without env reads.
+#[cfg(test)]
 pub(crate) fn Run_With_Flagged(
 	Context:&Reactor::Context,
 
