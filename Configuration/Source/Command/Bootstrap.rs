@@ -5,12 +5,11 @@
 //! - `Registration::RegisterNativeCommands::Fn(<AppHandle>, <ApplicationState>,
 //!   <Relay>) -> Result<(), Error_Common::Enum>`: registers the local
 //!   `mountain.helloWorld`/`mountain.openFile` handlers, the native
-//!   `_workbench.pickWorkspaceFolder` picker, the route-backed descriptors from
-//!   the generated command gateway (`Registry::Contribution_Gateway_Routed()`,
-//!   `ContributionRegistry.rs`). The former native explorer tree-view provider
-//!   registration (`workbench.view.explorer`) was removed as unreachable dead
-//!   scaffolding: the workbench owns its Explorer view and no Sky/IPC route
-//!   ever pulls a tree view with that id.
+//!   `_workbench.pickWorkspaceFolder` picker and the route-backed dispatch rows
+//!   from the generated command table (`Registry::Contribution_Gateway_Routed()`,
+//!   `ContributionRegistry.rs`). Route registration follows the generated
+//!   dispatch class; native route handler keys bind through the authored host
+//!   action table and the binding gate test refuses unknown keys.
 //! - `MUST` register the workbench-internal `_workbench.*` commands (other than
 //!   the native `_workbench.pickWorkspaceFolder`) as relay routes only where
 //!   `Capability/CommandRelay` is composed and `Relay` is `Some` (mechanism:

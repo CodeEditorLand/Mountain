@@ -19,39 +19,35 @@
 //!   reaches a native handler intact, and a one-element array is unwrapped to
 //!   its element so single-argument native handlers keep their scalar shape.
 //!   Parameter validation inspects the first array element.
-//! - `MUST` treat view-action auto-commands, workbench-internal no-ops and
-//!   activation-race commands as silent no-ops.
-//! - Void workbench commands not registered natively are forwarded
-//!   fire-and-forget to Sky's `ICommandService` over `sky://command/execute`:
-//!   the `workbench.*` / `editor.action.*` / `vscode.{diff,preview,openFolder}`
-//!   prefixes plus `_setContext`.
-//! - Result-returning renderer API commands (`_execute*`,
-//!   `_provideDocument[Range]SemanticTokens[Legend]`,
-//!   `_resolveNotebookContentProvider`, `_listExtensionPromptFiles`,
-//!   `_revealTestInExplorer`, `testing.startContinuousRunFromExtension`,
-//!   `testing.stopContinuousRunFromExtension` and `inlineChat.start`) are
-//!   routed through the awaited UI relay (`CommandRelay::ExecuteAwait`,
-//!   compiled only under `Capability/CommandRelay`) and return the renderer's
-//!   reply verbatim instead of a fire-and-forget `null`.
-//! - `MUST` retry once after lazy activation: send `$activateByEvent`
-//!   `onCommand:<ID>` to `cocoon-main`, yield 20 ms, then re-read the registry.
-//! - Refuses unknown command ids when no no-op fallback or contributing
-//!   extension applies (mechanism: `Result` returning `CommandNotFound`).
+//! - A registry miss looks up the generated dispatch row
+//!   (`Command::Registry::Contribution_Command_Of(ID)`): `Native`/`Relay` routes
+//!   that this composition did not register refuse with a typed
+//!   `CommandExecution`; `AwaitedRenderer` runs through the awaited UI relay
+//!   (`CommandRelay::ExecuteAwait`, compiled only under
+//!   `Capability/CommandRelay`) and returns the renderer reply verbatim;
+//!   `ForwardRenderer` forwards fire-and-forget to Sky's `ICommandService` over
+//!   `sky://command/execute`; `ExtHostProxy` activates the contributing extension
+//!   (for `Source=Extension` rows) and proxies `$ExecuteContributedCommand` to
+//!   Cocoon; `Disabled` refuses with the typed `Reason`; `Discard` is the only
+//!   typed no-op and carries a reason. No view, telemetry, activation-race or
+//!   prefix allowlist exists in this owner.
+//! - An id with no dispatch row is forwarded to the stock renderer through the
+//!   awaited UI relay so the stock `CommandsRegistry` returns its real result or
+//!   command-not-found error (1:1 stock behavior); without `Capability/CommandRelay`
+//!   it refuses with `CommandNotFound`.
 //!
 //! ## Limits
 //!
 //! - Does not guarantee delivery to a disconnected sidecar: Vine errors become
 //!   `IPCError`.
-//! - Lazy activation scans the cached `ScannedExtensions` registry; no IPC is
-//!   performed to discover the contributing extension.
+//! - Extension activation is the awaited `$activateByEvent` `onCommand:<ID>`
+//!   request to `cocoon-main`; no `ScannedExtensions` scan is performed.
 //! - The relay arm exists only when `Capability/CommandRelay` is composed.
 //! - Relay commands wait for Sky's `ResolveUIRequest` reply (up to 300 s); a
 //!   missing renderer listener surfaces as `CommandExecution`.
-//! - `LookupCommandContributingExtension` lives here because only this entry
-//!   reads it.
 //!
 //! Cohesive mechanism: CommandHandler, its Clone impl, the Executor::Trait
-//! impl and LookupCommandContributingExtension share one dispatch path.
+//! impl and the generated dispatch rows share one dispatch path.
 
 pub mod Contract;
 

@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(&Arc<ApplicationState>, Option<&Arc<dyn CommandRelay::Trait>>)`:
-//!   inserts every workbench-internal `_workbench.*` command id into the
-//!   command registry as `CommandHandler::Enum::Relay`.
+//!   inserts every workbench-internal `_workbench.*` command id whose generated
+//!   dispatch row is `Relay` (handler key `Relay`) into the command registry as
+//!   `CommandHandler::Enum::Relay`.
 //! - `MUST` register nothing when `Relay` is `None`: absence stays absence.
 //!
 //! ## Reactor mode
@@ -106,9 +107,9 @@ pub(in crate::Command::Bootstrap) async fn Fn(
 
 /// Workbench-internal command ids that Sky's own command service owns and that
 /// Mountain mirrors as relay routes. The ids come from the generated command
-/// gateway descriptors whose handler key is `Relay`; only
-/// `_workbench.pickWorkspaceFolder` stays native in Mountain and is therefore
-/// excluded from the relay set.
+/// dispatch rows whose dispatch is `Relay` and whose handler key is `Relay`;
+/// only `_workbench.pickWorkspaceFolder` stays native in Mountain and is
+/// therefore excluded from the relay set.
 fn RelayCommandIDs() -> Vec<&'static str> {
 	crate::Command::Registry::Contribution_Gateway_Relay_IDs()
 		.into_iter()
