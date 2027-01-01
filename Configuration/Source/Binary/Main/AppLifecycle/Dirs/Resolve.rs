@@ -12,6 +12,12 @@
 //!   upstream AI-disable setting key resolved through the generated
 //!   `ConfigurationModel` symbol lookup (skipped when the selected upstream
 //!   version lacks or renames the symbol).
+//!   (`MementoWorkSpace::Boot`), and returns the blocking task that creates the
+//!   userdata directories and writes the default files.
+//! - `MUST NOT` write `security.workspace.trust.enabled` into
+//!   User/settings.json: workspace trust is enabled through the stock
+//!   workbench trust flow and the upstream default (`true`) applies. No
+//!   chat/AI setting policy is injected either.
 //!
 //! ## Limits
 //!
@@ -307,6 +313,12 @@ pub fn Fn(
 				}
 			}
 		}
+// Workspace trust is owned by the stock workbench trust flow and the
+// upstream `security.workspace.trust.enabled` default (`true`): this task
+// writes no trust or AI setting policy into User/settings.json. Chat and
+// language models are stock-owned and stay enabled; the workbench activates
+// them when an installed extension registers a default chat participant and
+// model provider, and keeps its own honest unavailable state otherwise.
 
 		dev_log!(
 			"lifecycle",

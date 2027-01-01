@@ -7,7 +7,9 @@
 //! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
 //!   symbol, line).
 //! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as
-//!   JSON and returns JSON null because the environment is not remote.
+//!   JSON and returns the remote name from `RemoteAuthority::Name` (the
+//!   authority prefix before the first `+`, upstream `getRemoteName`), or JSON
+//!   null when no remote authority is configured.
 //! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
@@ -17,10 +19,13 @@
 //!
 //! - Pure decision only: it does not perform the provider call or emit; the
 //!   caller owns `RunTime.Environment` and performs it.
+//! - Reads the process environment through `RemoteAuthority::Authority`; there
+//!   is no runtime remote-name setter, and the stock extension host derives the
+//!   same value from `initData.remote.authority`.
 //! - `Handle` and `Struct` exist only with `Surface_Generated`.
 //!
-//! Because: borrowed from
-//! Configuration/Source/ProcessManagement/InitializationData.rs:1116-1123.
+//! Because: upstream `vscode.env.remoteName` is `getRemoteName(authority)`; the
+//! authority comes from `RemoteAuthority::Authority`.
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
