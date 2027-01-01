@@ -6,6 +6,10 @@
 //!   result channel (`TestResults`), the browser view group channel
 //!   (`BrowserViewGroup`), the V8 inspector profiling channel
 //!   (`V8InspectProfiling`) and the diagnostics channel (`Diagnostics`).
+//! - `Telemetry` owns the consent-gated delivery of `telemetryAppender` and
+//!   `customEndpointTelemetry` events through `Common::Telemetry::Delivery`;
+//!   `TestResults`, `BrowserViewGroup`, `V8InspectProfiling` and `Diagnostics`
+//!   keep their local handlers.
 //!
 //! ## Limits
 //!

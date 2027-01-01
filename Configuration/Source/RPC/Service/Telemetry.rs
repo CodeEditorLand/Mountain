@@ -3,7 +3,11 @@
 //! ## Contract
 //!
 //! - Declares the telemetry children: `ServiceMetrics` (metric snapshot DTO),
-//!   `TelemetryService` (service handle) and `TraceSpan` (span DTO).
+//!   `TelemetryService` (service handle with a runtime consent decision) and
+//!   `TraceSpan` (span DTO).
+//! - `TelemetryService` forwards recorded events, metrics and spans to
+//!   `Common::Telemetry::Delivery`; the handle consent gates what may leave
+//!   the device.
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits

@@ -1,5 +1,5 @@
 /// Sorted `(vanilla channel, Mountain IPC prefix)` mapping.
-pub const Const:[(&str, &str); 75] = [
+pub const Const:[(&str, &str); 78] = [
 	(
 		"IUserDataSyncResourceProviderService",
 		"IUserDataSyncResourceProviderService",
