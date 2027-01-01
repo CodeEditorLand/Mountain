@@ -121,15 +121,27 @@ pub async fn Fn(
 		.and_then(Value::as_u64);
 
 	match Environment.TextSearch(Query, Options).await {
-		Ok(Matches) => match SearchRequestID {
-			Some(SearchRequestID) => {
-				SendTextSearchResults::Fn(&Matches, SearchRequestID).await;
 
-				super::FileSystem::Ok::Fn(RequestID, &json!({ "limitHit": false }))
+		Ok(Page) => match SearchRequestID {
+			Some(SearchRequestID) => {
+				SendTextSearchResults::Fn(&Page, SearchRequestID).await;
+
+				// `TextSearch` emits the limit state: a timeout reports
+				// `limitHit: true` with its message.
+				super::FileSystem::Ok::Fn(
+					RequestID,
+					&json!({ "limitHit": Page.get("limitHit").and_then(Value::as_bool).unwrap_or(false) }),
+				)
 			},
 
 			None => {
-				super::FileSystem::Ok::Fn(RequestID, &json!({ "matches": Matches }))
+				// `TextSearch` answers the engine-emitted page
+				// `{ files, limitHit, messages }`; the generic reply keeps the
+				// historical `{ matches: <FileMatch[]> }` shape over that page.
+				super::FileSystem::Ok::Fn(
+					RequestID,
+					&json!({ "matches": Page.get("files").cloned().unwrap_or(Value::Null) }),
+				)
 			},
 		},
 

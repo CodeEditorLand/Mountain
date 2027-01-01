@@ -5,7 +5,11 @@
 //! - Same wire contract as the default `ImplSearch`: compiles the pattern and
 //!   include/exclude globs, walks workspace/explicit folders in parallel with
 //!   `ignore::WalkBuilder`, applies hidden/symlink/size/context/timeout
-//!   options, and returns `FileMatch` JSON for the requested page.
+//!   options, and returns the engine-emitted page
+//!   `{ files: FileMatch[], limitHit, messages }` for the requested page.
+//!   Empty/whitespace-only patterns and invalid include/exclude globs are
+//!   refused with `InvalidArgument`; a cancelled or empty-root search returns
+//!   the cancelled empty page.
 //! - Collection is bounded: the shared `SearchResults` keeps only the
 //!   lexicographically smallest `offset + max_results` distinct `resource`
 //!   files (saturating addition; `max_results == 0` retains none). Duplicate
@@ -66,6 +70,31 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		let Options:TextSearchOptions =
 			M!(serde_json::from_value(OptionsValue) |> Default);
 
+		// Host-side root/pattern normalization: an empty or whitespace-only
+		// pattern and invalid include/exclude globs are typed refusals instead
+		// of a silent empty page or a silently ignored filter.
+		if Query.pattern.trim().is_empty() {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
+				ArgumentName:"pattern".into(),
+				Reason:"text search pattern must not be empty".into(),
+			});
+		}
+		for Pattern in M!(Options.include.clone() |> Default).iter() {
+			Glob::new(Pattern).map_err(|Error| {
+				Error_Common::ErrorCommon::InvalidArgument {
+					ArgumentName:"include".into(),
+					Reason:Error.to_string(),
+				}
+			})?;
+		}
+		for Pattern in M!(Options.exclude.clone() |> Default).iter() {
+			Glob::new(Pattern).map_err(|Error| {
+				Error_Common::ErrorCommon::InvalidArgument {
+					ArgumentName:"exclude".into(),
+					Reason:Error.to_string(),
+				}
+			})?;
+		}
 		dev_log!(
 			"search",
 			"[SearchProvider] Performing text search for: {:?}",
@@ -118,6 +147,9 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		#[cfg(feature = "ReactorBestEffort")]
 		let SearchStarted = Clock.Uptime();
 
+		#[cfg(not(feature = "ReactorBestEffort"))]
+		let SearchStarted = Clock.Uptime();
+
 		// Bounded top-K: retain only the files that can land on the
 		// requested page after the ascending `resource` sort.
 		let AllMatches =
@@ -153,7 +185,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 				"warn: [SearchProvider] No workspace folders to search in."
 			);
 
-			return Ok(json!([]));
+			return Ok(json!(SearchOutcome::Cancelled()));
 		}
 
 		// Cooperative cancellation: the wire handler registered a scope
@@ -169,6 +201,11 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		#[cfg(feature = "ReactorBestEffort")]
 		let CancelFlagOutcome = CancelFlag.clone();
 
+		// Always available so the engine reports a cancelled walk in
+		// `limitHit`/`messages` whether or not the bounded degradation
+		// accounting is compiled in.
+		let CancellationProbe = CancelFlag.clone();
+
 		// Bounded admission: wait for a lane permit before spawning the
 		// blocking walk. A cancellation while queued returns the same empty
 		// page a walk would have produced by quitting before any match.
@@ -180,7 +217,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 			Degradation::Diagnostics::Shared()
 				.RecordCancelled(&Query.pattern, 0);
 
-			return Ok(json!([]));
+			return Ok(json!(SearchOutcome::Cancelled()));
 		}
 
 		// Held until the end of this call (walk plus final progress flush).
@@ -503,6 +540,33 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		let TotalLineMatches:usize =
 			FinalMatches.iter().map(|F| F.matches.len()).sum();
 
+		// The engine reports its own limit state: the page is full when it has
+		// `max_results` files, or when the walk stopped at its deadline (or at
+		// a cooperative cancellation) and returned a bounded partial page. The
+		// boundary only marshals `{ files, limitHit, messages }`.
+		let DeadlineReached = TimeoutMs.is_some_and(|Ms| {
+			Clock.Uptime().saturating_sub(SearchStarted)
+				>= Duration::from_millis(Ms)
+		});
+		let CancelledWalk = CancellationProbe
+			.as_ref()
+			.is_some_and(|F| F.Is_Cancelled());
+		let LimitHit =
+			FinalMatches.len() >= MaxResults || DeadlineReached || CancelledWalk;
+		let Messages:Vec<String> = if DeadlineReached {
+			vec![format!(
+				"search stopped at timeout_ms={:?} after returning {} file(s)",
+				TimeoutMs,
+				FinalMatches.len()
+			)]
+		} else if CancelledWalk {
+			vec!["search cancelled before completing".to_string()]
+		} else {
+			Vec::new()
+		};
+		let Outcome =
+			SearchOutcome::Of(FinalMatches.clone(), LimitHit, Messages);
+
 		dev_log!(
 			"search",
 			"[SearchProvider] returned {} files / {} line-matches for \
@@ -546,7 +610,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 			}
 		}
 
-		Ok(json!(FinalMatches))
+		Ok(json!(Outcome))
 	}
 }
 
@@ -618,6 +682,7 @@ use crate::{
 			Types::{
 				FileMatch::TypesFileMatchRowType as FileMatch,
 				PerFileSink::TypesPerFileSink as PerFileSink,
+				SearchOutcome::TypesSearchOutcomeRow as SearchOutcome,
 				SearchResults::TypesSearchResultsRow as SearchResults,
 				TextSearchOptions::TypesTextSearchOptionsRowType as TextSearchOptions,
 				TextSearchQuery::TypesTextSearchQueryRowType as TextSearchQuery,

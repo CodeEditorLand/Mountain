@@ -2,11 +2,15 @@
 
 pub mod CaptureGroup;
 
+pub mod Approximation;
+
 pub mod ColumnRange;
 
 pub mod FileMatch;
 
 pub mod PerFileSink;
+
+pub mod SearchOutcome;
 
 pub mod SearchResults;
 

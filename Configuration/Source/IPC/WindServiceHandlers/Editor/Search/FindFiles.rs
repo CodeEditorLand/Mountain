@@ -17,9 +17,14 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate the include/exclude pattern types; values are forwarded
-//!   as JSON.
-//! - Does not check that the provider returns sorted or deduplicated URIs.
+//! - Validates the positional shapes only: `IncludePattern` is a glob string or
+//!   a `{ base, pattern }` RelativePattern object with a non-empty `pattern`;
+//!   `ExcludePattern` is a glob string, a `string[]`, or a
+//!   `{ base, pattern }` RelativePattern object. Other shapes are refused with
+//!   a typed message instead of being forwarded as JSON.
+//! - The provider (`FindFilesInWorkSpace`) returns URIs in ascending `resource`
+//!   order deduplicated by URI string (stable `sort_by` then `dedup_by`), which
+//!   is the contract callers may rely on.
 
 /// Finds workspace files for the include/exclude patterns in the argument
 /// slots and returns matching URIs as a JSON array of strings.
@@ -36,6 +41,56 @@ pub async fn Fn(
 	let IncludePattern = Arguments.first().cloned().ok_or_else(|| {
 		"search:findFiles requires include pattern in slot 0".to_string()
 	})?;
+
+	// Host-side root/pattern normalization: refuse a missing, empty or
+	// mistyped include root instead of running a walk that silently matches
+	// nothing, and validate the exclude shape the same way.
+	let IncludeValid = match &IncludePattern {
+		Value::String(Pattern) => !Pattern.trim().is_empty(),
+		Value::Object(Object) => Object
+			.get("pattern")
+			.and_then(Value::as_str)
+			.map(|Pattern| !Pattern.trim().is_empty())
+			.unwrap_or(false),
+		_ => false,
+	};
+
+	if !IncludeValid {
+		return Err(
+			"search:findFiles include pattern in slot 0 must be a non-empty glob \
+			 string or a { base, pattern } RelativePattern"
+				.to_string(),
+		);
+	}
+
+	let ExcludeValid = match Arguments.get(1) {
+		None | Some(Value::Null) => true,
+		Some(Value::String(Pattern)) => !Pattern.trim().is_empty(),
+		Some(Value::Array(Items)) => Items.iter().all(|Item| match Item {
+			Value::String(Pattern) => !Pattern.trim().is_empty(),
+			Value::Object(Object) => Object
+				.get("pattern")
+				.and_then(Value::as_str)
+				.map(|Pattern| !Pattern.trim().is_empty())
+				.unwrap_or(false),
+			_ => false,
+		}),
+		Some(Value::Object(Object)) => Object
+			.get("pattern")
+			.and_then(Value::as_str)
+			.map(|Pattern| !Pattern.trim().is_empty())
+			.unwrap_or(false),
+		_ => false,
+	};
+
+	if !ExcludeValid {
+		return Err(
+			"search:findFiles exclude pattern in slot 1 must be null, a non-empty \
+			 glob string, a string[] of globs or a { base, pattern } \
+			 RelativePattern"
+				.to_string(),
+		);
+	}
 
 	let UseIgnoreFiles = ArgBoolTrue(&Arguments, 3);
 

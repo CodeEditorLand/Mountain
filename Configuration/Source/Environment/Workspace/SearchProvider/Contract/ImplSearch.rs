@@ -10,12 +10,13 @@ mod Reactor;
 #[async_trait]
 impl Search::WorkbenchSearch for MountainEnvironment {
 	/// Runs a text search over the open workspace folders and returns the
-	/// matching files as a JSON array of `FileMatch` objects.
+	/// engine-emitted page `{ files: FileMatch[], limitHit, messages }`.
 	///
 	/// # Errors
 	///
-	/// Returns `InvalidArgument` when the pattern fails to compile, and
-	/// propagates query deserialisation errors.
+	/// Returns `InvalidArgument` when the pattern is empty or fails to
+	/// compile, when an include/exclude glob is invalid, and propagates query
+	/// deserialisation errors.
 	async fn TextSearch(
 		&self,
 
@@ -27,6 +28,37 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		let Options:TextSearchOptions =
 			M!(serde_json::from_value(OptionsValue) |> Default);
+
+		// Host-side root/pattern normalization: an empty or whitespace-only
+		// pattern and invalid include/exclude globs are typed refusals instead
+		// of a silent empty page or a silently ignored filter.
+		if Query.pattern.trim().is_empty() {
+			return Err(Error_Common::ErrorCommon::InvalidArgument {
+				ArgumentName:"pattern".into(),
+
+				Reason:"text search pattern must not be empty".into(),
+			});
+		}
+
+		for Pattern in M!(Options.include.clone() |> Default).iter() {
+			Glob::new(Pattern).map_err(|Error| {
+				Error_Common::ErrorCommon::InvalidArgument {
+					ArgumentName:"include".into(),
+
+					Reason:Error.to_string(),
+				}
+			})?;
+		}
+
+		for Pattern in M!(Options.exclude.clone() |> Default).iter() {
+			Glob::new(Pattern).map_err(|Error| {
+				Error_Common::ErrorCommon::InvalidArgument {
+					ArgumentName:"exclude".into(),
+
+					Reason:Error.to_string(),
+				}
+			})?;
+		}
 
 		dev_log!(
 			"search",
@@ -90,6 +122,10 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		let AfterContext = Options.after_context.unwrap_or(0);
 
+		// Captured before the walk starts so the engine can report a deadline
+		// stop as `limitHit` plus a user-visible message.
+		let SearchStarted = Clock.Uptime();
+
 		let AllMatches = Arc::new(Mutex::new(SearchResults::default()));
 
 		let Folders:Vec<PathBuf> = match Options.folders.as_deref() {
@@ -114,7 +150,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 				"warn: [SearchProvider] No workspace folders to search in."
 			);
 
-			return Ok(json!([]));
+			return Ok(json!(SearchOutcome::Cancelled()));
 		}
 
 		// Cooperative cancellation: the wire handler registered a flag
@@ -430,6 +466,30 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		let FinalMatches:Vec<FileMatch> =
 			FinalMatches.into_iter().skip(Offset).take(MaxResults).collect();
 
+		// The engine reports its own limit state: the page is full when it has
+		// exactly `max_results` files, and a walk that stopped at its deadline
+		// (or at a cooperative cancellation) returns a bounded partial page with
+		// a user-visible message. The boundary only marshals these fields.
+		let DeadlineReached = TimeoutMs.is_some_and(|Ms| {
+			Clock.Uptime().saturating_sub(SearchStarted)
+				>= std::time::Duration::from_millis(Ms)
+		});
+
+		let LimitHit = FinalMatches.len() >= MaxResults || DeadlineReached;
+
+		let Messages:Vec<String> = if DeadlineReached {
+			vec![format!(
+				"search stopped at timeout_ms={:?} after returning {} file(s)",
+				TimeoutMs,
+				FinalMatches.len()
+			)]
+		} else {
+			Vec::new()
+		};
+
+		let Outcome =
+			SearchOutcome::Of(FinalMatches.clone(), LimitHit, Messages);
+
 		let TotalLineMatches:usize =
 			FinalMatches.iter().map(|F| F.matches.len()).sum();
 
@@ -442,7 +502,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 			Query.pattern
 		);
 
-		Ok(json!(FinalMatches))
+		Ok(json!(Outcome))
 	}
 }
 
@@ -477,6 +537,7 @@ use super::super::{
 	Types::{
 		FileMatch::TypesFileMatchRowType as FileMatch,
 		PerFileSink::TypesPerFileSink as PerFileSink,
+		SearchOutcome::TypesSearchOutcomeRow as SearchOutcome,
 		SearchResults::TypesSearchResultsRow as SearchResults,
 		TextSearchOptions::TypesTextSearchOptionsRowType as TextSearchOptions,
 		TextSearchQuery::TypesTextSearchQueryRowType as TextSearchQuery,

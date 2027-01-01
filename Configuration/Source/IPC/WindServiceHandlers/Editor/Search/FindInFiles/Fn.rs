@@ -242,7 +242,8 @@ pub async fn Fn(
 		Err(JoinError) if JoinError.is_cancelled() => {
 			dev_log!("search", "search:textSearch id={} cancelled", SearchID);
 
-			Ok(json!([]))
+			// Same page shape the engine emits: `{ files, limitHit, messages }`.
+			Ok(json!({ "files": [], "limitHit": false, "messages": [] }))
 		},
 
 		Err(JoinError) => Err(JoinError.to_string()),

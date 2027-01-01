@@ -6,8 +6,13 @@
 //!   compiles the pattern (plain text escaped unless `isRegExp`;
 //!   case/word/multiline flags), walks workspace folders in parallel via
 //!   `WalkBuilder` (`.gitignore`/`.ignore` aware), searches each file with a
-//!   sink, and returns `FileMatch` objects (`resource`, 1-based `lineNumber`,
-//!   `preview` capped at 512 bytes, `columns` as 0-based character ranges).
+//!   sink, and returns the engine-emitted page
+//!   `{ files: FileMatch[], limitHit, messages }`: each `FileMatch` has
+//!   `resource`, `matches[]` with 1-based `lineNumber`, `preview` capped at
+//!   512 bytes and `columns`/`captures` as 0-based UTF-16 code-unit ranges of
+//!   the serialized preview. `limitHit` is true when the engine filled the
+//!   requested page or stopped at its deadline/cancellation; `messages` carries
+//!   the user-visible reason (the timeout message).
 //! - `MUST` honour cooperative cancellation scopes from
 //!   `Feature::SearchCancellationFlags` (default mode) or `Feature::Search`'s
 //!   snapshot-backed handle (`ReactorSearch`), include/exclude globs, hidden
@@ -21,10 +26,15 @@
 //! - Refuses an invalid regex with `InvalidArgument` and propagates query
 //!   deserialisation errors (mechanism: `Result`); unreadable files are logged
 //!   and skipped; non-UTF-8 bytes are converted lossily.
-//! - `MUST` return `Ok(json!([]))` when no workspace folder is open and no
-//!   explicit `folders` option is given (the renderer passes `folders` from
-//!   `ITextQuery.folderQueries` so a `?folder=` workspace searches without a
-//!   main-process workspace sync).
+//! - `MUST` return the cancelled empty page
+//!   (`{ files: [], limitHit: false, messages: [] }`) when no workspace folder is
+//!   open and no explicit `folders` option is given (the renderer passes
+//!   `folders` from `ITextQuery.folderQueries` so a `?folder=` workspace
+//!   searches without a main-process workspace sync).
+//! - Applies host-side root/pattern normalization: an empty or whitespace-only
+//!   `pattern` and any include/exclude glob that fails to compile are refused
+//!   with `InvalidArgument` instead of producing an empty page or a silently
+//!   ignored filter.
 //!
 //! ## Limits
 //!
@@ -34,7 +44,6 @@
 //!   bounded by the same per-line match cap as `columns`.
 //! - Options that fail to deserialise fall back to
 //!   `TextSearchOptions::default`; only the query is required.
-//! - Invalid include/exclude globs are silently dropped.
 //! - Pagination (`offset` / `max_results`) is applied only after all files
 //!   matched by the walk have been sorted by `resource`, so pages are
 //!   deterministic and agree with one another. The walk is not capped before

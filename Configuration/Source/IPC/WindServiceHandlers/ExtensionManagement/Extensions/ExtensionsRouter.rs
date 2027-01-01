@@ -92,16 +92,21 @@
 //!   to this command.
 //! - `extensions:toggleApplicationScope(<local>, <profileLocation>)` flips
 //!   `isApplicationScoped` on the envelope and stores it in the metadata store;
-//!   built-ins and language packs (non-empty
-//!   `manifest.contributes.localizations`) are returned unchanged.
+//!   the second argument (the profile's `extensionsResource` URI) selects the
+//!   profile `extensions.json` manifest where the entry's membership is
+//!   recorded (removed from the sending profile and added to the shared default
+//!   profile manifest when it moves to the application scope); built-ins and
+//!   language packs (non-empty `manifest.contributes.localizations`) are
+//!   returned unchanged.
 //! - `extensions:installGalleryExtensions` answers one
 //!   `InstallExtensionResult`-shaped row per item (`identifier`, `operation`,
 //!   `profileLocation`, `source`, plus `local` or `error`).
 //! - `extensions:installExtensionsFromProfile(<identifiers>, <fromProfile>,
-//!   <toProfile>)` copies the matching extension directories from the source
-//!   profile location into the target location and answers one
-//!   `ILocalExtension`-shaped envelope per copied or already-present extension;
-//!   a missing/invalid location answers `[]` and a copy failure is an error.
+//!   <toProfile>)` reads the source profile's `extensions.json` membership
+//!   manifest, adds each matching entry's membership to the target profile's
+//!   manifest (the extension files stay in the shared user extension root) and
+//!   answers one `ILocalExtension`-shaped envelope per installed extension; a
+//!   missing/invalid location answers `[]` and a manifest write gap is an error.
 //! - `extensions:getRecommendations` answers the product-configured
 //!   recommendation identifiers as a JSON array of strings
 //!   (`ProductRecommendations::Fn`); `[]` when the product names none.

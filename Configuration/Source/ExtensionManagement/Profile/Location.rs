@@ -20,7 +20,7 @@
 //! - A URI object without a usable `path`/`fsPath` resolves to `None`.
 
 /// Resolves the profile extensions manifest path from its wire location.
-pub(in crate::ExtensionManagement::Profile) fn Fn(
+pub fn Fn(
 	ProfileLocation:&Value,
 ) -> Option<PathBuf> {
 	let Path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(

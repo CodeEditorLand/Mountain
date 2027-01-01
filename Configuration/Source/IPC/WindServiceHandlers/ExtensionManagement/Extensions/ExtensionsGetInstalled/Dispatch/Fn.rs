@@ -108,6 +108,29 @@ pub async fn Fn(
 	let Persisted =
 		crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
 
+	// When a `profileLocation` names one profile whose `extensions.json`
+	// manifest exists, user extensions come only from that profile's
+	// membership; built-ins belong to every profile. An absent manifest keeps
+	// the shared scan (the pre-membership default profile view).
+	let ProfileManifest:Option<Vec<String>> = Arguments
+		.get(1)
+		.filter(|Each| !Each.is_null())
+		.and_then(
+			crate::ExtensionManagement::Profile::Location::Fn,
+		)
+		.and_then(|Path| {
+			let Identifiers =
+				crate::ExtensionManagement::Profile::Members::Identifiers(
+					&Path,
+				);
+
+			match Identifiers.is_empty() {
+				true => None,
+
+				false => Some(Identifiers),
+			}
+		});
+
 	let Wrapped:Vec<Value> = Extensions
 		.into_iter()
 		.filter_map(|Manifest| {
@@ -146,6 +169,16 @@ pub async fn Fn(
 			.to_string();
 
 			let ID = format!("{}.{}", Publisher, Name);
+
+			// Per-profile membership: a user extension not listed in the
+			// profile's manifest is not installed in that profile.
+			if !IsBuiltin {
+				if let Some(Listed) = ProfileManifest.as_ref() {
+					if !Listed.iter().any(|Each| Each.eq_ignore_ascii_case(&ID)) {
+						return None;
+					}
+				}
+			}
 
 			// Read the DTO location through the shared helper so a legacy
 			// `{ path }`/`{ external }` object and the canonical `file://`

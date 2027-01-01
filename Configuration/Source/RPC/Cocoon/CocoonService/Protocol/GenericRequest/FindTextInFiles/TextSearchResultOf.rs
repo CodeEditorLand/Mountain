@@ -23,7 +23,11 @@
 pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
 	let mut Files:Vec<Value> = Vec::new();
 
-	let Some(LineFiles) = Matches.as_array() else {
+	// Accept the engine-emitted page `{ files, limitHit, messages }` and the
+	// legacy bare `FileMatch[]` array.
+	let PageFiles = Matches.get("files").and_then(Value::as_array);
+
+	let Some(LineFiles) = PageFiles.or_else(|| Matches.as_array()) else {
 		return Files;
 	};
 

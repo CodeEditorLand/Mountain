@@ -1320,6 +1320,19 @@ pub(crate) async fn Fn(
 							Value::Bool(Toggled),
 						);
 
+						// Capture the envelope's location and version before
+						// `Fields` moves into the updated envelope; the profile
+						// membership write below records them in the profile's
+						// `extensions.json`.
+						let ProfileEntryLocation = Fields.get("location").cloned();
+
+						let ProfileEntryVersion = Fields
+							.get("manifest")
+							.and_then(|Manifest| Manifest.get("version"))
+							.and_then(Value::as_str)
+							.unwrap_or("0.0.0")
+							.to_string();
+
 						let Updated = Value::Object(Fields);
 
 						if let Some(ID) = super::super::Identity::ID_From_Value::Fn(&Updated) {
@@ -1354,6 +1367,52 @@ pub(crate) async fn Fn(
 
 								&Metadata,
 							);
+
+							// Profile membership follows the scope flip (upstream
+							// toggleApplicationScope): the entry is recorded in
+							// the profile that sent the toggle (its `extensions.json`
+							// manifest) with the new `isApplicationScoped` metadata,
+							// and removed from the profile manifest when it moves to
+							// the application scope (it then lives in the default
+							// profile), so a later profile-scoped `getInstalled`
+							// lists exactly the profiles that own it.
+							if let Some(ProfilePath) = Arguments.get(1).and_then(
+								crate::ExtensionManagement::Profile::Location::Fn,
+							) {
+								if Toggled {
+									// Moving to the application scope: record it on
+									// the shared default profile view and drop it
+									// from the profile that sent the toggle unless
+									// that profile is the default (the shared root).
+									let Default = std::path::PathBuf::from(format!(
+										"{}/User/extensions.json",
+										crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Get::Fn()
+									));
+									if ProfilePath != Default {
+										let _ = crate::ExtensionManagement::Profile::Members::Remove(
+											&ProfilePath,
+											&[ID.to_lowercase()],
+										);
+									}
+									if let Some(Location) = ProfileEntryLocation.clone() {
+										let _ = crate::ExtensionManagement::Profile::Members::Add(
+											&Default,
+											&ID,
+											&ProfileEntryVersion,
+											&Location,
+											Some(&Metadata),
+										);
+									}
+								} else if let Some(Location) = ProfileEntryLocation.clone() {
+									let _ = crate::ExtensionManagement::Profile::Members::Add(
+										&ProfilePath,
+										&ID,
+										&ProfileEntryVersion,
+										&Location,
+										Some(&Metadata),
+									);
+								}
+							}
 
 							crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Generation::BumpScanGeneration::Fn();
 						}
@@ -1510,10 +1569,12 @@ pub(crate) async fn Fn(
 			},
 
 			// Copy the requested extensions from one profile's extension
-			// directory into another (the workbench's
-			// `installExtensionsFromProfile(extensions, from, to)`): every
-			// matching source directory not yet present in the target is copied
-			// recursively and answered as an `ILocalExtension` envelope.
+			// membership into another (the workbench's
+			// `installExtensionsFromProfile(extensions, from, to)`): the source
+			// profile's `extensions.json` manifest is scanned, matching entries
+			// are copied into the target profile's manifest (the extension files
+			// stay in the shared user extension root) and each is answered as an
+			// `ILocalExtension` envelope.
 			"extensions:installExtensionsFromProfile" => {
 				let Requested = match Arguments.first() {
 					Some(_) => super::super::Identity::IDs_From_Args::Fn(&Arguments[..1]),
@@ -1521,85 +1582,91 @@ pub(crate) async fn Fn(
 					None => Vec::new(),
 				};
 
-				let From = Arguments
-					.get(1)
-					.and_then(|Each| PathExtraction::Fn::Fn(Each).ok());
+				let From = Arguments.get(1).and_then(
+					crate::ExtensionManagement::Profile::Location::Fn,
+				);
 
-				let To = Arguments
-					.get(2)
-					.and_then(|Each| PathExtraction::Fn::Fn(Each).ok());
+				let To = Arguments.get(2).and_then(
+					crate::ExtensionManagement::Profile::Location::Fn,
+				);
 
 				match (From, To) {
-					(Some(From), Some(To))
-
-						if From != To && std::path::Path::new(&From).is_dir() =>
-					{
-						let TargetRoot = std::path::Path::new(&To);
+					(Some(From), Some(To)) if From != To => {
+						let Known = crate::ExtensionManagement::Profile::Members::Scan(&From);
 
 						let mut Installed:Vec<Value> = Vec::new();
 
 						let mut Failure:Option<String> = None;
 
-						if let Ok(Entries) = std::fs::read_dir(&From) {
-							for Entry in Entries.flatten() {
-								let Source = Entry.path();
+						for Entry in Known {
+							let ID = match Entry
+								.get("identifier")
+								.and_then(|Identifier| Identifier.get("id"))
+								.and_then(Value::as_str)
+							{
+								Some(ID) => ID.to_string(),
 
-								if !Source.is_dir() {
-									continue;
-								}
+								None => continue,
+							};
 
-								let Ok(Text) = std::fs::read_to_string(
-									Source.join("package.json"),
-								) else {
-									continue;
-								};
-
-								let Ok(Manifest) =
-									serde_json::from_str::<Value>(&Text)
-
-								else {
-									continue;
-								};
-
-								let Publisher = Manifest
-									.get("publisher")
-									.and_then(Value::as_str)
-									.unwrap_or("unknown");
-
-								let Name = Manifest
-									.get("name")
-									.and_then(Value::as_str)
-									.unwrap_or("unknown");
-
-								let ID = format!("{}.{}", Publisher, Name);
-
-								if !Requested.is_empty()
-
-									&& !Requested.iter().any(|Each| {
-										Each.eq_ignore_ascii_case(&ID)
-									})
-
-								{
-									continue;
-								}
-
-								let Target = TargetRoot.join(Entry.file_name());
-
-								if !Target.exists() {
-									if let Err(Why) =
-										super::super::Envelope::Copy_Directory::Fn(&Source, &Target)
-
-									{
-										Failure = Some(Why);
-
-										break;
-									}
-								}
-
-								Installed.push(super::super::Envelope::Local_Envelope::Fn(
-									&ID, &Source, Manifest,
-								));
+							if !Requested.is_empty()
+								&& !Requested.iter().any(|Each| Each.eq_ignore_ascii_case(&ID))
+							{
+								continue;
 							}
+
+							let Location = Entry.get("location").cloned().unwrap_or(Value::Null);
+
+							let Version = Entry
+								.get("version")
+								.and_then(Value::as_str)
+								.unwrap_or("0.0.0")
+								.to_string();
+
+							let Metadata = Entry.get("metadata").and_then(|Fields| match Fields {
+								Value::Object(Fields) => Some(Fields.clone()),
+
+								_ => None,
+							});
+
+							let Added = crate::ExtensionManagement::Profile::Members::Add(
+								&To,
+								&ID,
+								&Version,
+								&Location,
+								Metadata.as_ref(),
+							);
+
+							if Added.is_empty() {
+								Failure = Some(format!(
+									"extensions:installExtensionsFromProfile could not record {} in {}",
+									ID,
+									To.display()
+								));
+
+								break;
+							}
+
+							let Directory = Location
+								.and_then(|Each| PathExtraction::Fn::Fn(&Each).ok())
+								.map(std::path::PathBuf::from);
+
+							let Manifest = Directory
+								.as_deref()
+								.and_then(|Path| std::fs::read_to_string(Path.join("package.json")).ok())
+								.and_then(|Text| serde_json::from_str::<Value>(&Text).ok())
+								.unwrap_or_else(|| {
+									json!({ "publisher": "unknown", "name": "unknown" })
+								});
+
+							Installed.push(
+								Directory
+									.as_deref()
+									.map(|Path| {
+										super::super::Envelope::Local_Envelope::Fn(&ID, Path, Manifest)
+									})
+									.unwrap_or_else(|| json!({ "identifier": { "id": ID } })),
+							);
 						}
 
 						match Failure {
@@ -1610,10 +1677,10 @@ pub(crate) async fn Fn(
 									"extensions",
 
 									"extensions:installExtensionsFromProfile \
-									 copied/kept {} extension(s) into {}",
+									 installed {} extension(s) into {}",
 									Installed.len(),
 
-									To
+									To.display()
 								);
 
 								Some(Ok(Value::Array(Installed)))
@@ -1624,7 +1691,6 @@ pub(crate) async fn Fn(
 					_ => Some(Ok(Value::Array(Vec::new()))),
 				}
 			},
-
 			// Install an unpacked extension directory: package it as a `.vsix`
 			// (entries under `extension/`) and install it through the local
 			// VSIX path.

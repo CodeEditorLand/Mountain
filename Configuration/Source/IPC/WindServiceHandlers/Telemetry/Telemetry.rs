@@ -7,11 +7,15 @@
 //!   environment configuration and the product document's `enableTelemetry`
 //!   switch) and answers the telemetry appender channels:
 //!   - `telemetryAppender:log(event)`: forwards the upstream
-//!     `{ eventName, data }` payload to the `telemetry` dev log and delivers it
-//!     through `Common::Telemetry::Delivery` as an `Error` kind when the data
-//!     carries `isError: true`, else as `Usage`; acks `Telemetry:Logged`;
-//!   - `telemetryAppender:flush()`: flushes the shared Console OTLP pipe and
-//!     acks `Telemetry:Flushed`;
+//!     `{ eventName, data }` payload to the `telemetry` dev log and buffers it
+//!     in the bounded batch queue (`Common::Telemetry::Delivery::Enqueue`) as
+//!     an `Error` kind when the data carries `isError: true`, else as `Usage`;
+//!     when the queue is full the event is delivered directly through
+//!     `Common::Telemetry::Delivery::Event` so no event is lost; acks
+//!     `Telemetry:Logged`;
+//!   - `telemetryAppender:flush()`: exports the queued batch through
+//!     `Common::Telemetry::Delivery::Flush` (consent re-checked per event),
+//!     flushes the shared Console OTLP pipe and acks `Telemetry:Flushed`;
 //!   - `customEndpointTelemetry:publicLog(name, data)` and
 //!     `customEndpointTelemetry:publicLogError(name, data)`: forward to the
 //!     dev log and deliver as `Usage` / `Error` through the same sender; both
@@ -30,6 +34,8 @@
 //!
 //! ## Limits
 //!
+//! - The batch queue is bounded (`Common::Telemetry::Delivery::QUEUE_LIMIT`);
+//!   `telemetryAppender:flush` is the caller-driven drain that exports it.
 //! - Delivery is fire-and-forget through the shared Console OTLP pipe: HTTP
 //!   POSTs run on the transport thread with short timeouts and report no
 //!   result back to the renderer.
@@ -82,14 +88,18 @@ pub fn Handle(
 
 			dev_log!("telemetry", "[Telemetry] log {} {}", Name, Data.unwrap_or(&Value::Null));
 
-			let Delivered = Deliver(Kind, Name, Data, None, Consent);
+			let Delivered = Enqueue(Kind, Name, Data, Consent);
 
-			dev_log!("telemetry", "[Telemetry] log delivered={}", Delivered);
+			dev_log!("telemetry", "[Telemetry] log queued={}", Delivered);
 
 			Some(Ack("Telemetry:Logged"))
 		},
 
 		"telemetryAppender:flush" => {
+			let Exported = Common::Telemetry::Delivery::Flush(Consent);
+
+			dev_log!("telemetry", "[Telemetry] flush exported={}", Exported);
+
 			Console::Telemetry::Control::Flush::Fn();
 
 			Some(Ack("Telemetry:Flushed"))
@@ -176,6 +186,32 @@ fn CustomEndpointPayload(Arguments:&[Value]) -> (Option<String>, &str, Option<&V
 			Arguments.get(1),
 		),
 	}
+}
+
+/// Buffers one event into the shared bounded batch queue, stringifying the
+/// data object into OTLP attributes; when the queue is full the event is
+/// delivered directly so no event is lost.
+fn Enqueue(
+	Kind:TelemetryKindEnum,
+
+	Name:&str,
+
+	Data:Option<&Value>,
+
+	Consent:&TelemetryConsentRow,
+) -> bool {
+	let Owned = Common::Telemetry::Delivery::Properties(Data.unwrap_or(&Value::Null));
+
+	let Attributes:Vec<(&str, &str)> = Owned
+		.iter()
+		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+		.collect();
+
+	if Common::Telemetry::Delivery::Enqueue(Kind, Name, &Attributes, Consent) {
+		return true;
+	}
+
+	Common::Telemetry::Delivery::Event(Kind, Name, &Attributes, Consent)
 }
 
 /// Delivers one event through the shared consent-gated sender, stringifying
