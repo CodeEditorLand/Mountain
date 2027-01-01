@@ -5,7 +5,11 @@
 //! - Declares the `{cat}` provider modules: `CommandProvider`,
 //!   `ConfigurationProvider`, `CustomEditorProvider`, `DocumentProvider`,
 //!   `FileSystemProvider`, `FileWatcherProvider`, `FileWatcherIgnore`,
-//!   `WorkspaceProvider`, `SearchProvider`, `SynchronizationProvider`.
+//!   `RemoteAuthority`, `WorkspaceProvider`, `SearchProvider`,
+//!   `SynchronizationProvider`.
+//! - `RemoteAuthority` is the one host remote-authority/name owner (process
+//!   environment only); every Mountain consumer reads it instead of parsing
+//!   `VSCODE_REMOTE_NAME` itself.
 //! - `MUST` keep each provider at its declared module path; the module tree is
 //!   the provider registry.
 //!
@@ -39,6 +43,9 @@ pub mod FileWatcherProvider;
 /// Server-side path ignore filter applied before file-watcher events
 /// cross the Mountain→Cocoon IPC boundary.
 pub mod FileWatcherIgnore;
+
+/// Remote authority and remote name resolution from the host environment.
+pub mod RemoteAuthority;
 
 /// `WorkspaceProvider`: implements `Workspace::Provider::Trait` and
 /// `Workspace::EditApplier::Trait`.

@@ -17,7 +17,7 @@
 //! - IDs already registered by an earlier source keep that descriptor unchanged
 //!   (first id wins). Reverse rows record no routing provenance, so
 //!   `ReactorParity::Catalog` (which projects only provenance-bearing
-//!   descriptors) keeps its inbound surface set.
+//!   descriptors) keeps its inbound endpoint set.
 //!
 //! ## Limits
 //!

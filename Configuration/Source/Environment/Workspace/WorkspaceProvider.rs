@@ -66,6 +66,16 @@
 //!   AI-text-search providers are stored in their `MainThread.Services`
 //!   registries; `OpenTunnel` mints a tunnel id from `NextTunnelID` and
 //!   `GetTunnels` returns the stored descriptors.
+//! - `RegisterTunnelProvider` stores the provider handle and sidecar under the
+//!   `TunnelProvider` `provider` entry; that entry's presence is the one
+//!   tunnel-provider activity fact (`AsExternalURI::Tunnel::TunnelProviderActive`
+//!   reports activity from it and `TunnelProviderSideCar` reads its `sidecar`,
+//!   default `cocoon-main`), so no separate `active` flag exists.
+//!   `RegisterRemoteAuthorityResolver` stores the resolver prefix/handle record
+//!   through the language-feature provider registry.
+//! - Remote identity is read from the one `RemoteAuthority` owner (`Authority`
+//!   for the full authority, `Name` for the upstream `getRemoteName` prefix);
+//!   the workspace provider does not parse `VSCODE_REMOTE_NAME` itself.
 //! - Canonical-URI and edit-session-identity providers are real reverse
 //!   callers: `ProvideCanonicalURI(URI, TargetScheme)` sends
 //!   `ExtHostWorkspace$provideCanonicalUri` for the provider registered under
@@ -139,7 +149,9 @@
 //!   request settles (bounded by a hard maximum) before it is removed; the
 //!   workspace trait has no cancel or `clearCache` call.
 //! - `GetRemoteExecServer` never reports an available exec server; the local
-//!   host has none and remote authorities answer `Available: false`.
+//!   host has none and remote authorities answer `Available: false` (no remote
+//!   executor host owner exists; the caller-supplied authority is answered as
+//!   given, not re-read from `RemoteAuthority`).
 //! - `GetTextDiff` pairs lines positionally inside each hunk for its
 //!   character-level `InnerChanges` (a pure insertion/deletion hunk has none)
 //!   and does not detect moves (`Moves` stays empty even when `computeMoves` is

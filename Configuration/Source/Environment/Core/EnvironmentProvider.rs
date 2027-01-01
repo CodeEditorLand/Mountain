@@ -44,7 +44,11 @@
 //! - `IsTelemetryEnabled`: reads `telemetry.telemetryLevel` (absent/`off` ->
 //!   false, any other level -> true) from the same effective configuration, so
 //!   multi-root workspaceFolder and memory settings apply.
-//! - `GetRemoteName`: `$VSCODE_REMOTE_NAME`; `None` when not remote.
+//! - `GetRemoteName`: the remote name derived by
+//!   `Environment::Workspace::RemoteAuthority::Name` from the host's remote
+//!   authority (the prefix before the first `+`, upstream `getRemoteName`);
+//!   `None` when not remote. The one reader of `VSCODE_REMOTE_NAME` is
+//!   `RemoteAuthority::Authority`, not this provider.
 //! - `GetUIKind`: `Desktop`; `GetLogLevel`: `$RUST_LOG` parsed into the
 //!   `LogLevel` enum, defaulting to `Info`.
 //! - `OpenExternal`: opens `URI` through the `open` crate and returns `true`;
@@ -57,7 +61,7 @@
 //!   URI is rewritten to an existing tunnel entry's local address, a remote
 //!   loopback URI with no matching tunnel opens one on demand through
 //!   `tunnel.forwardPort` when the tunnel provider is active, and a non-remote
-//!   loopback URI (no `VSCODE_REMOTE_NAME`, no tunnel provider) is returned
+//!   loopback URI (no remote authority, no tunnel provider) is returned
 //!   unchanged. A tunnel refusal or provider failure maps to
 //!   `ExternalServiceError { ServiceName: "Tunnel" }` with the
 //!   `TunnelUnavailable`/`TunnelAddressInvalid`/`TunnelProviderError` reason.
@@ -191,12 +195,12 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 		})
 	}
 
-	/// Returns the remote name, or `None` when not remote.
+	/// Returns the remote name derived from the host's remote authority, or
+	/// `None` when not remote.
 	async fn GetRemoteName(
 		&self,
 	) -> Result<Option<String>, Error_Common::ErrorCommon> {
-		Ok(Hosted::Environment::Read::String("VSCODE_REMOTE_NAME")
-			.filter(|Value| !Value.is_empty()))
+		Ok(crate::Environment::Workspace::RemoteAuthority::Name::Fn())
 	}
 
 	/// Returns the UI kind (`Desktop`).

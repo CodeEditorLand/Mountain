@@ -21,8 +21,8 @@
 //!
 //! - VS Code's `TerminalDataBufferer` batches data on a microtask for a live
 //!   terminal instance; Mountain buffers PTY output before `localPty:start` and
-//!   replays it once at start. The checks map the same observable contract —
-//!   chunks are delivered in order, per terminal, once — onto Mountain's
+//!   replays it once at start. The checks map the same observable contract -
+//!   chunks are delivered in order, per terminal, once - onto Mountain's
 //!   pre-start buffer and `Start` handoff.
 //! - With `ReactorTerminal` also compiled, the replay shard owns pending output
 //!   and the registry's `StartOutcome.Replay` is empty by contract. The replay

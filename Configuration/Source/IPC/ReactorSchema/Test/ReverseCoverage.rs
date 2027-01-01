@@ -15,7 +15,7 @@
 //!   one generated reverse row: there are no extras, and no earlier source id
 //!   is overwritten.
 //! - Reverse ids record no routing provenance, so `ReactorParity::Catalog`
-//!   keeps its inbound-only surface set.
+//!   keeps its inbound-only endpoint set.
 //!
 //! ## Limits
 //!

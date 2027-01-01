@@ -19,7 +19,7 @@
 //!   `EffectClaim`, `RPC` and `Descriptors` row, including rows whose id is
 //!   already owned by an earlier schema source. `Reverse` rows record no
 //!   provenance, and `DomainDescriptors` rows record none either, so the
-//!   routing catalog keeps its inbound surface set.
+//!   routing catalog keeps its inbound endpoint set.
 //! - `Current()` MUST build once per process and return the shared reference;
 //!   `Provenance()` MUST return the provenance map of that same compilation.
 //! - `summary()` MUST return `Current().summary()`; `find(id)` MUST look up

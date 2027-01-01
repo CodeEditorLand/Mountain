@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn() -> Endpoint`: host `127.0.0.1` and port from `LAND_REPL_PORT`
-//!   (trimmed `u16`), defaulting to `5051` — the same default as Mountain's
+//!   (trimmed `u16`), defaulting to `5051` - the same default as Mountain's
 //!   `DebugREPLPort`.
 //! - `Endpoint::Address() -> SocketAddr`: the loopback socket address.
 //!

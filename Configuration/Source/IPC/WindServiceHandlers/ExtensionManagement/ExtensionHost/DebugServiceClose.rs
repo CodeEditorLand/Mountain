@@ -18,7 +18,7 @@
 //!   the error is returned.
 //! - After a delivered notification, waits up to 8 s for the Cocoon exit to be
 //!   observed (`PollCocoonExit` / `GetCocoonPID` changed or a new `Last_Exit`
-//!   record) — the ext-host deactivation budget (5 s) and Cocoon's
+//!   record) - the ext-host deactivation budget (5 s) and Cocoon's
 //!   storage-flush gate (1.5 s). `SuppressRestart` is called before the send so
 //!   the health monitor records the exit without respawning Cocoon.
 //!   `HardKillCocoon` is called only when the budget expires without an

@@ -232,7 +232,7 @@ pub fn Fn() -> Suite {
 		// entry for the same id) and :152-165 (disposing the replaced view does
 		// not notify the main thread because the map no longer holds it);
 		// extHostTreeViews.test.ts:722-744 ("dispose and re-register tree
-		// view" — the re-registered view works with the same id).
+		// view" - the re-registered view works with the same id).
 		// Re-registering an existing id therefore replaces its row in place and
 		// leaves the count unchanged.
 		Checks.push(Verify(

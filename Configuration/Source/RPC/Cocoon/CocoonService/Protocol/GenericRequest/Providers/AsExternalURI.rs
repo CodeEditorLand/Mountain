@@ -29,13 +29,16 @@
 //!   `Feature.MainThread.Services.Tunnels` when one matches its local or remote
 //!   port, swapping the URI authority to the tunnel's `localAddress` (object
 //!   `{host, port}` or a URL/`host:port` string); refuse a loopback URI that
-//!   needs a tunnel (`VSCODE_REMOTE_NAME` set, or the tunnel provider is active
-//!   / has a remote tunnel service) but has no matching entry with
+//!   needs a tunnel (a remote authority from `RemoteAuthority::Authority`, or
+//!   the registered tunnel provider is active / has a remote tunnel service)
+//!   but has no matching entry with
 //!   `TunnelUnavailable:<host>:<port>`; and leave a non-loopback URI or a
 //!   non-remote loopback URI unchanged.
 //! - `Resolution::ResolveWithTunnel::Fn(&URL, &MountainEnvironment) ->
 //!   Result<URL, String>`: `Resolve` first; when it reports
-//!   `TunnelUnavailable`, the tunnel provider is active and the URI is
+//!   `TunnelUnavailable`, the registered tunnel provider (`TunnelProvider`
+//!   `provider` entry presence, written by `RegisterTunnelProvider`) is active
+//!   and the URI is
 //!   loopback, it opens a tunnel on demand by sending `tunnel.forwardPort` (`{
 //!   tunnelOptions: { remoteAddress: { host, port }, label },
 //!   tunnelCreationOptions: {} }`) to the provider's sidecar (`TunnelProvider`

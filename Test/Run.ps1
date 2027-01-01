@@ -30,7 +30,7 @@
 
 .PARAMETER Lib
 	Run the Mountain library unit tests (`cargo test -p Mountain --lib`)
-	instead of an integration target. May be combined with `-Target`? No —
+	instead of an integration target. May be combined with `-Target`? No -
 	`-Lib` runs only the library tests.
 
 .PARAMETER Features

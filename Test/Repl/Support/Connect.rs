@@ -5,7 +5,7 @@
 //! - `Fn() -> Option<Connection>`: resolves `Endpoint::Fn()`, connects with a
 //!   bounded timeout and applies the read/write timeout from `Timeout::Fn`.
 //!   Returns `None` and prints a one-line skip notice when nothing is listening
-//!   on the loopback port — unless `LAND_REPL_REQUIRE` is truthy, in which case
+//!   on the loopback port - unless `LAND_REPL_REQUIRE` is truthy, in which case
 //!   it panics with launch instructions so a CI job that expects a live app
 //!   fails loudly.
 //!

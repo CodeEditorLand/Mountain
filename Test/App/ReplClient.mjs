@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Element/Mountain/Test/App/ReplClient.mjs — send one or many line-based requests to Mountain's
+// Element/Mountain/Test/App/ReplClient.mjs - send one or many line-based requests to Mountain's
 // in-process DebugREPL over loopback TCP and print the replies.
 //
 // DebugREPL is Mountain's opt-in research-preview control plane: compiled only

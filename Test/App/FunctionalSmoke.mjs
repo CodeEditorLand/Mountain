@@ -7855,7 +7855,7 @@ async function main() {
 				results.push(r);
 				if (!opts.JSON) {
 					log(
-						`${status.padEnd(4)} ${id} — ${title} (${r.durationMs}ms)`,
+						`${status.padEnd(4)} ${id} - ${title} (${r.durationMs}ms)`,
 					);
 					if (status === "FAIL")
 						log(
@@ -7925,7 +7925,7 @@ async function main() {
 		results.push(residualResult);
 		if (!opts.JSON) {
 			log(
-				`${residualResult.status.padEnd(4)} ${residualResult.id} — ${residualResult.title}`,
+				`${residualResult.status.padEnd(4)} ${residualResult.id} - ${residualResult.title}`,
 			);
 			if (residualResult.status === "FAIL")
 				log("     " + JSON.stringify(residualProblems));

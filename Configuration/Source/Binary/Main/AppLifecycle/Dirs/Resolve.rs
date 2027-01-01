@@ -214,8 +214,8 @@ pub fn Fn(
 			}
 		}
 
-		// Ensure `security.workspace.trust.enabled: false` and the upstream
-		// AI-disable setting live in User/settings.json.
+		// Ensure `security.workspace.trust.enabled: false` lives in
+		// User/settings.json.
 		// Without the trust key, opening the Land repo as a
 		// workspace triggers VS Code's workspace-trust gate: built-in
 		// extensions whose `location` is inside the picked folder are
@@ -228,15 +228,12 @@ pub fn Fn(
 		// a personal editor, not a multi-user sandbox. Users can opt
 		// back in by flipping this key in their User/settings.json.
 		//
-		// Land ships no chat model backend or chat agent extension, so built-in
-		// AI features are explicitly disabled and hidden through the upstream
-		// setting derived from the upstream `ChatAIDisabledSettingId` constant
-		// in the generated ConfigurationModel. The key is never hard-coded: a
-		// VS Code version that lacks or renames the symbol yields an
-		// Unsupported compatibility decision and the injection is skipped. A
-		// user who supplies their own model provider can opt in by setting it
-		// to false in User/settings.json; an existing explicit value is never
-		// overwritten.
+		// Chat and language models are stock-owned and stay enabled: the
+		// workbench activates them when an installed extension registers a
+		// default chat participant and model provider, and keeps its own honest
+		// unavailable state otherwise. No `chat.disableAIFeatures` value is
+		// injected here; the upstream default (enabled) applies and a user's
+		// explicit setting is never overwritten.
 		{
 			let SettingsPath = AppDataDir.join(
 				Common::Domain::Profile::Layout::File::SettingsFile::Const,
@@ -248,31 +245,7 @@ pub fn Fn(
 			let TrustKey =
 				Common::Domain::Profile::Layout::File::TrustSettingKey::Const;
 
-			let AIDisabledKey =
-				match crate::Generated_ConfigurationModel::Resolve_Setting(
-					"ChatAIDisabledSettingId",
-				) {
-					crate::Generated_ConfigurationModel::Setting_Decision::Supported(
-						Key,
-					) => Some(Key),
-
-					crate::Generated_ConfigurationModel::Setting_Decision::Unsupported(
-						_,
-					) => None,
-				};
-
-			if AIDisabledKey.is_none() {
-				dev_log!(
-					"lifecycle",
-					"[Lifecycle] [Dirs] ChatAIDisabledSettingId is absent or renamed in this upstream version; skipping its settings policy injection"
-				);
-			}
-
-			if !Current.contains(&format!("\"{TrustKey}\""))
-				|| AIDisabledKey
-					.map(|Key| !Current.contains(&format!("\"{Key}\"")))
-					.unwrap_or(false)
-			{
+			if !Current.contains(&format!("\"{TrustKey}\"")) {
 				// Settings files are JSONC: comments and trailing commas are
 				// valid in the editor, so plain `serde_json` would reject the
 				// file and skip the trust policy injection after a saved
@@ -307,17 +280,6 @@ pub fn Fn(
 							);
 
 							Changed = true;
-						}
-
-						if let Some(AIDisabledKey) = AIDisabledKey {
-							if !Obj.contains_key(AIDisabledKey) {
-								Obj.insert(
-									AIDisabledKey.to_string(),
-									serde_json::Value::Bool(true),
-								);
-
-								Changed = true;
-							}
 						}
 					}
 

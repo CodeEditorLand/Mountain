@@ -51,8 +51,8 @@
 //!   bounded 64-entry `FailureRing` holding only command, static reason and
 //!   error byte length (never raw error text). Fallback failures and gaps are
 //!   not native failures and never write these native-only rings.
-//! - `SpanAttributes` exposes the structured observation metadata — `route`,
-//!   `fidelity`, `result`, static `implementation` id and `notification` — for
+//! - `SpanAttributes` exposes the structured observation metadata - `route`,
+//!   `fidelity`, `result`, static `implementation` id and `notification` - for
 //!   OTel parity. `Attributes::Snapshot()` / `Snapshot::Attributes()` /
 //!   `Diagnostics::Attributes()` return a bounded `AttributesReport` (capacity
 //!   256 commands, latest observation per command, sorted by command name) and

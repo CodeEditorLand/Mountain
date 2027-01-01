@@ -20,7 +20,7 @@ invokes them, and they never build, launch, stop or reload the app themselves.
   the explicit feature list (for example
   `Maintain Build --Profile debug-bundled -- --features DebugREPL,RouteWindow,RouteIPC,RouteCocoon,DevLog --no-bundle`).
 - **CDP** requires the WebView2 remote-debugging endpoint (`CdpPort`, default
-  9222 — the `WebView2CDP` row of `Common::Endpoint::Table`). The functional
+  9222 - the `WebView2CDP` row of `Common::Endpoint::Table`). The functional
   smoke talks to an app that is already running; it does not launch one.
 - The functional smoke does not launch the app. The in-repo packaged lifecycle
   is `Adapter::Packaged::Launch` through `Maintain Test --Scenario` (for example
