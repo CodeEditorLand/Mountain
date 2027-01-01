@@ -36,7 +36,6 @@
 //!
 //! ## Limits
 //!
-//! - `AllowedSchemes` only classifies known schemes for the log; an unknown
 //! - The shared external-open policy admits external-open schemes (`http`,
 //!   `https`, `mailto`, `ftp`, `ssh`, ...), product deep links (`vscode`,
 //!   `fcd`, `land`, `fiddee`) and custom extension/fallback schemes; `file`,

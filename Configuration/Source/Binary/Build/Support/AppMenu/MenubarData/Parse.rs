@@ -99,7 +99,7 @@ fn Parse_Item(Menu_ID:&str, Raw:&Value) -> Result<MenubarItem, String> {
 			format!("menubar:updateMenubar: menu `{Menu_ID}` item has no string id")
 		})?;
 
-	if ID == super::Separator_ID {
+	if ID == Separator_ID {
 		return Ok(MenubarItem::Separator);
 	}
 
@@ -162,14 +162,14 @@ fn Parse_Item(Menu_ID:&str, Raw:&Value) -> Result<MenubarItem, String> {
 }
 
 /// Parses one keybinding entry; a null entry is absent.
-fn Parse_Keybinding(Menu_ID:&str, Raw:&Value) -> Result<Option<MenubarKeybinding>, String> {
+fn Parse_Keybinding(Command_ID:&str, Raw:&Value) -> Result<Option<MenubarKeybinding>, String> {
 	if Raw.is_null() {
 		return Ok(None);
 	}
 
 	let Object = Raw.as_object().ok_or_else(|| {
 		format!(
-			"menubar:updateMenubar: keybinding `{Menu_ID}` must be an object"
+			"menubar:updateMenubar: keybinding `{Command_ID}` must be an object"
 		)
 	})?;
 
@@ -178,7 +178,7 @@ fn Parse_Keybinding(Menu_ID:&str, Raw:&Value) -> Result<Option<MenubarKeybinding
 		.and_then(Value::as_str)
 		.ok_or_else(|| {
 			format!(
-				"menubar:updateMenubar: keybinding `{Menu_ID}` has no string label"
+				"menubar:updateMenubar: keybinding `{Command_ID}` has no string label"
 			)
 		})?
 		.to_owned();
@@ -198,5 +198,4 @@ fn Parse_Keybinding(Menu_ID:&str, Raw:&Value) -> Result<Option<MenubarKeybinding
 
 use serde_json::Value;
 
-use super::super::{MenubarData, MenubarItem, MenubarKeybinding, MenubarMenu};
-use super::Parse;
+use super::{MenubarData, MenubarItem, MenubarKeybinding, MenubarMenu, Separator_ID};

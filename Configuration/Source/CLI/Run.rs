@@ -81,7 +81,7 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 
 			if Remote.is_some() {
 				return Err(String::from(
-					"--Remote is not supported: remote development and tunnel authorities have no owner in this build (remote routes are disabled and tunnel-forwarding is withheld)"
+					"--Remote is not supported: the desktop CLI does not open a remote window; remote workbenches run through the Remote route (LandRemoteURL) with the remote authority from VSCODE_REMOTE_NAME, and tunnel-forwarding is withheld"
 				));
 			}
 

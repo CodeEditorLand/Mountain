@@ -9,7 +9,9 @@
 //!   extension disabling/proposed-API grants, goto/diff/merge targets, wait and
 //!   window targeting, a post-restore workbench command, extension-host inspector
 //!   bindings, and the `--Remote` / `--Status` / `--Profile` flags that the
-//!   dispatcher refuses because no owner models them yet.
+//!   dispatcher refuses: the CLI does not model remote window launch (remote
+//!   workbenches run through the Remote route with the remote authority from
+//!   `VSCODE_REMOTE_NAME`), process status, or user-data profiles.
 //! - `Extension` dispatches headless extension management: `--ListExtensions`
 //!   (`--ShowVersions`, `--Category`), `--InstallExtension` (`--PreRelease`,
 //!   `--Force`), `--UninstallExtension` (`--Force`) and `--UpdateExtensions`;

@@ -1452,7 +1452,10 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 	}
 
 	/// Registers a remote-authority resolver in the language-feature provider
-	/// registry.
+	/// registry (authority prefix + handle record). Authority resolution itself
+	/// stays with the stock workbench `$resolveAuthority` flow and the installed
+	/// resolver extension, which the stock ext host answers over the native
+	/// extension-host RPC; this record is the Mountain-side registration mirror.
 	async fn RegisterRemoteAuthorityResolver(
 		&self,
 

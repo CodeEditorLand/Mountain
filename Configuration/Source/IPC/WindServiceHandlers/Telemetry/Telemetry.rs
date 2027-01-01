@@ -191,19 +191,7 @@ fn Deliver(
 
 	Consent:&TelemetryConsentRow,
 ) -> bool {
-	let mut Owned:Vec<(String, String)> = Vec::new();
-
-	if let Some(Value::Object(Map)) = Data {
-		for (Key, Each) in Map {
-			let Value = match Each {
-				Value::String(Text) => Text.clone(),
-
-				Other => Other.to_string(),
-			};
-
-			Owned.push((Key.clone(), Value));
-		}
-	}
+	let mut Owned = Common::Telemetry::Delivery::Properties(Data.unwrap_or(&Value::Null));
 
 	if let Some(Endpoint) = Endpoint {
 		Owned.push(("telemetry.endpoint".to_string(), Endpoint.to_string()));
