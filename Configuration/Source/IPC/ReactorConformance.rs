@@ -20,7 +20,7 @@
 //!   wire without a registered oracle produces a `Gap` check, never a silent
 //!   pass.
 //! - The filesystem suite is behavioural (`OracleKind::Behavioural`) and covers
-//!   family `"FileSystem"` with one surface per descriptor wire.
+//!   family `"FileSystem"` with one endpoint per descriptor wire.
 //! - `State::Suites()` builds one behavioural suite per migrated state-reactor
 //!   family (configuration, workspace, documents, working copy, output
 //!   channels, diagnostics, markers, keybindings, navigation history, UI state,
@@ -30,7 +30,7 @@
 //!   public reactor handle in process and records `Passed` only when the
 //!   documented observable semantics hold; a panic inside a check becomes
 //!   `Failed` with the panic message. A family whose reactor feature is not
-//!   compiled emits one `Unsupported` check. State surfaces are named
+//!   compiled emits one `Unsupported` check. State endpoints are named
 //!   `"<Family>::<Operation>"`.
 //! - `Providers::Fn()` builds one behavioural suite named
 //!   `"Providers::CatalogAndProactor"` for family `"Providers"` when
@@ -72,20 +72,20 @@
 //!   never selects `DiscardAck` or `Unavailable` under `Compatible`; and every
 //!   surface in `Catalog::summary().gaps` resolves to a structured gap.
 //! - Structural checks prove routing and coverage invariants, not behavioural
-//!   equivalence: they can block `Exact` for a surface but never grant it.
-//!   `Report::fidelity_for` therefore returns `Exact` only for surfaces that
+//!   equivalence: they can block `Exact` for an endpoint but never grant it.
+//!   `Report::fidelity_for` therefore returns `Exact` only for endpoints that
 //!   also pass at least one behavioural suite: every oracle-backed descriptor
-//!   wire and every state-reactor surface whose suite passed, and `Unverified`
-//!   for generated surfaces covered only by the routing suite or for state
+//!   wire and every state-reactor endpoint whose suite passed, and `Unverified`
+//!   for generated endpoints covered only by the routing suite or for state
 //!   families whose feature is not compiled.
 //! - `Report::Fn()` builds a fresh report from the filesystem, routing, state,
 //!   providers and rpc suites; `Report::Current()` caches that report once per
-//!   process; `Report::Certificates::Fn()` and `Report::ExactSurfaces::Fn()`
-//!   expose the aggregated certificates and the surfaces that earned `Exact`.
+//!   process; `Report::Certificates::Fn()` and `Report::ExactEndpoints::Fn()`
+//!   expose the aggregated certificates and the endpoints that earned `Exact`.
 //! - `Report::Export::Rows()` builds deterministic, sorted typed
 //!   `Store::Derived::Kind::ReactorConformanceCertificate` rows of
 //!   `Report::Current().certificates()`, the report-level summary row and the
-//!   exact surfaces. `Write(Path)` publishes those rows to a chosen redb store
+//!   exact endpoints. `Write(Path)` publishes those rows to a chosen redb store
 //!   path; `Write_Requested()` publishes them to the build-local
 //!   `Target/Knowledge.redb` only when `LAND_CONFORMANCE_WRITE=1`. The export
 //!   test publishes to a temporary store, asserts determinism, ordering and

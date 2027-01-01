@@ -15,11 +15,11 @@
 //! - `Current()` builds that report once per process behind `OnceLock` and
 //!   returns the shared reference.
 //! - `Certificates::Fn()` returns `Current().certificates()`;
-//!   `ExactSurfaces::Fn()` returns the sorted unique surfaces whose
+//!   `ExactEndpoints::Fn()` returns the sorted unique endpoints whose
 //!   `fidelity_for` is `Fidelity::Exact`.
 //! - `Export::Rows()` builds deterministic typed
 //!   `Store::Derived::Kind::ReactorConformanceCertificate` rows of
-//!   `Current().certificates()`, the report summary and the exact surfaces;
+//!   `Current().certificates()`, the report summary and the exact endpoints;
 //!   `Export::Write` publishes them to a chosen redb store path and
 //!   `Export::Write_Requested()` publishes them to the build-local
 //!   `Target/Knowledge.redb` only when `LAND_CONFORMANCE_WRITE=1`.
@@ -28,8 +28,8 @@
 //!
 //! - `Current()` is a snapshot of the first run in this process; use `Fn()` for
 //!   a fresh observation.
-//! - Only surfaces covered by a passing behavioural suite and with every check
-//!   passing appear in `ExactSurfaces::Fn()`.
+//! - Only endpoints covered by a passing behavioural suite and with every check
+//!   passing appear in `ExactEndpoints::Fn()`.
 //! - The exported rows are evidence of the compiled report, not an independent
 //!   oracle, and depend on the compiled feature set.
 
@@ -39,7 +39,7 @@ use Reactor::Conformance::Report as Conformance_Report;
 
 pub mod Certificates;
 
-pub mod ExactSurfaces;
+pub mod ExactEndpoints;
 
 pub mod Export;
 

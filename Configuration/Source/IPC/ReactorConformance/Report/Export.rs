@@ -4,22 +4,22 @@
 //!
 //! - `Rows(Report)` builds deterministic typed
 //!   `Store::Derived::Kind::ReactorConformanceCertificate` rows from
-//!   `Report.certificates()` and the exact surfaces derived from that report.
+//!   `Report.certificates()` and the exact endpoints derived from that report.
 //!   `Report::certificates()` already yields one canonical group per ASCII
-//!   case-insensitive `(surface, family)` pair, with every spelling's checks
-//!   summed into the group; certificates are sorted by `(surface, family)`;
-//!   exact surfaces and families are sorted unique; equal reports therefore
+//!   case-insensitive `(endpoint, family)` pair, with every spelling's checks
+//!   summed into the group; certificates are sorted by `(endpoint, family)`;
+//!   exact endpoints and families are sorted unique; equal reports therefore
 //!   build identical rows.
 //! - `Rows(Report)` emits one `Report` summary row carrying `SchemaVersion`,
 //!   `Generator`, the report totals (`Checks`, `Exact`, `Failed`, `Fidelity`,
 //!   `Gaps`, `Passed`, `Suites`, `Unsupported`), the recorded counts
-//!   (`CertificateCount`, `ExactCertificateCount`, `ExactSurfaceCount`,
-//!   `FamilyCount`), the sorted unique `ExactSurfaces` and `Families` lists,
-//!   and one row per canonical `(surface, family)` certificate keyed
-//!   `Certificate/<Surface>\u{1f}<Family>` with `Surface`, `Family`, `Suite`,
+//!   (`CertificateCount`, `ExactCertificateCount`, `ExactEndpointCount`,
+//!   `FamilyCount`), the sorted unique `ExactEndpoints` and `Families` lists,
+//!   and one row per canonical `(endpoint, family)` certificate keyed
+//!   `Certificate/<Endpoint>\u{1f}<Family>` with `Endpoint`, `Family`, `Suite`,
 //!   `Oracle`, `Fidelity`, `Exact`, `Checks`, `Passed`, `Failed`, `Unsupported`
 //!   and `Gaps`.
-//! - `Exact_Surfaces(Report)` returns the sorted unique surfaces whose fidelity
+//! - `Exact_Endpoints(Report)` returns the sorted unique endpoints whose fidelity
 //!   in `Report` is `Exact`.
 //! - `Write(Target)` publishes `Rows(Report::Current())` into the redb store at
 //!   `Target`, creating parent directories, and returns the published row
@@ -99,15 +99,15 @@ pub const Summary_Key:&str = "Report";
 /// Key prefix of one certificate row.
 pub const Certificate_Prefix:&str = "Certificate/";
 
-/// Sorted unique surfaces whose fidelity in `Report` is `Exact`.
-pub fn Exact_Surfaces(Report:&Conformance_Report) -> Vec<String> {
+/// Sorted unique endpoints whose fidelity in `Report` is `Exact`.
+pub fn Exact_Endpoints(Report:&Conformance_Report) -> Vec<String> {
 	Report
 		.certificates()
 		.into_iter()
 		.filter(|Certificate| {
-			Report.fidelity_for(&Certificate.surface) == Fidelity::Exact
+			Report.fidelity_for(&Certificate.endpoint) == Fidelity::Exact
 		})
-		.map(|Certificate| Certificate.surface)
+		.map(|Certificate| Certificate.endpoint)
 		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect()
@@ -118,12 +118,12 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::DerivedRowTy
 	let mut Certificates = Report.certificates();
 
 	Certificates.sort_by(|Left, Right| {
-		Left.surface
-			.cmp(&Right.surface)
+		Left.endpoint
+			.cmp(&Right.endpoint)
 			.then_with(|| Left.family.cmp(&Right.family))
 	});
 
-	let Exact = Exact_Surfaces(Report);
+	let Exact = Exact_Endpoints(Report);
 
 	let Families:Vec<String> = Certificates
 		.iter()
@@ -158,14 +158,14 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::DerivedRowTy
 		Rows.push(Row(
 			format!(
 				"{Certificate_Prefix}{}\u{1f}{}",
-				Certificate.surface, Certificate.family
+				Certificate.endpoint, Certificate.family
 			),
 			vec![
 				Text("Family", &Certificate.family),
 				Text("Fidelity", Certificate.fidelity().as_str()),
 				Text("Oracle", Certificate.oracle.as_str()),
 				Text("Suite", &Certificate.suite),
-				Text("Surface", &Certificate.surface),
+				Text("Endpoint", &Certificate.endpoint),
 				Flag("Exact", Certificate.is_exact()),
 				Unsigned("Checks", Certificate.checks),
 				Unsigned("Passed", Certificate.passed),
@@ -183,8 +183,8 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::DerivedRowTy
 			Unsigned("Checks", Report.total_checks()),
 			Flag("Exact", Report.is_exact()),
 			Unsigned("ExactCertificateCount", Exact_Certificates),
-			Unsigned("ExactSurfaceCount", Exact.len()),
-			List("ExactSurfaces", Exact),
+			Unsigned("ExactEndpointCount", Exact.len()),
+			List("ExactEndpoints", Exact),
 			Unsigned("Failed", Report.failed()),
 			List("Families", Families.clone()),
 			Unsigned("FamilyCount", Families.len()),
