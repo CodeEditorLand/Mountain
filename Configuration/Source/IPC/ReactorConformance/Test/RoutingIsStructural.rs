@@ -93,30 +93,30 @@ fn Fn() {
 			}
 		}
 
-		// Every generated case surface resolves deterministically.
-		let Case_Surfaces:BBTreeSet<&'static str> =
-			Cases::Fn().into_iter().map(|Case| Case.surface).collect();
+		// Every generated case endpoint resolves deterministically.
+		let Case_Endpoints:BBTreeSet<&'static str> =
+			Cases::Fn().into_iter().map(|Case| Case.endpoint).collect();
 
-		assert!(!Case_Surfaces.is_empty());
+		assert!(!Case_Endpoints.is_empty());
 
-		for Surface in &Case_Surfaces {
-			let Check = Find(&format!("{Surface}/compatible-deterministic"));
+		for Endpoint in &Case_Endpoints {
+			let Check = Find(&format!("{Endpoint}/compatible-deterministic"));
 
-			assert!(Check.is_passed(), "{Surface} determinism check must pass");
+			assert!(Check.is_passed(), "{Endpoint} determinism check must pass");
 
-			assert_eq!(Check.endpoint, *Surface);
+			assert_eq!(Check.endpoint, *Endpoint);
 		}
 
 		// Every explicit catalog gap resolves to a structured gap.
-		for &Surface in &Catalog.summary().gaps {
-			let Check = Find(&format!("{Surface}/explicit-gap"));
+		for &Endpoint in &Catalog.summary().gaps {
+			let Check = Find(&format!("{Endpoint}/explicit-gap"));
 
 			assert!(
 				Check.is_passed(),
-				"{Surface} explicit-gap check must pass"
+				"{Endpoint} explicit-gap check must pass"
 			);
 
-			assert_eq!(Check.endpoint, Surface);
+			assert_eq!(Check.endpoint, Endpoint);
 		}
 
 		// Structural checks alone never grant Exact, not even for a
@@ -129,14 +129,14 @@ fn Fn() {
 
 		let Certificates = Structural_Only.certificates();
 
-		let Folded_Surfaces:BBTreeSet<String> = Case_Surfaces
+		let Folded_Endpoints:BBTreeSet<String> = Case_Endpoints
 			.iter()
-			.map(|Surface| Surface.to_ascii_lowercase())
+			.map(|Endpoint| Endpoint.to_ascii_lowercase())
 			.collect();
 
 		assert_eq!(
 			Certificates.len(),
-			Folded_Surfaces.len(),
+			Folded_Endpoints.len(),
 			"one canonical certificate per ASCII case-insensitive (endpoint, family) group"
 		);
 
@@ -180,20 +180,20 @@ fn Fn() {
 		}
 
 		// Adding the structural suite to a report whose behavioural suite
-		// covers only some surfaces still never certifies the rest.
+		// covers only some endpoints still never certifies the rest.
 		let Behavioural_Only =
 			Report::new(vec![crate::IPC::ReactorConformance::Filesystem::Fn()]);
 
 		#[cfg(feature = "ReactorCommands")]
 		{
-			let Descriptor_Surfaces:BBTreeSet<&'static str> =
+			let Descriptor_Endpoints:BBTreeSet<&'static str> =
 				crate::IPC::CommandDescriptor::All::File::Fn()
 					.iter()
 					.map(|Descriptor| Descriptor.wire)
 					.collect();
 
 			for Certificate in Certificates {
-				if Descriptor_Surfaces.contains(Certificate.endpoint.as_str()) {
+				if Descriptor_Endpoints.contains(Certificate.endpoint.as_str()) {
 					assert_eq!(
 						Behavioural_Only.fidelity_for(&Certificate.endpoint),
 						Fidelity::Exact

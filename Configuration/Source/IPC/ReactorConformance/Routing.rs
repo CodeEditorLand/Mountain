@@ -12,12 +12,12 @@
 //!     capability yields a structured gap under `Policy::Parity()` and a
 //!     `Legacy`/`legacy:ipc`/`Unverified` fallback under
 //!     `Policy::Compatible()`.
-//!   - For every distinct surface of `ReactorParity::Cases::Fn()`: resolution
+//!   - For every distinct endpoint of `ReactorParity::Cases::Fn()`: resolution
 //!     is deterministic across repeated calls and between `Catalog::resolve`
 //!     and `Catalog::plan().resolve` under `Compatible`; a chosen route is
 //!     never `DiscardAck` or `Unavailable`; a decision without a route is a
 //!     gap.
-//!   - For every surface in `Catalog::summary().gaps`: resolution under
+//!   - For every endpoint in `Catalog::summary().gaps`: resolution under
 //!     `Compatible` is a structured gap with no route.
 //! - Without `ReactorParity` compiled, the suite holds one `Unsupported`
 //!   structural check naming the missing feature.
@@ -30,7 +30,7 @@
 //! - These are structural checks: a pass means the declared routing plan and
 //!   generated coverage obey the policy, not that the routed implementation
 //!   matches VS Code behaviour. Only behavioural suites can earn `Exact`.
-//! - Request surfaces are only checked through the surfaces present in
+//! - Request endpoints are only checked through the endpoints present in
 //!   `ReactorParity::Cases::Fn()` and the summary gap list; the suite does not
 //!   synthesize notifications or events that the generated tables do not
 //!   declare.
@@ -193,22 +193,22 @@ fn Build_Checks() -> Vec<Check> {
 		}
 	}
 
-	let Surfaces:BBTreeSet<&'static str> =
-		Cases::Fn().into_iter().map(|Case| Case.surface).collect();
+	let Endpoints:BBTreeSet<&'static str> =
+		Cases::Fn().into_iter().map(|Case| Case.endpoint).collect();
 
-	for Surface in Surfaces {
-		let Name = format!("{Surface}/compatible-deterministic");
+	for Endpoint in Endpoints {
+		let Name = format!("{Endpoint}/compatible-deterministic");
 
-		let First = Catalog.resolve(Surface, &Compatible);
+		let First = Catalog.resolve(Endpoint, &Compatible);
 
-		let Second = Catalog.resolve(Surface, &Compatible);
+		let Second = Catalog.resolve(Endpoint, &Compatible);
 
-		let Strict_First = Catalog.resolve(Surface, &Parity);
+		let Strict_First = Catalog.resolve(Endpoint, &Parity);
 
-		let Strict_Second = Catalog.resolve(Surface, &Parity);
+		let Strict_Second = Catalog.resolve(Endpoint, &Parity);
 
 		let Plan_First =
-			Catalog.plan().resolve(Surface, &Available, &Compatible);
+			Catalog.plan().resolve(Endpoint, &Available, &Compatible);
 
 		let mut Problems:Vec<String> = Vec::new();
 
@@ -236,13 +236,13 @@ fn Build_Checks() -> Vec<Check> {
 			Some(Route) => {
 				if Route.is_discard() {
 					Problems.push(format!(
-						"Compatible chose DiscardAck for {Surface}"
+						"Compatible chose DiscardAck for {Endpoint}"
 					));
 				}
 
 				if Route.is_unavailable() {
 					Problems.push(format!(
-						"Compatible chose Unavailable for {Surface}"
+						"Compatible chose Unavailable for {Endpoint}"
 					));
 				}
 			},
@@ -258,32 +258,32 @@ fn Build_Checks() -> Vec<Check> {
 		}
 
 		if Problems.is_empty() {
-			Checks.push(Check::Passed(Name, Surface, "Routing"));
+			Checks.push(Check::Passed(Name, Endpoint, "Routing"));
 		} else {
 			Checks.push(Check::Failed(
 				Name,
-				Surface,
+				Endpoint,
 				"Routing",
 				Problems.join("; "),
 			));
 		}
 	}
 
-	for &Surface in &Catalog.summary().gaps {
-		let Name = format!("{Surface}/explicit-gap");
+	for &Endpoint in &Catalog.summary().gaps {
+		let Name = format!("{Endpoint}/explicit-gap");
 
-		let Decision = Catalog.resolve(Surface, &Compatible);
+		let Decision = Catalog.resolve(Endpoint, &Compatible);
 
 		if Decision.is_gap()
 			&& Decision.route.is_none()
 			&& !Decision.reason.is_empty()
 		{
-			Checks.push(Check::Passed(Name, Surface, "Routing"));
+			Checks.push(Check::Passed(Name, Endpoint, "Routing"));
 		} else {
 			Checks.push(Check::Failed(
 				Name,
 
-				Surface,
+				Endpoint,
 
 				"Routing",
 

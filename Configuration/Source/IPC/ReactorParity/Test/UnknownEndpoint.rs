@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorParity::Test::UnknownSurface: an unlisted method resolves to the UnlistedEndpoint gap
+//! # LibraryMountain::IPC::ReactorParity::Test::UnknownEndpoint: an unlisted method resolves to the UnlistedEndpoint gap
 
 use Reactor::Routing::{Fidelity, Policy};
 
@@ -10,7 +10,7 @@ fn Fn() {
 
 	let Available = Catalog::available();
 
-	let Unknown = "ReactorParity/ThisSurfaceDoesNotExist";
+	let Unknown = "ReactorParity/ThisEndpointDoesNotExist";
 
 	assert!(Catalog.find(Unknown).is_none());
 
@@ -18,7 +18,7 @@ fn Fn() {
 
 	assert!(Catalog.plan().find(Unknown).is_none());
 
-	assert!(Cases::Fn().iter().all(|Case| Case.surface != Unknown));
+	assert!(Cases::Fn().iter().all(|Case| Case.endpoint != Unknown));
 
 	for Chosen_Policy in
 		[Policy::Parity(), Policy::Compatible(), Policy::Diagnostic()]
@@ -46,5 +46,5 @@ fn Fn() {
 
 	assert_eq!(Report.total, Catalog.entries().len());
 
-	assert!(Report.gap_endpoints.iter().all(|Surface| *Surface != Unknown));
+	assert!(Report.gap_endpoints.iter().all(|Endpoint| *Endpoint != Unknown));
 }

@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Each flag names one compiled fact table that contributed a surface to the
+//! - Each flag names one compiled fact table that contributed an endpoint to the
 //!   parity catalog: `EffectClaim` (Rest effect claims), `RPCMethod`,
 //!   `RPCDispatch`, `RPCHandler`, `RPCGap` (generated `Generated::RPC`) and
 //!   `Descriptor` (`ReactorCommands` command descriptors).
-//! - `union` combines provenance when several tables name the same surface;
+//! - `union` combines provenance when several tables name the same endpoint;
 //!   `contains` tests whether one table contributed.
 //! - `Flags` lists every individual flag with its stable report label.
 //! - With `ReactorSchema` compiled, catalog flags are translated from
@@ -15,11 +15,11 @@
 //!
 //! ## Limits
 //!
-//! - Provenance records which tables named a surface, not how many rows did;
+//! - Provenance records which tables named an endpoint, not how many rows did;
 //!   duplicate rows (e.g. one Rest method claimed by two domains) share one
 //!   bit.
 
-/// Bit flags recording which generated fact tables contributed a surface.
+/// Bit flags recording which generated fact tables contributed an endpoint.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Source(u16);
 

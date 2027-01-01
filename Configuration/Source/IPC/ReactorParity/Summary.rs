@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `total` is the number of merged catalog surfaces.
+//! - `total` is the number of merged catalog endpoints.
 //! - `sources` holds one `SourceCount` per individual `Source::Flags` entry, in
 //!   flag declaration order; `count` returns the same number by flag.
 //! - `parity` and `compatible` are the `PlanReport`s of `Catalog::plan()` under
 //!   `Policy::Parity()` and `Policy::Compatible()` with `Catalog::available()`.
-//! - `gaps` lists the sorted names of entries that declare no usable candidate
+//! - `gaps` lists the sorted endpoint names of entries that declare no usable candidate
 //!   (`Entry::is_gap`).
 //!
 //! ## Limits
 //!
-//! - Source counts are provenance membership counts, not disjoint buckets: a
-//!   surface contributed by two tables counts once under each flag.
+//! - Source counts are provenance membership counts, not disjoint buckets: an
+//!   endpoint contributed by two tables counts once under each flag.
 //! - The summary is a snapshot of declared routes and availability, not of
 //!   runtime observations.
 
@@ -21,7 +21,7 @@ use Reactor::Routing::{PlanReport, Policy};
 
 use super::{Catalog::Catalog, Source::Source};
 
-/// Count of catalog surfaces contributed by one fact table.
+/// Count of catalog endpoints contributed by one fact table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SourceCount {
 	/// Provenance flag counted.
@@ -30,17 +30,17 @@ pub struct SourceCount {
 	/// Stable label of the flag (`Source::Flags`).
 	pub source:&'static str,
 
-	/// Surfaces whose provenance contains `flag`.
+	/// Endpoints whose provenance contains `flag`.
 	pub count:usize,
 }
 
 /// Runtime parity summary of the whole catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Summary {
-	/// Surfaces in the catalog.
+	/// Endpoints in the catalog.
 	pub total:usize,
 
-	/// Surface counts per individual source flag, in `Source::Flags` order.
+	/// Endpoint counts per individual source flag, in `Source::Flags` order.
 	pub sources:Vec<SourceCount>,
 
 	/// Resolution report under strict `Policy::Parity()`.
@@ -49,7 +49,7 @@ pub struct Summary {
 	/// Resolution report under `Policy::Compatible()`.
 	pub compatible:PlanReport,
 
-	/// Sorted names of surfaces that declare no usable candidate.
+	/// Sorted names of endpoints that declare no usable candidate.
 	pub gaps:Vec<&'static str>,
 }
 
@@ -77,7 +77,7 @@ impl Summary {
 		let Gaps = Entries
 			.iter()
 			.filter(|Entry| Entry.is_gap())
-			.map(|Entry| Entry.surface)
+			.map(|Entry| Entry.endpoint)
 			.collect();
 
 		Self {
@@ -93,7 +93,7 @@ impl Summary {
 		}
 	}
 
-	/// Surfaces whose provenance contains `Flag`.
+	/// Endpoints whose provenance contains `Flag`.
 	pub fn count(&self, Flag:Source) -> usize {
 		self.sources
 			.iter()

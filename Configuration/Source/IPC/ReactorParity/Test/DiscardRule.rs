@@ -7,7 +7,7 @@ use Reactor::Routing::{
 	Plan,
 	Policy,
 	Route,
-	Surface,
+	Endpoint,
 };
 
 use super::super::Catalog::Catalog;
@@ -21,7 +21,7 @@ fn Fn() {
 	let Strict = Policy::Parity();
 
 	let Plan = Plan::new(vec![
-		Surface::new(
+		Endpoint::new(
 			"ReactorParity::Test/request",
 			"ReactorParity::Test",
 			Contract::Request(),
@@ -32,7 +32,7 @@ fn Fn() {
 			)],
 		)
 		.requiring(Fidelity::Unverified),
-		Surface::new(
+		Endpoint::new(
 			"ReactorParity::Test/notification",
 			"ReactorParity::Test",
 			Contract::Notification(),
@@ -43,7 +43,7 @@ fn Fn() {
 			)],
 		)
 		.requiring(Fidelity::Unverified),
-		Surface::new(
+		Endpoint::new(
 			"ReactorParity::Test/event",
 			"ReactorParity::Test",
 			Contract::Event(),
@@ -140,13 +140,13 @@ fn Fn() {
 	);
 
 	// The real catalog declares no DiscardAck candidate: every generated
-	// surface must be served by an actual implementation, never by a discard.
+	// endpoint must be served by an actual implementation, never by a discard.
 	for Entry in Catalog::Current().entries() {
 		for Candidate in &Entry.candidates {
 			assert!(
 				!Candidate.route.is_discard(),
-				"catalog surface {} declares a discard candidate",
-				Entry.surface
+				"catalog endpoint {} declares a discard candidate",
+				Entry.endpoint
 			);
 		}
 	}

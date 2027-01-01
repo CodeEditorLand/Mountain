@@ -9,7 +9,7 @@
 //!   deduplication key over a candidate list.
 //! - `Descriptor_Count` returns the number of compiled descriptor rows (zero
 //!   without `ReactorCommands`).
-//! - `Assert_Sorted` checks a strictly ascending surface-name list.
+//! - `Assert_Sorted` checks a strictly ascending endpoint-name list.
 //!
 //! ## Limits
 //!
@@ -31,7 +31,7 @@ pub fn Expected_Gaps(Catalog:&Catalog) -> Vec<&'static str> {
 
 	for Entry in Catalog.entries() {
 		if Entry.is_gap() {
-			Gaps.insert(Entry.surface);
+			Gaps.insert(Entry.endpoint);
 		}
 	}
 
@@ -65,12 +65,12 @@ pub fn Descriptor_Count() -> usize {
 	Count
 }
 
-/// Assert `Surfaces` is strictly ascending.
-pub fn Assert_Sorted(Surfaces:&[&'static str]) {
-	for Pair in Surfaces.windows(2) {
+/// Assert `Endpoints` is strictly ascending.
+pub fn Assert_Sorted(Endpoints:&[&'static str]) {
+	for Pair in Endpoints.windows(2) {
 		assert!(
 			Pair[0] < Pair[1],
-			"surfaces are not strictly sorted: {:?} >= {:?}",
+			"endpoints are not strictly sorted: {:?} >= {:?}",
 			Pair[0],
 			Pair[1]
 		);

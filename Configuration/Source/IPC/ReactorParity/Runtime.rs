@@ -4,7 +4,7 @@
 //!
 //! - `Shared()` owns one process-wide `Reactor::Routing::Router` built from
 //!   `Catalog::Current().plan()`, a failure threshold of three consecutive
-//!   failures and a bounded ledger of 256 surfaces.
+//!   failures and a bounded ledger of 256 endpoints.
 //! - `Observe::Fn(command, decision, notification, succeeded)` records one
 //!   outcome for a coverage decision that actually ran. `Unavailable` records a
 //!   gap; `DiscardAck` and a fire-and-forget `Delegate` record a degraded
@@ -47,7 +47,7 @@ use super::Catalog::Catalog;
 /// Failure threshold before a coverage implementation is considered open.
 const FAILURE_THRESHOLD:u32 = 3;
 
-/// Maximum number of distinct surfaces retained by the observation ledger.
+/// Maximum number of distinct endpoints retained by the observation ledger.
 const LEDGER_CAPACITY:usize = 256;
 
 /// Process-wide health-aware router and bounded observation ledger.

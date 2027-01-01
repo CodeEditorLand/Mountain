@@ -259,7 +259,7 @@ fn Fn() {
 
 	Expected.sort();
 
-	// The wave-5 and wave-6 state families contribute their surfaces to the
+	// The wave-5 and wave-6 state families contribute their endpoints to the
 	// expected exact set automatically once their behavioural suites certify.
 	#[cfg(feature = "ReactorBackend")]
 	{
@@ -286,7 +286,7 @@ fn Fn() {
 			assert!(
 				Expected
 					.iter()
-					.any(|Surface| Surface.starts_with(&format!("{Family}::"))),
+					.any(|Endpoint| Endpoint.starts_with(&format!("{Family}::"))),
 				"expected exact endpoints must include {Family}"
 			);
 		}
@@ -542,44 +542,44 @@ fn Fn() {
 
 		let Catalog = Catalog::Current();
 
-		let Behavioural_Surfaces:BBTreeSet<String> =
+		let Behavioural_Endpoints:BBTreeSet<String> =
 			Expected.iter().cloned().collect();
 
 		let mut Checked = 0usize;
 
 		for Entry in Catalog.entries() {
-			if Behavioural_Surfaces.contains(Entry.surface) {
+			if Behavioural_Endpoints.contains(Entry.endpoint) {
 				continue;
 			}
 
 			Checked += 1;
 
 			assert_eq!(
-				First.fidelity_for(Entry.surface),
+				First.fidelity_for(Entry.endpoint),
 				Fidelity::Unverified,
 				"non-behavioural endpoint {} must stay Unverified",
-				Entry.surface
+				Entry.endpoint
 			);
 
-			let Surface_Certificates:Vec<_> = Certificates
+			let Endpoint_Certificates:Vec<_> = Certificates
 				.iter()
 				.filter(|Certificate| {
-					Certificate.endpoint.eq_ignore_ascii_case(Entry.surface)
+					Certificate.endpoint.eq_ignore_ascii_case(Entry.endpoint)
 				})
 				.collect();
 
 			assert!(
-				!Surface_Certificates.is_empty(),
+				!Endpoint_Certificates.is_empty(),
 				"catalog endpoint {} has no routing certificate",
-				Entry.surface
+				Entry.endpoint
 			);
 
-			for Certificate in Surface_Certificates {
+			for Certificate in Endpoint_Certificates {
 				assert_eq!(
 					Certificate.oracle,
 					OracleKind::Structural,
 					"{} must only have structural coverage",
-					Entry.surface
+					Entry.endpoint
 				);
 
 				assert!(!Certificate.is_exact());
@@ -590,7 +590,7 @@ fn Fn() {
 
 		assert!(
 			Checked > 0,
-			"catalog has no non-behavioural surfaces to check"
+			"catalog has no non-behavioural endpoints to check"
 		);
 
 		#[cfg(feature = "Surface_Generated")]
@@ -598,7 +598,7 @@ fn Fn() {
 			let mut RPC_Checked = 0usize;
 
 			for Method in crate::Generated::RPC::METHODS {
-				if Behavioural_Surfaces.contains(Method.Surface) {
+				if Behavioural_Endpoints.contains(Method.Surface) {
 					continue;
 				}
 
@@ -613,7 +613,7 @@ fn Fn() {
 			}
 
 			for Handler in crate::Generated::RPC::HANDLERS {
-				if Behavioural_Surfaces.contains(Handler.Surface) {
+				if Behavioural_Endpoints.contains(Handler.Surface) {
 					continue;
 				}
 
@@ -628,7 +628,7 @@ fn Fn() {
 			}
 
 			for Dispatch in crate::Generated::RPC::DISPATCH {
-				if Behavioural_Surfaces.contains(Dispatch.Surface) {
+				if Behavioural_Endpoints.contains(Dispatch.Surface) {
 					continue;
 				}
 

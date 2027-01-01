@@ -50,19 +50,19 @@ fn Fn() {
 
 	Support::Assert_Sorted(&Report.gap_endpoints);
 
-	// Strict gaps are exactly the surfaces with no parity-grade candidate.
+	// Strict gaps are exactly the endpoints with no parity-grade candidate.
 	let Expected:Vec<&'static str> = Catalog
 		.entries()
 		.iter()
 		.filter(|Entry| !Entry.sources.contains(Source::Descriptor))
-		.map(|Entry| Entry.surface)
+		.map(|Entry| Entry.endpoint)
 		.collect();
 
 	assert_eq!(Report.gap_endpoints, Expected);
 
 	for Entry in Catalog.entries() {
 		let Decision = Catalog.plan().resolve(
-			Entry.surface,
+			Entry.endpoint,
 			&Available,
 			&Policy::Parity(),
 		);
@@ -70,12 +70,12 @@ fn Fn() {
 		assert_eq!(
 			Decision,
 			Catalog.plan().resolve(
-				Entry.surface,
+				Entry.endpoint,
 				&Available,
 				&Policy::Parity()
 			),
 			"strict resolution for {} is not deterministic",
-			Entry.surface
+			Entry.endpoint
 		);
 
 		if Entry.sources.contains(Source::Descriptor) {
@@ -83,7 +83,7 @@ fn Fn() {
 				Decision.route,
 				Some(Route::Native),
 				"{}",
-				Entry.surface
+				Entry.endpoint
 			);
 
 			assert_eq!(
@@ -99,8 +99,8 @@ fn Fn() {
 				assert_eq!(
 					Candidate.fidelity,
 					Fidelity::Unverified,
-					"generated surface {} declares a non-Unverified candidate",
-					Entry.surface
+					"generated endpoint {} declares a non-Unverified candidate",
+					Entry.endpoint
 				);
 
 				assert!(!Candidate.fidelity.counts_as_parity());
@@ -108,15 +108,15 @@ fn Fn() {
 
 			assert!(
 				Decision.is_gap(),
-				"strict parity must not accept generated surface {}",
-				Entry.surface
+				"strict parity must not accept generated endpoint {}",
+				Entry.endpoint
 			);
 
 			assert!(!Decision.is_parity());
 
 			assert_eq!(Decision.reason, "NoSemanticallyCompatibleRoute");
 
-			assert!(Report.gap_endpoints.binary_search(&Entry.surface).is_ok());
+			assert!(Report.gap_endpoints.binary_search(&Entry.endpoint).is_ok());
 		}
 	}
 
@@ -163,7 +163,7 @@ fn Fn() {
 	assert_eq!(Compatible_Report.equivalent, 0);
 
 	// No capabilities: strict parity admits nothing, while Compatible still
-	// falls back for every non-gap surface.
+	// falls back for every non-gap endpoint.
 	let Empty = Reactor::Capability::CapabilitySet::new();
 
 	let Empty_Strict = Catalog.plan().report(&Empty, &Policy::Parity());
@@ -178,10 +178,10 @@ fn Fn() {
 
 	assert_eq!(Empty_Strict.parity(), 0);
 
-	let Every_Surface:Vec<&'static str> =
-		Catalog.entries().iter().map(|Entry| Entry.surface).collect();
+	let Every_Endpoint:Vec<&'static str> =
+		Catalog.entries().iter().map(|Entry| Entry.endpoint).collect();
 
-	assert_eq!(Empty_Strict.gap_endpoints, Every_Surface);
+	assert_eq!(Empty_Strict.gap_endpoints, Every_Endpoint);
 
 	let Empty_Compatible = Catalog.plan().report(&Empty, &Policy::Compatible());
 

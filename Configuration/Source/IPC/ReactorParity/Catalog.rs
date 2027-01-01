@@ -13,7 +13,7 @@
 //!     `Unverified`.
 //!   - `RPCMethod` provenance: owner = shape, conservative contract; candidate
 //!     `Native` / `"generated:dispatch"` / `Unverified` when
-//!     `Generated::RPC::Find_Dispatch(surface)` exists, then the side candidate
+//!     `Generated::RPC::Find_Dispatch(endpoint)` exists, then the side candidate
 //!     from the canonical RPC descriptor (`ExtHost` -> `Delegate` /
 //!     `"generated:ext-host"`, `MainThread` -> `Native` /
 //!     `"generated:main-thread"`, anything else -> `Generic` /
@@ -23,7 +23,7 @@
 //!   - `RPCHandler` provenance: owner = shape, the same side candidate as
 //!     methods.
 //!   - `RPCGap` provenance: owner = shape, no candidates. A gap row always
-//!     wins: any candidate derived from other tables is removed so the surface
+//!     wins: any candidate derived from other tables is removed so the endpoint
 //!     stays a structured gap.
 //!   - `Descriptor` provenance (only with `ReactorCommands`): owner =
 //!     `"ReactorCommands"`, contract = the canonical descriptor contract
@@ -34,8 +34,8 @@
 //! - Descriptor candidates lead; remaining candidates follow source order
 //!   `EffectClaim`, `RPCMethod`, `RPCDispatch`, `RPCHandler` and are
 //!   deduplicated by `(route, implementation, capability)`.
-//! - `Plan::new` sorts surfaces by name; entries are kept in the same order so
-//!   `find` can binary-search. Every `Surface` is built with
+//! - `Plan::new` sorts endpoints by name; entries are kept in the same order so
+//!   `find` can binary-search. Every `Endpoint` is built with
 //!   `.requiring(Fidelity::Unverified)`: generated routes declare only
 //!   `Unverified` evidence, so `Policy::Compatible()` can select them while
 //!   `Policy::Parity()` (minimum `Equivalent`) rejects them as gaps.
@@ -68,7 +68,7 @@ use Reactor::{
 		Plan,
 		Policy,
 		Route,
-		Surface,
+		Endpoint,
 	},
 };
 
@@ -76,7 +76,7 @@ use super::{Entry::Entry, Source::Source, Summary::Summary};
 
 /// Runtime parity catalog projected from the canonical schema plane.
 pub struct Catalog {
-	/// Merged entries sorted by surface name.
+	/// Merged entries sorted by endpoint name.
 	entries:Vec<Entry>,
 
 	/// Routing plan mirroring `entries`.
@@ -117,8 +117,8 @@ impl Catalog {
 			Entries
 				.iter()
 				.map(|Entry| {
-					Surface::new(
-						Entry.surface,
+					Endpoint::new(
+						Entry.endpoint,
 						Entry.owner,
 						Entry.contract,
 						Entry.candidates.clone(),
@@ -139,23 +139,23 @@ impl Catalog {
 		}
 	}
 
-	/// The merged routing plan sorted by surface name.
+	/// The merged routing plan sorted by endpoint name.
 	pub fn plan(&self) -> &Plan { &self.plan }
 
-	/// Every merged entry sorted by surface name.
+	/// Every merged entry sorted by endpoint name.
 	pub fn entries(&self) -> &[Entry] { &self.entries }
 
-	/// Look up one merged entry by exact surface name.
-	pub fn find(&self, Surface:&str) -> Option<&Entry> {
+	/// Look up one merged entry by exact endpoint name.
+	pub fn find(&self, Endpoint:&str) -> Option<&Entry> {
 		self.entries
-			.binary_search_by(|Entry| Entry.surface.cmp(Surface))
+			.binary_search_by(|Entry| Entry.endpoint.cmp(Endpoint))
 			.ok()
 			.map(|Index| &self.entries[Index])
 	}
 
-	/// Provenance flags of one surface, or `None` when unlisted.
-	pub fn sources_of(&self, Surface:&str) -> Option<Source> {
-		self.find(Surface).map(|Entry| Entry.sources)
+	/// Provenance flags of one endpoint, or `None` when unlisted.
+	pub fn sources_of(&self, Endpoint:&str) -> Option<Source> {
+		self.find(Endpoint).map(|Entry| Entry.sources)
 	}
 
 	/// Cached runtime parity summary of the catalog.
@@ -163,9 +163,9 @@ impl Catalog {
 		self.summary.get_or_init(|| Summary::Build(self))
 	}
 
-	/// Resolve `Surface` against `Catalog::available()` under `Policy`.
-	pub fn resolve(&self, Surface:&str, Policy:&Policy) -> Decision {
-		self.plan.resolve(Surface, &self.available, Policy)
+	/// Resolve `Endpoint` against `Catalog::available()` under `Policy`.
+	pub fn resolve(&self, Endpoint:&str, Policy:&Policy) -> Decision {
+		self.plan.resolve(Endpoint, &self.available, Policy)
 	}
 }
 
@@ -203,7 +203,7 @@ fn From_Canonical() -> Vec<Entry> {
 		}
 
 		Entries.push(Entry {
-			surface:Descriptor.id.as_str(),
+			endpoint:Descriptor.id.as_str(),
 
 			owner:Record.owner.as_str(),
 
@@ -215,7 +215,7 @@ fn From_Canonical() -> Vec<Entry> {
 		});
 	}
 
-	Entries.sort_by(|Left, Right| Left.surface.cmp(Right.surface));
+	Entries.sort_by(|Left, Right| Left.endpoint.cmp(Right.endpoint));
 
 	Entries
 }
@@ -248,7 +248,7 @@ fn Map_Sources(
 /// Candidate list in priority order for one canonical descriptor.
 #[cfg(feature = "ReactorSchema")]
 fn Candidates_Of(
-	Surface:&'static str,
+	Endpoint:&'static str,
 
 	Sources:Source,
 
@@ -287,7 +287,7 @@ fn Candidates_Of(
 	}
 
 	if Sources.contains(Source::RPCMethod) {
-		if Has_Dispatch(Surface) {
+		if Has_Dispatch(Endpoint) {
 			Push_Candidate(
 				&mut Candidates,
 				Candidate::new(
@@ -325,17 +325,17 @@ fn Candidates_Of(
 	Candidates
 }
 
-/// Whether a generated dispatch row names `Surface`.
+/// Whether a generated dispatch row names `Endpoint`.
 #[cfg(all(feature = "ReactorSchema", feature = "Surface_Generated"))]
-fn Has_Dispatch(Surface:&str) -> bool {
-	crate::Generated::RPC::Find_Dispatch(Surface).is_some()
+fn Has_Dispatch(Endpoint:&str) -> bool {
+	crate::Generated::RPC::Find_Dispatch(Endpoint).is_some()
 }
 
 /// Without compiled RPC tables no dispatch row can exist.
 #[cfg(all(feature = "ReactorSchema", not(feature = "Surface_Generated")))]
-fn Has_Dispatch(_Surface:&str) -> bool { false }
+fn Has_Dispatch(_Endpoint:&str) -> bool { false }
 
-/// Conservative contract for generated surfaces whose shape is unclassified.
+/// Conservative contract for generated endpoints whose shape is unclassified.
 const fn Unknown_Contract() -> Contract {
 	Contract {
 		kind:Kind::Unknown,

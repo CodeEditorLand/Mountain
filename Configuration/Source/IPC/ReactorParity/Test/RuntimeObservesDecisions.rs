@@ -19,11 +19,11 @@ fn Fn() {
 
 	let Before = Runtime::Snapshot().total;
 
-	let Surface = "ReactorParityTest/synthetic-delegate";
+	let Endpoint = "ReactorParityTest/synthetic-delegate";
 
 	// Three failed requests open the delegate circuit for later selections.
 	for _ in 0..3 {
-		Runtime::Observe(Surface, Decision::Delegate, false, false);
+		Runtime::Observe(Endpoint, Decision::Delegate, false, false);
 	}
 
 	assert!(Runtime::CircuitOpen(Decision::Delegate));
@@ -41,7 +41,7 @@ fn Fn() {
 
 	// Reopen the circuit and record a structured circuit-open gap.
 	for _ in 0..3 {
-		Runtime::Observe(Surface, Decision::Delegate, false, false);
+		Runtime::Observe(Endpoint, Decision::Delegate, false, false);
 	}
 
 	Runtime::ObserveOpen("ReactorParityTest/circuit-open", Decision::Delegate);
@@ -53,8 +53,8 @@ fn Fn() {
 	let Synthetic = Report
 		.endpoints
 		.iter()
-		.find(|(Name, _)| Name == Surface)
-		.expect("synthetic surface retained");
+		.find(|(Name, _)| Name == Endpoint)
+		.expect("synthetic endpoint retained");
 
 	assert_eq!(Synthetic.1.failed, 6);
 
@@ -64,7 +64,7 @@ fn Fn() {
 		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == "ReactorParityTest/synthetic-notification")
-		.expect("notification surface retained");
+		.expect("notification endpoint retained");
 
 	assert_eq!(Notification.1.degraded, 1);
 
@@ -75,7 +75,7 @@ fn Fn() {
 			.endpoints
 			.iter()
 			.find(|(Name, _)| Name == "ReactorParityTest/circuit-open")
-			.expect("circuit gap surface retained")
+			.expect("circuit gap endpoint retained")
 			.1
 			.gaps,
 		1
@@ -90,7 +90,7 @@ fn Fn() {
 		.endpoints
 		.iter()
 		.find(|(Name, _)| Name == "file:readFile")
-		.expect("descriptor surface retained");
+		.expect("descriptor endpoint retained");
 
 	assert!(Descriptor.1.delivered >= 1);
 

@@ -5,10 +5,10 @@
 //! - Every catalog entry resolves to a canonical schema descriptor and to one
 //!   provenance record; `sources` equals the independently mapped provenance
 //!   flags and `owner` equals the record owner.
-//! - The catalog surface set equals the provenance id set equals the set of
-//!   surfaces named by the live fact tables (Rest effect claims, Generated RPC
+//! - The catalog endpoint set equals the provenance id set equals the set of
+//!   endpoints named by the live fact tables (Rest effect claims, Generated RPC
 //!   methods, dispatch, handlers and gaps, and compiled command descriptors).
-//! - No fact table contributes a surface missing from the canonical schema, and
+//! - No fact table contributes a endpoint missing from the canonical schema, and
 //!   no provenance record names an id missing from the schema or catalog.
 //! - Descriptor-backed entries carry the canonical descriptor contract,
 //!   capability and owner; gap entries carry no candidates.
@@ -57,35 +57,35 @@ fn Fn() {
 
 	let Provenance = Canonical::Provenance();
 
-	// One provenance record per catalog surface: the catalog is exactly the
+	// One provenance record per catalog endpoint: the catalog is exactly the
 	// canonical descriptors that carry routing provenance.
 	assert_eq!(Catalog.entries().len(), Provenance.len());
 
 	assert_eq!(Catalog.plan().len(), Provenance.len());
 
-	let Entry_Surfaces:BBTreeSet<&str> =
-		Catalog.entries().iter().map(|Entry| Entry.surface).collect();
+	let Entry_Endpoints:BBTreeSet<&str> =
+		Catalog.entries().iter().map(|Entry| Entry.endpoint).collect();
 
 	let Provenance_IDs:BBTreeSet<&str> =
 		Provenance.iter().map(|(ID, _)| ID).collect();
 
-	assert_eq!(Entry_Surfaces, Provenance_IDs);
+	assert_eq!(Entry_Endpoints, Provenance_IDs);
 
 	// Every catalog entry matches one canonical descriptor and provenance.
 	for Entry in Catalog.entries() {
-		let Descriptor = Schema.find(Entry.surface).unwrap_or_else(|| {
+		let Descriptor = Schema.find(Entry.endpoint).unwrap_or_else(|| {
 			panic!(
-				"canonical schema is missing catalog surface {}",
-				Entry.surface
+				"canonical schema is missing catalog endpoint {}",
+				Entry.endpoint
 			)
 		});
 
-		assert_eq!(Descriptor.id, Entry.surface);
+		assert_eq!(Descriptor.id, Entry.endpoint);
 
-		let Record = Provenance.get(Entry.surface).unwrap_or_else(|| {
+		let Record = Provenance.get(Entry.endpoint).unwrap_or_else(|| {
 			panic!(
-				"canonical provenance is missing catalog surface {}",
-				Entry.surface
+				"canonical provenance is missing catalog endpoint {}",
+				Entry.endpoint
 			)
 		});
 
@@ -113,7 +113,7 @@ fn Fn() {
 			assert!(Entry.candidates.is_empty());
 		}
 
-		assert_eq!(Catalog.sources_of(Entry.surface), Some(Entry.sources));
+		assert_eq!(Catalog.sources_of(Entry.endpoint), Some(Entry.sources));
 	}
 
 	// Every provenance id resolves in the canonical schema.
@@ -136,7 +136,7 @@ fn Fn() {
 		assert_eq!(Entry.sources, Expected_Sources(Record.sources));
 	}
 
-	// No fact table contributes a surface outside the schema or catalog.
+	// No fact table contributes a endpoint outside the schema or catalog.
 	let mut Fact_Rows:BBTreeSet<(&'static str, Source)> = BBTreeSet::new();
 
 	for &Row in crate::EffectClaims::All() {
@@ -172,38 +172,38 @@ fn Fn() {
 		Fact_Rows.insert((Descriptor.wire, Source::Descriptor));
 	}
 
-	let Fact_Surfaces:BBTreeSet<&str> =
-		Fact_Rows.iter().map(|(Surface, _)| *Surface).collect();
+	let Fact_Endpoints:BBTreeSet<&str> =
+		Fact_Rows.iter().map(|(Endpoint, _)| *Endpoint).collect();
 
-	assert_eq!(Fact_Surfaces, Entry_Surfaces);
+	assert_eq!(Fact_Endpoints, Entry_Endpoints);
 
-	for (Surface, Source_Flag) in &Fact_Rows {
-		let Surface = *Surface;
+	for (Endpoint, Source_Flag) in &Fact_Rows {
+		let Endpoint = *Endpoint;
 
 		assert_eq!(
 			Schema
-				.find(Surface)
+				.find(Endpoint)
 				.unwrap_or_else(|| {
 					panic!(
-						"fact table surface {Surface} is missing from the schema"
+						"fact table endpoint {Endpoint} is missing from the schema"
 					)
 				})
 				.id
 				.as_str(),
-			Surface
+			Endpoint
 		);
 
 		assert!(
 			Catalog
-				.find(Surface)
+				.find(Endpoint)
 				.unwrap_or_else(|| {
 					panic!(
-						"fact table surface {Surface} is missing from the catalog"
+						"fact table endpoint {Endpoint} is missing from the catalog"
 					)
 				})
 				.sources
 				.contains(*Source_Flag),
-			"surface {Surface} missing provenance {Source_Flag:?}"
+			"endpoint {Endpoint} missing provenance {Source_Flag:?}"
 		);
 	}
 

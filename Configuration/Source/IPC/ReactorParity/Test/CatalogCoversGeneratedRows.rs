@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorParity::Test::CatalogCoversGeneratedRows: every generated row is a catalog surface with its provenance
+//! # LibraryMountain::IPC::ReactorParity::Test::CatalogCoversGeneratedRows: every generated row is a catalog endpoint with its provenance
 
 
 
@@ -16,40 +16,40 @@ fn Fn() {
 	// Every raw generated row is a case carrying its own provenance bit.
 	let Cases = Cases::Fn();
 
-	let mut Expected_Surfaces:BBTreeSet<&'static str> = BBTreeSet::new();
+	let mut Expected_Endpoints:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Case in &Cases {
-		let Entry = Catalog.find(Case.surface).unwrap_or_else(|| {
-			panic!("catalog missing generated surface {}", Case.surface)
+		let Entry = Catalog.find(Case.endpoint).unwrap_or_else(|| {
+			panic!("catalog missing generated endpoint {}", Case.endpoint)
 		});
 
 		assert!(
 			Entry.sources.contains(Case.sources),
-			"surface {} missing provenance {:?}",
-			Case.surface,
+			"endpoint {} missing provenance {:?}",
+			Case.endpoint,
 			Case.sources
 		);
 
 		assert!(
 			!Entry.owner.is_empty(),
-			"surface {} has an empty owner",
-			Case.surface
+			"endpoint {} has an empty owner",
+			Case.endpoint
 		);
 
-		Expected_Surfaces.insert(Case.surface);
+		Expected_Endpoints.insert(Case.endpoint);
 	}
 
 	assert_eq!(Cases::Iter().count(), Cases.len());
 
-	assert_eq!(Catalog.entries().len(), Expected_Surfaces.len());
+	assert_eq!(Catalog.entries().len(), Expected_Endpoints.len());
 
-	assert_eq!(Catalog.plan().len(), Expected_Surfaces.len());
+	assert_eq!(Catalog.plan().len(), Expected_Endpoints.len());
 
 	for Entry in Catalog.entries() {
 		assert!(
-			Expected_Surfaces.contains(Entry.surface),
-			"catalog surface {} is not produced by any generated table",
-			Entry.surface
+			Expected_Endpoints.contains(Entry.endpoint),
+			"catalog endpoint {} is not produced by any generated table",
+			Entry.endpoint
 		);
 	}
 
@@ -89,40 +89,40 @@ fn Fn() {
 	for Entry in Catalog.entries() {
 		if let Some(Previous) = Previous {
 			assert!(
-				Previous < Entry.surface,
+				Previous < Entry.endpoint,
 				"entries out of order: {} >= {}",
 				Previous,
-				Entry.surface
+				Entry.endpoint
 			);
 		}
 
-		Previous = Some(Entry.surface);
+		Previous = Some(Entry.endpoint);
 
-		let Surface = Catalog.plan().find(Entry.surface).unwrap_or_else(|| {
-			panic!("plan missing surface {}", Entry.surface)
+		let Endpoint = Catalog.plan().find(Entry.endpoint).unwrap_or_else(|| {
+			panic!("plan missing endpoint {}", Entry.endpoint)
 		});
 
-		assert_eq!(Surface.owner, Entry.owner);
+		assert_eq!(Endpoint.owner, Entry.owner);
 
-		assert_eq!(Surface.contract, Entry.contract);
+		assert_eq!(Endpoint.contract, Entry.contract);
 
-		assert_eq!(Surface.candidates, Entry.candidates);
+		assert_eq!(Endpoint.candidates, Entry.candidates);
 
-		assert_eq!(Surface.required, Fidelity::Unverified);
+		assert_eq!(Endpoint.required, Fidelity::Unverified);
 
 		assert!(
 			Support::Candidates_Unique(&Entry.candidates),
 			"duplicate candidates on {}",
-			Entry.surface
+			Entry.endpoint
 		);
 
 		assert!(
 			!Entry.sources.is_empty(),
-			"surface {} has no provenance",
-			Entry.surface
+			"endpoint {} has no provenance",
+			Entry.endpoint
 		);
 
-		assert_eq!(Catalog.sources_of(Entry.surface), Some(Entry.sources));
+		assert_eq!(Catalog.sources_of(Entry.endpoint), Some(Entry.sources));
 
 		if Entry.sources.contains(Source::Descriptor) {
 			assert_eq!(Entry.contract.kind, Kind::Request);
@@ -130,16 +130,16 @@ fn Fn() {
 			assert_eq!(
 				Entry.contract.kind,
 				Kind::Unknown,
-				"non-descriptor surface {} must stay conservative",
-				Entry.surface
+				"non-descriptor endpoint {} must stay conservative",
+				Entry.endpoint
 			);
 		}
 
 		if Entry.sources.contains(Source::RPCGap) {
 			assert!(
 				Entry.candidates.is_empty(),
-				"gap surface {} must not keep candidates",
-				Entry.surface
+				"gap endpoint {} must not keep candidates",
+				Entry.endpoint
 			);
 		}
 	}
@@ -156,7 +156,7 @@ fn Fn() {
 	}
 
 	for (Method, Domain) in &Claim_Owners {
-		let Entry = Catalog.find(Method).expect("effect claim surface");
+		let Entry = Catalog.find(Method).expect("effect claim endpoint");
 
 		assert_eq!(Entry.owner, *Domain, "effect claim owner for {}", Method);
 
@@ -179,7 +179,7 @@ fn Fn() {
 		use crate::Generated::RPC;
 
 		for Method in RPC::METHODS {
-			let Entry = Catalog.find(Method.Surface).expect("method surface");
+			let Entry = Catalog.find(Method.Surface).expect("method endpoint");
 
 			assert!(Entry.sources.contains(Source::RPCMethod));
 
@@ -242,7 +242,7 @@ fn Fn() {
 
 		for Dispatch in RPC::DISPATCH {
 			let Entry =
-				Catalog.find(Dispatch.Surface).expect("dispatch surface");
+				Catalog.find(Dispatch.Surface).expect("dispatch endpoint");
 
 			assert!(Entry.sources.contains(Source::RPCDispatch));
 
@@ -257,7 +257,7 @@ fn Fn() {
 		}
 
 		for Handler in RPC::HANDLERS {
-			let Entry = Catalog.find(Handler.Surface).expect("handler surface");
+			let Entry = Catalog.find(Handler.Surface).expect("handler endpoint");
 
 			assert!(Entry.sources.contains(Source::RPCHandler));
 
@@ -288,7 +288,7 @@ fn Fn() {
 		}
 
 		for Gap in RPC::GAPS {
-			let Entry = Catalog.find(Gap.Surface).expect("gap surface");
+			let Entry = Catalog.find(Gap.Surface).expect("gap endpoint");
 
 			assert!(Entry.sources.contains(Source::RPCGap));
 
@@ -312,7 +312,7 @@ fn Fn() {
 
 		for Descriptor in All::Fn() {
 			let Entry =
-				Catalog.find(Descriptor.wire).expect("descriptor surface");
+				Catalog.find(Descriptor.wire).expect("descriptor endpoint");
 
 			assert!(Entry.sources.contains(Source::Descriptor));
 

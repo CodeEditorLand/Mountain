@@ -8,7 +8,7 @@ use super::super::{Catalog::Catalog, Source::Source};
 fn Fn() {
 	let Catalog = Catalog::Current();
 
-	// Structural checks never promote a generated surface to Exact parity.
+	// Structural checks never promote a generated endpoint to Exact parity.
 	#[cfg(feature = "ReactorConformance")]
 	{
 		let Report = crate::IPC::ReactorConformance::Report::Current();
@@ -16,32 +16,32 @@ fn Fn() {
 		for Entry in Catalog.entries() {
 			if Entry.sources.contains(Source::Descriptor) {
 				assert_eq!(
-					Report.fidelity_for(Entry.surface),
+					Report.fidelity_for(Entry.endpoint),
 					Fidelity::Exact,
-					"descriptor surface {} must be behaviourally certified",
-					Entry.surface
+					"descriptor endpoint {} must be behaviourally certified",
+					Entry.endpoint
 				);
 
 				assert!(
 					Catalog
-						.resolve(Entry.surface, &Policy::Parity())
+						.resolve(Entry.endpoint, &Policy::Parity())
 						.is_parity()
 				);
 			} else {
 				assert_eq!(
-					Report.fidelity_for(Entry.surface),
+					Report.fidelity_for(Entry.endpoint),
 					Fidelity::Unverified,
-					"generated surface {} has no behavioural certificate",
-					Entry.surface
+					"generated endpoint {} has no behavioural certificate",
+					Entry.endpoint
 				);
 			}
 		}
 
 		// Behavioural state-reactor suites legitimately earn Exact for
 		// endpoints outside the routing catalog, so ExactEndpoints may be a
-		// superset of the descriptor-backed catalog surfaces. Every
-		// descriptor surface must still be certified, and the per-entry loop
-		// above keeps every non-descriptor catalog surface Unverified.
+		// superset of the descriptor-backed catalog endpoints. Every
+		// descriptor endpoint must still be certified, and the per-entry loop
+		// above keeps every non-descriptor catalog endpoint Unverified.
 		let Exact = crate::IPC::ReactorConformance::Report::ExactEndpoints::Fn();
 
 		let Exact_Set:BBTreeSet<&str> =
@@ -51,21 +51,21 @@ fn Fn() {
 			.entries()
 			.iter()
 			.filter(|Entry| Entry.sources.contains(Source::Descriptor))
-			.map(|Entry| Entry.surface.to_string())
+			.map(|Entry| Entry.endpoint.to_string())
 			.collect();
 
 		Expected.sort();
 
-		for Surface in &Expected {
+		for Endpoint in &Expected {
 			assert!(
-				Exact_Set.contains(Surface.as_str()),
-				"descriptor surface {Surface} must be behaviourally certified"
+				Exact_Set.contains(Endpoint.as_str()),
+				"descriptor endpoint {Endpoint} must be behaviourally certified"
 			);
 		}
 	}
 
-	// Every routed catalog surface is described by the canonical schema plane,
-	// and descriptor surfaces carry their capability/fallback metadata there.
+	// Every routed catalog endpoint is described by the canonical schema plane,
+	// and descriptor endpoints carry their capability/fallback metadata there.
 	#[cfg(feature = "ReactorSchema")]
 	{
 		use Reactor::Schema::Mechanism;
@@ -73,10 +73,10 @@ fn Fn() {
 		let Schema = crate::IPC::ReactorSchema::Canonical::Canonical::Current();
 
 		for Entry in Catalog.entries() {
-			let Descriptor = Schema.find(Entry.surface).unwrap_or_else(|| {
+			let Descriptor = Schema.find(Entry.endpoint).unwrap_or_else(|| {
 				panic!(
-					"canonical schema is missing catalog surface {}",
-					Entry.surface
+					"canonical schema is missing catalog endpoint {}",
+					Entry.endpoint
 				)
 			});
 
@@ -86,13 +86,13 @@ fn Fn() {
 				assert!(
 					Descriptor.capability.is_some(),
 					"{} needs capability metadata",
-					Entry.surface
+					Entry.endpoint
 				);
 
 				assert!(
 					Descriptor.fallback.is_some(),
 					"{} needs fallback metadata",
-					Entry.surface
+					Entry.endpoint
 				);
 			}
 		}

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorParity::Test::CompatibleResolution: every catalog surface resolves deterministically under Compatible
+//! # LibraryMountain::IPC::ReactorParity::Test::CompatibleResolution: every catalog endpoint resolves deterministically under Compatible
 
 use Reactor::Routing::{Fidelity, Policy, Route};
 
@@ -25,7 +25,7 @@ fn Fn() {
 
 	assert_eq!(
 		Report.gap_endpoints, Expected_Gaps,
-		"gap set must be exactly generated GAPS plus unusable-only surfaces"
+		"gap set must be exactly generated GAPS plus unusable-only endpoints"
 	);
 
 	assert_eq!(Report.gaps, Expected_Gaps.len());
@@ -55,34 +55,34 @@ fn Fn() {
 
 	for Entry in Catalog.entries() {
 		let First =
-			Catalog.plan().resolve(Entry.surface, &Available, &Compatible);
+			Catalog.plan().resolve(Entry.endpoint, &Available, &Compatible);
 
 		assert_eq!(
 			First,
-			Catalog.plan().resolve(Entry.surface, &Available, &Compatible),
+			Catalog.plan().resolve(Entry.endpoint, &Available, &Compatible),
 			"resolution for {} is not deterministic",
-			Entry.surface
+			Entry.endpoint
 		);
 
 		assert_eq!(
 			First,
-			Catalog.resolve(Entry.surface, &Compatible),
+			Catalog.resolve(Entry.endpoint, &Compatible),
 			"Catalog::resolve must match Plan::resolve for {}",
-			Entry.surface
+			Entry.endpoint
 		);
 
 		assert_eq!(
 			First.is_gap(),
-			Expected_Gaps.binary_search(&Entry.surface).is_ok(),
+			Expected_Gaps.binary_search(&Entry.endpoint).is_ok(),
 			"gap classification mismatch for {}",
-			Entry.surface
+			Entry.endpoint
 		);
 
 		if First.is_gap() {
 			assert!(
 				Entry.is_gap(),
 				"only structurally gap entries may gap under Compatible: {}",
-				Entry.surface
+				Entry.endpoint
 			);
 
 			assert_eq!(First.route, None);
@@ -105,7 +105,7 @@ fn Fn() {
 				.unwrap_or_else(|| {
 					panic!(
 						"decision for {} names no declared candidate",
-						Entry.surface
+						Entry.endpoint
 					)
 				});
 
@@ -125,7 +125,7 @@ fn Fn() {
 					|| {
 						panic!(
 							"descriptor native without capability on {}",
-							Entry.surface
+							Entry.endpoint
 						)
 					}
 				)));
@@ -133,8 +133,8 @@ fn Fn() {
 				assert_eq!(
 					First.fidelity,
 					Fidelity::Unverified,
-					"generated surface {} must stay Unverified",
-					Entry.surface
+					"generated endpoint {} must stay Unverified",
+					Entry.endpoint
 				);
 
 				assert!(!First.is_parity());
@@ -192,7 +192,7 @@ fn Fn() {
 	}
 
 	// With no capabilities at all, Compatible still serves every non-gap
-	// surface through its declared fallback.
+	// endpoint through its declared fallback.
 	let Empty = Reactor::Capability::CapabilitySet::new();
 
 	let Empty_Report = Catalog.plan().report(&Empty, &Compatible);

@@ -84,7 +84,7 @@ use Reactor::{
 		Plan as CapabilityPlan,
 		Requirement,
 	},
-	Routing::{Candidate, Contract, Fidelity, Plan, Policy, Route, Surface},
+	Routing::{Candidate, Contract, Endpoint, Fidelity, Plan, Policy, Route},
 };
 
 use super::{
@@ -266,7 +266,7 @@ impl Catalog {
 			}
 
 			surfaces.push(
-				Surface::new(
+				Endpoint::new(
 					surface_name,
 					"LanguageFeatureProvider",
 					Contract::Request(),

@@ -81,7 +81,7 @@ fn Fn() {
 		);
 
 		#[cfg(all(feature = "Surface_Generated", feature = "ReactorCommands"))]
-		assert!(Expected > 0, "source {} contributed no surfaces", Label);
+		assert!(Expected > 0, "source {} contributed no endpoints", Label);
 	}
 
 	assert_eq!(Summary.count(Source::None()), 0);
@@ -101,7 +101,7 @@ fn Fn() {
 		.entries()
 		.iter()
 		.filter(|Entry| Entry.is_gap())
-		.map(|Entry| Entry.surface)
+		.map(|Entry| Entry.endpoint)
 		.collect();
 
 	assert_eq!(Summary.gaps, Structural);
