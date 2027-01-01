@@ -8,7 +8,9 @@
 //!   disable: `Element/Sky/Public/product.json` sets
 //!   `"configurationSync.store": null` so the stock workbench registers no
 //!   sync UI, and both handlers refuse sync operations with a clear disabled
-//!   error while reporting the upstream no-store bootstrap state.
+//!   error while reporting the upstream no-store bootstrap state. Sky's
+//!   `WorkbenchCapabilityOf(Variant)` exposes the same truthful `Disabled`
+//!   capability cell per shell variant.
 //!
 //! ## Limits
 //!

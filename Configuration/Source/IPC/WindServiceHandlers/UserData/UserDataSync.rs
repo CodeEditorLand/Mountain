@@ -5,7 +5,13 @@
 //! - Settings Sync is explicitly disabled in Land: `Element/Sky/Public/product.json`
 //!   sets `"configurationSync.store": null`, so the stock workbench has no
 //!   sync store and registers no sync UI, and this handler owns the disabled
-//!   channel responses.
+//!   channel responses. The workbench capability cell
+//!   (`Element/Sky/Source/Shell/RouteShell/Derive/WorkbenchCapabilityOf.ts`)
+//!   reports the same truthful `SettingsSync: Disabled` cell with this reason;
+//!   the stock flow is enabled at product/config/capability level, and the
+//!   missing backend pieces are the sync store and the desktop shared-process
+//!   sync engine host (follow-up: host the upstream shared-process
+//!   `IUserDataSyncService` services; do not reimplement their merge semantics).
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
 //!   user data sync family with the disabled no-store state:
 //!   - `userDataSync:_getInitialData` → `["uninitialized", [], null]` (the
