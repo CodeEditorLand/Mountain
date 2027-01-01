@@ -6,23 +6,21 @@
 ///
 /// Returns a message when no emitted event name is found under
 /// `Configuration/Source`.
-pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Files = crate::Protocol::Source::Feature::Read::Files::Fn(
 		&Root.join("Configuration/Source"),
 	);
 
-	let mut Names:BBTreeSet<String> = BBTreeSet::new();
+	let mut Names: BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Files {
 		let Text =
 			M!(Take_Ok_Or(std::fs::read_to_string(&Each), Each, _, continue));
 
-		let mut Found = Collector { Names:&mut Names };
+		let mut Found = Collector { Names: &mut Names };
 
 		syn::visit::Visit::visit_file(
 			&mut Found,
-
 			&M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue)),
 		);
 	}

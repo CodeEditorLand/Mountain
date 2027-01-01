@@ -7,9 +7,8 @@
 /// Returns an error when the store cannot be read or a table cannot be
 /// written.
 pub(crate) fn Fn(
-	Directives:&mut Build,
+	Directives: &mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	if !::Generator::Fact::Legacy::Fn() || !Knowledge.is_file() {
@@ -28,21 +27,14 @@ pub(crate) fn Fn(
 
 	let Count = Reactor::Run(
 		"settle-expanded",
-
 		Knowledge,
-
 		&Dir,
-
 		&Outputs,
-
 		Directives,
-
 		|Directives| {
 			Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
 				Directives,
-
 				Knowledge,
-
 				Some(&Dir),
 			)
 		},
@@ -57,5 +49,4 @@ pub(crate) fn Fn(
 use Compositional::Build::Build::BuildBuild as Build;
 
 use super::SettleRegistries::Reactor;
-
 use crate::Pipeline::Generated::Fn as Generated;

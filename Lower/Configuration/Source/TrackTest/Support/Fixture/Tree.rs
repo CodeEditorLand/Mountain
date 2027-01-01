@@ -1,8 +1,7 @@
 //! # TrackTest::Support::Fixture::Tree: build one fixture tree.
 
 /// Build one fixture tree.
-pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
-
+pub(crate) fn Fn(Name: &str, Step: &str, Declining: bool) -> PathBuf {
 	let Root = Scratch(Name);
 
 	let Base =
@@ -12,7 +11,6 @@ pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 		&Root.join(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest.rs",
 		),
-
 		&Dispatcher(Step),
 	);
 
@@ -30,17 +28,16 @@ pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 	Write(&Base.join("LanguageFeatures").join("Matches.rs"), MATCHES_MODULE);
 
 	Write(
-		&Root.join("Configuration/Generated/Surface/ILanguageFeaturesService.rs"),
-
+		&Root.join(
+			"Configuration/Generated/Surface/ILanguageFeaturesService.rs",
+		),
 		REGISTRATION_MODULE,
 	);
 
 	let Store_Path = Root.join("Target/Knowledge.redb");
 
-	std::fs::create_dir_all(
-		Store_Path.parent().expect("fixture store parent"),
-	)
-	.expect("fixture store directory");
+	std::fs::create_dir_all(Store_Path.parent().expect("fixture store parent"))
+		.expect("fixture store directory");
 
 	Store::Upstream::EffectClaim::Write(&Store_Path, &ClaimsRows())
 		.expect("fixture effect claim rows");
@@ -56,7 +53,6 @@ use super::{
 	Scratch::Fn as Scratch,
 	Write::Fn as Write,
 };
-
 use crate::TrackTest::Support::Contract::{
 	ClaimsModule::Rows as ClaimsRows,
 	MatchesModule::Const as MATCHES_MODULE,

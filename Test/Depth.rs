@@ -32,8 +32,8 @@
 //!   delegates `debug:*`/`debug.*` to `WindServiceHandlers::Debug::route` and
 //!   forwards `tasks:*`/`tasks.*` to the stock TS/Node Tasks owner; the Debug
 //!   router handles the Grove dot registrations, active-session/console/stack
-//!   and source-URI queries, and breakpoints through `Debug::ContractDebug`; Mountain
-//!   keeps no native IPC task router.
+//!   and source-URI queries, and breakpoints through `Debug::ContractDebug`;
+//!   Mountain keeps no native IPC task router.
 //! - `Comments_Trait_Callers_Reach_Reverse_Senders`: `CommentsProvider.rs`
 //!   defines the comment reverse senders (`SendCreateCommentThreadTemplate`,
 //!   `SendUpdateCommentThreadTemplate`, `SendDeleteCommentThread`,

@@ -9,8 +9,7 @@
 ///
 /// Returns the error from `Track::Syntax::Read` when a file cannot be read or
 /// parsed, or a message when the handler reads no parameter key.
-pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<Vec<String>, Vec<String>> {
 	let Base = Root.join(DOMAIN);
 
 	let (Target, Files) = match Base.is_dir() {
@@ -19,12 +18,11 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 		false => (SOURCE, vec![Root.join(SOURCE)]),
 	};
 
-	let mut Keys:Vec<String> = Vec::new();
+	let mut Keys: Vec<String> = Vec::new();
 
 	for Each in Files {
 		syn::visit::Visit::visit_file(
-			&mut Found { Keys:&mut Keys },
-
+			&mut Found { Keys: &mut Keys },
 			&crate::Track::Syntax::Read::Fn(&Each)?,
 		);
 	}

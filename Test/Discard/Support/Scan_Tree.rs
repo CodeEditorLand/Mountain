@@ -2,7 +2,6 @@
 
 /// Scans Mountain's source tree for raw null returns and typed acks.
 pub fn Fn() -> (usize, usize, Vec<(String, usize)>) {
-
 	let Root = SourceRoot();
 
 	let mut Paths = Vec::new();
@@ -17,7 +16,7 @@ pub fn Fn() -> (usize, usize, Vec<(String, usize)>) {
 
 	let mut Typed = 0usize;
 
-	let mut SilentFiles:Vec<(String, usize)> = Vec::new();
+	let mut SilentFiles: Vec<(String, usize)> = Vec::new();
 
 	for Path in Paths.iter() {
 		let Text = std::fs::read_to_string(Path).expect("read source");
@@ -32,7 +31,6 @@ pub fn Fn() -> (usize, usize, Vec<(String, usize)>) {
 		if Scan.Silent > 0 {
 			SilentFiles.push((
 				Path.strip_prefix(&Root).unwrap_or(Path).display().to_string(),
-
 				Scan.Silent,
 			));
 		}

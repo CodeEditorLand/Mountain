@@ -23,8 +23,7 @@
 /// Returns a message naming the store when the rows cannot be read, or
 /// naming a selected symbol that the fact does not carry or a value that does
 /// not fit `u8`.
-pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-
+pub(crate) fn Fn(At: &Path) -> Result<String, String> {
 	let Typed = Store::Upstream::LifecyclePhase::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -33,20 +32,20 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Message
 	})?;
 
-	let Parsed:Vec<Common::LifecyclePhase::Row::Row> = Typed
+	let Parsed: Vec<Common::LifecyclePhase::Row::Row> = Typed
 		.into_iter()
 		.map(|Each| {
 			Common::LifecyclePhase::Row::Row {
-				Name:Each.Name,
+				Name: Each.Name,
 
-				Value:Each.Value,
+				Value: Each.Value,
 
-				Origin:Each.Origin,
+				Origin: Each.Origin,
 			}
 		})
 		.collect();
 
-	let mut Items:Vec<TokenStream> = Vec::new();
+	let mut Items: Vec<TokenStream> = Vec::new();
 
 	for Name in Selected {
 		let Row = Find(&Parsed, Name, At)?;
@@ -56,11 +55,8 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 			let _ = write!(
 				Message,
-
 				"{}: {Name} value {} does not fit u8",
-
 				At.display(),
-
 				Row.Value
 			);
 
@@ -83,22 +79,14 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		quote! { #(#Items)* },
-
 		"// Upstream lifecycle phases derived by Maintain Build Mountain from \
 		 Rest's\n// lifecyclePhase fact.\n",
 	))
 }
 
-use std::{
-	fmt::Write as _,
-	path::Path,
-};
+use std::{fmt::Write as _, path::Path};
 
 use proc_macro2::{Literal, TokenStream};
-
 use quote::{format_ident, quote};
 
-use crate::Fact::Lifecycle::{
-	Find::Fn as Find,
-	Selected::Const as Selected,
-};
+use crate::Fact::Lifecycle::{Find::Fn as Find, Selected::Const as Selected};

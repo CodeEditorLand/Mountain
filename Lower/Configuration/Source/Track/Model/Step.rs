@@ -21,11 +21,10 @@
 /// One dispatcher step, `Try!` or `TryDeclining!`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelStepRow {
-
 	/// The domain's module name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Whether `None` from this domain means "not mine" rather than "claimed
 	/// but unimplemented".
-	pub Declining:bool,
+	pub Declining: bool,
 }

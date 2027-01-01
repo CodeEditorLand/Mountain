@@ -1,13 +1,10 @@
 //! # Track::Syntax::Order::Fn: the dispatcher's steps, in source order.
 
 /// The dispatcher's steps, in source order.
-pub fn Fn(Source:&syn::File) -> Result<Vec<Step::ModelStepRow>, Vec<String>> {
-
+pub fn Fn(Source: &syn::File) -> Result<Vec<Step::ModelStepRow>, Vec<String>> {
 	let Function = M!(Take_Some_Or(
 		crate::Track::Syntax::Function::Fn(Source, "Fn"),
-
 		Each,
-
 		{
 			return Err(vec![
 				"the dispatcher has no `Fn` function".to_string(),
@@ -15,7 +12,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Step::ModelStepRow>, Vec<String>> {
 		}
 	));
 
-	let mut Steps:Vec<Step::ModelStepRow> = Vec::new();
+	let mut Steps: Vec<Step::ModelStepRow> = Vec::new();
 
 	Collect(&Function.block.stmts, &mut Steps)?;
 
@@ -27,5 +24,4 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Step::ModelStepRow>, Vec<String>> {
 }
 
 use crate::Track::Model::Step;
-
 use super::Collect::Fn as Collect;

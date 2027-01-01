@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Route = Resolution::From_Pairs::Fn(&[("LandRoute", "Headless")])
 		.expect("headless route");
 
@@ -12,15 +11,20 @@ fn Fn() {
 
 	assert_eq!(Route.Workbench, Workbench::Enum::DimensionWorkbench::None);
 
-	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::CocoonNode);
+	assert_eq!(
+		Route.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::CocoonNode
+	);
 
-	assert_eq!(Route.Transport, Transport::Enum::DimensionTransportEnum::WebSocketDirect);
+	assert_eq!(
+		Route.Transport,
+		Transport::Enum::DimensionTransportEnum::WebSocketDirect
+	);
 
 	assert_eq!(Route.Compile, vec!["ExtensionHost".to_string()]);
 
 	assert!(
 		Route::Branch::Predicate::Spawns_Cocoon::Fn(&Route),
-
 		"R33 spawns the extension host"
 	);
 

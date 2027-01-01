@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Route =
 		Resolution::From_Pairs::Fn(&[("LandRoute", "IPC")]).expect("ipc route");
 
@@ -12,9 +11,15 @@ fn Fn() {
 
 	assert_eq!(Route.Workbench, Workbench::Enum::DimensionWorkbench::Bundled);
 
-	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::CocoonNode);
+	assert_eq!(
+		Route.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::CocoonNode
+	);
 
-	assert_eq!(Route.Transport, Transport::Enum::DimensionTransportEnum::TauriChannel);
+	assert_eq!(
+		Route.Transport,
+		Transport::Enum::DimensionTransportEnum::TauriChannel
+	);
 
 	assert_eq!(Route.Compile, vec!["IPC".to_string()]);
 
@@ -34,7 +39,6 @@ fn Fn() {
 
 	assert_eq!(
 		Route::URL::Initial_URL::Fn(&Route, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 }

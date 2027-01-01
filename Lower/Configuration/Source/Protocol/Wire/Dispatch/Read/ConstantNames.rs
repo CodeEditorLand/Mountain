@@ -4,13 +4,12 @@
 /// one pattern names, including every case of an or-pattern and unwrapping
 /// parentheses.
 pub(crate) fn Fn(
-	Pattern:&syn::Pat,
+	Pattern: &syn::Pat,
 
-	Names:&mut BBTreeSet<String>,
+	Names: &mut BBTreeSet<String>,
 
-	Vocabulary:&BBTreeMap<String, String>,
+	Vocabulary: &BBTreeMap<String, String>,
 ) {
-
 	match Pattern {
 		syn::Pat::Path(Value) => {
 			if let Some(Wire) = Vocabulary_Constant(&Value.path, Vocabulary) {
@@ -32,9 +31,6 @@ pub(crate) fn Fn(
 	}
 }
 
-
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::VocabularyConstant::Fn as Vocabulary_Constant;
-
-use bbtree::unsync::BBTreeMap;

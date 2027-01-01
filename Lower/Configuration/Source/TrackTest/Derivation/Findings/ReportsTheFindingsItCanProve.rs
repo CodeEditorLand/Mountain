@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Every derived finding uses the closed finding-kind set (`Unimplemented`,
-//!   `Unclaimed`, `NoLocalCheckObserved`, `Shadowed`, `Unresolved`) and names
-//!   a non-empty domain and subject.
+//!   `Unclaimed`, `NoLocalCheckObserved`, `Shadowed`, `Unresolved`) and names a
+//!   non-empty domain and subject.
 //! - The real dispatch chain reports no `Shadowed` or `Unresolved` finding:
 //!   every arm in this tree is reachable from the chain.
 //! - Every finding's domain is one of the derived domains, so findings cannot
@@ -19,10 +19,9 @@
 /// no shadowing or unresolved reachability.
 #[test]
 fn Fn() {
-
 	let Model = Model();
 
-	let Domains:bbtree::unsync::BBTreeSet<&str> =
+	let Domains: bbtree::unsync::BBTreeSet<&str> =
 		Model.Domain.iter().map(|Each| Each.Name.as_str()).collect();
 
 	for Each in &Model.Finding {
@@ -32,26 +31,25 @@ fn Fn() {
 				|| Each.Kind == "NoLocalCheckObserved"
 				|| Each.Kind == "Shadowed"
 				|| Each.Kind == "Unresolved",
-
 			"unknown finding kind: {}",
-
 			Each.Kind
 		);
 
 		assert!(!Each.Domain.is_empty(), "finding without a domain: {Each:?}");
 
-		assert!(!Each.Subject.is_empty(), "finding without a subject: {Each:?}");
+		assert!(
+			!Each.Subject.is_empty(),
+			"finding without a subject: {Each:?}"
+		);
 
 		assert!(
 			Domains.contains(Each.Domain.as_str()),
-
 			"finding names an underived domain: {}",
-
 			Each.Domain
 		);
 	}
 
-	let Reachability:Vec<String> = Model
+	let Reachability: Vec<String> = Model
 		.Finding
 		.iter()
 		.filter(|Each| Each.Kind == "Shadowed" || Each.Kind == "Unresolved")

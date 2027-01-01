@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Embedded = Resolution::From_Pairs::Fn(&[("LandRoute", "Embedded")])
 		.expect("embedded route");
 
@@ -10,15 +9,23 @@ fn Fn() {
 
 	assert_eq!(Embedded.Shell, Shell::Enum::DimensionShell::Tauri);
 
-	assert_eq!(Embedded.Workbench, Workbench::Enum::DimensionWorkbench::Embedded);
+	assert_eq!(
+		Embedded.Workbench,
+		Workbench::Enum::DimensionWorkbench::Embedded
+	);
 
-	assert_eq!(Embedded.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::CocoonNode);
+	assert_eq!(
+		Embedded.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::CocoonNode
+	);
 
-	assert_eq!(Embedded.Transport, Transport::Enum::DimensionTransportEnum::TauriIPC);
+	assert_eq!(
+		Embedded.Transport,
+		Transport::Enum::DimensionTransportEnum::TauriIPC
+	);
 
 	assert_eq!(
 		Embedded.Compile,
-
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
@@ -32,7 +39,6 @@ fn Fn() {
 
 	assert!(
 		!Route::Branch::Predicate::Uses_Localhost::Fn(&Embedded),
-
 		"R30 loads Tauri assets"
 	);
 
@@ -40,9 +46,7 @@ fn Fn() {
 
 	assert_eq!(
 		Route::URL::Initial_URL::Fn(&Embedded, "http://localhost:4000", "", ""),
-
 		"",
-
 		"R30 uses WebviewUrl::App"
 	);
 
@@ -53,11 +57,20 @@ fn Fn() {
 
 	assert_eq!(Minimal.Shell, Shell::Enum::DimensionShell::Tauri);
 
-	assert_eq!(Minimal.Workbench, Workbench::Enum::DimensionWorkbench::Embedded);
+	assert_eq!(
+		Minimal.Workbench,
+		Workbench::Enum::DimensionWorkbench::Embedded
+	);
 
-	assert_eq!(Minimal.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::None);
+	assert_eq!(
+		Minimal.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::None
+	);
 
-	assert_eq!(Minimal.Transport, Transport::Enum::DimensionTransportEnum::TauriIPC);
+	assert_eq!(
+		Minimal.Transport,
+		Transport::Enum::DimensionTransportEnum::TauriIPC
+	);
 
 	assert_eq!(Minimal.Compile, vec!["Static".to_string()]);
 
@@ -65,7 +78,6 @@ fn Fn() {
 
 	assert!(
 		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&Minimal),
-
 		"R31 has no extension host"
 	);
 
@@ -79,7 +91,6 @@ fn Fn() {
 
 	assert_eq!(
 		Route::URL::Initial_URL::Fn(&Minimal, "http://localhost:4000", "", ""),
-
 		""
 	);
 
@@ -90,8 +101,8 @@ fn Fn() {
 	// select `tauri.conf.prod.json`; it remains a legacy config and must still
 	// declare the embedded Sky Target path for any external consumer.
 	// Tauri configs are JSON5: strip `//` comment lines before parsing.
-	let Parse_Config = |Text:&str| -> serde_json::Value {
-		let Stripped:String = Text
+	let Parse_Config = |Text: &str| -> serde_json::Value {
+		let Stripped: String = Text
 			.lines()
 			.filter(|Line| !Line.trim_start().starts_with("//"))
 			.collect::<Vec<_>>()
@@ -107,9 +118,7 @@ fn Fn() {
 			&std::fs::read_to_string(Root.join("tauri.conf.prod.json"))
 				.expect("tauri.conf.prod.json"),
 		)["build"]["frontendDist"],
-
 		serde_json::json!("../Sky/Target"),
-
 		"legacy tauri.conf.prod.json must still point frontendDist at \
 		 ../Sky/Target (not selected by Maintain)"
 	);
@@ -119,9 +128,7 @@ fn Fn() {
 			&std::fs::read_to_string(Root.join("tauri.conf.json"))
 				.expect("tauri.conf.json"),
 		)["build"]["frontendDist"],
-
 		serde_json::Value::Null,
-
 		"base config keeps frontendDist null (Maintain's TauriConfigOverride \
 		 supplies the per-host value)"
 	);

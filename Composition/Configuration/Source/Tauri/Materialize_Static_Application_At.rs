@@ -35,14 +35,12 @@
 /// wall, CPU and peak working set for the Asset workload; telemetry is
 /// best-effort observation and never changes the returned result.
 pub(crate) fn Fn(
-	Base:&std::path::Path,
+	Base: &std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	#[cfg(feature = "Reactor")]
 	{
 		if super::Asset_Proactor::Requested() {
 			if let Some(Outcome) = super::Asset_Proactor::Materialize_Sync(Base)
-
 			{
 				return Outcome;
 			}
@@ -59,15 +57,13 @@ pub(crate) fn Fn(
 /// shared atomic/incremental `Asset_Plan::Copy_File`, and finishes with
 /// `Embedded_Assets` (prune stale files, validate expected destinations,
 /// write the manifest).
-fn Fn_Sync(Base:&std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
-
+fn Fn_Sync(Base: &std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
 	let (Outcome, Measured) = Hosted::Stage::Measure(|| Fn_Sync_Inner(Base));
 
 	let Detail = match &Outcome {
 		Ok(()) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 		},
@@ -75,7 +71,6 @@ fn Fn_Sync(Base:&std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false)
@@ -84,11 +79,8 @@ fn Fn_Sync(Base:&std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
 
 	let _ = ::Generator::Stage::Record(
 		"Maintain.Asset",
-
 		"Element/Mountain/Composition/Configuration/Source/Tauri/Materialize_Static_Application_At.rs",
-
 		Measured,
-
 		Detail,
 	);
 
@@ -96,9 +88,8 @@ fn Fn_Sync(Base:&std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn Fn_Sync_Inner(
-	Base:&std::path::Path,
+	Base: &std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	// `Base` is `Element/Mountain`: the build script passes `.` (its cwd), and
 	// the CLI passes the absolute directory before Tauri validates
 	// `frontendDist`. Paths are built from `Base` so both callers agree.
@@ -142,8 +133,7 @@ fn Fn_Sync_Inner(
 /// `Common::Bundle::ResourceTable::Collect::Frontend_Sources`, so they cannot
 /// drift and no hand copy list lives in Maintain.
 pub(crate) fn Sources(
-	Base:&std::path::Path,
+	Base: &std::path::Path,
 ) -> Vec<(std::path::PathBuf, String)> {
-
 	Common::Bundle::ResourceTable::Collect::Frontend_Sources(Base)
 }

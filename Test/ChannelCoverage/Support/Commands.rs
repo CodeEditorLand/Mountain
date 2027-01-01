@@ -1,8 +1,7 @@
 //! # LibraryMountain::Test::ChannelCoverage::Support::Commands: shared test helper
 
 /// Extracts every `"prefix:method"` literal from `Text`.
-pub fn Fn(Text:&str) -> Vec<String> {
-
+pub fn Fn(Text: &str) -> Vec<String> {
 	let mut Out = Vec::new();
 
 	let Bytes = Text.as_bytes();
@@ -37,9 +36,8 @@ pub fn Fn(Text:&str) -> Vec<String> {
 		let Literal = &Text[Start..End];
 
 		if let Some((Prefix, Method)) = Literal.split_once(':') {
-			let Valid = |Part:&str| {
+			let Valid = |Part: &str| {
 				!Part.is_empty()
-
 					&& Part.bytes().all(|Byte| {
 						Byte.is_ascii_alphanumeric() || Byte == b'_'
 					})
@@ -65,4 +63,3 @@ use crate::Support::{
 	Starts_With_Prefixes::Fn as Starts_With_Prefixes,
 	Vocabulary::Fn as Vocabulary,
 };
-

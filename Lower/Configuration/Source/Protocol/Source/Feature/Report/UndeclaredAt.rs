@@ -1,15 +1,14 @@
 //! # Protocol::Source::Feature::Report::UndeclaredAt: every test of an undeclared feature.
 
 /// Every test of an undeclared feature, with its location.
-pub fn Fn(Root:&Path) -> Result<Vec<FeatureContract>, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<Vec<FeatureContract>, Vec<String>> {
 	let Declared = Declared(Root)?;
 
 	let Base = Root.join(SOURCE);
 
 	let Files = Hosted::Walk::Files::Fn(&Base, Some("rs"));
 
-	let mut Out:Vec<FeatureContract> = Vec::new();
+	let mut Out: Vec<FeatureContract> = Vec::new();
 
 	for Each in Files {
 		let Text =
@@ -23,7 +22,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<FeatureContract>, Vec<String>> {
 			.unwrap_or_else(|_| Hosted::Path::Slash::Fn(&M!(Each |> Lossy)));
 
 		let mut Found =
-			Located { Declared:&Declared, Out:&mut Out, Source:&Relative };
+			Located { Declared: &Declared, Out: &mut Out, Source: &Relative };
 
 		syn::visit::Visit::visit_file(&mut Found, &Parsed);
 	}
@@ -32,7 +31,6 @@ pub fn Fn(Root:&Path) -> Result<Vec<FeatureContract>, Vec<String>> {
 }
 
 use std::path::Path;
-
 
 use super::super::{
 	Contract::{Source::Const as SOURCE, Struct::FeatureContract},

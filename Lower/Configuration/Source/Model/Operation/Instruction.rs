@@ -4,72 +4,71 @@
 #[derive(Deserialize)]
 #[serde(tag = "Kind")]
 pub(crate) enum OperationInstruction {
-
 	/// Return one expression.
 	Return {
 		/// The returned expression.
-		Value:Expression,
+		Value: Expression,
 	},
 
 	/// Bind one expression to a local name.
 	Let {
 		/// The bound name.
-		Name:String,
+		Name: String,
 
 		/// The bound value.
-		Value:Expression,
+		Value: Expression,
 
 		/// Whether a later statement assigns to the name.
 		#[serde(default)]
-		Mutable:bool,
+		Mutable: bool,
 	},
 
 	/// Declare one local without a value.
 	Declare {
 		/// The declared name.
-		Name:String,
+		Name: String,
 
 		/// The projected type from the annotation.
-		Type:String,
+		Type: String,
 	},
 
 	/// Assign to a local declared earlier.
 	Assign {
 		/// The assigned name.
-		Name:String,
+		Name: String,
 
 		/// The assigned value.
-		Value:Expression,
+		Value: Expression,
 	},
 
 	/// Branch on one expression.
 	If {
 		/// The condition.
-		Condition:Expression,
+		Condition: Expression,
 
 		/// The steps taken when it holds.
-		Then:Vec<OperationInstruction>,
+		Then: Vec<OperationInstruction>,
 
 		/// The steps taken when it does not.
-		Otherwise:Vec<OperationInstruction>,
+		Otherwise: Vec<OperationInstruction>,
 	},
 
 	/// Append one value to an array.
 	Push {
 		/// The array being appended to.
-		Target:Expression,
+		Target: Expression,
 
 		/// The value appended.
-		Value:Expression,
+		Value: Expression,
 	},
 
 	/// Repeat while one expression holds.
 	While {
 		/// The condition, re-evaluated before each iteration.
-		Condition:Expression,
+		Condition: Expression,
 
 		/// The steps of one iteration.
-		Body:Vec<OperationInstruction>,
+		Body: Vec<OperationInstruction>,
 	},
 }
 

@@ -3,12 +3,9 @@
 /// Proves a silent null count fails the gate.
 #[test]
 fn Fn() {
-
 	let Dispatch = [Dispatch_Fn(
 		"ExtHostRPC/MainThreadAlphaShape/$a",
-
 		"MainThreadAlphaShape",
-
 		"$a",
 	)];
 
@@ -17,24 +14,23 @@ fn Fn() {
 	let Surfaces = [Surface_Fn("VSCodeAPI/alpha", "Native")];
 
 	let Input = Input {
-		Dispatch:&Dispatch,
+		Dispatch: &Dispatch,
 
-		Dispatch_Expected:1,
+		Dispatch_Expected: 1,
 
-		Gaps:&Gaps,
+		Gaps: &Gaps,
 
-		Surfaces:&Surfaces,
+		Surfaces: &Surfaces,
 
-		Silent:1,
+		Silent: 1,
 	};
 
 	let Summary = Evaluate(
 		&Input,
-
 		&Fixture_Lookup {
-			Resolve_Dispatch:true,
-			Resolve_Gap:true,
-			Fail_Surface:None,
+			Resolve_Dispatch: true,
+			Resolve_Gap: true,
+			Fail_Surface: None,
 		},
 	);
 
@@ -48,11 +44,8 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
-	Generated::{
-		RPC::{Dispatch as Dispatch_Row, Gap},
-	},
+	Generated::RPC::{Dispatch as Dispatch_Row, Gap},
 	RPC::Gate::{
 		Contract::{
 			ExpectedGaps::Const as EXPECTED_GAPS,

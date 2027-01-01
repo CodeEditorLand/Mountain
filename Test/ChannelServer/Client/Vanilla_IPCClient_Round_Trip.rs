@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Some((IPC_Path, Buffer_Path)) = Rest_IPC_Paths() else {
 		panic!(
 			"Rest compiled ipc.js/buffer.js not found (build the Rest tree before \
@@ -33,7 +32,6 @@ fn Fn() {
 
 	for (Is_Error, Pipe) in [
 		(false, Box::new(Stdout) as Box<dyn std::io::Read + Send>),
-
 		(true, Box::new(Stderr) as Box<dyn std::io::Read + Send>),
 	] {
 		let Lines_Tx = Lines_Tx.clone();
@@ -51,15 +49,15 @@ fn Fn() {
 
 	let mut Server = Server::new();
 
-	let mut Echo_Result:Option<String> = None;
+	let mut Echo_Result: Option<String> = None;
 
-	let mut Error_Result:Option<String> = None;
+	let mut Error_Result: Option<String> = None;
 
-	let mut Unknown_Result:Option<String> = None;
+	let mut Unknown_Result: Option<String> = None;
 
-	let mut Event_Result:Option<String> = None;
+	let mut Event_Result: Option<String> = None;
 
-	let mut Done_Result:Option<String> = None;
+	let mut Done_Result: Option<String> = None;
 
 	let mut Stderr_Log = String::new();
 
@@ -104,12 +102,9 @@ fn Fn() {
 						CallKind::Promise => {
 							writeln!(
 								Stdin,
-
 								"RECV {}",
-
 								Bytes_Hex(&Server.Finish_Promise(
 									ID,
-
 									match (Channel.as_str(), Command.as_str()) {
 										("test", "echo") => Ok(Arg),
 
@@ -121,7 +116,6 @@ fn Fn() {
 										(Other_Channel, _) => {
 											Err(format!(
 												"Unknown channel: {}",
-
 												Other_Channel
 											))
 										},
@@ -143,16 +137,12 @@ fn Fn() {
 
 								for Frame in Server.Publish(
 									"storage",
-
 									"onDidChangeStorage",
-
 									&json!({ "changed": [], "deleted": ["k"] }),
 								) {
 									writeln!(
 										Stdin,
-
 										"RECV {}",
-
 										Bytes_Hex(&Frame)
 									)
 									.expect("write");
@@ -179,41 +169,31 @@ fn Fn() {
 
 	assert_eq!(
 		Echo_Result.as_deref(),
-
 		Some(r#"["hello",42]"#),
-
 		"echo result; stderr: {Stderr_Log}"
 	);
 
 	assert_eq!(
 		Error_Result.as_deref(),
-
 		Some("Method not found: test.missing"),
-
 		"unknown method; stderr: {Stderr_Log}"
 	);
 
 	assert_eq!(
 		Unknown_Result.as_deref(),
-
 		Some("Unknown channel: nope"),
-
 		"unknown channel; stderr: {Stderr_Log}"
 	);
 
 	assert_eq!(
 		Event_Result.as_deref(),
-
 		Some(r#"{"changed":[],"deleted":["k"]}"#),
-
 		"published event; stderr: {Stderr_Log}"
 	);
 
 	assert_eq!(
 		Done_Result.as_deref(),
-
 		Some(r#"[{"changed":[],"deleted":["k"]}]"#),
-
 		"event count; stderr: {Stderr_Log}"
 	);
 
@@ -223,7 +203,6 @@ fn Fn() {
 				Some(Status) => break Status,
 
 				None if Instant::now()
-
 					>= (Instant::now() + Duration::from_secs(3)) =>
 				{
 					let _ = Child.kill();
@@ -235,7 +214,6 @@ fn Fn() {
 			}
 		})
 		.success(),
-
 		"fixture exit; stderr: {Stderr_Log}"
 	);
 }
@@ -249,7 +227,6 @@ use std::{
 };
 
 use serde_json::json;
-
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

@@ -2,8 +2,8 @@
 
 //! ## Contract
 //!
-//! - `ModelFinding`: one observed disagreement - its kind, domain, subject and the
-//!   sentence that says what was observed.
+//! - `ModelFinding`: one observed disagreement - its kind, domain, subject and
+//!   the sentence that says what was observed.
 //! - `MUST` report only: no field routes or repairs a handler (mechanism: a
 //!   value type with no behaviour).
 //!
@@ -15,19 +15,18 @@
 /// One observed disagreement.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelFinding {
-
 	/// The finding kind: `Unimplemented`, `Unclaimed`, `Shadowed`,
 	/// `Unresolved` or `NoLocalCheckObserved`.
-	pub Kind:String,
+	pub Kind: String,
 
 	/// The domain the finding belongs to: a Track domain, or `FileSystem.Stat`
 	/// for a stat realisation.
-	pub Domain:String,
+	pub Domain: String,
 
 	/// The subject it names: an operation, or the realisation name for
 	/// `NoLocalCheckObserved`.
-	pub Subject:String,
+	pub Subject: String,
 
 	/// What was observed, in one sentence.
-	pub Detail:String,
+	pub Detail: String,
 }

@@ -31,13 +31,12 @@
 ///
 /// Returns an error when the static application tree cannot be materialized.
 pub(crate) fn Fn(
-	_Directives:&mut Build,
+	_Directives: &mut Build,
 
-	_Environment:&bbtree::unsync::BBTreeMap<String, String>,
+	_Environment: &bbtree::unsync::BBTreeMap<String, String>,
 
-	IsDev:bool,
+	IsDev: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	if IsDev {
 		return Ok(());
 	}

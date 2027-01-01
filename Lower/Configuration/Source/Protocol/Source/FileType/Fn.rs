@@ -1,8 +1,7 @@
 //! # Protocol::Source::FileType::Fn: the declared members, in source order.
 
 /// The declared members, in source order.
-pub fn Fn(Editor:&Path) -> Result<Vec<SourceFileType>, Vec<String>> {
-
+pub fn Fn(Editor: &Path) -> Result<Vec<SourceFileType>, Vec<String>> {
 	let Path = Editor.join(SOURCE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -11,7 +10,7 @@ pub fn Fn(Editor:&Path) -> Result<Vec<SourceFileType>, Vec<String>> {
 
 	let mut Inside = false;
 
-	let mut Out:Vec<SourceFileType> = Vec::new();
+	let mut Out: Vec<SourceFileType> = Vec::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
@@ -46,7 +45,10 @@ pub fn Fn(Editor:&Path) -> Result<Vec<SourceFileType>, Vec<String>> {
 					true => {},
 
 					false => {
-						Out.push(SourceFileType { Name:Name.to_string(), Value });
+						Out.push(SourceFileType {
+							Name: Name.to_string(),
+							Value,
+						});
 					},
 				}
 			},

@@ -14,4 +14,5 @@
 
 /// The generated language-feature surface file holding the registration table,
 /// relative to Mountain's root.
-pub const Const:&str = "Configuration/Generated/Surface/ILanguageFeaturesService.rs";
+pub const Const: &str =
+	"Configuration/Generated/Surface/ILanguageFeaturesService.rs";

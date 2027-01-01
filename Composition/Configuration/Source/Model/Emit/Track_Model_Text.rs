@@ -6,8 +6,7 @@
 ///
 /// Returns the derivation message when `Lower::Track::Pipeline::Emit::Fn::Fn`
 /// refuses the source tree.
-pub fn Fn(Root:&Path) -> Result<String, String> {
-
+pub fn Fn(Root: &Path) -> Result<String, String> {
 	let Model = Lower::Track::Pipeline::Emit::Fn::Fn(Root)?;
 
 	Ok(Track_Model_Render(&Model))

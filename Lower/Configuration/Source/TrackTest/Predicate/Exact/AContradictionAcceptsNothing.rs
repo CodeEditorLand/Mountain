@@ -3,7 +3,6 @@
 /// Asserts a contradictory conjunction claims no exact name.
 #[test]
 fn Fn() {
-
 	// `MethodName == "a" && MethodName == "b"` accepts no name, so neither
 	// literal may be reported as claimed.
 

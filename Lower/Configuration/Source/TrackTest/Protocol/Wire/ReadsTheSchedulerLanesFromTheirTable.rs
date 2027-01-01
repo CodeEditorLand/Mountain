@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - The scheduler lane table is read from its declaration and is non-empty.
-//! - Every lane is a named priority (`High` or `Low`); the default is not a row,
-//!   so "named Normal" and "fell through" stay distinguishable.
+//! - Every lane is a named priority (`High` or `Low`); the default is not a
+//!   row, so "named Normal" and "fell through" stay distinguishable.
 //! - Both explicit lanes are present in the table.
 //!
 //! ## Limits
@@ -15,14 +15,10 @@
 /// Asserts the lane table has only explicit, named lanes with no default row.
 #[test]
 fn Fn() {
-
 	let Rows = M!(Take_Ok(
 		crate::Protocol::Source::Priority::Fn::Fn(&Root()),
-
 		Each,
-
 		Each,
-
 		{ panic!("the lane table must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -37,9 +33,7 @@ fn Fn() {
 	assert!(Low > 0);
 
 	assert!(
-		Rows.iter()
-			.all(|Each| matches!(Each.Lane.as_str(), "High" | "Low")),
-
+		Rows.iter().all(|Each| matches!(Each.Lane.as_str(), "High" | "Low")),
 		"the default lane must never be a row"
 	);
 }

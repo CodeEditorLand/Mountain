@@ -6,9 +6,8 @@
 /// Sky has built `Sky/Target` and before it starts `tauri build`. The build
 /// script refreshes the same directory during compilation.
 pub(crate) fn Fn(
-	LandRoot:&std::path::Path,
+	LandRoot: &std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Materialize_Static_Application_At(&LandRoot.join("Element/Mountain"))
 }
 

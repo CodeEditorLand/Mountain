@@ -1,9 +1,10 @@
 //! # Protocol::Delegation::Stat::Fn: derive the two realisations from one Mountain root.
 
 /// Derive the two realisations from one Mountain root.
-pub fn Fn(Root:&Path) -> Result<Vec<Realization::DelegationRealization>, Vec<String>> {
-
-	let mut Out:Vec<Realization::DelegationRealization> = Vec::new();
+pub fn Fn(
+	Root: &Path,
+) -> Result<Vec<Realization::DelegationRealization>, Vec<String>> {
+	let mut Out: Vec<Realization::DelegationRealization> = Vec::new();
 
 	for (Name, Relative) in SOURCES {
 		let Parsed = crate::Track::Syntax::Read::Fn(&Root.join(Relative))?;
@@ -16,9 +17,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::DelegationRealization>, Vec<Str
 
 		let Link = match (
 			Names.contains("symlink_metadata"),
-
 			Names.contains("metadata"),
-
 			Names.contains("StatFile"),
 		) {
 			(true, true, _) => "FollowAndIdentifyLink",
@@ -52,15 +51,15 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::DelegationRealization>, Vec<Str
 		};
 
 		Out.push(Realization::DelegationRealization {
-			Authority:Authority.to_string(),
+			Authority: Authority.to_string(),
 
-			File:Relative.to_string(),
+			File: Relative.to_string(),
 
-			Link:Link.to_string(),
+			Link: Link.to_string(),
 
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 
-			Representation:Representation.to_string(),
+			Representation: Representation.to_string(),
 		});
 	}
 
@@ -68,7 +67,6 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::DelegationRealization>, Vec<Str
 }
 
 use std::path::Path;
-
 
 use super::{
 	Read::{
@@ -79,5 +77,4 @@ use super::{
 	Sources::Const as SOURCES,
 	Subject::Const as SUBJECT,
 };
-
 use crate::Protocol::Delegation::Realization;

@@ -1,13 +1,12 @@
 //! # Protocol::Source::Policy::Fn: every policy value under one root.
 
 /// Every policy value under one root.
-pub fn Fn(Root:&Path) -> Result<Vec<SourcePolicy>, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<Vec<SourcePolicy>, Vec<String>> {
 	let Files = crate::Protocol::Source::Feature::Read::Files::Fn(
 		&Root.join("Configuration/Source"),
 	);
 
-	let mut Out:Vec<SourcePolicy> = Vec::new();
+	let mut Out: Vec<SourcePolicy> = Vec::new();
 
 	for Each in Files {
 		let Text =
@@ -21,11 +20,11 @@ pub fn Fn(Root:&Path) -> Result<Vec<SourcePolicy>, Vec<String>> {
 			.unwrap_or_else(|_| Hosted::Path::Slash::Fn(&M!(Each |> Lossy)));
 
 		let mut Found = Collector {
-			Out:&mut Out,
+			Out: &mut Out,
 
-			Owner:Relative.clone(),
+			Owner: Relative.clone(),
 
-			Source:&Relative,
+			Source: &Relative,
 		};
 
 		syn::visit::Visit::visit_file(&mut Found, &Parsed);
@@ -40,4 +39,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<SourcePolicy>, Vec<String>> {
 
 use std::path::Path;
 
-use super::{Collector::Struct::PolicyCollectorRow as Collector, Struct::SourcePolicy};
+use super::{
+	Collector::Struct::PolicyCollectorRow as Collector,
+	Struct::SourcePolicy,
+};

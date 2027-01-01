@@ -2,36 +2,38 @@
 
 /// One domain, for a reachability fixture.
 pub(crate) fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Order:u32,
+	Order: u32,
 
-	Declining:bool,
+	Declining: bool,
 
-	Claim:&str,
+	Claim: &str,
 
-	Operation:&str,
+	Operation: &str,
 ) -> Domain::ModelDomain {
-
 	Domain::ModelDomain {
 		Declining,
 
-		Enumeration:true,
+		Enumeration: true,
 
-		Extraction:true,
+		Extraction: true,
 
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Operation:vec![Operation.to_string()],
+		Operation: vec![Operation.to_string()],
 
 		Order,
 
-		Predicate:Predicate::Exact(Claim.to_string()),
+		Predicate: Predicate::Exact(Claim.to_string()),
 
-		Unclaimed:Vec::new(),
+		Unclaimed: Vec::new(),
 
-		Unimplemented:Vec::new(),
+		Unimplemented: Vec::new(),
 	}
 }
 
-use crate::Track::{Model::Domain, Predicate::Enum::TrackPredicateType as Predicate};
+use crate::Track::{
+	Model::Domain,
+	Predicate::Enum::TrackPredicateType as Predicate,
+};

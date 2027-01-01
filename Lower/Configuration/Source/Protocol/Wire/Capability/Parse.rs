@@ -2,9 +2,8 @@
 
 /// The registration methods the surface declares: `(method, provider type,
 /// line)`.
-pub(crate) fn Fn(Text:&str) -> Vec<(String, String, usize)> {
-
-	let mut Out:Vec<(String, String, usize)> = Vec::new();
+pub(crate) fn Fn(Text: &str) -> Vec<(String, String, usize)> {
+	let mut Out: Vec<(String, String, usize)> = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
 		let Line = Line.trim();
@@ -28,10 +27,8 @@ pub(crate) fn Fn(Text:&str) -> Vec<(String, String, usize)> {
 		let Rest = &Line[At + Marker.len()..];
 
 		let End = M!(Take_Some_Or(
-			Rest.find(|Each:char| Each == ',' || Each == ')'),
-
+			Rest.find(|Each: char| Each == ',' || Each == ')'),
 			Each,
-
 			Rest.len()
 		));
 

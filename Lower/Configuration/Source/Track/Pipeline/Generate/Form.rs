@@ -1,8 +1,7 @@
 //! # Track::Pipeline::Generate::Form: one predicate as a Rust value.
 
 /// One predicate as a compact Rust value expression token tree.
-pub(crate) fn Fn(Value:&Predicate) -> TokenStream {
-
+pub(crate) fn Fn(Value: &Predicate) -> TokenStream {
 	match Value {
 		Predicate::Exact(Text) => {
 			quote! { crate::Track::Predicate::Enum::Exact(String::from(#Text)) }
@@ -17,13 +16,13 @@ pub(crate) fn Fn(Value:&Predicate) -> TokenStream {
 		},
 
 		Predicate::All(Each) => {
-			let Each:Vec<TokenStream> = Each.iter().map(Fn).collect();
+			let Each: Vec<TokenStream> = Each.iter().map(Fn).collect();
 
 			quote! { crate::Track::Predicate::Enum::All(vec![#(#Each),*]) }
 		},
 
 		Predicate::Any(Each) => {
-			let Each:Vec<TokenStream> = Each.iter().map(Fn).collect();
+			let Each: Vec<TokenStream> = Each.iter().map(Fn).collect();
 
 			quote! { crate::Track::Predicate::Enum::Any(vec![#(#Each),*]) }
 		},
@@ -41,7 +40,6 @@ pub(crate) fn Fn(Value:&Predicate) -> TokenStream {
 }
 
 use proc_macro2::TokenStream;
-
 use quote::quote;
 
 use crate::Track::Predicate::Enum::TrackPredicateType as Predicate;

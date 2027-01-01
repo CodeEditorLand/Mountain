@@ -1,16 +1,14 @@
 //! # Protocol::Wire::Encoding::Found::ImplVisit: the syn visitor for one encoder.
 
 impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
-
-	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
+	fn visit_expr_macro(&mut self, Node: &'ast syn::ExprMacro) {
 		Keys(
 			&{
-				let Eliminated:Vec<proc_macro2::TokenTree> =
+				let Eliminated: Vec<proc_macro2::TokenTree> =
 					Node.mac.tokens.clone().into_iter().collect();
 
 				Eliminated
 			},
-
 			self.Keys,
 		);
 

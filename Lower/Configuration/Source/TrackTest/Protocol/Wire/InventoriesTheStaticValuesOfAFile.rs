@@ -19,10 +19,8 @@
 /// every row carries provenance.
 #[test]
 fn Fn() {
-
 	let Rows = match crate::Protocol::Source::Literal::Fn::Fn(
 		&Root(),
-
 		crate::Protocol::Wire::Codec::Domain::Const,
 	) {
 		Ok(Each) => Each,
@@ -35,15 +33,14 @@ fn Fn() {
 	let Registrations = Rows
 		.iter()
 		.filter(|Each| {
-			Each.Value.starts_with("register_") && Each.Value.ends_with("_provider")
+			Each.Value.starts_with("register_")
+				&& Each.Value.ends_with("_provider")
 		})
 		.count();
 
 	assert_eq!(
 		Registrations,
-
 		Model().Provider.len(),
-
 		"the literal inventory must find every derived registration wire"
 	);
 

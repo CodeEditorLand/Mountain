@@ -6,13 +6,12 @@
 /// only code that knows the inheritance existed. Statics need no wrapper: they
 /// are already free functions in the consumer's scope.
 pub(crate) fn Fn(
-	Operation:&Operation,
+	Operation: &Operation,
 
-	Base:&str,
+	Base: &str,
 
-	Context:&Context<'_>,
+	Context: &Context<'_>,
 ) -> Result<Token, String> {
-
 	let Name = Ident::new(&Snake(&Operation.Name), Span::call_site());
 
 	let Return = Named(&Operation.Return, Context)?;
@@ -74,11 +73,9 @@ pub(crate) fn Fn(
 }
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
-
 use quote::quote;
 
 use crate::Model::Operation::Operation::OperationOperationRow as Operation;
-
 use super::super::{
 	Contract::Context::ContractContextRow as Context,
 	Type::{Named::Fn as Named, Snake::Fn as Snake},

@@ -17,32 +17,38 @@
 /// MainThread-last order.
 #[test]
 fn Fn() {
-
 	let Model = Model();
 
 	assert!(!Model.Domain.is_empty());
 
-	let mut Names:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+	let mut Names: bbtree::unsync::BBTreeSet<&str> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for (Position, Each) in Model.Domain.iter().enumerate() {
 		assert!(!Each.Name.is_empty());
 
-		assert!(Names.insert(Each.Name.as_str()), "duplicate domain {}", Each.Name);
+		assert!(
+			Names.insert(Each.Name.as_str()),
+			"duplicate domain {}",
+			Each.Name
+		);
 
 		assert_eq!(
-			Each.Order as usize,
-
-			Position,
-
+			Each.Order as usize, Position,
 			"{} must sit at its declared order",
-
 			Each.Name
 		);
 	}
 
-	assert_eq!(Model.Domain.first().map(|Each| Each.Name.as_str()), Some("Shim"));
+	assert_eq!(
+		Model.Domain.first().map(|Each| Each.Name.as_str()),
+		Some("Shim")
+	);
 
-	assert_eq!(Model.Domain.last().map(|Each| Each.Name.as_str()), Some("MainThread"));
+	assert_eq!(
+		Model.Domain.last().map(|Each| Each.Name.as_str()),
+		Some("MainThread")
+	);
 }
 
 use crate::TrackTest::Support::Model::Model::Fn as Model;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CLIVerbEnum`: the closed set of ObservationMain verbs, one variant per command
-//!   spelling (`Observe`).
+//! - `CLIVerbEnum`: the closed set of ObservationMain verbs, one variant per
+//!   command spelling (`Observe`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -23,22 +23,21 @@
 /// The ObservationMain verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum CLIVerbEnum {
-
 	/// Derive the Track model and write one observation file
 	#[command(name = "Observe")]
 	Observe {
 		/// The Mountain root the Track model is derived from
 		#[arg(long = "MountainRoot", aliases = ["mountainroot", "mountain-root"])]
-		MountainRoot:PathBuf,
+		MountainRoot: PathBuf,
 
 		/// The path the observation text is written to
 		#[arg(long = "Out", alias = "out")]
-		Out:PathBuf,
+		Out: PathBuf,
 
 		/// The upstream editor root, when the observation compares against
 		/// one
 		#[arg(long = "EditorRoot", aliases = ["editorroot", "editor-root"])]
-		EditorRoot:Option<PathBuf>,
+		EditorRoot: Option<PathBuf>,
 	},
 }
 

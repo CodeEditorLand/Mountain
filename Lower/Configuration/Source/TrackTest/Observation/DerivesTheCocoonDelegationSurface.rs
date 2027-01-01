@@ -12,21 +12,22 @@
 //!
 //! ## Limits
 //!
-//! - Structural invariants only; which methods exist is owned by the
-//!   delegation derivation and its freshness gate.
+//! - Structural invariants only; which methods exist is owned by the delegation
+//!   derivation and its freshness gate.
 
 /// Asserts the delegation surface is a closed-shape, unique, well-formed set
 /// of delegates.
 #[test]
 fn Fn() {
-
 	let Model = Model();
 
 	assert!(!Model.Delegate.is_empty());
 
-	let mut Names:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+	let mut Names: bbtree::unsync::BBTreeSet<&str> =
+		bbtree::unsync::BBTreeSet::new();
 
-	let mut Kinds:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+	let mut Kinds: bbtree::unsync::BBTreeSet<&str> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for Each in &Model.Delegate {
 		assert!(!Each.Name.is_empty());
@@ -37,13 +38,15 @@ fn Fn() {
 
 		assert!(!Each.Call.is_empty());
 
-		assert!(Names.insert(Each.Name.as_str()), "duplicate delegate {}", Each.Name);
+		assert!(
+			Names.insert(Each.Name.as_str()),
+			"duplicate delegate {}",
+			Each.Name
+		);
 
 		assert!(
 			matches!(Each.Kind.as_str(), "Uniform" | "Dispatcher" | "Special"),
-
 			"unknown delegation shape: {}",
-
 			Each.Kind
 		);
 
@@ -65,7 +68,10 @@ fn Fn() {
 			},
 
 			_ => {
-				assert!(Each.Call.contains("self") || !Each.Call.contains("Handler("));
+				assert!(
+					Each.Call.contains("self")
+						|| !Each.Call.contains("Handler(")
+				);
 			},
 		}
 	}

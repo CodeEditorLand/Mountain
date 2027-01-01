@@ -27,30 +27,28 @@ use std::{
 
 /// One connected DebugREPL client: buffered reader plus cloned writer.
 pub struct Connection {
+	Reader: BufReader<TcpStream>,
 
-	Reader:BufReader<TcpStream>,
-
-	Writer:TcpStream,
+	Writer: TcpStream,
 }
 
 impl Connection {
-
 	/// Wraps a connected stream; `None` when the stream cannot be cloned.
-	pub fn New(Stream:TcpStream) -> Option<Self> {
+	pub fn New(Stream: TcpStream) -> Option<Self> {
 		let Writer = Stream.try_clone().ok()?;
 
-		Some(Self { Reader:BufReader::new(Stream), Writer })
+		Some(Self { Reader: BufReader::new(Stream), Writer })
 	}
 
 	/// Sends one request line and reads exactly one reply line.
-	pub fn Ask(&mut self, Line:&str) -> String {
+	pub fn Ask(&mut self, Line: &str) -> String {
 		self.Write(&format!("{Line}\n"));
 
 		self.Read()
 	}
 
 	/// Sends all lines in one write and reads one reply per non-blank line.
-	pub fn Ask_Many(&mut self, Lines:&[&str]) -> Vec<String> {
+	pub fn Ask_Many(&mut self, Lines: &[&str]) -> Vec<String> {
 		let mut Payload = String::new();
 
 		let mut Expected = 0usize;
@@ -70,7 +68,7 @@ impl Connection {
 		(0..Expected).map(|_| self.Read()).collect()
 	}
 
-	fn Write(&mut self, Payload:&str) {
+	fn Write(&mut self, Payload: &str) {
 		self.Writer
 			.write_all(Payload.as_bytes())
 			.expect("DebugREPL write failed");

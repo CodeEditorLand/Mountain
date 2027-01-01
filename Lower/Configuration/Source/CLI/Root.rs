@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CLIRootRow`: the clap root parser named `ObservationMain` with one optional
-//!   `CLI::Verb::CLIVerbEnum` subcommand.
+//! - `CLIRootRow`: the clap root parser named `ObservationMain` with one
+//!   optional `CLI::Verb::CLIVerbEnum` subcommand.
 //! - `MUST` an absent verb yield `None`; `CLI::Run::Fn` refuses it because
 //!   `Observe` requires `--MountainRoot` and `--Out` (mechanism: `Option`
 //!   field).
@@ -29,7 +29,7 @@
 pub struct CLIRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Verb::CLIVerbEnum>,
+	pub Verb: Option<crate::CLI::Verb::CLIVerbEnum>,
 }
 
 /// Type alias expected by Hosted::CLI_Main!.

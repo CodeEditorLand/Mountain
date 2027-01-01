@@ -5,8 +5,9 @@
 //! - The derived codec key list is non-empty and unique: it names the keys the
 //!   handler itself reads, not a guess from the wire name.
 //! - The observation serialises as JSON; every binding row carries a non-empty
-//!   wire, a non-empty codec key list and a handler source with a `.rs` path and
-//!   a content digest, so a moved tree is a mismatch rather than a silent claim.
+//!   wire, a non-empty codec key list and a handler source with a `.rs` path
+//!   and a content digest, so a moved tree is a mismatch rather than a silent
+//!   claim.
 //! - No domain claims a provider unregistration, so every binding lifetime is
 //!   process-scoped.
 //!
@@ -19,20 +20,17 @@
 /// process-lifetimed.
 #[test]
 fn Fn() {
-
 	let Keys = M!(Take_Ok(
 		crate::Protocol::Wire::Codec::Fn::Fn(&Root()),
-
 		Each,
-
 		Each,
-
 		panic!("the codec must be readable:\n{}", Each.join("\n"))
 	));
 
 	assert!(!Keys.is_empty());
 
-	let mut Seen:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+	let mut Seen: bbtree::unsync::BBTreeSet<&str> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for Each in &Keys {
 		assert!(!Each.is_empty());
@@ -44,7 +42,7 @@ fn Fn() {
 		crate::Track::Pipeline::Observation::Fn::Fn(&Root(), &Model(), None)
 			.expect("the observation must serialise");
 
-	let Value:serde_json::Value =
+	let Value: serde_json::Value =
 		serde_json::from_str(&Text).expect("the observation must be JSON");
 
 	let Bindings = Value["Binding"]
@@ -56,17 +54,19 @@ fn Fn() {
 	for Row in Bindings {
 		assert!(
 			Row["Wire"].as_str().is_some_and(|Wire| !Wire.is_empty()),
-
 			"binding without a wire: {Row}"
 		);
 
-		let Codec = Row["Codec"]
-			.as_array()
-			.expect("binding codec must be a key list");
+		let Codec =
+			Row["Codec"].as_array().expect("binding codec must be a key list");
 
 		assert!(!Codec.is_empty());
 
-		assert!(Codec.iter().all(|Key| Key.as_str().is_some_and(|Key| !Key.is_empty())));
+		assert!(
+			Codec
+				.iter()
+				.all(|Key| Key.as_str().is_some_and(|Key| !Key.is_empty()))
+		);
 
 		let Path = Row["HandlerSource"]["Path"]
 			.as_str()
@@ -82,7 +82,6 @@ fn Fn() {
 
 		assert!(
 			Digest.chars().all(|Each| Each.is_ascii_hexdigit()),
-
 			"handler source digest must be hexadecimal: {Digest}"
 		);
 	}

@@ -3,7 +3,6 @@
 /// Asserts a prefix rejects `dispose`, is extractable and is not enumerable.
 #[test]
 fn Fn() {
-
 	// For `starts_with("register_")`, `dispose` is not a member and the set is
 	// not finite - two different answers to two questions.
 	let Form =

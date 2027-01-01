@@ -3,8 +3,7 @@
 /// Collect the string literals one form mentions, wherever they sit.
 ///
 /// Implementation detail: `Collect` is private and used by `Fn` alone.
-pub(crate) fn Fn(Form:&Predicate, Names:&mut Vec<String>) {
-
+pub(crate) fn Fn(Form: &Predicate, Names: &mut Vec<String>) {
 	match Form {
 		Predicate::Exact(Text) => {
 			match Names.iter().any(|Each| Each == Text) {

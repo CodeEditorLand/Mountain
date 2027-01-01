@@ -11,15 +11,14 @@
 ///
 /// Returns a message naming the dispatch path when it cannot be read, or when
 /// no channel-shaped string is found.
-pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Path = Root.join(DISPATCH);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
 		return Err(vec![format!("{}: {Each}", Path.display())]);
 	}));
 
-	let Names:BBTreeSet<String> = Text
+	let Names: BBTreeSet<String> = Text
 		.match_indices('"')
 		.filter_map(|(At, _)| {
 			let Rest = &Text[At + 1..];
@@ -29,11 +28,8 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 			let Value = &Rest[..End];
 
 			match Value.contains(':')
-
 				&& !Value.contains(' ')
-
 				&& !Value.contains('/')
-
 			{
 				true => Some(Value.to_string()),
 

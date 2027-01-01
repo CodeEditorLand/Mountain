@@ -4,18 +4,14 @@
 /// the caller contract is absent.
 #[test]
 fn Fn() {
-
 	if !Root().join(crate::Protocol::Wire::Contract::Source::Const).exists() {
 		return;
 	}
 
 	let (MountainOnly, CallerOnly) = M!(Take_Ok(
 		crate::Protocol::Wire::Contract::Fn::Fn(&Root(), &Model().Provider),
-
 		Each,
-
 		Each,
-
 		{ panic!("the contract must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -25,12 +21,11 @@ fn Fn() {
 		let Declared = crate::Protocol::Wire::Contract::Declared::Fn(&Root())
 			.expect("the caller must declare wires");
 
-		let Ours:bbtree::unsync::BBTreeSet<String> =
+		let Ours: bbtree::unsync::BBTreeSet<String> =
 			Model().Provider.iter().map(|Each| Each.Wire.clone()).collect();
 
 		Ours.symmetric_difference(&Declared).count()
 	});
 }
-
 
 use crate::TrackTest::Support::Model::{Model::Fn as Model, Root::Fn as Root};

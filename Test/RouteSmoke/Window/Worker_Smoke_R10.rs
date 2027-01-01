@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let R10 = Resolution::From_Pairs::Fn(&[("LandRoute", "Worker")])
 		.expect("worker route");
 
@@ -12,19 +11,23 @@ fn Fn() {
 
 	assert_eq!(R10.Workbench, Workbench::Enum::DimensionWorkbench::Static);
 
-	assert_eq!(R10.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::WebWorker);
+	assert_eq!(
+		R10.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::WebWorker
+	);
 
-	assert_eq!(R10.Transport, Transport::Enum::DimensionTransportEnum::TauriIPC);
+	assert_eq!(
+		R10.Transport,
+		Transport::Enum::DimensionTransportEnum::TauriIPC
+	);
 
 	assert_eq!(
 		R10.Compile,
-
 		vec!["Static".to_string(), "ExtensionHostWorker".to_string()]
 	);
 
 	assert!(
 		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&R10),
-
 		"R10 has no Node sidecar; the WebWorker extension host runs in \
 		 extensionHostWorker.js"
 	);
@@ -39,7 +42,6 @@ fn Fn() {
 
 	assert_eq!(
 		Route::URL::Initial_URL::Fn(&R10, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 
@@ -48,7 +50,6 @@ fn Fn() {
 	assert!(
 		Rest_File("out/vs/workbench/api/worker/extensionHostWorker.js")
 			.is_some(),
-
 		"Rest compiled tree is missing \
 		 out/vs/workbench/api/worker/extensionHostWorker.js (R10 WebWorker host)"
 	);

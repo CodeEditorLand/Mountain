@@ -1,8 +1,7 @@
 //! # LibraryMountain::Test::ChannelCoverage::Support::Handler_Sources: shared test helper
 
 /// Concatenates every `.rs` file under `Dir` (recursive).
-pub fn Fn(Dir:&Path) -> String {
-
+pub fn Fn(Dir: &Path) -> String {
 	let mut Out = String::new();
 
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
@@ -35,4 +34,3 @@ use crate::Support::{
 	Starts_With_Prefixes::Fn as Starts_With_Prefixes,
 	Vocabulary::Fn as Vocabulary,
 };
-

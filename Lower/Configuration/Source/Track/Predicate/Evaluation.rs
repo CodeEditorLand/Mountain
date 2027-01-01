@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - `PredicateEvaluation`: aliases `Hosted::Predicate::Evaluation::TrackEvaluation` (`True`, `False`,
+//! - `PredicateEvaluation`: aliases
+//!   `Hosted::Predicate::Evaluation::TrackEvaluation` (`True`, `False`,
 //!   `Unknown`).
 //! - `MUST NOT` collapse `Unknown` into `False`: the type keeps them distinct.
 //!
@@ -12,4 +13,5 @@
 //!   `Derive` compares it.
 
 /// The answer an evaluation can give.
-pub type PredicateEvaluation = Hosted::Predicate::Evaluation::PredicateEvaluationEnum;
+pub type PredicateEvaluation =
+	Hosted::Predicate::Evaluation::PredicateEvaluationEnum;

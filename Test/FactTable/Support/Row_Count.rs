@@ -1,7 +1,7 @@
 //! # LibraryMountain::Test::FactTable::Support::Row_Count: shared test helper
 
 /// Proves the trait bound is usable generically.
-pub fn Fn<Table:FactTable_Trait>() -> usize { Table::rows().len() }
+pub fn Fn<Table: FactTable_Trait>() -> usize { Table::rows().len() }
 
 use std::path::Path;
 

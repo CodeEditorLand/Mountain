@@ -8,18 +8,15 @@
 ///
 /// Returns an error when the generated snapshot cannot be written.
 pub(crate) fn Fn(
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	Environment:&bbtree::unsync::BBTreeMap<String, String>,
+	Environment: &bbtree::unsync::BBTreeMap<String, String>,
 
-	Discovered:&BBTreeSet<String>,
+	Discovered: &BBTreeSet<String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Text = Compositional::Environment::Prewarm::Prewarm::Fn(
 		Directives,
-
 		Environment,
-
 		Discovered,
 	);
 
@@ -29,11 +26,12 @@ pub(crate) fn Fn(
 
 	Eliminate::Stage::Emit::Write(&At, &Text, "Mountain Build")
 		.map(|_| ())
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })
+		.map_err(|Each| -> Box<dyn std::error::Error> {
+			Each.to_string().into()
+		})
 }
 
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;
-
 use Compositional::Build::Build::BuildBuild as Build;

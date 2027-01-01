@@ -4,9 +4,8 @@
 /// documented `TrackModel.md` header followed by the lowered model and a final
 /// newline.
 pub(crate) fn Fn(
-	Model:&Lower::Track::Pipeline::Emit::Struct::PipelineEmit,
+	Model: &Lower::Track::Pipeline::Emit::Struct::PipelineEmit,
 ) -> String {
-
 	let Header = Store::Build::Emit::Header_Asset::Fn(TrackModel_Header_Text);
 
 	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();

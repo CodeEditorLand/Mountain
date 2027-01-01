@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Source) -> Result<Vec<Step::ModelStepRow>, Vec<String>>`: every `Try!`
-//!   and `TryDeclining!` invocation in the dispatcher's `Fn`, in source order,
-//!   with its decline flag.
+//! - `Fn::Fn(Source) -> Result<Vec<Step::ModelStepRow>, Vec<String>>`: every
+//!   `Try!` and `TryDeclining!` invocation in the dispatcher's `Fn`, in source
+//!   order, with its decline flag.
 //! - `MUST` descend into top-level `if` and block bodies, so a step guarded by
 //!   a claim lookup (for example the generated `EffectClaims::Domain` check for
 //!   `SCM`) is still a step in dispatch order (mechanism: `Collect` and

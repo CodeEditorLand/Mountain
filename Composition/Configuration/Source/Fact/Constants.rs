@@ -5,9 +5,9 @@
 //! - `EmitConstants(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
 //!   read the typed `Store::Upstream::Constant` rows from
 //!   `Target/Knowledge.redb` (Rest's reflection of `Fact::Constants`' pointer
-//!   list) into the shared `Store::Upstream::Constant::Type` and
-//!   write `Configuration/Generated/Rest/Constants.rs` with the named consts
-//!   Mountain reads.
+//!   list) into the shared `Store::Upstream::Constant::Type` and write
+//!   `Configuration/Generated/Rest/Constants.rs` with the named consts Mountain
+//!   reads.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text from the
 //!   typed store rows; every const carries its upstream `<file>:<line>` origin
 //!   as its doc comment.

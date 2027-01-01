@@ -1,15 +1,13 @@
 //! # Protocol::Wire::Codec::Found::ImplVisit: the syn visitor for one handler.
 
 impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
-
-	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
+	fn visit_expr_method_call(&mut self, Node: &'ast syn::ExprMethodCall) {
 		match (
 			match &*Node.receiver {
 				syn::Expr::Path(Each) => Each.path.is_ident("Parameters"),
 
 				_ => false,
 			},
-
 			match (Node.method == "get", Node.args.len(), Node.args.first()) {
 				(true, 1, Some(syn::Expr::Lit(Each))) => {
 					match &Each.lit {
@@ -36,7 +34,7 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 		syn::visit::visit_expr_method_call(self, Node);
 	}
 
-	fn visit_expr_field(&mut self, Node:&'ast syn::ExprField) {
+	fn visit_expr_field(&mut self, Node: &'ast syn::ExprField) {
 		// `Parameters.get` is a method call, but a field access on the same
 		// binding is still a codec read; record it so a rename is visible.
 

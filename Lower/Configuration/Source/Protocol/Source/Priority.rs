@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Root) -> Result<Vec<Struct::SourcePriorityRow>, Vec<String>>`: reads
-//!   `ResolveMethodPriority.rs` under `Root`, finds its `Fn`, and pairs each
-//!   string literal of every arm in the outer `match` with the lane the arm
-//!   body returns.
+//! - `Fn::Fn(Root) -> Result<Vec<Struct::SourcePriorityRow>, Vec<String>>`:
+//!   reads `ResolveMethodPriority.rs` under `Root`, finds its `Fn`, and pairs
+//!   each string literal of every arm in the outer `match` with the lane the
+//!   arm body returns.
 //! - `MUST` read only the arms of the outer match; the `_ => Normal` fallback
 //!   names no literal and so produces no row.
 //! - Refuses a missing `Fn`, a missing outer `match`, and a table with no

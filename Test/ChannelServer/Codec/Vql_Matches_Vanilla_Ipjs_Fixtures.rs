@@ -2,13 +2,11 @@
 
 #[test]
 fn Fn() {
-
 	// ctx: serialize("renderer") then undefined body.
 	let Ctx = Hex_Bytes("010872656e646572657200");
 
 	assert_eq!(
 		Decode::Fn(&Ctx, true).expect("ctx frame"),
-
 		Frame::Context(Value::String("renderer".to_string()))
 	);
 
@@ -19,11 +17,10 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn(&Init, false).expect("init frame"),
-
 		Frame::Response {
-			Type:ResponseType::Initialize::Const,
-			ID:0,
-			Data:Value::Undefined
+			Type: ResponseType::Initialize::Const,
+			ID: 0,
+			Data: Value::Undefined
 		}
 	);
 
@@ -44,13 +41,9 @@ fn Fn() {
 	// fixture bytes keep JS insertion order).
 	let Encoded = EncodeRequest::Fn(
 		RequestType::Promise::Const,
-
 		0,
-
 		"storage",
-
 		"getValue",
-
 		&GetValue_Arg,
 	);
 
@@ -112,7 +105,6 @@ fn Fn() {
 
 	assert_eq!(
 		EncodePromiseSuccess::Fn(0, &json!({ "value": "Default Dark Modern" })),
-
 		Success
 	);
 
@@ -124,7 +116,6 @@ fn Fn() {
 
 			assert_eq!(
 				ToJSON::Fn(&Data),
-
 				json!({ "value": "Default Dark Modern" })
 			);
 		},
@@ -160,7 +151,6 @@ fn Fn() {
 
 	assert_eq!(
 		EncodeEventFire::Fn(1, &json!({ "key": "a", "value": "b" })),
-
 		Event_Fire
 	);
 
@@ -183,8 +173,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn(&Cancel, false).expect("cancel frame"),
-
-		Frame::Cancel { Type:RequestType::PromiseCancel::Const, ID:0 }
+		Frame::Cancel { Type: RequestType::PromiseCancel::Const, ID: 0 }
 	);
 
 	// EventDispose: [103, 1] + undefined.
@@ -194,8 +183,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn(&Dispose, false).expect("dispose frame"),
-
-		Frame::Cancel { Type:RequestType::EventDispose::Const, ID:1 }
+		Frame::Cancel { Type: RequestType::EventDispose::Const, ID: 1 }
 	);
 
 	// Mixed body: [100, 7, "chan", "cmd"] + [1, "two", 300, null, true,
@@ -216,20 +204,13 @@ fn Fn() {
 
 			assert_eq!(
 				Arg,
-
 				Value::Array(vec![
 					Value::Int(1),
-
 					Value::String("two".to_string()),
-
 					Value::Int(300),
-
 					Value::Object(serde_json::Value::Null),
-
 					Value::Object(serde_json::Value::Bool(true)),
-
 					Value::Object(json!({ "a": [1, 2] })),
-
 					Value::String("x".to_string()),
 				])
 			);
@@ -248,7 +229,6 @@ use std::{
 };
 
 use serde_json::json;
-
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

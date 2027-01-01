@@ -27,30 +27,29 @@
 //!   behaviour.
 
 /// Reactor features that are Reactor-plan-only infrastructure.
-const ADDITIVE_ONLY:&[&str] =
+const ADDITIVE_ONLY: &[&str] =
 	&["ReactorCapabilities", "ReactorCodecs", "ReactorConformance"];
 
 /// Reactor features that gate no runtime path of their own.
-const EXEMPT:&[&str] = &["ReactorBackend", "ReactorBuild"];
+const EXEMPT: &[&str] = &["ReactorBackend", "ReactorBuild"];
 
 #[test]
 fn Fn() {
-
 	let (Declared, _) = Features();
 
 	let Negative = Negative_Features();
 
-	let Reactor:BBTreeSet<String> = Declared
+	let Reactor: BBTreeSet<String> = Declared
 		.iter()
 		.filter(|Name| Name.starts_with("Reactor"))
 		.cloned()
 		.collect();
 
-	let mut Missing_Fallback:Vec<String> = Vec::new();
+	let mut Missing_Fallback: Vec<String> = Vec::new();
 
-	let mut Additive_With_Fallback:Vec<String> = Vec::new();
+	let mut Additive_With_Fallback: Vec<String> = Vec::new();
 
-	let mut Additive_Undeclared:Vec<String> = Vec::new();
+	let mut Additive_Undeclared: Vec<String> = Vec::new();
 
 	for Feature in &Reactor {
 		if EXEMPT.contains(&Feature.as_str()) {
@@ -76,7 +75,6 @@ fn Fn() {
 
 	assert!(
 		Missing_Fallback.is_empty(),
-
 		"Reactor* features with no `cfg(not(... feature = ...))` fallback in \
 		 Configuration/Source (they would work only in Reactor builds): {:?}. \
 		 Keep the legacy implementation compiled under the negative gate, or \
@@ -86,7 +84,6 @@ fn Fn() {
 
 	assert!(
 		Additive_With_Fallback.is_empty(),
-
 		"ADDITIVE_ONLY entries that now compile a non-Reactor fallback \
 		 (remove them from ADDITIVE_ONLY): {:?}",
 		Additive_With_Fallback
@@ -94,7 +91,6 @@ fn Fn() {
 
 	assert!(
 		Additive_Undeclared.is_empty(),
-
 		"ADDITIVE_ONLY entries that are no longer declared Reactor* features \
 		 (remove them from ADDITIVE_ONLY): {:?}",
 		Additive_Undeclared
@@ -104,16 +100,14 @@ fn Fn() {
 /// Collect the balanced parentheses content of every `not(...)` occurrence
 /// and count the `Reactor*` feature names mentioned inside.
 fn Negative_Features() -> BBTreeMap<String, usize> {
-
 	let mut Files = Vec::new();
 
 	Rust_Files(
 		&Path::new(env!("CARGO_MANIFEST_DIR")).join("Configuration/Source"),
-
 		&mut Files,
 	);
 
-	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for File in Files {
 		let Ok(Text) = fs::read_to_string(&File) else {
@@ -156,8 +150,7 @@ fn Negative_Features() -> BBTreeMap<String, usize> {
 
 /// The text between the `(` at `Open_Index` and its matching `)`, or `None`
 /// when the parentheses are unbalanced.
-fn Balanced_Inside(Text:&str, Open_Index:usize) -> Option<&str> {
-
+fn Balanced_Inside(Text: &str, Open_Index: usize) -> Option<&str> {
 	let Bytes = Text.as_bytes();
 
 	let mut Depth = 0usize;
@@ -185,9 +178,13 @@ fn Balanced_Inside(Text:&str, Open_Index:usize) -> Option<&str> {
 	None
 }
 
-use std::{fs, path::{Path, PathBuf}};
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
 
 use LibraryMountain::Generated_Transport;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Support::{
 	Cfg_Features::Fn as Cfg_Features,
@@ -198,5 +195,3 @@ use crate::Support::{
 	Rust_Files::Fn as Rust_Files,
 	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
 };
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};

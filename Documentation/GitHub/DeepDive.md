@@ -94,7 +94,7 @@ sequenceDiagram
 | `Configuration/Source/RunTime/Execute/RunWithTimeout.rs` | Bounds effect execution with a timeout                                                                                          |
 
 `Configuration/Source/RunTime/Shutdown` owns graceful shutdown.
-`ShutdownWithRecovery` runs [Cocoon][Cocoon] 🦋 shutdown, terminal disposal,
+`ShutdownWithRecovery` runs [`Cocoon`][Cocoon] 🦋 shutdown, terminal disposal,
 state save and pending-operation flush in order and collects sub-step failures
 into one summary; `Shutdown::Shutdown` emits `sky://lifecycle/willShutdown`
 before calling it.
@@ -219,7 +219,7 @@ graph LR
 ### Server 📡
 
 `Configuration/Source/Vine/Server/Initialize.rs` validates the
-[Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋 socket addresses, retrieves
+[Mountain][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋 socket addresses, retrieves
 `Arc<ApplicationRunTime>` from `Tauri` state, creates the three service
 implementations and mounts them on one authenticated router:
 
@@ -234,7 +234,7 @@ The router:
 - validates both addresses as non-empty, at most 256 characters, parseable and
   loopback; port `0` is accepted as ephemeral and a port below 1024 logs a
   warning
-- never binds the [Cocoon][Cocoon] 🦋 address; that address is validated and
+- never binds the [`Cocoon`][Cocoon] 🦋 address; that address is validated and
   logged only
 - keeps the session-token interceptor and the 4 MB message-size cap on every
   service
@@ -259,11 +259,11 @@ The router:
 | Endpoint                 | Default           | Source                                                                                |
 | :----------------------- | :---------------- | :------------------------------------------------------------------------------------ |
 | MountainService          | `127.0.0.1:50051` | `Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs` passes `127.0.0.1:50051` |
-| [Cocoon][Cocoon] 🦋 gRPC | `127.0.0.1:50052` | `Configuration/Source/ProcessManagement/CocoonManagement/Contract/CocoongRPCPort.rs`  |
-| [Air][Air] 🪁 gRPC       | `[::1]:50053`     | `Vine::Policy::Endpoint::AirAddress`                                                  |
+| [`Cocoon`][Cocoon] 🦋 gRPC | `127.0.0.1:50052` | `Configuration/Source/ProcessManagement/CocoonManagement/Contract/CocoongRPCPort.rs`  |
+| [`Air`][Air] 🪁 gRPC       | `[::1]:50053`     | `Vine::Policy::Endpoint::AirAddress`                                                  |
 
 `NetworkMountainPort` and `NetworkCocoonPort` override the
-[Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋 ports at compile time.
+[Mountain][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋 ports at compile time.
 `CocoongRPCPort` and `MountaingRPCPort` use those overrides when present and
 fall back to the [`Vine`][Vine] 🌿 endpoint defaults.
 
@@ -279,16 +279,16 @@ subscribes to notifications.
 
 ---
 
-## Process Management and [Cocoon][Cocoon] 🦋
+## Process Management and [`Cocoon`][Cocoon] 🦋
 
 `Configuration/Source/ProcessManagement/CocoonManagement` owns the
-[Cocoon][Cocoon] 🦋 sidecar lifecycle.
+[`Cocoon`][Cocoon] 🦋 sidecar lifecycle.
 
 ### Launch Sequence 🚀
 
 | Step              | Module                                                                                                                | Notes                                                                                                                                   |
 | :---------------- | :-------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| Resolve entry     | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ResolveBootstrapScript.rs`                            | Probes resources, executable-relative and cwd-relative paths for [Cocoon][Cocoon] 🦋's `Target/Bootstrap/Implementation/Cocoon/Main.js` |
+| Resolve entry     | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ResolveBootstrapScript.rs`                            | Probes resources, executable-relative and cwd-relative paths for [`Cocoon`][Cocoon] 🦋's `Target/Bootstrap/Implementation/Cocoon/Main.js` |
 | Build init data   | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | Writes `CocoonInitData.json` under the application data directory                                                                       |
 | Build environment | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs`                            | Builds the child environment map                                                                                                        |
 | Spawn Node        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs`                      | `tokio::process::Command` with the resolved Node binary and piped IO                                                                    |
@@ -298,14 +298,14 @@ subscribes to notifications.
 | Restart           | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnRestartHandler.rs`                               | Sleeps the backoff delay then respawns                                                                                                  |
 | Shutdown          | `Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle`                                                   | Suppresses restart, hard-kills the child and clears extension registries                                                                |
 
-### [Cocoon][Cocoon] 🦋 Runtime Model 🧵
+### [`Cocoon`][Cocoon] 🦋 Runtime Model 🧵
 
-[Cocoon][Cocoon] 🦋's default hosting path is a single-process Node.js host of
+[`Cocoon`][Cocoon] 🦋's default hosting path is a single-process Node.js host of
 the vanilla VS Code extension host compiled by [`Rest`][Rest] ⛱️; the Child,
 Worker and Stdio hosting variants remain available for opt-in configurations. On
 the default path, the sidecar imports `extensionHostProcess.js`, drives the
 `RPCProtocol` handshake (`Ready` -> `IExtensionHostInitData` -> `Initialized`)
-and serves its own gRPC server on the [Cocoon][Cocoon] 🦋 port.
+and serves its own gRPC server on the [`Cocoon`][Cocoon] 🦋 port.
 [`Mountain`][Mountain] ⛰️ launches the Node sidecar, writes the init payload to
 `CocoonInitData.json` and passes its path in `LAND_INIT_DATA_FILE`. The child
 environment map includes:
@@ -319,7 +319,7 @@ environment map includes:
 | `LAND_EXTHOST_SOCKET`           | Deterministic named pipe or Unix socket path for extension-host IPC       |
 | `LAND_EXTHOST_TRANSPORT`        | Pinned to `Pipe`                                                          |
 | `MOUNTAIN_GRPC_PORT`            | [Mountain][Mountain] ⛰️'s [Vine][Vine] 🌿 port                            |
-| `COCOON_GRPC_PORT`              | [Cocoon][Cocoon] 🦋's own gRPC port                                       |
+| `COCOON_GRPC_PORT`              | [`Cocoon`][Cocoon] 🦋's own gRPC port                                       |
 | `VINE_AUTH_TOKEN`               | Per-session shared secret for [Vine][Vine] 🌿 authentication              |
 | `COCOON_WS_PORT`                | Optional WebSocket port when `TierWebSocket` is not `Disabled`            |
 | `COCOON_WS_SECRET`              | Optional WebSocket shared secret                                          |
@@ -331,7 +331,7 @@ environment map includes:
 
 | Constant                          | Value    | Meaning                                            |
 | :-------------------------------- | :------- | :------------------------------------------------- |
-| `HealthCheckIntervalSeconds`      | `5`      | Interval between [Cocoon][Cocoon] 🦋 health polls  |
+| `HealthCheckIntervalSeconds`      | `5`      | Interval between [`Cocoon`][Cocoon] 🦋 health polls  |
 | `gRPCConnectBudgetMilliseconds`   | `30_000` | Total Mountain-to-Cocoon gRPC connect budget       |
 | `gRPCConnectInitialMilliseconds`  | `200`    | Initial connect retry delay                        |
 | `gRPCConnectMaxDelayMilliseconds` | `2_000`  | Maximum connect retry delay                        |
@@ -342,7 +342,7 @@ environment map includes:
 The health monitor records crash exits, applies backoff and asks the restart
 handler to respawn the sidecar. Deliberate shutdown and close suppress restart;
 a reload request clears the suppression and requests one budget-bypassing
-restart. `SweepStaleCocoon` probes the [Cocoon][Cocoon] 🦋 port and terminates a
+restart. `SweepStaleCocoon` probes the [`Cocoon`][Cocoon] 🦋 port and terminates a
 stale listener before a fresh launch.
 
 ### Post-Connect Pushes 📤
@@ -362,15 +362,15 @@ Each push is repeated across a short handshake window (500 ms, 1.5 s, 3 s and 6
 s) so an early notification dropped before the reverse bridge is installed does
 not leave the extension host without state.
 
-### [Air][Air] 🪁 Sidecar
+### [`Air`][Air] 🪁 Sidecar
 
 `Configuration/Source/Binary/Service/AirStart` spawns [`Air`][Air] 🪁 only when
 the `AirIntegration` feature is compiled in and `Spawn` is not `0` or `false`.
 `Configuration/Source/Binary/Service/AirStart/LaunchAndConnectAir.rs` resolves
-the [Air][Air] 🪁 binary, spawns it detached with `VINE_AUTH_TOKEN`,
+the [`Air`][Air] 🪁 binary, spawns it detached with `VINE_AUTH_TOKEN`,
 `AIR_GRPC_ADDRESS`, `AIR_GRPC_BIND_ADDRESS` and `AIR_LOG_DIR`, drains stdout and
 stderr, reaps the child and connects as `air-main` to `http://[::1]:50053`.
-Failure is non-fatal: the workbench continues without [Air][Air] 🪁.
+Failure is non-fatal: the workbench continues without [`Air`][Air] 🪁.
 
 ---
 
@@ -382,8 +382,8 @@ payloads:
 | Builder                               | Module                                                                                                                | Consumer                                  |
 | :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------- | :---------------------------------------- |
 | `ISandboxConfiguration`               | `Configuration/Source/ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs`                  | [`Sky`][Sky] 🌌 workbench frontend          |
-| `IExtensionHostInitData`              | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | [Cocoon][Cocoon] 🦋 extension host        |
-| `IConfigurationInitData`              | `Configuration/Source/ProcessManagement/InitializationData/Configuration/ConstructConfigurationInitializationData.rs` | [Cocoon][Cocoon] 🦋 configuration service |
+| `IExtensionHostInitData`              | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | [`Cocoon`][Cocoon] 🦋 extension host        |
+| `IConfigurationInitData`              | `Configuration/Source/ProcessManagement/InitializationData/Configuration/ConstructConfigurationInitializationData.rs` | [`Cocoon`][Cocoon] 🦋 configuration service |
 | Session, machine and install identity | `Configuration/Source/ProcessManagement/InitializationData/Identity`                                                  | Both payloads                             |
 
 `ConstructSandboxConfiguration` builds the `ISandboxConfiguration` payload from
@@ -506,7 +506,7 @@ Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.r
 
 Three files in `Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/`
 back the `encryption:encrypt` and `encryption:decrypt` IPC commands that
-[Cocoon][Cocoon] 🦋 uses for `context.secrets`.
+[`Cocoon`][Cocoon] 🦋 uses for `context.secrets`.
 
 ### Key Derivation 🗝️
 
@@ -539,7 +539,7 @@ AES-256-GCM symmetric encryption:
   answers `""`
 - `encryption:decrypt` accepts the base64 blob and returns the plaintext
 - Additional authenticated data is empty and ciphertext is not deterministic
-- [Cocoon][Cocoon] 🦋's `context.secrets` calls route through
+- [`Cocoon`][Cocoon] 🦋's `context.secrets` calls route through
   [Mountain][Mountain] ⛰️ storage backed by these handlers
 
 ---

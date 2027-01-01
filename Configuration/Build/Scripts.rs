@@ -27,7 +27,6 @@
 /// lanes take the one script tree from `Build::Discover`, which also emits the
 /// directory and file `cargo:rerun-if-changed` triggers.
 pub(super) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
-
 	let Source = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration")
 		.join("Source");
@@ -62,7 +61,6 @@ pub(super) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
 	for (Suffix, Value) in [("true", true), ("false", false)] {
 		let Bound = Syntactic::TypeScript::Bind::Fn(
 			&Compiled,
-
 			&serde_json::json!({ "__LAND_OFFLINE__": Value }),
 		)?;
 

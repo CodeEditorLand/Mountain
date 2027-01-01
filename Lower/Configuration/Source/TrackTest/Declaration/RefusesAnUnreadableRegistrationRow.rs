@@ -4,7 +4,6 @@
 /// refused.
 #[test]
 fn Fn() {
-
 	assert!(
 		TableError(
 			"pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[(\"a\", \
@@ -30,8 +29,10 @@ fn Fn() {
 	);
 
 	assert!(
-		TableError("pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[];")
-			.contains("declares no row")
+		TableError(
+			"pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[];"
+		)
+		.contains("declares no row")
 	);
 
 	assert!(TableError("pub fn Fn() {}").contains("no `REGISTRATION` table"));

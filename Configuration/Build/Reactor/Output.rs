@@ -4,11 +4,10 @@
 /// atomically through a sibling temporary file. Answers whether the file
 /// changed.
 pub(super) fn Write_If_Changed(
-	Path:&Path,
+	Path: &Path,
 
-	Bytes:&[u8],
+	Bytes: &[u8],
 ) -> std::io::Result<bool> {
-
 	if let Ok(Existing) = std::fs::read(Path) {
 		if Existing == Bytes {
 			return Ok(false);
@@ -23,9 +22,7 @@ pub(super) fn Write_If_Changed(
 
 	let Temp = Path.with_file_name(format!(
 		".{Name}.land-build-tmp-{}-{}",
-
 		std::process::id(),
-
 		NEXT.fetch_add(1, Ordering::Relaxed)
 	));
 
@@ -48,4 +45,4 @@ use std::{
 };
 
 /// Distinguishes sibling temporary files written by one build-script process.
-static NEXT:AtomicU64 = AtomicU64::new(0);
+static NEXT: AtomicU64 = AtomicU64::new(0);

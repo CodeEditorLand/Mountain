@@ -3,7 +3,6 @@
 /// Asserts every generated dispatch row resolves through both entry points.
 #[test]
 fn Fn() {
-
 	assert_eq!(Generated::RPC::COUNT, 172, "handler count");
 
 	assert_eq!(Generated::RPC::HANDLERS.len(), 172, "handler rows");
@@ -34,7 +33,6 @@ fn Fn() {
 					panic!("dispatch method {} {}", Row.Shape, Row.Method)
 				})
 				.Surface,
-
 			Row.Surface
 		);
 
@@ -42,9 +40,7 @@ fn Fn() {
 
 		Assert_Handler(
 			Resolve_Method(Row.Shape, Row.Method),
-
 			Row.Shape,
-
 			Some(Row.Method),
 		);
 
@@ -52,9 +48,7 @@ fn Fn() {
 			Generated::RPC::METHODS
 				.iter()
 				.any(|Method| Method.Surface == Row.Surface),
-
 			"dispatch surface must have a method row: {}",
-
 			Row.Surface
 		);
 	}

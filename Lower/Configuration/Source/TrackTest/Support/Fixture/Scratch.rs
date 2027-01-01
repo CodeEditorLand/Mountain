@@ -1,8 +1,7 @@
 //! # TrackTest::Support::Fixture::Scratch: a fresh fixture root, cleared first.
 
 /// A fresh fixture root, cleared first.
-pub(crate) fn Fn(Name:&str) -> PathBuf {
-
+pub(crate) fn Fn(Name: &str) -> PathBuf {
 	let Root = std::env::temp_dir()
 		.join(format!("mountain-track-{Name}-{}", std::process::id()));
 

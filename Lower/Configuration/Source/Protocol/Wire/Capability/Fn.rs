@@ -6,11 +6,10 @@
 ///
 /// Returns a message naming the surface path when it cannot be read.
 pub fn Fn(
-	Editor:&Path,
+	Editor: &Path,
 
-	Provider:&[Provider::ModelProvider],
+	Provider: &[Provider::ModelProvider],
 ) -> Result<Vec<WireCapability>, Vec<String>> {
-
 	let Path = Editor.join(SURFACE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -19,7 +18,7 @@ pub fn Fn(
 
 	let Surface = Surface(&Text);
 
-	let mut Out:Vec<WireCapability> = Vec::new();
+	let mut Out: Vec<WireCapability> = Vec::new();
 
 	for Each in Provider {
 		// VS Code spells some provider types with a `Document` prefix
@@ -31,25 +30,22 @@ pub fn Fn(
 
 		let Documented = format!("Document{}", Each.Provider);
 
-		let Candidates:Vec<&(String, String, usize)> = Surface
+		let Candidates: Vec<&(String, String, usize)> = Surface
 			.iter()
 			.filter(|(_, Type, _)| {
 				Type.starts_with(Each.Provider.as_str())
-
 					|| Type.starts_with(Stem)
-
 					|| Type.starts_with(Documented.as_str())
 			})
 			.collect();
 
-		let Exact:Vec<&(String, String, usize)> = Candidates
+		let Exact: Vec<&(String, String, usize)> = Candidates
 			.iter()
 			.filter(|(_, Type, _)| {
 				let Name =
 					Type.strip_suffix("Provider").unwrap_or(Type.as_str());
 
 				Name == Each.Provider.as_str()
-
 					|| Name == Stem
 					|| Name == Documented.as_str()
 			})
@@ -65,13 +61,13 @@ pub fn Fn(
 		};
 
 		Out.push(WireCapability {
-			API:Selected.map(|(Method, ..)| Method.clone()),
+			API: Selected.map(|(Method, ..)| Method.clone()),
 
-			Evidence:Selected.map(|(_, _, Line)| format!("{SURFACE}:{Line}")),
+			Evidence: Selected.map(|(_, _, Line)| format!("{SURFACE}:{Line}")),
 
-			Kind:Each.Provider.clone(),
+			Kind: Each.Provider.clone(),
 
-			Wire:Each.Wire.clone(),
+			Wire: Each.Wire.clone(),
 		});
 	}
 
@@ -80,6 +76,9 @@ pub fn Fn(
 
 use std::path::Path;
 
-use super::{Parse::Fn as Surface, Struct::WireCapability, Surface::Const as SURFACE};
-
+use super::{
+	Parse::Fn as Surface,
+	Struct::WireCapability,
+	Surface::Const as SURFACE,
+};
 use crate::Track::Model::Provider;

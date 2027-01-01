@@ -24,14 +24,13 @@ use super::{Connection::Connection, Endpoint, Require, Timeout};
 
 /// How long to wait for the loopback TCP handshake before treating the port
 /// as having no listener.
-const HANDSHAKE:Duration = Duration::from_millis(750);
+const HANDSHAKE: Duration = Duration::from_millis(750);
 
 /// Connects to the loopback REPL, or returns `None` with a skip notice.
 pub fn Fn() -> Option<Connection> {
-
 	let Endpoint = Endpoint::Fn();
 
-	let Address:SocketAddr = Endpoint.Address();
+	let Address: SocketAddr = Endpoint.Address();
 
 	match TcpStream::connect_timeout(&Address, HANDSHAKE) {
 		Ok(Stream) => {

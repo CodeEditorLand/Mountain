@@ -7,8 +7,8 @@
 //! - `Path::DomainRoot::Const`: the domain directory, relative to Mountain's
 //!   root; each step `<Name>` is read from `<Name>/Matches.rs`,
 //!   `<Name>/CreateEffect.rs`, and `<Name>/Declining.rs` when it exists.
-//! - `Path::Registration::Const`: the generated language-feature surface file holding the registration table,
-//!   relative to Mountain's root.
+//! - `Path::Registration::Const`: the generated language-feature surface file
+//!   holding the registration table, relative to Mountain's root.
 //! - `Path::RegistrationMatches::Const`: the `LanguageFeatures` predicate leaf,
 //!   relative to Mountain's root.
 //! - `Path::Claims::Const`: the generated effect-claim table, relative to

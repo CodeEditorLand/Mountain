@@ -2,14 +2,10 @@
 
 #[test]
 fn Fn() {
-
 	let Route = Resolution::From_Pairs::Fn(&[
 		("LandRoute", "Sidecar"),
-
 		("LandWorkbench", "Embedded"),
-
 		("LandExtensionHost", "None"),
-
 		("LandCompile", "Static"),
 	])
 	.expect("overrides");
@@ -18,7 +14,10 @@ fn Fn() {
 
 	assert_eq!(Route.Workbench, Workbench::Enum::DimensionWorkbench::Embedded);
 
-	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::None);
+	assert_eq!(
+		Route.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::None
+	);
 
 	assert_eq!(Route.Compile, vec!["Static".to_string()]);
 
@@ -30,7 +29,10 @@ fn Fn() {
 
 	assert_eq!(By_Profile.Route, "Server");
 
-	assert_eq!(By_Profile.Workbench, Workbench::Enum::DimensionWorkbench::Server);
+	assert_eq!(
+		By_Profile.Workbench,
+		Workbench::Enum::DimensionWorkbench::Server
+	);
 
 	assert_eq!(Resolution::Validate::Fn(&By_Profile), Ok(()));
 
@@ -39,7 +41,10 @@ fn Fn() {
 
 	assert_eq!(By_Preset.Route, "IPC");
 
-	assert_eq!(By_Preset.Transport, Transport::Enum::DimensionTransportEnum::TauriChannel);
+	assert_eq!(
+		By_Preset.Transport,
+		Transport::Enum::DimensionTransportEnum::TauriChannel
+	);
 
 	assert_eq!(By_Preset.Compile, vec!["IPC".to_string()]);
 

@@ -9,9 +9,9 @@
 //!   checkout's shared `Target/build-reactor/land-build-reactor` for linked
 //!   worktrees and build profiles), the shared `Hosted::Cache::Manager` root
 //!   for this cache.
-//! - `Read(Root, Target) -> BBTreeMap<String, Entry>`: every valid manager entry
-//!   under namespace `mountain-script` (producer `FORMAT`, source the unit
-//!   digest, payload `{ Unit, Output }`) whose unit and output digests are
+//! - `Read(Root, Target) -> BBTreeMap<String, Entry>`: every valid manager
+//!   entry under namespace `mountain-script` (producer `FORMAT`, source the
+//!   unit digest, payload `{ Unit, Output }`) whose unit and output digests are
 //!   canonical, whose `Unit` equals the envelope source and whose relative path
 //!   maps safely below `Target`; missing, corrupt or malformed records read as
 //!   absent (every such unit re-transpiles).
@@ -20,8 +20,8 @@
 //!   `Hosted::Cache::Collect::Run` policy with a dead-row predicate evicting
 //!   manager entries whose relative path is no longer produced, sweeping
 //!   corrupt entries and stale temp files and updating the shared metadata
-//!   summary. Errors propagate so
-//!   the caller leaves outputs untouched when the manifest cannot be committed.
+//!   summary. Errors propagate so the caller leaves outputs untouched when the
+//!   manifest cannot be committed.
 //!
 //! ## Limits
 //!
@@ -31,36 +31,31 @@
 //!   prefix `LAND_MOUNTAIN_SCRIPT_CACHE`) and shared collection/temp sweeping.
 
 /// Record/key format version and manager producer identity.
-const FORMAT:&str = "land-script-reactor/2";
+const FORMAT: &str = "land-script-reactor/2";
 
 /// Cache namespace in `Hosted::Cache::Manager`.
-const NAMESPACE:&str = "mountain-script";
+const NAMESPACE: &str = "mountain-script";
 
 /// One record row: the unit digest that produced `Output`.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(super) struct Entry {
+	pub(super) Unit: String,
 
-	pub(super) Unit:String,
-
-	pub(super) Output:String,
+	pub(super) Output: String,
 }
 
 /// The shared layout root for the script-transpile manifest cache.
-pub(super) fn Root(Target:&Path) -> PathBuf {
-
+pub(super) fn Root(Target: &Path) -> PathBuf {
 	Hosted::Cache::Layout::Directory(
 		Target,
-
 		Hosted::Cache::Layout::Kind::Mountain_Script,
 	)
 }
 
 /// The shared manager over `Root` with the family's shared layout limits.
-fn Manager_For(Root:&Path) -> Hosted::Cache::Manager::Manager {
-
+fn Manager_For(Root: &Path) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		Root,
-
 		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(
 			Hosted::Cache::Layout::Limits(
 				Hosted::Cache::Layout::Kind::Mountain_Script,
@@ -70,15 +65,13 @@ fn Manager_For(Root:&Path) -> Hosted::Cache::Manager::Manager {
 }
 
 /// The manager key for one relative script path and unit digest.
-fn Key_Of(Rel:&str, Unit:&str) -> Result<Hosted::Cache::Key::Key, String> {
-
+fn Key_Of(Rel: &str, Unit: &str) -> Result<Hosted::Cache::Key::Key, String> {
 	Hosted::Cache::Key::Key::Of(NAMESPACE, Rel, FORMAT, Unit)
 }
 
 /// Read the manifest as a relative-path map; missing or malformed records are
 /// absent and every such unit re-transpiles.
-pub(super) fn Read(Root:&Path, Target:&Path) -> BBTreeMap<String, Entry> {
-
+pub(super) fn Read(Root: &Path, Target: &Path) -> BBTreeMap<String, Entry> {
 	let Manager = Manager_For(Root);
 
 	let mut Entries = BBTreeMap::new();
@@ -89,15 +82,12 @@ pub(super) fn Read(Root:&Path, Target:&Path) -> BBTreeMap<String, Entry> {
 		}
 
 		let Ok(Row) = serde_json::from_value::<Entry>(Envelope.Payload.clone())
-
 		else {
 			continue;
 		};
 
 		if !Hosted::Digest::Is_Canonical::Fn(&Row.Unit)
-
 			|| !Hosted::Digest::Is_Canonical::Fn(&Row.Output)
-
 			|| Row.Unit != Envelope.Source
 		{
 			continue;
@@ -117,11 +107,10 @@ pub(super) fn Read(Root:&Path, Target:&Path) -> BBTreeMap<String, Entry> {
 /// manager, then evict rows no longer produced through the shared collection
 /// policy and sweep corrupt entries and stale temp files.
 pub(super) fn Write(
-	Root:&Path,
+	Root: &Path,
 
-	Entries:&BBTreeMap<String, Entry>,
+	Entries: &BBTreeMap<String, Entry>,
 ) -> std::io::Result<()> {
-
 	let Manager = Manager_For(Root);
 
 	for (Rel, Row) in Entries {
@@ -134,37 +123,36 @@ pub(super) fn Write(
 		})?;
 	}
 
-	let Dead = |Envelope:&Hosted::Cache::Entry::Entry| -> bool {
+	let Dead = |Envelope: &Hosted::Cache::Entry::Entry| -> bool {
 		Envelope.Namespace == NAMESPACE
 			&& Envelope.Producer == FORMAT
 			&& !Entries.contains_key(&Envelope.Name)
 	};
 
-	let Content = |_Entries:&[Hosted::Cache::Entry::Entry]| {
+	let Content = |_Entries: &[Hosted::Cache::Entry::Entry]| {
 		Hosted::Cache::Collect::Content::default()
 	};
 
-	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+	let Dead_Ref: &dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
 
-	let Content_Ref:&dyn Fn(
+	let Content_Ref: &dyn Fn(
 		&[Hosted::Cache::Entry::Entry],
 	) -> Hosted::Cache::Collect::Content = &Content;
 
 	let _ = Hosted::Cache::Collect::Run(
 		&Manager,
-
 		Hosted::Cache::Collect::Options {
-			Label:Hosted::Cache::Layout::Kind::Mountain_Script.Directory(),
+			Label: Hosted::Cache::Layout::Kind::Mountain_Script.Directory(),
 
-			Keep:None,
+			Keep: None,
 
-			Dead:Some(Dead_Ref),
+			Dead: Some(Dead_Ref),
 
-			Content:Content_Ref,
+			Content: Content_Ref,
 
-			Sweep_Objects:false,
+			Sweep_Objects: false,
 
-			Sweep_Trees:false,
+			Sweep_Trees: false,
 		},
 	);
 
@@ -173,16 +161,11 @@ pub(super) fn Write(
 
 /// Map a manifest-relative source path to its output under `Target`, refusing
 /// anything that could escape `Target`.
-pub(super) fn Output_Path(Rel:&str, Target:&Path) -> Option<PathBuf> {
-
+pub(super) fn Output_Path(Rel: &str, Target: &Path) -> Option<PathBuf> {
 	if Rel.is_empty()
-
 		|| Rel.starts_with('/')
-
 		|| Rel.contains('\\')
-
 		|| Rel.contains(':')
-
 	{
 		return None;
 	}

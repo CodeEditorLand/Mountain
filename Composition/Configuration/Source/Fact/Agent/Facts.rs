@@ -2,4 +2,4 @@
 
 /// The knowledge store holding the typed `Store::Upstream::PromptLocation`
 /// rows.
-pub(crate) const Const:&str = "../../Target/Knowledge.redb";
+pub(crate) const Const: &str = "../../Target/Knowledge.redb";

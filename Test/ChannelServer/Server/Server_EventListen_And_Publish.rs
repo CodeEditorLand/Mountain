@@ -2,25 +2,19 @@
 
 #[test]
 fn Fn() {
-
 	let mut Server = Server::new();
 
 	Server.Begin(&Hex_Bytes("010872656e646572657200")).expect("ctx");
 
 	let Listen = EncodeRequest::Fn(
 		RequestType::EventListen::Const,
-
 		1,
-
 		"storage",
-
 		"onDidChangeStorage",
-
 		&json!({ "profile": null, "workspace": null }),
 	);
 
 	let (ID, Kind, Channel, Event) = match Server.Begin(&Listen).expect("begin")
-
 	{
 		Begin::Call { ID, Kind, Channel, Command, .. } => {
 			(ID, Kind, Channel, Command)
@@ -43,9 +37,7 @@ fn Fn() {
 
 	let Frames = Server.Publish(
 		"storage",
-
 		"onDidChangeStorage",
-
 		&json!({ "changed": [], "deleted": ["k"] }),
 	);
 
@@ -59,7 +51,6 @@ fn Fn() {
 
 			assert_eq!(
 				ToJSON::Fn(&Data),
-
 				json!({ "changed": [], "deleted": ["k"] })
 			);
 		},
@@ -73,7 +64,6 @@ fn Fn() {
 		Server
 			.Begin(&EncodeCancel::Fn(RequestType::EventDispose::Const, 1))
 			.expect("dispose"),
-
 		Begin::None
 	);
 
@@ -93,7 +83,6 @@ use std::{
 };
 
 use serde_json::json;
-
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

@@ -1,8 +1,7 @@
 //! # Protocol::Source::Policy::Collector::ImplVisit: the syn visitor for policy calls.
 
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
-
-	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
+	fn visit_expr_call(&mut self, Node: &'ast syn::ExprCall) {
 		// `Duration::from_millis(500)` is a path call, not a method call; the
 		// first version of this reader missed every timeout because of it.
 		let Name = match Node.func.as_ref() {
@@ -26,15 +25,15 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 								}) {
 									true => {
 										self.Out.push(SourcePolicy {
-											Call:Name,
+											Call: Name,
 
-											Line:Node.span().start().line,
+											Line: Node.span().start().line,
 
-											Owner:self.Owner.clone(),
+											Owner: self.Owner.clone(),
 
-											Source:self.Source.to_string(),
+											Source: self.Source.to_string(),
 
-											Value:Text,
+											Value: Text,
 										});
 									},
 
@@ -58,7 +57,7 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 		use syn::spanned::Spanned;
 	}
 
-	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
+	fn visit_item_fn(&mut self, Node: &'ast syn::ItemFn) {
 		let Previous =
 			std::mem::replace(&mut self.Owner, Node.sig.ident.to_string());
 
@@ -67,7 +66,7 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 		self.Owner = Previous;
 	}
 
-	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
+	fn visit_expr_method_call(&mut self, Node: &'ast syn::ExprMethodCall) {
 		let Name = Node.method.to_string();
 
 		match CALL.contains(&Name.as_str()) {
@@ -79,19 +78,18 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 						match Text
 							.chars()
 							.all(|Each| Each.is_ascii_digit() || Each == '_')
-
 						{
 							true => {
 								self.Out.push(SourcePolicy {
-									Call:Name,
+									Call: Name,
 
-									Line:Node.span().start().line,
+									Line: Node.span().start().line,
 
-									Owner:self.Owner.clone(),
+									Owner: self.Owner.clone(),
 
-									Source:self.Source.to_string(),
+									Source: self.Source.to_string(),
 
-									Value:Text,
+									Value: Text,
 								});
 							},
 

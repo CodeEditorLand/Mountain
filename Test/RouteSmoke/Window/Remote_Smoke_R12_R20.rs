@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Remote = Resolution::From_Pairs::Fn(&[("LandRoute", "Remote")])
 		.expect("remote route");
 
@@ -10,17 +9,25 @@ fn Fn() {
 
 	assert_eq!(Remote.Shell, Shell::Enum::DimensionShell::Tauri);
 
-	assert_eq!(Remote.Workbench, Workbench::Enum::DimensionWorkbench::RemoteWeb);
+	assert_eq!(
+		Remote.Workbench,
+		Workbench::Enum::DimensionWorkbench::RemoteWeb
+	);
 
-	assert_eq!(Remote.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::ServerNode);
+	assert_eq!(
+		Remote.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::ServerNode
+	);
 
-	assert_eq!(Remote.Transport, Transport::Enum::DimensionTransportEnum::ServerWS);
+	assert_eq!(
+		Remote.Transport,
+		Transport::Enum::DimensionTransportEnum::ServerWS
+	);
 
 	assert_eq!(Remote.Compile, vec!["Static".to_string()]);
 
 	assert!(
 		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&Remote),
-
 		"R12/R20 uses the remote server extension host, not local Cocoon"
 	);
 
@@ -39,61 +46,44 @@ fn Fn() {
 	assert_eq!(
 		URL::Initial_URL_With::Fn(
 			&Remote,
-
 			"http://localhost:4000",
-
 			"",
-
 			"https://remote.example/",
-
 			""
 		),
-
 		"https://remote.example/"
 	);
 
 	assert_eq!(
 		URL::Initial_URL_With::Fn(
 			&Remote,
-
 			"http://localhost:4000",
-
 			"",
-
 			"https://remote.example/",
-
 			"folder=%2Fw"
 		),
-
 		"https://remote.example/?folder=%2Fw"
 	);
 
 	assert_eq!(
 		URL::Initial_URL_With::Fn(
 			&Remote,
-
 			"http://localhost:4000",
-
 			"http://127.0.0.1:9000/",
-
 			"",
-
 			""
 		),
-
 		"http://127.0.0.1:9000/"
 	);
 
 	assert_eq!(
 		URL::Initial_URL_With::Fn(&Remote, "http://localhost:4000", "", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 
 	// The remote server entry (`serve.js`) must exist in the Rest tree.
 	assert!(
 		Rest_File("serve.js").is_some(),
-
 		"Rest tree is missing serve.js (R12/R20 remote server)"
 	);
 }

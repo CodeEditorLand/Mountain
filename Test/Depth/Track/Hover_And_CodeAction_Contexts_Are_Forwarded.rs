@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Covers the live JSON-IPC Track path (`language:provideHover` /
 	// `language:provideCodeActions` ->
 	// `CreateEffectForRequest::LanguageFeatures`
@@ -15,18 +14,12 @@ fn Fn() {
 
 	Contains_All(
 		&LanguageFeatures,
-
 		"LanguageFeatures.rs",
-
 		&[
 			"\"provideHover\"",
-
 			"includeDeclaration",
-
 			"verbosity",
-
 			"\"provideCodeActions\"",
-
 			"ProvideCodeActions(URI, Range, Context)",
 		],
 	);
@@ -35,7 +28,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

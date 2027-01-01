@@ -2,22 +2,18 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		Relay(r#"["file:///a.ts"]"#).expect("array args"),
-
 		Instruction("file:///a.ts")
 	);
 
 	assert_eq!(
 		Relay(r#"{"uri":"file:///b.ts"}"#).expect("object uri"),
-
 		Instruction("file:///b.ts")
 	);
 
 	assert_eq!(
 		Relay(r#"{"0":"file:///c.ts"}"#).expect("object index"),
-
 		Instruction("file:///c.ts")
 	);
 }

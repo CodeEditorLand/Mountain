@@ -6,20 +6,17 @@
 ///
 /// Returns the error from `Declared` or `Emitted` when either side yields no
 /// names.
-pub fn Fn(Root:&Path) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
 	let Declared = Declared(Root)?;
 
 	let Emitted = Emitted(Root)?;
 
 	Ok((
 		Emitted.difference(&Declared).cloned().collect(),
-
 		Declared.difference(&Emitted).cloned().collect(),
 	))
 }
 
 use std::path::Path;
-
 
 use super::{Declared::Fn as Declared, Emitted::Fn as Emitted};

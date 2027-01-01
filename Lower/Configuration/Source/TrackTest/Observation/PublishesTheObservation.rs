@@ -20,37 +20,33 @@
 /// digests and a typed representation.
 #[test]
 fn Fn() {
-
 	let Model = Model();
 
 	let Text =
 		crate::Track::Pipeline::Observation::Fn::Fn(&Root(), &Model, None)
 			.expect("the observation must serialise");
 
-	let Value:serde_json::Value =
+	let Value: serde_json::Value =
 		serde_json::from_str(&Text).expect("the observation must be JSON");
 
 	assert_eq!(Value["Schema"], "TrackObservation/v1");
 
-	let Input = Value["Input"]
-		.as_array()
-		.expect("the observation must carry inputs");
+	let Input =
+		Value["Input"].as_array().expect("the observation must carry inputs");
 
 	assert_eq!(Input.len(), Model.Input.len());
 
 	for Each in Input {
-		let Digest = Each["Digest"]
-			.as_str()
-			.expect("every input must carry a digest");
+		let Digest =
+			Each["Digest"].as_str().expect("every input must carry a digest");
 
 		assert!(!Digest.is_empty());
 
 		assert!(Digest.chars().all(|Each| Each.is_ascii_hexdigit()));
 	}
 
-	let Domains = Value["Domain"]
-		.as_array()
-		.expect("the observation must carry domains");
+	let Domains =
+		Value["Domain"].as_array().expect("the observation must carry domains");
 
 	assert_eq!(Domains.len(), Model.Domain.len());
 
@@ -60,9 +56,8 @@ fn Fn() {
 
 	assert!(!Bindings.is_empty());
 
-	let Demand = Value["Demand"]
-		.as_array()
-		.expect("the observation must carry demands");
+	let Demand =
+		Value["Demand"].as_array().expect("the observation must carry demands");
 
 	assert!(!Demand.is_empty());
 
@@ -72,7 +67,8 @@ fn Fn() {
 
 	assert!(!Fields.is_empty());
 
-	let mut Unique:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+	let mut Unique: bbtree::unsync::BBTreeSet<&str> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for Field in Fields {
 		let Field = Field.as_str().expect("IStat field must be a string");

@@ -6,18 +6,14 @@
 /// declares the same `Passthrough` rows the gate counted, and `Silent == 0`.
 #[test]
 fn Fn() {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Summary:Summary = Report(Root).expect("report");
+	let Summary: Summary = Report(Root).expect("report");
 
 	assert!(Summary.Dispatch_Total > 0, "dispatch rows");
 
 	assert_eq!(
-		Summary.Dispatch_Resolved,
-
-		Summary.Dispatch_Total,
-
+		Summary.Dispatch_Resolved, Summary.Dispatch_Total,
 		"resolved dispatch rows"
 	);
 
@@ -30,10 +26,7 @@ fn Fn() {
 	assert!(Summary.Gap_Missing.is_empty(), "{Summary:?}");
 
 	assert_eq!(
-		Summary.Gap_Recorded,
-
-		Summary.Gap_Total,
-
+		Summary.Gap_Recorded, Summary.Gap_Total,
 		"every recorded RPC gap row is reported"
 	);
 
@@ -41,12 +34,10 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.Passthrough_Total,
-
 		LibraryMountain::Surface::Projection::Surfaces::Rows()
 			.iter()
 			.filter(|Row| Row.Body.Provider == "Passthrough")
 			.count(),
-
 		"Passthrough rows match the canonical SurfaceDescriptor Surface family "
 	);
 
@@ -57,30 +48,21 @@ fn Fn() {
 	assert!(
 		Detail.contains(&format!(
 			"dispatch {}/{} resolved",
-
-			Summary.Dispatch_Resolved,
-
-			Summary.Dispatch_Total
+			Summary.Dispatch_Resolved, Summary.Dispatch_Total
 		)),
-
 		"{Detail}"
 	);
 
 	assert!(
 		Detail.contains(&format!(
 			"gaps {}/{} explicit",
-
-			Summary.Gap_Expected,
-
-			Summary.Gap_Total
+			Summary.Gap_Expected, Summary.Gap_Total
 		)),
-
 		"{Detail}"
 	);
 
 	assert!(
 		Detail.contains(&format!("passthrough {}", Summary.Passthrough_Total)),
-
 		"{Detail}"
 	);
 
@@ -90,9 +72,7 @@ fn Fn() {
 
 	assert_eq!(
 		Check(Root).expect("gate passes"),
-
 		Detail,
-
 		"Check detail equals Report detail"
 	);
 }
@@ -100,11 +80,8 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
-	Generated::{
-		RPC::{Dispatch as Dispatch_Row, Gap},
-	},
+	Generated::RPC::{Dispatch as Dispatch_Row, Gap},
 	RPC::Gate::{
 		Contract::{
 			ExpectedGaps::Const as EXPECTED_GAPS,

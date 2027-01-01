@@ -30,8 +30,7 @@
 ///
 /// Returns the failing stage's message when any emitter, directive emission or
 /// manifest check fails.
-pub fn Fn(Root:&Path, IsDev:bool) -> Result<(), String> {
-
+pub fn Fn(Root: &Path, IsDev: bool) -> Result<(), String> {
 	let Original = std::env::current_dir().map_err(|Each| Each.to_string())?;
 
 	let Absolute = match Root.is_absolute() {
@@ -65,13 +64,11 @@ pub mod Pipeline;
 
 /// Whether the `DevLog` Cargo feature is active for the running build script.
 pub fn DevLog_Active() -> bool {
-
 	Hosted::Environment::Read::String("CARGO_FEATURE_DEVLOG").is_some()
 }
 
 /// The generated runtime resource-path constants from the one resource table.
 pub fn Resource_Path_Constants() -> String {
-
 	Common::Bundle::ResourceTable::Render::Runtime::Fn()
 }
 

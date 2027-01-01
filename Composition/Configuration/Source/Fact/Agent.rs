@@ -6,8 +6,8 @@
 //!   std::error::Error>>`: read the typed `Store::Upstream::PromptLocation`
 //!   rows from `Target/Knowledge.redb` (Rest's reflection of
 //!   `promptFileLocations.ts`) into the one shared record
-//!   `Common::Agent::Directory::Type::Row::CommandDescriptorRow`, join every row with
-//!   `Common::Agent::Directory` policy and extras, and write
+//!   `Common::Agent::Directory::Type::Row::CommandDescriptorRow`, join every
+//!   row with `Common::Agent::Directory` policy and extras, and write
 //!   `Configuration/Generated/Rest/AgentDirectories.rs`.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text from the
 //!   typed store rows; every row carries its `Origin` pointer into the upstream

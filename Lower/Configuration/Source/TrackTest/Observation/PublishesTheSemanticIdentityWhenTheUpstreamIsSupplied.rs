@@ -4,25 +4,21 @@
 /// and a capability demand without the upstream.
 #[test]
 fn Fn() {
-
 	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
 
 	if !Editor.join(crate::Protocol::Wire::Capability::Surface::Const).exists()
-
 	{
 		return;
 	}
 
 	let Text = crate::Track::Pipeline::Observation::Fn::Fn(
 		&Root(),
-
 		&Model(),
-
 		Some(&Editor),
 	)
 	.expect("the observation must serialise");
 
-	let Value:serde_json::Value =
+	let Value: serde_json::Value =
 		serde_json::from_str(&Text).expect("the observation must be JSON");
 
 	let Hover = Value["Binding"]
@@ -55,7 +51,7 @@ fn Fn() {
 
 	// Without the upstream the export records a `Protocol.Capability` demand
 	// rather than leaving the absence implicit.
-	let Bare:serde_json::Value = serde_json::from_str(
+	let Bare: serde_json::Value = serde_json::from_str(
 		&crate::Track::Pipeline::Observation::Fn::Fn(&Root(), &Model(), None)
 			.expect("the bare observation must serialise"),
 	)

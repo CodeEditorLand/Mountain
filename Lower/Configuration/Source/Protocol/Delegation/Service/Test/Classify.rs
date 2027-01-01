@@ -1,8 +1,7 @@
 //! # Protocol::Delegation::Service::Test::Classify: one body, classified.
 
 /// One body, classified.
-pub(crate) fn Fn(Text:&str) -> String {
-
+pub(crate) fn Fn(Text: &str) -> String {
 	let Block =
 		syn::parse_str::<syn::Block>(Text).expect("the fixture must parse");
 

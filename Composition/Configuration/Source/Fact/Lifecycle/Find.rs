@@ -2,13 +2,12 @@
 
 /// Find one selected symbol in the parsed fact rows.
 pub(crate) fn Fn<'a>(
-	Parsed:&'a [Common::LifecyclePhase::Row::Row],
+	Parsed: &'a [Common::LifecyclePhase::Row::Row],
 
-	Symbol:&str,
+	Symbol: &str,
 
-	At:&Path,
+	At: &Path,
 ) -> Result<&'a Common::LifecyclePhase::Row::Row, String> {
-
 	Parsed.iter().find(|Each| Each.Name == Symbol).ok_or_else(|| {
 		format!("{}: {Symbol} is not in the lifecyclePhase fact", At.display())
 	})

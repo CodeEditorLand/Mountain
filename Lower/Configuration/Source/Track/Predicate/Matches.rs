@@ -1,13 +1,10 @@
 //! # Track::Predicate::Matches: the predicate one domain states
 
 /// The recursive form one `Matches::Fn` body states.
-pub fn Fn(Source:&syn::File, Table:&Table) -> Result<Predicate, String> {
-
+pub fn Fn(Source: &syn::File, Table: &Table) -> Result<Predicate, String> {
 	let Function = M!(Take_Some_Or(
 		crate::Track::Syntax::Function::Fn(Source, "Fn"),
-
 		Each,
-
 		{
 			return Err("no `Matches::Fn` function".to_string());
 		}
@@ -26,5 +23,4 @@ pub fn Fn(Source:&syn::File, Table:&Table) -> Result<Predicate, String> {
 }
 
 use crate::Track::Declaration::Claims::Table::ClaimsTable as Table;
-
 use super::{Enum::TrackPredicateType as Predicate, Forms};

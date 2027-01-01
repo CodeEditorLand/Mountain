@@ -1,7 +1,7 @@
 # Changelog - [Mountain][Mountain] ⛰️
 
 [Mountain][Mountain] ⛰️ is the native Rust backend that hosts our Tauri app, the
-gRPC server we expose to [Cocoon][Cocoon] 🦋, and the runtime that owns every
+gRPC server we expose to [`Cocoon`][Cocoon] 🦋, and the runtime that owns every
 workbench service routed through Rust. This file records what we built in our
 voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
@@ -33,7 +33,7 @@ rejections per workspace session** to **zero**.
   against the breaker.
 - **`FileWatcher.Register` handle accepts `Value::Number`** in
   `Track/Effect/CreateEffectForRequest/FileWatcher/CreateEffect.rs`.
-  [Cocoon][Cocoon] 🦋's numeric `NextProviderHandle()` no longer collapses 136
+  [`Cocoon`][Cocoon] 🦋's numeric `NextProviderHandle()` no longer collapses 136
   watcher handles to a single empty-string entry.
 - **Canonical-path comparison** in
   `Environment/Utility/PathSecurity.rs::IsPathAllowedForAccess`. We try both raw
@@ -69,7 +69,7 @@ rejections per workspace session** to **zero**.
 ## [v2.1] - Full Workbench Lift, Search End-to-End, SCM/Debug/Custom-Editor
 
 We brought the bundled VS Code workbench up in our Tauri webview end-to-end.
-[Mountain][Mountain] ⛰️ compiles clean, [Cocoon][Cocoon] 🦋 attaches over gRPC,
+[Mountain][Mountain] ⛰️ compiles clean, [`Cocoon`][Cocoon] 🦋 attaches over gRPC,
 all 113 of our test extensions scan, the workbench renders, and we kept chasing
 gaps until search, SCM, debug, and custom editors all worked.
 
@@ -116,7 +116,7 @@ gaps until search, SCM, debug, and custom editors all worked.
   marker. Exposes `FromFilePath`, `FromURL`, `StampMidURI`, `Normalize`.
 - **Local VSIX installer** (`Environment/VsixInstaller.rs`). Two-pass extraction
   reads the manifest before writing, includes zip-slip protection, unpacks into
-  `~/.land/extensions`, then notifies [Cocoon][Cocoon] 🦋 via `$deltaExtensions`
+  `~/.land/extensions`, then notifies [`Cocoon`][Cocoon] 🦋 via `$deltaExtensions`
   for hot activation without a workbench reload.
 - **`extensions:getManifest` IPC handler**. Reads `extension/package.json`
   straight from a `.vsix` archive without disk extraction so the
@@ -127,7 +127,7 @@ gaps until search, SCM, debug, and custom editors all worked.
 - **`extensions:resetPinnedStateForAllUserExtensions`**.
 - **Native file watcher** (`Environment/FileWatcherProvider.rs`). Backed by the
   `notify` crate. Includes debouncing, glob-to-regex pattern filtering, and IPC
-  forwarding to [Cocoon][Cocoon] 🦋 as `$fileWatcher:event`.
+  forwarding to [`Cocoon`][Cocoon] 🦋 as `$fileWatcher:event`.
 - **`BuildInitialURL`** reads `~/.land/workspaces/RecentlyOpened.json` and
   passes `?folder=<path>` to the initial webview URL, skipping the destructive
   reload-on-Welcome.
@@ -141,9 +141,9 @@ gaps until search, SCM, debug, and custom editors all worked.
 - **Atomic shutdown guard** in `Binary/Main/Entry.rs`. Tauri re-delivers
   `ExitRequested { code: Some(0) }` after `app_handle.exit(0)`
     - without the guard the shutdown task ran twice, tried to SIGKILL an
-      already-dead [Cocoon][Cocoon] 🦋, and logged spurious tcp-connect errors.
+      already-dead [`Cocoon`][Cocoon] 🦋, and logged spurious tcp-connect errors.
 - **Pre-boot zombie sweep** (`SweepStaleCocoon`). TCP-probes port 50052 and
-  SIGTERMs/SIGKILLs a stale [Cocoon][Cocoon] 🦋 process so successive boots
+  SIGTERMs/SIGKILLs a stale [`Cocoon`][Cocoon] 🦋 process so successive boots
   don't fail with `EADDRINUSE`. Paired with post-shutdown `HardKillCocoon`.
 - **Tier-gating system** (`Cargo.toml` feature flags + `build.rs`): compile-time
   tier selection with a runtime banner so we know which layer is active per
@@ -158,7 +158,7 @@ gaps until search, SCM, debug, and custom editors all worked.
   `updateContent`).
 - **DualTrack env knobs** (`LAND_DEFER_RUST*`): per-method, per-domain, or
   global Rust deference for A/B testing [Mountain][Mountain] ⛰️ vs
-  [Cocoon][Cocoon] 🦋 paths.
+  [`Cocoon`][Cocoon] 🦋 paths.
 - **macOS window dragging via overlay title-bar**: `TitleBarStyle::Overlay` +
   `hidden_title(true)`. Removed the `maximized(true)` that blocked drag.
 
@@ -185,7 +185,7 @@ gaps until search, SCM, debug, and custom editors all worked.
   benign-ENOENT ignore list expanded for `chatLanguageModels.json`, window log
   files, `.copilot/agents`, `.vscode/tasks.json`, `/User/mcp.json`,
   `vscode-chat-images`, `/output_<TIMESTAMP>`.
-- **[Cocoon][Cocoon] 🦋 health monitor** stops flooding logs after a crash;
+- **[`Cocoon`][Cocoon] 🦋 health monitor** stops flooding logs after a crash;
   AppLifecycle fallback timers extended (2 s → 8 s, 5 s → 15 s).
 - **Workspace folder API** sync → async. `GetFolders().await` replaced with
   `GetWorkspaceFolders()`; add/remove use direct manipulation via
@@ -200,7 +200,7 @@ gaps until search, SCM, debug, and custom editors all worked.
   `getInstalled(type?)` now respects the optional filter (0 = System, 1 = User)
   so VSIX-installed extensions appear under Installed.
 - **Post-install activation burst**: after `$deltaExtensions` adds an extension
-  to [Cocoon][Cocoon] 🦋's registry we fire `onStartupFinished`. Without this,
+  to [`Cocoon`][Cocoon] 🦋's registry we fire `onStartupFinished`. Without this,
   extensions with that activation event registered but never activated until the
   next workbench reload.
 - **Extension manifest passthrough**: 14 fields added to

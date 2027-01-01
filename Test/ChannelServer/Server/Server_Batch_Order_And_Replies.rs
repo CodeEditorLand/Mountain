@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let Shared = NewState::Fn();
 
 	let Transport = Fake_Transport;
@@ -11,37 +10,25 @@ async fn Fn() {
 
 	let Use = EncodeRequest::Fn(
 		RequestType::Promise::Const,
-
 		1,
-
 		"storage",
-
 		"isUsed",
-
 		&json!({}),
 	);
 
 	let Listen = EncodeRequest::Fn(
 		RequestType::EventListen::Const,
-
 		2,
-
 		"storage",
-
 		"onDidChangeStorage",
-
 		&json!({ "profile": null, "workspace": null }),
 	);
 
 	let Unknown = EncodeRequest::Fn(
 		RequestType::Promise::Const,
-
 		3,
-
 		"nope",
-
 		"x",
-
 		&json!({}),
 	);
 
@@ -118,16 +105,14 @@ async fn Fn() {
 struct Fake_Transport;
 
 impl RendererTransport for Fake_Transport {
-
 	fn Application_Handle(&self) -> Option<tauri::AppHandle> { None }
 
-	fn Emit(&self, _Channel:&str, _Payload:Value) -> Result<(), String> {
+	fn Emit(&self, _Channel: &str, _Payload: Value) -> Result<(), String> {
 		Ok(())
 	}
 }
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	IPC::ChannelServer::{
 		Contract::{FrameBatch, NewState},

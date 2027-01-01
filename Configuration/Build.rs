@@ -221,9 +221,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// data tables for added or removed files.
 	for Each in [
 		"Configuration/Source/VSCodeAPI",
-
 		"Configuration/Source/ExtHostRPC",
-
 		"Configuration/Source/VSCode",
 	] {
 		Watch_If_Exists(&Root.join(Each));
@@ -245,7 +243,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				.ok_or(std::env::VarError::NotPresent)?,
 		)
 		.join("ResourcePath.rs"),
-
 		Resource_Constants,
 	)?;
 
@@ -262,7 +259,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	if let Ok(Bytes) = std::fs::read(&Tauri_Config) {
 		println!(
 			"cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH={}",
-
 			Hosted::Digest::Fnv64::Fn(&Bytes)
 		);
 	}
@@ -270,7 +266,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Watch_If_Exists(&Tauri_Config);
 
 	if Hosted::Environment::Read::String("CARGO_BUILDING_DOCS").is_none()
-
 		&& !IsDev
 	{
 		tauri_build::build();
@@ -284,7 +279,6 @@ use std::path::Path;
 /// Emit a `rerun-if-changed` directive only for an existing path: Cargo treats
 /// a watched missing path as stale on every build.
 fn Watch_If_Exists(At: &Path) {
-
 	if At.exists() {
 		println!("cargo:rerun-if-changed={}", At.display());
 	}
@@ -295,7 +289,6 @@ fn Watch_If_Exists(At: &Path) {
 /// dependency; a `option_env!` mentioned in a doc comment is harmless because
 /// a key is only baked when the build environment actually sets it.
 fn Option_Env_Keys(At: &Path) -> Vec<String> {
-
 	let mut Out = BBTreeSet::new();
 
 	let mut Pending = vec![At.to_path_buf()];
@@ -332,7 +325,6 @@ fn Option_Env_Keys(At: &Path) -> Vec<String> {
 				let mut Index = From + At + Needle.len();
 
 				while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace()
-
 				{
 					Index += 1;
 				}
@@ -342,7 +334,6 @@ fn Option_Env_Keys(At: &Path) -> Vec<String> {
 				}
 
 				while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace()
-
 				{
 					Index += 1;
 				}
@@ -358,7 +349,6 @@ fn Option_Env_Keys(At: &Path) -> Vec<String> {
 
 					if End > Start {
 						if let Ok(Key) = std::str::from_utf8(&Bytes[Start..End])
-
 						{
 							Out.insert(Key.to_string());
 						}
@@ -377,7 +367,6 @@ fn Option_Env_Keys(At: &Path) -> Vec<String> {
 
 /// First occurrence of `Needle` in `Haystack`.
 fn Find(Haystack: &[u8], Needle: &[u8]) -> Option<usize> {
-
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }
 

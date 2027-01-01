@@ -3,12 +3,9 @@
 /// Asserts `DECLINING` on a module dispatched with `Try!` fails the derivation.
 #[test]
 fn Fn() {
-
 	let Error = match Derive::Fn(&Tree(
 		"declaration-without-declining",
-
 		"Try!(Shim);",
-
 		true,
 	)) {
 		Ok(_) => panic!("the derivation must refuse the mismatch"),
@@ -18,7 +15,6 @@ fn Fn() {
 
 	assert!(
 		Error.contains("dispatched with `Try!`"),
-
 		"unexpected error: {Error}"
 	);
 }

@@ -4,7 +4,6 @@
 /// list includes every declared source.
 #[test]
 fn Fn() {
-
 	let First = Emit::Fn::Fn(&Root()).expect("the first emission must succeed");
 
 	let Second =
@@ -18,11 +17,8 @@ fn Fn() {
 	// stale model after a change to one of them.
 	for Each in [
 		"Configuration/Source/Track/Effect/CreateEffectForRequest.rs",
-
 		"Target/Knowledge.redb",
-
 		"Configuration/Generated/Surface/ILanguageFeaturesService.rs",
-
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/\
 		 LanguageFeatures/Matches.rs",
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/Shim/\
@@ -40,7 +36,6 @@ fn Fn() {
 	] {
 		assert!(
 			First.Input.iter().any(|One| One == Each),
-
 			"the derivation reads `{Each}` and must declare it"
 		);
 	}

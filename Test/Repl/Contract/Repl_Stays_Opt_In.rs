@@ -13,7 +13,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Manifest = std::fs::read_to_string(Root.join("Cargo.toml"))
@@ -23,13 +22,11 @@ fn Fn() {
 
 	assert!(
 		Declared.iter().any(|Name| Name == "DebugREPL"),
-
 		"Cargo.toml [features] must declare `DebugREPL`; declared: {Declared:?}"
 	);
 
 	assert!(
 		!Default.iter().any(|Name| Name == "DebugREPL"),
-
 		"`DebugREPL` must not be in the default feature set; default: {Default:?}"
 	);
 
@@ -41,7 +38,6 @@ fn Fn() {
 	assert!(
 		Host.contains("#[cfg(feature = \"DebugREPL\")]")
 			&& Host.contains("pub mod DebugREPL;"),
-
 		"Host.rs must declare `pub mod DebugREPL;` behind `#[cfg(feature = \
 		 \"DebugREPL\")]`"
 	);
@@ -49,8 +45,7 @@ fn Fn() {
 
 /// Returns (`default` members, declared feature keys) from the `[features]`
 /// table of a Cargo manifest.
-fn Features(Manifest:&str) -> (Vec<String>, Vec<String>) {
-
+fn Features(Manifest: &str) -> (Vec<String>, Vec<String>) {
 	let mut In_Features = false;
 
 	let mut In_Default = false;
@@ -123,8 +118,7 @@ fn Features(Manifest:&str) -> (Vec<String>, Vec<String>) {
 }
 
 /// Extracts every double-quoted name from a manifest fragment.
-fn Quoted(Text:&str) -> Vec<String> {
-
+fn Quoted(Text: &str) -> Vec<String> {
 	Text.split('"')
 		.enumerate()
 		.filter(|(Index, _)| Index % 2 == 1)

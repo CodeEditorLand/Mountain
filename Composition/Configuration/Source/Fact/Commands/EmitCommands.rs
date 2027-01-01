@@ -26,10 +26,7 @@ use crate::{
 		File::Const as File,
 		Fn::Fn as Render,
 	},
-	Pipeline::{
-		Generated::Fn as Generated,
-		Require_Fact::Fn as Require_Fact,
-	},
+	Pipeline::{Generated::Fn as Generated, Require_Fact::Fn as Require_Fact},
 };
 
 /// Emit `Generated/Rest/Commands.rs` from Rest's command fact.
@@ -39,9 +36,8 @@ use crate::{
 /// Returns an error when the fact is absent, cannot be read or parsed, or the
 /// generated file cannot be written.
 pub(crate) fn Fn(
-	Directives:&mut Build,
+	Directives: &mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Directives.Watch_Existing(Facts);
 
 	Require_Fact(Path::new(Facts), "commands", File)

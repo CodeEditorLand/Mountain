@@ -7,9 +7,8 @@
 /// Returns the error from `Declared` or `Protocol::Wire::Dispatch::Fn::Fn` when
 /// either source cannot be read or yields no channel names.
 pub fn Fn(
-	Root:&Path,
+	Root: &Path,
 ) -> Result<(usize, Vec<String>, Vec<String>), Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Dispatch = crate::Protocol::Wire::Dispatch::Fn::Fn(Root)?;

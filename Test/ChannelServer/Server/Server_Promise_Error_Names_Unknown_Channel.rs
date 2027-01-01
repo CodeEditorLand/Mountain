@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let mut Server = Server::new();
 
 	Server.Begin(&Hex_Bytes("010872656e646572657200")).expect("ctx");
@@ -34,7 +33,6 @@ use std::{
 };
 
 use serde_json::json;
-
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

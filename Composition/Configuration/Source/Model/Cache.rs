@@ -21,11 +21,12 @@
 //!   or computing `Extra`.
 //! - `Editor_Inputs` fingerprints the `Lower` generator tree that lowers the
 //!   Editor plan; `Track_Inputs` fingerprints the Track source tree, the
-//!   `Store::Upstream::EffectClaim` rows (SurfaceDescriptor Effect projection) read by its predicates, the generated
-//!   `MainThreadOwnership.rs` read by the dispatcher's ownership gate and the
-//!   `Lower` tree. Both answer `Err` when a present input tree or file cannot
-//!   be read; `Run`/`Run_Flagged` then skip the cache and call `Execute`
-//!   directly, while absent trees contribute no files.
+//!   `Store::Upstream::EffectClaim` rows (SurfaceDescriptor Effect projection)
+//!   read by its predicates, the generated `MainThreadOwnership.rs` read by the
+//!   dispatcher's ownership gate and the `Lower` tree. Both answer `Err` when a
+//!   present input tree or file cannot be read; `Run`/`Run_Flagged` then skip
+//!   the cache and call `Execute` directly, while absent trees contribute no
+//!   files.
 //! - Model records (`model-editor`, `model-track` manager entries) and
 //!   `objects/` share the registry cache directory and the shared manager
 //!   lock/collection, so the same eviction and concurrency rules apply.
@@ -35,10 +36,9 @@
 //! - Only `EditorModel.rs` and `TrackModel.rs` are memoized; the `Verify`
 //!   stages are read-only checks and stay uncached.
 //! - `Track_Inputs` hashes every non-test `.rs` file under
-//!   `Element/Mountain/Configuration/Source` plus the generated
-//!   EffectClaims and MainThreadOwnership projections; it is broader than the
-//!   derivation's declared inputs but guarantees any source edit invalidates
-//!   the key.
+//!   `Element/Mountain/Configuration/Source` plus the generated EffectClaims
+//!   and MainThreadOwnership projections; it is broader than the derivation's
+//!   declared inputs but guarantees any source edit invalidates the key.
 //! - Model outputs are final Eliminate-emitted bytes; a repair writes them
 //!   directly (identical bytes) and does not touch the Eliminate emit manifest.
 //!
@@ -58,51 +58,41 @@ use crate::Registry::SettleRegistries::Reactor::{
 };
 
 /// Stage name of the Editor model record.
-pub(crate) const EDITOR_STAGE:&str = "model-editor";
+pub(crate) const EDITOR_STAGE: &str = "model-editor";
 
 /// Stage name of the Track model record.
-pub(crate) const TRACK_STAGE:&str = "model-track";
+pub(crate) const TRACK_STAGE: &str = "model-track";
 
 /// Output slots of `EmitEditorModel`: `Generated/EditorModel.rs`.
 pub(crate) fn Editor_Outputs() -> Vec<Slot> {
-
 	vec![(Place::Generated, "EditorModel.rs")]
 }
 
 /// Output slots of `EmitTrackModel`: `Generated/TrackModel.rs`.
 pub(crate) fn Track_Outputs() -> Vec<Slot> {
-
 	vec![(Place::Generated, "TrackModel.rs")]
 }
 
 /// Extra fingerprint for the Editor model: the Lower generator tree that
 /// validates and lowers the Editor plan.
-pub(crate) fn Editor_Inputs(Workspace:&Path) -> Result<String, String> {
-
+pub(crate) fn Editor_Inputs(Workspace: &Path) -> Result<String, String> {
 	Reactor::Extra_Fingerprint(
 		Workspace,
-
 		&["Element/Mountain/Lower/Configuration/Source"],
-
 		&[],
 	)
 }
 
 /// Extra fingerprint for the Track model: the Track source tree, the generated
 /// effect-claim table its predicates read and the Lower generator tree.
-pub(crate) fn Track_Inputs(Workspace:&Path) -> Result<String, String> {
-
+pub(crate) fn Track_Inputs(Workspace: &Path) -> Result<String, String> {
 	Reactor::Extra_Fingerprint(
 		Workspace,
-
 		&[
 			"Element/Mountain/Lower/Configuration/Source",
-
 			"Element/Mountain/Configuration/Source",
 		],
-
-		&[
-		],
+		&[],
 	)
 }
 
@@ -113,34 +103,27 @@ pub(crate) fn Track_Inputs(Workspace:&Path) -> Result<String, String> {
 ///
 /// Returns `Execute`'s error unchanged; cache failures never produce an error.
 pub(crate) fn Run(
-	Stage:&str,
+	Stage: &str,
 
-	Knowledge:&Path,
+	Knowledge: &Path,
 
-	Generated:&Path,
+	Generated: &Path,
 
-	Outputs:&[Slot],
+	Outputs: &[Slot],
 
-	Extra:impl FnOnce(&Path) -> Result<String, String>,
+	Extra: impl FnOnce(&Path) -> Result<String, String>,
 
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
+	Execute: impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
-
 	Run_Flagged(
 		Stage,
-
 		Knowledge,
-
 		Generated,
-
 		Outputs,
-
 		Extra,
-
 		Directives,
-
 		|Directives| Execute(Directives).map(|Answer| (Answer, true)),
 	)
 }
@@ -152,21 +135,20 @@ pub(crate) fn Run(
 ///
 /// Returns `Execute`'s error unchanged; cache failures never produce an error.
 pub(crate) fn Run_Flagged(
-	Stage:&str,
+	Stage: &str,
 
-	Knowledge:&Path,
+	Knowledge: &Path,
 
-	Generated:&Path,
+	Generated: &Path,
 
-	Outputs:&[Slot],
+	Outputs: &[Slot],
 
-	Extra:impl FnOnce(&Path) -> Result<String, String>,
+	Extra: impl FnOnce(&Path) -> Result<String, String>,
 
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	Execute:impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
+	Execute: impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
 ) -> Result<usize, String> {
-
 	if !Reactor::Enabled() {
 		return Execute(Directives).map(|(Answer, _)| Answer);
 	}
@@ -189,34 +171,27 @@ pub(crate) fn Run_Flagged(
 /// `Run` with an explicit context; the testable core without env reads.
 #[cfg(test)]
 pub(crate) fn Run_With(
-	Context:&Reactor::Context,
+	Context: &Reactor::Context,
 
-	Stage:&str,
+	Stage: &str,
 
-	Knowledge:&Path,
+	Knowledge: &Path,
 
-	Outputs:&[Slot],
+	Outputs: &[Slot],
 
-	Extra:&str,
+	Extra: &str,
 
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
+	Execute: impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
-
 	Run_With_Flagged(
 		Context,
-
 		Stage,
-
 		Knowledge,
-
 		Outputs,
-
 		Extra,
-
 		Directives,
-
 		|Directives| Execute(Directives).map(|Answer| (Answer, true)),
 	)
 }
@@ -224,21 +199,20 @@ pub(crate) fn Run_With(
 /// `Run_Flagged` with an explicit context; the testable core without env reads.
 #[cfg(test)]
 pub(crate) fn Run_With_Flagged(
-	Context:&Reactor::Context,
+	Context: &Reactor::Context,
 
-	Stage:&str,
+	Stage: &str,
 
-	Knowledge:&Path,
+	Knowledge: &Path,
 
-	Outputs:&[Slot],
+	Outputs: &[Slot],
 
-	Extra:&str,
+	Extra: &str,
 
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	Execute:impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
+	Execute: impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
 ) -> Result<usize, String> {
-
 	Reactor::Run_With_Flagged(
 		Context, Stage, Knowledge, Outputs, Extra, Directives, Execute,
 	)

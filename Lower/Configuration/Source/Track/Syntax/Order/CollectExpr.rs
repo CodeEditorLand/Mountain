@@ -2,11 +2,10 @@
 
 /// Collects the steps inside one top-level expression.
 pub(crate) fn Fn(
-	Expression:&syn::Expr,
+	Expression: &syn::Expr,
 
-	Steps:&mut Vec<Step::ModelStepRow>,
+	Steps: &mut Vec<Step::ModelStepRow>,
 ) -> Result<(), Vec<String>> {
-
 	match Expression {
 		syn::Expr::If(Value) => {
 			Collect(&Value.then_branch.stmts, Steps)?;
@@ -27,5 +26,4 @@ pub(crate) fn Fn(
 }
 
 use crate::Track::Model::Step;
-
 use super::Collect::Fn as Collect;

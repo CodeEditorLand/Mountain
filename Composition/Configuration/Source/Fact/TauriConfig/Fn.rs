@@ -24,8 +24,7 @@
 /// Returns a message naming the store when the rows cannot be read, or
 /// naming a selected key that the fact does not carry or that is not a
 /// string.
-pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-
+pub(crate) fn Fn(At: &Path) -> Result<String, String> {
 	let Typed = Store::Upstream::TauriConfig::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -34,17 +33,17 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Message
 	})?;
 
-	let mut Parsed:Vec<Common::TauriConfig::Row::Row> = Typed
+	let mut Parsed: Vec<Common::TauriConfig::Row::Row> = Typed
 		.into_iter()
 		.map(|Each| {
 			Common::TauriConfig::Row::Row {
-				Key:Each.Key,
+				Key: Each.Key,
 
-				Value:Each.Value,
+				Value: Each.Value,
 
-				Kind:Each.Kind,
+				Kind: Each.Kind,
 
-				Origin:Each.Origin,
+				Origin: Each.Origin,
 			}
 		})
 		.collect();
@@ -53,7 +52,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 	// always resolves to the same row.
 	Parsed.sort_by(|A, B| A.Key.cmp(&B.Key).then(A.Origin.cmp(&B.Origin)));
 
-	let mut Items:Vec<TokenStream> = Vec::new();
+	let mut Items: Vec<TokenStream> = Vec::new();
 
 	for (Key, Name) in Selected {
 		let Row = Find(&Parsed, Key, At)?;
@@ -63,11 +62,8 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 			let _ = write!(
 				Message,
-
 				"{}: {Key} is {} not string",
-
 				At.display(),
-
 				Row.Kind
 			);
 
@@ -90,22 +86,14 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		quote! { #(#Items)* },
-
 		"// Tauri configuration values derived by Maintain Build Mountain from \
 		 Rest's\n// tauriConfig fact.\n",
 	))
 }
 
-use std::{
-	fmt::Write as _,
-	path::Path,
-};
+use std::{fmt::Write as _, path::Path};
 
 use proc_macro2::TokenStream;
-
 use quote::{format_ident, quote};
 
-use crate::Fact::TauriConfig::{
-	Find::Fn as Find,
-	Selected::Const as Selected,
-};
+use crate::Fact::TauriConfig::{Find::Fn as Find, Selected::Const as Selected};

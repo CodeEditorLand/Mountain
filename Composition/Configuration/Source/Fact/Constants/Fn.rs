@@ -23,8 +23,7 @@
 ///
 /// Returns a message naming the store when the rows cannot be read, or
 /// naming a selected symbol that the fact does not carry.
-pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-
+pub(crate) fn Fn(At: &Path) -> Result<String, String> {
 	let Typed = Store::Upstream::Constant::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -33,17 +32,17 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Message
 	})?;
 
-	let mut Parsed:Vec<Store::Upstream::Constant::Type> = Typed
+	let mut Parsed: Vec<Store::Upstream::Constant::Type> = Typed
 		.into_iter()
 		.map(|Each| {
 			Store::Upstream::Constant::Type {
-				Name:Each.Name,
+				Name: Each.Name,
 
-				Value:Each.Value,
+				Value: Each.Value,
 
-				Family:Each.Family,
+				Family: Each.Family,
 
-				Origin:Each.Origin,
+				Origin: Each.Origin,
 			}
 		})
 		.collect();
@@ -53,7 +52,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 	// always resolves to the same row.
 	Parsed.sort_by(|A, B| A.Name.cmp(&B.Name).then(A.Origin.cmp(&B.Origin)));
 
-	let mut Items:Vec<TokenStream> = Vec::new();
+	let mut Items: Vec<TokenStream> = Vec::new();
 
 	for (Symbol, Name) in Selected {
 		let Row = Find(&Parsed, Symbol, At)?;
@@ -82,9 +81,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	let _ = write!(
 		Doc,
-
 		" Basename of `{ManagedSettingsPathSymbol}` ({}).",
-
 		PathRow.Origin
 	);
 
@@ -97,19 +94,14 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		quote! { #(#Items)* },
-
 		"// Upstream constants derived by Maintain Build Mountain from Rest's\n\
 		 // constants fact.\n",
 	))
 }
 
-use std::{
-	fmt::Write as _,
-	path::Path,
-};
+use std::{fmt::Write as _, path::Path};
 
 use proc_macro2::TokenStream;
-
 use quote::{format_ident, quote};
 
 use crate::Fact::Constants::{

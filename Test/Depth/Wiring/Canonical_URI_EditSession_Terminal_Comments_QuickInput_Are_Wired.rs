@@ -2,53 +2,31 @@
 
 #[test]
 fn Fn() {
-
 	Contains_All(
 		&Read_Tree(
 			"Configuration/Source/Environment/Workspace/WorkspaceProvider",
 		),
-
 		"WorkspaceProvider.rs",
-
 		&[
 			"CanonicalURIProviders",
-
 			"EditSessionIdentityProviders",
-
 			"ProvideCanonicalURI",
-
 			"CanonicalURIForTrust",
-
 			"IsResourceTrusted",
-
 			"ExtHostWorkspace$provideCanonicalUri",
-
 			"GetEditSessionIdentifier",
-
 			"MatchEditSessionIdentity",
-
 			"WillCreateEditSessionIdentity",
-
 			"AnnounceWorkspaceFolderIdentity",
-
 			"ExtHostWorkspace$getEditSessionIdentifier",
-
 			"ExtHostWorkspace$provideEditSessionIdentityMatch",
-
 			"ExtHostWorkspace$onWillCreateEditSessionIdentity",
-
 			"UnregisterCanonicalURIProvider",
-
 			"UnregisterEditSessionIdentityProvider",
-
 			"SetProviderState",
-
 			"\"registered\"",
-
 			"\"requested\"",
-
 			"\"replied\"",
-
 			"\"matched\"",
 		],
 	);
@@ -57,46 +35,29 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace",
 		),
-
 		"Track Workspace.rs",
-
 		&[
 			"\"registerCanonicalUriProvider\"",
-
 			"\"unregisterCanonicalUriProvider\"",
-
 			"\"registerEditSessionIdentityProvider\"",
-
 			"RegisterCanonicalURIProvider(",
-
 			"UnregisterCanonicalURIProvider(",
-
 			"RegisterEditSessionIdentityProvider(",
-
 			"UnregisterEditSessionIdentityProvider(",
 		],
 	);
 
 	Contains_All(
 		&Read_Tree("Configuration/Source/Environment/Interface/WindowProvider"),
-
 		"WindowProvider.rs",
-
 		&[
 			"EmitQuickPickHide",
-
 			"EmitInputBoxHide",
-
 			"QuickPickHide.AsStr()",
-
 			"InputBoxHide.AsStr()",
-
 			"\"visible\".to_string(), json!(false)",
-
 			"\"dispose\".to_string()",
-
 			"HideQuickInput",
-
 			"DisposeQuickInput",
 		],
 	);
@@ -105,22 +66,14 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels",
 		),
-
 		"MainThreadLanguageModels.rs",
-
 		&[
 			"\"startAISettingsSearch\"",
-
 			"\"cancel\"",
-
 			"\"searchID\"",
-
 			"CancelSettingsSearch::Fn",
-
 			"IsSettingsSearchCancelled::Fn",
-
 			"CancelledSettingsSearches",
-
 			"\"cancelled\": true",
 		],
 	);
@@ -129,51 +82,36 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Interface/WebviewProvider",
 		),
-
 		"WebviewProvider.rs",
-
 		&[
 			"RegisterWebviewPanelSerializer",
-
 			"Options:Options.clone()",
-
 			"\"options\": Options",
 		],
 	);
 
 	Contains_All(
 		&Read_Tree("Configuration/Source/Environment/Runtime/TerminalProvider"),
-
 		"TerminalProvider.rs",
-
 		&[
 			"VSCODE_NONCE",
-
 			"shellIntegrationNonce",
-
 			"MarkTerminalProviderPhase",
-
 			"ForgetTerminalProviderPhase",
-
 			"ClearTerminalProviderPhases",
-
 			"TerminalProviderPhasesSnapshot",
 		],
 	);
 
 	Contains_All(
 		&Read_Tree("Configuration/Source/Environment/Runtime/Terminal"),
-
 		"Terminal.rs",
-
 		&["bash.rc", "zsh.zsh", "fish.fish", "powershell.ps1"],
 	);
 
 	Contains_All(
 		&Read_Tree("Configuration/Source/Environment/Core/OrphanProvider"),
-
 		"OrphanProvider.rs",
-
 		&["Clear_On_Reconnect", "ClearTerminalProviderPhases"],
 	);
 
@@ -181,42 +119,27 @@ fn Fn() {
 		&Read(
 			"../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
 		),
-
 		"CELExposeAccessor.ts",
-
 		&[
 			"ICommentService",
-
 			"Comment: Resolve(InstantiationService, ICommentService)",
-
 			"CommentService: Resolve(InstantiationService, ICommentService)",
-
 			"IWebviewService",
-
 			"Webview: Resolve(InstantiationService, IWebviewService)",
-
 			"WebviewService: Resolve(InstantiationService, IWebviewService)",
 		],
 	);
 
 	Contains_All(
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallComments.ts"),
-
 		"InstallComments.ts",
-
 		&[
 			"__CEL_COMMENTS_SEED__",
-
 			"cel:comments:seed",
-
 			"registerCommentController",
-
 			"updateComments",
-
 			"setCurrentCommentThread",
-
 			"setActiveCommentAndThread",
-
 			"cel:comments:active-thread",
 		],
 	);
@@ -225,72 +148,45 @@ fn Fn() {
 		&Read(
 			"../Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
 		),
-
 		"InstallProgressTerminalWorkSpace.ts",
-
 		&[
 			"ShellIntegrationNonces",
-
 			"shellIntegrationNonce",
-
 			"NonceOf",
-
 			"IsTrustedNonce",
-
 			"isTrusted: IsTrustedNonce",
-
 			"registerInternalContributedProfile",
-
 			"InvokeMountainWithRetry",
-
 			"ForgetTerminalState",
 		],
 	);
 
 	Contains_All(
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts"),
-
 		"InstallEditorOperations.ts",
-
 		&[
 			"WebviewService",
-
 			"createWebviewElement",
-
 			"changeViewZones",
-
 			"addZone",
-
 			"removeZone",
-
 			"afterLineNumber",
-
 			"heightInLines",
-
 			"enableFindWidget: false",
 		],
 	);
 
 	Contains_All(
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts"),
-
 		"InstallUIRequests.ts",
-
 		&[
 			"\"sky://quickpick/hide\"",
-
 			"\"sky://input-box/hide\"",
-
 			"HandleHide",
-
 			"CloseLiveSession",
-
 			"HideSessionIDFrom",
-
 			"LiveSessions.delete",
-
 			"Target?.hide?.",
-
 			"Target?.dispose?.",
 		],
 	);
@@ -299,7 +195,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

@@ -2,8 +2,8 @@
 
 //! ## Contract
 //!
-//! - `Fn(Root) -> Result<Record::ModelRecordRow, Vec<String>>`: reads the dispatcher,
-//!   walks the `Try!`/`TryDeclining!` chain, reads each domain's
+//! - `Fn(Root) -> Result<Record::ModelRecordRow, Vec<String>>`: reads the
+//!   dispatcher, walks the `Try!`/`TryDeclining!` chain, reads each domain's
 //!   `<Name>/Matches.rs` and `<Name>/CreateEffect.rs` (plus
 //!   `<Name>/Declining.rs` when it exists), and returns the domains, findings,
 //!   registration table, stat realisations, delegate surface and input list.
@@ -13,8 +13,8 @@
 //!   `EffectClaims::Claimed_Exact`/`Matches`; the store path is declared in
 //!   `Input`.
 //! - `MUST` read the generated language-feature surface table
-//!   (`Configuration/Generated/Surface/ILanguageFeaturesService.rs`) for the provider rows and
-//!   as the `LanguageFeatures` domain's operations, and
+//!   (`Configuration/Generated/Surface/ILanguageFeaturesService.rs`) for the
+//!   provider rows and as the `LanguageFeatures` domain's operations, and
 //!   `LanguageFeatures/Matches.rs` for the registration predicate; every file
 //!   read is declared in `Input`.
 //! - Refuses a module dispatched with `TryDeclining!` that does not declare
@@ -36,14 +36,13 @@
 //!   is not compared.
 
 /// Derive the whole model from one Mountain root.
-pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 	let Dispatcher =
 		Read::Fn(&Root.join(crate::Track::Path::Dispatcher::Const))?;
 
 	let Steps = Order::Fn::Fn(&Dispatcher)?;
 
-	let mut Input:Vec<String> =
+	let mut Input: Vec<String> =
 		vec![crate::Track::Path::Dispatcher::Const.to_string()];
 
 	// The domains' `Matches` predicates delegate to the canonical effect-claim
@@ -53,14 +52,20 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 		&Root.join(crate::Track::Path::Claims::Const),
 	)
 	.map_err(|Each| {
-		vec![format!("effect claim rows ({}): {Each}", crate::Track::Path::Claims::Const)]
+		vec![format!(
+			"effect claim rows ({}): {Each}",
+			crate::Track::Path::Claims::Const
+		)]
 	})?
 	.into_iter()
-	.fold(crate::Track::Declaration::Claims::Table::ClaimsTable::new(), |mut Acc, Row| {
-		Acc.entry(Row.Domain).or_default().push((Row.Method, Row.Kind));
+	.fold(
+		crate::Track::Declaration::Claims::Table::ClaimsTable::new(),
+		|mut Acc, Row| {
+			Acc.entry(Row.Domain).or_default().push((Row.Method, Row.Kind));
 
-		Acc
-	});
+			Acc
+		},
+	);
 
 	Input.push(crate::Track::Path::Claims::Const.to_string());
 
@@ -76,32 +81,26 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 
 	Input.push(crate::Track::Path::RegistrationMatches::Const.to_string());
 
-	let mut Domain:Vec<Domain::ModelDomain> = Vec::new();
+	let mut Domain: Vec<Domain::ModelDomain> = Vec::new();
 
-	let mut Finding:Vec<Finding::ModelFinding> = Vec::new();
+	let mut Finding: Vec<Finding::ModelFinding> = Vec::new();
 
 	for (Index, Step) in Steps.iter().enumerate() {
 		let MatchesRelative = format!(
 			"{}/{}/Matches.rs",
-
 			crate::Track::Path::DomainRoot::Const,
-
 			Step.Name
 		);
 
 		let CreateEffectRelative = format!(
 			"{}/{}/CreateEffect.rs",
-
 			crate::Track::Path::DomainRoot::Const,
-
 			Step.Name
 		);
 
 		let DecliningRelative = format!(
 			"{}/{}/Declining.rs",
-
 			crate::Track::Path::DomainRoot::Const,
-
 			Step.Name
 		);
 
@@ -115,7 +114,6 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 
 		match (
 			Step.Declining,
-
 			match Root.join(&DecliningRelative).exists() {
 				true => {
 					let DecliningSource =
@@ -140,7 +138,6 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 			(false, true) => {
 				return Err(vec![format!(
 					"`{}` declares `DECLINING` but is dispatched with `Try!`",
-
 					Step.Name
 				)]);
 			},
@@ -153,7 +150,6 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 
 		let Operation = Arms::Fn(
 			&CreateEffectSource,
-
 			match Step.Name.as_str() == "LanguageFeatures" {
 				true => Some(&Registration),
 
@@ -166,7 +162,7 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 
 		let Enumeration = Enumeration::Fn(&Form);
 
-		let Unimplemented:Vec<String> = Exact::Fn::Fn(&Form)
+		let Unimplemented: Vec<String> = Exact::Fn::Fn(&Form)
 			.into_iter()
 			.filter(|Each| !Operation.iter().any(|One| One == Each))
 			.collect();
@@ -174,7 +170,7 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 		// Membership is decidable whenever the predicate was fully read, even
 		// when its accepted set cannot be listed. A prefix still rejects a name
 		// it does not cover, so a handler outside it is provably unreachable.
-		let Unclaimed:Vec<String> = match Extraction {
+		let Unclaimed: Vec<String> = match Extraction {
 			false => Vec::new(),
 
 			true => {
@@ -190,51 +186,51 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 
 		for Each in &Unimplemented {
 			Finding.push(Finding::ModelFinding {
-				Detail:format!(
+				Detail: format!(
 					"`{0}Matches` claims `{1}` but `{0}CreateEffect` has no \
 					 arm for it, so the dispatcher returns its \
 					 matched-without-handler error",
 					Step.Name, Each
 				),
 
-				Domain:Step.Name.clone(),
+				Domain: Step.Name.clone(),
 
-				Kind:"Unimplemented".to_string(),
+				Kind: "Unimplemented".to_string(),
 
-				Subject:Each.clone(),
+				Subject: Each.clone(),
 			});
 		}
 
 		for Each in &Unclaimed {
 			Finding.push(Finding::ModelFinding {
-				Detail:format!(
+				Detail: format!(
 					"`{0}CreateEffect` implements `{1}` but no form of \
 					 `{0}Matches` accepts it, so the arm is unreachable",
 					Step.Name, Each
 				),
 
-				Domain:Step.Name.clone(),
+				Domain: Step.Name.clone(),
 
-				Kind:"Unclaimed".to_string(),
+				Kind: "Unclaimed".to_string(),
 
-				Subject:Each.clone(),
+				Subject: Each.clone(),
 			});
 		}
 
 		Domain.push(Domain::ModelDomain {
-			Declining:Step.Declining,
+			Declining: Step.Declining,
 
 			Enumeration,
 
 			Extraction,
 
-			Name:Step.Name.clone(),
+			Name: Step.Name.clone(),
 
 			Operation,
 
-			Order:Index as u32,
+			Order: Index as u32,
 
-			Predicate:Form,
+			Predicate: Form,
 
 			Unclaimed,
 
@@ -247,7 +243,7 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 	// decline.
 	for Each in Reachability::Fn::Fn(&Domain) {
 		Finding.push(Finding::ModelFinding {
-			Detail:match Each.State.as_str() {
+			Detail: match Each.State.as_str() {
 				"Shadowed" => {
 					format!(
 						"`{}` implements `{}`, but `{}` claims it earlier and \
@@ -266,11 +262,11 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 				},
 			},
 
-			Domain:Each.Domain.clone(),
+			Domain: Each.Domain.clone(),
 
-			Kind:Each.State.clone(),
+			Kind: Each.State.clone(),
 
-			Subject:Each.Operation.clone(),
+			Subject: Each.Operation.clone(),
 		});
 	}
 
@@ -282,7 +278,6 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 		Matches::Fn(&RegistrationMatches, &ClaimsTable).map_err(|Each| {
 			vec![format!(
 				"{}: {Each}",
-
 				crate::Track::Path::RegistrationMatches::Const
 			)]
 		})?;
@@ -307,18 +302,18 @@ pub fn Fn(Root:&Path) -> Result<Record::ModelRecordRow, Vec<String>> {
 		match Each.Authority.as_str() {
 			"NoLocalCheckObserved" => {
 				Finding.push(Finding::ModelFinding {
-					Detail:format!(
+					Detail: format!(
 						"`{}` stats a path without consulting `PathSecurity`; \
 						 if a check applies, it is at transport admission and \
 						 not in this atom",
 						Each.Name
 					),
 
-					Domain:"FileSystem.Stat".to_string(),
+					Domain: "FileSystem.Stat".to_string(),
 
-					Kind:"NoLocalCheckObserved".to_string(),
+					Kind: "NoLocalCheckObserved".to_string(),
 
-					Subject:Each.Name.clone(),
+					Subject: Each.Name.clone(),
 				});
 			},
 

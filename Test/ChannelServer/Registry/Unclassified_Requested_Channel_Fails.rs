@@ -5,35 +5,25 @@
 /// `Requested::Gaps` reports it, while classified channels produce no gap.
 #[test]
 fn Fn() {
-
 	let Unknown = "landUnclassifiedRequestedChannel";
 
 	assert_eq!(
 		Requested::Classify(Unknown),
-
 		None,
-
 		"an unclassified requested channel must not be accepted"
 	);
 
 	assert_eq!(
 		Requested::Gaps(&[Unknown]),
-
 		vec![String::from(Unknown)],
-
 		"an unclassified requested channel must be reported as a gap"
 	);
 
-	for Name in [
-		"storage",
-
-		"extensionRecommendationNotification",
-
-		"remoteTunnel",
-	] {
+	for Name in
+		["storage", "extensionRecommendationNotification", "remoteTunnel"]
+	{
 		assert!(
 			Requested::Classify(Name).is_some(),
-
 			"generated owner classification must classify {Name}"
 		);
 	}
@@ -41,13 +31,10 @@ fn Fn() {
 	assert!(
 		Requested::Gaps(&[
 			"storage",
-
 			"extensionRecommendationNotification",
-
 			"remoteTunnel",
 		])
 		.is_empty(),
-
 		"classified requested channels must produce no gap"
 	);
 }

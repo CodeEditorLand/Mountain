@@ -13,13 +13,12 @@
 
 /// Derive the Track model and write one observation file.
 pub(super) fn Fn(
-	Root:&Path,
+	Root: &Path,
 
-	Out:&Path,
+	Out: &Path,
 
-	Upstream:Option<&Path>,
+	Upstream: Option<&Path>,
 ) -> Result<(), String> {
-
 	let Model = crate::Track::Pipeline::Derive::Fn(Root)
 		.map_err(|Each| Each.join("\n"))?;
 
@@ -32,9 +31,7 @@ pub(super) fn Fn(
 
 	println!(
 		"{}: {} bindings",
-
 		Out.display(),
-
 		Model.Provider.len() + Model.Delegate.len()
 	);
 

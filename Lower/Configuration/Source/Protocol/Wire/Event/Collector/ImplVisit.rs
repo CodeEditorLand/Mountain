@@ -1,8 +1,7 @@
 //! # Protocol::Wire::Event::Collector::ImplVisit: the syn visitor for literal .emit calls.
 
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
-
-	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
+	fn visit_expr_method_call(&mut self, Node: &'ast syn::ExprMethodCall) {
 		let Literal = match (Node.method == "emit", Node.args.first()) {
 			(true, Some(syn::Expr::Lit(Each))) => {
 				match &Each.lit {
@@ -26,6 +25,5 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 		syn::visit::visit_expr_method_call(self, Node);
 	}
 }
-
 
 use super::Struct::EventCollectorRow as Collector;

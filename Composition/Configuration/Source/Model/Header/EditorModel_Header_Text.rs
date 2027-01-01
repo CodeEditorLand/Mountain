@@ -2,4 +2,4 @@
 
 /// The documented header of the generated `EditorModel.rs`; prose lives in the
 /// sibling `EditorModel.md` asset.
-pub(crate) const Const:&str = include_str!("EditorModel.md");
+pub(crate) const Const: &str = include_str!("EditorModel.md");

@@ -3,11 +3,10 @@
 /// Collects the steps of one statement list, descending into `if` and block
 /// bodies.
 pub(crate) fn Fn(
-	Statements:&[syn::Stmt],
+	Statements: &[syn::Stmt],
 
-	Steps:&mut Vec<Step::ModelStepRow>,
+	Steps: &mut Vec<Step::ModelStepRow>,
 ) -> Result<(), Vec<String>> {
-
 	for Each in Statements {
 		match Each {
 			syn::Stmt::Macro(Value) => {
@@ -24,14 +23,13 @@ pub(crate) fn Fn(
 						Steps.push(Step::ModelStepRow {
 							Declining,
 
-							Name:Ident.to_string(),
+							Name: Ident.to_string(),
 						});
 					},
 
 					Err(Each) => {
 						return Err(vec![format!(
 							"`{}` body: {Each}",
-
 							if Declining { "TryDeclining!" } else { "Try!" }
 						)]);
 					},
@@ -48,5 +46,4 @@ pub(crate) fn Fn(
 }
 
 use crate::Track::Model::Step;
-
 use super::CollectExpr::Fn as CollectExpr;

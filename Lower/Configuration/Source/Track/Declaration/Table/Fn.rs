@@ -8,8 +8,7 @@
 /// Returns a message when the `Const` const (the `REGISTRATION` table) is
 /// missing, is not an array, has a malformed row, names a duplicate wire, or
 /// declares no row.
-pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::ModelProvider>, String> {
-
+pub fn Fn(Source: &syn::File) -> Result<Vec<Provider::ModelProvider>, String> {
 	let Array = match Constant(Source)? {
 		syn::Expr::Reference(Each) => {
 			match &*Each.expr {
@@ -24,9 +23,9 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::ModelProvider>, String> {
 		_ => return Err("`REGISTRATION` is not an array".to_string()),
 	};
 
-	let mut Rows:Vec<Provider::ModelProvider> = Vec::new();
+	let mut Rows: Vec<Provider::ModelProvider> = Vec::new();
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &Array.elems {
 		let Tuple = match Each {
@@ -61,7 +60,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::ModelProvider>, String> {
 
 		let Kind = match Parts.next() {
 			Some(syn::Expr::Path(Each)) => {
-				let Segments:Vec<String> = Each
+				let Segments: Vec<String> = Each
 					.path
 					.segments
 					.iter()
@@ -70,7 +69,8 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::ModelProvider>, String> {
 
 				match Segments.as_slice() {
 					[First, Second, Third]
-						if First == "ProviderType" && Second == "DTOProviderType" =>
+						if First == "ProviderType"
+							&& Second == "DTOProviderType" =>
 					{
 						Third.clone()
 					},
@@ -93,9 +93,9 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::ModelProvider>, String> {
 		}
 
 		Rows.push(Provider::ModelProvider {
-			Provider:Kind,
+			Provider: Kind,
 
-			Realization:"CreateProviderEffect".to_string(),
+			Realization: "CreateProviderEffect".to_string(),
 
 			Wire,
 		});
@@ -111,5 +111,4 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::ModelProvider>, String> {
 use bbtree::unsync::BBTreeSet;
 
 use super::Constant::Fn as Constant;
-
 use crate::Track::Model::Provider;

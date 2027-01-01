@@ -1,9 +1,8 @@
 //! # Track::Predicate::Exact::Fn: the method names a form provably accepts.
 
 /// The method names a form provably accepts.
-pub fn Fn(Form:&Predicate) -> Vec<String> {
-
-	let mut Candidates:Vec<String> = Vec::new();
+pub fn Fn(Form: &Predicate) -> Vec<String> {
+	let mut Candidates: Vec<String> = Vec::new();
 
 	Collect(Form, &mut Candidates);
 

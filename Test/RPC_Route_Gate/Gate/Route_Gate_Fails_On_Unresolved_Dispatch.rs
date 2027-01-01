@@ -3,12 +3,9 @@
 /// Proves an unresolved dispatch row fails and is named.
 #[test]
 fn Fn() {
-
 	let Dispatch = [Dispatch_Fn(
 		"ExtHostRPC/MainThreadAlphaShape/$a",
-
 		"MainThreadAlphaShape",
-
 		"$a",
 	)];
 
@@ -20,13 +17,12 @@ fn Fn() {
 
 	let Summary = Evaluate(
 		&Input,
-
 		&Fixture_Lookup {
-			Resolve_Dispatch:false,
+			Resolve_Dispatch: false,
 
-			Resolve_Gap:true,
+			Resolve_Gap: true,
 
-			Fail_Surface:None,
+			Fail_Surface: None,
 		},
 	);
 
@@ -40,11 +36,8 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
-	Generated::{
-		RPC::{Dispatch as Dispatch_Row, Gap},
-	},
+	Generated::RPC::{Dispatch as Dispatch_Row, Gap},
 	RPC::Gate::{
 		Contract::{
 			ExpectedGaps::Const as EXPECTED_GAPS,

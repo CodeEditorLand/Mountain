@@ -14,7 +14,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Rows = LibraryMountain::Surface::Projection::Surfaces::Rows();
@@ -37,9 +36,7 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.Generated_Rows,
-
 		Rows.len(),
-
 		"generated rows match the canonical Surface table"
 	);
 
@@ -50,10 +47,8 @@ fn Fn() {
 		.filter(|Row| Row.Body.Provider.as_str() == "Native")
 		.count();
 
-	let Relay = Rows
-		.iter()
-		.filter(|Row| Row.Body.Provider.as_str() == "Relay")
-		.count();
+	let Relay =
+		Rows.iter().filter(|Row| Row.Body.Provider.as_str() == "Relay").count();
 
 	let Discard = Rows
 		.iter()
@@ -75,9 +70,7 @@ fn Fn() {
 
 	assert_eq!(
 		Native + Relay + Discard + Passthrough,
-
 		Rows.len(),
-
 		"every Maintain surface row declares a provider"
 	);
 
@@ -85,13 +78,11 @@ fn Fn() {
 		Rows.iter().all(|Row| {
 			matches!(Row.Body.RowState.as_str(), "ProductTile" | "Override")
 		}),
-
 		"every Maintain surface row is a ProductTile or a classified Override"
 	);
 
 	assert!(
 		Rows.iter().all(|Row| !Row.Body.Tile.is_empty()),
-
 		"every Maintain surface row names its tile"
 	);
 
@@ -108,10 +99,8 @@ fn Fn() {
 	assert!(
 		Detail.contains(&format!(
 			"generated rows {} candidate 0",
-
 			Summary.Generated_Rows
 		)),
-
 		"{Detail}"
 	);
 

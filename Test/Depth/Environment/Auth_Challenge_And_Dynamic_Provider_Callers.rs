@@ -2,19 +2,13 @@
 
 #[test]
 fn Fn() {
-
 	Contains_All(
 		&Read("../Common/Configuration/Source/Contract/Authentication.rs"),
-
 		"Common Authentication.rs",
-
 		&[
 			"async fn GetSessionsFromChallenges",
-
 			"async fn CreateSessionFromChallenges",
-
 			"async fn RegisterDynamicAuthProvider",
-
 			"async fn RegisterXaaAuthProvider",
 		],
 	);
@@ -23,24 +17,15 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Language/AuthenticationProvider",
 		),
-
 		"AuthenticationProvider.rs",
-
 		&[
 			"async fn GetSessionsFromChallenges",
-
 			"async fn CreateSessionFromChallenges",
-
 			"async fn RegisterDynamicAuthProvider",
-
 			"async fn RegisterXaaAuthProvider",
-
 			"\"getSessionsFromChallenges\"",
-
 			"\"createSessionFromChallenges\"",
-
 			"\"registerDynamicAuthProvider\"",
-
 			"\"registerXaaAuthProvider\"",
 		],
 	);
@@ -49,7 +34,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

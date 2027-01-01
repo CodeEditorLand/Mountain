@@ -3,7 +3,6 @@
 /// Asserts a missing `Store::Upstream::EffectClaim` store fails the derivation.
 #[test]
 fn Fn() {
-
 	let Root = Tree("missing-effect-claims", "Try!(Shim);", false);
 
 	std::fs::remove_file(Root.join("Target/Knowledge.redb"))
@@ -17,11 +16,7 @@ fn Fn() {
 		Err(Each) => Each.join("\n"),
 	};
 
-	assert!(
-		Error.contains("effect claim"),
-
-		"unexpected error: {Error}"
-	);
+	assert!(Error.contains("effect claim"), "unexpected error: {Error}");
 }
 
 use crate::{

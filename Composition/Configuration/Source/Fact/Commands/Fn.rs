@@ -24,9 +24,8 @@
 ///
 /// Returns a message naming the store when its table cannot be read, or the
 /// renderer's refusal.
-pub fn Fn(At:&Path) -> Result<String, String> {
-
-	let mut Rows:Vec<Store::Contract::Command::Type> =
+pub fn Fn(At: &Path) -> Result<String, String> {
+	let mut Rows: Vec<Store::Contract::Command::Type> =
 		Store::Contract::Command::Read(At)
 			.map_err(|Why| format!("{}: {Why}", At.display()))?;
 

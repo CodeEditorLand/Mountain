@@ -1,8 +1,7 @@
 //! # LibraryMountain::Test::FactTable::Support::Generated_Const_Count: shared test helper
 
 /// Counts `pub const` declarations in a generated Rest file.
-pub fn Fn(File:&str) -> usize {
-
+pub fn Fn(File: &str) -> usize {
 	let Text = std::fs::read_to_string(
 		Path::new(env!("CARGO_MANIFEST_DIR"))
 			.join("Configuration")

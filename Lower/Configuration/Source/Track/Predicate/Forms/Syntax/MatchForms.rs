@@ -2,14 +2,13 @@
 
 /// The predicate forms one `match` states.
 pub(crate) fn Fn(
-	Whole:&syn::Expr,
+	Whole: &syn::Expr,
 
-	Each:&syn::ExprMatch,
+	Each: &syn::ExprMatch,
 
-	Table:&Table,
+	Table: &Table,
 ) -> Predicate {
-
-	let mut Forms:Vec<Predicate> = Vec::new();
+	let mut Forms: Vec<Predicate> = Vec::new();
 
 	for Arm in &Each.arms {
 		match matches!(&Arm.pat, syn::Pat::Guard(_)) {
@@ -58,7 +57,6 @@ use crate::Track::{
 	Declaration::Claims::Table::ClaimsTable as Table,
 	Syntax::Patterns,
 };
-
 use super::{
 	super::super::Enum::TrackPredicateType as Predicate,
 	Body::Fn as Body,

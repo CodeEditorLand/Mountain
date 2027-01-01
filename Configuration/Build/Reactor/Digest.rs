@@ -15,17 +15,16 @@
 
 /// Format tag mixed into every unit digest. Bump it whenever the manifest
 /// format or the reactor's output semantics change.
-const FORMAT:&str = "land-script-reactor/1";
+const FORMAT: &str = "land-script-reactor/1";
 
 /// The transpiler source is part of every unit digest, so an edit to the OXC
 /// pipeline or its options invalidates every cached unit without a manual
 /// version bump.
-const TRANSPILER:&str = include_str!("../Transpile.rs");
+const TRANSPILER: &str = include_str!("../Transpile.rs");
 
 /// The content digest of one script unit: format version, extension (`.ts`
 /// and `.cts` compile differently), transpiler source and source bytes.
-pub(super) fn Unit(Extension:&str, Source:&[u8]) -> String {
-
+pub(super) fn Unit(Extension: &str, Source: &[u8]) -> String {
 	let mut Input = Vec::with_capacity(Source.len() + 128);
 
 	Input.extend_from_slice(FORMAT.as_bytes());
@@ -44,4 +43,4 @@ pub(super) fn Unit(Extension:&str, Source:&[u8]) -> String {
 }
 
 /// Lower-case hex SHA-256 of `Bytes`, delegated to the shared digest owner.
-pub(super) fn Hex(Bytes:&[u8]) -> String { Hosted::Digest::Bytes::Fn(Bytes) }
+pub(super) fn Hex(Bytes: &[u8]) -> String { Hosted::Digest::Bytes::Fn(Bytes) }

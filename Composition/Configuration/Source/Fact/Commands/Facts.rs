@@ -2,4 +2,4 @@
 
 /// The shared store holding the command fact Rest publishes, relative to the
 /// Mountain root.
-pub(crate) const Const:&str = "../../Target/Knowledge.redb";
+pub(crate) const Const: &str = "../../Target/Knowledge.redb";

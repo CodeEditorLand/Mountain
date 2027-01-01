@@ -2,8 +2,7 @@
 
 /// Reads `Relative.rs` when present plus every `.rs` file under the `Relative`
 /// module directory.
-pub fn Fn(Relative:&str) -> String {
-
+pub fn Fn(Relative: &str) -> String {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(Relative);
 
 	let mut Out = String::new();

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Land = Root.join("../..");
@@ -20,7 +19,6 @@ fn Fn() {
 
 	let Sources = format!(
 		"{Dispatch}\n{}",
-
 		Handler_Sources(
 			&Root.join("Configuration/Source/IPC/WindServiceHandlers")
 		)
@@ -31,10 +29,10 @@ fn Fn() {
 	)
 	.expect("Vocabulary.rs");
 
-	let Served:BBTreeSet<&str> =
+	let Served: BBTreeSet<&str> =
 		Registry::Channels::Const.iter().map(|Row| Row.1).collect();
 
-	let Values:BBTreeMap<String, String> =
+	let Values: BBTreeMap<String, String> =
 		Vocabulary(&Vocabulary_Text).into_iter().collect();
 
 	let mut Used_Constants = BBTreeSet::new();
@@ -47,7 +45,7 @@ fn Fn() {
 		let Start = Index + Offset + Const_Marker.len();
 
 		let End = Sources[Start..]
-			.find(|Char:char| !(Char.is_ascii_alphanumeric() || Char == '_'))
+			.find(|Char: char| !(Char.is_ascii_alphanumeric() || Char == '_'))
 			.map(|Offset| Start + Offset)
 			.unwrap_or(Sources.len());
 
@@ -62,7 +60,7 @@ fn Fn() {
 
 	let mut Checked = 0usize;
 
-	let mut Unhandled:Vec<String> = Vec::new();
+	let mut Unhandled: Vec<String> = Vec::new();
 
 	for Command in Wind_Commands {
 		let Some((Prefix, Method)) = Command.split_once(':') else {
@@ -86,7 +84,6 @@ fn Fn() {
 			|| Sources.contains(&format!("\"{Method}\""))
 			|| By_Constant
 			|| (Event_Only && Prefix == "profileStorageListener"))
-
 		{
 			Unhandled.push(Command);
 		}
@@ -94,15 +91,12 @@ fn Fn() {
 
 	assert!(
 		Checked >= 280,
-
 		"only {Checked} Wind commands matched served prefixes; expected >= 280"
 	);
 
 	assert!(
 		Unhandled.is_empty(),
-
 		"Wind commands on served prefixes without a Mountain handler: {:?}",
-
 		Unhandled
 	);
 }
@@ -110,6 +104,7 @@ fn Fn() {
 use std::path::Path;
 
 use LibraryMountain::IPC::ChannelServer::Registry;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Support::{
 	Commands::Fn as Commands,
@@ -117,5 +112,3 @@ use crate::Support::{
 	Starts_With_Prefixes::Fn as Starts_With_Prefixes,
 	Vocabulary::Fn as Vocabulary,
 };
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};

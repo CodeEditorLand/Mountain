@@ -3,7 +3,6 @@
 /// Folding is deterministic, order-independent and parse-round-trippable.
 #[test]
 fn Fn() {
-
 	let First = Wiring::Topology::Graph::Fn()
 		.expect("the wiring graph folds and validates");
 
@@ -14,11 +13,13 @@ fn Fn() {
 
 	assert_eq!(
 		First.Body.Connections, Second.Body.Connections,
-
 		"connections are deterministic"
 	);
 
-	assert_eq!(First.Body.Digest, Second.Body.Digest, "digest is deterministic");
+	assert_eq!(
+		First.Body.Digest, Second.Body.Digest,
+		"digest is deterministic"
+	);
 
 	let mut Nodes = Wiring::Topology::Nodes::Fn();
 
@@ -33,22 +34,22 @@ fn Fn() {
 			.expect("reversed inputs fold and validate")
 			.Body
 			.Digest,
-
 		First.Body.Digest,
-
 		"input order does not change the digest"
 	);
 
-	let Parsed =
-		Connective::Parse::Fn(&Connective::Text::Fn(&First)).expect("canonical text parses back");
+	let Parsed = Connective::Parse::Fn(&Connective::Text::Fn(&First))
+		.expect("canonical text parses back");
 
-	assert_eq!(Parsed.Body.Digest, First.Body.Digest, "parse round-trip digest");
+	assert_eq!(
+		Parsed.Body.Digest, First.Body.Digest,
+		"parse round-trip digest"
+	);
 
 	assert_eq!(Parsed.Body.Nodes, First.Body.Nodes, "parse round-trip nodes");
 
 	assert_eq!(
 		Parsed.Body.Connections, First.Body.Connections,
-
 		"parse round-trip connections"
 	);
 }
@@ -57,9 +58,7 @@ use Compositional::Graph::{
 	Structure::{Connection, Connective},
 	Vocabulary::{Edge::VocabularyEdge as Edge, Node},
 };
-
 use Composite::Structure::Atlas::Atlas::AtlasAtlas as Atlas;
-
 use LibraryMountain::{
 	AtlasNodes,
 	ExtHostRPC::MainThreadCommandsShape::executeCommand,

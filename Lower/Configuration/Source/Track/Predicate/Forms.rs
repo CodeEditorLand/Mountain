@@ -9,10 +9,10 @@
 //!   `Not`, a `match` whose literal arms return `true` becomes `Any` of them,
 //!   and anything else becomes `Unsupported` with its source text.
 //! - `With::Fn(Expression, Table) -> Predicate::Enum::Type`: the same reader
-//!   with the generated effect-claim table. `EffectClaims::Claimed_Exact("Domain",
-//!   MethodName)` becomes `Any` of that domain's exact claims, and
-//!   `EffectClaims::Matches("Domain", MethodName)` becomes `Any` of its exact,
-//!   prefix and suffix claims in table order.
+//!   with the generated effect-claim table.
+//!   `EffectClaims::Claimed_Exact("Domain", MethodName)` becomes `Any` of that
+//!   domain's exact claims, and `EffectClaims::Matches("Domain", MethodName)`
+//!   becomes `Any` of its exact, prefix and suffix claims in table order.
 //! - `MUST` keep an unreadable condition as `Unsupported`, which evaluates to
 //!   `Unknown` (mechanism: `match`).
 //! - `MUST` treat a `Gate` claim as `Unsupported` (it accepts every method and

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Root) -> Result<Vec<Delegate::DelegationDelegate>, Vec<String>>`: reads
-//!   `RPC/Cocoon/CocoonService/Method/ImplCocoonService.rs`, finds the `impl
-//!   CocoonService` block, and returns one row per method with its request
-//!   type, response type, delegation shape and written call.
+//! - `Fn::Fn(Root) -> Result<Vec<Delegate::DelegationDelegate>, Vec<String>>`:
+//!   reads `RPC/Cocoon/CocoonService/Method/ImplCocoonService.rs`, finds the
+//!   `impl CocoonService` block, and returns one row per method with its
+//!   request type, response type, delegation shape and written call.
 //! - `Body::Shape::Fn` MUST be `Uniform` when the body is one `.await` call
 //!   passing `self` first and `request.into_inner()` last, `Dispatcher` when it
 //!   passes `request` whole, and `Special` otherwise (mechanism: `match`).

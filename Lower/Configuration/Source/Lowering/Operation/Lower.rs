@@ -2,27 +2,25 @@
 
 /// Lower one realised member.
 pub(crate) fn Fn(
-	Operation:&Operation,
+	Operation: &Operation,
 
-	Body:&[Instruction],
+	Body: &[Instruction],
 
-	Owner:&Ident,
+	Owner: &Ident,
 
-	Context:&Context<'_>,
+	Context: &Context<'_>,
 ) -> Result<Token, String> {
-
 	let Spelled = Owner.to_string();
 
 	let Name = Ident::new(
 		&Operation_Name(Operation, &Spelled, Context),
-
 		Span::call_site(),
 	);
 
 	// A type parameter is a name the source declared and the consumer emits. It
 	// is spelled as an identifier rather than looked up, because `Rust` refuses
 	// an unknown name precisely so that this one case is explicit.
-	let Generic:BBTreeSet<String> =
+	let Generic: BBTreeSet<String> =
 		Operation.TypeParameter.iter().cloned().collect();
 
 	let Generics = match Generic.is_empty() {
@@ -110,9 +108,7 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use proc_macro2::{Ident, Span, TokenStream as Token};
-
 use quote::quote;
 
 use crate::Model::Operation::{
@@ -120,7 +116,6 @@ use crate::Model::Operation::{
 	Kind::OperationKindEnum as Kind,
 	Operation::OperationOperationRow as Operation,
 };
-
 use super::{
 	super::{
 		Contract::Context::ContractContextRow as Context,

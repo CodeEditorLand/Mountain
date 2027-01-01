@@ -6,15 +6,14 @@
 ///
 /// Returns a message naming the table path when it cannot be read, or when it
 /// declares no channel wire.
-pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Path = Root.join(SOURCE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
 		return Err(vec![format!("{}: {Each}", Path.display())]);
 	}));
 
-	let mut Names:BBTreeSet<String> = BBTreeSet::new();
+	let mut Names: BBTreeSet<String> = BBTreeSet::new();
 
 	for Line in Text.lines() {
 		let At = match Line.find("=> \"") {

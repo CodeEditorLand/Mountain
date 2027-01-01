@@ -48,26 +48,24 @@ use std::{
 
 /// Relative directory (under `Base`) the embedded frontend is materialized
 /// to.
-pub const Target_Relative:&str = "Target/frontend";
+pub const Target_Relative: &str = "Target/frontend";
 
 /// One source file materialized to one destination under the frontend target.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct File {
-
 	/// Source file path (under the canonicalized source root).
-	pub Source:PathBuf,
+	pub Source: PathBuf,
 
 	/// Slash-normalized destination relative to `Base/Target/frontend`.
-	pub Destination:String,
+	pub Destination: String,
 
 	/// Source byte length observed while planning.
-	pub Bytes:u64,
+	pub Bytes: u64,
 }
 
 /// The read-only result of planning one materialization.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Plan {
-
 	/// The host embeds no frontend or `Sky/Target` is absent; the caller
 	/// does nothing.
 	Skipped(Skip),
@@ -79,7 +77,6 @@ pub enum Plan {
 /// Why planning produced no work.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Skip {
-
 	/// The typed host decision is `Tauri-Server`; it embeds nothing.
 	Server_Host,
 
@@ -90,43 +87,40 @@ pub enum Skip {
 /// A ready materialization plan.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ready {
-
 	/// `Element/Mountain`-style base directory the plan was built from.
-	pub Base:PathBuf,
+	pub Base: PathBuf,
 
 	/// `Base/Target/frontend`.
-	pub Target:PathBuf,
+	pub Target: PathBuf,
 
 	/// Every file to materialize, sorted by `Destination`.
-	pub Files:Vec<File>,
+	pub Files: Vec<File>,
 
 	/// Sum of `Files[..].Bytes`.
-	pub Total_Bytes:u64,
+	pub Total_Bytes: u64,
 
 	/// Number of distinct source roots from `Sources`.
-	pub Roots:usize,
+	pub Roots: usize,
 }
 
 /// How one file copy settled.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Copy_Outcome {
-
 	/// The destination was written from the source.
 	Copied {
 		/// Source byte length.
-		Bytes:u64,
+		Bytes: u64,
 	},
 
 	/// The destination already had the same size and modified time; it was
 	/// left untouched.
 	Skipped {
 		/// Source byte length.
-		Bytes:u64,
+		Bytes: u64,
 	},
 }
 
 impl Plan {
-
 	/// Plan one materialization from `Base` without writing anything.
 	///
 	/// # Errors
@@ -134,7 +128,7 @@ impl Plan {
 	/// Returns a refusal naming the Rest tree when `out/vs` is missing, or
 	/// the failing path when a source root cannot be canonicalized, read or
 	/// stat, or when two sources map to the same exact destination.
-	pub fn Of(Base:&Path) -> Result<Plan, String> {
+	pub fn Of(Base: &Path) -> Result<Plan, String> {
 		// Only a host that embeds the frontend gets the private
 		// `Target/frontend` copy. `Tauri-Server` embeds nothing.
 		let (Host, _EmbeddedAssets) =
@@ -160,20 +154,18 @@ impl Plan {
 			));
 		}
 
-		let Roots = crate::Tauri::Materialize_Static_Application_At::Sources(
-			Base,
-		);
+		let Roots =
+			crate::Tauri::Materialize_Static_Application_At::Sources(Base);
 
 		let Root_Count = Roots.len();
 
-		let mut Files:Vec<File> = Vec::new();
+		let mut Files: Vec<File> = Vec::new();
 
 		for (Source, Destination) in Roots {
 			let Canonical =
 				std::fs::canonicalize(&Source).map_err(|Error| {
 					format!(
 						"Static/Application: canonicalize {}: {Error}",
-
 						Source.display()
 					)
 				})?;
@@ -186,7 +178,6 @@ impl Plan {
 			let Meta = std::fs::metadata(&Canonical).map_err(|Error| {
 				format!(
 					"Static/Application: metadata {}: {Error}",
-
 					Canonical.display()
 				)
 			})?;
@@ -195,11 +186,11 @@ impl Plan {
 				Walk(&Canonical, &Prefix, &mut Files)?;
 			} else {
 				Files.push(File {
-					Source:Canonical,
+					Source: Canonical,
 
-					Destination:Prefix,
+					Destination: Prefix,
 
-					Bytes:Meta.len(),
+					Bytes: Meta.len(),
 				});
 			}
 		}
@@ -219,22 +210,21 @@ impl Plan {
 		let Total_Bytes = Files.iter().map(|Each| Each.Bytes).sum();
 
 		Ok(Plan::Ready(Ready {
-			Base:Base.to_path_buf(),
+			Base: Base.to_path_buf(),
 
-			Target:Base.join(Target_Relative),
+			Target: Base.join(Target_Relative),
 
 			Files,
 
 			Total_Bytes,
 
-			Roots:Root_Count,
+			Roots: Root_Count,
 		}))
 	}
 }
 
 /// Add every leaf file under `Dir` as `Prefix/<relative>`.
-fn Walk(Dir:&Path, Prefix:&str, Files:&mut Vec<File>) -> Result<(), String> {
-
+fn Walk(Dir: &Path, Prefix: &str, Files: &mut Vec<File>) -> Result<(), String> {
 	let Entries = std::fs::read_dir(Dir).map_err(|Error| {
 		format!("Static/Application: read {}: {Error}", Dir.display())
 	})?;
@@ -263,7 +253,7 @@ fn Walk(Dir:&Path, Prefix:&str, Files:&mut Vec<File>) -> Result<(), String> {
 				Err(_) => Meta.len(),
 			};
 
-			Files.push(File { Source:Path, Destination:Child, Bytes });
+			Files.push(File { Source: Path, Destination: Child, Bytes });
 		}
 	}
 
@@ -272,19 +262,15 @@ fn Walk(Dir:&Path, Prefix:&str, Files:&mut Vec<File>) -> Result<(), String> {
 
 /// Ensure `Dir` exists as a real directory below `Root`, replacing a stale
 /// non-directory component (file or symlink) strictly below `Root`.
-pub(crate) fn Ensure_Directory(Root:&Path, Dir:&Path) -> io::Result<()> {
-
+pub(crate) fn Ensure_Directory(Root: &Path, Dir: &Path) -> io::Result<()> {
 	std::fs::create_dir_all(Root)?;
 
 	let Relative = Dir.strip_prefix(Root).map_err(|_| {
 		io::Error::new(
 			io::ErrorKind::InvalidInput,
-
 			format!(
 				"destination {} is not below the materialization root {}",
-
 				Dir.display(),
-
 				Root.display()
 			),
 		)
@@ -342,17 +328,15 @@ pub(crate) fn Ensure_Directory(Root:&Path, Dir:&Path) -> io::Result<()> {
 /// Returns the failing path and OS error when the source cannot be read,
 /// a parent cannot be created, the copy fails, or the rename fails.
 pub(crate) fn Copy_File(
-	Source:&Path,
+	Source: &Path,
 
-	Dest:&Path,
+	Dest: &Path,
 
-	Root:&Path,
+	Root: &Path,
 ) -> io::Result<Copy_Outcome> {
-
 	let Source_Meta = std::fs::metadata(Source).map_err(|Error| {
 		io::Error::new(
 			Error.kind(),
-
 			format!("copy {}: metadata: {Error}", Source.display()),
 		)
 	})?;
@@ -366,12 +350,9 @@ pub(crate) fn Copy_File(
 			Ensure_Directory(Root, Parent).map_err(|Error| {
 				io::Error::new(
 					Error.kind(),
-
 					format!(
 						"copy {} to {}: create parent: {Error}",
-
 						Source.display(),
-
 						Dest.display()
 					),
 				)
@@ -392,7 +373,6 @@ pub(crate) fn Copy_File(
 				std::fs::remove_dir_all(Dest)?;
 			} else if Existing.len() == Bytes
 				&& Source_Modified.is_some()
-
 				&& Existing.modified().ok() == Source_Modified
 			{
 				return Ok(Copy_Outcome::Skipped { Bytes });
@@ -425,7 +405,6 @@ pub(crate) fn Copy_File(
 
 		return Err(io::Error::new(
 			Error.kind(),
-
 			format!("copy {} to {}: {Error}", Source.display(), Dest.display()),
 		));
 	}
@@ -446,7 +425,6 @@ pub(crate) fn Copy_File(
 
 					return Err(io::Error::new(
 						Remove.kind(),
-
 						format!(
 							"replace {}: rename failed: {First}; remove existing \
 							 failed: {Remove}",
@@ -464,10 +442,8 @@ pub(crate) fn Copy_File(
 
 					Err(io::Error::new(
 						Second.kind(),
-
 						format!(
 							"replace {}: rename failed: {First}; retry: {Second}",
-
 							Dest.display()
 						),
 					))
@@ -479,9 +455,8 @@ pub(crate) fn Copy_File(
 
 /// A collision-free temporary sibling beside `At` (the
 /// `Hosted::File::WriteAtomic` scheme), unique across threads and processes.
-fn Temp_Sibling(At:&Path) -> PathBuf {
-
-	static NEXT:AtomicU64 = AtomicU64::new(0);
+fn Temp_Sibling(At: &Path) -> PathBuf {
+	static NEXT: AtomicU64 = AtomicU64::new(0);
 
 	let Name = At
 		.file_name()
@@ -497,7 +472,7 @@ fn Temp_Sibling(At:&Path) -> PathBuf {
 mod Tests {
 	use super::{Copy_File, Copy_Outcome};
 
-	fn Sandbox(Name:&str) -> std::path::PathBuf {
+	fn Sandbox(Name: &str) -> std::path::PathBuf {
 		let Root = std::env::temp_dir()
 			.join(format!("land-asset-plan-{Name}-{}", std::process::id()));
 
@@ -522,8 +497,7 @@ mod Tests {
 
 		assert_eq!(
 			Copy_File(&Source, &Dest, &Target).expect("first copy"),
-
-			Copy_Outcome::Copied { Bytes:3 }
+			Copy_Outcome::Copied { Bytes: 3 }
 		);
 
 		assert_eq!(std::fs::read_to_string(&Dest).expect("dest"), "one");
@@ -538,20 +512,17 @@ mod Tests {
 
 		assert_eq!(
 			Copy_File(&Source, &Dest, &Target).expect("second copy"),
-
-			Copy_Outcome::Skipped { Bytes:3 }
+			Copy_Outcome::Skipped { Bytes: 3 }
 		);
 
 		assert_eq!(
 			std::fs::metadata(&Dest).expect("dst").modified().expect("mtime"),
-
 			Dest_Mtime,
-
 			"unchanged file keeps its mtime"
 		);
 
 		// No temporary sibling is left behind in the destination directory.
-		let Leftovers:Vec<String> =
+		let Leftovers: Vec<String> =
 			std::fs::read_dir(Dest.parent().expect("parent"))
 				.expect("read parent")
 				.flatten()
@@ -566,8 +537,7 @@ mod Tests {
 
 		assert_eq!(
 			Copy_File(&Source, &Dest, &Target).expect("third copy"),
-
-			Copy_Outcome::Copied { Bytes:10 }
+			Copy_Outcome::Copied { Bytes: 10 }
 		);
 
 		assert_eq!(std::fs::read_to_string(&Dest).expect("dest"), "two-longer");
@@ -599,7 +569,6 @@ mod Tests {
 
 		assert_eq!(
 			std::fs::read_to_string(&Dir_Dest).expect("file copied"),
-
 			"file"
 		);
 
@@ -614,7 +583,6 @@ mod Tests {
 
 		assert_eq!(
 			std::fs::read_to_string(&Nested).expect("nested copied"),
-
 			"file"
 		);
 

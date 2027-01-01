@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let R23 = Resolution::From_Pairs::Fn(&[("LandRoute", "WorkerBrowser")])
 		.expect("worker browser route");
 
@@ -12,19 +11,23 @@ fn Fn() {
 
 	assert_eq!(R23.Workbench, Workbench::Enum::DimensionWorkbench::Bundled);
 
-	assert_eq!(R23.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::WebWorker);
+	assert_eq!(
+		R23.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::WebWorker
+	);
 
-	assert_eq!(R23.Transport, Transport::Enum::DimensionTransportEnum::WebSocketDirect);
+	assert_eq!(
+		R23.Transport,
+		Transport::Enum::DimensionTransportEnum::WebSocketDirect
+	);
 
 	assert_eq!(
 		R23.Compile,
-
 		vec!["Static".to_string(), "ExtensionHostWorker".to_string()]
 	);
 
 	assert!(
 		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&R23),
-
 		"R23/R40 has no Node sidecar (offline/PWA browser workbench)"
 	);
 
@@ -32,7 +35,6 @@ fn Fn() {
 
 	assert!(
 		!Route::Branch::Predicate::Opens_Window::Fn(&R23),
-
 		"Browser shell never builds a Tauri window"
 	);
 
@@ -40,7 +42,6 @@ fn Fn() {
 
 	assert_eq!(
 		Route::URL::Initial_URL::Fn(&R23, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 }

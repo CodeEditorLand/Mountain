@@ -2,8 +2,7 @@
 
 /// Parses `pub const Name:&str = "value";` rows from `Text` (allowing line
 /// breaks between `=` and the string literal).
-pub fn Fn(Text:&str) -> Vec<(String, String)> {
-
+pub fn Fn(Text: &str) -> Vec<(String, String)> {
 	let mut Out = Vec::new();
 
 	let Marker = "pub const ";
@@ -61,4 +60,3 @@ use crate::Support::{
 	Handler_Sources::Fn as Handler_Sources,
 	Starts_With_Prefixes::Fn as Starts_With_Prefixes,
 };
-

@@ -14,12 +14,10 @@
 /// Panics when no Tauri `Host_Entry` places `extensions.manifest.json` or when
 /// the manifest file does not exist at its resolved path.
 pub(crate) fn Fn() {
-
 	let Rows = Common::Bundle::ResourceTable::Collect::From_Host("Tauri").Rows;
 
 	let Some(Row) =
 		Rows.iter().find(|Each| Each.Destination == "extensions.manifest.json")
-
 	else {
 		panic!(
 			"no Tauri Host_Entry places extensions.manifest.json in the \
@@ -27,9 +25,8 @@ pub(crate) fn Fn() {
 		);
 	};
 
-	let Manifest = std::path::PathBuf::from(
-		Common::Bundle::ResourceKey::Fn(&Row.Source),
-	);
+	let Manifest =
+		std::path::PathBuf::from(Common::Bundle::ResourceKey::Fn(&Row.Source));
 
 	if !Manifest.exists() {
 		panic!(

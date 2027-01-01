@@ -2,12 +2,11 @@
 
 /// The wire a `Store::Foundation::Vocabulary::IPC::<Name>` path resolves to.
 pub(crate) fn Fn(
-	Path:&syn::Path,
+	Path: &syn::Path,
 
-	Vocabulary:&BBTreeMap<String, String>,
+	Vocabulary: &BBTreeMap<String, String>,
 ) -> Option<String> {
-
-	let Segments:Vec<String> =
+	let Segments: Vec<String> =
 		Path.segments.iter().map(|Each| Each.ident.to_string()).collect();
 
 	if Segments.len() < 5 {

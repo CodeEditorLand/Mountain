@@ -1,8 +1,7 @@
 //! # Protocol::Wire::Dispatch::Read::VocabularyAt: read the IPC module's string constants.
 
 /// Read the `IPC` module's string constants from `Vocabulary.rs`.
-pub(crate) fn Fn(Path:&Path) -> BBTreeMap<String, String> {
-
+pub(crate) fn Fn(Path: &Path) -> BBTreeMap<String, String> {
 	let Ok(Source) = std::fs::read_to_string(Path) else {
 		return BBTreeMap::new();
 	};

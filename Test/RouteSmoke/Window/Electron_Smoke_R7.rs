@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let R7 = Resolution::From_Pairs::Fn(&[("LandRoute", "Electron")])
 		.expect("electron route");
 
@@ -12,9 +11,15 @@ fn Fn() {
 
 	assert_eq!(R7.Workbench, Workbench::Enum::DimensionWorkbench::Desktop);
 
-	assert_eq!(R7.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::ServerNode);
+	assert_eq!(
+		R7.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::ServerNode
+	);
 
-	assert_eq!(R7.Transport, Transport::Enum::DimensionTransportEnum::ElectronIPC);
+	assert_eq!(
+		R7.Transport,
+		Transport::Enum::DimensionTransportEnum::ElectronIPC
+	);
 
 	assert_eq!(R7.Compile, vec!["Desktop".to_string()]);
 
@@ -26,7 +31,6 @@ fn Fn() {
 
 	assert!(
 		!Route::Branch::Predicate::Opens_Window::Fn(&R7),
-
 		"legacy Electron shell is not a Tauri window"
 	);
 

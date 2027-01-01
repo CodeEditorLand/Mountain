@@ -2,16 +2,13 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		NewInstall_Tile::Effect::Resolve::Fn("[]").expect("empty args"),
-
 		"false"
 	);
 
 	assert_eq!(
 		NewInstall_Tile::Effect::Resolve::Fn("{}").expect("object args"),
-
 		"false"
 	);
 
@@ -23,19 +20,16 @@ fn Fn() {
 
 	assert_eq!(
 		NewInstall_Tile::Contract::TILE::Const,
-
 		"Mountain/VSCodeAPI/env/isNewAppInstall"
 	);
 
 	assert_eq!(
 		NewInstall_Tile::Contract::SURFACE::Const,
-
 		"VSCodeAPI/env/isNewAppInstall"
 	);
 
 	assert_eq!(
 		NewInstall_Tile::Struct::SURFACE,
-
 		"VSCodeAPI/env/isNewAppInstall"
 	);
 
@@ -48,7 +42,8 @@ fn Fn() {
 		"2024-01-01T00:00:00.000Z"
 	);
 
-	let Root = TestSupport::Scratch::Dir::Fn("mountain-new-install-cohort", "tree");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("mountain-new-install-cohort", "tree");
 
 	assert!(
 		LibraryMountain::ProcessManagement::InitializationData::Identity::IsNewAppInstallAt::Fn(
@@ -80,7 +75,6 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Surface::Projection::Contract::Surface,

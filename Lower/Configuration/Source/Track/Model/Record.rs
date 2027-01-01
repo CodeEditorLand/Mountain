@@ -23,28 +23,29 @@
 /// One derived Track model.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelRecordRow {
-
 	/// The domains, in dispatch order.
-	pub Domain:Vec<Domain::ModelDomain>,
+	pub Domain: Vec<Domain::ModelDomain>,
 
 	/// The registration table, in source order.
-	pub Provider:Vec<Provider::ModelProvider>,
+	pub Provider: Vec<Provider::ModelProvider>,
 
 	/// The disagreements the derivation could prove.
-	pub Finding:Vec<Finding::ModelFinding>,
+	pub Finding: Vec<Finding::ModelFinding>,
 
 	/// The realisations of `FileSystem.Stat`, one per realisation source.
-	pub Realization:Vec<crate::Protocol::Delegation::Realization::DelegationRealization>,
+	pub Realization:
+		Vec<crate::Protocol::Delegation::Realization::DelegationRealization>,
 
 	/// The delegation surface of the Cocoon service.
-	pub Delegate:Vec<crate::Protocol::Delegation::Delegate::DelegationDelegate>,
+	pub Delegate:
+		Vec<crate::Protocol::Delegation::Delegate::DelegationDelegate>,
 
 	/// Every file the derivation read, relative to Mountain's root.
 	///
 	/// The build script turns this into `cargo:rerun-if-changed` directives. A
 	/// derivation that reads a file it does not declare is a stale model
 	/// waiting for a rebuild that never comes.
-	pub Input:Vec<String>,
+	pub Input: Vec<String>,
 }
 
 use super::{Domain, Finding, Provider};

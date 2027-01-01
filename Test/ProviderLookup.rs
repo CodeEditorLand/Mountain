@@ -7,9 +7,9 @@
 //!   `ProviderType` through the generated feature map, prefer the authored
 //!   `SurfaceDescriptor` `Override` row under `Surface_Override` (the
 //!   registration row is `Discard`, so it acknowledges without relaying),
-//!   proves a `Native` effective classification is a manual Mountain tile
-//!   with no fabricated `SurfaceNative` replay row (`Handle` dispatches the
-//!   manual tile), and return `None` for an unmapped variant.
+//!   proves a `Native` effective classification is a manual Mountain tile with
+//!   no fabricated `SurfaceNative` replay row (`Handle` dispatches the manual
+//!   tile), and return `None` for an unmapped variant.
 //! - `Relay_Override_Dispatches_Through_Relay`: asserts a `Relay` override
 //!   dispatches through the generic Cocoon relay.
 //! - `SchemaSymbolsResolveThroughGeneratedTableAndOverrides`: asserts every

@@ -84,12 +84,12 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   authenticated by the per-session `VINE_AUTH_TOKEN` in the `x-vine-auth-token`
   metadata key, optionally TLS-wrapped through `MOUNTAIN_ENABLE_TLS`, and
   accepts binary gRPC-Web over HTTP/1.1 through `gRPCWebLayer`.
-- **[Cocoon][Cocoon] 🦋.**
+- **[`Cocoon`][Cocoon] 🦋.**
   `Configuration/Source/ProcessManagement/CocoonManagement` resolves
-  `Target/Bootstrap/Implementation/Cocoon/Main.js` in the [Cocoon][Cocoon] 🦋
+  `Target/Bootstrap/Implementation/Cocoon/Main.js` in the [`Cocoon`][Cocoon] 🦋
   element, writes `CocoonInitData.json` under the application data directory,
   passes its path as `LAND_INIT_DATA_FILE` and spawns the Node sidecar with a
-  built environment map. [Cocoon][Cocoon] 🦋's default hosting path is
+  built environment map. [`Cocoon`][Cocoon] 🦋's default hosting path is
   single-process, hosting the vanilla VS Code extension host compiled by
   [`Rest`][Rest] ⛱️; the Child, Worker and Stdio hosting variants remain
   available for opt-in configurations. On the default path it self-handshakes
@@ -99,7 +99,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   default terminal profile and status-bar entries across the handshake window. A
   health monitor polls every 5 seconds and restarts on crash within a budget of
   5 attempts per 300 seconds.
-- **[Air][Air] 🪁.** `Configuration/Source/Binary/Service/AirStart` spawns
+- **[`Air`][Air] 🪁.** `Configuration/Source/Binary/Service/AirStart` spawns
   [`Air`][Air] 🪁 behind the `AirIntegration` feature, connects as `air-main` to
   `[::1]:50053`, drains its output and continues without it on any failure.
 - **Telemetry.** OTLP-only and dev-opt-in. The Land root `.env.Land.Telemetry`
@@ -224,7 +224,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 | Document                                  | Contents                                                                                                                                                                                                                |
 | :---------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Architecture.md][Architecture]           | Overview, lifecycle, module map, state, providers, Tauri commands, [Vine][Vine] 🌿, sidecars, IPC, telemetry, extension management and shim compatibility                                                               |
-| [DeepDive.md][DeepDive]                   | Runtime and dispatch, state persistence, [Vine][Vine] 🌿 details, [Cocoon][Cocoon] 🦋 and [Air][Air] 🪁, initialization data, IPC handlers, encryption, extension cache, telemetry, security and development guidelines |
+| [DeepDive.md][DeepDive]                   | Runtime and dispatch, state persistence, [Vine][Vine] 🌿 details, [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁, initialization data, IPC handlers, encryption, extension cache, telemetry, security and development guidelines |
 | [NamingConventions.md][NamingConventions] | PascalCase patterns, leaf item names, provider and DTO naming, handler naming, module layout, exceptions and checks                                                                                                     |
 
 ---

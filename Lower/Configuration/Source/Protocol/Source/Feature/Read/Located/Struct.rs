@@ -2,12 +2,11 @@
 
 /// The undeclared features a walk collects, with their locations.
 pub(crate) struct ReadLocated<'a> {
+	pub(crate) Declared: &'a BBTreeSet<String>,
 
-	pub(crate) Declared:&'a BBTreeSet<String>,
+	pub(crate) Source: &'a str,
 
-	pub(crate) Source:&'a str,
-
-	pub(crate) Out:&'a mut Vec<Row>,
+	pub(crate) Out: &'a mut Vec<Row>,
 }
 
 use bbtree::unsync::BBTreeSet;

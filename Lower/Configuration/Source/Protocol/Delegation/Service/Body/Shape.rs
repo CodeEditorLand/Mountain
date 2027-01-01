@@ -7,8 +7,7 @@
 /// is `request.into_inner()`. The two dispatchers pass the `Request` wrapper
 /// itself. Anything else - an extra statement, a different call shape - is
 /// `Special`, because a generator cannot assume it.
-pub(crate) fn Fn(Body:&syn::Block) -> (String, String) {
-
+pub(crate) fn Fn(Body: &syn::Block) -> (String, String) {
 	let Special = (String::from("Special"), Written(Body));
 
 	let [Statement] = Body.stmts.as_slice() else {
@@ -47,7 +46,7 @@ pub(crate) fn Fn(Body:&syn::Block) -> (String, String) {
 		_ => false,
 	};
 
-	let Request = |Expression:&syn::Expr| {
+	let Request = |Expression: &syn::Expr| {
 		match Expression {
 			syn::Expr::Path(Each) => Each.path.is_ident("request"),
 
@@ -64,7 +63,6 @@ pub(crate) fn Fn(Body:&syn::Block) -> (String, String) {
 			};
 
 			match (Each.method == "into_inner", Each.args.is_empty(), Consumes)
-
 			{
 				(true, true, true) => (String::from("Uniform"), Written),
 

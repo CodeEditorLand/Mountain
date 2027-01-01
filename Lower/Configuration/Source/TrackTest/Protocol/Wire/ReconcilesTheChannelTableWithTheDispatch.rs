@@ -19,14 +19,10 @@
 /// two non-empty tables.
 #[test]
 fn Fn() {
-
 	let (Declared, Dispatched, Undispatched) = M!(Take_Ok(
 		crate::Protocol::Wire::Channel::Missing::Fn(&Root()),
-
 		Each,
-
 		Each,
-
 		{ panic!("the channel sets must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -36,7 +32,7 @@ fn Fn() {
 
 	assert!(!Undispatched.is_empty());
 
-	let Dispatched_Set:bbtree::unsync::BBTreeSet<&str> =
+	let Dispatched_Set: bbtree::unsync::BBTreeSet<&str> =
 		Dispatched.iter().map(String::as_str).collect();
 
 	for Each in &Undispatched {
@@ -44,7 +40,6 @@ fn Fn() {
 
 		assert!(
 			!Dispatched_Set.contains(Each.as_str()),
-
 			"{Each} cannot be both dispatch-only and undispatched"
 		);
 	}

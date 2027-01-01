@@ -1,34 +1,33 @@
 //! # LibraryMountain::Test::FeatureGates::Features::Reactor_Features_Gate_Code_Or_Are_Build_Only: Reactor_Features_Gate_Code_Or_Are_Build_Only
 
 /// Reactor features that intentionally gate only the build script.
-const BUILD_ONLY:&[&str] = &["ReactorBuild"];
+const BUILD_ONLY: &[&str] = &["ReactorBuild"];
 
 /// Umbrella feature that enables the others and gates no code directly.
-const UMBRELLA:&str = "ReactorBackend";
+const UMBRELLA: &str = "ReactorBackend";
 
 #[test]
 fn Fn() {
-
 	let Table = Reactor_Table();
 
 	let Counts = Cfg_Features();
 
 	let Build_Tree = Read_Tree("Configuration/Build");
 
-	let Reactor:BBTreeSet<String> = Table
+	let Reactor: BBTreeSet<String> = Table
 		.Keys
 		.iter()
 		.filter(|Name| Name.starts_with("Reactor"))
 		.cloned()
 		.collect();
 
-	let mut Unwired:Vec<String> = Vec::new();
+	let mut Unwired: Vec<String> = Vec::new();
 
-	let mut Build_Only_Missing:Vec<String> = Vec::new();
+	let mut Build_Only_Missing: Vec<String> = Vec::new();
 
-	let mut Now_Runtime:Vec<String> = Vec::new();
+	let mut Now_Runtime: Vec<String> = Vec::new();
 
-	let mut Dep_Token:Vec<String> = Vec::new();
+	let mut Dep_Token: Vec<String> = Vec::new();
 
 	let Manifest = fs::read_to_string(
 		Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"),
@@ -43,7 +42,6 @@ fn Fn() {
 	assert!(
 		Reactor_Dependency.contains("workspace = true")
 			&& !Reactor_Dependency.contains("optional = true"),
-
 		"the Reactor crate must be an unconditional dependency so shared \
 		 owners such as `Reactor::Ring` compile in default builds: {Reactor_Dependency}"
 	);
@@ -76,7 +74,6 @@ fn Fn() {
 
 	assert!(
 		Unwired.is_empty(),
-
 		"Reactor* features declared in Cargo.toml but gating no \
 		 `cfg(feature = ...)` site in Configuration/Source: {:?}. Wire the \
 		 feature behind its gate or remove it from Cargo.toml and \
@@ -86,32 +83,31 @@ fn Fn() {
 
 	assert!(
 		Build_Only_Missing.is_empty(),
-
 		"build-only Reactor features with no cfg site in Configuration/Build: {:?}",
-
 		Build_Only_Missing
 	);
 
 	assert!(
 		Now_Runtime.is_empty(),
-
 		"build-only allowlist entries that now gate runtime code (remove them from BUILD_ONLY): {:?}",
-
 		Now_Runtime
 	);
 
 	assert!(
 		Dep_Token.is_empty(),
-
 		"Reactor* features that still name `dep:Reactor` after the dependency \
 		 became unconditional: {:?}",
 		Dep_Token
 	);
 }
 
-use std::{fs, path::{Path, PathBuf}};
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
 
 use LibraryMountain::Generated_Transport;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Support::{
 	Cfg_Features::Fn as Cfg_Features,
@@ -122,5 +118,3 @@ use crate::Support::{
 	Rust_Files::Fn as Rust_Files,
 	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
 };
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};

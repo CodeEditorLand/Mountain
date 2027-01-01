@@ -18,44 +18,44 @@
 /// Asserts the stat realisations are distinct, closed and well-formed.
 #[test]
 fn Fn() {
-
 	let Model = Model();
 
 	assert!(!Model.Realization.is_empty());
 
-	let mut Names:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+	let mut Names: bbtree::unsync::BBTreeSet<&str> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for Each in &Model.Realization {
 		assert!(!Each.Name.is_empty());
 
 		assert!(!Each.Representation.is_empty());
 
-		assert!(Names.insert(Each.Name.as_str()), "duplicate realisation {}", Each.Name);
+		assert!(
+			Names.insert(Each.Name.as_str()),
+			"duplicate realisation {}",
+			Each.Name
+		);
 
 		assert!(
 			matches!(
 				Each.Link.as_str(),
-
-				"InspectLink" | "FollowTarget" | "FollowAndIdentifyLink" | "Delegated"
+				"InspectLink"
+					| "FollowTarget"
+					| "FollowAndIdentifyLink"
+					| "Delegated"
 			),
-
 			"unknown link policy: {}",
-
 			Each.Link
 		);
 
 		assert!(
 			matches!(
 				Each.Authority.as_str(),
-
 				"NoLocalCheckObserved" | "CheckObserved" | "Delegated"
 			),
-
 			"unknown authority check: {}",
-
 			Each.Authority
 		);
-
 	}
 }
 

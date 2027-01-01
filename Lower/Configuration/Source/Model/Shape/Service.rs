@@ -3,12 +3,11 @@
 /// One service identity.
 #[derive(Deserialize)]
 pub(crate) struct ShapeService {
-
 	/// The identity string the dependency graph looks up.
-	pub(crate) Identity:String,
+	pub(crate) Identity: String,
 
 	/// The contract the decorator was parameterised with.
-	pub(crate) Contract:String,
+	pub(crate) Contract: String,
 }
 
 use serde::Deserialize;

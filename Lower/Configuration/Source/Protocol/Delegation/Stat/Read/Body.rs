@@ -2,11 +2,10 @@
 
 /// Every path segment named in one function body.
 pub(crate) fn Fn(
-	Source:&syn::File,
+	Source: &syn::File,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	match crate::Track::Syntax::Function::Fn(Source, Name) {
 		Some(Each) => Ok(Names(&Each.block)),
 

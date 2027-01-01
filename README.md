@@ -151,7 +151,7 @@ writes into `Configuration/Generated/Rest/`.
    [`Cocoon`][Cocoon] 🦋 (`Node.js`) extension host sidecar and the optional
    [`Air`][Air] 🪁 daemon. [`Cocoon`][Cocoon] 🦋 connects to
    [Mountain][Mountain] ⛰️'s [`Vine`][Vine] 🌿 server on `127.0.0.1:50051`;
-   [Mountain][Mountain] ⛰️ connects to [Cocoon][Cocoon] 🦋's own gRPC server on
+   [Mountain][Mountain] ⛰️ connects to [`Cocoon`][Cocoon] 🦋's own gRPC server on
    `127.0.0.1:50052` as `cocoon-main`, and to [`Air`][Air] 🪁 on `[::1]:50053`
    as `air-main`.
 4. **Power the User Interface** - Serve as the backend for the [`Wind`][Wind] 🍃
@@ -200,7 +200,7 @@ writes into `Configuration/Generated/Rest/`.
     HTTP/1.1 (the text variant is refused with 415). [`Cocoon`][Cocoon] 🦋
     connects to [Mountain][Mountain] ⛰️ on `127.0.0.1:50051`
     (`MOUNTAIN_GRPC_PORT`); [Mountain][Mountain] ⛰️ connects to
-    [Cocoon][Cocoon] 🦋's own gRPC server on `127.0.0.1:50052`
+    [`Cocoon`][Cocoon] 🦋's own gRPC server on `127.0.0.1:50052`
     (`NetworkCocoonPort`) as `cocoon-main`, and to [`Air`][Air] 🪁 on
     `[::1]:50053` as `air-main`.
 
@@ -278,7 +278,7 @@ writes into `Configuration/Generated/Rest/`.
     (above 4 KiB), migrates a `$land.schemaVersion` marker, supports per-key
     TTL, binary values, atomic batch transactions, and extension sync-key
     registration/export (local only: [Mountain][Mountain] ⛰️ has no
-    [Air][Air] 🪁 transport for the payload). The shutdown save path flushes
+    [`Air`][Air] 🪁 transport for the payload). The shutdown save path flushes
     both debouncers. The storage handlers
     (`Configuration/Source/IPC/WindServiceHandlers/Editor/Storage/Operations`)
     keep the scope split (`StorageGet`/`StorageSet` workspace,
@@ -316,7 +316,7 @@ writes into `Configuration/Generated/Rest/`.
     `sky://notebook/kernel-registered|updated|removed|affinity`;
     `EnvironmentProvider::ResolveLanguage`/`ResolveURIScheme` feed
     `InitializationData`; `TerminalProvider` sends `$acceptDefaultProfile` at
-    [Cocoon][Cocoon] 🦋 connect (`SendDefaultProfileAtInit`);
+    [`Cocoon`][Cocoon] 🦋 connect (`SendDefaultProfileAtInit`);
     `Providers::AsExternalUri` returns the shared `Components` reply and opens
     tunnels on demand; SCM provider, group and resource state is owned by the
     stock renderer `MainThreadSCM` (Mountain keeps no SCM mirror:
@@ -348,7 +348,7 @@ writes into `Configuration/Generated/Rest/`.
     ext-host frames), [`Sky`][Sky] 🌌 installs no chat bridge, and
     [Mountain][Mountain] ⛰️ keeps no chat family or chat/LM contract provider.
     The stock workbench reads its own services and calls back into the extension
-    host through [Cocoon][Cocoon] 🦋 reverse routes (`ExtHostChatAgents2$*`,
+    host through [`Cocoon`][Cocoon] 🦋 reverse routes (`ExtHostChatAgents2$*`,
     `ExtHostChatProvider$*`, `ExtHostLanguageModelTools$*`, ...), with
     `sky://aiSettingsSearch/*` the one LM family that has a live [`Sky`][Sky] 🌌
     listener. Land ships no chat model backend or `defaultChatAgent`, so the
@@ -367,7 +367,7 @@ writes into `Configuration/Generated/Rest/`.
     Show/Hide/Quit menu, tooltip and click handlers;
     `Configuration/Source/Shim/NativeBus` delegates `dialog:showOpenDialog`,
     `dialog:showSaveDialog` and `dialog:showMessageBox` to the native dialog
-    implementation; [Mountain][Mountain] ⛰️ and [Air][Air] 🪁 adopt
+    implementation; [Mountain][Mountain] ⛰️ and [`Air`][Air] 🪁 adopt
     [Vine][Vine] 🌿's `ConnectionLimit` (bounded accept stream,
     `MaxConnections`, `ConnectionTimeout`) for their gRPC servers.
 
@@ -378,7 +378,7 @@ writes into `Configuration/Generated/Rest/`.
     automatic restart. [`Air`][Air] 🪁 is an optional dependency: it compiles in
     only behind the `AirIntegration` feature (`AirIntegration = ["dep:Air"]`).
     `Spawn=0` or `Spawn=false` skips the sidecar, and every failure path leaves
-    the workbench running without [Air][Air] 🪁.
+    the workbench running without [`Air`][Air] 🪁.
 
 - **Work-Stealing Execution.**
 
@@ -410,7 +410,7 @@ writes into `Configuration/Generated/Rest/`.
     build; `--no-default-features` builds omit them and fall back to the
     unconditional manual tiles plus `Relay`.
 
-- **[Cocoon][Cocoon] 🦋 Bridges.**
+- **[`Cocoon`][Cocoon] 🦋 Bridges.**
 
     `Vine.CocoonService/ProcessMountainRequest` is dispatched by
     `Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Dispatcher.rs`:
@@ -434,8 +434,8 @@ writes into `Configuration/Generated/Rest/`.
     `Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs`
     writes `CocoonInitData.json` (workspace folders, extensions, environment
     paths and `landConfiguration` carrying configuration data/keys) and passes
-    its path to [Cocoon][Cocoon] 🦋 as `LAND_INIT_DATA_FILE`.
-    [Cocoon][Cocoon] 🦋's default hosting path is a single-process `Node.js`
+    its path to [`Cocoon`][Cocoon] 🦋 as `LAND_INIT_DATA_FILE`.
+    [`Cocoon`][Cocoon] 🦋's default hosting path is a single-process `Node.js`
     host of the vanilla `extensionHostProcess.js` compiled by [`Rest`][Rest] ⛱️;
     the `CocoonChild` (`LAND_EXTHOST_CHILD=1`), `WebWorker` and `Stdio` hosting
     variants remain available for opt-in configurations.
@@ -656,7 +656,7 @@ graph LR
 | Tile                        | `Configuration/Source/Tile.rs`                  | Manual tile registry (`Registry::Tiles::Const`, `Registry::Known::Fn`, `Handle`, `Evidence_Of`, `Evidence_Errors`, `Path_Errors`) over the manual tiles in `VSCodeAPI/` and `ExtHostRPC/`; `RPC::Family` serves every `ExtHostRPC/...` surface.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | TileSet                     | `Configuration/Source/TileSet.rs`               | Generic surface layer rows (`TileSet`, `Manual`, `RPC`, `Override`, `Generated`, `Contains`, `Find`, `Each`, `Layer`, `First`); preserves manual → RPC family → Override → Generated precedence.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | FactTable                   | `Configuration/Source/FactTable.rs`             | Generic Rest-fact row sets (`FactTable` markers for `AgentDirectories`, `Constants`, `TauriConfig`, `Lifecycle`, `EffectClaims`, `Freezes`, `Commands`, `Environment`, `Terminals`; `Rows`, `Walk`, `Find`, `Contains`, `Count`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Relay                       | `Configuration/Source/Relay.rs`                 | Generic `Passthrough` relay tile: forwards a generated `Passthrough` row to [Cocoon][Cocoon] 🦋 over [Vine][Vine] 🌿, applied after Override and Generated `Native` replay.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Relay                       | `Configuration/Source/Relay.rs`                 | Generic `Passthrough` relay tile: forwards a generated `Passthrough` row to [`Cocoon`][Cocoon] 🦋 over [Vine][Vine] 🌿, applied after Override and Generated `Native` replay.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Boundary                    | `Configuration/Source/Boundary.rs`              | Product-plane boundary gate: forbidden research keys/deps/files/ledgers, silent nulls, Maintain Codegen Surface generated rows non-empty and 0 legacy candidate rows, Product plane declared.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Editor                      | `Configuration/Source/Editor.rs`                | Native editor primitives realised from the generated `Configuration/Generated/Rest/EditorModel.rs`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | LandFixTier                 | `Configuration/Source/LandFixTier.rs`           | Boot tier banner listing every tier key the build discovered (baked `OUT_DIR/EnvironmentSnapshot.rs` table bound through `Hosted::Environment::Baked::Snapshot`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -828,7 +828,7 @@ crate and a key component in the [`Land`][Land] 🏞️ monorepo. It depends o
 | [**Water**][Water] 💧       | Retired from generation: Maintain writes `Configuration/Generated/Surface/` and the override table in `Configuration/Override/Surface/`, compiled behind `Surface_Generated` / `Surface_Override`.                                                                                                                                                           |
 | [**Sky**][Sky] 🌌           | Hosts the [`Sky`][Sky] WebView; `tauri.conf.prod.json` points `frontendDist` at `../Sky/Target`, and the localhost plugin resolves `index.html` and `Static/Application/*`.                                                                                                                                                                                    |
 | [**Wind**][Wind] 🍃         | Served through `tauri::invoke` commands and `sky://` events from `Configuration/Source/IPC/SkyEmit.rs`.                                                                                                                                                                                                                                                      |
-| [**Cocoon**][Cocoon] 🦋     | Launched as the extension host sidecar (`Binary/node` as `externalBin`), hosting the vanilla extension host compiled by [`Rest`][Rest] ⛱️ and talking `gRPC` on loopback (`127.0.0.1:50051` [Mountain][Mountain] ⛰️ / `127.0.0.1:50052` [Cocoon][Cocoon]).                                                                                                   |
+| [**Cocoon**][Cocoon] 🦋     | Launched as the extension host sidecar (`Binary/node` as `externalBin`), hosting the vanilla extension host compiled by [`Rest`][Rest] ⛱️ and talking `gRPC` on loopback (`127.0.0.1:50051` [Mountain][Mountain] ⛰️ / `127.0.0.1:50052` [`Cocoon`][Cocoon]).                                                                                                   |
 | [**Rest**][Rest] ⛱️         | [`Rest`][Rest] compiles the pinned `VS Code` source into `Target/Microsoft/VSCode` (workbench tree, `out/vs/workbench/api/node/extensionHostProcess.js` and `extensions/`); [Maintain][Maintain] 💪🏻 materializes `Element/Sky/Target/Static/Application/{vs,extensions,extensions.manifest.json,node_modules.asar,product.json}` from the [`Rest`][Rest] tree. |
 | [**Air**][Air] 🪁           | `AirClient` gRPC for update checks and file operations, only when `AirIntegration` is enabled.                                                                                                                                                                                                                                                               |
 | [**Maintain**][Maintain] 💪🏻 | `Maintain Build --Profile <name>` / `--Variant <name>` drives the build; `MountainComposition` emits derived tables; `Maintain Icon` renders icon variants.                                                                                                                                                                                                  |
@@ -1037,13 +1037,13 @@ Route branches in the boot path:
 - `Workbench=Server` (R2): launches the vanilla Node server
   (`ProcessManagement::ServerManagement`), waits for health, sets the webview
   URL to the server URL (`http://127.0.0.1:<port>/?folder=...`), skips
-  [Cocoon][Cocoon] 🦋, the `land://` DNS shim, the [Mist][Mist] 🌫️ WebSocket and
+  [`Cocoon`][Cocoon] 🦋, the `land://` DNS shim, the [Mist][Mist] 🌫️ WebSocket and
   [`Wind`][Wind] 🍃 sync, and kills the server on exit.
 - `Workbench=Static`/`Bundled`/[`Sky`][Sky] 🌌 (R4/R3/R3b): localhost plugin,
-  static/bundled workbench, [Cocoon][Cocoon] 🦋 unless `ExtensionHost=None` or
+  static/bundled workbench, [`Cocoon`][Cocoon] 🦋 unless `ExtensionHost=None` or
   `Disable=true`, [`Wind`][Wind] 🍃 shims when `Workbench` is
   `Static`/[`Sky`][Sky] 🌌/`Bundled`/`Embedded`.
-- `Transport=TauriChannel` (R5): [Cocoon][Cocoon] 🦋 runs with the vanilla
+- `Transport=TauriChannel` (R5): [`Cocoon`][Cocoon] 🦋 runs with the vanilla
   `IMainProcessService`/`ChannelClient` framing over Tauri IPC.
 - `Transport=VinegRPC`/`VinegRPCWeb` (gRPC): `VinegRPC` is accepted only with
   `Shell=Tauri`; `VinegRPCWeb` is accepted with `Shell=Tauri` or `Browser`; both
@@ -1070,7 +1070,7 @@ Route branches in the boot path:
   `https` loopback endpoint that the WebView must trust; tests are static/source
   gates, not a live WebView-to-server round trip.
 - `Workbench=Embedded` (R30/R31): Tauri asset protocol (`WebviewUrl::App`), no
-  localhost plugin; `ExtensionHost=None` (Minimal) skips [Cocoon][Cocoon] 🦋.
+  localhost plugin; `ExtensionHost=None` (Minimal) skips [`Cocoon`][Cocoon] 🦋.
 - `Workbench=RemoteWeb` (R12/R20/R38) and `Workbench=None` (headless R33) skip
   the [`Wind`][Wind] 🍃 shims and localhost plugin; `Workbench=None` also skips
   the main window (`Route::Branch::Predicate::Opens_Window::Fn`).
@@ -1090,8 +1090,8 @@ Route branches in the boot path:
   `ServerNode`) launches the vanilla server with `ServerManagement::Args` and
   asserts HTTP 200 `/`, `workbench.js`/`workbench.css` assets, and the
   `Extension host agent started` log line; R4 (`Static`) asserts no
-  [Cocoon][Cocoon] 🦋, localhost plugin, shims, window and URL contract; R33
-  (`Headless`) asserts [Cocoon][Cocoon] 🦋 spawn, no
+  [`Cocoon`][Cocoon] 🦋, localhost plugin, shims, window and URL contract; R33
+  (`Headless`) asserts [`Cocoon`][Cocoon] 🦋 spawn, no
   shims/localhost/window/channel server.
 
 ### Key Dependencies 🧩
@@ -1146,7 +1146,7 @@ Route branches in the boot path:
 | Target                      | Integration                                                                                                                                        |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Wind**][Wind] 🍃         | Serves as the backend via `Tauri` commands and `sky://` events                                                                                     |
-| [**Cocoon**][Cocoon] 🦋     | Communicates via `gRPC` on loopback (`127.0.0.1:50051` [Mountain][Mountain] ⛰️ / `127.0.0.1:50052` [Cocoon][Cocoon]) for extension host operations |
+| [**Cocoon**][Cocoon] 🦋     | Communicates via `gRPC` on loopback (`127.0.0.1:50051` [Mountain][Mountain] ⛰️ / `127.0.0.1:50052` [`Cocoon`][Cocoon]) for extension host operations |
 | [**Sky**][Sky] 🌌           | Hosts the [`Sky`][Sky] WebView as the primary UI surface; `tauri.conf.prod.json` points `frontendDist` at `../Sky/Target`                          |
 | [**Air**][Air] 🪁           | Connects via `AirClient` gRPC for OTA updates and file operations (when `AirIntegration` is on)                                                    |
 | [**Common**][Common] 🧑🏻‍🏭     | Implements all abstract service `trait`s from the [`Common`][Common] crate                                                                         |

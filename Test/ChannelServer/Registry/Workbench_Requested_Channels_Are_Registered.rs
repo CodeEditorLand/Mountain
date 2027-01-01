@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Some(Out_Vs) = Rest_Vs_Out() else {
 		panic!(
 			"Rest compiled out/vs not found (build the Rest tree before running \
@@ -18,7 +17,6 @@ fn Fn() {
 
 	assert!(
 		Requested.len() >= 15,
-
 		"expected the workbench to request its main-process channels, found \
 		 {:?}",
 		Requested
@@ -28,14 +26,13 @@ fn Fn() {
 
 	let Renderer_Owned = RendererChannels::Const();
 
-	let Requested_Names:Vec<&str> =
+	let Requested_Names: Vec<&str> =
 		Requested.iter().map(String::as_str).collect();
 
-	let Mut_Gaps:Vec<String> = Requested_Gaps(&Requested_Names);
+	let Mut_Gaps: Vec<String> = Requested_Gaps(&Requested_Names);
 
 	assert!(
 		Mut_Gaps.is_empty(),
-
 		"undocumented workbench channels requested but not in Channels::Const, \
 		 RendererChannels::Const() or KnownUnserved::Const(): {:?}",
 		Mut_Gaps
@@ -44,9 +41,7 @@ fn Fn() {
 	for (Name, _) in &Unserved {
 		assert!(
 			!HasChannel::Fn(Name),
-
 			"KNOWN_UNSERVED channel {} must not be registered",
-
 			Name
 		);
 	}
@@ -54,16 +49,13 @@ fn Fn() {
 	for (Name, _) in &Renderer_Owned {
 		assert!(
 			!HasChannel::Fn(Name),
-
 			"renderer-owned channel {} must not be served by Mountain",
-
 			Name
 		);
 	}
 
 	assert!(
 		Requested_Classify("landUnclassifiedRequestedChannel").is_none(),
-
 		"an unclassified requested channel must not be classified"
 	);
 }
@@ -77,7 +69,6 @@ use std::{
 };
 
 use serde_json::json;
-
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,
@@ -110,6 +101,7 @@ use LibraryMountain::IPC::ChannelServer::{
 		Model::Value::ModelValueEnum as Value,
 	},
 };
+use bbtree::unsync::BBTreeSet;
 
 use crate::Support::{
 	Bytes_Hex::Fn as Bytes_Hex,
@@ -118,5 +110,3 @@ use crate::Support::{
 	Rest_IPC_Paths::Fn as Rest_IPC_Paths,
 	Rest_Vs_Out::Fn as Rest_Vs_Out,
 };
-
-use bbtree::unsync::BBTreeSet;

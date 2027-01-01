@@ -6,15 +6,14 @@
 ///
 /// Returns a message naming the declaration path when it cannot be read, or
 /// when it declares no provider wire.
-pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Path = Root.join(SOURCE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
 		return Err(vec![format!("{}: {Each}", Path.display())]);
 	}));
 
-	let Names:BBTreeSet<String> = Text
+	let Names: BBTreeSet<String> = Text
 		.match_indices('"')
 		.filter_map(|(At, _)| {
 			let Rest = &Text[At + 1..];
@@ -24,7 +23,6 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 			let Value = &Rest[..End];
 
 			match Value.starts_with("register_") && Value.ends_with("_provider")
-
 			{
 				true => Some(Value.to_string()),
 

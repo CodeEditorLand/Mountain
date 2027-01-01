@@ -2,4 +2,4 @@
 
 /// The documented header of the generated `TrackModel.rs`; prose lives in the
 /// sibling `TrackModel.md` asset.
-pub(crate) const Const:&str = include_str!("TrackModel.md");
+pub(crate) const Const: &str = include_str!("TrackModel.md");

@@ -4,14 +4,13 @@
 /// index, the emitted JavaScript for stale units and `None` for fresh ones.
 /// Errors are reported in sorted unit order so a failure is deterministic.
 pub(super) fn Fn(
-	Units:&[Unit],
+	Units: &[Unit],
 
-	Stale:&[usize],
+	Stale: &[usize],
 
-	Workers:usize,
+	Workers: usize,
 ) -> Result<Vec<Option<String>>, String> {
-
-	let mut Outputs:Vec<Option<String>> = Units.iter().map(|_| None).collect();
+	let mut Outputs: Vec<Option<String>> = Units.iter().map(|_| None).collect();
 
 	if Stale.is_empty() {
 		return Ok(Outputs);
@@ -19,7 +18,7 @@ pub(super) fn Fn(
 
 	let Next = AtomicUsize::new(0);
 
-	let Outcomes:Mutex<Vec<(usize, Result<String, String>)>> =
+	let Outcomes: Mutex<Vec<(usize, Result<String, String>)>> =
 		Mutex::new(Vec::with_capacity(Stale.len()));
 
 	std::thread::scope(|Scope| {
@@ -28,7 +27,6 @@ pub(super) fn Fn(
 				loop {
 					let Some(&Index) =
 						Stale.get(Next.fetch_add(1, Ordering::Relaxed))
-
 					else {
 						break;
 					};

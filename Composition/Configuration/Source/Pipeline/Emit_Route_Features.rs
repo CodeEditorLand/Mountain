@@ -11,11 +11,10 @@
 /// any real route feature) is active, this module emits nothing so the Cargo
 /// feature set is the single authority.
 pub(crate) fn Fn(
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	Environment:&bbtree::unsync::BBTreeMap<String, String>,
+	Environment: &bbtree::unsync::BBTreeMap<String, String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Directives.Watch_Env("LandPreset");
 
 	if Common::Domain::Route::Gate::Feature_Active() {
@@ -33,7 +32,11 @@ pub(crate) fn Fn(
 
 	let Gates = Common::Domain::Route::Gate::Features_Of_Preset(Preset)
 		.ok_or_else(|| -> Box<dyn std::error::Error> {
-			format!("no route preset `{}` for route features", Preset.unwrap_or_default()).into()
+			format!(
+				"no route preset `{}` for route features",
+				Preset.unwrap_or_default()
+			)
+			.into()
 		})?;
 
 	for Feature in Gates {

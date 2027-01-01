@@ -20,9 +20,8 @@
 /// the output cannot be written; an absent legacy store or `Editor` plan reuses
 /// the committed module with a note.
 pub(crate) fn Fn(
-	Directives:&mut Build,
+	Directives: &mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	let Dir = Generated();
@@ -45,17 +44,11 @@ pub(crate) fn Fn(
 
 	Cache::Run_Flagged(
 		Cache::EDITOR_STAGE,
-
 		Knowledge,
-
 		&Dir,
-
 		&Outputs,
-
 		Cache::Editor_Inputs,
-
 		Directives,
-
 		|Directives| {
 			Directives.Watch_Existing(&Knowledge.to_string_lossy());
 
@@ -74,7 +67,6 @@ pub(crate) fn Fn(
 			};
 
 			let Some(Plan) = Plans.iter().find(|Each| Each.ID == "Editor")
-
 			else {
 				println!(
 					"cargo:warning=Store plan `Editor` was absent from \
@@ -115,8 +107,5 @@ use crate::{
 		Cache,
 		Header::EditorModel_Header_Text::Const as EditorModel_Header_Text,
 	},
-	Pipeline::{
-		Generated::Fn as Generated,
-		Out::Fn as Out,
-	},
+	Pipeline::{Generated::Fn as Generated, Out::Fn as Out},
 };

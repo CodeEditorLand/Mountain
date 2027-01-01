@@ -3,11 +3,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Root, Relative) -> Result<Vec<Struct::SourceLiteral>, Vec<String>>`:
-//!   parses `<Root>/<Relative>` when it is a file, or every `.rs` file under it
-//!   recursively in sorted path order when it is a directory, and returns every
-//!   literal token in source order with its file, line, owning function, kind
-//!   and value.
+//! - `Fn::Fn(Root, Relative) -> Result<Vec<Struct::SourceLiteral>,
+//!   Vec<String>>`: parses `<Root>/<Relative>` when it is a file, or every
+//!   `.rs` file under it recursively in sorted path order when it is a
+//!   directory, and returns every literal token in source order with its file,
+//!   line, owning function, kind and value.
 //! - `Kind` MUST be one of `Str`, `Int`, `Float`, `Bool`, `Char` or `Byte`; a
 //!   byte string and a byte are both `Byte` (mechanism: `match` on `syn::Lit`).
 //! - `MUST` attribute a literal to its enclosing `fn` or impl `fn`; a literal

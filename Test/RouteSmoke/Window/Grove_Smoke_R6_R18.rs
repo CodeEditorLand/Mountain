@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let R6 = Resolution::From_Pairs::Fn(&[("LandRoute", "Grove")])
 		.expect("grove route");
 
@@ -12,19 +11,20 @@ fn Fn() {
 
 	assert_eq!(R6.Workbench, Workbench::Enum::DimensionWorkbench::Static);
 
-	assert_eq!(R6.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::GroveWASM);
+	assert_eq!(
+		R6.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::GroveWASM
+	);
 
 	assert_eq!(R6.Transport, Transport::Enum::DimensionTransportEnum::TauriIPC);
 
 	assert_eq!(
 		R6.Compile,
-
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
 	assert!(
 		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&R6),
-
 		"R6 uses the Grove WASM host, not the Cocoon node sidecar"
 	);
 
@@ -38,7 +38,6 @@ fn Fn() {
 
 	assert_eq!(
 		Route::URL::Initial_URL::Fn(&R6, "http://localhost:4000", "", ""),
-
 		"http://localhost:4000/index.html"
 	);
 
@@ -51,19 +50,23 @@ fn Fn() {
 
 	assert_eq!(R18.Workbench, Workbench::Enum::DimensionWorkbench::Bundled);
 
-	assert_eq!(R18.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::GroveWASM);
+	assert_eq!(
+		R18.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::GroveWASM
+	);
 
-	assert_eq!(R18.Transport, Transport::Enum::DimensionTransportEnum::WebSocketDirect);
+	assert_eq!(
+		R18.Transport,
+		Transport::Enum::DimensionTransportEnum::WebSocketDirect
+	);
 
 	assert_eq!(
 		R18.Compile,
-
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
 	assert!(
 		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&R18),
-
 		"R18 has no Node sidecar"
 	);
 
@@ -71,7 +74,6 @@ fn Fn() {
 
 	assert!(
 		!Route::Branch::Predicate::Opens_Window::Fn(&R18),
-
 		"Browser shell never builds a Tauri window"
 	);
 

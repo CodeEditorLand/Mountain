@@ -2,16 +2,16 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		TileSet::Generated::TileSetGenerated::rows().len(),
-
 		Surface::Projection::Surfaces::Rows().len()
 	);
 
 	for &Row in Surface::Projection::Surfaces::Rows() {
-		let Found = Find::Fn::<TileSet::Generated::TileSetGenerated>(Row.Body.Member.as_str())
-			.expect("generated row");
+		let Found = Find::Fn::<TileSet::Generated::TileSetGenerated>(
+			Row.Body.Member.as_str(),
+		)
+		.expect("generated row");
 
 		assert_eq!(Found.Body.Member, Row.Body.Member);
 

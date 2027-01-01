@@ -1,8 +1,7 @@
 //! # Protocol::Source::Feature::Read::Declared: the features the manifest declares.
 
 /// The features the manifest declares.
-pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Path = Root.join(MANIFEST);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -11,7 +10,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 
 	let mut Inside = false;
 
-	let mut Names:BBTreeSet<String> = BBTreeSet::new();
+	let mut Names: BBTreeSet<String> = BBTreeSet::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();

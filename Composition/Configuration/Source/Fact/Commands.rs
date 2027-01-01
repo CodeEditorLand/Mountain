@@ -33,4 +33,4 @@ pub mod Fn;
 /// The provenance producer stamped on the settled registry file; matches the
 /// `Constructive::Registry` producer so the facts-tree emit gate compares
 /// byte-identical banners.
-pub const Producer:&str = "Model from Knowledge.redb";
+pub const Producer: &str = "Model from Knowledge.redb";

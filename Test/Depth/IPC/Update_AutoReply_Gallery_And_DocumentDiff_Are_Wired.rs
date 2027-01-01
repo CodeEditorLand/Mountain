@@ -2,21 +2,15 @@
 
 #[test]
 fn Fn() {
-
 	Contains_All(
 		&Read(
 			"Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs",
 		),
-
 		"TerminalRouter.rs",
-
 		&[
 			"Local_PTY_Install_Auto_Reply",
-
 			"useCustomAnswer",
-
 			"UseCustomAnswer:UseCustom",
-
 			"A default answer never replaces a custom one",
 		],
 	);
@@ -25,20 +19,13 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/GalleryManifest",
 		),
-
 		"GalleryManifest.rs",
-
 		&[
 			"\"getReadme\"",
-
 			"\"getChangelog\"",
-
 			"\"getAsset\"",
-
 			"\"getAssetUri\"",
-
 			"unsafe asset path",
-
 			"resourceUrlTemplate",
 		],
 	);
@@ -47,14 +34,10 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support",
 		),
-
 		"MainThreadServices/Support.rs",
-
 		&[
 			"DocumentDiffLcs::Fn",
-
 			"DocumentDiffCoarse::Fn",
-
 			"DocumentDiffMoves::Fn",
 		],
 	);
@@ -72,7 +55,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

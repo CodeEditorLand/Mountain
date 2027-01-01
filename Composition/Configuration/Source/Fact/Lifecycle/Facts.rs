@@ -2,4 +2,4 @@
 
 /// The knowledge store holding the typed `Store::Upstream::LifecyclePhase`
 /// rows.
-pub(crate) const Const:&str = "../../Target/Knowledge.redb";
+pub(crate) const Const: &str = "../../Target/Knowledge.redb";

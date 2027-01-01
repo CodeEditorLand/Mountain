@@ -4,13 +4,12 @@
 /// finding.
 #[test]
 fn Fn() {
-
 	// Every arm in this tree is reachable from the chain: no earlier domain
 	// claims a later domain's operation without declining. An empty list means
 	// no shadowing was found, not that reachability was proven for every arm.
 	let Model = Model();
 
-	let Rows:Vec<String> = Model
+	let Rows: Vec<String> = Model
 		.Finding
 		.iter()
 		.filter(|Each| Each.Kind == "Shadowed" || Each.Kind == "Unresolved")

@@ -17,14 +17,10 @@
 /// Asserts the structural dispatch read resolves literal and vocabulary arms.
 #[test]
 fn Fn() {
-
 	let Arms = M!(Take_Ok(
 		crate::Protocol::Wire::Dispatch::Fn::Fn(&Root()),
-
 		Each,
-
 		Each,
-
 		{ panic!("the dispatch must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -37,20 +33,16 @@ fn Fn() {
 
 	assert!(
 		Arms.contains("logger:log"),
-
 		"the Store::Foundation::Vocabulary::IPC constant arm resolves through Vocabulary.rs"
 	);
 
 	// The structural read resolves vocabulary constant arms to wires the
 	// lexical scan of quoted strings cannot see.
-	let Resolved_Only_Structurally = Arms
-		.iter()
-		.filter(|Each| !Lexical.contains(*Each))
-		.count();
+	let Resolved_Only_Structurally =
+		Arms.iter().filter(|Each| !Lexical.contains(*Each)).count();
 
 	assert!(
 		Resolved_Only_Structurally > 0,
-
 		"the structural read must resolve vocabulary arms the lexical scan misses"
 	);
 }

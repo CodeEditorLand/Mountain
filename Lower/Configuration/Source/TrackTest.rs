@@ -6,12 +6,12 @@
 //!   real tree: asserts the 29-domain dispatch sequence, Shim as the only
 //!   declining domain, the `LanguageFeatures` registration predicate, the
 //!   claims-derived predicates read from `Store::Upstream::EffectClaim` in
-//!   `Target/Knowledge.redb`, the
-//!   37 provider rows in source order, the proven findings, emitted Rust
-//!   determinism and input list, the observation export, upstream capability
-//!   and codec binding, stat realisations, Cocoon delegation surface,
-//!   reachability, predicate forms and exact extraction, plus fixture refusals
-//!   for declining mismatches and malformed registration or claim rows.
+//!   `Target/Knowledge.redb`, the 37 provider rows in source order, the proven
+//!   findings, emitted Rust determinism and input list, the observation export,
+//!   upstream capability and codec binding, stat realisations, Cocoon
+//!   delegation surface, reachability, predicate forms and exact extraction,
+//!   plus fixture refusals for declining mismatches and malformed registration
+//!   or claim rows.
 //! - `MUST` fail when the tree's dispatch source changes shape without the
 //!   derived model following: counts are asserted with names and order
 //!   (mechanism: `assert_eq!` on derived fields).

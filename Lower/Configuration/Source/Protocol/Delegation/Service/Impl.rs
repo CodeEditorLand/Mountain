@@ -2,9 +2,8 @@
 
 /// The impl block of the service trait.
 pub(crate) fn Fn<'a>(
-	Source:&'a syn::File,
+	Source: &'a syn::File,
 ) -> Result<&'a syn::ItemImpl, Vec<String>> {
-
 	for Each in &Source.items {
 		let syn::Item::Impl(Value) = Each else {
 			continue;

@@ -1,8 +1,7 @@
 //! # Track::Predicate::Extraction: was the whole predicate understood
 
 /// Whether every part of the form was read.
-pub fn Fn(Form:&Predicate) -> bool {
-
+pub fn Fn(Form: &Predicate) -> bool {
 	match Form {
 		Predicate::Exact(_) => true,
 

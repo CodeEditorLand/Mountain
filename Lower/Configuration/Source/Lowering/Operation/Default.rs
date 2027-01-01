@@ -6,16 +6,14 @@
 /// function plus one companion that supplies every default at once. A partial
 /// default set has no representable call, and this lowering refuses it.
 pub(crate) fn Fn(
-	Operation:&Operation,
+	Operation: &Operation,
 
-	Name:&Ident,
+	Name: &Ident,
 
-	Context:&Context<'_>,
+	Context: &Context<'_>,
 ) -> Result<Token, String> {
-
 	match (
 		Operation.Parameter.iter().any(|Each| Each.Default.is_some()),
-
 		Operation.Parameter.iter().all(|Each| Each.Default.is_some()),
 	) {
 		(false, _) => return Ok(Token::new()),
@@ -35,7 +33,6 @@ pub(crate) fn Fn(
 
 	let Companion = Ident::new(
 		&format!("{}_default", Snake(&Operation.Name)),
-
 		Span::call_site(),
 	);
 
@@ -48,7 +45,6 @@ pub(crate) fn Fn(
 			None => {
 				return Err(format!(
 					"`{}` has a parameter with no default in a default set",
-
 					Operation.Name
 				));
 			},
@@ -79,14 +75,12 @@ pub(crate) fn Fn(
 }
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
-
 use quote::quote;
 
 use crate::Model::Operation::{
 	Kind::OperationKindEnum as Kind,
 	Operation::OperationOperationRow as Operation,
 };
-
 use super::super::{
 	Contract::Context::ContractContextRow as Context,
 	Statement::Value::Fn as Value_,

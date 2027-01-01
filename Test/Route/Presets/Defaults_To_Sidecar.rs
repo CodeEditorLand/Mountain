@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Route = Resolution::From_Pairs::Fn(&[]).expect("default route");
 
 	assert_eq!(Route.Route, "Sidecar");
@@ -11,13 +10,18 @@ fn Fn() {
 
 	assert_eq!(Route.Workbench, Workbench::Enum::DimensionWorkbench::Static);
 
-	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::DimensionExtensionHost::CocoonNode);
+	assert_eq!(
+		Route.ExtensionHost,
+		ExtensionHost::Enum::DimensionExtensionHost::CocoonNode
+	);
 
-	assert_eq!(Route.Transport, Transport::Enum::DimensionTransportEnum::TauriIPC);
+	assert_eq!(
+		Route.Transport,
+		Transport::Enum::DimensionTransportEnum::TauriIPC
+	);
 
 	assert_eq!(
 		Route.Compile,
-
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 

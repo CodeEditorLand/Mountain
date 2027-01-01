@@ -6,13 +6,12 @@
 ///
 /// Returns the error from `Track::Syntax::Read` when the file cannot be read or
 /// parsed, or a message when no key is found.
-pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<Vec<String>, Vec<String>> {
 	let Parsed = crate::Track::Syntax::Read::Fn(&Root.join(SOURCE))?;
 
-	let mut Keys:Vec<String> = Vec::new();
+	let mut Keys: Vec<String> = Vec::new();
 
-	syn::visit::Visit::visit_file(&mut Found { Keys:&mut Keys }, &Parsed);
+	syn::visit::Visit::visit_file(&mut Found { Keys: &mut Keys }, &Parsed);
 
 	match Keys.is_empty() {
 		true => Err(vec![format!("`{SOURCE}` states no key")]),
@@ -23,4 +22,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 
 use std::path::Path;
 
-use super::{Found::Struct::EncodingFoundRow as Found, Source::Const as SOURCE};
+use super::{
+	Found::Struct::EncodingFoundRow as Found,
+	Source::Const as SOURCE,
+};

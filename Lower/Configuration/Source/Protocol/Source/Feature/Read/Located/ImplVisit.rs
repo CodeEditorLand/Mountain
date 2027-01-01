@@ -1,8 +1,7 @@
 //! # Protocol::Source::Feature::Read::Located::ImplVisit: the syn visitor for feature attributes.
 
 impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
-
-	fn visit_attribute(&mut self, Node:&'ast syn::Attribute) {
+	fn visit_attribute(&mut self, Node: &'ast syn::Attribute) {
 		let Text = Node.to_token_stream().to_string();
 
 		let Marker = "feature = \"";
@@ -21,11 +20,11 @@ impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
 
 				false => {
 					self.Out.push(FeatureContract {
-						Line:Node.span().start().line,
+						Line: Node.span().start().line,
 
 						Name,
 
-						Source:self.Source.to_string(),
+						Source: self.Source.to_string(),
 					});
 				},
 			}
@@ -42,5 +41,4 @@ impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
 use quote::ToTokens;
 
 use crate::Protocol::Source::Feature::Contract::Struct::FeatureContract;
-
 use super::Struct::ReadLocated as Located;

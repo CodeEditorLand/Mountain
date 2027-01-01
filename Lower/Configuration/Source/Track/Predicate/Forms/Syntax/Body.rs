@@ -1,8 +1,7 @@
 //! # Track::Predicate::Forms::Syntax::Body: the boolean an arm body states.
 
 /// The boolean an arm body states, when it is a literal `true` or `false`.
-pub(crate) fn Fn(Expression:&syn::Expr) -> Option<bool> {
-
+pub(crate) fn Fn(Expression: &syn::Expr) -> Option<bool> {
 	match Expression {
 		syn::Expr::Block(Each) => {
 			match Each.block.stmts.last() {

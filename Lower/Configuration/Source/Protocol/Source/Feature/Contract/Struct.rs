@@ -3,13 +3,12 @@
 /// One undeclared feature at the place it is tested.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FeatureContract {
-
 	/// The feature name.
-	pub Name:String,
+	pub Name: String,
 
 	/// The file, relative to Mountain's root.
-	pub Source:String,
+	pub Source: String,
 
 	/// The line, from one.
-	pub Line:usize,
+	pub Line: usize,
 }

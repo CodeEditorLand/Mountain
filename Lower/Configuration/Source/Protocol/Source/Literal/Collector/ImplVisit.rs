@@ -1,8 +1,7 @@
 //! # Protocol::Source::Literal::Collector::ImplVisit: the syn visitor for literal tokens.
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
-
-	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
+	fn visit_item_fn(&mut self, Node: &'ast syn::ItemFn) {
 		let Previous =
 			std::mem::replace(&mut self.Owner, Node.sig.ident.to_string());
 
@@ -11,7 +10,7 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 		self.Owner = Previous;
 	}
 
-	fn visit_impl_item_fn(&mut self, Node:&'ast syn::ImplItemFn) {
+	fn visit_impl_item_fn(&mut self, Node: &'ast syn::ImplItemFn) {
 		let Previous =
 			std::mem::replace(&mut self.Owner, Node.sig.ident.to_string());
 
@@ -20,7 +19,7 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 		self.Owner = Previous;
 	}
 
-	fn visit_lit(&mut self, Node:&'ast syn::Lit) {
+	fn visit_lit(&mut self, Node: &'ast syn::Lit) {
 		let (Kind, Value) = match Node {
 			syn::Lit::Str(Each) => ("Str", Each.value()),
 
@@ -44,17 +43,20 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 		};
 
 		self.Out.push(SourceLiteral {
-			Kind:Kind.to_string(),
+			Kind: Kind.to_string(),
 
-			Line:Node.span().start().line,
+			Line: Node.span().start().line,
 
-			Owner:self.Owner.clone(),
+			Owner: self.Owner.clone(),
 
-			Source:self.Source.clone(),
+			Source: self.Source.clone(),
 
 			Value,
 		});
 	}
 }
 
-use super::{super::Struct::SourceLiteral, Struct::LiteralCollectorRow as Collector};
+use super::{
+	super::Struct::SourceLiteral,
+	Struct::LiteralCollectorRow as Collector,
+};

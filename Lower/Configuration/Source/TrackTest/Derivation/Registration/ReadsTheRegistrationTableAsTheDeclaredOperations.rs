@@ -16,7 +16,6 @@
 /// no unclaimed handler.
 #[test]
 fn Fn() {
-
 	let Model = Model();
 
 	let LanguageFeatures = Model
@@ -27,14 +26,14 @@ fn Fn() {
 
 	assert!(!LanguageFeatures.Operation.is_empty());
 
-	let mut Operations:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+	let mut Operations: bbtree::unsync::BBTreeSet<&str> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for Operation in &LanguageFeatures.Operation {
 		assert!(!Operation.is_empty());
 
 		assert!(
 			Operations.insert(Operation.as_str()),
-
 			"duplicate operation {Operation}"
 		);
 	}

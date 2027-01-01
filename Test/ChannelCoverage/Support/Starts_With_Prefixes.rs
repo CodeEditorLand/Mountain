@@ -2,8 +2,7 @@
 
 /// Every prefix with a `starts_with("prefix:")` guard in `Text`.
 #[allow(dead_code)]
-pub fn Fn(Text:&str) -> BBTreeSet<String> {
-
+pub fn Fn(Text: &str) -> BBTreeSet<String> {
 	let mut Out = BBTreeSet::new();
 
 	let Marker = "starts_with(\"";
@@ -16,7 +15,6 @@ pub fn Fn(Text:&str) -> BBTreeSet<String> {
 		if let Some(End) = Text[Start..].find('"') {
 			if let Some((Prefix, _)) =
 				(&Text[Start..Start + End]).split_once(':')
-
 			{
 				Out.insert(Prefix.to_string());
 			}
@@ -33,11 +31,10 @@ pub fn Fn(Text:&str) -> BBTreeSet<String> {
 use std::path::Path;
 
 use LibraryMountain::IPC::ChannelServer::Registry;
+use bbtree::unsync::BBTreeSet;
 
 use crate::Support::{
 	Commands::Fn as Commands,
 	Handler_Sources::Fn as Handler_Sources,
 	Vocabulary::Fn as Vocabulary,
 };
-
-use bbtree::unsync::BBTreeSet;

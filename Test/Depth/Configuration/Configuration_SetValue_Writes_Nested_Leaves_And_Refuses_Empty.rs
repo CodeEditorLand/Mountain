@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let mut DTO = MergedConfigurationStateDTO::Create(json!({}));
 
 	DTO.SetValue("editor.fontSize", json!(16)).expect("set leaf");
@@ -11,9 +10,7 @@ fn Fn() {
 
 	assert_eq!(
 		DTO.GetValue(Some("editor")),
-
 		json!({ "fontSize": 16 }),
-
 		"a.b must store b under a, never replace a"
 	);
 
@@ -21,7 +18,6 @@ fn Fn() {
 
 	assert_eq!(
 		DTO.GetValue(Some("editor")),
-
 		json!({ "fontSize": 16, "tabSize": 4 })
 	);
 
@@ -40,7 +36,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

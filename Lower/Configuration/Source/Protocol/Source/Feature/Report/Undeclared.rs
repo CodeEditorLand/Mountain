@@ -1,8 +1,7 @@
 //! # Protocol::Source::Feature::Report::Undeclared: the features tested but not declared.
 
 /// The features the source tests but the manifest does not declare.
-pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
-
+pub fn Fn(Root: &Path) -> Result<Vec<String>, Vec<String>> {
 	let Declared = Declared(Root)?;
 
 	let Referenced = Referenced(Root)?;
@@ -11,7 +10,6 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 }
 
 use std::path::Path;
-
 
 use super::super::Read::{
 	Declared::Fn as Declared,

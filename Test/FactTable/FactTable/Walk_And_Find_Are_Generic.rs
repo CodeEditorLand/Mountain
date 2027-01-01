@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let mut Seen = 0usize;
 
 	Walk::Fn::<AgentDirectories::RestAgentDirectories>(|_| Seen += 1);
@@ -11,46 +10,49 @@ fn Fn() {
 
 	assert_eq!(
 		Row_Count::<AgentDirectories::RestAgentDirectories>(),
-
 		AgentDirectories::RestAgentDirectories::rows().len()
 	);
 
 	assert_eq!(
-		Find::Fn::<AgentDirectories::RestAgentDirectories>(".github/agents", |Row| Row.Path)
-			.expect("agent directory")
-			.Path,
-
+		Find::Fn::<AgentDirectories::RestAgentDirectories>(
+			".github/agents",
+			|Row| Row.Path
+		)
+		.expect("agent directory")
+		.Path,
 		".github/agents"
 	);
 
 	assert!(
-		Find::Fn::<AgentDirectories::RestAgentDirectories>("missing", |Row| Row.Path)
-			.is_none()
+		Find::Fn::<AgentDirectories::RestAgentDirectories>("missing", |Row| {
+			Row.Path
+		})
+		.is_none()
 	);
 
 	assert_eq!(
-		Find::Fn::<Commands::GeneratedCommands>("GitHub.copilot-chat", |Row| Row.0)
-			.expect("command row")
-			.0,
-
+		Find::Fn::<Commands::GeneratedCommands>("GitHub.copilot-chat", |Row| {
+			Row.0
+		})
+		.expect("command row")
+		.0,
 		"GitHub.copilot-chat"
 	);
 
 	assert_eq!(
 		Count::Fn::<AgentDirectories::RestAgentDirectories>(),
-
 		AgentDirectories::RestAgentDirectories::rows().len()
 	);
 
 	assert!(Contains::Fn::<AgentDirectories::RestAgentDirectories>(
 		".github/agents",
-
 		|Row| Row.Path
 	));
 
-	assert!(!Contains::Fn::<AgentDirectories::RestAgentDirectories>("missing", |Row| {
-		Row.Path
-	}));
+	assert!(!Contains::Fn::<AgentDirectories::RestAgentDirectories>(
+		"missing",
+		|Row| { Row.Path }
+	));
 
 	assert_eq!(
 		FactTable::Contract::Rows::Fn::<AgentDirectories::RestAgentDirectories>().len(),
@@ -60,21 +62,21 @@ fn Fn() {
 
 	let mut Tables_Seen = 0usize;
 
-	LibraryMountain::Tables::Walk::Fn::<AgentDirectories::RestAgentDirectories>(|_| {
-		Tables_Seen += 1
-	});
-
-	assert_eq!(Tables_Seen, AgentDirectories::RestAgentDirectories::rows().len());
+	LibraryMountain::Tables::Walk::Fn::<AgentDirectories::RestAgentDirectories>(
+		|_| Tables_Seen += 1,
+	);
 
 	assert_eq!(
-		LibraryMountain::Tables::Find::Fn::<AgentDirectories::RestAgentDirectories>(
-			".github/agents",
+		Tables_Seen,
+		AgentDirectories::RestAgentDirectories::rows().len()
+	);
 
-			|Row| Row.Path,
-		)
+	assert_eq!(
+		LibraryMountain::Tables::Find::Fn::<
+			AgentDirectories::RestAgentDirectories,
+		>(".github/agents", |Row| Row.Path,)
 		.expect("tables find")
 		.Path,
-
 		".github/agents"
 	);
 }
@@ -94,12 +96,7 @@ use LibraryMountain::{
 		},
 		Tables::{
 			Generated::{Commands, Environment, Freezes, Terminals},
-			Rest::{
-				AgentDirectories,
-				Constants,
-				Lifecycle,
-				TauriConfig,
-			},
+			Rest::{AgentDirectories, Constants, Lifecycle, TauriConfig},
 		},
 	},
 };

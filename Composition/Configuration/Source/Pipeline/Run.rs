@@ -8,18 +8,16 @@
 //!   early; default builds only run a boolean check per stage.
 //! - `MUST` keep `Fact::Ensure` first and emit `Fact::EffectClaims` before
 //!   `Model::Track`, because the Track derivation reads the generated
-//!   `Store::Upstream::EffectClaim` rows (SurfaceDescriptor Effect projection) before it can emit `TrackModel.rs`;
-//!   the timer wraps each call and returns its answer unchanged (mechanism: the
-//!   fixed call order below and `Timed`).
+//!   `Store::Upstream::EffectClaim` rows (SurfaceDescriptor Effect projection)
+//!   before it can emit `TrackModel.rs`; the timer wraps each call and returns
+//!   its answer unchanged (mechanism: the fixed call order below and `Timed`).
 
 /// The pipeline body, run from the Mountain root.
-pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
-
+pub(crate) fn Fn(IsDev: bool) -> Result<(), Box<dyn std::error::Error>> {
 	let mut Trace = Trace::Start();
 
 	if Hosted::Environment::Read::String("CARGO_FEATURE_SURFACE_GENERATED")
 		.is_some()
-
 	{
 		let Surface = std::env::current_dir()?
 			.join("Configuration")
@@ -115,9 +113,7 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	Timed(&mut Trace, "Environment::EmitTiers", || {
 		Compositional::Environment::Emit::Emit_Tiers::Fn(
 			&mut Directives,
-
 			&Environment,
-
 			&Compositional::Environment::Manifest::Declared_Features::Fn(
 				std::path::Path::new("Cargo.toml"),
 			),
@@ -134,11 +130,8 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 		Directives.Watch_Env("PROFILE");
 
 		if !crate::DevLog_Active()
-
 			&& Hosted::Environment::Read::String("PROFILE").as_deref()
-
 				== Some("debug")
-
 		{
 			Directives.Cfg_Value("feature", "DevLog");
 		}
@@ -147,7 +140,6 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	Timed(&mut Trace, "Environment::EmitProfile", || {
 		Compositional::Environment::Emit::Emit_Profile::Fn(
 			&mut Directives,
-
 			&Environment,
 		);
 	});
@@ -155,7 +147,6 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	Timed(&mut Trace, "Environment::EmitTelemetry", || {
 		Compositional::Environment::Emit::Emit_Telemetry::Fn(
 			&mut Directives,
-
 			&Environment,
 		);
 	});
@@ -174,40 +165,37 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 /// Per-stage timer for the Mountain pipeline; silent unless
 /// `LAND_REACTOR_BUILD=1`.
 struct Trace {
-
 	/// Whether recording and printing are enabled.
-	Enabled:bool,
+	Enabled: bool,
 
 	/// Monotonic clock every stage span and the total read.
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 
 	/// Uptime when the pipeline started, for the total and the share column.
-	Start:Duration,
+	Start: Duration,
 
 	/// Recorded `(stage, milliseconds)` rows in execution order.
-	Rows:Vec<(&'static str, f64)>,
+	Rows: Vec<(&'static str, f64)>,
 
 	/// Whether the summary has already been printed.
-	Printed:bool,
+	Printed: bool,
 }
 
 impl Trace {
-
 	/// Start a trace; enabled by default, `LAND_REACTOR_BUILD=0` disables it.
 	fn Start() -> Self {
 		Self::With_Clock(Arc::new(Hosted::Time::System_Clock::New()))
 	}
 
 	/// Start a trace over an injected clock.
-	fn With_Clock(Clock:Arc<dyn Hosted::Time::Clock>) -> Self {
+	fn With_Clock(Clock: Arc<dyn Hosted::Time::Clock>) -> Self {
 		let Start = Clock.Uptime();
 
 		Self {
-			Enabled:!Hosted::Environment::Read::String("LAND_REACTOR_BUILD")
+			Enabled: !Hosted::Environment::Read::String("LAND_REACTOR_BUILD")
 				.is_some_and(|Value| {
 					matches!(
 						Value.trim().to_ascii_lowercase().as_str(),
-
 						"0" | "false" | "off" | "no" | "disabled"
 					)
 				}),
@@ -216,14 +204,14 @@ impl Trace {
 
 			Start,
 
-			Rows:Vec::new(),
+			Rows: Vec::new(),
 
-			Printed:false,
+			Printed: false,
 		}
 	}
 
 	/// Record one stage's elapsed time.
-	fn Record(&mut self, Name:&'static str, Elapsed:Duration) {
+	fn Record(&mut self, Name: &'static str, Elapsed: Duration) {
 		if self.Enabled {
 			self.Rows.push((Name, Elapsed.as_secs_f64() * 1000.0));
 		}
@@ -240,7 +228,6 @@ impl Trace {
 
 		let Total =
 			self.Clock.Uptime().saturating_sub(self.Start).as_secs_f64()
-
 				* 1000.0;
 
 		let Width = self
@@ -260,16 +247,13 @@ impl Trace {
 
 			let _ = writeln!(
 				Text,
-
 				"[land-reactor-build]   {Name:<Width$} {Millis:>9.2} {Share:>6.1}%"
 			);
 		}
 
 		let _ = writeln!(
 			Text,
-
 			"[land-reactor-build]   {:<Width$} {Total:>9.2} 100.0%",
-
 			"total"
 		);
 
@@ -278,13 +262,15 @@ impl Trace {
 }
 
 impl Drop for Trace {
-
 	fn drop(&mut self) { self.Print(); }
 }
 
 /// Time one stage when tracing is enabled; otherwise run it directly.
-fn Timed<T>(Trace:&mut Trace, Name:&'static str, Run:impl FnOnce() -> T) -> T {
-
+fn Timed<T>(
+	Trace: &mut Trace,
+	Name: &'static str,
+	Run: impl FnOnce() -> T,
+) -> T {
 	if !Trace.Enabled {
 		return Run();
 	}
@@ -298,14 +284,9 @@ fn Timed<T>(Trace:&mut Trace, Name:&'static str, Run:impl FnOnce() -> T) -> T {
 	Answer
 }
 
-use std::{
-	fmt::Write as _,
-	sync::Arc,
-	time::Duration,
-};
+use std::{fmt::Write as _, sync::Arc, time::Duration};
 
 use Compositional::Build::Build::BuildBuild as Build;
-
 use Hosted::Time::Clock as _;
 
 use crate::{

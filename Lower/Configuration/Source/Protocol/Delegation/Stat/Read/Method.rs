@@ -6,11 +6,10 @@
 /// a reader that only looked at items would report the file as having no
 /// subject.
 pub(crate) fn Fn(
-	Source:&syn::File,
+	Source: &syn::File,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	// The subject may be a free function (`StatFileImpl` in the Common
 	// reader) or an impl method.
 	for Each in &Source.items {

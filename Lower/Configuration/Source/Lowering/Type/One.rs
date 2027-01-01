@@ -2,17 +2,16 @@
 
 /// Lower one type.
 pub(crate) fn Fn(
-	Type:&Type,
+	Type: &Type,
 
-	Known:&[Type],
+	Known: &[Type],
 
-	Collide:&BBTreeSet<String>,
+	Collide: &BBTreeSet<String>,
 ) -> Result<Token, String> {
-
 	let Name = Ident::new(&Type.Name, Span::call_site());
 
 	let Context =
-		Context { Collide, Field:&Type.Field, Known, Owner:&Type.Name };
+		Context { Collide, Field: &Type.Field, Known, Owner: &Type.Name };
 
 	let mut Field = Token::new();
 
@@ -42,7 +41,7 @@ pub(crate) fn Fn(
 
 	let mut Free = Token::new();
 
-	let mut Unsupported:Vec<String> = Vec::new();
+	let mut Unsupported: Vec<String> = Vec::new();
 
 	for Each in &Type.Operation {
 		match &Each.Delegate {
@@ -244,16 +243,13 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
-
 use quote::quote;
 
 use crate::Model::{
 	Operation::Kind::OperationKindEnum as Kind,
 	Shape::Type::ModelShapeRow as Type,
 };
-
 use super::{
 	super::{
 		Contract::Context::ContractContextRow as Context,

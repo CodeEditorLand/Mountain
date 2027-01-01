@@ -2,15 +2,11 @@
 
 #[test]
 fn Fn() {
-
 	for Window in Channels::Const.windows(2) {
 		assert!(
 			Window[0].0 < Window[1].0,
-
 			"CHANNELS must stay sorted: {} >= {}",
-
 			Window[0].0,
-
 			Window[1].0
 		);
 	}
@@ -27,25 +23,21 @@ fn Fn() {
 
 	assert_eq!(
 		Prefix::Fn("IUserDataSyncResourceProviderService"),
-
 		Some("IUserDataSyncResourceProviderService")
 	);
 
 	assert_eq!(
 		Method::Fn("localFilesystem", "stat"),
-
 		Some("file:stat".to_string())
 	);
 
 	assert_eq!(
 		Method::Fn("diagnostics", "getSystemInfo"),
-
 		Some("diagnostics:getSystemInfo".to_string())
 	);
 
 	assert_eq!(
 		Method::Fn("telemetryAppender", "log"),
-
 		Some("telemetryAppender:log".to_string())
 	);
 
@@ -67,7 +59,6 @@ use std::{
 };
 
 use serde_json::json;
-
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

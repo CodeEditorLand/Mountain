@@ -2,8 +2,8 @@
 
 //! ## Contract
 //!
-//! - `DelegationDelegate`: one Cocoon service method record: `Name`, `Request`, `Response`,
-//!   `Kind` (`Uniform`, `Dispatcher` or `Special`) and `Call`.
+//! - `DelegationDelegate`: one Cocoon service method record: `Name`, `Request`,
+//!   `Response`, `Kind` (`Uniform`, `Dispatcher` or `Special`) and `Call`.
 //! - `MUST` carry the call expression as written, with token spacing
 //!   normalised, so a generator can read which handler it delegates to.
 //!
@@ -17,23 +17,22 @@
 /// One method of the Cocoon service.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DelegationDelegate {
-
 	/// The method name.
-	pub Name:String,
+	pub Name: String,
 
 	/// The request type it is declared with.
-	pub Request:String,
+	pub Request: String,
 
 	/// The response type it is declared with.
-	pub Response:String,
+	pub Response: String,
 
 	/// `Uniform`, `Dispatcher` or `Special`.
-	pub Kind:String,
+	pub Kind: String,
 
 	/// The call the body makes, as written, with token spacing normalised.
 	///
 	/// A generator needs the expression, not only its shape: the shape says
 	/// "this is a plain delegation", the call says *which* handler it
 	/// delegates to.
-	pub Call:String,
+	pub Call: String,
 }

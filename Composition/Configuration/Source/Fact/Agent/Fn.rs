@@ -5,9 +5,9 @@
 //! - `Fn(At:&Path) -> Result<String, String>`: render
 //!   `Configuration/Generated/Rest/AgentDirectories.rs` from the typed
 //!   `Store::Upstream::PromptLocation` rows of `At` (`Target/Knowledge.redb`)
-//!   as one shared `STRINGS` pool plus packed `u16`/`bool` columns and a
-//!   `const fn Build_Rows` builder; the whole module is built as `quote!`
-//!   tokens and printed through `Hosted::Code::Pretty`.
+//!   as one shared `STRINGS` pool plus packed `u16`/`bool` columns and a `const
+//!   fn Build_Rows` builder; the whole module is built as `quote!` tokens and
+//!   printed through `Hosted::Code::Pretty`.
 //! - `MUST` keep the fact rows followed by
 //!   `Common::Agent::Directory::Table::Extras`, deriving `Create`, `Toggle` and
 //!   `Benign` through the shared `Common::Agent::Directory` policy.
@@ -24,8 +24,7 @@
 /// # Errors
 ///
 /// Returns a message naming the store when the rows cannot be read.
-pub(crate) fn Fn(At:&Path) -> Result<String, String> {
-
+pub(crate) fn Fn(At: &Path) -> Result<String, String> {
 	let Typed = Store::Upstream::PromptLocation::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -34,31 +33,30 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Message
 	})?;
 
-	let Parsed:Vec<Common::Agent::Directory::Type::Row::TypeRowRow> = Typed
+	let Parsed: Vec<Common::Agent::Directory::Type::Row::TypeRowRow> = Typed
 		.into_iter()
 		.map(|Each| {
 			Common::Agent::Directory::Type::Row::TypeRowRow {
-				Family:Each.Family,
+				Family: Each.Family,
 
-				Name:Each.Name,
+				Name: Each.Name,
 
-				Path:Each.Path,
+				Path: Each.Path,
 
-				Source:Each.Source,
+				Source: Each.Source,
 
-				Storage:Each.Storage,
+				Storage: Each.Storage,
 
-				Origin:Each.Origin,
+				Origin: Each.Origin,
 			}
 		})
 		.collect();
 
-	let mut Entries:Vec<(String, bool, String, String, String)> = Vec::new();
+	let mut Entries: Vec<(String, bool, String, String, String)> = Vec::new();
 
 	for Each in &Parsed {
 		let (Create, Toggle) = Common::Agent::Directory::Policy::Create::Fn(
 			&Each.Family,
-
 			&Each.Source,
 		);
 
@@ -66,13 +64,9 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 		Entries.push((
 			Path.to_string(),
-
 			Create,
-
 			Path.to_string(),
-
 			Toggle.to_string(),
-
 			Each.Origin.clone(),
 		));
 	}
@@ -80,28 +74,24 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 	for Each in Common::Agent::Directory::Table::Extras::Const {
 		Entries.push((
 			Each.Path.to_string(),
-
 			false,
-
 			Each.Path.to_string(),
-
 			Each.Toggle.to_string(),
-
 			Common::Agent::Directory::Table::Origin_Extras::Const.to_string(),
 		));
 	}
 
-	let mut Pool:Vec<String> = Vec::new();
+	let mut Pool: Vec<String> = Vec::new();
 
-	let mut Paths:Vec<u16> = Vec::with_capacity(Entries.len());
+	let mut Paths: Vec<u16> = Vec::with_capacity(Entries.len());
 
-	let mut Benign:Vec<u16> = Vec::with_capacity(Entries.len());
+	let mut Benign: Vec<u16> = Vec::with_capacity(Entries.len());
 
-	let mut Toggle:Vec<u16> = Vec::with_capacity(Entries.len());
+	let mut Toggle: Vec<u16> = Vec::with_capacity(Entries.len());
 
-	let mut Origin:Vec<u16> = Vec::with_capacity(Entries.len());
+	let mut Origin: Vec<u16> = Vec::with_capacity(Entries.len());
 
-	let mut Create:Vec<bool> = Vec::with_capacity(Entries.len());
+	let mut Create: Vec<bool> = Vec::with_capacity(Entries.len());
 
 	for Each in &Entries {
 		Paths.push(Intern(&mut Pool, &Each.0));
@@ -115,27 +105,19 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Create.push(Each.1);
 	}
 
-	let Strings:Vec<&str> = Pool.iter().map(String::as_str).collect();
+	let Strings: Vec<&str> = Pool.iter().map(String::as_str).collect();
 
-	let Path_Column:Vec<Literal> = Paths
-		.iter()
-		.map(|Each| Literal::u16_unsuffixed(*Each))
-		.collect();
+	let Path_Column: Vec<Literal> =
+		Paths.iter().map(|Each| Literal::u16_unsuffixed(*Each)).collect();
 
-	let Benign_Column:Vec<Literal> = Benign
-		.iter()
-		.map(|Each| Literal::u16_unsuffixed(*Each))
-		.collect();
+	let Benign_Column: Vec<Literal> =
+		Benign.iter().map(|Each| Literal::u16_unsuffixed(*Each)).collect();
 
-	let Toggle_Column:Vec<Literal> = Toggle
-		.iter()
-		.map(|Each| Literal::u16_unsuffixed(*Each))
-		.collect();
+	let Toggle_Column: Vec<Literal> =
+		Toggle.iter().map(|Each| Literal::u16_unsuffixed(*Each)).collect();
 
-	let Origin_Column:Vec<Literal> = Origin
-		.iter()
-		.map(|Each| Literal::u16_unsuffixed(*Each))
-		.collect();
+	let Origin_Column: Vec<Literal> =
+		Origin.iter().map(|Each| Literal::u16_unsuffixed(*Each)).collect();
 
 	let Count = Literal::usize_unsuffixed(Entries.len());
 
@@ -229,15 +211,13 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		Tokens,
-
 		"// Agent and prompt directories derived by Maintain Build Mountain from \
 		 Rest's\n// promptLocations fact and Common::Agent::Directory policy.\n",
 	))
 }
 
 /// Intern one string into the shared pool and return its `u16` index.
-fn Intern(Pool:&mut Vec<String>, Text:&str) -> u16 {
-
+fn Intern(Pool: &mut Vec<String>, Text: &str) -> u16 {
 	if let Some(Index) = Pool.iter().position(|Each| Each == Text) {
 		return Index as u16;
 	}
@@ -247,11 +227,7 @@ fn Intern(Pool:&mut Vec<String>, Text:&str) -> u16 {
 	(Pool.len() - 1) as u16
 }
 
-use std::{
-	fmt::Write as _,
-	path::Path,
-};
+use std::{fmt::Write as _, path::Path};
 
 use proc_macro2::Literal;
-
 use quote::quote;

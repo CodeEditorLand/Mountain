@@ -3,51 +3,40 @@
 /// Impact returns the node and its transitive dependents.
 #[test]
 fn Fn() {
-
 	let Graph = Wiring::Topology::Graph::Fn()
 		.expect("the wiring graph folds and validates");
 
 	assert_eq!(
 		Wiring::Topology::Impact::Fn(&Graph, &Wiring::Node::Gate::Fn()).len(),
-
 		Graph.Body.Nodes.len(),
-
 		"the guard impacts every node"
 	);
 
 	let Table_Impact = Wiring::Topology::Impact::Fn(
 		&Graph,
-
 		&Wiring::Node::Dispatch_Table::Fn(),
 	);
 
 	for Expected in [
 		Wiring::Node::Dispatch_Table::Fn(),
-
 		Wiring::Node::Dispatcher::Fn(),
-
 		Wiring::Node::Family::Fn(),
-
 		Wiring::Node::Tile::Fn(),
 	] {
 		assert!(
 			Table_Impact.contains(&Expected),
-
 			"`{}` depends on the dispatch table",
-
 			Node::Key::Fn(&Expected)
 		);
 	}
 
 	assert!(
 		!Table_Impact.contains(&Wiring::Node::Contract::Fn()),
-
 		"the contract does not depend on the dispatch table"
 	);
 
 	assert!(
 		!Table_Impact.contains(&Wiring::Node::Gate::Fn()),
-
 		"the guard does not depend on the dispatch table"
 	);
 
@@ -59,7 +48,8 @@ fn Fn() {
 	assert!(Tile_Impact.contains(&Wiring::Node::Tile::Fn()));
 
 	let Sorted = {
-		let mut Keys:Vec<String> = Tile_Impact.iter().map(Node::Key::Fn).collect();
+		let mut Keys: Vec<String> =
+			Tile_Impact.iter().map(Node::Key::Fn).collect();
 
 		Keys.sort();
 
@@ -68,20 +58,17 @@ fn Fn() {
 
 	assert_eq!(
 		Tile_Impact.iter().map(Node::Key::Fn).collect::<Vec<String>>(),
-
 		Sorted,
-
 		"impact is sorted by canonical key"
 	);
 
 	assert!(
 		Wiring::Topology::Impact::Fn(
 			&Graph,
-
-			&Node::From_Kind::Fn("operation", "Mountain.RPC.Missing").expect("operation node")
+			&Node::From_Kind::Fn("operation", "Mountain.RPC.Missing")
+				.expect("operation node")
 		)
 		.is_empty(),
-
 		"an absent node has no impact"
 	);
 }
@@ -90,9 +77,7 @@ use Compositional::Graph::{
 	Structure::{Connection, Connective},
 	Vocabulary::{Edge::VocabularyEdge as Edge, Node},
 };
-
 use Composite::Structure::Atlas::Atlas::AtlasAtlas as Atlas;
-
 use LibraryMountain::{
 	AtlasNodes,
 	ExtHostRPC::MainThreadCommandsShape::executeCommand,

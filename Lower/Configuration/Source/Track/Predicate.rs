@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Enum::TrackPredicateType`: aliases `Hosted::Predicate::Enum` (`Exact`, `Prefix`,
-//!   `Suffix`, `All`, `Any`, `Not`, `Unsupported`).
-//! - `Evaluation::PredicateEvaluation`: aliases `Hosted::Predicate::Evaluation::TrackEvaluation`.
+//! - `Enum::TrackPredicateType`: aliases `Hosted::Predicate::Enum` (`Exact`,
+//!   `Prefix`, `Suffix`, `All`, `Any`, `Not`, `Unsupported`).
+//! - `Evaluation::PredicateEvaluation`: aliases
+//!   `Hosted::Predicate::Evaluation::TrackEvaluation`.
 //! - `MUST` keep `All` and `Any` structure, because `(A && B)` and `(A || B)`
 //!   accept different sets.
 //! - `MUST NOT` offer an accepting default: `Unsupported` evaluates to

@@ -14,12 +14,10 @@
 
 /// The loopback endpoint a REPL client dials.
 pub struct Endpoint {
-
-	pub Port:u16,
+	pub Port: u16,
 }
 
 impl Endpoint {
-
 	/// The loopback socket address for this port.
 	pub fn Address(&self) -> std::net::SocketAddr {
 		std::net::SocketAddr::from(([127, 0, 0, 1], self.Port))
@@ -28,9 +26,8 @@ impl Endpoint {
 
 /// Resolves the loopback endpoint from the environment.
 pub fn Fn() -> Endpoint {
-
 	Endpoint {
-		Port:std::env::var("LAND_REPL_PORT")
+		Port: std::env::var("LAND_REPL_PORT")
 			.ok()
 			.and_then(|Each| Each.trim().parse::<u16>().ok())
 			.filter(|Each| *Each != 0)

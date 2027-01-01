@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Editor) -> Result<Vec<Struct::SourceFileType>, Vec<String>>`: reads the
-//!   `export enum FileType` block of `vscode.d.ts` under `Editor` and returns
-//!   each `Name = <u32>` member in source order.
+//! - `Fn::Fn(Editor) -> Result<Vec<Struct::SourceFileType>, Vec<String>>`:
+//!   reads the `export enum FileType` block of `vscode.d.ts` under `Editor` and
+//!   returns each `Name = <u32>` member in source order.
 //! - `MUST` locate the enum by its declaration and read to its closing brace,
 //!   not by matching a member name: the same file declares `File = 0` in one
 //!   enum and `File = 16` in another.

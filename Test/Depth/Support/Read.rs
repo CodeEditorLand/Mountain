@@ -1,8 +1,7 @@
 //! # LibraryMountain::Test::Depth::Support::Read: shared test helper
 
 /// Reads one repository file relative to the Mountain crate root.
-pub fn Fn(Relative:&str) -> String {
-
+pub fn Fn(Relative: &str) -> String {
 	let Path = Root().join(Relative);
 
 	std::fs::read_to_string(&Path)
@@ -12,7 +11,6 @@ pub fn Fn(Relative:&str) -> String {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

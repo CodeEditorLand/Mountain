@@ -3,10 +3,9 @@
 /// Asserts `Shim` is the only domain with `Declining` true.
 #[test]
 fn Fn() {
-
 	let Model = Model();
 
-	let Declining:Vec<&str> = Model
+	let Declining: Vec<&str> = Model
 		.Domain
 		.iter()
 		.filter(|Each| Each.Declining)

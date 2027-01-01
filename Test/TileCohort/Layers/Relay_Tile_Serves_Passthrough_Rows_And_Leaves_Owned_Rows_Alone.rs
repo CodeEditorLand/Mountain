@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Body = Parsed(
 		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			"Node/fs",
@@ -51,7 +50,6 @@ fn Fn() {
 	assert!(
 		LibraryMountain::Relay::Handle::Fn(
 			"VSCodeAPI/debug/addBreakpoints",
-
 			"[]"
 		)
 		.is_none()
@@ -73,9 +71,10 @@ fn Fn() {
 			Some("Native")
 		);
 
-		let Tile = LibraryMountain::Tile::Layer::Handle::Fn(NativeSurface, "[]")
-			.expect("manual tile")
-			.expect("tile result");
+		let Tile =
+			LibraryMountain::Tile::Layer::Handle::Fn(NativeSurface, "[]")
+				.expect("manual tile")
+				.expect("tile result");
 
 		assert_eq!(
 			LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
@@ -113,7 +112,6 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Surface::Projection::Contract::Surface,

@@ -26,9 +26,10 @@
 //!   stage key digest; output bytes live in the shared content-addressed
 //!   `objects/<sha256>` store (`Hosted::Cache::Object`). A stage record is one
 //!   slot per stage, replaced atomically through the manager.
-//! - Cache location: `Hosted::Cache::Layout::Resolve(workspace, Kind::Registry)`:
-//!   `LAND_REACTOR_REGISTRY_CACHE` when set (absolute or relative to the
-//!   workspace root), else `<Hosted::Cache::Shared::Root>/registry-cache`.
+//! - Cache location: `Hosted::Cache::Layout::Resolve(workspace,
+//!   Kind::Registry)`: `LAND_REACTOR_REGISTRY_CACHE` when set (absolute or
+//!   relative to the workspace root), else
+//!   `<Hosted::Cache::Shared::Root>/registry-cache`.
 //! - Only `rerun-if-changed` and `warning` directives added by the wrapped
 //!   stage are recorded and replayed; a stage that adds any other directive
 //!   kind is not cached.
@@ -76,8 +77,8 @@
 //! - Collection never deletes an object referenced by a parseable record in the
 //!   same cache directory; an object referenced only by a corrupt or evicted
 //!   record is removed once older than the temp grace and the next miss simply
-//!   re-emits it. Deleting the cache directory is always safe (the next run is a
-//!   miss).
+//!   re-emits it. Deleting the cache directory is always safe (the next run is
+//!   a miss).
 //! - The manager lock is advisory and relies on `create_new` plus mtime-based
 //!   stale detection; a process paused longer than the stale threshold can lose
 //!   its lock, so cache writes stay best effort and records remain atomic.
@@ -87,10 +88,10 @@
 //! bytes are a pure function of those inputs.
 
 /// Record and key format version. Bump when the key or record semantics change.
-pub(crate) const FORMAT:&str = "land-registry-cache/2";
+pub(crate) const FORMAT: &str = "land-registry-cache/2";
 
 /// Manager namespace of registry stage records in the shared cache.
-pub(crate) const NAMESPACE:&str = "maintain-registry";
+pub(crate) const NAMESPACE: &str = "maintain-registry";
 
 /// The shared cache limits policy (`Hosted::Cache::Limits`).
 pub(crate) use Hosted::Cache::Limits;
@@ -98,8 +99,7 @@ pub(crate) use Hosted::Cache::Limits;
 /// Read the registry cache knobs from the legacy environment names; malformed
 /// values keep the shared defaults and zero disables the matching cap.
 fn Limits_From_Env() -> Limits {
-
-	let mut Out = Limits { Max_Entries:64, ..Limits::default() };
+	let mut Out = Limits { Max_Entries: 64, ..Limits::default() };
 
 	if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_LOCK_MS") {
 		Out.Lock_Wait = std::time::Duration::from_millis(Value);
@@ -114,7 +114,8 @@ fn Limits_From_Env() -> Limits {
 	}
 
 	if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_CACHE_MAX_AGE_SECS") {
-		Out.Max_Age = (Value > 0).then(|| std::time::Duration::from_secs(Value));
+		Out.Max_Age =
+			(Value > 0).then(|| std::time::Duration::from_secs(Value));
 	}
 
 	if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_CACHE_MAX_BYTES") {
@@ -125,15 +126,15 @@ fn Limits_From_Env() -> Limits {
 }
 
 /// Parse one unsigned environment knob; unset or malformed is `None`.
-fn Env_U64(Name:&str) -> Option<u64> {
-
+fn Env_U64(Name: &str) -> Option<u64> {
 	Hosted::Environment::Read::String(Name)?.trim().parse::<u64>().ok()
 }
 
 /// Where one recorded output lives.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(
+	Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub(crate) enum Place {
-
 	/// `Generated/<Name>`: templates, expanded-only tables and routes.
 	Generated,
 
@@ -147,59 +148,54 @@ pub(crate) type Slot = (Place, &'static str);
 /// One recorded output: slot plus the final bytes' size and SHA-256.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Output {
+	pub(crate) Place: Place,
 
-	pub(crate) Place:Place,
+	pub(crate) Name: String,
 
-	pub(crate) Name:String,
+	pub(crate) Size: u64,
 
-	pub(crate) Size:u64,
-
-	pub(crate) Digest:String,
+	pub(crate) Digest: String,
 }
 
 /// One stage record: the key, answer, directives and outputs it produced.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Record {
+	pub(crate) Key: String,
 
-	pub(crate) Key:String,
+	pub(crate) Result: usize,
 
-	pub(crate) Result:usize,
+	pub(crate) Rerun: Vec<String>,
 
-	pub(crate) Rerun:Vec<String>,
+	pub(crate) Warnings: Vec<String>,
 
-	pub(crate) Warnings:Vec<String>,
-
-	pub(crate) Outputs:Vec<Output>,
+	pub(crate) Outputs: Vec<Output>,
 }
 
 /// Where the cache and the stage's output directories are.
 #[derive(Clone)]
 pub(crate) struct Context {
+	pub(crate) Dir: PathBuf,
 
-	pub(crate) Dir:PathBuf,
+	pub(crate) Workspace: PathBuf,
 
-	pub(crate) Workspace:PathBuf,
+	pub(crate) Generated: PathBuf,
 
-	pub(crate) Generated:PathBuf,
-
-	pub(crate) Expanded:PathBuf,
+	pub(crate) Expanded: PathBuf,
 
 	/// Shared lock wait, age, count and referenced-object byte limits.
-	pub(crate) Limits:Limits,
+	pub(crate) Limits: Limits,
 }
 
 impl Context {
-
 	/// Resolve the cache and output directories from the environment and the
 	/// current directory; `None` when `OUT_DIR` is unset.
-	pub(crate) fn Of(Generated:&Path) -> Option<Self> {
+	pub(crate) fn Of(Generated: &Path) -> Option<Self> {
 		let CWD = std::env::current_dir().ok()?;
 
 		let Workspace = Hosted::File::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
 
 		let Dir = Hosted::Cache::Layout::Resolve(
 			&Workspace,
-
 			Hosted::Cache::Layout::Kind::Registry,
 		);
 
@@ -208,12 +204,12 @@ impl Context {
 
 			Workspace,
 
-			Generated:Generated.to_path_buf(),
+			Generated: Generated.to_path_buf(),
 
-			Expanded:PathBuf::from(Hosted::Environment::Read::OS("OUT_DIR")?)
+			Expanded: PathBuf::from(Hosted::Environment::Read::OS("OUT_DIR")?)
 				.join("Expanded"),
 
-			Limits:Limits_From_Env(),
+			Limits: Limits_From_Env(),
 		})
 	}
 }
@@ -222,8 +218,7 @@ impl Context {
 pub(crate) fn Enabled() -> bool { Hosted::Cache::Enabled::Fn() }
 
 /// Print one cache decision to stderr when the reactor build is enabled.
-fn Trace(Stage:&str, What:&str) {
-
+fn Trace(Stage: &str, What: &str) {
 	if Enabled() {
 		Hosted::BestEffort_Stderr!(
 			"[land-reactor-build] registry-cache {Stage}: {What}"
@@ -234,7 +229,6 @@ fn Trace(Stage:&str, What:&str) {
 /// The outputs of `SettleExpandedRegistries`: every expanded-only table in
 /// `Generated()`.
 pub(crate) fn Expanded_Outputs() -> Vec<Slot> {
-
 	Constructive::Emit::Settle::Expanded_Table::Expanded_Registries()
 		.into_iter()
 		.map(|(File, _)| (Place::Generated, File))
@@ -245,8 +239,7 @@ pub(crate) fn Expanded_Outputs() -> Vec<Slot> {
 /// `Settlement.rs` in `Generated()`, then the same names expanded under
 /// `OUT_DIR/Expanded`.
 pub(crate) fn Settle_Outputs() -> Vec<Slot> {
-
-	let mut Names:Vec<&'static str> =
+	let mut Names: Vec<&'static str> =
 		Constructive::Emit::Settle::Table::Registries()
 			.into_iter()
 			.map(|(File, ..)| File)
@@ -254,7 +247,7 @@ pub(crate) fn Settle_Outputs() -> Vec<Slot> {
 
 	Names.push("Settlement.rs");
 
-	let mut Out:Vec<Slot> =
+	let mut Out: Vec<Slot> =
 		Names.iter().map(|Name| (Place::Generated, *Name)).collect();
 
 	Out.extend(Names.iter().map(|Name| (Place::Expanded, *Name)));
@@ -271,19 +264,18 @@ pub(crate) fn Settle_Outputs() -> Vec<Slot> {
 ///
 /// Returns `Execute`'s error unchanged; cache failures never produce an error.
 pub(crate) fn Run(
-	Stage:&str,
+	Stage: &str,
 
-	Knowledge:&Path,
+	Knowledge: &Path,
 
-	Generated:&Path,
+	Generated: &Path,
 
-	Outputs:&[Slot],
+	Outputs: &[Slot],
 
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
+	Execute: impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
-
 	if !Enabled() {
 		Hosted::Cache::Metrics::Shared().Skip();
 
@@ -299,32 +291,25 @@ pub(crate) fn Run(
 
 /// `Run` with an explicit cache context; the testable core without env reads.
 fn Run_With(
-	Context:&Context,
+	Context: &Context,
 
-	Stage:&str,
+	Stage: &str,
 
-	Knowledge:&Path,
+	Knowledge: &Path,
 
-	Outputs:&[Slot],
+	Outputs: &[Slot],
 
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
+	Execute: impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
-
 	Run_With_Flagged(
 		Context,
-
 		Stage,
-
 		Knowledge,
-
 		Outputs,
-
 		"",
-
 		Directives,
-
 		|Directives| Execute(Directives).map(|Answer| (Answer, true)),
 	)
 }
@@ -333,29 +318,27 @@ fn Run_With(
 /// answer. A stage that took a non-emitting fallback returns `false` and is
 /// never recorded, so a later hit cannot skip its warning path.
 pub(crate) fn Run_With_Flagged(
-	Context:&Context,
+	Context: &Context,
 
-	Stage:&str,
+	Stage: &str,
 
-	Knowledge:&Path,
+	Knowledge: &Path,
 
-	Outputs:&[Slot],
+	Outputs: &[Slot],
 
-	Extra:&str,
+	Extra: &str,
 
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	Execute:impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
+	Execute: impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
 ) -> Result<usize, String> {
-
-	let Slots:Vec<(Place, String)> = Outputs
+	let Slots: Vec<(Place, String)> = Outputs
 		.iter()
 		.map(|(Place, Name)| (*Place, (*Name).to_string()))
 		.collect();
 
 	let Some(Key) =
 		Key_Of_Extra(Stage, Knowledge, &Context.Workspace, &Slots, Extra)
-
 	else {
 		Hosted::Cache::Metrics::Shared().Miss();
 
@@ -377,7 +360,6 @@ pub(crate) fn Run_With_Flagged(
 					Some(Record) if Record.Key == Key => {
 						if let Some((Answer, Repaired)) =
 							Try_Hit(Context, &Record, &Slots, Directives)
-
 						{
 							if Repaired == 0 {
 								Hosted::Cache::Metrics::Shared().Hit();
@@ -388,8 +370,9 @@ pub(crate) fn Run_With_Flagged(
 
 								Trace(
 									Stage,
-
-									&format!("hit (repaired {Repaired} output(s))"),
+									&format!(
+										"hit (repaired {Repaired} output(s))"
+									),
 								);
 							}
 
@@ -437,17 +420,11 @@ pub(crate) fn Run_With_Flagged(
 
 			if Capture(
 				Context,
-
 				&Manager,
-
 				Manager_Key,
-
 				&Key,
-
 				&Slots,
-
 				Answer,
-
 				&Delta,
 			) {
 				Hosted::Cache::Metrics::Shared().Write();
@@ -467,9 +444,9 @@ pub(crate) fn Run_With_Flagged(
 }
 
 /// Fingerprint of the generator sources, cached per process for one workspace.
-fn Source_Tag(Workspace:&Path) -> Result<String, String> {
-
-	static Cached:OnceLock<(PathBuf, Result<String, String>)> = OnceLock::new();
+fn Source_Tag(Workspace: &Path) -> Result<String, String> {
+	static Cached: OnceLock<(PathBuf, Result<String, String>)> =
+		OnceLock::new();
 
 	let Known = Cached.get_or_init(|| {
 		(Workspace.to_path_buf(), Source_Fingerprint(Workspace))
@@ -485,13 +462,12 @@ fn Source_Tag(Workspace:&Path) -> Result<String, String> {
 /// SHA-256 over every generator source tree, the Mountain build composition
 /// and the manifests that pin dependency versions. An absent tree contributes
 /// no files; an unreadable directory, entry, metadata or file is an error.
-fn Source_Fingerprint(Workspace:&Path) -> Result<String, String> {
-
+fn Source_Fingerprint(Workspace: &Path) -> Result<String, String> {
 	let mut Material = Vec::new();
 
 	let Substrate = Workspace.join("Substrate");
 
-	let mut Crates:Vec<String> = Vec::new();
+	let mut Crates: Vec<String> = Vec::new();
 
 	match std::fs::read_dir(&Substrate) {
 		Ok(Entries) => {
@@ -527,17 +503,15 @@ fn Source_Fingerprint(Workspace:&Path) -> Result<String, String> {
 		Hash_Tree(&mut Material, Crate, &Root, &Files)?;
 	}
 
-	let Root = Workspace.join(
-		"Element/Mountain/Composition/Configuration/Source",
-	);
+	let Root =
+		Workspace.join("Element/Mountain/Composition/Configuration/Source");
 
 	let Files = Collect_Tree(&Root)?;
 
 	Hash_Tree(&mut Material, "Maintain::Mountain", &Root, &Files)?;
 
-	let Mountain = Workspace.join(
-		"Element/Mountain/Composition/Configuration/Source/Library.rs",
-	);
+	let Mountain = Workspace
+		.join("Element/Mountain/Composition/Configuration/Source/Library.rs");
 
 	match Hosted::Digest::Stream::Read(&Mountain) {
 		Ok((Digest, _)) => {
@@ -580,12 +554,10 @@ fn Source_Fingerprint(Workspace:&Path) -> Result<String, String> {
 
 /// Collect `.rs` paths below `Root`; an absent root is an empty tree while an
 /// unreadable directory, entry or metadata is an error.
-fn Collect_Tree(Root:&Path) -> Result<Vec<String>, String> {
-
+fn Collect_Tree(Root: &Path) -> Result<Vec<String>, String> {
 	let mut Files = Vec::new();
 
 	if let Err(Why) = Hosted::Cache::Collect_Sources::Fn(Root, Root, &mut Files)
-
 	{
 		let Absent = std::fs::metadata(Root)
 			.err()
@@ -605,15 +577,14 @@ fn Collect_Tree(Root:&Path) -> Result<Vec<String>, String> {
 
 /// Mix one source tree's sorted file digests into `Material`.
 fn Hash_Tree(
-	Material:&mut Vec<u8>,
+	Material: &mut Vec<u8>,
 
-	Label:&str,
+	Label: &str,
 
-	Root:&Path,
+	Root: &Path,
 
-	Files:&[String],
+	Files: &[String],
 ) -> Result<(), String> {
-
 	for Rel in Files {
 		let At = Root.join(Rel);
 
@@ -641,13 +612,12 @@ fn Hash_Tree(
 /// Used by Model stages whose inputs live outside the registry source set. An
 /// absent tree or file contributes nothing; an unreadable one is an error.
 pub(crate) fn Extra_Fingerprint(
-	Workspace:&Path,
+	Workspace: &Path,
 
-	Trees:&[&str],
+	Trees: &[&str],
 
-	Files:&[&str],
+	Files: &[&str],
 ) -> Result<String, String> {
-
 	let mut Material = Vec::new();
 
 	for Tree in Trees {
@@ -692,15 +662,14 @@ pub(crate) fn Extra_Fingerprint(
 /// Semantic fingerprint of the store: the sealed canonical digest of every
 /// declared family table (`Metadata/<Projection>/digest`), read from one
 /// read-only snapshot. Never file size, mtime or sampled bytes.
-fn Store_Fingerprint(Knowledge:&Path) -> Option<String> {
-
+fn Store_Fingerprint(Knowledge: &Path) -> Option<String> {
 	if !Knowledge.is_file() {
 		return None;
 	}
 
 	let Snapshot = Store::Foundation::Family::Snapshot::Fn(Knowledge).ok()?;
 
-	let mut Parts:Vec<String> = Vec::new();
+	let mut Parts: Vec<String> = Vec::new();
 
 	for One in Store::Foundation::Family::All::Fn() {
 		let Some(Projection) = One.Projection() else {
@@ -719,7 +688,7 @@ fn Store_Fingerprint(Knowledge:&Path) -> Option<String> {
 
 	Parts.sort();
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Some(Hosted::Stage::Digest_Parts(&Refs))
 }
@@ -728,32 +697,30 @@ fn Store_Fingerprint(Knowledge:&Path) -> Option<String> {
 /// ordered output slots.
 #[cfg(test)]
 fn Key_Of(
-	Stage:&str,
+	Stage: &str,
 
-	Knowledge:&Path,
+	Knowledge: &Path,
 
-	Workspace:&Path,
+	Workspace: &Path,
 
-	Slots:&[(Place, String)],
+	Slots: &[(Place, String)],
 ) -> Option<String> {
-
 	Key_Of_Extra(Stage, Knowledge, Workspace, Slots, "")
 }
 
 /// `Key_Of` plus an optional extra input fingerprint; an empty `Extra` leaves
 /// registry keys byte-identical to the original format.
 fn Key_Of_Extra(
-	Stage:&str,
+	Stage: &str,
 
-	Knowledge:&Path,
+	Knowledge: &Path,
 
-	Workspace:&Path,
+	Workspace: &Path,
 
-	Slots:&[(Place, String)],
+	Slots: &[(Place, String)],
 
-	Extra:&str,
+	Extra: &str,
 ) -> Option<String> {
-
 	let Store = Store_Fingerprint(Knowledge)?;
 
 	let Sources = Source_Tag(Workspace).ok()?;
@@ -800,11 +767,11 @@ fn Key_Of_Extra(
 }
 
 /// The shared manager for one registry-cache context.
-pub(crate) fn Manager_For(Context:&Context) -> Hosted::Cache::Manager::Manager {
-
+pub(crate) fn Manager_For(
+	Context: &Context,
+) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		&Context.Dir,
-
 		Hosted::Cache::Policy::CachePolicyRow::Persistent()
 			.With_Limits(Context.Limits),
 	)
@@ -812,32 +779,34 @@ pub(crate) fn Manager_For(Context:&Context) -> Hosted::Cache::Manager::Manager {
 
 /// The manager key of one stage record: namespace `maintain-registry`, name the
 /// stage, producer `FORMAT` and source the stage key digest.
-pub(crate) fn Manager_Key(Stage:&str, Key:&str) -> Option<Hosted::Cache::Key::Key> {
-
+pub(crate) fn Manager_Key(
+	Stage: &str,
+	Key: &str,
+) -> Option<Hosted::Cache::Key::Key> {
 	Hosted::Cache::Key::Key::Of(NAMESPACE, Stage, FORMAT, Key).ok()
 }
 
 /// Decode one envelope's typed stage record; foreign namespace/producer,
 /// malformed payloads, a mismatched key or invalid output rows are rejected.
-pub(crate) fn Decode_Record(Envelope:&Hosted::Cache::Entry::Entry) -> Option<Record> {
-
+pub(crate) fn Decode_Record(
+	Envelope: &Hosted::Cache::Entry::Entry,
+) -> Option<Record> {
 	if Envelope.Namespace != NAMESPACE || Envelope.Producer != FORMAT {
 		return None;
 	}
 
-	let Record:Record = serde_json::from_value(Envelope.Payload.clone()).ok()?;
+	let Record: Record =
+		serde_json::from_value(Envelope.Payload.clone()).ok()?;
 
 	if !Hosted::Digest::Is_Canonical::Fn(&Record.Key)
-
 		|| Record.Key != Envelope.Source
 		|| Record.Outputs.is_empty()
-
 	{
 		return None;
 	}
 
 	{
-		let mut Seen:bbtree::unsync::BBTreeSet<(u8, &str)> =
+		let mut Seen: bbtree::unsync::BBTreeSet<(u8, &str)> =
 			bbtree::unsync::BBTreeSet::new();
 
 		for Each in &Record.Outputs {
@@ -848,11 +817,8 @@ pub(crate) fn Decode_Record(Envelope:&Hosted::Cache::Entry::Entry) -> Option<Rec
 			};
 
 			if !Valid_Name(&Each.Name)
-
 				|| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
-
 				|| !Seen.insert((Kind, Each.Name.as_str()))
-
 			{
 				return None;
 			}
@@ -866,16 +832,15 @@ pub(crate) fn Decode_Record(Envelope:&Hosted::Cache::Entry::Entry) -> Option<Rec
 /// shared `Hosted::Cache::Collect::Run` policy and sweep unreferenced objects
 /// and stale temp files; the just-recorded stage is protected.
 fn Collect(
-	Context:&Context,
+	Context: &Context,
 
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Keep:&Hosted::Cache::Key::Key,
+	Keep: &Hosted::Cache::Key::Key,
 ) {
-
 	let Dir = Context.Dir.clone();
 
-	let Content = |Entries:&[Hosted::Cache::Entry::Entry]| {
+	let Content = |Entries: &[Hosted::Cache::Entry::Entry]| {
 		let mut Objects = bbtree::unsync::BBTreeSet::new();
 
 		let mut Bytes = 0u64;
@@ -905,40 +870,36 @@ fn Collect(
 		Hosted::Cache::Collect::Content { Objects, Bytes, ..Default::default() }
 	};
 
-	let Content_Ref:&dyn Fn(
+	let Content_Ref: &dyn Fn(
 		&[Hosted::Cache::Entry::Entry],
 	) -> Hosted::Cache::Collect::Content = &Content;
 
 	let Report = Hosted::Cache::Collect::Run(
 		Manager,
-
 		Hosted::Cache::Collect::Options {
-			Label:Hosted::Cache::Layout::Kind::Registry.Directory(),
+			Label: Hosted::Cache::Layout::Kind::Registry.Directory(),
 
-			Keep:Some(Keep),
+			Keep: Some(Keep),
 
-			Dead:None,
+			Dead: None,
 
-			Content:Content_Ref,
+			Content: Content_Ref,
 
-			Sweep_Objects:true,
+			Sweep_Objects: true,
 
-			Sweep_Trees:false,
+			Sweep_Trees: false,
 		},
 	);
 
 	Hosted::Cache::Metrics::Shared().Pruned(
 		Report.Evicted,
-
 		Report.Temps_Removed,
-
 		Report.Objects_Removed,
 	);
 }
 
 /// Resolve one output slot under the stage's output directories.
-fn Destination(Context:&Context, Place:Place, Name:&str) -> Option<PathBuf> {
-
+fn Destination(Context: &Context, Place: Place, Name: &str) -> Option<PathBuf> {
 	if !Valid_Name(Name) {
 		return None;
 	}
@@ -951,28 +912,29 @@ fn Destination(Context:&Context, Place:Place, Name:&str) -> Option<PathBuf> {
 }
 
 /// Whether `At` has exactly the recorded size and SHA-256.
-fn Matches(At:&Path, Expected:&Output) -> bool {
-
+fn Matches(At: &Path, Expected: &Output) -> bool {
 	match Hosted::Digest::Stream::Read(At) {
-		Ok((Digest, Size)) => Size == Expected.Size && Digest == Expected.Digest,
+		Ok((Digest, Size)) => {
+			Size == Expected.Size && Digest == Expected.Digest
+		},
 
 		Err(_) => false,
 	}
 }
 
 /// Try to satisfy the stage from a record: verify every output, repair missing
-/// or differing ones from verified objects, then replay the recorded directives.
-/// Returns `(answer, repaired_count)`; `None` means fall back to `Execute`.
+/// or differing ones from verified objects, then replay the recorded
+/// directives. Returns `(answer, repaired_count)`; `None` means fall back to
+/// `Execute`.
 fn Try_Hit(
-	Context:&Context,
+	Context: &Context,
 
-	Record:&Record,
+	Record: &Record,
 
-	Slots:&[(Place, String)],
+	Slots: &[(Place, String)],
 
-	Directives:&mut Build,
+	Directives: &mut Build,
 ) -> Option<(usize, usize)> {
-
 	if Record.Outputs.len() != Slots.len() {
 		return None;
 	}
@@ -983,7 +945,7 @@ fn Try_Hit(
 		}
 	}
 
-	let mut Repair:Vec<(PathBuf, Vec<u8>)> = Vec::new();
+	let mut Repair: Vec<(PathBuf, Vec<u8>)> = Vec::new();
 
 	for Each in &Record.Outputs {
 		let At = Destination(Context, Each.Place, &Each.Name)?;
@@ -1019,16 +981,14 @@ fn Try_Hit(
 /// Directives one stage added: only `rerun-if-changed` and `warning` are
 /// cacheable; any other change refuses the record.
 struct Delta {
+	Rerun: Vec<String>,
 
-	Rerun:Vec<String>,
-
-	Warnings:Vec<String>,
+	Warnings: Vec<String>,
 }
 
 /// Compute what `After` added to `Before`; `None` when a non-replayable
 /// directive kind changed.
-fn Delta_Of(Before:&Build, After:&Build) -> Option<Delta> {
-
+fn Delta_Of(Before: &Build, After: &Build) -> Option<Delta> {
 	if Before.Env_Watch != After.Env_Watch
 		|| Before.Env != After.Env
 		|| Before.Cfg != After.Cfg
@@ -1038,13 +998,13 @@ fn Delta_Of(Before:&Build, After:&Build) -> Option<Delta> {
 	}
 
 	Some(Delta {
-		Rerun:After
+		Rerun: After
 			.Rerun
 			.iter()
 			.filter(|Each| !Before.Rerun.contains(Each))
 			.cloned()
 			.collect(),
-		Warnings:After
+		Warnings: After
 			.Warning
 			.iter()
 			.filter(|Each| !Before.Warning.contains(Each))
@@ -1058,21 +1018,20 @@ fn Delta_Of(Before:&Build, After:&Build) -> Option<Delta> {
 /// an output cannot be read or stored (no record is written; the next run is a
 /// miss).
 fn Capture(
-	Context:&Context,
+	Context: &Context,
 
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Manager_Key:&Hosted::Cache::Key::Key,
+	Manager_Key: &Hosted::Cache::Key::Key,
 
-	Key:&str,
+	Key: &str,
 
-	Slots:&[(Place, String)],
+	Slots: &[(Place, String)],
 
-	Answer:usize,
+	Answer: usize,
 
-	Delta:&Delta,
+	Delta: &Delta,
 ) -> bool {
-
 	let mut Outputs = Vec::with_capacity(Slots.len());
 
 	for (Place, Name) in Slots {
@@ -1088,21 +1047,25 @@ fn Capture(
 			return false;
 		}
 
-		Outputs.push(Output { Place:*Place, Name:Name.clone(), Size, Digest });
+		Outputs.push(Output {
+			Place: *Place,
+			Name: Name.clone(),
+			Size,
+			Digest,
+		});
 	}
 
 	Manager
 		.Write(
 			Manager_Key,
-
 			&Record {
-				Key:Key.to_string(),
+				Key: Key.to_string(),
 
-				Result:Answer,
+				Result: Answer,
 
-				Rerun:Delta.Rerun.clone(),
+				Rerun: Delta.Rerun.clone(),
 
-				Warnings:Delta.Warnings.clone(),
+				Warnings: Delta.Warnings.clone(),
 
 				Outputs,
 			},
@@ -1111,8 +1074,7 @@ fn Capture(
 }
 
 /// Whether `Name` is a single safe file name (no traversal or separators).
-fn Valid_Name(Name:&str) -> bool {
-
+fn Valid_Name(Name: &str) -> bool {
 	if Name.is_empty() || Name == "." || Name == ".." {
 		return false;
 	}
@@ -1122,7 +1084,10 @@ fn Valid_Name(Name:&str) -> bool {
 	})
 }
 
-use std::{path::{Path, PathBuf}, sync::OnceLock};
+use std::{
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
 
 use Compositional::Build::Build::BuildBuild as Build;
 

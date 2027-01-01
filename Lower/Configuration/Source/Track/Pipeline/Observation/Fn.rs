@@ -2,13 +2,12 @@
 
 /// One model as an export.
 pub fn Fn(
-	Root:&Path,
+	Root: &Path,
 
-	Model:&Record::ModelRecordRow,
+	Model: &Record::ModelRecordRow,
 
-	Upstream:Option<&Path>,
+	Upstream: Option<&Path>,
 ) -> Result<String, String> {
-
 	let Input = Model
 		.Input
 		.iter()
@@ -26,7 +25,7 @@ pub fn Fn(
 		})
 		.collect::<Result<Vec<Value>, String>>()?;
 
-	let Domain:Vec<Value> = Model
+	let Domain: Vec<Value> = Model
 		.Domain
 		.iter()
 		.map(|Each| {
@@ -43,7 +42,7 @@ pub fn Fn(
 		})
 		.collect();
 
-	let mut Binding:Vec<Value> = Vec::new();
+	let mut Binding: Vec<Value> = Vec::new();
 
 	// The upstream identity is resolved only when the caller names the pinned
 	// Editor: a build without it cannot answer, and says so instead of
@@ -53,7 +52,6 @@ pub fn Fn(
 			Some(
 				crate::Protocol::Wire::Capability::Fn::Fn(
 					Editor,
-
 					&Model.Provider,
 				)
 				.map_err(|Each| Each.join("\n"))?,
@@ -63,7 +61,7 @@ pub fn Fn(
 		None => None,
 	};
 
-	let mut Shape:Vec<Value> = Vec::new();
+	let mut Shape: Vec<Value> = Vec::new();
 
 	// The codec is what the handler actually reads, so a binding states both
 	// what it represents and what it accepts.
@@ -95,7 +93,6 @@ pub fn Fn(
 		match Capability
 			.as_ref()
 			.and_then(|Rows| Rows.iter().find(|One| One.Wire == Each.Wire))
-
 		{
 			Some(Found) => {
 				Row["Semantic"] = json!(Found.API);
@@ -158,7 +155,7 @@ pub fn Fn(
 		}));
 	}
 
-	let Finding:Vec<Value> = Model
+	let Finding: Vec<Value> = Model
 		.Finding
 		.iter()
 		.map(|Each| {
@@ -171,7 +168,7 @@ pub fn Fn(
 		})
 		.collect();
 
-	let mut Demand:Vec<Value> = Vec::new();
+	let mut Demand: Vec<Value> = Vec::new();
 
 	Demand.extend(Shape);
 
@@ -263,11 +260,9 @@ pub fn Fn(
 	let Contract = match Root
 		.join(crate::Protocol::Wire::Contract::Source::Const)
 		.exists()
-
 	{
 		true => {
 			match crate::Protocol::Wire::Contract::Fn::Fn(Root, &Model.Provider)
-
 			{
 				Ok((MountainOnly, CallerOnly)) => {
 					for Each in &MountainOnly {
@@ -297,7 +292,7 @@ pub fn Fn(
 		},
 	};
 
-	let Lookup:Vec<Value> = match &Capability {
+	let Lookup: Vec<Value> = match &Capability {
 		Some(Rows) => {
 			Rows.iter()
 				.filter(|Each| Each.API.is_none())
@@ -334,10 +329,9 @@ pub fn Fn(
 	let Channel = match Root
 		.join(crate::Protocol::Wire::Channel::Source::Const)
 		.exists()
-
 	{
 		true => {
-			let Operation:Vec<String> = Model
+			let Operation: Vec<String> = Model
 				.Domain
 				.iter()
 				.flat_map(|Each| Each.Operation.iter())
@@ -543,5 +537,4 @@ use std::path::Path;
 use serde_json::{Value, json};
 
 use super::{Digest::Fn as Digest, Schema::Const as SCHEMA};
-
 use crate::Track::Model::Record;

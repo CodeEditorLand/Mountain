@@ -6,16 +6,13 @@
 ///
 /// Returns an error when the file cannot be written.
 pub(crate) fn Fn(
-	File:&str,
+	File: &str,
 
-	Text:&str,
+	Text: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Eliminate::Stage::Emit::Write(
 		&Generated().join(File),
-
 		Text,
-
 		"Mountain Build",
 	)
 	.map(|_| ())

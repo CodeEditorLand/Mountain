@@ -3,20 +3,16 @@
 /// Asserts table rows keep their source order.
 #[test]
 fn Fn() {
-
 	let File = syn::parse_file(
 		"pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[(\"b\", \
 		 ProviderType::DTOProviderType::Rename), (\"a\", ProviderType::DTOProviderType::Hover)];",
 	)
 	.expect("the fixture must parse");
 
-	let Rows:Vec<Provider::ModelProvider> = M!(Take_Ok(
+	let Rows: Vec<Provider::ModelProvider> = M!(Take_Ok(
 		Table::Fn::Fn(&File),
-
 		Each,
-
 		Each,
-
 		panic!("the table must read: {Each}")
 	));
 

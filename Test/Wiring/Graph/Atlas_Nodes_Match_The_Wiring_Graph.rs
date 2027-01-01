@@ -2,46 +2,40 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		AtlasNodes::NODES,
-
 		AtlasNodes::Expected_Text(),
-
 		"AtlasNodes::NODES is the canonical Wiring::Descriptor::Atlas_Text() projection"
 	);
 
 	let Nodes =
 		Atlas::Parse_Nodes(AtlasNodes::NODES, None).expect("Atlas nodes");
 
-	let Manifest_Nodes:BBTreeSet<String> = Nodes
+	let Manifest_Nodes: BBTreeSet<String> = Nodes
 		.iter()
-		.filter(|Each| Each.Body.Kind != "GraphEdge" && Each.Body.ID != "Mountain.Wiring")
+		.filter(|Each| {
+			Each.Body.Kind != "GraphEdge" && Each.Body.ID != "Mountain.Wiring"
+		})
 		.map(|Each| {
 			format!(
 				"{}:{}",
-
 				Attribute(Each, "GraphKind"),
-
 				Attribute(Each, "Name")
 			)
 		})
 		.collect();
 
-	let Wiring_Nodes:BBTreeSet<String> =
+	let Wiring_Nodes: BBTreeSet<String> =
 		Wiring::Topology::Nodes::Fn().iter().map(Node::Key::Fn).collect();
 
 	assert_eq!(
 		Manifest_Nodes, Wiring_Nodes,
-
 		"Atlas nodes match Wiring::Topology::Nodes::Fn"
 	);
 
 	assert_eq!(
 		Nodes.iter().filter(|Each| Each.Body.Kind == "GraphEdge").count(),
-
 		Wiring::Topology::Connections::Fn().len(),
-
 		"Atlas edges match Wiring::Topology::Connections::Fn"
 	);
 
@@ -53,7 +47,6 @@ fn Fn() {
 			.Body
 			.Parent
 			.as_deref(),
-
 		Some("Land/Element/Mountain/Configuration/Source/Wiring.rs")
 	);
 }
@@ -62,19 +55,16 @@ use Compositional::Graph::{
 	Structure::{Connection, Connective},
 	Vocabulary::{Edge::VocabularyEdge as Edge, Node},
 };
-
 use Composite::Structure::Atlas::Atlas::AtlasAtlas as Atlas;
-
 use LibraryMountain::{
 	AtlasNodes,
 	ExtHostRPC::MainThreadCommandsShape::executeCommand,
 	Generated,
 	Wiring,
 };
+use bbtree::unsync::BBTreeSet;
 
 use crate::Support::{
 	Assert_Edge::Fn as Assert_Edge,
 	Attribute::Fn as Attribute,
 };
-
-use bbtree::unsync::BBTreeSet;

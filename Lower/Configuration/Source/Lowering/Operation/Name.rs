@@ -6,13 +6,12 @@
 /// qualified by its type. Only the colliding names are qualified: the rest
 /// keep the plain spelling every existing caller uses.
 pub(crate) fn Fn(
-	Operation:&Operation,
+	Operation: &Operation,
 
-	Owner:&str,
+	Owner: &str,
 
-	Context:&Context<'_>,
+	Context: &Context<'_>,
 ) -> String {
-
 	let Name = Snake(&Operation.Name);
 
 	match (&Operation.Kind, Context.Collide.contains(&Name)) {
@@ -27,5 +26,8 @@ use crate::{
 		Contract::Context::ContractContextRow as Context,
 		Type::Snake::Fn as Snake,
 	},
-	Model::Operation::{Kind::OperationKindEnum as Kind, Operation::OperationOperationRow as Operation},
+	Model::Operation::{
+		Kind::OperationKindEnum as Kind,
+		Operation::OperationOperationRow as Operation,
+	},
 };
