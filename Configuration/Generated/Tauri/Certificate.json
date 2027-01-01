@@ -804,20 +804,6 @@
       "Policy": "CheckedIn"
     },
     {
-      "Path": "Element/Mountain/permissions/profiles/swc-bundle-reactor.toml",
-      "Kind": "File",
-      "SHA256": "18feaffc5cdcbc66773726c6deab011a667dbfd3601740031aaa7858fd36263a",
-      "Bytes": 3811,
-      "Policy": "CheckedIn"
-    },
-    {
-      "Path": "Element/Mountain/permissions/profiles/swc-bundle.toml",
-      "Kind": "File",
-      "SHA256": "2bc95e5ecf45ccf630288bed542dffbcad5d10a21d5d60ece9fa7663d8d0d4d4",
-      "Bytes": 3787,
-      "Policy": "CheckedIn"
-    },
-    {
       "Path": "Element/Mountain/permissions/profiles/web-browser-reactor.toml",
       "Kind": "File",
       "SHA256": "a8c1f1a163e490869536ab4f3ce9e07dbf2fed0f771957f7a6b6912754522d94",
@@ -1708,24 +1694,6 @@
           "CspDirectives": 11
         },
         {
-          "Name": "swc-bundle",
-          "CapabilityIdentifier": "land-profile-swc-bundle",
-          "PermissionIdentifier": "allow-mountain-commands-swc-bundle",
-          "Surface": 0,
-          "AllowedCommands": 103,
-          "Permissions": 6,
-          "CspDirectives": 11
-        },
-        {
-          "Name": "swc-bundle-reactor",
-          "CapabilityIdentifier": "land-profile-swc-bundle-reactor",
-          "PermissionIdentifier": "allow-mountain-commands-swc-bundle-reactor",
-          "Surface": 0,
-          "AllowedCommands": 103,
-          "Permissions": 6,
-          "CspDirectives": 11
-        },
-        {
           "Name": "web-browser",
           "CapabilityIdentifier": "land-profile-web-browser",
           "PermissionIdentifier": "allow-mountain-commands-web-browser",
@@ -2220,16 +2188,6 @@
           "Path": "Element/Mountain/permissions/profiles/release-sidecar-reactor.toml",
           "SHA256": "2b23568d5e58fa4cffeb1e5028d9e9bed0274b066e4e1fe49d0eb6173b84a589",
           "Bytes": 3826
-        },
-        {
-          "Path": "Element/Mountain/permissions/profiles/swc-bundle.toml",
-          "SHA256": "2bc95e5ecf45ccf630288bed542dffbcad5d10a21d5d60ece9fa7663d8d0d4d4",
-          "Bytes": 3787
-        },
-        {
-          "Path": "Element/Mountain/permissions/profiles/swc-bundle-reactor.toml",
-          "SHA256": "18feaffc5cdcbc66773726c6deab011a667dbfd3601740031aaa7858fd36263a",
-          "Bytes": 3811
         },
         {
           "Path": "Element/Mountain/permissions/profiles/web-browser.toml",

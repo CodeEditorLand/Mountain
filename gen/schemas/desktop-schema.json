@@ -2565,18 +2565,6 @@
           "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-sidecar-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
         },
         {
-          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `swc-bundle` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
-          "type": "string",
-          "const": "allow-mountain-commands-swc-bundle",
-          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `swc-bundle` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
-        },
-        {
-          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `swc-bundle-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
-          "type": "string",
-          "const": "allow-mountain-commands-swc-bundle-reactor",
-          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `swc-bundle-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
-        },
-        {
           "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `web-browser` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
           "type": "string",
           "const": "allow-mountain-commands-web-browser",

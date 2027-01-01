@@ -30,7 +30,6 @@ fn Fn() {
 		"debug-workbench-bundled",
 		"debug-bundled-all",
 		"oxc-bundle",
-		"swc-bundle",
 	] {
 		assert!(
 			Lookup::Profile_Route::Fn(Existing).is_some(),

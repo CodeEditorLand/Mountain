@@ -28,7 +28,7 @@ pub struct ProfileSecurity {
 }
 
 /// Number of resolved Land profiles: 96.
-pub const PROFILE_COUNT: usize = 96;
+pub const PROFILE_COUNT: usize = 94;
 
 /// Distinct profile surfaces: 2.
 pub const SURFACE_COUNT: usize = 2;
@@ -343,8 +343,6 @@ pub const PROFILES: &[ProfileSecurity] = ProfileSecurityTable![
 	"release-server-reactor" => 0,
 	"release-sidecar" => 0,
 	"release-sidecar-reactor" => 0,
-	"swc-bundle" => 0,
-	"swc-bundle-reactor" => 0,
 	"web-browser" => 0,
 	"web-browser-reactor" => 0,
 ];
