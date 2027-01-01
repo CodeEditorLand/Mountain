@@ -68,9 +68,9 @@
 //!   wire to `Native`/`reactor-commands:native`/`Exact`; removing a
 //!   descriptor's capability yields a structured strict gap and a
 //!   `Legacy`/`legacy:ipc`/`Unverified` fallback under `Policy::Compatible()`;
-//!   every `ReactorParity::Cases::Fn()` surface resolves deterministically and
+//!   every `ReactorParity::Cases::Fn()` endpoint resolves deterministically and
 //!   never selects `DiscardAck` or `Unavailable` under `Compatible`; and every
-//!   surface in `Catalog::summary().gaps` resolves to a structured gap.
+//!   endpoint in `Catalog::summary().gaps` resolves to a structured gap.
 //! - Structural checks prove routing and coverage invariants, not behavioural
 //!   equivalence: they can block `Exact` for an endpoint but never grant it.
 //!   `Report::fidelity_for` therefore returns `Exact` only for endpoints that

@@ -63,12 +63,12 @@ use Reactor::{
 		Candidate,
 		Contract,
 		Decision,
+		Endpoint,
 		Fidelity,
 		Kind,
 		Plan,
 		Policy,
 		Route,
-		Endpoint,
 	},
 };
 
