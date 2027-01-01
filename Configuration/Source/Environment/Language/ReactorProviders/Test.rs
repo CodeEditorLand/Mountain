@@ -2141,3 +2141,4 @@ fn provider_registration_wires_are_derived() {
 	assert_eq!(Registration::Provider("register_not_a_provider"), None);
 
 	assert_eq!(Registration::Provider(""), None);
+}

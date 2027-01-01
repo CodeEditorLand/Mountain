@@ -131,7 +131,7 @@ pub async fn Fn(
 												let ApplicationState =
 													State.inner().clone();
 
-												Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, 
+												Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background,
 													async move {
 														UpdateWorkSpaceFoldersAndBroadcast(
 															&BroadcastHandle,
