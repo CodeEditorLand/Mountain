@@ -422,23 +422,20 @@ pub async fn Fn(
 					return Discard::Ack::Fn(Reason::New("Storage:Closed"));
 				},
 
-				// Menubar: acknowledged with atomic counter in the Echo path,
-				// but fast-path here to save scheduler overhead per call.
+				// Menubar: `menubar:updateMenubar` carries the workbench menu
+				// template (windowId, menuData). The native application menu owner
+				// parses it, records the newest template and debounces the OS menu
+				// rebuild; a malformed template or a variant without the menu owner
+				// is refused as an error instead of a silent acknowledgement.
 				Store::Foundation::Vocabulary::IPC::Menubar_Update_Menubar => {
+					return match crate::Binary::Build::Support::AppMenu::Update::Fn(
+						&ApplicationHandle,
+						&Arguments,
+					) {
+						Ok(_) => Discard::Ack::Fn(Reason::New("Menubar:Applied")),
 
-					use std::sync::atomic::{AtomicU64, Ordering as AO};
-
-					static MenubarCallsFast:AtomicU64 = AtomicU64::new(0);
-
-					let N = MenubarCallsFast.fetch_add(1, AO::Relaxed) + 1;
-
-					match (N == 1) || (N % 100 == 0) {
-						true => dev_log!("menubar", "menubar:updateMenubar (fast-path call #{})", N),
-
-						false => {},
-					}
-
-					return Discard::Ack::Fn(Reason::New("Menubar:Ack"));
+						Err(Error) => Err(Error),
+					};
 				},
 
 				},
@@ -2865,9 +2862,10 @@ pub async fn Fn(
 			// Menubar
 			// =====================================================================
 			// VS Code fires `updateMenubar` on every active-editor / dirty /
-			// selection change - now handled in the high-frequency fast-path
-			// (see the `if IsHighFrequencyCommand` block above). This fallback
-			// only fires if the command somehow bypasses the fast-path.
+			// selection change. The high-frequency fast-path above updates the
+			// native application menu owner for every call; this wire has no
+			// separate Echo arm because `Menubar_Update_Menubar` stays in the
+			// high-frequency classification.
 
 			// =====================================================================
 			// URL handler

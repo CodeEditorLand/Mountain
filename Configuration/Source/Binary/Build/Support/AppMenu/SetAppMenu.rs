@@ -1,81 +1,141 @@
-//! # LibraryMountain::Binary::Build::Support::AppMenu::SetAppMenu: macOS Edit menu override
+//! # LibraryMountain::Binary::Build::Support::AppMenu::SetAppMenu: install the native application menu owner
 //!
 //! ## Contract
 //!
-//! - `Fn(<App>)`: on macOS installs an Edit submenu with Cut, Copy, Paste,
-//!   Separator and Select All and sets it as the application menu; on other
-//!   platforms it is a no-op.
-//! - `MUST NOT` include Undo or Redo in the Edit submenu so Cmd+Z and
-//!   Cmd+Shift+Z reach the WKWebView JS layer where Monaco handles them.
-//! - `MUST NOT` include browser-like items (Print, Reload, Find, View Source,
-//!   Inspect): the native menu only carries clipboard roles, and VS Code's
-//!   custom menubar owns all workbench commands and shortcuts.
-//! - Refuses menu-install failure as fatal: any `Err` is matched, logged and
-//!   the default menu retained (mechanism: `match` over `Result`).
+//! - `Fn(<App>)`: installs the native application menu owner once: manages the
+//!   shared `MenuState` on the Tauri app handle, registers the application
+//!   menu-event handler (`HandleEvent::Fn`) and sets the startup menu. On macOS
+//!   the startup menu is the application submenu plus an Edit submenu with Cut,
+//!   Copy, Paste, Separator and Select All (the clipboard roles); on Windows and
+//!   Linux it removes any startup menu so the stock workbench DOM menubar owns
+//!   the titlebar until the renderer sends its template through
+//!   `menubar:updateMenubar`.
+//! - `MUST NOT` include a native Undo or Redo role, or browser-like items (Print,
+//!   Reload, Find, View Source, Inspect) in the startup Edit submenu: undo and
+//!   redo entries come from the workbench template and their clicks relay the
+//!   workbench commands, so Cmd+Z and Cmd+Shift+Z reach Monaco; the startup Edit
+//!   submenu only carries the four clipboard roles.
+//! - A startup install failure is non-fatal: it is logged and the operating
+//!   system default menu stays in place; the first template update still
+//!   replaces the menu through `Install::Fn`.
+//! - `MUST` install the owner once and register the menu-event handler after
+//!   managing the state; called from `AppLifecycle::Window::Fn` right after the
+//!   main window is built.
 //!
 //! ## Limits
 //!
-//! - When menu construction or installation fails the default menu remains, so
-//!   Cmd+Z may trigger native undo instead of Monaco undo.
-//! - Non-macOS builds expose a no-op `Fn`.
+//! - The startup menu is a placeholder until the stock renderer sends its first
+//!   `menubar:updateMenubar`; it does not resolve menu contributions itself.
+//! - Windows/Linux only show a native menu when the stock workbench's
+//!   `window.menuStyle`/titlebar configuration selects the native menu and it
+//!   sends the template; otherwise the stock DOM menubar stays visible.
 
-/// Install a custom app menu on `App`, removing Undo/Redo from the Edit
-/// submenu so Cmd+Z reaches VS Code's Monaco keybinding handler.
-///
-/// Called once from `AppLifecycle::Setup::Fn` immediately after the main window
-/// is built. A failure here is non-fatal (logs a warning and skips the
-/// override so the default menu remains).
-#[cfg(target_os = "macos")]
+/// Installs the native application menu owner and the startup menu.
 pub fn Fn(App:&tauri::App) {
-	use tauri::menu::{MenuBuilder, SubmenuBuilder};
+	let ApplicationHandle = App.handle().clone();
 
-	match (|| -> Result<(), Box<dyn std::error::Error>> {
-		// Build Edit submenu: Cut / Copy / Paste / ── / Select All.
-		// Undo and Redo are intentionally absent so Cmd+Z and Cmd+Shift+Z
-		// reach the WKWebView JS layer where Monaco handles them.
-		// `.cut()/.copy()/.paste()/.separator()/.select_all()` are the
-		// infallible convenience methods on SubmenuBuilder (return Self).
-		let EditSubmenu = SubmenuBuilder::new(App, "Edit")
-			.cut()
-			.copy()
-			.paste()
-			.separator()
-			.select_all()
-			.build()?;
+	Install_Owner(App, &ApplicationHandle);
 
-		// MenuBuilder automatically prepends the macOS App menu (About,
-		// Services, Hide, Quit etc.) as the first entry when running on
-		// macOS, so we only need to append the submenus we care about.
-		// `.item()` on MenuBuilder also returns Self (infallible).
-		let Menu = MenuBuilder::new(App).item(&EditSubmenu).build()?;
+	#[cfg(target_os = "macos")]
+	{
+		match (|| -> Result<(), Box<dyn std::error::Error>> {
+			// The macOS Edit submenu carries only the clipboard roles. Undo and
+			// redo entries come from the workbench template and relay the
+			// workbench commands, so the stock editor keeps its history.
+			let EditSubmenu = SubmenuBuilder::new(App, "Edit")
+				.cut()
+				.copy()
+				.paste()
+				.separator()
+				.select_all()
+				.build()?;
 
-		App.set_menu(Menu)?;
+			let ApplicationSubmenu = SubmenuBuilder::new(App, "Land")
+				.about(None)
+				.separator()
+				.services()
+				.separator()
+				.hide()
+				.hide_others()
+				.show_all()
+				.separator()
+				.quit()
+				.build()?;
 
-		dev_log!(
-			"lifecycle",
-			"[UI] [Menu] macOS Edit menu set (Undo/Redo removed; Cmd+Z routes \
-			 to Monaco)."
-		);
+			let Menu = MenuBuilder::new(App)
+				.item(&ApplicationSubmenu)
+				.item(&EditSubmenu)
+				.build()?;
 
-		Ok(())
-	})() {
-		Err(Error) => {
+			ApplicationHandle.set_menu(Menu)?;
+
 			dev_log!(
 				"lifecycle",
-				"warn: [UI] [Menu] Failed to override macOS app menu ({}); \
-				 default menu retained - Cmd+Z may trigger native undo \
-				 instead of Monaco undo.",
-				Error
+				"[UI] [Menu] macOS startup application menu set (application \
+				 submenu and clipboard Edit submenu; the workbench template \
+				 replaces it on menubar:updateMenubar)."
 			);
-		},
 
-		Ok(_) => {},
+			Ok(())
+		})() {
+			Err(Error) => {
+				dev_log!(
+					"lifecycle",
+					"warn: [UI] [Menu] Failed to set the macOS startup \
+					 application menu ({}); the default menu stays until the \
+					 workbench template arrives.",
+					Error
+				);
+			},
+
+			Ok(_) => {},
+		}
+	}
+
+	#[cfg(not(target_os = "macos"))]
+	{
+		match ApplicationHandle.remove_menu() {
+			Ok(_) => {
+				dev_log!(
+					"lifecycle",
+					"[UI] [Menu] No startup native window menu on this \
+					 platform; the stock workbench menubar owns the titlebar \
+					 until menubar:updateMenubar sends the template."
+				);
+			},
+
+			Err(Error) => {
+				dev_log!(
+					"lifecycle",
+					"warn: [UI] [Menu] Failed to remove the startup native \
+					 menu ({}); the workbench template still replaces it.",
+					Error
+				);
+			},
+		}
 	}
 }
 
-/// No-op on non-macOS platforms - the Edit menu interception is macOS-specific.
-#[cfg(not(target_os = "macos"))]
-pub fn Fn(_App:&tauri::App) {}
+/// Manages the menu state and registers the menu-event handler once.
+fn Install_Owner(App:&tauri::App, ApplicationHandle:&tauri::AppHandle) {
+	if ApplicationHandle
+		.try_state::<std::sync::Arc<MenuState>>()
+		.is_some()
+	{
+		return;
+	}
+
+	App.manage(std::sync::Arc::new(MenuState::New()));
+
+	ApplicationHandle.on_menu_event(|Handle, Event| {
+		HandleEvent::Fn(Handle, &Event);
+	});
+}
 
 #[cfg(target_os = "macos")]
+use tauri::menu::{MenuBuilder, SubmenuBuilder};
+
+use tauri::Manager;
+
+use super::{HandleEvent, State::MenuState};
 use crate::dev_log;

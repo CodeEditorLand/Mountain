@@ -25,6 +25,12 @@
 //! ## Limits
 //!
 //! - Local machine only; no remote sync.
+//! - Not a Settings Sync store backend: the stock user-data-sync store protocol
+//!   (`/v1/manifest`, `/v1/collection`, `/v1/resource`, `/v1/download`) and the
+//!   desktop shared-process sync engine host are absent, so Sky's
+//!   `WorkbenchCapabilityOf(Variant)` reports the truthful `SettingsSync:
+//!   Disabled` cell. This owner stays the local push/pull snapshot exposed as
+//!   the `ProjectSynchronization` provider.
 //! - `PushUserData` validates only that the payload is an object and that the
 //!   serialised snapshot fits `MaxSnapshotBytes`; it does not validate the
 //!   meaning of individual user-data keys.

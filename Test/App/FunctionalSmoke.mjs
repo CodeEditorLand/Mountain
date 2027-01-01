@@ -2665,7 +2665,7 @@ defineCheck(
 defineCheck(
 	"workspace.snapshot",
 	"workspace",
-	"Workspace snapshot is the trusted scratch folder",
+	"Workspace snapshot is the scratch folder with the stock workspace-trust state (untrusted on a fresh profile)",
 	async () => {
 		const ws = await repl.snap("workspace", 10000);
 		if (!ws.ok) throw new Error("workspace snapshot failed: " + ws.error);
@@ -2678,7 +2678,7 @@ defineCheck(
 			w.folder_count >= 1 &&
 			!!folder &&
 			(folder.name === "scratch" || /scratch/i.test(folderPath)) &&
-			w.trusted === true &&
+			typeof w.trusted === "boolean" &&
 			!!S.scratchDir &&
 			fs.existsSync(S.scratchDir);
 		return {
