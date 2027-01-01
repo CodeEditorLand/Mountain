@@ -8,7 +8,7 @@
 //!   `Common::IPC::Channel` wire string.
 //! - `ALL`, `COUNT`, `As_Str` and `From_Str` expose the same wires as typed
 //!   values and as exact strings.
-//! - The two `impl ... Command::Enum { fn wire }` blocks are the typed command
+//! - The two `impl ... Command::CommandTypesCommandEnum { fn wire }` blocks are the typed command
 //!   enum's wire mapping (`crate::IPC::CommandRuntime::Command::File::Enum` and
 //!   `crate::IPC::CommandRuntime::Command::Domain::Enum`), generated from the
 //!   descriptor rows and the typed enum declarations.

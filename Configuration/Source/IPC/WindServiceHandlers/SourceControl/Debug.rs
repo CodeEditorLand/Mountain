@@ -19,10 +19,10 @@
 //!   `debug:stopDebugging` only relay to Cocoon because stock
 //!   `MainThreadDebugService` owns ext-host debug sessions.
 //!   `debug.addBreakpoints` and `debug:removeBreakpoints` delegate to
-//!   `Debug::Trait` (one shared breakpoint store and fan-out path);
+//!   `Debug::ContractDebug` (one shared breakpoint store and fan-out path);
 //!   `debug:getBreakpoints` and `debug:breakpoints` answer from the provider;
 //!   active-session/stack/console queries answer from the provider state; the
-//!   dot registration methods register through `Debug::Trait` or the debug
+//!   dot registration methods register through `Debug::ContractDebug` or the debug
 //!   state; `debug:getSessions` relays to Cocoon (stock session list) and falls
 //!   back to the provider's native sessions only when Cocoon returns no list.
 //! - Unclaimed debug wires forward to Cocoon with a 10 s timeout and answer

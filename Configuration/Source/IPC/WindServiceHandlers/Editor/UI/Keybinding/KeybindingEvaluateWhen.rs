@@ -7,13 +7,13 @@
 //!   argument 1 (context object) via `deserialize::EvaluateClause` and returns
 //!   the boolean as JSON. When argument 1 is absent or not an object, the
 //!   clause is evaluated against the provider's live context snapshot
-//!   (`Keybinding::Trait::EvaluateWhenClause`: workspace trust, folder count,
+//!   (`Keybinding::WorkbenchKeybinding::EvaluateWhenClause`: workspace trust, folder count,
 //!   open documents and terminals).
 //! - `MUST` answer `true` for an absent or empty clause and `false` for an
 //!   unparseable clause (mechanism: `deserialize::EvaluateClause`).
 //! - `MUST` use the provider's live `EvaluateWhenClause` context when argument
 //!   1 is missing or not an object (mechanism: `filter(|V| V.is_object())` +
-//!   `Keybinding::Trait::EvaluateWhenClause`).
+//!   `Keybinding::WorkbenchKeybinding::EvaluateWhenClause`).
 //! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
 //!   `Ok` body).
 //!

@@ -4,7 +4,7 @@
 //!
 //! - `ConnectionState::ConnectionStatusConnectionState`: `Connected`, `Connecting`, `Disconnected`,
 //!   `Failed`, `Closing`, `Closed`.
-//! - `Struct`: connection state snapshot with `state`, attempt count, uptime,
+//! - `CommonConnectionStatus`: connection state snapshot with `state`, attempt count, uptime,
 //!   last error and monotonic-uptime timestamps skipped by serde; the
 //!   timestamps are uptime readings from the injected `Hosted::Time::Clock`.
 //! - `UpdateState(&mut Self, ConnectionState, Option<String>)`: on a state

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: typed per-connection controller for one
+//! - `ProtocolChannelSession`: typed per-connection controller for one
 //!   `open_channel_from_mountain` stream. It owns the bounded outbound sender,
 //!   the concurrency `tokio::sync::Semaphore`, the tracked in-flight request
 //!   ids, the shutdown token and the spawned `JoinSet`.

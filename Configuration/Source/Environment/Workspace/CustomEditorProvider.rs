@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `CustomEditor::Trait` for `MountainEnvironment`: maintains a
+//! - `CustomEditor::ContractCustomEditor` for `MountainEnvironment`: maintains a
 //!   process-global `ViewType -> SidecarID` provider registry and a `ViewType
 //!   -> Options` provider-options registry; `RegisterCustomEditorProvider`
 //!   validates a non-empty `ViewType`, reads `sidecarId` from options (default
@@ -91,7 +91,7 @@
 //!   Sky/workbench consumer yet: no Sky UI flow paints the returned diff.
 //!
 //! Cohesive mechanism: the provider registries, the document state registry,
-//! `NoteCustomEditor*`, the reverse helpers and the `CustomEditor::Trait` impl
+//! `NoteCustomEditor*`, the reverse helpers and the `CustomEditor::ContractCustomEditor` impl
 //! share one process-wide view-type/document model.
 
 pub mod Contract;

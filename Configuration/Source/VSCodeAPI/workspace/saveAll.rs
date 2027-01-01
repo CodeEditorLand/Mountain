@@ -11,7 +11,7 @@
 //!   bool}`) and returns the relay instruction
 //!   `{"event":"sky://editor/saveAll","payload":{"includeUntitled":bool}}`; a
 //!   missing or non-boolean flag becomes `false`.
-//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
+//! - `workspacesaveAll` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Relay::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -21,7 +21,7 @@
 //! - Pure decision only: it does not emit the Tauri event; the caller owns the
 //!   `AppHandle` and performs the emit.
 //! - Does not wait for documents to be written; delivery only.
-//! - `Handle` and `Struct` exist only with `Surface_Generated`.
+//! - `Handle` and `workspacesaveAll` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! `Configuration/Source/RPC/CocoonService/Workspace/SaveAll.rs:28`
@@ -31,7 +31,7 @@
 //! and `Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace/
 //! CreateEffect.rs: 532` (`saveAll` routes through `sky://workspace/saveAll`).
 
-/// `Struct` implementation of the generated `Surface` contract.
+/// `workspacesaveAll` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
 pub struct workspacesaveAll;
 

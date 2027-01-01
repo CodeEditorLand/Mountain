@@ -12,7 +12,7 @@
 //!   `configuration`.
 //! - `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus` and
 //!   `removeLanguageStatus` delegate to the matching
-//!   `LanguageFeature::Registry::Trait` method on the run-time environment;
+//!   `LanguageFeature::Registry::ContractRegistryTrait` method on the run-time environment;
 //!   provider errors propagate as effect error strings.
 //! - `setLanguageConfiguration` mirrors `wordPattern` to the ext host through
 //!   `MainThread::Families::MainThreadServices::SendSetWordDefinitions::Fn`.

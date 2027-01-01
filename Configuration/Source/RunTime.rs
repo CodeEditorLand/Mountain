@@ -13,8 +13,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Application runtime struct, `Create`, and its `Has::Trait` and
-/// `Environment::Trait` impls.
+/// Application runtime struct, `Create`, and its `Has::EnvironmentHas` and
+/// `Environment::RuntimeEnvironment` impls.
 pub mod ApplicationRunTime;
 
 /// Effect execution wrappers: run, run with retry, run with timeout.

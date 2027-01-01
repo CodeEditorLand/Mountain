@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: message cache state, an id-to-`CachedMessage` table with
+//! - `AdvancedFeaturesMessageCache`: message cache state, an id-to-`CachedMessage` table with
 //!   `cache_hits`, `cache_misses` and a `cache_size` kept in step with the
 //!   table length by `Features`.
 //!

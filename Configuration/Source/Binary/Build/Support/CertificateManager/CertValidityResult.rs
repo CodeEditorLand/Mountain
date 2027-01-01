@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: validity check result with `is_valid`, `days_until_expiry`,
+//! - `CertificateManagerCertValidityResult`: validity check result with `is_valid`, `days_until_expiry`,
 //!   `ShouldRenew` and `not_after`.
 //!
 //! ## Limits

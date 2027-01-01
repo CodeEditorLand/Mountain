@@ -1,12 +1,12 @@
-//! # LibraryMountain::Environment::Language::LocalizationProvider: `Localization::Trait` over live host state
+//! # LibraryMountain::Environment::Language::LocalizationProvider: `Localization::WorkbenchLocalization` over live host state
 //!
 //! ## Contract
 //!
-//! - Implements `Common::Localization::Trait` for `MountainEnvironment` on top
+//! - Implements `Common::Localization::WorkbenchLocalization` for `MountainEnvironment` on top
 //!   of `ApplicationState.Feature.MainThread.Services.LocalizationBundles`
 //!   (bundle key -> `{ uri, contents, registeredAt }`), the active locale from
-//!   `Environment::Values::Trait::GetLanguage` and the extension `l10n`
-//!   directories resolved through `ExtensionManagement::Trait::GetExtension`.
+//!   `Environment::Values::EnvironmentValues::GetLanguage` and the extension `l10n`
+//!   directories resolved through `ExtensionManagement::ContractExtensionManagement::GetExtension`.
 //! - `RegisterLocalizationBundle` stores `{ uri, contents, registeredAt }`
 //!   under the bundle URI (or `default` when the bundle has no URI).
 //! - `GetBundle` answers from the registry (trying `BundleID/Locale`, then

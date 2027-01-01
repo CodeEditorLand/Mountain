@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn<T:Serialize>(Result<Option<T>, Common::Error::Common::Enum>) ->
+//! - `Fn<T:Serialize>(Result<Option<T>, Common::Error::Common::ErrorCommon>) ->
 //!   Result<Value, String>`: `Ok(None)` becomes `null`, `Err` becomes the
 //!   effect error string.
 //!

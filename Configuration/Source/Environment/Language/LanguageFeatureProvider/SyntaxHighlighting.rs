@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Highlight(<Source>, <LanguageID>) -> SyntaxHighlighting::Struct` returns
+//! - `Highlight(<Source>, <LanguageID>) -> SyntaxHighlighting::DTOSyntaxHighlighting` returns
 //!   the `languages.computeFullSyntaxHighlighting` result: dense `Tokens`
 //!   (`Length` in UTF-16 code units, `Foreground` index into `ColorMap`,
 //!   `FontStyle` bitmask) that cover `Source` exactly and back to back, plus a
@@ -24,7 +24,7 @@
 //!   emission stops at `Limits::MAX_TOKENS` and the remaining source becomes
 //!   one default-foreground tail token; template interpolation recursion is
 //!   capped at `Limits::MAX_TEMPLATE_NESTING`.
-//! - `MUST NOT` change the `SyntaxHighlighting::Struct`/`Token::Struct` wire
+//! - `MUST NOT` change the `SyntaxHighlighting::DTOSyntaxHighlighting`/`Token::SyntaxHighlightingToken` wire
 //!   shape or font-style bit values.
 //!
 //! ## Limits

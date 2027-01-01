@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: per-direction message and byte counters pinned to `StartTime`.
+//! - `PerformanceMetricsThroughputMetrics`: per-direction message and byte counters pinned to `StartTime`.
 //!   `StartTime` is a monotonic uptime reading from the injected
 //!   `Hosted::Time::Clock`; `With_Clock` selects the clock.
 //! - `RecordReceived(<Bytes>)` / `RecordSent(<Bytes>)`: increment the matching

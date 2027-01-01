@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `LanguageFeature::Registry::Trait` for `MountainEnvironment`: the impl
+//! - `LanguageFeature::Registry::ContractRegistryTrait` for `MountainEnvironment`: the impl
 //!   delegates `RegisterProvider` and `UnregisterProvider` to `Registration`
 //!   and every LSP feature method to `FeatureMethods`. The language-registry,
 //!   inline/mapped-edit, selector-match, syntax-highlighting, status-item and
 //!   subscription methods override the trait's provided defaults and delegate
 //!   to the inherent `...Impl` helpers, so all of them are reachable through
-//!   `Arc<dyn Registry::Trait>`.
+//!   `Arc<dyn Registry::ContractRegistryTrait>`.
 //! - `ProvideNewSymbolNames` and `ProvideStructuralDiff` are inherent helpers
-//!   for the two provider kinds the `Registry::Trait` contract does not
+//!   for the two provider kinds the `Registry::ContractRegistryTrait` contract does not
 //!   declare; they delegate to `FeatureMethods` so the
 //!   `provideNewSymbolNames`/`provideStructuralDiff` effect arms can dispatch
 //!   to the registered provider.
@@ -86,7 +86,7 @@
 //!   `ProvideSemanticTokensFullWithPrevious` /
 //!   `ProvideDocumentRangeSemanticTokensWithPrevious` helpers thread the
 //!   renderer's string `previousResultId` to Cocoon (full tokens append it as
-//!   the extHost's third positional argument); the `Registry::Trait` methods
+//!   the extHost's third positional argument); the `Registry::ContractRegistryTrait` methods
 //!   keep their original arity and pass `None`.
 //! - `Metadata::RegistrationMetadata` aggregates the persisted
 //!   `ProviderRegistrationDTO.Options` (semantic-token legends, completion /
@@ -161,7 +161,7 @@
 //!   notification is dropped and the next registry change (or reconnect)
 //!   resends the list.
 //!
-//! Cohesive mechanism: the Registry::Trait impl delegates to the private child
+//! Cohesive mechanism: the Registry::ContractRegistryTrait impl delegates to the private child
 //! modules; splitting the impl would separate one provider surface.
 
 mod Support;

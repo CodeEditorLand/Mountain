@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `CLIArgs` kept for clap (program name included) and `Targets`
+//! - `ParseOutcomeRowType`: `CLIArgs` kept for clap (program name included) and `Targets`
 //!   extracted from positional arguments.
 //!
 //! ## Limits

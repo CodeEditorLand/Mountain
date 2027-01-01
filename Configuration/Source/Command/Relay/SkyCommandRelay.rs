@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` holds the application handle used to resolve the `main` webview
+//! - `RelaySkyCommandRelay` holds the application handle used to resolve the `main` webview
 //!   per call; `Struct::New(ApplicationHandle)` builds it.
-//! - `Struct` implements `CommandRelay::RelayCommandRelay`: resolves the `main` webview
+//! - `RelaySkyCommandRelay` implements `CommandRelay::RelayCommandRelay`: resolves the `main` webview
 //!   window per call and emits `sky://command/execute` with `{ args, id }` for
 //!   `Execute`, or `{ RequestIdentifier, Payload: { args, id } }` for
 //!   `ExecuteAwait` through

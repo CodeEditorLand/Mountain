@@ -11,7 +11,7 @@
 //! - `ConfigurationUpdateRequestOf::Fn(&Value) ->
 //!   ConfigurationRequest::RequestConfigurationRequest`: parses `Configuration.Update` from either
 //!   the MainThreadConfiguration or the legacy wire shape.
-//! - `InspectRequestOf::Fn(&Value) -> (String, Overrides::Struct)`: parses an
+//! - `InspectRequestOf::Fn(&Value) -> (String, Overrides::DTOOverrides)`: parses an
 //!   inspect request (`config.get` / `Configuration.Inspect`) from the object
 //!   `{ key | section, overrides? }` or positional `[key, overrides?]` shape.
 //!

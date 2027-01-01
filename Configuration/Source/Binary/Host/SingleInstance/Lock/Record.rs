@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: JSON record `{ pid, port, token }` published by the primary
+//! - `LockRecordRow`: JSON record `{ pid, port, token }` published by the primary
 //!   instance; `pid` is the recorded primary PID used for liveness gating
 //!   (`Lock::ProcessAlive::Fn`), `port` is the loopback TCP port and `token` is
 //!   the handshake secret that still proves ownership.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Empty `Environment::Trait` marker impl for `Struct`.
+//! - Empty `Environment::RuntimeEnvironment` marker impl for `Struct`.
 //!
 //! ## Limits
 //!

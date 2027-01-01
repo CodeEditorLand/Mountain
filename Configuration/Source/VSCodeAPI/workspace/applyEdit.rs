@@ -11,7 +11,7 @@
 //!   [...]}]` or `[uri, edits]`) and returns the relay instruction
 //!   `{"event":"sky://editor/applyEdits","payload":{"edits":edits,"uri":uri}}`;
 //!   a missing URI becomes `""` and a missing edit list becomes `[]`.
-//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
+//! - `workspaceapplyEdit` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Relay::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -23,7 +23,7 @@
 //! - Does not convert a `WorkspaceEdit` DTO into per-URI edits; the caller
 //!   supplies the already-normalized `{uri, edits}` shape the Cocoon handlers
 //!   accept.
-//! - `Handle` and `Struct` exist only with `Surface_Generated`.
+//! - `Handle` and `workspaceapplyEdit` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! `Configuration/Source/RPC/CocoonService/Workspace/ApplyEdit.rs:32`
@@ -34,7 +34,7 @@
 //! Workspace/CreateEffect.rs:85` (`sky://workspace/applyEdit` round-trip for
 //! the bare `applyEdit` method).
 
-/// `Struct` implementation of the generated `Surface` contract.
+/// `workspaceapplyEdit` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
 pub struct workspaceapplyEdit;
 

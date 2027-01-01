@@ -20,7 +20,7 @@
 //! - `MaxEnvironmentVariables` is declared but not enforced.
 //!
 //! Cohesive mechanism: `PTYMasterHandle` aliases the master handle type stored
-//! by `Struct`.
+//! by `SurfaceTerminalStateDTO`.
 
 /// Holds the complete state and runtime resources for a single pseudo-terminal
 /// (PTY) instance. This includes configuration, process identifiers, and

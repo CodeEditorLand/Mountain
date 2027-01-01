@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - `Struct`: one dispatcher step - the domain's module `Name` and
+//! - `ModelStepRow`: one dispatcher step - the domain's module `Name` and
 //!   `Declining`, whether the dispatcher invokes it with `TryDeclining!`
 //!   instead of `Try!`.
 //! - `MUST` keep `Declining` beside `Name`: `Try!` means "you claimed it, so

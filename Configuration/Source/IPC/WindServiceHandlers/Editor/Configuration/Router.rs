@@ -9,7 +9,7 @@
 //!   `:onDidChange`, `:inspect`, `environment:get` and
 //!   `workbench:getConfiguration` commands.
 //! - `configuration:inspect` reads the key in argument 0 and the optional
-//!   `Overrides::Struct` in argument 1, and answers the scope object `{ value,
+//!   `Overrides::DTOOverrides` in argument 1, and answers the scope object `{ value,
 //!   defaultValue, userValue, workspaceValue, workspaceFolderValue, memoryValue
 //!   }`; when the provider has no per-scope entry it falls back to the merged
 //!   value.

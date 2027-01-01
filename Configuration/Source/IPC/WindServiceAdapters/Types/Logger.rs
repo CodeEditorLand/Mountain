@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one registered logger entry carrying the `resource` JSON value
+//! - `TypesLogger`: one registered logger entry carrying the `resource` JSON value
 //!   inside Wind's log registry payload.
 //! - `MUST` keep `resource` as the serde wire key (mechanism: derived
 //!   `Serialize` / `Deserialize` with no rename).

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::ManualSync::Route: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::ManualSync::Dispatch: fn
 
 /// Routes one `userDataSync:manualSync/*` command.
 pub fn Fn(

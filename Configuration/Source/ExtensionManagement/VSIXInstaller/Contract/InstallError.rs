@@ -1,7 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Contract::InstallError: InstallError
 
 /// Errors distinct enough that the IPC handler can produce useful messages
-/// without a `Error::Common::Enum` cast. Flattened to String at the handler
+/// without a `Error::Common::ErrorCommon` cast. Flattened to String at the handler
 /// boundary.
 #[derive(Debug, thiserror::Error)]
 pub enum ContractInstallError {

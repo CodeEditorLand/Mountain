@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: priority ladder `Low = 0`, `Normal = 1` (default), `High = 2`,
+//! - `MessageTypeMessagePriorityEnumType`: priority ladder `Low = 0`, `Normal = 1` (default), `High = 2`,
 //!   `Critical = 3`, ordered for `<` / `>` comparisons.
 //! - `Default` yields `Normal`.
 //!

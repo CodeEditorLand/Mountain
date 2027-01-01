@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` holds the captured dev OTLP gate and the runtime consent
+//! - `TelemetryTelemetryService` holds the captured dev OTLP gate and the runtime consent
 //!   decision; each method lives in its own child module: `New`
 //!   (`new() -> Self`) captures the gate from `Common::Telemetry::Allowed::OTLP::Fn()`
 //!   with consent `Off`, `WithConsent` builds a handle carrying a runtime

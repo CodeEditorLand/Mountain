@@ -11,7 +11,7 @@
 //!   or `{"0": message}`) and returns the warning instruction
 //!   `{"provider":"UserInterface:ShowMessage","severity":"warning","message":
 //!   message,"items":itemsOrNull,"success":true}`.
-//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
+//! - `windowshowWarningMessage` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -22,7 +22,7 @@
 //!   `sky://notification/show`; the caller owns the provider and the emit.
 //! - A non-string message becomes the empty string, matching
 //!   `UI::NotificationShow::ArgString`.
-//! - `Handle` and `Struct` exist only with `Surface_Generated`.
+//! - `Handle` and `windowshowWarningMessage` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! `Configuration/Source/RPC/CocoonService/Window/ShowWarningMessage.rs:26`
@@ -33,7 +33,7 @@
 //! `Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/
 //! ShowMessage.rs:30` (shared message/items extraction).
 
-/// `Struct` implementation of the generated `Surface` contract.
+/// `windowshowWarningMessage` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
 pub struct windowshowWarningMessage;
 

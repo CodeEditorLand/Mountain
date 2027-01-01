@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value, ProviderType::Enum) -> Option<Result<MappedEffect, String>>`:
+//! - `Fn(&Value, ProviderType::DTOProviderType) -> Option<Result<MappedEffect, String>>`:
 //!   builds the registration effect for `ProviderKind` from either the object
 //!   notification shape or the positional MainThread shape.
 //! - Stores the provider under the extension-host handle with sidecar

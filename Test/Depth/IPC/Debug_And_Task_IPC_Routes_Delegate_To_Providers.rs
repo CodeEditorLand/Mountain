@@ -96,7 +96,7 @@ fn Fn() {
 
 	assert!(
 		ImplDebug.matches("RequireDebugFallback(").count() >= 12,
-		"every parallel Debug::Trait session/breakpoint/registration entry point must be behind the canonical OwnerGate"
+		"every parallel Debug::ContractDebug session/breakpoint/registration entry point must be behind the canonical OwnerGate"
 	);
 
 	assert!(

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: serializable connection status with `Connected`, `Disconnected`
+//! - `VineVineServiceStatus`: serializable connection status with `Connected`, `Disconnected`
 //!   and `Error` variants.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: pairs the resolved Node executable `Path` with the `Source`
+//! - `ContractResolvedNode`: pairs the resolved Node executable `Path` with the `Source`
 //!   probe that produced it.
 //! - `MUST` carry the `NodeSource::ContractNodeSource` matching the probe that returned the
 //!   path.

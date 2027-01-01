@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable mirror of Wind's `IDesktopConfiguration` interface
+//! - `WindServiceAdaptersWindDesktopConfiguration`: serializable mirror of Wind's `IDesktopConfiguration` interface
 //!   built by `WindServiceAdapter::ConvertToWindConfiguration` from Mountain's
 //!   sandbox config, carrying window, path, level and platform fields plus
 //!   files, profiles, loggers, policies and OS info.

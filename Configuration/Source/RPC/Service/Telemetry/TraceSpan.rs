@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable trace-span DTO carrying `trace_id`, `span_id`,
+//! - `TelemetryTraceSpan`: serializable trace-span DTO carrying `trace_id`, `span_id`,
 //!   optional `parent_span_id`, `name`, `start_time` and optional `end_time`.
 //!   Timestamps are Unix-epoch nanoseconds, matching OTLP.
 //! - `MUST` round-trip through `serde` unchanged: every field is serialized.

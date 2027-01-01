@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the clap root parser named `Mountain` with one optional
+//! - `CLIRootRow`: the clap root parser named `Mountain` with one optional
 //!   `CLI::Verb::CLIVerbEnum` subcommand.
 //! - `MUST` an absent verb yield `None`; `CLI::Run::Fn` dispatches the declared
 //!   default `Open` verb with no folders for it (mechanism: `Option` field).

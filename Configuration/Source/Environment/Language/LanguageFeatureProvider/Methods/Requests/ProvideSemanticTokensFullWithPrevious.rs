@@ -4,7 +4,7 @@ impl MountainEnvironment {
 	/// Provides full-document semantic tokens, forwarding the renderer's
 	/// previous result id string to the matching `SemanticTokens` provider.
 	///
-	/// The `Registry::Trait` method has no previous-result-id parameter (the
+	/// The `Registry::ContractRegistryTrait` method has no previous-result-id parameter (the
 	/// typed gRPC callers cannot supply one), so the JSON IPC and MainThread
 	/// effect paths reach this inherent helper instead.
 	///

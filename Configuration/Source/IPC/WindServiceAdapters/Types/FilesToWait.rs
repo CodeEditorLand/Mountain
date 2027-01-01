@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable `--wait` payload carrying `wait_marker_file_uri`
+//! - `TypesFilesToWait`: serializable `--wait` payload carrying `wait_marker_file_uri`
 //!   and the `paths` whose close events the launcher is blocked on.
 //! - `MUST` keep the serde field names as the wire keys (mechanism: derived
 //!   `Serialize` / `Deserialize` with no rename).

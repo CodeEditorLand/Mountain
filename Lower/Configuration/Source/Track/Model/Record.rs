@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - `Struct`: one derived Track model - domains in dispatch order, the
+//! - `ModelRecordRow`: one derived Track model - domains in dispatch order, the
 //!   provider registration table in source order, the findings the derivation
 //!   could prove, the stat realisations, the Cocoon delegation surface, and
 //!   every file the derivation read.

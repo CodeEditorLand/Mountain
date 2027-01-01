@@ -10,7 +10,7 @@ use super::Outcome::ProviderError;
 /// Surface targeted by one operation in the shared provider proactor.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Target {
-	/// A `ProviderType::Enum` language-feature provider kind.
+	/// A `ProviderType::DTOProviderType` language-feature provider kind.
 	Kind(ProviderType::DTOProviderType),
 
 	/// A non-`ProviderType` ExtHost reverse protocol key from

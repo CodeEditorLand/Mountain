@@ -32,7 +32,7 @@
 //!   delegates `debug:*`/`debug.*` to `WindServiceHandlers::Debug::route` and
 //!   forwards `tasks:*`/`tasks.*` to the stock TS/Node Tasks owner; the Debug
 //!   router handles the Grove dot registrations, active-session/console/stack
-//!   and source-URI queries, and breakpoints through `Debug::Trait`; Mountain
+//!   and source-URI queries, and breakpoints through `Debug::ContractDebug`; Mountain
 //!   keeps no native IPC task router.
 //! - `Comments_Trait_Callers_Reach_Reverse_Senders`: `CommentsProvider.rs`
 //!   defines the comment reverse senders (`SendCreateCommentThreadTemplate`,
@@ -54,7 +54,7 @@
 //!   `ExtHostNotebook$searchInNotebooks`, `ExtHostNotebookKernels$executeCells`
 //!   and `$cancelCells`.
 //! - `TreeView_Carries_Full_Item_And_View_State`: `Common`'s
-//!   `TreeView::DTO::Item::Struct` has `CheckboxState`, the view state DTO
+//!   `TreeView::DTO::Item::DTOItemRow` has `CheckboxState`, the view state DTO
 //!   holds `Title`/`Description`/`Message`/`Badge`, and `StatePersistence.rs`
 //!   persists/restores them.
 //! - `Search_Regex_Captures_Are_Reported`: `SearchProvider.rs` extracts

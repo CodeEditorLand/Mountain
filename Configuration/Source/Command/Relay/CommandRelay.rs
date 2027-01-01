@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait` declares `Execute(&self, ID, Args) -> Result<(), String>`
+//! - `RelayCommandRelay` declares `Execute(&self, ID, Args) -> Result<(), String>`
 //!   (fire-and-forget) and `ExecuteAwait(&self, ID, Args) -> Result<Value,
 //!   String>` (request/reply): both hand a command id and JSON arguments to
 //!   whichever surface owns it; implementors own the transport and callers own

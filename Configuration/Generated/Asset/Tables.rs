@@ -260,7 +260,7 @@ const ICON_COLUMNS:&[(u16, u16, u16, u16, u16, u16, u16, u16, u16)] = &[
 	(73, 74, 75, 76, 52, 53, 54, 55, 56),
 ];
 
-/// One icon variant row derived from `Icon::Variant::Enum::All`.
+/// One icon variant row derived from `Icon::Variant::IconVariant::All`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct IconRow {
 	pub Key:&'static str,

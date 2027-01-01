@@ -5,7 +5,7 @@
 //! - `new(provider:Arc<dyn Configuration::Provider::Trait>) -> Self`: stores
 //!   the injected configuration provider.
 //! - `GetValue(key:String) -> Result<serde_json::Value, String>`: reads `key`
-//!   with `Overrides::Struct::default()` and stringifies provider errors.
+//!   with `Overrides::DTOOverrides::default()` and stringifies provider errors.
 //! - `UpdateValue(key:String, value:serde_json::Value) -> Result<(), String>`:
 //!   writes `value` to `Target::Enum::User` with default overrides and
 //!   stringifies provider errors.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable OS slice carrying the `release` identifier string
+//! - `TypesOSInfo`: serializable OS slice carrying the `release` identifier string
 //!   surfaced to Wind.
 //! - `MUST` keep `release` as the serde wire key (mechanism: derived
 //!   `Serialize` / `Deserialize` with no rename).

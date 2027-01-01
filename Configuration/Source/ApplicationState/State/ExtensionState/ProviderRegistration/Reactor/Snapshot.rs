@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: ordered map from provider handle (`u64`) to a shared immutable
+//! - `ReactorSnapshotTypeType`: ordered map from provider handle (`u64`) to a shared immutable
 //!   `ProviderRegistrationDTO`.
 //! - Keys stay in ascending handle order, matching the default `BBTreeMap`
 //!   iteration order used by `GetProviders` and provider scans.

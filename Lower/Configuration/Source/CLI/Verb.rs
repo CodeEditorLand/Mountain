@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of ObservationMain verbs, one variant per command
+//! - `CLIVerbEnum`: the closed set of ObservationMain verbs, one variant per command
 //!   spelling (`Observe`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit

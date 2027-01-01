@@ -6,7 +6,7 @@ impl crate::Environment::MountainEnvironment::MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum` when the document is not open or `Encoding` is
+	/// Returns `Common::ErrorCommon` when the document is not open or `Encoding` is
 	/// empty.
 	pub(crate) async fn SetDocumentEncoding(
 		&self,

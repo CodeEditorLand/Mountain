@@ -3,8 +3,8 @@
 /// Splice a list of `TextEditDTO`-shaped edits into the file at
 /// `URIString`. Edits are applied in **descending** start offset so
 /// each subsequent edit's offsets stay valid. Errors propagate as
-/// `Error::Common::Enum::FromStandardIOError` for read/write failures and
-/// `Error::Common::Enum::InvalidArgument` for an unsupported URI scheme.
+/// `Error::Common::ErrorCommon::FromStandardIOError` for read/write failures and
+/// `Error::Common::ErrorCommon::InvalidArgument` for an unsupported URI scheme.
 pub(crate) async fn Fn(
 	URIString:&str,
 
@@ -160,4 +160,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

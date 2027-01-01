@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: container holding workspace, configuration, extension, feature
+//! - `StateApplicationState`: container holding workspace, configuration, extension, feature
 //!   and UI state, test provider state and global/workspace memento paths.
 //! - `GetWorkSpaceIdentifier() -> Result<String, Error_Common::Enum>`: hashes
 //!   the configuration path or first workspace folder URI to a 16-hex-digit id,

@@ -12,7 +12,7 @@
 //! - `Route(<RunTime>, <Command>, <Arguments>) -> Result<Value, String>`: reads
 //!   the single object payload from `Arguments[0]`, resolves `uri` and
 //!   `position` (`{line, character}` is zero-based, `{lineNumber, column}` is
-//!   1-based) into the zero-based `Position::Struct` DTO, and forwards to the
+//!   1-based) into the zero-based `Position::DTOPosition` DTO, and forwards to the
 //!   matching `Environment::LanguageFeatureProvider` method. The FeatureMethods
 //!   layer converts the DTO to the extension host's 1-based wire position; the
 //!   raw forwards build that wire shape themselves through `WirePosition`.
@@ -40,7 +40,7 @@
 //! - `MUST` route `language:provideColorPresentations`,
 //!   `language:provideMultiDocumentHighlights`,
 //!   `language:provideDocumentOnDropEdits`, `language:prepareDocumentPaste` and
-//!   `language:providePasteEdits` to the matching `Registry::Trait` method; the
+//!   `language:providePasteEdits` to the matching `Registry::ContractRegistryTrait` method; the
 //!   drop/paste payloads default a missing `dataTransfer` to `{ items: [] }`.
 //! - `MUST` bind the payload's `requestId` as
 //!   `MountainEnvironment::WithRequestIdentifier` around every provider forward
@@ -80,7 +80,7 @@
 //!   `language:provideCallHierarchyOutgoingCalls`,
 //!   `language:prepareTypeHierarchy`, `language:provideTypeHierarchySupertypes`
 //!   and `language:provideTypeHierarchySubtypes` to the matching
-//!   `Registry::Trait` method so Sky's workbench hierarchy providers reach the
+//!   `Registry::ContractRegistryTrait` method so Sky's workbench hierarchy providers reach the
 //!   registered Cocoon provider (the prepare replies are annotated with
 //!   `_providerHandle`, and traversal payloads carry `{ handle, sessionId,
 //!   itemId }`).

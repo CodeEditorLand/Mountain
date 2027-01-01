@@ -44,12 +44,12 @@
 //!   validate the handle.
 //! - `provide*`/`prepare*` MUST resolve the document URI and position from
 //!   either shape and forward to the matching
-//!   `LanguageFeature::Registry::Trait` call (or, for `NewSymbolNames` and
+//!   `LanguageFeature::Registry::ContractRegistryTrait` call (or, for `NewSymbolNames` and
 //!   `StructuralDiff`, the inherent `MountainEnvironment` helper), returning
 //!   the provider's JSON result (`null` when no provider answers). Position
 //!   input may be zero-based `{line, character}`/`_line`/`_character` or
 //!   one-based `{lineNumber, column}`; the effect always builds a zero-based
-//!   `Position::Struct` and the feature methods convert it to the one-based
+//!   `Position::DTOPosition` and the feature methods convert it to the one-based
 //!   extHost wire position before forwarding.
 //! - Hover, completion, location and formatting providers (`provideHover`,
 //!   `provideCompletionItems`, `provideDefinition`, `provideTypeDefinition`,
@@ -70,7 +70,7 @@
 //! - `provideDocumentRangesFormattingEdits`, `provideColorPresentations`,
 //!   `provideMultiDocumentHighlights`, `provideDocumentOnDropEdits`,
 //!   `prepareDocumentPaste` and `providePasteEdits` resolve the URI and
-//!   positional arguments and delegate to the matching `Registry::Trait`
+//!   positional arguments and delegate to the matching `Registry::ContractRegistryTrait`
 //!   method; the drop/paste arms accept the optional leading numeric
 //!   `requestId` argument before the resource.
 //! - `provideDocumentSemanticTokens`/`provideSemanticTokensFull` MUST forward
@@ -103,7 +103,7 @@
 //! - Does not validate duplicate wires here; the build-time derivation owns
 //!   that check.
 //! - `provideNewSymbolNames` and `provideStructuralDiff` dispatch through
-//!   `MountainEnvironment`'s inherent helpers because `Registry::Trait` does
+//!   `MountainEnvironment`'s inherent helpers because `Registry::ContractRegistryTrait` does
 //!   not declare those two provider kinds.
 //! - The raw `provideHover` arm forwards the ext-host `HoverContext`
 //!   (`includeDeclaration`, `verbosity`) as the fourth provider argument,

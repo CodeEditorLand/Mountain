@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds `OutputChannels`, the channel table keyed by channel id.
+//! - `SurfaceOutputChannels`: holds `OutputChannels`, the channel table keyed by channel id.
 //!   - Default (`not(feature = "ReactorOutput")`): an `Arc<BBTreeMap<String,
 //!     OutputChannelStateDTO>>` mutated in place through the map's latches.
 //!   - `ReactorOutput`: a cheaply cloneable per-aggregate reactor handle

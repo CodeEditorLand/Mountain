@@ -10,7 +10,7 @@
 //!   JSON and returns the list instruction
 //!   `{"provider":"Command:GetCommands"}`; argument payloads are ignored
 //!   because `getCommands` takes no parameters.
-//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
+//! - `commandsgetCommands` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -19,7 +19,7 @@
 //!
 //! - Pure decision only: it does not call `Executor::GetAllCommands`; the
 //!   caller owns `RunTime.Environment` and performs the read.
-//! - `Handle` and `Struct` exist only with `Surface_Generated`.
+//! - `Handle` and `commandsgetCommands` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! `Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/
@@ -30,7 +30,7 @@
 //! GenericRequest/Commands/ GetCommands.rs:22` (`Fn` calls
 //! `Environment.GetAllCommands()`).
 
-/// `Struct` implementation of the generated `Surface` contract.
+/// `commandsgetCommands` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
 pub struct commandsgetCommands;
 

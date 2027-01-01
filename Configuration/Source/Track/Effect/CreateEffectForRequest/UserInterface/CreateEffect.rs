@@ -61,7 +61,7 @@ pub fn Fn<R:Runtime>(
 					Common::UserInterface::DTO::QuickPick::DTOQuickPick,
 				>(
 					&Parameters.get(1).cloned().unwrap_or(Value::Null),
-					"QuickPick::Struct",
+					"QuickPick::DTOQuickPick",
 				);
 
 				M!(provider
@@ -79,7 +79,7 @@ pub fn Fn<R:Runtime>(
 
 				let options = super::Parameters::DialogOptionsOf::Fn::<
 					Common::UserInterface::DTO::InputBox::DTOInputBoxRowType,
-				>(&Parameters, "InputBox::Struct");
+				>(&Parameters, "InputBox::DTOInputBoxRowType");
 
 				M!(provider
 					.ShowInputBox(options)
@@ -97,7 +97,7 @@ pub fn Fn<R:Runtime>(
 				let options =
 					super::Parameters::DialogOptionsOf::Fn::<
 						Common::UserInterface::DTO::OpenDialog::DTOOpenDialog,
-					>(&Parameters, "OpenDialog::Struct");
+					>(&Parameters, "OpenDialog::DTOOpenDialog");
 
 				M!(provider
 					.ShowOpenDialog(options)
@@ -115,7 +115,7 @@ pub fn Fn<R:Runtime>(
 				let options =
 					super::Parameters::DialogOptionsOf::Fn::<
 						Common::UserInterface::DTO::SaveDialog::DTOSaveDialog,
-					>(&Parameters, "SaveDialog::Struct");
+					>(&Parameters, "SaveDialog::DTOSaveDialog");
 
 				M!(provider
 					.ShowSaveDialog(options)
@@ -301,7 +301,7 @@ mod Test {
 			Common::UserInterface::DTO::QuickPick::DTOQuickPick,
 		>(
 			&json!([{ "canPickMany": true, "title": "Pick" }]),
-			"QuickPick::Struct",
+			"QuickPick::DTOQuickPick",
 		)
 		.expect("object options");
 
@@ -314,7 +314,7 @@ mod Test {
 			Common::UserInterface::DTO::QuickPick::DTOQuickPick,
 		>(
 			&json!([{ "canPickMany": "yes" }]),
-			"QuickPick::Struct",
+			"QuickPick::DTOQuickPick",
 		)
 		.expect("malformed object still yields a DTO");
 
@@ -323,7 +323,7 @@ mod Test {
 		assert!(
 			super::super::Parameters::DialogOptionsOf::Fn::<
 				Common::UserInterface::DTO::QuickPick::DTOQuickPick,
-			>(&json!(["not-an-object"]), "QuickPick::Struct",)
+			>(&json!(["not-an-object"]), "QuickPick::DTOQuickPick",)
 			.is_none()
 		);
 	}

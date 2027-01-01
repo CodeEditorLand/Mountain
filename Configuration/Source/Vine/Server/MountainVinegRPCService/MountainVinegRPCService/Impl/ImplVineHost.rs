@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Vine::Host::VineHost::Trait`: renderer emit, provider
+//! - Implements `Vine::Host::VineHost::HostVineHost`: renderer emit, provider
 //!   registration, command registry, terminal creation and language provider
 //!   registration. `IPCProvider` returns the shared
 //!   `Common::Workbench::IPC::Provider::IPCProviderTrait` object.

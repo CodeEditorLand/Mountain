@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Struct`: one discovered service's identity, status, heartbeat,
+//! - Declares `HealthServiceInfoRow`: one discovered service's identity, status, heartbeat,
 //!   uptime, dependency list, metrics and optional endpoint/port.
 //!
 //! ## Limits

@@ -6,7 +6,9 @@
 /// `requireSignature` is not a trust request: it requires a verified
 /// signature (integrity), which `Verify_Signature_Archive::Fn` provides.
 /// `requireTrusted` selects `Verify_Signature_Archive::Require_Trusted::Fn`,
-/// which refuses an integrity-only result with `SignatureUntrusted`.
+/// which accepts an integrity-only report only when the signer certificate is
+/// valid and its SHA-256 matches a configured pin (`TrustedAnchor`); otherwise
+/// it refuses with `SignatureUntrusted`.
 pub(super) fn Fn(Args:&[Value]) -> bool {
 	for Arg in Args.iter().take(2) {
 		let Some(Fields) = Arg.as_object() else {

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Missing` when no lockfile exists at the path, `Malformed` when
+//! - `LockReadFailure`: `Missing` when no lockfile exists at the path, `Malformed` when
 //!   the file exists but is not a valid record.
 //!
 //! ## Limits

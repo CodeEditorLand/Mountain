@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: the renderer link: one dispatch handle and one event sink.
+//! - `ContractRendererTransport`: the renderer link: one dispatch handle and one event sink.
 //!   `Application_Handle` returns the Tauri handle owning the managed runtime;
 //!   `Emit(Channel, Payload)` is the one event sink.
 //!

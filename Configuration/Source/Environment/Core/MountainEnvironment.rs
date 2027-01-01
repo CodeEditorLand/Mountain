@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `MountainEnvironment` holds `ApplicationHandle`, `ApplicationState` and,
-//!   with `AirIntegration`, `AirClient`; it implements `Environment::Trait`,
-//!   `ExtensionManagement::Trait`, and every provider trait through
+//!   with `AirIntegration`, `AirClient`; it implements `Environment::RuntimeEnvironment`,
+//!   `ExtensionManagement::ContractExtensionManagement`, and every provider trait through
 //!   `impl_provider!` - including the `Authentication`, `Chat`, `Comments`,
 //!   `LanguageModel`, `Localization`, `Tasks` and `Window` barrel traits whose
 //!   defaults the provider modules override with host state.
-//! - `Decoration::Trait`, `URIHandler::Trait`, `Progress::Trait` and
-//!   `Common::Services::Surface::Terminal::ShellIntegration::Trait` are
+//! - `Decoration::ContractDecoration`, `URIHandler::SurfaceURIHandler`, `Progress::WorkbenchProgress` and
+//!   `Common::Services::Surface::Terminal::ShellIntegration::TerminalShellIntegrationTrait` are
 //!   implemented in `Environment/OrphanProvider.rs` and registered through
 //!   `impl_provider!` alongside the other providers; their state lives in the
 //!   existing provider/decorations/URI-opener/terminal registries or
@@ -90,16 +90,16 @@
 #[path = "SubscriptionProvider.rs"]
 pub mod SubscriptionProvider;
 
-/// `Notebook::Trait` implementation over the notebook feature state.
+/// `Notebook::WorkbenchNotebook` implementation over the notebook feature state.
 #[path = "NotebookProvider.rs"]
 pub mod NotebookProvider;
 
-/// `Environment::Values::Trait` implementation over host state and OS helpers.
+/// `Environment::Values::EnvironmentValues` implementation over host state and OS helpers.
 #[path = "EnvironmentProvider.rs"]
 pub mod EnvironmentProvider;
 
-/// `Decoration::Trait`, `URIHandler::Trait`, `Progress::Trait` and
-/// `Common::Services::Surface::Terminal::ShellIntegration::Trait`
+/// `Decoration::ContractDecoration`, `URIHandler::SurfaceURIHandler`, `Progress::WorkbenchProgress` and
+/// `Common::Services::Surface::Terminal::ShellIntegration::TerminalShellIntegrationTrait`
 /// implementations over host state.
 #[path = "OrphanProvider.rs"]
 pub mod OrphanProvider;

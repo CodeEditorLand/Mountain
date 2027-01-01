@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Position>, <Context>,
-//!   <CancellationToken>) -> Result<Option<CompletionList::Struct>,
+//!   <CancellationToken>) -> Result<Option<CompletionList::DTOCompletionList>,
 //!   Error_Common::Enum>`: finds the matching `Completion` provider and invokes
 //!   `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, one-based
 //!   position, wire context, cancellation token]`, then deserialises a non-null
-//!   reply into `CompletionList::Struct`.
+//!   reply into `CompletionList::DTOCompletionList`.
 //! - `MUST` send the position through `Wire::Position` and the context as the
 //!   extHost wire shape `{triggerKind: 0|1, triggerCharacter?}` (mechanism:
 //!   `Wire::Position` and the `serde_json::Map` built from the DTO); the Common
@@ -15,7 +15,7 @@
 //! - `MUST` send a `None` cancellation token as JSON `null`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
-//! - Refuses a reply that does not deserialise into `CompletionList::Struct`
+//! - Refuses a reply that does not deserialise into `CompletionList::DTOCompletionList`
 //!   with `Error_Common::Enum::SerializationError` (mechanism:
 //!   `serde_json::from_value` `Result` mapped with `map_err`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
@@ -24,9 +24,9 @@
 //! ## Limits
 //!
 //! - Does not validate completion fields beyond deserialisation into
-//!   `CompletionList::Struct`.
+//!   `CompletionList::DTOCompletionList`.
 //! - Does not distinguish an absent provider from a `null` reply.
-//! - The typed reply expects `CompletionList::Struct`; the extHost returns its
+//! - The typed reply expects `CompletionList::DTOCompletionList`; the extHost returns its
 //!   compressed suggest DTO, so protocol callers use
 //!   `ProviderLookup::Lookup::ProvideRawValue::Fn` instead.
 
@@ -36,7 +36,7 @@
 /// # Errors
 ///
 /// Returns `Error_Common::Enum::SerializationError` when a non-null reply does
-/// not deserialise into `CompletionList::Struct`; propagates provider-lookup
+/// not deserialise into `CompletionList::DTOCompletionList`; propagates provider-lookup
 /// and forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -84,7 +84,7 @@ pub(crate) async fn Fn(
 	serde_json::from_value(response).map_err(|error| {
 		Error_Common::ErrorCommon::SerializationError {
 			Description:format!(
-				"Failed to deserialize CompletionList::Struct: {}",
+				"Failed to deserialize CompletionList::DTOCompletionList: {}",
 				error
 			),
 		}

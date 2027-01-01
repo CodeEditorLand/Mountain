@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: aggregate IPC performance snapshot with throughput, average and
+//! - `PerformanceMetricsPerformanceMetrics`: aggregate IPC performance snapshot with throughput, average and
 //!   peak latency, compression ratio, pool utilisation, memory and CPU, and
 //!   success/failure counters.
 //! - `RecordMessage(&mut self, Duration)`: folds one latency sample into the

@@ -19,19 +19,19 @@
 /// `LanguageFeatureProviderRegistry`: dispatches LSP-like language features.
 pub mod LanguageFeatureProvider;
 
-/// `LocalizationProvider`: implements `Localization::Trait` over the
+/// `LocalizationProvider`: implements `Localization::WorkbenchLocalization` over the
 /// localization bundle registry and extension `l10n` directories.
 pub mod LocalizationProvider;
 
-/// `Keybinding::Trait`: resolves keybinding contributions and chord
+/// `Keybinding::WorkbenchKeybinding`: resolves keybinding contributions and chord
 /// sequences.
 pub mod KeybindingProvider;
 
-/// `CommentsProvider`: implements `Comments::Trait` over the comment
+/// `CommentsProvider`: implements `Comments::ContractComments` over the comment
 /// controller/thread registries.
 pub mod CommentsProvider;
 
-/// `AuthenticationProvider`: implements `Authentication::Trait` over the
+/// `AuthenticationProvider`: implements `Authentication::ContractAuthentication` over the
 /// authentication provider/session registries and the ext-host reverse routes.
 pub mod AuthenticationProvider;
 

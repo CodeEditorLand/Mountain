@@ -3,29 +3,29 @@
 //! ## Contract
 //!
 //! - Implements the four Common contracts that previously had zero host
-//!   implementers: `Decoration::Trait`, `URIHandler::Trait`, `Progress::Trait`
-//!   and `Common::Services::Surface::Terminal::ShellIntegration::Trait`.
-//! - `Decoration::Trait`: registration and unregistration store the ext-host
+//!   implementers: `Decoration::ContractDecoration`, `URIHandler::SurfaceURIHandler`, `Progress::WorkbenchProgress`
+//!   and `Common::Services::Surface::Terminal::ShellIntegration::TerminalShellIntegrationTrait`.
+//! - `Decoration::ContractDecoration`: registration and unregistration store the ext-host
 //!   provider handle in `Extension.ProviderRegistration.LanguageProviders` as a
 //!   `FileDecoration` provider (the same registry the
 //!   `registerDecorationProvider` boundary uses), and `ProvideFileDecoration`
-//!   delegates to `LanguageFeature::Registry::Trait::ProvideFileDecoration` so
+//!   delegates to `LanguageFeature::Registry::ContractRegistryTrait::ProvideFileDecoration` so
 //!   the `$provideFileDecoration` reverse call reaches the matching provider.
-//! - `URIHandler::Trait`: URI handlers and external URI openers are stored in
+//! - `URIHandler::SurfaceURIHandler`: URI handlers and external URI openers are stored in
 //!   `Feature.MainThread.Services.URIOpeners` (`uriHandler:<handle>` and the
 //!   opener id; openers are the unified multi-opener registry consulted by
 //!   `NativeHost/OpenExternal`, which evaluates `ExtHostURIOpeners.$canOpenUri`
 //!   before opening); `RegisterURIHandler` mints a host handle with
 //!   `ApplicationState::GetNextProviderHandle` and stores the caller's provider
 //!   handle beside it. `OpenExternal` and `AsExternalURI` delegate to
-//!   `Environment::Values::Trait`.
-//! - `Progress::Trait`: progress reports live in
+//!   `Environment::Values::EnvironmentValues`.
+//! - `Progress::WorkbenchProgress`: progress reports live in
 //!   `ApplicationState.Feature.MainThread.Services.ProgressReports` keyed by a
 //!   monotonic handle minted from `Services.NextProgressID` and are mirrored to
 //!   Sky as `sky://progress/start`, `sky://notification/progress-update` and
 //!   `sky://notification/progress-end`; report/end for an unknown handle is an
 //!   idempotent `Ok(())`.
-//! - `Common::Services::Surface::Terminal::ShellIntegration::Trait`:
+//! - `Common::Services::Surface::Terminal::ShellIntegration::TerminalShellIntegrationTrait`:
 //!   shell-integration registrations live in
 //!   `ApplicationState.Feature.MainThread.Services.ShellIntegrations` keyed by
 //!   the terminal id; `GetShellIntegration` answers `Ok(None)` until a provider

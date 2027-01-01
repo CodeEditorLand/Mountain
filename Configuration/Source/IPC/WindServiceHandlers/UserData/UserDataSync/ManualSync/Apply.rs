@@ -18,7 +18,7 @@ pub fn Fn(Id:&str) -> Result<serde_json::Value, String> {
 
 	Guard.Operations.remove(Position);
 
-	Guard.LastSyncTime = Some(Hosted::Time::Now_Millis::Fn());
+	Guard.LastSyncTime = Some(Hosted::Time::Now_Millis::Fn() as i64);
 
 	super::super::State::Persisted::Fn(&Guard)?;
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: aggregates the feature-state components (`Debug`, `Decorations`,
+//! - `FeatureStateStateRow`: aggregates the feature-state components (`Debug`, `Decorations`,
 //!   `Diagnostics`, `Documents`, `Keybindings`, `Lifecycle`, `MainThread`,
 //!   `NavigationHistory`, `Markers`, `OutputChannels`, `Tasks`, `Terminals`,
 //!   `TreeViews`, `Webviews`, `WorkingCopy`) plus `ExternalURIOpeners`,
@@ -112,7 +112,7 @@ pub struct FeatureStateStateRow {
 	/// Cooperative cancellation scopes for in-flight text searches, keyed by
 	/// search_id. The task-level `AbortHandle` in `ActiveSearches` only lands
 	/// at an `.await` point, but the ripgrep walk inside
-	/// `Search::Trait::TextSearch` is synchronous - the walker polls the
+	/// `Search::WorkbenchSearch::TextSearch` is synchronous - the walker polls the
 	/// shared `Hosted::Time::Scope` handle per entry and quits early when
 	/// `search:cancel` cancels it.
 	#[cfg(not(feature = "ReactorSearch"))]

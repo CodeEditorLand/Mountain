@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds `DocumentStateDTO` values keyed by URI.
+//! - `EditorDocuments`: holds `DocumentStateDTO` values keyed by URI.
 //! - `GetAll`/`Get`/`AddOrUpdate`/`Remove`/`Clear`/`Count`/`Contains`/
 //!   `GetURIs`: read, mutate and query the open document map.
 //! - Two storage modes share the same public read surface:

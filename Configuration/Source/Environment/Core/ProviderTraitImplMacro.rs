@@ -29,18 +29,18 @@
 /// # Examples
 ///
 /// ```text
-/// impl_provider!(Command::Executor::Trait);
+/// impl_provider!(Command::Executor::CommandExecutor);
 /// ```
 ///
 /// expands to:
 ///
 /// ```text
-/// impl Requires::EnvironmentRequires<dyn Command::Executor::Trait> for MountainEnvironment {
-///     fn Require(&self) -> Arc<dyn Command::Executor::Trait> {
+/// impl Requires::EnvironmentRequires<dyn Command::Executor::CommandExecutor> for MountainEnvironment {
+///     fn Require(&self) -> Arc<dyn Command::Executor::CommandExecutor> {
 ///         Arc::new(self.clone())
 ///     }
 ///
-///     fn Require_FromArc(this:&Arc<Self>) -> Arc<dyn Command::Executor::Trait> {
+///     fn Require_FromArc(this:&Arc<Self>) -> Arc<dyn Command::Executor::CommandExecutor> {
 ///         Arc::clone(this)
 ///     }
 /// }

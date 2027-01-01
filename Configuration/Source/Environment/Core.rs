@@ -23,7 +23,7 @@ pub mod ObjectOwnership;
 
 /// Declarative macro that generates `Requires<dyn T>` impl blocks
 /// for each provider trait on `MountainEnvironment`. Invoked as
-/// `impl_provider!(Command::Executor::Trait)` from the parent file.
+/// `impl_provider!(Command::Executor::CommandExecutor)` from the parent file.
 pub mod ProviderTraitImplMacro;
 
 /// Shared helpers used across multiple provider implementations.

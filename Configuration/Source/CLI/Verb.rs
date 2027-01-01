@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of Mountain verbs, one variant per command spelling
+//! - `CLIVerbEnum`: the closed set of Mountain verbs, one variant per command spelling
 //!   (`Open`, `Extension`, `Tunnel`).
 //! - `Open` is the launch verb and carries the VS Code-compatible launch flags:
 //!   folders/workspace, profile roots, development/test extension paths (the

@@ -50,7 +50,7 @@ pub struct Summary {
 	/// API rows matched to a provider kind or a protocol descriptor.
 	pub apis_mapped:usize,
 
-	/// API rows matched to a `ProviderType::Enum` provider kind.
+	/// API rows matched to a `ProviderType::DTOProviderType` provider kind.
 	pub apis_kind_mapped:usize,
 
 	/// API rows matched to a non-`ProviderType` protocol descriptor.

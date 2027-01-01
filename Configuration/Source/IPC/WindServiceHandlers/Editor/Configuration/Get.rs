@@ -7,7 +7,7 @@
 //!   `VSCodeAPI/workspace/getConfiguration` tile
 //!   (`VSCodeAPI::workspace::getConfiguration::Resolve(&args_json)`), then
 //!   reads the configuration through the runtime's
-//!   `Configuration::Provider::Trait` with `Overrides::Struct::default()` and
+//!   `Configuration::Provider::Trait` with `Overrides::DTOOverrides::default()` and
 //!   returns its JSON value.
 //! - An absent or `null` key reads the whole configuration (`Section: None`),
 //!   matching the recorded observation `[] -> {}`.

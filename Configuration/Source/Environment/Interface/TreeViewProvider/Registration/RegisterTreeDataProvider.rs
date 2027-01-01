@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Environment>, <ViewIdentifier>, <Options>) -> Result<(),
 //!   Error_Common::Enum>`: deserialises `Options` into
-//!   `Common::TreeView::DTO::Options::Struct`, inserts a `TreeViewStateDTO`
+//!   `Common::TreeView::DTO::Options::DTOOptionsRow`, inserts a `TreeViewStateDTO`
 //!   into `ActiveTreeViews` under `<ViewIdentifier>` with `SideCarIdentifier =
 //!   "cocoon-main"`, and emits `TreeViewCreate` with `{options, viewId}`.
 //! - `MUST` overwrite any existing `ActiveTreeViews` entry for the same view.
@@ -15,7 +15,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate options beyond deserialising `Options::Struct`.
+//! - Does not validate options beyond deserialising `Options::DTOOptionsRow`.
 //! - Hard-codes the sidecar identifier to `cocoon-main`.
 
 /// Registers a new tree data provider.

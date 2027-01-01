@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: lockfile path and handshake token currently owned by this
+//! - `StateOwned`: lockfile path and handshake token currently owned by this
 //!   process.
 //!
 //! ## Limits

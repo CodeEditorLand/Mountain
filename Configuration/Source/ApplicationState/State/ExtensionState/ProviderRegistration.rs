@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds language providers in a `BBTreeMap<u64, ...>` keyed by
+//! - `ExtensionStateProviderRegistrationRow`: holds language providers in a `BBTreeMap<u64, ...>` keyed by
 //!   handle (reactor mode: a `Reactor::Handle::Handle` reading the same ordered
 //!   view from immutable snapshots).
 //! - `GetProviders() -> BBTreeMap<u32, ProviderRegistrationDTO>`: returns all

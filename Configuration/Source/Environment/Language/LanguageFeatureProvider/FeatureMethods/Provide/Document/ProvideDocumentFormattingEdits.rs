@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Options>) ->
-//!   Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum>`: finds the
+//!   Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::Enum>`: finds the
 //!   matching `DocumentFormatting` provider and invokes
 //!   `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, options]`,
 //!   then maps a non-null extHost TextEdit DTO reply (`range` plus
-//!   `text`/`newText`) into `Vec<TextEdit::Struct>` through `Wire::TextEdits`.
+//!   `text`/`newText`) into `Vec<TextEdit::DTOTextEdit>` through `Wire::TextEdits`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
-//! - Refuses a reply that does not deserialise into `Vec<TextEdit::Struct>`
+//! - Refuses a reply that does not deserialise into `Vec<TextEdit::DTOTextEdit>`
 //!   with `Error_Common::Enum::SerializationError` (mechanism:
 //!   `serde_json::from_value` `Result` mapped with `map_err`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
@@ -19,7 +19,7 @@
 //! ## Limits
 //!
 //! - Does not validate options or edits beyond deserialisation into
-//!   `Vec<TextEdit::Struct>`.
+//!   `Vec<TextEdit::DTOTextEdit>`.
 //! - Does not distinguish an absent provider from a `null` reply.
 
 /// Provides whole-document formatting edits through the matching
@@ -28,7 +28,7 @@
 /// # Errors
 ///
 /// Returns `Error_Common::Enum::SerializationError` when a non-null reply does
-/// not deserialise into `Vec<TextEdit::Struct>`; propagates provider-lookup and
+/// not deserialise into `Vec<TextEdit::DTOTextEdit>`; propagates provider-lookup and
 /// forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -55,7 +55,7 @@ pub(crate) async fn Fn(
 		.ok_or_else(|| {
 			Error_Common::ErrorCommon::SerializationError {
 				Description:"Failed to map extHost TextEdit DTOs into \
-			 Vec<TextEdit::Struct>"
+			 Vec<TextEdit::DTOTextEdit>"
 					.to_string(),
 			}
 		})

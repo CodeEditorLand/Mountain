@@ -8,13 +8,14 @@
 //!   precedence order (first descriptor per id wins; later duplicates are
 //!   discarded without changing the kept row):
 //!   1. Canonical `SurfaceDescriptor` family `VSCodeAPI` rows (Maintain
-//!      `DeriveTransport`/`CodegenTransport` projection): exported
-//!      `VSCodeDTSSurface` pairs plus canonical rows derived from typed
-//!      `Store::Upstream::VSCodeAPI` keys with no exported dts pair, so every
-//!      typed API key has a canonical row; id = `namespace.name` (overload
-//!      index suffix removed), plane `RendererExtHost`, mechanism `VSCodeAPI`,
-//!      no signature, contract `Event` when the name starts with `onDid`,
-//!      otherwise the conservative unknown contract, source `vscode.d.ts`.
+//!      `DeriveTransport`/`CodegenTransport` projection): `VSCodeDTSSurface`
+//!      pairs from every top-level namespace, including ambient declarations
+//!      without `export`, verified against typed `Store::Upstream::VSCodeAPI`
+//!      keys so every typed key has a canonical row; id = `namespace.name`
+//!      (overload index suffix removed), plane `RendererExtHost`, mechanism
+//!      `VSCodeAPI`, no signature, contract `Event` when the name starts with
+//!      `onDid`, otherwise the conservative unknown contract, source
+//!      `vscode.d.ts`.
 //!   2. Typed `vscode-api.json` signature rows (embedded Rest fact): enrichment
 //!      of the canonical endpoints with id = `Key`, plane and mechanism from
 //!      the row labels, namespace = text before the first `.`, name = text

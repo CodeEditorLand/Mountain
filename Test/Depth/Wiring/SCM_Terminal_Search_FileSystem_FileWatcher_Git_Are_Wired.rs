@@ -148,8 +148,8 @@ fn Fn() {
 		),
 		"FileSystemProvider.rs",
 		&[
-			"impl Reader::Trait for MountainEnvironment",
-			"impl Writer::Trait for MountainEnvironment",
+			"impl Reader::ContractReader for MountainEnvironment",
+			"impl Writer::ContractWriter for MountainEnvironment",
 			"impl FileSystem::Provider::Trait for MountainEnvironment",
 			"ResolveSchemePair::Fn",
 			"URLScheme::Fn",

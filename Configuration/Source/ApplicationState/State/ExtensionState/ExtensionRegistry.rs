@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds the command map, the provider-handle counter (starts at
+//! - `ExtensionStateExtensionRegistryRow`: holds the command map, the provider-handle counter (starts at
 //!   1), extension scan paths and enabled proposed APIs.
 //! - `GetNextProviderHandle() -> u32`: returns the current counter and
 //!   increments it; logs a warning above `u32::MAX / 2`.

@@ -17,10 +17,12 @@
 //!   Returns the signer subject/issuer, certificate validity flag, manifest
 //!   and package SHA-256 hex, verified entry count, `Trust::IntegrityOnlyUntrusted`
 //!   and a `TrustEvaluation` that records every check beyond integrity as a
-//!   `TrustCheck::NotEvaluated` gap: the chain is `NoRootData` (no trust store
-//!   is modelled) or `ChainUnavailable` (the SignedData embeds no issuer
-//!   certificate whose subject names the signer's issuer), revocation and
-//!   timestamp are `NotModelled`. No gap is ever reported as a pass.
+//!   `TrustCheck::NotEvaluated` gap: the chain is `NoRootData` (chain material
+//!   is embedded: the signer is self-issued or the SignedData embeds a
+//!   certificate whose subject names the signer's issuer, but no trust store is
+//!   modelled to anchor it) or `ChainUnavailable` (no such issuer certificate
+//!   accompanies the signer), revocation and timestamp are `NotModelled`. No
+//!   gap is ever reported as a pass.
 //! - `Require_Trusted::Fn`: the strict variant that accepts the report only
 //!   when the signer certificate's SHA-256 matches an operator-configured pin
 //!   (`Trusted_Signer_SHA256`) and the certificate is inside its validity

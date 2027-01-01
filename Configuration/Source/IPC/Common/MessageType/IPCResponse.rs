@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: IPC response envelope with `CorrelationID` (wire name
+//! - `MessageTypeIPCResponse`: IPC response envelope with `CorrelationID` (wire name
 //!   `CorrelationID`; legacy `correlation_id` accepted on read), `Data`,
 //!   `Success`, optional `Error` and millisecond `Timestamp`.
 //! - `Success(<CorrelationID>, <Data>) -> Self`: builds a success response with

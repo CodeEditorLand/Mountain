@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Const`: the legacy snake-case notification wire table `(wire,
-//!   ProviderType::Enum)` projected from the generated language-feature surface
+//!   ProviderType::DTOProviderType)` projected from the generated language-feature surface
 //!   (`GeneratedSurface::LanguageFeatureSurface::Const`, written by `Maintain
 //!   Codegen LanguageFeatureSurface` from the upstream `VSCodeSchema` /
 //!   `VSCodeProtocol` facts, the Common `ProviderType` enum and the owned
 //!   legacy wire policy). No wire table is authored here; `Lower::Track` reads
 //!   the same generated table.
-//! - `Provider(&str) -> Option<ProviderType::Enum>`: looks up a legacy
+//! - `Provider(&str) -> Option<ProviderType::DTOProviderType>`: looks up a legacy
 //!   snake-case wire in `Const`, then derives a non-language provider kind
 //!   from the canonical generated `SurfaceDescriptor` Provider rows
 //!   (`Generated_Transport_SurfaceDescriptor::By_Family("LanguageFeaturesProvider")`):

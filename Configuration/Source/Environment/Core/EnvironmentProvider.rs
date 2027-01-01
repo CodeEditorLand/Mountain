@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider: `Environment::Values::Trait` over host state
+//! # LibraryMountain::Environment::Core::EnvironmentProvider: `Environment::Values::EnvironmentValues` over host state
 //!
 //! ## Contract
 //!

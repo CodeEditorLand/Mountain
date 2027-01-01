@@ -5,7 +5,7 @@
 //! - `Fn(&std::fs::Metadata) -> Value`: returns VS Code's `IStat` shape `{
 //!   type, size, mtime, ctime }` with `type` `1` (file), `2` (directory) or
 //!   `64` (symlink), tested symlink-first.
-//! - `From_Port(&Hosted::File::Port::Metadata::Struct) -> Value`: the same
+//! - `From_Port(&Hosted::File::Port::Metadata::PortMetadataRow) -> Value`: the same
 //!   `IStat` shape encoded from the typed file-operation port metadata.
 //! - `MUST` emit `type` from the symlink/directory/file test so it matches what
 //!   the readdir atoms emit.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serialisable certificate metadata with `subject`, `issuer`,
+//! - `CertificateManagerCertificateInfo`: serialisable certificate metadata with `subject`, `issuer`,
 //!   `valid_from`, `valid_until`, `is_self_signed` and `sans`.
 //!
 //! ## Limits

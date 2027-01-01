@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - `Struct`: one realisation of one operation - its name, the file that
+//! - `DelegationRealization`: one realisation of one operation - its name, the file that
 //!   implements it, its link policy, the authority check observed in it, and
 //!   the representation it answers with.
 //! - `MUST NOT` be read as a boolean "same or not": the differences are named

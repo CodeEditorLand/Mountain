@@ -19,7 +19,7 @@
 //!   emitted as `cocoon:<method>`.
 //! - `MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService::Create(<ApplicationHandle>, <RunTime>)
 //!   -> Self` builds the service and installs its request handler on
-//!   `Vine::Multiplexer::Multiplexer::Struct::InstallRequestHandler`.
+//!   `Vine::Multiplexer::Multiplexer::MultiplexerMultiplexer::InstallRequestHandler`.
 //! - `RegisterLanguageProvider(Handle, TypeName, Payload) -> bool` maps every
 //!   `register_*` provider type to its `Common::LanguageFeature::DTO::
 //!   ProviderType` variant and records it in

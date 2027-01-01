@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one TTL-bound cache entry holding the JSON `data` payload, the
+//! - `AdvancedFeaturesCachedMessage`: one TTL-bound cache entry holding the JSON `data` payload, the
 //!   UNIX-second `timestamp` it was stored at and its `ttl` in seconds.
 //!
 //! ## Limits

@@ -10,7 +10,7 @@
 //! ## Limits
 //!
 //! - `Emit` discards the transport emit result because the
-//!   `RendererEmitter::Trait` trait returns `()`; a delivery failure is
+//!   `RendererEmitter::HostRendererEmitter` trait returns `()`; a delivery failure is
 //!   invisible to the caller.
 //!
 //! Schema index: this file declares its children and holds no definition of its

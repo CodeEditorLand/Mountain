@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` serializes and deserializes the allowed external domains under
+//! - `DTOForwardAllowList` serializes and deserializes the allowed external domains under
 //!   the `domains` JSON key (mechanism: `serde` field name).
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` records one test outcome: `TestIdentifier`, `FullName`, `Status`,
+//! - `TestProviderTestResultRowType` records one test outcome: `TestIdentifier`, `FullName`, `Status`,
 //!   optional `DurationMs`, `ErrorMessage` and `StackTrace`.
 //!
 //! ## Limits

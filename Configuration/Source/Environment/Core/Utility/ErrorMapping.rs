@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - Does not recover from a poisoned mutex and does not convert errors into
-//!   `Error::Common::Enum`; the module name does not describe a mapping
+//!   `Error::Common::ErrorCommon`; the module name does not describe a mapping
 //!   function present in this file.
 
 /// Helper for `parking_lot::Mutex` which doesn't return a Result from lock()

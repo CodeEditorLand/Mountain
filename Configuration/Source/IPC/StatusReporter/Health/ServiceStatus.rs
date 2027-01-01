@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Enum`: lifecycle state of a discovered service: `Running`,
+//! - Declares `HealthServiceStatus`: lifecycle state of a discovered service: `Running`,
 //!   `Degraded`, `Stopped` or `Error`.
 //!
 //! ## Limits

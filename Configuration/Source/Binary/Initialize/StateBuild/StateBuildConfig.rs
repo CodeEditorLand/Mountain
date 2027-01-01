@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `strict_validation`, `enable_snapshots` and `verbose_logging`
+//! - `StateBuildConfiguration`: `strict_validation`, `enable_snapshots` and `verbose_logging`
 //!   flags; `ImplDefault` selects strict/verbose logging in `Debug` builds and
 //!   leaves `enable_snapshots` false.
 //!

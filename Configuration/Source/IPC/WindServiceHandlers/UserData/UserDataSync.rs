@@ -91,7 +91,7 @@ pub(crate) fn Refuse(Method:&str) -> Result<Value, String> {
 /// Dispatches one user-data-sync-family command, or `None` when unknown.
 pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
 	if Command.starts_with("userDataSync:manualSync/") {
-		return Some(ManualSync::Route::Fn(Command, Arguments));
+		return Some(ManualSync::Dispatch::Fn(Command, Arguments));
 	}
 
 	match Command {

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds `ActiveTreeViews`, a `BBTreeMap<String, TreeViewStateDTO>`
+//! - `SurfaceTreeViews`: holds `ActiveTreeViews`, a `BBTreeMap<String, TreeViewStateDTO>`
 //!   keyed by view id behind `Arc`.
 //! - `GetAll() -> BBTreeMap<String, TreeViewStateDTO>` and `Get(<ID>) ->
 //!   Option<TreeViewStateDTO>`: clones of the stored views.

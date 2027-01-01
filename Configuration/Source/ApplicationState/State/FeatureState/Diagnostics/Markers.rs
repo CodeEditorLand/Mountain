@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds custom documents and status bar items keyed by id.
+//! - `DiagnosticsMarkers`: holds custom documents and status bar items keyed by id.
 //! - `GetCustomDocuments`/`AddOrUpdateCustomDocument`/`RemoveCustomDocument`:
 //!   read, upsert and remove custom documents.
 //! - `GetStatusBarItems`/`AddOrUpdateStatusBarItem`/`RemoveStatusBarItem`:

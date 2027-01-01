@@ -5,7 +5,7 @@
 //! - `Runtime` is the one typed configuration runtime over the generated
 //!   `Land.ConfigurationModel/1` tables: scope/default resolution, validation,
 //!   scoped get/inspect/update, override precedence and typed change payloads.
-//! - `Configuration::Provider::Trait` and `Configuration::Inspector::Trait` for
+//! - `Configuration::Provider::Trait` and `Configuration::Inspector::ConfigurationInspector` for
 //!   `MountainEnvironment`: the two impl blocks delegate to `GetValue`
 //!   (merged-cache read plus workspaceFolder/resource and memory overlays),
 //!   `UpdateValue` (normalized dot-path persist + re-merge, including the

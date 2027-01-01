@@ -1,8 +1,8 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider: `Authentication::Trait` over live host state
+//! # LibraryMountain::Environment::Language::AuthenticationProvider: `Authentication::ContractAuthentication` over live host state
 //!
 //! ## Contract
 //!
-//! - Implements `Common::Authentication::Trait` for `MountainEnvironment` on
+//! - Implements `Common::Authentication::ContractAuthentication` for `MountainEnvironment` on
 //!   top of `ApplicationState.Feature.MainThread.Services`
 //!   (`AuthenticationProviders`, `AuthenticationSessions`) and the existing
 //!   Cocoon reverse routes `ExtHostAuthentication$getSession` and

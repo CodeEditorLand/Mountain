@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: result of the typed `Start` command. `Name` and `PID` mirror the
+//! - `ReactorStartOutcome`: result of the typed `Start` command. `Name` and `PID` mirror the
 //!   terminal identity read by `localPty:start`; `Replay` carries the bytes the
 //!   actor decided to replay under its atomic started/pending handoff.
 //! - `Replay` is empty when the terminal was already started, and also empty

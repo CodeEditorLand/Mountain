@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: ordered map from channel id to a shared immutable
+//! - `ReactorSnapshotTypeType`: ordered map from channel id to a shared immutable
 //!   `OutputChannelStateDTO`.
 //! - Keys stay in ascending id order, matching the default `BBTreeMap`
 //!   iteration order used to pick the first visible channel.

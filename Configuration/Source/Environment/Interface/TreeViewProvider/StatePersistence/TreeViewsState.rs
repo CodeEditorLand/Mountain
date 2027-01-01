@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: the shared `ActiveTreeViews` map (`Arc<BBTreeMap<String,
+//! - `StatePersistenceTreeViewsState`: the shared `ActiveTreeViews` map (`Arc<BBTreeMap<String,
 //!   TreeViewStateDTO>>`).
 //!
 //! ## Limits

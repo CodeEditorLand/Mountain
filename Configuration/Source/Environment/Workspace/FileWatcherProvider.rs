@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `FileSystem::Watcher::Trait` for `MountainEnvironment`: `notify`-based
+//! - `FileSystem::Watcher::ContractWatcher` for `MountainEnvironment`: `notify`-based
 //!   watchers feed a single forwarder task that sends `$fileWatcher:event`
 //!   notifications to `cocoon-main` and emits `sky://vfs/fileChange`; events
 //!   are debounced per `(handle, path, kind)` for 100 ms. The Cocoon payload is
@@ -52,7 +52,7 @@
 //!   outside the root and dropped.
 //!
 //! Cohesive mechanism: WatcherEntry, WatchFilter, WatcherState, the forwarder
-//! task and the FileSystem::Watcher::Trait impl share process-wide watcher
+//! task and the FileSystem::Watcher::ContractWatcher impl share process-wide watcher
 //! state.
 
 pub mod Contract;

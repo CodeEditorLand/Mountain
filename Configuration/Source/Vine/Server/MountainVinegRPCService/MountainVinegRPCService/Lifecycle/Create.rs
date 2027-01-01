@@ -4,7 +4,7 @@
 //!
 //! - `Create(<ApplicationHandle>, <RunTime>) -> Self`: builds the service and
 //!   installs its reverse-RPC request handler on
-//!   `Vine::Multiplexer::Multiplexer::Struct::InstallRequestHandler`.
+//!   `Vine::Multiplexer::Multiplexer::MultiplexerMultiplexer::InstallRequestHandler`.
 //!
 //! ## Limits
 //!

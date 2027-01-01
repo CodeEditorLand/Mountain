@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` records one test run: `RunIdentifier`, `ControllerIdentifier`,
+//! - `TestProviderTestRun` records one test run: `RunIdentifier`, `ControllerIdentifier`,
 //!   `Status`, `StartedAt` and `Results` keyed by test identifier; it is stored
 //!   in `TestProviderState::StateTestProviderState::ActiveRuns`.
 //!

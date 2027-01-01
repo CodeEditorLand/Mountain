@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable per-service metric snapshot carrying `name`,
+//! - `TelemetryServiceMetricsRow`: serializable per-service metric snapshot carrying `name`,
 //!   `count` and `sum`.
 //! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!

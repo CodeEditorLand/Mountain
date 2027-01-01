@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: cached response bytes with content type, cache control, optional
+//! - `CacheCacheEntry`: cached response bytes with content type, cache control, optional
 //!   ETag and Last-Modified, and the store instant used for TTL expiry and
 //!   oldest-entry eviction.
 //!

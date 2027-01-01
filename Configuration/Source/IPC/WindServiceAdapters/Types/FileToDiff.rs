@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: single diff target URI used by Wind's `--diff` launch flag,
+//! - `TypesFileToDiff`: single diff target URI used by Wind's `--diff` launch flag,
 //!   mirroring `vscode.IDiffEditorInput::resource`.
 //! - `MUST` keep `file_uri` as the serde wire key (mechanism: derived
 //!   `Serialize` / `Deserialize` with no rename).

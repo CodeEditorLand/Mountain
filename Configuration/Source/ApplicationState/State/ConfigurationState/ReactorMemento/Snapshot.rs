@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: ordered map from memento key to stored `serde_json::Value`.
+//! - `ReactorMementoSnapshotType`: ordered map from memento key to stored `serde_json::Value`.
 //! - Keys stay in ascending order, matching the default `BBTreeMap` iteration
 //!   order.
 //! - A published snapshot is never mutated again; the actor builds a fresh map

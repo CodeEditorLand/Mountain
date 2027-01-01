@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: tagged health issue (`HighLatency`, `MemoryPressure`,
+//! - `HealthStatusHealthIssue`: tagged health issue (`HighLatency`, `MemoryPressure`,
 //!   `ConnectionLoss`, `QueueOverflow`, `SecurityViolation`,
 //!   `PerformanceDegradation`, `Custom`), each variant carrying a description.
 //! - `Severity(&self) -> SeverityLevel::HealthStatusSeverityLevelEnumType`: maps each tag to a fixed level

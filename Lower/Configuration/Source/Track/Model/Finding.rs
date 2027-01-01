@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - `Struct`: one observed disagreement - its kind, domain, subject and the
+//! - `ModelFinding`: one observed disagreement - its kind, domain, subject and the
 //!   sentence that says what was observed.
 //! - `MUST` report only: no field routes or repairs a handler (mechanism: a
 //!   value type with no behaviour).

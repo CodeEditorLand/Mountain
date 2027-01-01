@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: registered service record with name, HTTP port, optional TLS
+//! - `ServiceRegistryLocalService`: registered service record with name, HTTP port, optional TLS
 //!   port, TLS flag and optional health-check path; `GetPort()` returns the TLS
 //!   port or `port + 1000` when TLS is enabled.
 //!

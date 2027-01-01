@@ -12,7 +12,7 @@ pub fn Fn(_Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> 
 		return Ok(serde_json::Value::Null);
 	}
 
-	Guard.LastSyncTime = Some(Hosted::Time::Now_Millis::Fn());
+	Guard.LastSyncTime = Some(Hosted::Time::Now_Millis::Fn() as i64);
 
 	let Snapshot = Guard.clone();
 

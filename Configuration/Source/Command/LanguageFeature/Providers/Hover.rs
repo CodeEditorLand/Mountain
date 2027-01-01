@@ -4,7 +4,7 @@
 //!
 //! - `ProvideHoverImpl(application_handle, uri, position) -> Result<Value,
 //!   String>`: validates the request, parses `uri` and `position` as
-//!   `Position::Struct`, and invokes the language-feature registry's
+//!   `Position::DTOPosition`, and invokes the language-feature registry's
 //!   `ProvideHover`, returning the JSON-encoded result.
 //! - Refuses invalid request parameters, an unparseable `uri`, a `position`
 //!   that fails DTO deserialisation, provider errors and JSON serialisation

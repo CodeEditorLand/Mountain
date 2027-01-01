@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Position>) ->
-//!   Result<Option<HoverResult::Struct>, Error_Common::Enum>`: finds the
+//!   Result<Option<HoverResult::DTOHoverResult>, Error_Common::Enum>`: finds the
 //!   matching `Hover` provider and invokes `InvokeProvider::Dispatch::Fn::Fn`
 //!   with `[handle, tagged URI, position]`, then deserialises a non-null reply
-//!   into `HoverResult::Struct`.
+//!   into `HoverResult::DTOHoverResult`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
-//! - Refuses a reply that does not deserialise into `HoverResult::Struct` with
+//! - Refuses a reply that does not deserialise into `HoverResult::DTOHoverResult` with
 //!   `Error_Common::Enum::SerializationError` (mechanism:
 //!   `serde_json::from_value` `Result` mapped with `map_err`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
@@ -18,7 +18,7 @@
 //! ## Limits
 //!
 //! - Does not validate hover contents beyond deserialisation into
-//!   `HoverResult::Struct`.
+//!   `HoverResult::DTOHoverResult`.
 //! - Does not distinguish an absent provider from a `null` reply.
 //! - This typed `Registry::ProvideHover` path carries only URI and position:
 //!   the gRPC `ProvideHoverRequest` has no `HoverContext` field, so Cocoon's
@@ -33,7 +33,7 @@
 /// # Errors
 ///
 /// Returns `Error_Common::Enum::SerializationError` when a non-null reply does
-/// not deserialise into `HoverResult::Struct`; propagates provider-lookup and
+/// not deserialise into `HoverResult::DTOHoverResult`; propagates provider-lookup and
 /// forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -59,7 +59,7 @@ pub(crate) async fn Fn(
 	serde_json::from_value(response).map_err(|error| {
 		Error_Common::ErrorCommon::SerializationError {
 			Description:format!(
-				"Failed to deserialize HoverResult::Struct: {}",
+				"Failed to deserialize HoverResult::DTOHoverResult: {}",
 				error
 			),
 		}

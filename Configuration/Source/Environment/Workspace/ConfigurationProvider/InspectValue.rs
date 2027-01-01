@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `InspectConfigurationValue(<Environment>, <Key>, <Overrides>) ->
-//!   Result<Option<InspectResult::Struct>, Error_Common::Enum>`: loads the
+//!   Result<Option<InspectResult::DTOInspectResult>, Error_Common::Enum>`: loads the
 //!   generated defaults, user `settings.json`, workspace `settings.json`, the
 //!   workspaceFolder layer selected by `Overrides.Resource` and the in-memory
 //!   `Memory` layer into `Runtime::Layers`, then delegates to

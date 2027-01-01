@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one recorded post-update snapshot for an owner/resource pair:
+//! - `HistoryEntryRowType`: one recorded post-update snapshot for an owner/resource pair:
 //!   `sequence` (monotonic, starts at 1), `timestampMillis`, `owner`, `uri`,
 //!   `markers` (the full marker DTOs after the update, empty for a clear),
 //!   `truncated` and `kind` (`"set"` or `"clear"`). Serialized camelCase.

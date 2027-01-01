@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one cached server certificate with PEM certificate/key, rustls
+//! - `CertificateManagerServerCertData`: one cached server certificate with PEM certificate/key, rustls
 //!   `ServerConfig`, `CertificateInfo` and validity end time.
 //!
 //! ## Limits

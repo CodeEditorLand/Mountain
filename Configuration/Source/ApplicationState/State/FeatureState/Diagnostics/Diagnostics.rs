@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: maps owner to resource URI to `Vec<MarkerDataDTO>`.
+//! - `DiagnosticsDiagnostics`: maps owner to resource URI to `Vec<MarkerDataDTO>`.
 //! - `GetAll`/`GetByOwner`/`GetByOwnerAndResource`: return cloned maps or
 //!   vectors; a missing owner or resource yields an empty value.
 //! - `SetByOwner`/`SetByOwnerAndResource`: replace an owner's map or one

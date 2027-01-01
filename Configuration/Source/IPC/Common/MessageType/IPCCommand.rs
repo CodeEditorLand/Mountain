@@ -5,7 +5,7 @@
 //! - `Enum::MessageTypeIPCCommandEnum`: command kind, `Request` (default, skipped on the wire) or
 //!   `Cancel { CorrelationID }` targeting the in-flight request by its existing
 //!   id.
-//! - `Struct`: command request envelope with `Command`, positional `Args`,
+//! - `MessageTypeIPCCommandRow`: command request envelope with `Command`, positional `Args`,
 //!   named `Params`, `Priority` and `Kind`.
 //! - `new(<Command>) -> Self`: builds a `Request` with `Normal` priority and
 //!   empty `Args` / `Params`.

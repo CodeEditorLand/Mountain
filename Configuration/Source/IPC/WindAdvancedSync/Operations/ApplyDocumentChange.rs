@@ -6,7 +6,7 @@
 //! - `Fn(Sync:&WindAdvancedSync, change:DocumentChange) -> Result<(), String>`:
 //!   asks `CheckForConflicts` about `change`, resolves the tracked document's
 //!   `file_path`, materialises the new content for `Update`/`Insert`/`Delete`
-//!   and writes it through `Common::FileSystem::Writer::Trait`, updates the
+//!   and writes it through `Common::FileSystem::Writer::ContractWriter`, updates the
 //!   document's content hash, version, timestamp and sync state, marks the
 //!   matching entry in `pending_changes[change.document_id]` as `applied` when
 //!   its `change_id` is found, and logs the elapsed time.

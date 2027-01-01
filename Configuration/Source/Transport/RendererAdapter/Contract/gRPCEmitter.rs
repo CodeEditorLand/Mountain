@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: event sink attached by `RendererService` while a renderer stream
+//! - `ContractgRPCEmitter`: event sink attached by `RendererService` while a renderer stream
 //!   is open.
 //!
 //! ## Limits

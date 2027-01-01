@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` carries only the irreducible per-command policy: the `Common::IPC::Channel::Enum`
+//! - `CommandDescriptorRow` carries only the irreducible per-command policy: the `Common::IPC::Channel::Enum`
 //!   variant that owns the wire string and scheduler lane, the declared argument specs, the
 //!   human-readable result layout, the existing handler or router target, the stable capability
 //!   id, the runtime context the native implementation needs and the observable routing

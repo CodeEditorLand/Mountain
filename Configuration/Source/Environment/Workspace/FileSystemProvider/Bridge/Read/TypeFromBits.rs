@@ -1,6 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::TypeFromBits: fn
 
-/// Maps VS Code `FileType` bits to the Common elementary `Type::Enum`.
+/// Maps VS Code `FileType` bits to the Common elementary `Type::ContractDTOEnum`.
 pub fn Fn(Bits:u8) -> Type::ContractDTOEnum {
 	if Bits & Type::Bits::SymbolicLink != 0 {
 		Type::ContractDTOEnum::SymbolicLink

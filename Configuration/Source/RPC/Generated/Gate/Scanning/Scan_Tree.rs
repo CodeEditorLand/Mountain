@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source) -> Result<Store::Foundation::Discard::Scan::Struct, String>`:
+//! - `Fn(Source) -> Result<Store::Foundation::Discard::Scan::DiscardScan, String>`:
 //!   sums `Store::Foundation::Discard::Scan_Source::Fn` over every `*.rs` under
 //!   `Source` in sorted path order.
 //! - Refuses an unreadable file or malformed Rust source with

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: typed per-connection session controller owning the connection,
+//! - `SessionController`: typed per-connection session controller owning the connection,
 //!   the bounded outbound sender, the concurrency semaphore, the shared
 //!   `Admission::SessionAdmissionRow` table, the shutdown token and the spawned `JoinSet`.
 //! - `Run(Service, Connection, Inbound)`: reads `Envelope` frames until the

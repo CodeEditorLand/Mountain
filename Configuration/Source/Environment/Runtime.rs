@@ -28,11 +28,11 @@ pub mod Terminal;
 /// `TerminalProvider.rs` for the spawn-time application point.
 pub mod TerminalEnvironmentCollection;
 
-/// `DebugProvider`: implements `Debug::Trait`.
+/// `DebugProvider`: implements `Debug::ContractDebug`.
 pub mod DebugProvider;
 
-/// `TestProvider`: implements `Testing::Trait`.
+/// `TestProvider`: implements `Testing::QualityTesting`.
 pub mod TestProvider;
 
-/// `DiagnosticProvider`: implements `Diagnostic::Manager::Trait`.
+/// `DiagnosticProvider`: implements `Diagnostic::Manager::DiagnosticManager`.
 pub mod DiagnosticProvider;

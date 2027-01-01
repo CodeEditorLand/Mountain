@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> Position::Struct`: reads a `{ line, character }` (or
+//! - `Fn(&Value) -> Position::DTOPosition`: reads a `{ line, character }` (or
 //!   `_line`/`_character`) zero-based value or a `{ lineNumber, column }`
 //!   one-based value into the zero-based DTO position.
 //!

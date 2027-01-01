@@ -5,7 +5,7 @@
 //! - `Workspace::Provider::Trait for MountainEnvironment`: folder enumeration,
 //!   URI matching, workspace trust, `FindFilesInWorkSpace` (bounded cache with
 //!   2.5 s TTL and single-flight dedup) and `OpenFile`.
-//! - `Workspace::EditApplier::Trait for MountainEnvironment`: emits
+//! - `Workspace::EditApplier::WorkspaceEditApplier for MountainEnvironment`: emits
 //!   `sky://editor/applyEdits` per URI and splices edits to disk for URIs not
 //!   in the document mirror.
 //! - `ClearFindFilesCache()`: drops every cached find-files result.
@@ -53,7 +53,7 @@
 //!   `GetTextDocuments` serialises the open-document mirror,
 //!   `GetWorkSpaceFolder`/`AsRelativePath` use folder-boundary matching,
 //!   `IsResourceTrusted` answers from workspace trust, `FindTextInFiles`
-//!   delegates to `Search::Trait::TextSearch`, `CreateFileSystemWatcher`
+//!   delegates to `Search::WorkbenchSearch::TextSearch`, `CreateFileSystemWatcher`
 //!   registers through `RegisterFilteredWatcher` with the caller's per-kind
 //!   ignore flags, and `UpdateWorkspaceFolders` replaces a folder range through
 //!   `WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify`.
@@ -72,7 +72,7 @@
 //! - The remaining provider-registration surface records real state:
 //!   `RegisterTextDocumentContentProvider` and
 //!   `RegisterRemoteAuthorityResolver` delegate to
-//!   `LanguageFeature::Registry::Trait::RegisterProvider`;
+//!   `LanguageFeature::Registry::ContractRegistryTrait::RegisterProvider`;
 //!   `RegisterTaskProvider` stores the handle/type in `Feature.Tasks`;
 //!   `RegisterNotebookSerializer` stores the serializer in
 //!   `MainThread.Notebooks.Serializers`; the search, tunnel, canonical-URI,

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one parsed command invocation: the command id/args plus the
+//! - `CommandsCommandInvocation`: one parsed command invocation: the command id/args plus the
 //!   Cocoon `ExtHostCommands` fallback shape the
 //!   `VSCodeAPI/commands/executeCommand` tile produced.
 //!

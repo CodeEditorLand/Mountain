@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: serializable webview lifecycle state with variants `Unloaded`,
+//! - `WebviewProviderWebviewLifecycleState`: serializable webview lifecycle state with variants `Unloaded`,
 //!   `Loading`, `Loaded`, `Visible`, `Hidden` and `Disposed`.
 //! - `MUST` serialize variant names as written (derive, no rename).
 //!

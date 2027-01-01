@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> LanguageStatusItem::Struct`: maps the extension host's
+//! - `Fn(&Value) -> LanguageStatusItem::DTOLanguageStatusItem`: maps the extension host's
 //!   `ILanguageStatusDTO` shape onto the common language status item DTO.
 //!
 //! ## Limits

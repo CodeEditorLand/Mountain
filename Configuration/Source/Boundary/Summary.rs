@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the boundary report fields (files scanned, forbidden refs, the
+//! - `BoundarySummaryRow`: the boundary report fields (files scanned, forbidden refs, the
 //!   generated row counts, silent-null count, plane declaration).
 //! - `Struct::Passed()`: no forbidden references, files, dependencies, local
 //!   ledgers or facades, `Silent == 0`, `Generated_Rows > 0`,

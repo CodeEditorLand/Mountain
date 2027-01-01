@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Params>, <Environment>)`: reads `owner` (default `"unknown"`) and
 //!   `entries` (default `[]`) and applies them through
-//!   `Diagnostic::Manager::Trait::SetDiagnostics`; the provider emits
+//!   `Diagnostic::Manager::DiagnosticManager::SetDiagnostics`; the provider emits
 //!   `sky://diagnostics/changed` with the changed URI set.
 //! - `MUST` run the async provider call on the Tauri runtime so the
 //!   fire-and-forget handler returns immediately (mechanism:

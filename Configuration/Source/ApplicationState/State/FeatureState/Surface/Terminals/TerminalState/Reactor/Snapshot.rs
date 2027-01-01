@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: immutable view of the complete terminal registry published by
+//! - `ReactorSnapshotRowType`: immutable view of the complete terminal registry published by
 //!   `TerminalRegistryReactor` through `Reactor::Latest`.
 //! - `ActiveTerminals`: ordered map from terminal id to an `Arc`-shared
 //!   `TerminalStateDTO`. Keys stay in ascending id order, matching the default

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Enum` names `High`, `Normal` and `Low`, mirroring
-//!   `Common::IPC::Channel::Priority::Enum`.
-//! - `From<Common::IPC::Channel::Priority::Enum>` maps each channel priority
+//! - `ReactorDescriptorLaneEnum` names `High`, `Normal` and `Low`, mirroring
+//!   `Common::IPC::Channel::Priority::ChannelPriorityEnum`.
+//! - `From<Common::IPC::Channel::Priority::ChannelPriorityEnum>` maps each channel priority
 //!   lane one-to-one so a descriptor's lane agrees with `Channel::Priority()`.
 //!
 //! ## Limits

@@ -521,7 +521,7 @@ pub async fn Fn(
 	// `notification:*` reach native routers and `decorations:*`/`progress:*`
 	// reach native handler atoms without any forward-to-Cocoon guard.
 	// Provider-relay wires are never admitted to the fast path: `auth:*`
-	// (served natively through `Authentication::Trait`, but every wire may
+	// (served natively through `Authentication::ContractAuthentication`, but every wire may
 	// await the registered extension provider's reverse callback),
 	// `scm:createSourceControl` (forwards unconditionally),
 	// `debug:startDebugging` / `debug:stopDebugging` (relay-only to Cocoon; the
@@ -3601,7 +3601,7 @@ pub async fn Fn(
 			},
 
 			// `sky:test:refresh` - Sky's Testing adapter asks Mountain to
-			// refresh a test controller. `Testing::Trait::RefreshTestController`
+			// refresh a test controller. `Testing::QualityTesting::RefreshTestController`
 			// records the reverse state, reverse-calls Cocoon
 			// `test.refreshTests` and emits `sky://test/payload`; a native
 			// (sidecar-less) controller reports an explicit unsupported state.
@@ -4637,7 +4637,7 @@ pub async fn Fn(
 			},
 
 			// =====================================================================
-			// Authentication - served natively through Authentication::Trait
+			// Authentication - served natively through Authentication::ContractAuthentication
 			// =====================================================================
 			// The four `auth:*` wires are provider-relay requests: they answer
 			// from the Mountain session registry and reverse-call the registered
@@ -5480,7 +5480,7 @@ struct DomainFastPathTier {
 /// The prefix list matches the domain families of the Echo dispatcher below.
 /// Provider-relay wires whose Echo arms await a provider callback or forward to
 /// Cocoon are excluded even though the rest of their family is native:
-/// `auth:*` (served natively through `Authentication::Trait`, but the trait
+/// `auth:*` (served natively through `Authentication::ContractAuthentication`, but the trait
 /// reverse-calls the registered extension provider), `debug:startDebugging` /
 /// `debug:stopDebugging`
 /// (relay-only to Cocoon; the Grove dot wires run the native effect),
@@ -5504,7 +5504,7 @@ fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
 		return None;
 	}
 
-	// `auth:*` is served natively through `Authentication::Trait`, which may
+	// `auth:*` is served natively through `Authentication::ContractAuthentication`, which may
 	// await the registered extension provider's reverse callback; it stays on
 	// the Echo path (no descriptor row) at every tier.
 	if Wire.starts_with("auth:") {
@@ -5625,7 +5625,7 @@ fn DomainFamilyStaysNative(
 /// forwarded `scm:createSourceControl` is never admitted. `decorations:get`
 /// is likewise never admitted because its handler falls back to a Cocoon
 /// provider on a cache miss and it has no descriptor row. `auth:*` is never
-/// admitted because its Echo arm serves it through `Authentication::Trait`,
+/// admitted because its Echo arm serves it through `Authentication::ContractAuthentication`,
 /// which may await the registered extension provider's reverse callback, and
 /// `debug:startDebugging`, `debug:stopDebugging` and `debug:getSessions` are
 /// never admitted because they relay to Cocoon on the Echo path (always for

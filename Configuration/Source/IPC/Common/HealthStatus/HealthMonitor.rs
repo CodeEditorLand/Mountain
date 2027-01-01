@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: aggregate health monitor holding `HealthScore` (0-100), `Issues`
+//! - `HealthStatusHealthMonitor`: aggregate health monitor holding `HealthScore` (0-100), `Issues`
 //!   paired with their severity, `RecoveryAttempts` and `LastCheck`.
 //! - `AddIssue(&mut Self, HealthIssue::HealthStatusHealthIssue)`: records the issue (duplicates
 //!   allowed) and recalculates the score.

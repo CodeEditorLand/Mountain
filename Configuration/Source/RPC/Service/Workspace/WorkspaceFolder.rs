@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable workspace folder DTO carrying `uri` and `name`.
+//! - `WorkspaceWorkspaceFolderRowType`: serializable workspace folder DTO carrying `uri` and `name`.
 //! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!
 //! ## Limits

@@ -1,8 +1,8 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider: `Window::Trait` over live host state
+//! # LibraryMountain::Environment::Interface::WindowProvider: `Window::SurfaceWindow` over live host state
 //!
 //! ## Contract
 //!
-//! - Implements `Common::Window::Trait` for `MountainEnvironment` on top of
+//! - Implements `Common::Window::SurfaceWindow` for `MountainEnvironment` on top of
 //!   `ApplicationState.Feature.MainThread.Editors` (text editors, tabs and
 //!   groups), `ApplicationState.Workspace` (active document and window state),
 //!   `ApplicationState.Feature.Terminals` and
@@ -76,7 +76,7 @@
 //!   `SubscriptionProvider` under the matching `window.*` channel.
 //! - Refuses an unknown session on a mutation, an unknown browser tab on close,
 //!   an unknown link-presentation provider on watcher creation and an invalid
-//!   URI with `Error::Common::Enum::InvalidArgument` (mechanism: `Result`).
+//!   URI with `Error::Common::ErrorCommon::InvalidArgument` (mechanism: `Result`).
 //!
 //! ## Limits
 //!

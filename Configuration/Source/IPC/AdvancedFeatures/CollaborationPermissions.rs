@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the four per-session capability flags (`can_edit`, `can_view`,
+//! - `AdvancedFeaturesCollaborationPermissions`: the four per-session capability flags (`can_edit`, `can_view`,
 //!   `can_comment`, `can_share`) carried by a `CollaborationSession::AdvancedFeaturesCollaborationSession`.
 //!
 //! ## Limits

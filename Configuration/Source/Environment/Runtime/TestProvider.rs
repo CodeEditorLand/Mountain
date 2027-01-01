@@ -1,9 +1,9 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider: `Testing::Trait` controller registry and run routing
+//! # LibraryMountain::Environment::Runtime::TestProvider: `Testing::QualityTesting` controller registry and run routing
 //!
 //! ## Contract
 //!
 //! - Declares the DTO children `TestControllerState`, `TestResult`, `TestRun`
-//!   and `TestRunStatus`, and implements `Testing::Trait` for
+//!   and `TestRunStatus`, and implements `Testing::QualityTesting` for
 //!   `MountainEnvironment`.
 //! - `RegisterTestController(<ControllerID>, <Label>) -> Result<(),
 //!   Error_Common::Enum>`: stores a controller with sidecar `cocoon-main`,
@@ -104,7 +104,7 @@
 //!   in-flight runs in `TestProviderState.ActiveRuns` (completed runs are
 //!   removed from that registry).
 //! - `GetTestItems(<ControllerID>) ->
-//!   Result<Vec<Testing::DTO::Item::TestItem::Struct>, ...>`: maps the stored
+//!   Result<Vec<Testing::DTO::Item::TestItem::ItemTestItem>, ...>`: maps the stored
 //!   item JSON to `TestItem`; an unknown controller with no items returns
 //!   `TestControllerNotFound`.
 //! - `RefreshTestController(<ControllerID>) -> Result<(), Error_Common::Enum>`:
@@ -149,7 +149,7 @@
 //!   `Feature.MainThread.Testing.Runs` registry and are pruned there to the
 //!   most recent `MaxFinishedRuns` entries.
 //! - `RegisterTestController` (and the `MainThreadTesting` mirror) still
-//!   assigns `cocoon-main` as the sidecar because the `Testing::Trait`
+//!   assigns `cocoon-main` as the sidecar because the `Testing::QualityTesting`
 //!   registration carries no sidecar argument; a controller registered for a
 //!   different sidecar is not expressible through this trait. `RunTests` routes
 //!   `$runControllerTests` and `SendTestingNotification` routes the run

@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - `Type`: aliases `Hosted::Predicate::Evaluation::Enum` (`True`, `False`,
+//! - `PredicateEvaluation`: aliases `Hosted::Predicate::Evaluation::TrackEvaluation` (`True`, `False`,
 //!   `Unknown`).
 //! - `MUST NOT` collapse `Unknown` into `False`: the type keeps them distinct.
 //!

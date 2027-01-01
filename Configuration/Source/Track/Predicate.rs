@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: aliases `Hosted::Predicate::TrackPredicateEnum` (`Exact`, `Prefix`, `Suffix`,
+//! - `TrackPredicateEnum`: aliases `Hosted::Predicate::TrackPredicateEnum` (`Exact`, `Prefix`, `Suffix`,
 //!   `All`, `Any`, `Not`, `Unsupported`); emitted by `Lower::Track` from the
 //!   dispatcher's own source.
 //! - `MUST` keep `All` and `Any` structure; they accept different sets.

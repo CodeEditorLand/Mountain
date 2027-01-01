@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: where to route a swallowed method: `Wind`, `Cocoon`, `Mountain`,
+//! - `SwallowMapRedirectTarget`: where to route a swallowed method: `Wind`, `Cocoon`, `Mountain`,
 //!   `Output`, `Sky` or `None`.
 //!
 //! ## Limits

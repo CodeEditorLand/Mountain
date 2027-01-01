@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> Severity::Enum`: maps a severity string or numeric enum to
+//! - `Fn(&Value) -> Severity::DTOSeverityEnum`: maps a severity string or numeric enum to
 //!   the provider's severity (`2`/`warning`/`warn` to Warning, `3`/`error` to
 //!   Error, everything else to Info).
 //!

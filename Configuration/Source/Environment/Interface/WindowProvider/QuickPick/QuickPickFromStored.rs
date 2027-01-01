@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<SessionID>, <Stored>) -> QuickPickSession::Struct`: rebuilds the DTO
+//! - `Fn(<SessionID>, <Stored>) -> QuickPickSession::SessionQuickPickSession`: rebuilds the DTO
 //!   from the stored snapshot, copying `id` (falling back to `<SessionID>`),
 //!   `items`, `activeItems`, `selectedItems`, `value`, `title`, `placeHolder`
 //!   (or `placeholder`), `canSelectMany` (or `canPickMany`),

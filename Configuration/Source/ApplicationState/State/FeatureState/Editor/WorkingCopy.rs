@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds `DirtyURIs`, the set of URIs with unsaved changes behind
+//! - `EditorWorkingCopy`: holds `DirtyURIs`, the set of URIs with unsaved changes behind
 //!   `Arc<Mutex<bbtree::unsync::BBTreeSet<String>>>` in default mode.
 //! - `SetDirty(<URI>, <Dirty>) -> ()`: inserts `<URI>` when `<Dirty>` is
 //!   `true`, removes it otherwise.

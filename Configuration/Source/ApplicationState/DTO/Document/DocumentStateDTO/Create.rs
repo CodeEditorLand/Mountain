@@ -6,7 +6,7 @@ impl DocumentDocumentStateDTO {
 	///
 	/// # Errors
 	///
-	/// Returns `Error::Common::Enum` if the URI is empty, the language
+	/// Returns `Error::Common::ErrorCommon` if the URI is empty, the language
 	/// identifier exceeds 128 bytes, the document exceeds 1,000,000 lines, or
 	/// any line exceeds 100,000 bytes.
 	pub fn Create(

@@ -8,8 +8,8 @@
 //! - `Class` maps each Mountain lane to the one owner
 //!   `Hosted::Execution::Lane::ReactorLanesLaneEnum`; the owner's registry, semaphores and
 //!   counters are shared, not copied.
-//! - `From<Echo::Task::Priority::Enum>` and
-//!   `From<Common::IPC::Channel::Priority::Enum>` map `High -> Interactive`,
+//! - `From<Echo::Task::Priority::TaskPriorityEnum>` and
+//!   `From<Common::IPC::Channel::Priority::ChannelPriorityEnum>` map `High -> Interactive`,
 //!   `Normal -> Normal`, `Low -> Background` one-to-one.
 //! - `Index` returns the lane's fixed slot `0..=2`; `Capacity` returns the
 //!   lane's compiled default permit count from `Capacity::Base`.

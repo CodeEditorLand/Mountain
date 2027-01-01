@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable message envelope with `MessageIdentifier`,
+//! - `WebviewProviderWebviewMessageRow`: serializable message envelope with `MessageIdentifier`,
 //!   `MessageType`, JSON `Payload` and optional `Source`.
 //! - `MUST` serialize field names as written (derive, no rename).
 //!

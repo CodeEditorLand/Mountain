@@ -15,7 +15,7 @@
 //!   `RunTime.Environment.Require()` provider).
 //! - `MUST NOT` log or echo a secret value: `dev_log!` receives only the
 //!   operation name and key, and error strings come from the provider's own
-//!   `Common::Enum` display (mechanism: `DescribeOperation` and the `set`
+//!   `Common::ErrorCommon` display (mechanism: `DescribeOperation` and the `set`
 //!   arm).
 //! - Refuses a missing or non-string operation, key or value, and an unknown
 //!   operation, as `Err(String)` (mechanism: `Result` via `ok_or_else`).

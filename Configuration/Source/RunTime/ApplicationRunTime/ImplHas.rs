@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Has::Trait` exposes the shared `MountainEnvironment` handle through
+//! - `Has::EnvironmentHas` exposes the shared `MountainEnvironment` handle through
 //!   `GetEnvironment`.
 //!
 //! ## Limits

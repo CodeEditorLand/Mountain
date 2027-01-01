@@ -1,4 +1,4 @@
-//! # Protocol::Wire::Capability::Struct: one wire name and what it represents.
+//! # Protocol::Wire::Capability::TableCapability: one wire name and what it represents.
 
 /// One wire name, what it represents, and where that was read.
 #[derive(Debug, Clone, PartialEq, Eq)]

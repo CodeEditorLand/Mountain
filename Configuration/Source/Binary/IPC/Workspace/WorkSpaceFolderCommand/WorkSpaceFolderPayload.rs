@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: JSON-serialisable record returned to Sky for every folder in the
+//! - `WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType`: JSON-serialisable record returned to Sky for every folder in the
 //!   set.
 //!
 //! ## Limits

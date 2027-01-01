@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable open-document metadata carrying `uri`, `version`
+//! - `WorkspaceTextDocumentInfoRowType`: serializable open-document metadata carrying `uri`, `version`
 //!   and `language_id`.
 //! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!

@@ -34,7 +34,7 @@ pub struct DebugREPLRequestRow {
 	pub JSON:Option<Value>,
 }
 
-/// Parses one request line into a `Struct` or a structured failure.
+/// Parses one request line into a `DebugREPLRequestRow` or a structured failure.
 pub fn Parse(Line:&str) -> Result<DebugREPLRequestRow, Failure> {
 	let Trimmed = Line.trim();
 

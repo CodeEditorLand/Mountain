@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: webview-facing subset of
-//!   `Vine::Client::Contract::NotificationFrame::Struct` with camelCase field
+//! - `VineSubscribeCommandNotificationFramePayload`: webview-facing subset of
+//!   `Vine::Client::Contract::NotificationFrame::ContractNotificationFrame` with camelCase field
 //!   names per Land's wire convention.
 //!
 //! ## Limits
 //!
 //! - Carries data only; no behaviour.
 
-/// Webview-facing subset of `Vine::Client::Contract::NotificationFrame::Struct`
+/// Webview-facing subset of `Vine::Client::Contract::NotificationFrame::ContractNotificationFrame`
 /// with camelCase field names per Land's wire convention.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]

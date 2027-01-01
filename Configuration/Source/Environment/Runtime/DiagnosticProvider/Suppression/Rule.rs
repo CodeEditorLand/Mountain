@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one suppression rule matched against `(owner, resource URI,
+//! - `SuppressionRuleRow`: one suppression rule matched against `(owner, resource URI,
 //!   marker)`. Every configured field must match (logical AND): `owner` (exact
 //!   owner string), `source` (exact `marker.source`), `code` (normalized
 //!   diagnostic code, see `CodeOf`), `severity` (exact numeric marker severity:

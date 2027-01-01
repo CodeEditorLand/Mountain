@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` records one test controller: `ControllerIdentifier`, `Label`,
+//! - `TestProviderTestControllerState` records one test controller: `ControllerIdentifier`, `Label`,
 //!   `SideCarIdentifier`, `IsActive` and `SupportedTestTypes`, and is stored in
 //!   `TestProviderState::StateTestProviderState::Controllers` keyed by `ControllerIdentifier`.
 //!

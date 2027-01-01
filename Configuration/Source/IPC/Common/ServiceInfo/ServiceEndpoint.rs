@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: network endpoint metadata holding `Protocol`, `Address`, `Port`
+//! - `ServiceInfoServiceEndpoint`: network endpoint metadata holding `Protocol`, `Address`, `Port`
 //!   and an optional `Path`.
 //! - `new(<Protocol>, <Address>, <Port>) -> Self`: builds an endpoint with
 //!   `Path: None`; `Protocol` is stored as given.

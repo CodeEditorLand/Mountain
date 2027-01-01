@@ -225,7 +225,7 @@ Configuration/Source/Environment/Workspace/FileSystemProvider    - FileSystem::R
 Configuration/Source/Environment/Workspace/ConfigurationProvider - Configuration::Provider
 Configuration/Source/Environment/Workspace/DocumentProvider      - Document::Provider
 Configuration/Source/Environment/Runtime/TerminalProvider        - Terminal::Provider
-Configuration/Source/Environment/Interface/WindowProvider        - Window::Trait
+Configuration/Source/Environment/Interface/WindowProvider        - Window::SurfaceWindow
 Configuration/Source/Environment/Transport/StorageProvider       - Storage::Provider
 ```
 

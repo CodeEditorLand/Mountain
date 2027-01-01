@@ -926,7 +926,7 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 	}
 
 	/// Searches file contents across the workspace by delegating to
-	/// `Search::Trait::TextSearch`.
+	/// `Search::WorkbenchSearch::TextSearch`.
 	async fn FindTextInFiles(
 		&self,
 

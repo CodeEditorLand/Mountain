@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the type a watched policy definition expects, mirroring the
+//! - `PolicyKindEnum`: the type a watched policy definition expects, mirroring the
 //!   upstream `{ type: 'string' | 'number' | 'boolean' }` declaration:
 //!   `String`, `Number` or `Boolean`.
 //!

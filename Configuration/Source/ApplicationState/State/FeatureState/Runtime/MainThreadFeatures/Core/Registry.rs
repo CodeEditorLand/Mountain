@@ -2,7 +2,7 @@
 //!
 //! ## Reactor mode (`ReactorMainThread`)
 //!
-//! - `Struct` is the reactor handle `Core::Reactor::Handle::Handle`: sync
+//! - `CoreRegistryRowType` is the reactor handle `Core::Reactor::Handle::Handle`: sync
 //!   readers (`Get`, `Contains`, `Keys`, `Values`, `Len`, `IsEmpty`) borrow the
 //!   latest immutable snapshot; the original-named writers (`Insert`, `Remove`,
 //!   `Take`, `Update`, `UpdateEntry`, `Merge`, `Append`, `AppendField`,
@@ -16,7 +16,7 @@
 //!
 //! ## Default mode (`not(feature = "ReactorMainThread")`)
 //!
-//! - `Struct` is `Legacy`, the original `parking_lot::Mutex<BBTreeMap<String,
+//! - `CoreRegistryRowType` is `Legacy`, the original `parking_lot::Mutex<BBTreeMap<String,
 //!   Value>>` registry, with every method below unchanged.
 
 #[cfg(not(feature = "ReactorMainThread"))]

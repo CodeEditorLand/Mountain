@@ -17,7 +17,7 @@
 //! - `MUST` map Electron-style `properties` (`openDirectory` ->
 //!   `CanSelectFolders: true`, `CanSelectFiles: false`; `multiSelections` ->
 //!   `CanSelectMany: true`) when the explicit `canSelect*` flags are absent,
-//!   and forward the raw list in `OpenDialog::Struct::Properties`.
+//!   and forward the raw list in `OpenDialog::DTOOpenDialog::Properties`.
 //! - State machine: `Requested` -> `OptionsMapped` -> `Shown` ->
 //!   `Selected`/`Cancelled`; a cancelled dialog answers `null` (mechanism:
 //!   `match` on the provider's `Ok(None)`).

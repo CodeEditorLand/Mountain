@@ -9,7 +9,7 @@
 //!   chosen proxy target and the generated `RPC::METHODS` rows for its shape.
 //! - `provider_callbacks` lists the methods that are provider-style callbacks:
 //!   `$provide*`, `$invoke*`, `$compute*`, `$register*` or `$resolve*`.
-//! - Protocol descriptors are NOT `ProviderType::Enum` kinds; they never enter
+//! - Protocol descriptors are NOT `ProviderType::DTOProviderType` kinds; they never enter
 //!   the provider kind plan or capability plan.
 //!
 //! ## Limits

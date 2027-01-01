@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider: `Search::Trait` over `grep-searcher`
+//! # LibraryMountain::Environment::Workspace::SearchProvider: `Search::WorkbenchSearch` over `grep-searcher`
 //!
 //! ## Contract
 //!

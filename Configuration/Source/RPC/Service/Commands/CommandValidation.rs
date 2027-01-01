@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: unit handle for command-input validation.
+//! - `CommandsCommandValidation`: unit handle for command-input validation.
 //! - `New::Fn() -> Self` (`new`) and `ImplDefault`: construct the handle.
 //! - `Validate::Fn(&self, <CommandName>, <Argument>) -> Result<(), String>`:
 //!   validates a native command's argument shape by delegating to the canonical

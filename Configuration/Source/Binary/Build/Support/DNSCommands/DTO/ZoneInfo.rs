@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` serializes and deserializes an authoritative-zone snapshot with
+//! - `DTOZoneInfo` serializes and deserializes an authoritative-zone snapshot with
 //!   `origin`, `record_count`, `records` and `has_dnssec`.
 //! - `MUST` keep those field names as the JSON wire keys (mechanism: `serde`
 //!   field names).

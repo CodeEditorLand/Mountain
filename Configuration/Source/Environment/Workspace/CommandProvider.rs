@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Command::Executor::Trait` for `MountainEnvironment`: looks a command id
+//! - `Command::Executor::CommandExecutor` for `MountainEnvironment`: looks a command id
 //!   up in the registry and dispatches to a native Rust handler, a sidecar
 //!   proxy via Vine (`$ExecuteContributedCommand`, 30 s), or a UI relay where
 //!   `Capability/CommandRelay` is composed.
@@ -47,7 +47,7 @@
 //! - Relay commands wait for Sky's `ResolveUIRequest` reply (up to 300 s); a
 //!   missing renderer listener surfaces as `CommandExecution`.
 //!
-//! Cohesive mechanism: CommandHandler, its Clone impl, the Executor::Trait
+//! Cohesive mechanism: CommandHandler, its Clone impl, the Executor::CommandExecutor
 //! impl and the generated dispatch rows share one dispatch path.
 
 pub mod Contract;

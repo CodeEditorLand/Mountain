@@ -4,7 +4,7 @@ impl MountainEnvironment {
 	/// Provides new symbol names for a range through the matching
 	/// `NewSymbolNames` provider.
 	///
-	/// The `Registry::Trait` contract does not declare this provider kind, so
+	/// The `Registry::ContractRegistryTrait` contract does not declare this provider kind, so
 	/// the effect layer reaches the dispatch through this inherent helper.
 	///
 	/// # Errors

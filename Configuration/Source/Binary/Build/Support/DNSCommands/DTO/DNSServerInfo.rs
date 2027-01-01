@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` serializes and deserializes as basic server information with
+//! - `DTODNSServerInfo` serializes and deserializes as basic server information with
 //!   `port`, `is_running` and `startup_time`.
 //! - `MUST` keep those field names as the JSON wire keys (mechanism: `serde`
 //!   field names).

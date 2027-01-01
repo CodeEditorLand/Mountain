@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: deserializable Mountain sandbox configuration consumed by
+//! - `WindServiceAdaptersMountainSandboxConfiguration`: deserializable Mountain sandbox configuration consumed by
 //!   `WindServiceAdapter::ConvertToWindConfiguration`, with nested `Versions`,
 //!   `NLSConfiguration` and `ProductConfiguration` DTOs.
 //! - `MUST` keep the serde field names as the wire keys (mechanism: derived
@@ -15,7 +15,7 @@
 //!   `pub(super)`; they are not public outside that parent.
 //!
 //! Cohesive mechanism: `Versions`, `NLSConfiguration` and
-//! `ProductConfiguration` are nested constituents of `Struct`'s payload;
+//! `ProductConfiguration` are nested constituents of `WindServiceAdaptersMountainSandboxConfiguration`'s payload;
 //! splitting them would separate the DTO from its only owner.
 
 /// Mountain's sandbox-configuration payload.

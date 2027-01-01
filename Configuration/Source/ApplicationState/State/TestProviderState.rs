@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Default mode: `Struct` holds `Controllers` keyed by `ControllerIdentifier`
+//! - Default mode: `StateTestProviderState` holds `Controllers` keyed by `ControllerIdentifier`
 //!   and `ActiveRuns` keyed by `RunIdentifier`; it lives in `ApplicationState`
 //!   behind a `tokio::sync::RwLock`.
-//! - `ReactorTestProvider` mode: `Struct` holds a cheaply cloneable
+//! - `ReactorTestProvider` mode: `StateTestProviderState` holds a cheaply cloneable
 //!   `Reactor::Handle::Handle`. The handle publishes immutable snapshots
 //!   through `Reactor::Latest` and sends typed commands to a lazily started
 //!   per-aggregate actor that solely owns the controllers and active runs.

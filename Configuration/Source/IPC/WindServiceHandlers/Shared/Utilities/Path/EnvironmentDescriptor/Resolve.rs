@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(ApplicationHandle: &AppHandle, ScanPaths: &[PathBuf]) ->
-//!   Result<Schema::Struct, String>`: resolves the one host environment
+//!   Result<Schema::EnvironmentDescriptorSchema, String>`: resolves the one host environment
 //!   descriptor: `userDataDir` (`UserdataDir::Resolve`: cached base > CLI
 //!   `--user-data-dir` > `USER_DATA_PATH` > Tauri `app_data_dir`), `logsPath`
 //!   (`<userDataDir>/logs/<DevLog::SessionTimestamp>`), `homeDir` (Tauri

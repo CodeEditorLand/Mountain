@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds merged global and workspace configuration JSON, the
+//! - `StateConfigurationState`: holds merged global and workspace configuration JSON, the
 //!   in-memory `Memory` target layer, and global and workspace memento maps.
 //! - Two storage modes share the same public read surface:
 //!   - Default (`not(feature = "ReactorConfiguration")`): the three
@@ -144,7 +144,7 @@
 //!   write; a slow callback delays the writer that published the event.
 //!
 //! Implementation detail: `ReplaceMemento` is a private helper used only by the
-//! default-mode `Struct` memento methods in this module.
+//! default-mode `StateConfigurationState` memento methods in this module.
 
 /// Configuration and storage state.
 #[derive(Clone)]

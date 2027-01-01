@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - `Struct`: one Cocoon service method record: `Name`, `Request`, `Response`,
+//! - `DelegationDelegate`: one Cocoon service method record: `Name`, `Request`, `Response`,
 //!   `Kind` (`Uniform`, `Dispatcher` or `Special`) and `Call`.
 //! - `MUST` carry the call expression as written, with token spacing
 //!   normalised, so a generator can read which handler it delegates to.

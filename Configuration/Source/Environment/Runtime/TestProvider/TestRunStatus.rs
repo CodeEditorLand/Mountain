@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum` has the variants `Queued`, `Running`, `Passed`, `Failed`, `Skipped`
+//! - `TestProviderTestRunStatusEnumType` has the variants `Queued`, `Running`, `Passed`, `Failed`, `Skipped`
 //!   and `Errored`; a run moves from `Queued` to `Running` to one terminal
 //!   state.
 //!

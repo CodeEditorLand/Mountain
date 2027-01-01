@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: immutable view of the four webview tables published by
+//! - `ReactorSnapshotRowType`: immutable view of the four webview tables published by
 //!   `WebviewsReactor` through `Reactor::Latest`.
 //! - `ActiveWebviews`: ordered map from panel id to an `Arc`-shared
 //!   `WebviewStateDTO`.

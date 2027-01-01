@@ -276,7 +276,7 @@ pub(crate) async fn Fn(
 			}
 		},
 
-		// Grove dot registration lifecycle: share the same Debug::Trait
+		// Grove dot registration lifecycle: share the same Debug::ContractDebug
 		// registration paths as the MainThread effects.
 		"debug.registerDebugConfigurationProvider" => {
 			let DebugType = super::PayloadText::Fn(&Arguments, "type", 0);
@@ -481,7 +481,7 @@ pub(crate) async fn Fn(
 		},
 
 		// Grove dot event subscriptions: record the listener handle through
-		// the same Debug::Trait subscription path as the MainThread effects.
+		// the same Debug::ContractDebug subscription path as the MainThread effects.
 		"debug.onDidChangeBreakpoints"
 		| "debug.onDidStartDebugSession"
 		| "debug.onDidTerminateDebugSession"

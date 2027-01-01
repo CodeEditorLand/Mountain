@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Enum`: severity rating attached to a `HealthIssue::HealthHealthIssueRow`:
+//! - Declares `HealthSeverityLevelEnum`: severity rating attached to a `HealthIssue::HealthHealthIssueRow`:
 //!   `Low`, `Medium`, `High` or `Critical`.
 //!
 //! ## Limits

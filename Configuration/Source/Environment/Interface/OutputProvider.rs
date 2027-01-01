@@ -1,12 +1,12 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider: `Output::Manager::Trait` facade
+//! # LibraryMountain::Environment::Interface::OutputProvider: `Output::Manager::OutputManagerTrait` facade
 //!
 //! ## Contract
 //!
-//! - Implements `Output::Manager::Trait` for `MountainEnvironment`:
+//! - Implements `Output::Manager::OutputManagerTrait` for `MountainEnvironment`:
 //!   `RegisterChannel`, `Append`, `Replace`, `Clear`, `Reveal`, `Close` and
 //!   `Dispose` delegate to `ChannelLifecycle`, `ChannelContent` and
 //!   `ChannelVisibility`.
-//! - Errors from the helpers propagate as `Common::Enum` (mechanism: `Result`).
+//! - Errors from the helpers propagate as `Common::ErrorCommon` (mechanism: `Result`).
 //!
 //! ## Limits
 //!

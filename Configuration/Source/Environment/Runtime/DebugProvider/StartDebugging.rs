@@ -57,7 +57,7 @@
 //!   before the call is removed and the session is still registered without an
 //!   ext-host adapter handle (preserving the legacy `SendCommand` fallback).
 //! - Native renderer ownership: `DebugProvider::IsStockDebugOwner()`
-//!   (`NativeExtensionHostRPC::IsActive()`) is checked at the `Debug::Trait`
+//!   (`NativeExtensionHostRPC::IsActive()`) is checked at the `Debug::ContractDebug`
 //!   boundary (`ImplDebug::StartDebugging`), which returns a structured
 //!   `NotImplemented` refusal before this module runs; the Mountain-native
 //!   spawn/connect/inline adapter path below is the non-native fallback only

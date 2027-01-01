@@ -52,7 +52,7 @@
 //!   serializers, cell status bar, save, versioned model changes and output
 //!   events). Sky's `InstallNotebooks` yields to it and keeps only the
 //!   Mountain-origin DOM mirror plus a non-native fallback.
-//! - `NotebookProvider` serves Mountain-origin callers of the `Notebook::Trait`
+//! - `NotebookProvider` serves Mountain-origin callers of the `Notebook::WorkbenchNotebook`
 //!   surface; it is not a second owner for ext-host notebook frames.
 //! - Hydration is limited to `file:` URIs (`ReadNotebookBytes::Fn`):
 //!   `untitled:` notebooks open empty and other schemes stay empty with an

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: token stream and next-token position.
+//! - `ParseParser`: token stream and next-token position.
 //! - `Peek`, `Advance`, `ParseOr`, `ParseAnd`, `ParseUnary`, `ParsePrimary`,
 //!   `ParseOperand`, `ParseNumber`: single-method impls in child modules.
 

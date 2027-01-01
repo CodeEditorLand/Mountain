@@ -20,14 +20,14 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// `Command::Executor::Trait` provider: executes and manages the command
+/// `Command::Executor::CommandExecutor` provider: executes and manages the command
 /// registry.
 pub mod CommandProvider;
 
 /// `ConfigurationProvider`: reads, writes, and watches workspace configuration.
 pub mod ConfigurationProvider;
 
-/// `CustomEditorProvider`: implements `CustomEditor::Trait`.
+/// `CustomEditorProvider`: implements `CustomEditor::ContractCustomEditor`.
 pub mod CustomEditorProvider;
 
 /// `DocumentProvider`: implements `Document::Provider::Trait`.
@@ -48,11 +48,11 @@ pub mod FileWatcherIgnore;
 pub mod RemoteAuthority;
 
 /// `WorkspaceProvider`: implements `Workspace::Provider::Trait` and
-/// `Workspace::EditApplier::Trait`.
+/// `Workspace::EditApplier::WorkspaceEditApplier`.
 pub mod WorkspaceProvider;
 
-/// `Search::Trait`: runs workspace-wide text and symbol searches.
+/// `Search::WorkbenchSearch`: runs workspace-wide text and symbol searches.
 pub mod SearchProvider;
 
-/// `SynchronizationProvider`: implements `Synchronization::Trait`.
+/// `SynchronizationProvider`: implements `Synchronization::ProjectSynchronization`.
 pub mod SynchronizationProvider;

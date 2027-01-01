@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable Vine gRPC connection info carrying `service_name`
+//! - `VineVineConnectionInfo`: serializable Vine gRPC connection info carrying `service_name`
 //!   and `endpoint`.
 //! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!

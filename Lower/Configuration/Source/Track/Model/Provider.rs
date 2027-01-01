@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - `Struct`: one registration mapping - the wire method name, the provider
+//! - `ModelProvider`: one registration mapping - the wire method name, the provider
 //!   kind it selects, and the helper that realises the registration.
 //! - `MUST` keep the wire name and provider kind in separate fields: the kind
 //!   is read from the registration table, never derived from the wire name

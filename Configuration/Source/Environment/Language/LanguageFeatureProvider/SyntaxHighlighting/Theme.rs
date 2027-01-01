@@ -6,14 +6,14 @@
 //!   `string.quoted`, `constant.numeric`, `entity.name.function`, ...) emitted
 //!   by the built-in lexers.
 //! - `ColorMap` is the fixed dark-plus CSS colour palette returned in the
-//!   `SyntaxHighlighting::Struct`; `Foreground` indices refer to it.
+//!   `SyntaxHighlighting::DTOSyntaxHighlighting`; `Foreground` indices refer to it.
 //! - `StyleOf(Scope)` maps a scope to `(Foreground, FontStyle)`;
 //!   `Resolve(ScopeName)` resolves a full TextMate scope string by its longest
 //!   matching scope prefix (`keyword.control.rust` -> `keyword.control`).
 //! - `MUST NOT` renumber `FOREGROUND_*` constants without updating every
 //!   `StyleOf` arm and `ColorMap`.
 
-/// CSS colour palette; `Token::Struct.Foreground` indexes this array.
+/// CSS colour palette; `Token::SyntaxHighlightingToken.Foreground` indexes this array.
 pub const ColorMap:[&str; 13] = [
 	"#d4d4d4", // 0: default text, operators, punctuation
 	"#6a9955", // 1: comments, block quotes
@@ -278,7 +278,7 @@ pub fn Resolve(ScopeName:&str) -> Style {
 		.unwrap_or(Style { Foreground:FOREGROUND_DEFAULT, FontStyle:0 })
 }
 
-/// Builds the `ColorMap` vector carried by `SyntaxHighlighting::Struct`.
+/// Builds the `ColorMap` vector carried by `SyntaxHighlighting::DTOSyntaxHighlighting`.
 pub fn ColorMapOf() -> Vec<String> {
 	ColorMap.iter().map(|Color| (*Color).to_string()).collect()
 }

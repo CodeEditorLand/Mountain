@@ -15,7 +15,7 @@
 //!   `$acceptReadonlyStateChanged`, `$acceptEncodingChanged`, a full-content
 //!   `$acceptModelChanged` and `$acceptDirtyStateChanged` through
 //!   `DocumentProvider::Metadata`/`Notifications`.
-//! - `MUST` propagate helper errors as `Common::Enum`.
+//! - `MUST` propagate helper errors as `Common::ErrorCommon`.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds scanned extension metadata keyed by identifier.
+//! - `ExtensionStateScannedExtensionsRow`: holds scanned extension metadata keyed by identifier.
 //! - `GetAll`/`Get`/`AddOrUpdate`/`Remove`/`Clear`/`Count`/`Contains`: read,
 //!   mutate and query the scanned extension map.
 //! - `SetAll(<extensions>) -> ()`: replaces every entry with `<extensions>`.

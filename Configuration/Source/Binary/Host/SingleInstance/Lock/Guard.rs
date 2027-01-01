@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: unit guard kept alive by `Entry::Boot::Fn`; dropping it calls
+//! - `LockGuard`: unit guard kept alive by `Entry::Boot::Fn`; dropping it calls
 //!   `Release::Fn` (mechanism: `ImplDrop`).
 //!
 //! ## Limits

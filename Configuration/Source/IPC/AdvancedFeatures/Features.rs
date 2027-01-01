@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: shared advanced-feature state holding the runtime handle, the
+//! - `AdvancedFeaturesFeatures`: shared advanced-feature state holding the runtime handle, the
 //!   cumulative `PerformanceStats`, the collaboration-session map and the
 //!   `MessageCache`.
 //! - `StartMonitoring() -> Result<(), String>`: spawns the three monitor tasks
@@ -27,7 +27,7 @@
 //! - `StartMonitoring` spawns detached tasks; a panicking monitor is not
 //!   reported to the caller.
 //!
-//! Cohesive mechanism: `Struct`, `SessionIdleTimeoutSeconds::Const` and
+//! Cohesive mechanism: `AdvancedFeaturesFeatures`, `SessionIdleTimeoutSeconds::Const` and
 //! `PublishActiveSessions::Fn` share the collaboration-session map; the const
 //! and the free helper exist only for `MonitorCollaborationSessions`.
 

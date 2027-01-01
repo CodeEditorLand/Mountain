@@ -115,7 +115,7 @@ pub mod FeatureAvailability;
 #[macro_use]
 pub mod IPC;
 
-/// Central request dispatcher routing commands into typed `Action::Struct`s.
+/// Central request dispatcher routing commands into typed `Action::EffectActionRow`s.
 #[macro_use]
 pub mod Track;
 
@@ -125,7 +125,7 @@ pub mod ApplicationState;
 /// Capability providers: file system, process, terminal, and extension host.
 pub mod Environment;
 
-/// Effect execution engine that drives `Action::Struct` pipelines.
+/// Effect execution engine that drives `Action::EffectActionRow` pipelines.
 pub mod RunTime;
 
 // Communication
@@ -392,7 +392,7 @@ pub mod Generated_ConfigurationModel;
 /// (`Configuration/Generated/IPC/CommandWire.rs`, written by
 /// `Maintain CommandWire`): the serde wire enums `FileCommand` and
 /// `DomainCommand`, their `(variant, channel, wire)` row tables and the
-/// `wire()` dispatch for both decoded `Command::Enum` types, derived from the
+/// `wire()` dispatch for both decoded `Command::CommandTypesCommandEnum` types, derived from the
 /// descriptor rows and the Common channel table. Wired at the crate root so
 /// the module is compiled and reachable as
 /// `LibraryMountain::Generated_CommandWire::*`; `CommandWire.certificate.json`

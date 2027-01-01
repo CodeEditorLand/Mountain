@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds `PendingUserInterfaceRequest`, a map of dialogs and
+//! - `StateUIState`: holds `PendingUserInterfaceRequest`, a map of dialogs and
 //!   prompts keyed by request id. Two storage modes share the same public read
 //!   surface:
 //!   - Default (`not(feature = "ReactorUIState")`): an
@@ -109,4 +109,3 @@ use Common::Error::Common as Error_Common;
 
 #[cfg(not(feature = "ReactorUIState"))]
 use crate::dev_log;
-

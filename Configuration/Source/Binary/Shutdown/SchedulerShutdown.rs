@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `SchedulerShutdown(<SchedulerForShutdown>) -> Result<(), String>`: takes
-//!   exclusive ownership of the `Arc<Echo::Scheduler::Struct>` and awaits
+//!   exclusive ownership of the `Arc<Echo::Scheduler::EchoScheduler>` and awaits
 //!   `Stop()`, which signals every worker to stop and waits at most
 //!   `StopTimeout` per worker.
 //! - Refuses a scheduler still shared elsewhere: `Err("Scheduler not

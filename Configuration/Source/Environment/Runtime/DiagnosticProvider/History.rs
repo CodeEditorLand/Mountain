@@ -29,7 +29,7 @@
 //!
 //! - In-memory only: history resets when the process exits and is not persisted
 //!   to disk or synchronized across remote hosts.
-//! - There is no dedicated `Common::Diagnostic::Manager::Trait` method for
+//! - There is no dedicated `Common::Diagnostic::Manager::DiagnosticManager` method for
 //!   history yet; the filter key is the local read surface until the contract
 //!   grows one.
 //! - Every `SetDiagnostics` entry is recorded, including clears of URIs that

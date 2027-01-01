@@ -21,23 +21,30 @@ pub fn Fn(Value:&State) -> Result<(), String> {
 
 	Store
 		.Modify(|Entries| {
-			Entries.insert("account".into(), Account);
+			let mut Parsed: serde_json::Map<String, Value> =
+				std::mem::take(&mut *Entries).into_iter().collect();
 
-			Entries.insert("machines".into(), Machines);
+			Parsed.insert("account".into(), Account);
 
-			Entries.insert("autoSync".into(), serde_json::Value::Bool(AutoSync));
+			Parsed.insert("machines".into(), Machines);
 
-			Entries.insert(
+			Parsed.insert("autoSync".into(), serde_json::Value::Bool(AutoSync));
+
+			Parsed.insert(
 				"lastSyncTime".into(),
 				LastSyncTime
 					.map(|Time| json!(Time))
 					.unwrap_or(serde_json::Value::Null),
 			);
 
+			*Entries = Parsed.into_iter().collect();
+
 			((), true)
 		})
-		.map_err(|Error| format!("sync state not persisted: {Error}"))
+		.map_err(|Error| format!("sync state not persisted: {Error}"))?;
+
+	Ok(())
 }
 
 use super::State;
-use serde_json::json;
+use serde_json::{Value, json};

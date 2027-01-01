@@ -6,7 +6,7 @@
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum` when the URI is not a file URI, the document is not
+/// Returns `Common::ErrorCommon` when the URI is not a file URI, the document is not
 /// open or the file cannot be read as UTF-8.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,

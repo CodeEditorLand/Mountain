@@ -4,7 +4,7 @@
 //!
 //! - `RegisterTreeDataProvider::Fn(<Environment>, <ViewIdentifier>, <Options>)
 //!   -> Result<(), Error_Common::Enum>`: deserialises `Options` into
-//!   `Common::TreeView::DTO::Options::Struct`, inserts a `TreeViewStateDTO`
+//!   `Common::TreeView::DTO::Options::DTOOptionsRow`, inserts a `TreeViewStateDTO`
 //!   into `ActiveTreeViews` under `<ViewIdentifier>` with `SideCarIdentifier =
 //!   "cocoon-main"`, and emits `TreeViewCreate` with `{options, viewId}`.
 //! - `UnregisterTreeDataProvider::Fn(<Environment>, <ViewIdentifier>) ->
@@ -18,7 +18,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate options beyond deserialising `Options::Struct`.
+//! - Does not validate options beyond deserialising `Options::DTOOptionsRow`.
 //! - Hard-codes the sidecar identifier to `cocoon-main`.
 //! - Does not verify that a view exists on unregistration; the removal result
 //!   is ignored and `TreeViewDispose` is emitted regardless.

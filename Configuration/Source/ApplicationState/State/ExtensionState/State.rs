@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: combines `Registry`, `ProviderRegistration`, `ScannedExtensions`
+//! - `ExtensionStateStateRow`: combines `Registry`, `ProviderRegistration`, `ScannedExtensions`
 //!   and `ScanReady`.
 //! - `ScanReady` `MUST` fire once the initial scan writes at least one
 //!   extension so boot callers can await it instead of polling.

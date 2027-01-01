@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: borrowed `sky://terminal/data` payload for the Reactor fan-out
+//! - `ImplTerminalProviderTerminalDataEvent`: borrowed `sky://terminal/data` payload for the Reactor fan-out
 //!   path; serializes to the exact `{ "data": <string>, "id": <u64> }` object
 //!   shape the UI xterm renderer already consumes, without allocating a
 //!   `serde_json::Value` or copying the chunk.

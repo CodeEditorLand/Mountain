@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a realtime collaboration session record holding `session_id`,
+//! - `AdvancedFeaturesCollaborationSession`: a realtime collaboration session record holding `session_id`,
 //!   `participants`, `active_documents`, the `last_activity` UNIX-second tick
 //!   and the session's `permissions`.
 //!

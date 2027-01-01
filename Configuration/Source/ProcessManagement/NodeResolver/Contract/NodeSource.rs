@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: names the probe that produced a resolved Node binary, in
+//! - `ContractNodeSource`: names the probe that produced a resolved Node binary, in
 //!   preference order `Override`, `Shipped`, `Fnm`, `Volta`, `Asdf`, `Nvm`,
 //!   `Homebrew`, `Path`.
 //! - `AsLabel(&self) -> &'static str`: returns the lowercase label used in log

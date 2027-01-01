@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Struct`: per-service performance counters embedded in
+//! - Declares `HealthServiceMetrics`: per-service performance counters embedded in
 //!   `ServiceInfo::HealthServiceInfoRow`: `response_time`, `error_rate`, `throughput`,
 //!   `memory_usage`, `cpu_usage` and `last_updated`.
 //!

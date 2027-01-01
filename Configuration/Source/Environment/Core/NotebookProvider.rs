@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::NotebookProvider: `Notebook::Trait` over the notebook feature state
+//! # LibraryMountain::Environment::Core::NotebookProvider: `Notebook::WorkbenchNotebook` over the notebook feature state
 //!
 //! ## Contract
 //!
@@ -80,12 +80,12 @@
 //! - Cocoon's reverse table also maps `ExtHostNotebook$searchInNotebooks` and
 //!   `ExtHostNotebookKernels$executeCells`/`$cancelCells` (with
 //!   `notebook.*`/bare aliases) for Sky and workbench callers. The Common
-//!   `Notebook::Trait` now exposes `SearchInNotebooks`, `ExecuteCells` and
+//!   `Notebook::WorkbenchNotebook` now exposes `SearchInNotebooks`, `ExecuteCells` and
 //!   `CancelCells`, and this provider forwards them to those routes. The
 //!   compiled ext host has no `$provideNotebookDocumentBackups` method, so no
 //!   route exists for it.
 //! - Documents are never removed from `Notebooks.Documents` by this provider;
-//!   no close-notebook operation exists in the Common `Notebook::Trait` (the
+//!   no close-notebook operation exists in the Common `Notebook::WorkbenchNotebook` (the
 //!   `MainThreadNotebooks::Kernel::CloseNotebook::Fn` effect evicts them
 //!   instead).
 //! - `SearchInNotebooks` returns the ext host's opaque reply; `ExecuteCells`
@@ -177,7 +177,7 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 		// `onDidOpenNotebookDocument` fires there with the hydrated cells. The
 		// MainThread `tryOpenNotebook` arm that used to own this announcement is
 		// refused by the stock-renderer ownership gate; this provider is the live
-		// owner for the Mountain-origin `Notebook::Trait` path.
+		// owner for the Mountain-origin `Notebook::WorkbenchNotebook` path.
 		if Added {
 			let Document = State.Documents.Get(&Key).unwrap_or(Value::Null);
 

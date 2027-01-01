@@ -18,7 +18,7 @@
 /// `StatusBarProvider`: implements `StatusBar::Provider::Trait`.
 pub mod StatusBarProvider;
 
-/// `OutputProvider`: implements `Output::Manager::Trait`.
+/// `OutputProvider`: implements `Output::Manager::OutputManagerTrait`.
 pub mod OutputProvider;
 
 /// `UserInterfaceProvider`: drives quick-pick, input-box, and notification UI.
@@ -30,6 +30,6 @@ pub mod WebviewProvider;
 /// `TreeViewProvider`: implements `TreeView::Provider::Trait`.
 pub mod TreeViewProvider;
 
-/// `WindowProvider`: implements `Window::Trait` over the editor, terminal,
+/// `WindowProvider`: implements `Window::SurfaceWindow` over the editor, terminal,
 /// quick-input, browser-tab, link-presentation and share registries.
 pub mod WindowProvider;

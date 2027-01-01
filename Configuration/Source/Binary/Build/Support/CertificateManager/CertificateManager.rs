@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: manages a root CA certificate and generates self-signed server
+//! - `CertificateManagerCertificateManager`: manages a root CA certificate and generates self-signed server
 //!   certificates; methods and associated constants live in the `Lifecycle`,
 //!   `Server`, `Encoding`, `Validity`, `Keyring` and `Policy` categories.
 //! - `MUST NOT` log or expose private keys.

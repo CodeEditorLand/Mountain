@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Command>, <Arguments>, <Environment>) -> Result<Value, String>` serves
 //!   the four `auth:*` provider-relay wires natively through
-//!   `Common::Authentication::Trait` on the Mountain environment; no wire is
+//!   `Common::Authentication::ContractAuthentication` on the Mountain environment; no wire is
 //!   forwarded to Cocoon. The wires are matched by their shared
 //!   `Store::Foundation::Vocabulary::IPC` constants (`Auth_Get_Sessions`,
 //!   `Auth_Create_Session`, `Auth_Remove_Session`, `Auth_Validate_Token`), the
@@ -50,7 +50,7 @@
 //!   dispatch goes through the shared `DescriptorRouter`/`DescriptorGate`; no
 //!   second descriptor table is introduced here.
 
-/// Serves one `auth:*` wire natively through `Common::Authentication::Trait`.
+/// Serves one `auth:*` wire natively through `Common::Authentication::ContractAuthentication`.
 pub async fn Fn(
 	Command:&str,
 

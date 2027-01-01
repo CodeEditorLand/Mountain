@@ -11,7 +11,7 @@
 //!     `config-prime`, `breaker`), other stdout lines use `cocoon`;
 //!   - benign stderr lines and stack frames of a benign head use
 //!     `cocoon-stderr-verbose`, other stderr lines log a warning on `cocoon`.
-//! - `MUST` keep the stderr stack suppression state in the `Struct` instance
+//! - `MUST` keep the stderr stack suppression state in the `LaunchForwardCocoonLogs` instance
 //!   owned by the launch event sink, so every launch starts clean.
 //!
 //! ## Limits

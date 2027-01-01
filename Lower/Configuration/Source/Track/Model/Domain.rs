@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - `Struct`: one domain - its name, position, decline convention, recursive
+//! - `ModelDomain`: one domain - its name, position, decline convention, recursive
 //!   predicate, implemented operations, extraction and enumeration flags, and
 //!   the two disagreements between predicate and handler.
 //! - `MUST` keep claimed and implemented separate (`Unimplemented` versus

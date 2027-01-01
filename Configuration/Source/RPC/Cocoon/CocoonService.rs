@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` implements the
+//! - `CocoonCocoonService` implements the
 //!   `Vine.Generated::cocoon_service_server::CocoonService` trait (in
 //!   `ImplCocoonService`), which `Vine.proto` declares with exactly four RPCs:
 //!   `open_channel_from_mountain`, `process_mountain_request`,
@@ -50,7 +50,7 @@
 //! - Does not keep stale channel senders across a Cocoon reconnect; a new
 //!   stream drops them, so in-flight responses to the old stream are lost.
 //!
-//! Cohesive mechanism: `Struct`, its helpers, the channel registry and the
+//! Cohesive mechanism: `CocoonCocoonService`, its helpers, the channel registry and the
 //! `CocoonService` trait implementation share one operation/channel state and
 //! call each other.
 

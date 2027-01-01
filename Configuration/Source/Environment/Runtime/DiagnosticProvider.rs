@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Diagnostic::Manager::Trait` for `MountainEnvironment`: owns the durable
+//! - `Diagnostic::Manager::DiagnosticManager` for `MountainEnvironment`: owns the durable
 //!   per-owner URI->markers state (`ApplicationState.Feature.Diagnostics`).
 //!   `SetDiagnostics` transitions `OwnerMarkersSet`/`MarkersChanged`: it
 //!   replaces one URI's markers (empty array or `None` clears) and emits
@@ -82,7 +82,7 @@
 //!   `GetAllDiagnostics` filter are the usable surface.
 //! - History is in-memory only (resets on process exit, not persisted or
 //!   synced) and is read through the `history` filter key because
-//!   `Common::Diagnostic::Manager::Trait` has no history/export method; no
+//!   `Common::Diagnostic::Manager::DiagnosticManager` has no history/export method; no
 //!   undo/redo action is wired to it.
 //! - Export returns a deterministic JSON value (no file writes, no timestamp)
 //!   and is only reachable through the `export` filter key.

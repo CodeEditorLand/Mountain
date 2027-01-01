@@ -12,7 +12,10 @@ pub fn Fn(Key:&str, Uri:&str, Content:&str) -> Result<(), String> {
 
 	Store
 		.Modify(|Entries| {
-			let mut Resources: serde_json::Map<String, Value> = Entries
+			let mut Parsed: serde_json::Map<String, Value> =
+				std::mem::take(&mut *Entries).into_iter().collect();
+
+			let mut Resources: serde_json::Map<String, Value> = Parsed
 				.get("resources")
 				.and_then(Value::as_object)
 				.cloned()
@@ -24,11 +27,15 @@ pub fn Fn(Key:&str, Uri:&str, Content:&str) -> Result<(), String> {
 
 			Resources.insert(Uri.clone(), Entry);
 
-			Entries.insert(String::from("resources"), Value::Object(Resources));
+			Parsed.insert(String::from("resources"), Value::Object(Resources));
+
+			*Entries = Parsed.into_iter().collect();
 
 			((), true)
 		})
-		.map_err(|Error| format!("local sync record not written: {Error}"))
+		.map_err(|Error| format!("local sync record not written: {Error}"))?;
+
+	Ok(())
 }
 
 use serde_json::{Value, json};

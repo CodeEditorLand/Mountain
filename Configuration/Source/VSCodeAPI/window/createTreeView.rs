@@ -9,7 +9,7 @@
 //! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
 //!   returns the sky://tree-view/create event instruction with viewId and
 //!   options.
-//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
+//! - `windowcreateTreeView` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -18,13 +18,13 @@
 //!
 //! - Pure decision only: it does not register the view nor emit; the caller
 //!   owns `RunTime.Environment` and performs both.
-//! - `Handle` and `Struct` exist only with `Surface_Generated`.
+//! - `Handle` and `windowcreateTreeView` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! `Configuration/Source/Environment/TreeViewProvider/Registration.rs:46-112`
 //! (`RegisterTreeDataProvider` inserts the view and emits `TreeViewCreate`).
 
-/// `Struct` implementation of the generated `Surface` contract.
+/// `windowcreateTreeView` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
 pub struct windowcreateTreeView;
 

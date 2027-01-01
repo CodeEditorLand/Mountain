@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Wind profile-state slice carrying every known profile (`all`),
+//! - `TypesProfiles`: Wind profile-state slice carrying every known profile (`all`),
 //!   the `home` directory and the active `profile` descriptor.
 //! - `MUST` keep the serde field names as the wire keys (mechanism: derived
 //!   `Serialize` / `Deserialize` with no rename).

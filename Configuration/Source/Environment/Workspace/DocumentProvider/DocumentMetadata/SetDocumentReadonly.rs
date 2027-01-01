@@ -6,7 +6,7 @@ impl crate::Environment::MountainEnvironment::MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Returns `Common::Enum` when the document is not open.
+	/// Returns `Common::ErrorCommon` when the document is not open.
 	pub(crate) async fn SetDocumentReadonly(
 		&self,
 

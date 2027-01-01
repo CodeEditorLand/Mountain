@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::UpdateLanguageStatusItemImpl: leaf
 
 impl MountainEnvironment {
-	/// Implementation helper for `Registry::Trait::UpdateLanguageStatusItem`.
+	/// Implementation helper for `Registry::ContractRegistryTrait::UpdateLanguageStatusItem`.
 	///
 	/// The extension host assigns its own status-item handles through
 	/// `$setLanguageStatus`, so an update inserts the item when the handle is

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds `ActiveExecutions` (run-ID -> full execution state JSON
+//! - `RuntimeTasksRow`: holds `ActiveExecutions` (run-ID -> full execution state JSON
 //!   with `state`, `pid`, `exitCode` and `taskId`), `TaskDefinitions` (run-ID
 //!   -> fetched/resolved task DTO), `TaskProviders` (extHost provider handle ->
 //!   `{ handle, type }`), `TaskSignatures` (canonical task signature -> run-ID,

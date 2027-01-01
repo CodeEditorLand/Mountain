@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Struct`: the map of discovered services keyed by name plus the
+//! - Declares `HealthServiceRegistryRow`: the map of discovered services keyed by name plus the
 //!   discovery schedule (`last_discovery`, `discovery_interval`).
 //!
 //! ## Limits

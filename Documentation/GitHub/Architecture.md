@@ -370,7 +370,7 @@ let _SessionToken = Vine::Security::Token::SessionToken::Fn();
 let RoutePolicy = Vine::Route::PolicyResolve::Policy_From_Env::Fn();
 
 let Interceptor =
-    Vine::Server::Security::SessionInterceptor::Struct::FromPolicy(&RoutePolicy);
+    Vine::Server::Security::SessionInterceptor::SecuritySessionInterceptor::FromPolicy(&RoutePolicy);
 
 let mut Builder = match Vine::Security::TLS::ServerTLSFromEnv::Fn()? {
     Some(TLS) => Server::builder().tls_config(TLS)?,

@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - `Type`: aliases `Hosted::Predicate::Enum` (`Exact`, `Prefix`, `Suffix`,
+//! - `TrackPredicateType`: aliases `Hosted::Predicate::Enum` (`Exact`, `Prefix`, `Suffix`,
 //!   `All`, `Any`, `Not`, `Unsupported`).
 //! - `MUST` keep `All` and `Any` structure, because `(A && B)` and `(A || B)`
 //!   accept different sets.

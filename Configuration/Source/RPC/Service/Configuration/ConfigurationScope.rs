@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: configuration scope with variants `Global`, `Workspace` and
+//! - `ConfigurationConfigurationScopeEnumType`: configuration scope with variants `Global`, `Workspace` and
 //!   `Folder`.
 //! - `MUST` serialize variant names verbatim as `Global`, `Workspace` and
 //!   `Folder` (mechanism: derived `Serialize`/`Deserialize`).

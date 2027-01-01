@@ -10,7 +10,7 @@
 //!   JSON and returns the remote name from `RemoteAuthority::Name` (the
 //!   authority prefix before the first `+`, upstream `getRemoteName`), or JSON
 //!   null when no remote authority is configured.
-//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
+//! - `envremoteName` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -22,12 +22,12 @@
 //! - Reads the process environment through `RemoteAuthority::Authority`; there
 //!   is no runtime remote-name setter, and the stock extension host derives the
 //!   same value from `initData.remote.authority`.
-//! - `Handle` and `Struct` exist only with `Surface_Generated`.
+//! - `Handle` and `envremoteName` exist only with `Surface_Generated`.
 //!
 //! Because: upstream `vscode.env.remoteName` is `getRemoteName(authority)`; the
 //! authority comes from `RemoteAuthority::Authority`.
 
-/// `Struct` implementation of the generated `Surface` contract.
+/// `envremoteName` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
 pub struct envremoteName;
 

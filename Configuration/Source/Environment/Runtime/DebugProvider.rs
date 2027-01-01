@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Debug::Trait` for `MountainEnvironment`: the impl delegates
+//! - `Debug::ContractDebug` for `MountainEnvironment`: the impl delegates
 //!   `RegisterDebugConfigurationProvider`,
 //!   `RegisterDebugAdapterDescriptorFactory`, `StartDebugging`, `SendCommand`
 //!   and `StopDebugging` to the child modules. `StartDebugging` also records
@@ -72,7 +72,7 @@
 //!   the native renderer path (`NativeExtensionHostRPC::IsActive()` is true once
 //!   Wind's native extension-host port relays a frame). On that path
 //!   Mountain-native debug sessions and the parallel Mountain session/breakpoint
-//!   store are explicitly unsupported: the `Debug::Trait` boundary answers
+//!   store are explicitly unsupported: the `Debug::ContractDebug` boundary answers
 //!   `StartDebugging`, `StopDebugging`, `SendCommand`, `Evaluate`,
 //!   configuration-provider/adapter-factory registration, tracker/visualizer
 //!   registration, `GetBreakpoints`, `AddBreakpoints` and `RemoveBreakpoints`
@@ -113,7 +113,7 @@
 //!   nothing; debug events fan out out-of-band through Cocoon
 //!   `ExtHostDebugService` `$accept*` notifications and `sky://debug/*` events.
 //!
-//! Cohesive mechanism: the Debug::Trait impl delegates to the child modules;
+//! Cohesive mechanism: the Debug::ContractDebug impl delegates to the child modules;
 //! splitting the impl would separate one provider surface.
 
 /// Connects to a debug adapter over a Unix pipe or Windows named pipe.

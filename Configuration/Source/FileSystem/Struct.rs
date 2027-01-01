@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` (native read-only tree-view provider) implements
-//!   `Environment::Trait` and `TreeView::Provider::Trait`.
+//! - `MountainFileSystem` (native read-only tree-view provider) implements
+//!   `Environment::RuntimeEnvironment` and `TreeView::Provider::Trait`.
 //! - `New::Fn` builds the provider around the Tauri app handle;
 //!   `CreateTreeItemDTO::Fn` builds one VS Code-shaped tree item.
 //!

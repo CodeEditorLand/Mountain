@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` serializes and deserializes one DNS zone record with `name`,
+//! - `DTOZoneRecord` serializes and deserializes one DNS zone record with `name`,
 //!   `record_type`, `ttl` and `data`.
 //! - `MUST` keep those field names as the JSON wire keys (mechanism: `serde`
 //!   field names).

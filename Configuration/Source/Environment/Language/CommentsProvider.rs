@@ -1,8 +1,8 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider: `Comments::Trait` over live host state
+//! # LibraryMountain::Environment::Language::CommentsProvider: `Comments::ContractComments` over live host state
 //!
 //! ## Contract
 //!
-//! - Implements `Common::Comments::Trait` for `MountainEnvironment` on top of
+//! - Implements `Common::Comments::ContractComments` for `MountainEnvironment` on top of
 //!   `ApplicationState.Feature.MainThread.Services` (`CommentControllers`,
 //!   `CommentThreads`, `CommentingRanges`, `CommentThreadsViews`,
 //!   `NextThreadID`).

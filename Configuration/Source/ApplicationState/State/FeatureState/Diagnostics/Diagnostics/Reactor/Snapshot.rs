@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: ordered map from owner to a shared resource map, from resource URI
+//! - `ReactorSnapshotTypeType`: ordered map from owner to a shared resource map, from resource URI
 //!   to a shared marker list. Keys stay in ascending order, matching the
 //!   default `BBTreeMap` key order.
 //! - Values are `Arc`-shared so a new snapshot shares unchanged owners,

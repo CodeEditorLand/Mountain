@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: what to do with an intercepted method: `Swallow`, `Passthrough`,
+//! - `SwallowMapSwallowAction`: what to do with an intercepted method: `Swallow`, `Passthrough`,
 //!   `Mixed` or `Discard`.
 //!
 //! ## Limits

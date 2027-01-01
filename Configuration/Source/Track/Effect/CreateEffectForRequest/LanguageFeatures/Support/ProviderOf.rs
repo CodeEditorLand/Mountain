@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str) -> Option<ProviderType::Enum>`: looks up the provider kind
+//! - `Fn(&str) -> Option<ProviderType::DTOProviderType>`: looks up the provider kind
 //!   registered under `MethodName` in the generated `Registration::Const` table
 //!   (Maintain Codegen LanguageFeatureSurface).
 //!

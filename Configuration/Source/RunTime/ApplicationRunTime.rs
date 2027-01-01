@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Echo-scheduler-backed runtime holding a shared `Scheduler` and a
+//! - `RunTimeApplicationRunTime`: Echo-scheduler-backed runtime holding a shared `Scheduler` and a
 //!   shared `MountainEnvironment`.
 //! - `Create::Fn(Scheduler, Environment) -> Struct`: constructs the runtime
 //!   from both handles.
-//! - `MUST` expose the same `MountainEnvironment` through `Has::Trait`: the
+//! - `MUST` expose the same `MountainEnvironment` through `Has::EnvironmentHas`: the
 //!   handle is shared, not copied (mechanism: `Arc::clone` in
 //!   `GetEnvironment`).
-//! - `ImplEnvironment`: `Environment::Trait` is implemented as an empty marker
+//! - `ImplEnvironment`: `Environment::RuntimeEnvironment` is implemented as an empty marker
 //!   impl.
 //!
 //! ## Limits
@@ -25,7 +25,7 @@ pub mod ImplEnvironment;
 pub mod ImplHas;
 
 #[derive(Clone)]
-/// Echo-backed runtime that drives `Action::Struct` pipelines through the
+/// Echo-backed runtime that drives `Action::EffectActionRow` pipelines through the
 /// work-stealing scheduler.
 pub struct RunTimeApplicationRunTime {
 	/// Shared handle to the application's central Echo scheduler.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the resolved boot workspace: either directory `Folders` for
+//! - `CLIParseOutcomeRow`: the resolved boot workspace: either directory `Folders` for
 //!   single-folder mode, or `WorkspaceFile` plus the parsed `WorkspaceFolders`
 //!   and `WorkspaceName` for `.code-workspace` multi-root mode.
 //!

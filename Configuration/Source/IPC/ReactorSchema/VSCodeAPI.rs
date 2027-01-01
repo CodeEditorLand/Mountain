@@ -22,8 +22,9 @@
 //!
 //! - Routing signature enrichment only: surface identity, kind and dts
 //!   membership stay owned by the canonical `SurfaceDescriptor` projection.
-//!   Typed API keys the exported dts pairs omit are canonicalized from the
-//!   `Store::Upstream::VSCodeAPI` facts by the Maintain projection, not here.
+//!   The canonical `VSCodeDTSSurface` inventory covers every top-level
+//!   namespace (including ambient declarations without `export`), so every
+//!   typed API key already has a canonical row before enrichment.
 //! - Mutability is not inferred from the method name, so non-event rows keep
 //!   the conservative request contract.
 

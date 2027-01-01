@@ -5,7 +5,7 @@
 ///
 /// # Errors
 ///
-/// Returns `Common::Enum` when the document is not open.
+/// Returns `Common::ErrorCommon` when the document is not open.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

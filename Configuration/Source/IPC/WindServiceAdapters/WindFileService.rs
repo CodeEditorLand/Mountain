@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `new(reader:Arc<dyn Reader::Trait>, writer:Arc<dyn Writer::Trait>) ->
+//! - `new(reader:Arc<dyn Reader::ContractReader>, writer:Arc<dyn Writer::ContractWriter>) ->
 //!   Self`: stores the injected `Common::FileSystem::Reader` and
 //!   `Common::FileSystem::Writer` providers.
 //! - `ReadFile(path:String) -> Result<Vec<u8>, String>`: reads the file bytes.

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
-//!   `quickInput:showInputBox`; builds `InputBox::Struct` from the object in
+//!   `quickInput:showInputBox`; builds `InputBox::DTOInputBoxRowType` from the object in
 //!   argument 0 (`prompt`, `placeholder`, `password`, `value`,
 //!   `valueSelection`, `title`, `ignoreFocusOut`), calls `ShowInputBox` and
 //!   returns the entered string, or `null` when cancelled.

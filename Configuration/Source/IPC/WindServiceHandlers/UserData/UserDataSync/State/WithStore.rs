@@ -1,6 +1,13 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::WithStore: fn
 
 /// Runs one store protocol transaction on the Land store record.
+///
+/// `Apply` receives the store entries as a JSON object map and returns the
+/// caller's result. When it returns `Ok(Value)` the mutated entries are
+/// written atomically through `Hosted::Persistence::Store::Modify` and
+/// `Value` is returned to the caller; an `Err` from `Apply` writes nothing
+/// and the error propagates unchanged. The write fails as `Err` naming the
+/// store when the owner refuses the schema validation or the atomic write.
 pub fn Fn<T, F:FnOnce(&mut serde_json::Map<String, Value>) -> Result<T, String>>(
 	Method:&str,
 
@@ -10,41 +17,55 @@ pub fn Fn<T, F:FnOnce(&mut serde_json::Map<String, Value>) -> Result<T, String>>
 
 	let Opened = super::super::StoreRecord::Open::Fn()?;
 
-	let mut Loaded = Opened
-		.Load()
-		.map_err(|Error| format!("sync store unreadable: {Error}"))?;
+	let mut Outcome:Option<Result<T, String>> = None;
 
-	let mut Entries: serde_json::Map<String, Value> =
-		std::mem::take(&mut Loaded.Record.Entries).into_iter().collect();
+	let Written = Opened.Modify(|Entries| {
+		let mut Parsed: serde_json::Map<String, Value> =
+			std::mem::take(&mut *Entries).into_iter().collect();
 
-	if !Entries.contains_key("version") {
-		Entries.insert("version".into(), json!(1));
+		if !Parsed.contains_key("version") {
+			Parsed.insert("version".into(), json!(1));
+		}
+
+		if !Parsed.contains_key("session") {
+			Parsed.insert(
+				"session".into(),
+				json!(super::super::StoreRoot::Fn::NewSession()),
+			);
+		}
+
+		if !Parsed.contains_key("resources") {
+			Parsed.insert("resources".into(), json!({}));
+		}
+
+		if !Parsed.contains_key("collections") {
+			Parsed.insert("collections".into(), json!({}));
+		}
+
+		let Result = Apply(&mut Parsed);
+
+		if Result.is_ok() {
+			*Entries = Parsed.into_iter().collect();
+
+			Outcome = Some(Result);
+
+			((), true)
+		} else {
+			Outcome = Some(Result);
+
+			((), false)
+		}
+	});
+
+	Written.map_err(|Error| format!("sync store not written: {Error}"))?;
+
+	match Outcome {
+		Some(Outcome) => Outcome,
+
+		None => Err(format!(
+			"sync store transaction {Method} produced no outcome"
+		)),
 	}
-
-	if !Entries.contains_key("session") {
-		Entries.insert(
-			"session".into(),
-			json!(super::super::StoreRoot::Fn::NewSession()),
-		);
-	}
-
-	if !Entries.contains_key("resources") {
-		Entries.insert("resources".into(), json!({}));
-	}
-
-	if !Entries.contains_key("collections") {
-		Entries.insert("collections".into(), json!({}));
-	}
-
-	let Result = Apply(&mut Entries);
-
-	Loaded.Record.Entries = Entries.into_iter().collect();
-
-	Opened
-		.Save(&Loaded.Record.Entries)
-		.map_err(|Error| format!("sync store not written: {Error}"))?;
-
-	Result
 }
 
 use serde_json::{Value, json};

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` serializes and deserializes as a DNS health snapshot with
+//! - `DTODNSHealthStatus` serializes and deserializes as a DNS health snapshot with
 //!   `server_status`, `zone_status`, `forward_status` and `last_error`.
 //! - `MUST` keep those field names as the JSON wire keys (mechanism: `serde`
 //!   field names).

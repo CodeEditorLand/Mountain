@@ -4,7 +4,7 @@
 //!
 //! - Declares the relation modules under `Reporter` (`Alert`, `Attempt`,
 //!   `Check`, `Clone`, `Discover`, `Emit`, `Generate`, `Read`, `Record`, `Set`,
-//!   `Start`, `Update`) and the shared state `Struct`.
+//!   `Start`, `Update`) and the shared state `StatusReporterReporter`.
 //! - `Struct::Fn(runtime) -> Struct`: builds the reporter with empty history,
 //!   counters and discovered-service set, `health_score` 100.0,
 //!   `compression_ratio` 1.0, `discovery_interval` 30000 ms and all three

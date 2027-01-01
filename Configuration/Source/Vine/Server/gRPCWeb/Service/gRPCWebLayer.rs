@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: tower layer that adapts gRPC-Web/HTTP1 requests to the tonic
+//! - `ServicegRPCWebLayer`: tower layer that adapts gRPC-Web/HTTP1 requests to the tonic
 //!   router and adds CORS headers; `Layer::layer` produces
 //!   `gRPCWeb::ServicegRPCWeb<S>`.
 //!

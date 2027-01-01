@@ -7,7 +7,7 @@ impl MountainEnvironment {
 	/// # Errors
 	///
 	/// Returns the same registration errors as
-	/// `Common::FileSystem::Watcher::Trait::RegisterWatcher`.
+	/// `Common::FileSystem::Watcher::ContractWatcher::RegisterWatcher`.
 	pub async fn RegisterFilteredWatcher(
 		&self,
 

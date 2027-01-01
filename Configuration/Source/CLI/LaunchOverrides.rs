@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` carries the optional VS Code-compatible launch overrides:
+//! - `CLILaunchOverrides` carries the optional VS Code-compatible launch overrides:
 //!   `UserDataDir` (`--user-data-dir`), `ExtensionsDir` (`--extensions-dir`),
 //!   `ExtensionDevelopmentPath` (`--extensionDevelopmentPath`, repeatable),
 //!   `ExtensionDevelopmentKind` (`--extensionDevelopmentKind`, repeatable),

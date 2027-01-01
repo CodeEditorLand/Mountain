@@ -10,7 +10,7 @@
 //!   echoes the first URI argument unchanged (JSON null when absent). This is
 //!   the pure manual-tile decision only; it has no `MountainEnvironment`/tunnel
 //!   state and does not rewrite loopback URIs.
-//! - `Struct` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
+//! - `asExternalURI` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
 //!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -26,13 +26,13 @@
 //!   through `ResolveWithTunnel` and returns the first URI argument (or its
 //!   JSON-null placeholder) verbatim; a loopback URI that needs a tunnel is not
 //!   rewritten here.
-//! - `Handle` and `Struct` exist only with `Surface_Generated`.
+//! - `Handle` and `asExternalURI` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/
 //! CreateEffect.rs:181.
 
-/// `Struct` implementation of the generated `Surface` contract.
+/// `asExternalURI` implementation of the generated `Surface` contract.
 #[cfg(feature = "Surface_Generated")]
 pub struct asExternalURI;
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source, LanguageID) -> SyntaxHighlighting::Struct` is the pure entry
+//! - `Fn(Source, LanguageID) -> SyntaxHighlighting::DTOSyntaxHighlighting` is the pure entry
 //!   point behind `ComputeFullSyntaxHighlightingImpl`: it checks the byte
 //!   bound, resolves `LanguageID` through `Languages::LanguageOf`, lexes into a
 //!   `Sink::Sink`, finishes the dense token stream and returns the fixed

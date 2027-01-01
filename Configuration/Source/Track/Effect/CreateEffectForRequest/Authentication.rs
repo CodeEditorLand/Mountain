@@ -20,7 +20,7 @@
 //!   helpers live under the `Parameters` and `Secrets` child routers and the
 //!   `IsSessionDTO` leaf.
 //! - The MainThread authentication arms are backed by the live
-//!   `Authentication::Trait` implementation on `MountainEnvironment`
+//!   `Authentication::ContractAuthentication` implementation on `MountainEnvironment`
 //!   (`Environment::AuthenticationProvider`): `getSession` and `getAccounts`
 //!   read stored sessions/accounts (and reverse-call the registered provider
 //!   when none is stored), `registerAuthenticationProvider` /
@@ -89,7 +89,7 @@
 //! - `promptForResourceClientSecret` stores the secret in Mountain's keyring
 //!   under the workbench's `mcp.oauth.clientSecret:` key; it does not populate
 //!   the workbench's own `ISecretStorageService` cache.
-//! - `Common::Authentication::Trait::ValidateToken` is a host-side trait method
+//! - `Common::Authentication::ContractAuthentication::ValidateToken` is a host-side trait method
 //!   only: the compiled `extHostAuthentication`/`mainThreadAuthentication`
 //!   expose no `$validateToken` MainThread method, so there is no ext-host
 //!   wire, reverse route or `EffectClaims` row for it and it is not reachable
@@ -104,7 +104,7 @@
 //!   argument readers.
 //! - `Secrets`: keyring namespace, secret keys and secret read/write helpers.
 //! - `Wire`: the native `auth:*` IPC wire contract over
-//!   `Common::Authentication::Trait` (array and object arguments), ready to
+//!   `Common::Authentication::ContractAuthentication` (array and object arguments), ready to
 //!   fold into the Surface framework descriptor rows (task-52).
 //!
 //! Schema index: this file declares its children and holds no definition of its

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: cumulative IPC counters returned by
+//! - `AdvancedFeaturesPerformanceStats`: cumulative IPC counters returned by
 //!   `mountain_get_performance_stats`: sent/received totals, average processing
 //!   time, peak rate, error count, last update and connection uptime.
 //!

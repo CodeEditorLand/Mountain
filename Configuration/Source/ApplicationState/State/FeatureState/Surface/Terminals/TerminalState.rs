@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: active terminals state.
+//! - `TerminalsTerminalState`: active terminals state.
 //!   - Default (`not(feature = "ReactorTerminalState")`): one `Inner:
 //!     Arc<Mutex<Terminals>>` owns the `ActiveTerminals` map, revived id map,
 //!     auto-reply rules and identifier counter.

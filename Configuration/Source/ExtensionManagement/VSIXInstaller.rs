@@ -36,8 +36,14 @@
 //!   listed entry's presence/size/SHA-256 and full entry coverage. Distinct
 //!   statuses report a missing archive entry, malformed manifest, invalid CMS
 //!   signature, package mismatch, missing/tampered/unlisted entry and
-//!   unsupported CMS algorithm. `Require_Trusted::Fn` converts an
-//!   integrity-only report into `SignatureUntrusted`.
+//!   unsupported CMS algorithm. The report also carries a typed trust
+//!   evaluation: the certificate chain, revocation and timestamp are recorded
+//!   as `TrustCheck::NotEvaluated` gaps, never as passes. `Require_Trusted::Fn`
+//!   accepts the report only when the signer certificate is valid and its
+//!   SHA-256 matches an operator-configured pin (`LAND_EXTENSION_TRUST_ANCHOR_SHA256`
+//!   or the product document's `extensionsGallery.trustedSignerSHA256`),
+//!   answering it as `Trust::TrustedAnchor`; with no pins, an expired
+//!   certificate or an unlisted certificate it refuses with `SignatureUntrusted`.
 //! - `UninstallExtension::Fn(<InstallDir>) -> Result<(), InstallError::ContractInstallError>`:
 //!   recursively deletes the install directory (or removes a corrupt
 //!   regular-file install slot); `Ok` when already absent.
@@ -74,11 +80,15 @@
 //!   `Gallery::API::Download` fetches a registry-published archive and runs the
 //!   same verification (the archive is not matched to a registry-published
 //!   digest). The CMS signature and manifest digests are
-//!   verified, but no trust anchor, certificate-chain, revocation, timestamp or
-//!   Microsoft root policy exists in this crate, so a successful
+//!   verified, but no certificate-chain, revocation, timestamp or Microsoft
+//!   root policy exists in this crate, so a successful
 //!   `Verify_Signature_Archive::Fn` proves the package matches a manifest
 //!   signed by the embedded key, not that the signer is a trusted publisher.
-//!   `Require_Trusted::Fn` therefore always refuses an integrity-only result.
+//!   Its `TrustEvaluation` records the chain (`NoRootData` when chain material
+//!   is embedded, `ChainUnavailable` otherwise) and revocation/timestamp
+//!   (`NotModelled`) as explicit gaps. `Require_Trusted::Fn` adds only an
+//!   operator leaf-certificate pin on top of that; it evaluates no chain,
+//!   revocation or timestamp, and with no pin configured it stays fail-closed.
 //! - An existing install whose manifest parses is returned as-is without
 //!   comparing VSIX contents.
 //! - A crash between the staging rename and the backup cleanup can leave a

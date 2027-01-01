@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one file URI scheduled for open or create, carried inside
+//! - `TypesFileToOpenOrCreate`: one file URI scheduled for open or create, carried inside
 //!   `WindDesktopConfiguration::WindServiceAdaptersWindDesktopConfiguration::files_to_open_or_create`.
 //! - `MUST` keep `file_uri` as the serde wire key (mechanism: derived
 //!   `Serialize` / `Deserialize` with no rename).

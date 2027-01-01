@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: implementation of the `MountainService` gRPC service; handles
+//! - `MountainVinegRPCServiceMountainVinegRPCService`: implementation of the `MountainService` gRPC service; handles
 //!   incoming RPC calls from the Cocoon sidecar, validating requests,
 //!   dispatching to handlers and returning responses in the expected gRPC
 //!   format.

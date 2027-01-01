@@ -22,7 +22,7 @@ pub mod Record {
 	//!
 	//! ## Contract
 	//!
-	//! - `Struct`: the last logged key and its consecutive repeat count.
+	//! - `DedupStateRecordRow`: the last logged key and its consecutive repeat count.
 	//!
 	//! ## Limits
 	//!

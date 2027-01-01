@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `FileSystem::Reader::Trait` and `Writer::Trait` for `MountainEnvironment`:
+//! - `FileSystem::Reader::ContractReader` and `Writer::ContractWriter` for `MountainEnvironment`:
 //!   the impls delegate `ReadFile`, `StatFile`, `ReadDirectory`, `WriteFile`,
 //!   `CreateDirectory`, `Delete`, `Rename`, `Copy` and `CreateFile` to
 //!   `ReadOperations`/`WriteOperations`, which enforce

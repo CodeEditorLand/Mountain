@@ -25,6 +25,6 @@ pub fn Fn(Path:&Path) -> Result<(), InstallError::ContractInstallError> {
 	))
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

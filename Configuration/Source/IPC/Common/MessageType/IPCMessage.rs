@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: standard IPC message envelope with `ID` (wire name `ID`),
+//! - `MessageTypeIPCMessage`: standard IPC message envelope with `ID` (wire name `ID`),
 //!   `Command`, `Payload`, millisecond `Timestamp`, optional `CorrelationID`
 //!   (wire name `CorrelationID`; legacy `correlation_id` accepted on read) and
 //!   `Priority`.
