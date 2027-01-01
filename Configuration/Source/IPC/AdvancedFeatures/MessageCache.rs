@@ -13,6 +13,7 @@
 /// Message cache contents and counters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AdvancedFeaturesMessageCache {
+
 	/// Cached entries keyed by message id.
 	pub cached_messages:BBTreeMap<String, CachedMessage::AdvancedFeaturesCachedMessage>,
 

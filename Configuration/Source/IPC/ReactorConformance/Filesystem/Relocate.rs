@@ -19,6 +19,7 @@
 //!   Unix rename overwrite semantics differ.
 
 use Reactor::Conformance::Check;
+
 use serde_json::json;
 
 use super::{super::Runtime::TempDirectory, Detached};
@@ -31,6 +32,7 @@ pub(super) async fn Rename_Cases(
 
 	Sub:&str,
 ) -> Vec<Check> {
+
 	let Root = Dir.join(Sub);
 
 	std::fs::create_dir(&Root).expect("create rename fixture directory");
@@ -49,6 +51,7 @@ pub(super) async fn Rename_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(Source.to_string_lossy()), json!(Target.to_string_lossy())],
 		)
 		.await;
@@ -87,6 +90,7 @@ pub(super) async fn Rename_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(Source.to_string_lossy()), json!(Target.to_string_lossy())],
 		)
 		.await;
@@ -101,7 +105,9 @@ pub(super) async fn Rename_Cases(
 		}
 
 		if std::fs::read(Target.join("child.txt")).ok().as_deref()
+
 			!= Some(b"child".as_slice())
+
 		{
 			Problems.push(
 				"directory-to-new-path: moved child content is wrong"
@@ -123,8 +129,10 @@ pub(super) async fn Rename_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[
 				json!({ "fsPath": Source.to_string_lossy(), "scheme": "file" }),
+
 				json!({ "fsPath": Target.to_string_lossy(), "scheme": "file" }),
 			],
 		)
@@ -139,7 +147,9 @@ pub(super) async fn Rename_Cases(
 		}
 
 		if std::fs::read(&Target).ok().as_deref()
+
 			!= Some(b"uri-rename".as_slice())
+
 		{
 			Problems
 				.push("uri-object-input: target content is wrong".to_string());
@@ -158,6 +168,7 @@ pub(super) async fn Rename_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(AbsentText.clone()), json!(Target.to_string_lossy())],
 		)
 		.await;
@@ -166,15 +177,21 @@ pub(super) async fn Rename_Cases(
 
 		Detached::Expect_Error_Prefix(
 			&Outcome,
+
 			"missing-source",
+
 			"Failed to rename: ",
+
 			&mut Problems,
 		);
 
 		Detached::Expect_Error_Contains(
 			&Outcome,
+
 			"missing-source",
+
 			&[AbsentText.as_str(), "->"],
+
 			&mut Problems,
 		);
 
@@ -195,6 +212,7 @@ pub(super) async fn Rename_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(Source.to_string_lossy()), json!(Target.to_string_lossy())],
 		)
 		.await;
@@ -203,8 +221,11 @@ pub(super) async fn Rename_Cases(
 
 		Detached::Expect_Error_Prefix(
 			&Outcome,
+
 			"missing-target-parent",
+
 			"Failed to rename: ",
+
 			&mut Problems,
 		);
 
@@ -233,14 +254,19 @@ pub(super) async fn Rename_Cases(
 
 		Detached::Expect_Error(
 			&Outcome,
+
 			"missing-source-argument",
+
 			"Missing source path",
+
 			&mut Problems,
 		);
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"missing-source-argument",
+
 			Problems,
 		));
 	}
@@ -254,14 +280,19 @@ pub(super) async fn Rename_Cases(
 
 		Detached::Expect_Error(
 			&Outcome,
+
 			"missing-target-argument",
+
 			"Missing target path",
+
 			&mut Problems,
 		);
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"missing-target-argument",
+
 			Problems,
 		));
 	}
@@ -270,6 +301,7 @@ pub(super) async fn Rename_Cases(
 	{
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(42), json!(Root.join("malformed-dst"))],
 		)
 		.await;
@@ -278,14 +310,19 @@ pub(super) async fn Rename_Cases(
 
 		Detached::Expect_Error(
 			&Outcome,
+
 			"malformed-path-argument",
+
 			"File path must be a string or URI object with path/fsPath field",
+
 			&mut Problems,
 		);
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"malformed-path-argument",
+
 			Problems,
 		));
 	}
@@ -301,6 +338,7 @@ pub(super) async fn Copy_Cases(
 
 	Sub:&str,
 ) -> Vec<Check> {
+
 	let Root = Dir.join(Sub);
 
 	std::fs::create_dir(&Root).expect("create copy fixture directory");
@@ -319,6 +357,7 @@ pub(super) async fn Copy_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(Source.to_string_lossy()), json!(Target.to_string_lossy())],
 		)
 		.await;
@@ -355,6 +394,7 @@ pub(super) async fn Copy_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(Source.to_string_lossy()), json!(Target.to_string_lossy())],
 		)
 		.await;
@@ -363,7 +403,9 @@ pub(super) async fn Copy_Cases(
 
 		Detached::Expect_Null(
 			&Outcome,
+
 			"creates-missing-parent-directories",
+
 			&mut Problems,
 		);
 
@@ -376,7 +418,9 @@ pub(super) async fn Copy_Cases(
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"creates-missing-parent-directories",
+
 			Problems,
 		));
 	}
@@ -395,6 +439,7 @@ pub(super) async fn Copy_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(Source.to_string_lossy()), json!(Target.to_string_lossy())],
 		)
 		.await;
@@ -403,12 +448,16 @@ pub(super) async fn Copy_Cases(
 
 		Detached::Expect_Null(
 			&Outcome,
+
 			"overwrites-existing-target",
+
 			&mut Problems,
 		);
 
 		if std::fs::read(&Target).ok().as_deref()
+
 			!= Some(b"fresh-bytes".as_slice())
+
 		{
 			Problems.push(
 				"overwrites-existing-target: target was not replaced"
@@ -417,7 +466,9 @@ pub(super) async fn Copy_Cases(
 		}
 
 		if std::fs::read(&Source).ok().as_deref()
+
 			!= Some(b"fresh-bytes".as_slice())
+
 		{
 			Problems
 				.push("overwrites-existing-target: source changed".to_string());
@@ -425,7 +476,9 @@ pub(super) async fn Copy_Cases(
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"overwrites-existing-target",
+
 			Problems,
 		));
 	}
@@ -440,8 +493,10 @@ pub(super) async fn Copy_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[
 				json!({ "fsPath": Source.to_string_lossy(), "scheme": "file" }),
+
 				json!({ "fsPath": Target.to_string_lossy(), "scheme": "file" }),
 			],
 		)
@@ -452,7 +507,9 @@ pub(super) async fn Copy_Cases(
 		Detached::Expect_Null(&Outcome, "uri-object-input", &mut Problems);
 
 		if std::fs::read(&Target).ok().as_deref()
+
 			!= Some(b"uri-copy".as_slice())
+
 		{
 			Problems
 				.push("uri-object-input: target content is wrong".to_string());
@@ -471,6 +528,7 @@ pub(super) async fn Copy_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(AbsentText.clone()), json!(Target.to_string_lossy())],
 		)
 		.await;
@@ -479,15 +537,21 @@ pub(super) async fn Copy_Cases(
 
 		Detached::Expect_Error_Prefix(
 			&Outcome,
+
 			"missing-source",
+
 			"Failed to clone: ",
+
 			&mut Problems,
 		);
 
 		Detached::Expect_Error_Contains(
 			&Outcome,
+
 			"missing-source",
+
 			&[AbsentText.as_str(), "->"],
+
 			&mut Problems,
 		);
 
@@ -512,6 +576,7 @@ pub(super) async fn Copy_Cases(
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(Source.to_string_lossy()), json!(Target.to_string_lossy())],
 		)
 		.await;
@@ -520,8 +585,11 @@ pub(super) async fn Copy_Cases(
 
 		Detached::Expect_Error_Prefix(
 			&Outcome,
+
 			"target-parent-blocked-by-file",
+
 			"Failed to create target dir ",
+
 			&mut Problems,
 		);
 
@@ -539,7 +607,9 @@ pub(super) async fn Copy_Cases(
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"target-parent-blocked-by-file",
+
 			Problems,
 		));
 	}
@@ -552,14 +622,19 @@ pub(super) async fn Copy_Cases(
 
 		Detached::Expect_Error(
 			&Outcome,
+
 			"missing-source-argument",
+
 			"Missing source path",
+
 			&mut Problems,
 		);
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"missing-source-argument",
+
 			Problems,
 		));
 	}
@@ -573,14 +648,19 @@ pub(super) async fn Copy_Cases(
 
 		Detached::Expect_Error(
 			&Outcome,
+
 			"missing-target-argument",
+
 			"Missing target path",
+
 			&mut Problems,
 		);
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"missing-target-argument",
+
 			Problems,
 		));
 	}
@@ -589,6 +669,7 @@ pub(super) async fn Copy_Cases(
 	{
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(42), json!(Root.join("malformed-dst.bin"))],
 		)
 		.await;
@@ -597,14 +678,19 @@ pub(super) async fn Copy_Cases(
 
 		Detached::Expect_Error(
 			&Outcome,
+
 			"malformed-path-argument",
+
 			"File path must be a string or URI object with path/fsPath field",
+
 			&mut Problems,
 		);
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"malformed-path-argument",
+
 			Problems,
 		));
 	}

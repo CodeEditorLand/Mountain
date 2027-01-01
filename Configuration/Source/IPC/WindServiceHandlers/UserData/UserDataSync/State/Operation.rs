@@ -3,6 +3,7 @@
 /// One operation in the manual-sync / sync operation table.
 #[derive(Clone, Debug, Default)]
 pub struct Operation {
+
 	/// Operation id (a UUID).
 	pub Id: String,
 

@@ -13,6 +13,7 @@
 
 /// Returns the process-wide bounded lane handle, initializing it once.
 pub fn Fn() -> &'static Handle {
+
 	static GLOBAL:OnceLock<Handle> = OnceLock::new();
 
 	GLOBAL.get_or_init(|| {

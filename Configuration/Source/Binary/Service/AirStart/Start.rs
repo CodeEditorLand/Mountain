@@ -20,10 +20,12 @@ pub async fn Fn(
 
 	_Environment:&Arc<MountainEnvironment>,
 ) -> Result<(), String> {
+
 	// `Spawn=0|false` disables sidecar spawn for tests and the
 	// smallest-shippable-surface Mountain-only profile.
 	if matches!(
 		Hosted::Environment::Read::String("Spawn").as_deref(),
+
 		Some("0") | Some("false")
 	) {
 		dev_log!("grpc", "[AirStart] Skipping Air spawn (Spawn=false)");
@@ -35,6 +37,7 @@ pub async fn Fn(
 	{
 		super::LaunchAndConnectAir::Fn(
 			_ApplicationHandle.clone(),
+
 			_Environment.clone(),
 		)
 		.await
@@ -44,6 +47,7 @@ pub async fn Fn(
 	{
 		dev_log!(
 			"grpc",
+
 			"[AirStart] AirIntegration feature disabled; skipping spawn \
 			 (workbench runs without Air)"
 		);

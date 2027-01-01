@@ -7,6 +7,7 @@
 /// Returns `Err` when the reply is not an array of `[name, type]` pairs or
 /// `{name, type}` objects.
 pub fn Fn(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
+
 	let Items = Reply
 		.as_array()
 		.ok_or_else(|| "provider returned a non-array listing".to_string())?;
@@ -27,6 +28,7 @@ pub fn Fn(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 			Value::Object(Object) => {
 				let FileType =
 					Object.get("type").and_then(Value::as_u64).unwrap_or(0)
+
 						as u8;
 
 				Entries.push((
@@ -35,6 +37,7 @@ pub fn Fn(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 						.and_then(Value::as_str)
 						.ok_or_else(|| "entry object has no name".to_string())?
 						.to_string(),
+
 					FileType,
 				));
 			},
@@ -49,7 +52,9 @@ pub fn Fn(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde_json::{Value, json};
+
 use Common::FileSystem::DTO::{Stat, Type};
 
 use crate::Environment::Workspace::FileSystemProvider::Registry::{

@@ -1,4 +1,5 @@
 impl ServiceInfoServicePerformance {
+
 	/// Build a zeroed performance snapshot.
 	pub fn new() -> Self {
 		Self {

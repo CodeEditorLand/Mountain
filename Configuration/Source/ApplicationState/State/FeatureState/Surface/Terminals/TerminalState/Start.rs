@@ -2,6 +2,7 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
+
 	/// Marks the terminal started and returns its identity plus replay bytes
 	/// under the registry actor's atomic started/pending handoff.
 	///

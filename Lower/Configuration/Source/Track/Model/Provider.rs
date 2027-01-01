@@ -19,6 +19,7 @@
 /// One registration mapping.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelProvider {
+
 	/// The wire method name.
 	pub Wire:String,
 

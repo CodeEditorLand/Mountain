@@ -28,6 +28,7 @@
 /// Restores webview panels persisted before the previous reload and clears the
 /// cache.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
+
 	const PanelStateKey:&str = "__webview_panel_state__";
 
 	// Webview panel restore: ask Cocoon to deserialize each persisted entry.
@@ -41,6 +42,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 					if !Entries.is_empty() {
 						dev_log!(
 							"cocoon",
+
 							"[CocoonManagement] Restoring {} webview panel(s) \
 							 from previous reload",
 							Entries.len()
@@ -57,12 +59,17 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 						match Vine::Client::Dispatch::SendRequest::Fn(
 							SideCarID,
+
 							"webview.deserialize".to_string(),
+
 							RestorePayload(
 								Entry,
+
 								Hosted::Identity::UUID::Mint(),
+
 								ViewType.to_string(),
 							),
+
 							5_000,
 						)
 						.await
@@ -70,9 +77,11 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 							Err(Error) => {
 								dev_log!(
 									"cocoon",
+
 									"warn: [CocoonManagement] \
 									 deserializeWebviewPanel({}) failed: {:?}",
 									ViewType,
+
 									Error
 								);
 							},
@@ -106,6 +115,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 /// preserving its options and applying neutral defaults for absent or
 /// malformed fields.
 fn RestorePayload(Entry:&Value, Handle:String, ViewType:String) -> Value {
+
 	let Active = M!(Flagged(Entry, "active", false));
 
 	let PanelOptions = M!(Entry |> Key("panelOptions") |> Clone)
@@ -165,7 +175,9 @@ mod Tests {
 
 		let Payload = RestorePayload(
 			&Entry,
+
 			"handle-1".to_string(),
+
 			"markdown.preview".to_string(),
 		);
 
@@ -179,11 +191,13 @@ mod Tests {
 
 		assert_eq!(
 			Payload["initData"]["panelOptions"],
+
 			json!({ "retainContextWhenHidden": true })
 		);
 
 		assert_eq!(
 			Payload["initData"]["webviewOptions"],
+
 			json!({ "enableScripts": true })
 		);
 

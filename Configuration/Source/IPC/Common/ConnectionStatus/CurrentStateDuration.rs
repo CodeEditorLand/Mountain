@@ -1,4 +1,5 @@
 impl CommonConnectionStatus {
+
 	/// Get the duration the connection has been in its current state
 	pub fn CurrentStateDuration(&self) -> Duration {
 		self.Clock.Uptime().saturating_sub(self.state_since)

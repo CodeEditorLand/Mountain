@@ -23,15 +23,20 @@ pub(crate) async fn Fn(
 
 	message_identifier:String,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"lifecycle",
+
 		"[StatusBarProvider] Disposing status message '{}'",
+
 		message_identifier
 	);
 
 	LogSkyEmit(
 		&env.ApplicationHandle,
+
 		SkyEvent::Enum::StatusBarDisposeMessage.AsStr(),
+
 		json!({ "id": message_identifier }),
 	)
 	.map_err(|error| {
@@ -40,6 +45,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::json;
 
 use crate::{

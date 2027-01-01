@@ -21,6 +21,7 @@ use std::{collections::VecDeque, sync::{
 	}};
 
 use ::Hosted::Execution::BestEffort::RetryPolicy;
+
 use serde_json::json;
 
 use super::super::{Configuration, Job, Proactor, Transport};
@@ -28,6 +29,7 @@ use super::super::{Configuration, Job, Proactor, Transport};
 /// A scripted transport error for tests.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FakeError {
+
 	/// A transient error where nothing was sent; retryable.
 	Transient(&'static str),
 
@@ -36,11 +38,13 @@ pub enum FakeError {
 }
 
 impl FakeError {
+
 	/// Whether this error is retryable.
 	pub fn is_retryable(&self) -> bool { matches!(self, Self::Transient(_)) }
 }
 
 impl std::fmt::Display for FakeError {
+
 	fn fmt(&self, formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Self::Transient(message) | Self::Permanent(message) => {
@@ -52,6 +56,7 @@ impl std::fmt::Display for FakeError {
 
 /// An in-memory `Transport` double with scripted failures.
 pub struct FakeTransport {
+
 	/// Whether `is_connected` reports true.
 	connected:AtomicBool,
 
@@ -69,6 +74,7 @@ pub struct FakeTransport {
 }
 
 impl FakeTransport {
+
 	/// Build a connected double with no scripted failures.
 	pub fn new() -> Self {
 		Self {
@@ -130,6 +136,7 @@ impl FakeTransport {
 }
 
 impl Transport for FakeTransport {
+
 	type Error = FakeError;
 
 	fn is_connected(&self, _sidecar:&str) -> bool { self.connected() }
@@ -163,11 +170,13 @@ impl Transport for FakeTransport {
 
 /// Build a notification job for tests.
 pub fn job(sidecar:&str, method:&str) -> Job {
+
 	Job::new(sidecar, method, json!({ "method": method }))
 }
 
 /// Build a test config with zero retry backoff.
 pub fn config(capacity:usize, gap_capacity:usize, max_attempts:u32) -> Configuration {
+
 	Configuration::new(capacity, gap_capacity, RetryPolicy::new(max_attempts))
 }
 
@@ -177,11 +186,13 @@ pub fn proactor(
 
 	config:Configuration,
 ) -> Arc<Proactor<FakeTransport>> {
+
 	Proactor::new(Arc::clone(transport), config)
 }
 
 /// Yield to the current-thread runtime until `condition` holds.
 pub async fn wait_until(mut condition:impl FnMut() -> bool) {
+
 	for _ in 0..100_000 {
 		if condition() {
 			return;

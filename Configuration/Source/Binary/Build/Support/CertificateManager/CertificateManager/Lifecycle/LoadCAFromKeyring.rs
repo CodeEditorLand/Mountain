@@ -16,6 +16,7 @@
 //!   `anyhow::Error`.
 
 impl CertificateManagerCertificateManager {
+
 	/// Load CA certificate and key from keyring
 	///
 	/// Returns Some((cert_pem, key_pem)) if found, None otherwise.
@@ -26,6 +27,7 @@ impl CertificateManagerCertificateManager {
 
 		let keyring_entry_cert = Entry::new(
 			Self::KeyringService,
+
 			&format!("{}:{}", self.app_id, Self::KeyringCACertificate),
 		)
 		.map_err(|e| {
@@ -34,6 +36,7 @@ impl CertificateManagerCertificateManager {
 
 		let keyring_entry_key = Entry::new(
 			Self::KeyringService,
+
 			&format!("{}:{}", self.app_id, Self::KeyringCAKey),
 		)
 		.map_err(|e| {
@@ -50,6 +53,7 @@ impl CertificateManagerCertificateManager {
 
 				Err(e) => return Err(e.into()),
 			},
+
 			keyring_entry_key
 				.get_password()
 				.map_err(|e| {
@@ -61,10 +65,12 @@ impl CertificateManagerCertificateManager {
 }
 
 use anyhow::Result;
+
 use keyring_core::{Entry, Error as KeyringError};
 
 use crate::{
 	Environment::Language::SecretProvider::EnsureKeyringStore,
 	dev_log,
 };
+
 use super::super::CertificateManagerCertificateManager;

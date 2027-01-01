@@ -6,6 +6,7 @@
 /// Empty when the value did not change. The caller sends each row to its
 /// sidecar.
 pub(crate) fn Fn(WasTrusted:bool, Trusted:bool) -> Vec<(String, serde_json::Value)> {
+
 	let mut Rows:Vec<(String, serde_json::Value)> = Vec::new();
 
 	if Trusted == WasTrusted {
@@ -18,6 +19,7 @@ pub(crate) fn Fn(WasTrusted:bool, Trusted:bool) -> Vec<(String, serde_json::Valu
 
 	Rows.push((
 		"$onDidChangeWorkspaceTrustedFolders".to_string(),
+
 		serde_json::json!({ "trusted": Trusted }),
 	));
 

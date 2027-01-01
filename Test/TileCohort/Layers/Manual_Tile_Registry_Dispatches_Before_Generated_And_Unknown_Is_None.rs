@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Tiles = LibraryMountain::Tile::Registry::Tiles::Const;
 
 	assert!(!Tiles.is_empty());
@@ -21,6 +22,7 @@ fn Fn() {
 	for Surface in Tiles {
 		assert!(
 			LibraryMountain::Tile::Registry::Known::Fn(Surface),
+
 			"{Surface}"
 		);
 
@@ -29,6 +31,7 @@ fn Fn() {
 				.expect("manual tile")
 				.expect("tile result")
 				.is_empty(),
+
 			"{Surface}"
 		);
 	}
@@ -50,6 +53,7 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Surface::Projection::Contract::Surface,

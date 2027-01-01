@@ -8,11 +8,14 @@ pub(crate) async fn Fn(
 
 	Data:Value,
 ) -> Result<(), String> {
+
 	let _ = Environment;
 
 	Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		"ExtHostDataChannels$acceptLinkPresentation".to_string(),
+
 		json!([Handle, Data]),
 	)
 	.await

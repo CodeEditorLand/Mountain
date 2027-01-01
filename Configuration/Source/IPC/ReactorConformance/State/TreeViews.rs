@@ -20,6 +20,7 @@ use super::Unsupported;
 
 /// Builds the `TreeViews` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorSurfaceState")]
 	{
 		use std::sync::{
@@ -34,6 +35,7 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Family = "TreeViews";
@@ -55,10 +57,15 @@ pub fn Fn() -> Suite {
 		let View = |Identifier:&str, Title:Option<&str>| {
 			let mut View = TreeViewStateDTO::New(
 				Identifier.to_string(),
+
 				None,
+
 				Some("cocoon-conformance".to_string()),
+
 				false,
+
 				false,
+
 				false,
 			)
 			.expect("tree view DTO");
@@ -70,12 +77,17 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::TreeViews",
+
 			Family,
+
 			vec![
 				Verify(
 					"adds-replaces-and-lists-views",
+
 					AddOrUpdate,
+
 					Family,
+
 					|| {
 						let State = TreeViews::default();
 
@@ -94,6 +106,7 @@ pub fn Fn() -> Suite {
 								State
 									.AddOrUpdate(
 										Identifier.to_string(),
+
 										View(Identifier, Some(Title)),
 									)
 									.await;
@@ -116,6 +129,7 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								All.get("tv.add.beta")
 									.and_then(|View| View.Title.clone()),
+
 								Some("Beta".to_string())
 							);
 
@@ -123,6 +137,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"tv.add.beta".to_string(),
+
 									View("tv.add.beta", Some("Beta Renamed")),
 								)
 								.await;
@@ -133,6 +148,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("tv.add.beta")
 									.and_then(|View| View.Title),
+
 								Some("Beta Renamed".to_string())
 							);
 
@@ -142,6 +158,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"tv.add.beta".to_string(),
+
 									View("tv.add.beta", Some("Beta Again")),
 								)
 								.await;
@@ -150,6 +167,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("tv.add.beta")
 									.and_then(|View| View.Title),
+
 								Some("Beta Again".to_string())
 							);
 
@@ -157,15 +175,20 @@ pub fn Fn() -> Suite {
 								Before
 									.get("tv.add.beta")
 									.and_then(|View| View.Title.clone()),
+
 								Some("Beta Renamed".to_string())
 							);
 						});
 					},
 				),
+
 				Verify(
 					"get-returns-detached-clone-or-none",
+
 					Get,
+
 					Family,
+
 					|| {
 						let State = TreeViews::default();
 
@@ -175,6 +198,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"tv.get.alpha".to_string(),
+
 									View("tv.get.alpha", Some("Alpha")),
 								)
 								.await;
@@ -211,10 +235,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"get-all-count-and-contains-agree",
+
 					GetAll,
+
 					Family,
+
 					|| {
 						let State = TreeViews::default();
 
@@ -226,6 +254,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"tv.all.alpha".to_string(),
+
 									View("tv.all.alpha", Some("Alpha")),
 								)
 								.await;
@@ -233,6 +262,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"tv.all.beta".to_string(),
+
 									View("tv.all.beta", Some("Beta")),
 								)
 								.await;
@@ -252,12 +282,14 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								All.get("tv.all.alpha")
 									.and_then(|View| View.Title.clone()),
+
 								Some("Alpha".to_string())
 							);
 
 							assert_eq!(
 								All.get("tv.all.beta")
 									.and_then(|View| View.Title.clone()),
+
 								Some("Beta".to_string())
 							);
 
@@ -270,6 +302,7 @@ pub fn Fn() -> Suite {
 							Detached.remove("tv.all.alpha");
 
 							if let Some(View) = Detached.get_mut("tv.all.beta")
+
 							{
 								View.Title = Some("Mutated".to_string());
 							}
@@ -282,15 +315,20 @@ pub fn Fn() -> Suite {
 								State
 									.Get("tv.all.beta")
 									.and_then(|View| View.Title),
+
 								Some("Beta".to_string())
 							);
 						});
 					},
 				),
+
 				Verify(
 					"set-visible-flips-existing-only",
+
 					SetVisible,
+
 					Family,
+
 					|| {
 						let State = TreeViews::default();
 
@@ -298,6 +336,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"tv.visible.alpha".to_string(),
+
 									View("tv.visible.alpha", Some("Alpha")),
 								)
 								.await;
@@ -306,6 +345,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("tv.visible.alpha")
 									.map(|View| View.IsVisible),
+
 								Some(false)
 							);
 
@@ -315,6 +355,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("tv.visible.alpha")
 									.map(|View| View.IsVisible),
+
 								Some(true)
 							);
 
@@ -324,6 +365,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("tv.visible.alpha")
 									.map(|View| View.IsVisible),
+
 								Some(false)
 							);
 
@@ -333,6 +375,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("tv.visible.alpha")
 									.map(|View| View.IsVisible),
+
 								Some(true)
 							);
 
@@ -350,6 +393,7 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Before,
+
 								&State.ActiveTreeViews.Snapshot()
 							));
 
@@ -359,6 +403,7 @@ pub fn Fn() -> Suite {
 
 							assert!(!Arc::ptr_eq(
 								&Before,
+
 								&State.ActiveTreeViews.Snapshot()
 							));
 
@@ -366,6 +411,7 @@ pub fn Fn() -> Suite {
 								Before
 									.get("tv.visible.alpha")
 									.map(|View| View.IsVisible),
+
 								Some(true)
 							);
 
@@ -373,11 +419,13 @@ pub fn Fn() -> Suite {
 								State
 									.Get("tv.visible.alpha")
 									.map(|View| View.IsVisible),
+
 								Some(false)
 							);
 						});
 					},
 				),
+
 				Verify("remove-drops-only-target", Remove, Family, || {
 					let State = TreeViews::default();
 
@@ -385,6 +433,7 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"tv.remove.alpha".to_string(),
+
 								View("tv.remove.alpha", Some("Alpha")),
 							)
 							.await;
@@ -392,6 +441,7 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"tv.remove.beta".to_string(),
+
 								View("tv.remove.beta", Some("Beta")),
 							)
 							.await;
@@ -414,14 +464,19 @@ pub fn Fn() -> Suite {
 							State
 								.Get("tv.remove.beta")
 								.and_then(|View| View.Title),
+
 							Some("Beta".to_string())
 						);
 					});
 				}),
+
 				Verify(
 					"clear-drops-every-view-and-clones-share",
+
 					Clear,
+
 					Family,
+
 					|| {
 						let State = TreeViews::default();
 
@@ -434,6 +489,7 @@ pub fn Fn() -> Suite {
 								State
 									.AddOrUpdate(
 										Identifier.to_string(),
+
 										View(Identifier, Some(Identifier)),
 									)
 									.await;
@@ -465,6 +521,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"tv.clear.delta".to_string(),
+
 									View("tv.clear.delta", Some("Delta")),
 								)
 								.await;
@@ -477,15 +534,20 @@ pub fn Fn() -> Suite {
 								Clone
 									.Get("tv.clear.delta")
 									.and_then(|View| View.Title),
+
 								Some("Delta".to_string())
 							);
 						});
 					},
 				),
+
 				Verify(
 					"update-runs-on-existing-and-reports-presence",
+
 					Update,
+
 					Family,
+
 					|| {
 						let State = TreeViews::default();
 
@@ -493,6 +555,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"tv.update.explorer".to_string(),
+
 									View("tv.update.explorer", None),
 								)
 								.await;
@@ -503,9 +566,11 @@ pub fn Fn() -> Suite {
 								State
 									.Update(
 										"tv.update.explorer",
+
 										|Key, View| {
 											assert_eq!(
 												Key,
+
 												"tv.update.explorer"
 											);
 
@@ -525,11 +590,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Updated.Title,
+
 								Some("Explorer".to_string())
 							);
 
 							assert_eq!(
 								Updated.Description,
+
 								Some("Files".to_string())
 							);
 
@@ -537,6 +604,7 @@ pub fn Fn() -> Suite {
 								Before
 									.get("tv.update.explorer")
 									.and_then(|View| View.Title.clone()),
+
 								None
 							);
 
@@ -550,6 +618,7 @@ pub fn Fn() -> Suite {
 								!State
 									.Update(
 										"tv.update.missing",
+
 										move |_, View| {
 											RanInClosure
 												.store(true, Ordering::SeqCst);
@@ -590,6 +659,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("tv.update.explorer")
 									.and_then(|View| View.Badge),
+
 								Some("ok".to_string())
 							);
 						});

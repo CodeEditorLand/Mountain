@@ -26,6 +26,7 @@
 pub async fn GetResolvedKeybinding(
 	ApplicationHandle:AppHandle<Wry>,
 ) -> Result<Value, String> {
+
 	dev_log!("keybinding", "getting resolved keybindings for UI");
 
 	{
@@ -50,7 +51,9 @@ use Common::{
 	Keybinding,
 	Keybinding::WorkbenchKeybinding as _,
 };
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime, dev_log};

@@ -25,6 +25,7 @@ use std::{path::PathBuf, sync::Arc};
 use tokio::sync::oneshot;
 
 use super::StartOutcome::ReactorStartOutcome as StartOutcome;
+
 use crate::ApplicationState::{
 	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
@@ -32,6 +33,7 @@ use crate::ApplicationState::{
 
 /// Typed commands accepted by the terminal registry reactor.
 pub enum Command {
+
 	/// Inserts or replaces a terminal and publishes a new snapshot.
 	AddOrUpdate {
 		/// Terminal identifier.

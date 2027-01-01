@@ -4,6 +4,7 @@
 /// shape VS Code's `debug:addBreakpoints` IPC argument carries.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct DebugBreakpointEntryRowType {
+
 	/// Opaque identifier assigned by VS Code (a UUID string).
 	pub id:String,
 

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetTitle: SetTitle
 
 impl SurfaceTreeViewStateDTO {
+
 	/// Sets the title with validation.
 	///
 	/// # Errors
@@ -10,6 +11,7 @@ impl SurfaceTreeViewStateDTO {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
+
 				MaxTitleLength
 			));
 		}

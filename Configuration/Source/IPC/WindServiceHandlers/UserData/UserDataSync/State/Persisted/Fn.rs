@@ -2,6 +2,7 @@
 
 /// Writes `{ account, machines, autoSync, lastSyncTime }`.
 pub fn Fn(Value:&State) -> Result<(), String> {
+
 	let Store = super::OpenState::Fn()?;
 
 	let Account = json!({
@@ -11,8 +12,8 @@ pub fn Fn(Value:&State) -> Result<(), String> {
 
 	let Machines = json!(Value.Machines.iter().map(|Machine| json!({
 		"id": Machine.Id,
-		"name": Machine.Name,
 		"isCurrent": Machine.IsCurrent,
+		"name": Machine.Name,
 	})).collect::<Vec<_>>());
 
 	let AutoSync = Value.AutoSyncEnabled;
@@ -32,6 +33,7 @@ pub fn Fn(Value:&State) -> Result<(), String> {
 
 			Parsed.insert(
 				"lastSyncTime".into(),
+
 				LastSyncTime
 					.map(|Time| json!(Time))
 					.unwrap_or(serde_json::Value::Null),
@@ -47,4 +49,5 @@ pub fn Fn(Value:&State) -> Result<(), String> {
 }
 
 use super::State;
+
 use serde_json::{Value, json};

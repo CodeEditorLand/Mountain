@@ -2,15 +2,18 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(AgentDirectories::RestAgentDirectories::NAME, "AgentDirectories");
 
 	assert_eq!(
 		AgentDirectories::RestAgentDirectories::rows().len(),
+
 		LibraryMountain::Tables::AgentDirectories::Rows.len()
 	);
 
 	assert_eq!(
 		AgentDirectories::RestAgentDirectories::rows()[0].Path,
+
 		LibraryMountain::Tables::AgentDirectories::Rows[0].Path
 	);
 
@@ -18,6 +21,7 @@ fn Fn() {
 
 	assert_eq!(
 		Freezes::GeneratedFreezes::rows().len(),
+
 		LibraryMountain::Surface::Freezes::ALL.len()
 	);
 
@@ -27,11 +31,13 @@ fn Fn() {
 
 	assert_eq!(
 		Commands::GeneratedCommands::rows().len(),
+
 		LibraryMountain::Command::Registry::ALL.len()
 	);
 
 	assert_eq!(
 		Commands::GeneratedCommands::rows()[0].0,
+
 		LibraryMountain::Command::Registry::ALL[0].0
 	);
 
@@ -39,6 +45,7 @@ fn Fn() {
 
 	assert_eq!(
 		Environment::GeneratedEnvironment::rows().len(),
+
 		LibraryMountain::LandFixTier::ALL.len()
 	);
 
@@ -46,6 +53,7 @@ fn Fn() {
 
 	assert_eq!(
 		Terminals::GeneratedTerminalsRow::rows().len(),
+
 		LibraryMountain::Binary::Shutdown::Exit::TERMINALS.len()
 	);
 }

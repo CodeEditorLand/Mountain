@@ -6,6 +6,7 @@
 /// `content.trust.model.key` list (`ReadWorkspaceTrustBridge`) before this
 /// key. Storage failures are logged and treated as "no decision".
 pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
+
 	let Key = WorkspaceTrustStorageKey(Environment)?;
 
 	match Environment.GetStorageValue(true, &Key).await {
@@ -16,9 +17,11 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
+
 				"warn: [WorkspaceProvider] Failed to read persisted trust \
 				 for '{}': {}",
 				Key,
+
 				Error
 			);
 

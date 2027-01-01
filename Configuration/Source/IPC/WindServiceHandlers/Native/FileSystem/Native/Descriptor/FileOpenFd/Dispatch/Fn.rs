@@ -7,6 +7,7 @@
 /// Returns `Err(String)` when the resource argument is missing or the open
 /// fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Path = extract_path_from_arg(
 		Arguments.first().ok_or("file:open: missing resource")?,
 	)?;
@@ -51,17 +52,24 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	};
 
 	let Fd = super::super::State::NextFD::Static.fetch_add(1, Ordering::Relaxed)
+
 		as u64;
 
 	let _ = super::super::Query::GetFdTable::Fn().Files.insert(Fd, F);
 
 	dev_log!(
 		"vfs",
+
 		"file:open fd={} path={} create={} append={} truncate={}",
+
 		Fd,
+
 		Path,
+
 		Create,
+
 		Append,
+
 		Truncate
 	);
 

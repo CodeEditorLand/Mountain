@@ -32,13 +32,19 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
+
 	super::super::super::super::Forward::Request::Fn(
 		Environment,
+
 		ProviderType::DTOProviderType::InlineValues,
+
 		&document_uri,
+
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 			super::super::super::super::Wire::Range::Fn(&range_dto),
+
 			super::super::super::super::Wire::Context::Fn(&context_dto),
 		],
 	)
@@ -49,5 +55,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use url::Url;

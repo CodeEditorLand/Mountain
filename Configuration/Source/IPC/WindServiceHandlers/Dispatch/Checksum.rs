@@ -25,6 +25,7 @@ mod Test {
 	fn Checksum_Returns_SHA256_Hex() {
 		assert_eq!(
 			Digest("abc"),
+
 			"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 		);
 
@@ -32,6 +33,7 @@ mod Test {
 			Route("checksum:checksum", &[json!("abc")])
 				.expect("checksum arm")
 				.expect("checksum ok"),
+
 			json!(
 				"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 			)

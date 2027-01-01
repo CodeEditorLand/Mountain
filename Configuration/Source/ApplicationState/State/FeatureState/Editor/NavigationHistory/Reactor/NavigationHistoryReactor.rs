@@ -8,6 +8,7 @@ use ::Reactor::{
 };
 
 use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
+
 use crate::dev_log;
 
 /// Typed reactor that solely owns the navigation-history aggregate.
@@ -17,6 +18,7 @@ use crate::dev_log;
 /// the actor-owned aggregate, swaps in a new immutable `Arc<Snapshot>` and
 /// publishes it to the shared `Latest` before replying.
 pub struct NavigationHistoryReactor {
+
 	/// The navigation-history aggregate owned by this actor.
 	State:Arc<Snapshot>,
 
@@ -25,6 +27,7 @@ pub struct NavigationHistoryReactor {
 }
 
 impl NavigationHistoryReactor {
+
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
@@ -43,6 +46,7 @@ impl NavigationHistoryReactor {
 }
 
 impl Reactor for NavigationHistoryReactor {
+
 	type Command = Command;
 
 	type Event = ();
@@ -67,8 +71,11 @@ impl Reactor for NavigationHistoryReactor {
 
 				dev_log!(
 					"history",
+
 					"[NavigationHistoryState] Push uri={} index={}",
+
 					uri,
+
 					Index
 				);
 
@@ -91,8 +98,11 @@ impl Reactor for NavigationHistoryReactor {
 
 					dev_log!(
 						"history",
+
 						"[NavigationHistoryState] GoBack → index={} uri={:?}",
+
 						Index,
+
 						URI
 					);
 
@@ -102,7 +112,9 @@ impl Reactor for NavigationHistoryReactor {
 
 			Command::GoForward { reply } => {
 				if self.State.Stack.is_empty()
+
 					|| self.State.Index + 1 >= self.State.Stack.len()
+
 				{
 					let _ = reply.send(None);
 				} else {
@@ -118,9 +130,11 @@ impl Reactor for NavigationHistoryReactor {
 
 					dev_log!(
 						"history",
+
 						"[NavigationHistoryState] GoForward → index={} \
 						 uri={:?}",
 						Index,
+
 						URI
 					);
 

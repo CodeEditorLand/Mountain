@@ -21,6 +21,7 @@ use super::Current;
 
 /// Logs the feature availability summary and warnings once the app is ready.
 pub fn Fn() {
+
 	let Report = Current::Fn();
 
 	let Body = &Report.Body;
@@ -29,21 +30,34 @@ pub fn Fn() {
 
 	dev_log!(
 		"lifecycle",
+
 		"[LandFix:Feature] schema={} profile={} base={} flavor={} reactor={} \
 		 selected_by={} features={} enabled={} reactor_features={} degraded={} \
 		 unavailable={} capabilities={} warnings={}",
 		Body.Schema,
+
 		Body.Profile,
+
 		Body.Base,
+
 		Body.Flavor,
+
 		Body.Reactor,
+
 		Body.SelectedBy,
+
 		Counts.Features.Value(),
+
 		Counts.Enabled.Value(),
+
 		Counts.Reactor.Value(),
+
 		Counts.Degraded.Value(),
+
 		Counts.Unavailable.Value(),
+
 		Counts.Capabilities.Value(),
+
 		Counts.Warnings.Value(),
 	);
 
@@ -65,18 +79,28 @@ pub fn Fn() {
 
 		crate::Diagnostics::Emit::EmitEvent::Fn(
 			"mountain:feature:availability",
+
 			&[
 				("feature.profile", Body.Profile.as_str()),
+
 				("feature.base", Body.Base.as_str()),
+
 				("feature.flavor", Body.Flavor.as_str()),
+
 				(
 					"feature.reactor",
+
 					if Body.Reactor { "true" } else { "false" },
 				),
+
 				("feature.count", Features.as_str()),
+
 				("feature.reactor_count", Reactor.as_str()),
+
 				("feature.degraded_count", Degraded.as_str()),
+
 				("feature.unavailable_count", Unavailable.as_str()),
+
 				("feature.warning_count", Warnings.as_str()),
 			],
 		);

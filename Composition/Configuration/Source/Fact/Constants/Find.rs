@@ -8,6 +8,7 @@ pub(crate) fn Fn<'a>(
 
 	At:&Path,
 ) -> Result<&'a Store::Upstream::Constant::Type, String> {
+
 	Parsed.iter().find(|Each| Each.Name == Symbol).ok_or_else(|| {
 		format!("{}: {Symbol} is not in the constants fact", At.display())
 	})

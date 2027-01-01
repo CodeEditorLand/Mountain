@@ -3,6 +3,7 @@
 /// Full Mountain-side state for one custom editor document.
 #[derive(Clone, Debug)]
 pub struct TypesCustomEditorDocumentState {
+
 	/// Registered view type that owns the document.
 	pub ViewType:String,
 
@@ -67,9 +68,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::{
@@ -78,6 +83,7 @@ use super::{
 	CustomEditorNavigationState::TypesCustomEditorNavigationState as CustomEditorNavigationState,
 	CustomEditorPhase::TypesCustomEditorPhase as CustomEditorPhase,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

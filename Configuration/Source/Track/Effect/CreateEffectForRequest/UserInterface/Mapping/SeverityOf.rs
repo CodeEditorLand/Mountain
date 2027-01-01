@@ -12,6 +12,7 @@
 
 /// Maps a severity string or numeric enum to the provider's severity.
 pub(crate) fn Fn(Value_:&Value) -> Severity::DTOSeverityEnum {
+
 	match Value_ {
 		Value::Number(Number) => {
 			match Number.as_u64() {
@@ -38,4 +39,5 @@ pub(crate) fn Fn(Value_:&Value) -> Severity::DTOSeverityEnum {
 }
 
 use Common::UserInterface::DTO::Severity;
+
 use serde_json::Value;

@@ -48,6 +48,7 @@
 
 #[async_trait]
 impl Synchronization::ProjectSynchronization for MountainEnvironment {
+
 	/// Writes the user-data snapshot to the local sync file.
 	///
 	/// # Errors
@@ -71,12 +72,14 @@ impl Synchronization::ProjectSynchronization for MountainEnvironment {
 
 		let Persistence_Store = Hosted::Persistence::Store::Store::Open(
 			&Target,
+
 			Hosted::Persistence::Options::Options::New(SnapshotPath::Schema),
 		)
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"sync snapshot {} unavailable: {Error}",
+
 					Target.display()
 				),
 			}
@@ -92,6 +95,7 @@ impl Synchronization::ProjectSynchronization for MountainEnvironment {
 
 		let Body = Hosted::Persistence::Codec::Encode(
 			Hosted::Persistence::Schema_Registry::Resolve(SnapshotPath::Schema),
+
 			&Entries,
 		)
 		.map_err(|Error| {
@@ -106,7 +110,9 @@ impl Synchronization::ProjectSynchronization for MountainEnvironment {
 			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"sync snapshot {} bytes exceeds the {} byte limit",
+
 					Body.len(),
+
 					MaxSnapshotBytes::Const
 				),
 			});
@@ -116,6 +122,7 @@ impl Synchronization::ProjectSynchronization for MountainEnvironment {
 			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"sync snapshot {} not replaced: {Error}",
+
 					Target.display()
 				),
 			}
@@ -123,8 +130,11 @@ impl Synchronization::ProjectSynchronization for MountainEnvironment {
 
 		dev_log!(
 			"workingcopy",
+
 			"[SyncProvider] PushUserData wrote {} bytes to {}",
+
 			Body.len(),
+
 			Target.display()
 		);
 
@@ -143,12 +153,14 @@ impl Synchronization::ProjectSynchronization for MountainEnvironment {
 
 		let Persistence_Store = Hosted::Persistence::Store::Store::Open(
 			&Target,
+
 			Hosted::Persistence::Options::Options::New(SnapshotPath::Schema),
 		)
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"sync snapshot {} unavailable: {Error}",
+
 					Target.display()
 				),
 			}
@@ -161,6 +173,7 @@ impl Synchronization::ProjectSynchronization for MountainEnvironment {
 				return Err(Error_Common::ErrorCommon::IPCError {
 					Description:format!(
 						"sync snapshot {} unreadable: {Error}",
+
 						Target.display()
 					),
 				});
@@ -170,12 +183,15 @@ impl Synchronization::ProjectSynchronization for MountainEnvironment {
 		if Loaded.Missing {
 			dev_log!(
 				"workingcopy",
+
 				"[SyncProvider] PullUserData: no snapshot at {}",
+
 				Target.display()
 			);
 
 			return Store::Foundation::Discard::Ack_With::Fn::<
 				Error_Common::ErrorCommon,
+
 			>(
 				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Environment:SynchronizationProvider",
@@ -200,9 +216,11 @@ impl Synchronization::ProjectSynchronization for MountainEnvironment {
 
 		dev_log!(
 			"workingcopy",
+
 			"[SyncProvider] PullUserData read typed record from {} \
 			 (updatedAt={})",
 			Target.display(),
+
 			UpdatedAt
 		);
 
@@ -219,13 +237,17 @@ pub mod SnapshotPath;
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Error::Common as Error_Common,
 	Synchronization,
 	Synchronization::ProjectSynchronization as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
 
 use super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::dev_log;

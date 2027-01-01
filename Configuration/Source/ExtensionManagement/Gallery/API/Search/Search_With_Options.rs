@@ -23,6 +23,7 @@ pub async fn Fn(
 
 	Options:&Query_Options::OptionsQuery_Options,
 ) -> Result<Value, String> {
+
 	let Parsed = Search_Filters::Extract(Query);
 
 	let Text = Parsed.Text.as_str();
@@ -47,6 +48,7 @@ pub async fn Fn(
 	// extensions unless the caller named a sort.
 	let (Effective_SortBy, mut Effective_SortOrder) = match (
 		Text.trim().is_empty() && SortBy.trim().is_empty(),
+
 		SortOrder.trim().is_empty(),
 	) {
 		(true, true) => ("downloadCount", "desc"),
@@ -59,8 +61,10 @@ pub async fn Fn(
 	// Count/rating/date sorts are most useful newest/highest first when the
 	// caller did not name an order.
 	if Effective_SortOrder.trim().is_empty()
+
 		&& matches!(
 			Normalize_SortBy::Fn(Effective_SortBy),
+
 			Some("downloadCount" | "averageRating" | "timestamp")
 		) {
 		Effective_SortOrder = "desc";
@@ -68,7 +72,9 @@ pub async fn Fn(
 
 	// Text sorts read naturally A→Z when the caller did not name an order.
 	if Effective_SortOrder.trim().is_empty()
+
 		&& Client_Sort_Key::Fn(Effective_SortBy).is_some()
+
 	{
 		Effective_SortOrder = "asc";
 	}
@@ -103,11 +109,17 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"gallery: search '{}' offset={} size={} category='{}' source='{}'",
+
 		Text,
+
 		Offset,
+
 		Size,
+
 		Effective_Category,
+
 		Options.Source
 	);
 
@@ -144,10 +156,12 @@ pub async fn Fn(
 
 			let ID = format!(
 				"{}.{}",
+
 				Entry
 					.get("namespace")
 					.and_then(Value::as_str)
 					.unwrap_or(""),
+
 				Entry.get("name").and_then(Value::as_str).unwrap_or("")
 			);
 
@@ -189,6 +203,7 @@ pub async fn Fn(
 	if let Some(Key) = Client_Sort_Key::Fn(Effective_SortBy) {
 		let Descending = !matches!(
 			Normalize_SortOrder::Fn(Effective_SortOrder),
+
 			Some("asc")
 		);
 

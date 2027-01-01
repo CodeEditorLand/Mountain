@@ -14,5 +14,6 @@
 
 /// Returns `true` when `MethodName` is `Languages.GetAll`.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claimed_Exact("Languages", MethodName)
 }

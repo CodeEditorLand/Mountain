@@ -1,4 +1,5 @@
 impl IPCConfigurationBridge {
+
 	/// Get configuration status
 	///
 	/// # Errors
@@ -8,6 +9,7 @@ impl IPCConfigurationBridge {
 	) -> Result<ConfigurationStatus, String> {
 		dev_log!(
 			"config",
+
 			"[ConfigurationBridge] Getting configuration status"
 		);
 
@@ -30,4 +32,5 @@ impl IPCConfigurationBridge {
 }
 
 use super::*;
+
 use crate::IPC::ConfigurationBridge::ConfigurationStatus::ConfigurationBridgeConfigurationStatus as ConfigurationStatus;

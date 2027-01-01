@@ -18,13 +18,16 @@
 /// ASCII whitespace: space, tab, newline, carriage return, vertical tab and
 /// form feed.
 pub fn IsWhitespaceByte(Byte:u8) -> bool {
+
 	matches!(Byte, b' ' | b'\t' | b'\n' | b'\r' | 0x0B | 0x0C)
 }
 
 /// ASCII operator characters grouped into one operator token when adjacent.
 pub fn IsOperatorByte(Byte:u8) -> bool {
+
 	matches!(
 		Byte,
+
 		b'+' | b'-'
 			| b'*'
 			| b'/'
@@ -45,19 +48,23 @@ pub fn IsOperatorByte(Byte:u8) -> bool {
 
 /// ASCII punctuation characters emitted one at a time.
 pub fn IsPunctuationByte(Byte:u8) -> bool {
+
 	matches!(
 		Byte,
+
 		b'(' | b')' | b'[' | b']' | b'{' | b'}' | b',' | b';' | b':' | b'.'
 	)
 }
 
 /// Whether `Char` can start an identifier.
 pub fn IsIdentifierStart(Char:char) -> bool {
+
 	Char == '_' || Char == '$' || Char.is_alphabetic() || !Char.is_ascii()
 }
 
 /// Whether `Char` can continue an identifier.
 pub fn IsIdentifierContinue(Char:char) -> bool {
+
 	Char == '_' || Char == '$' || Char.is_alphanumeric() || !Char.is_ascii()
 }
 
@@ -68,6 +75,7 @@ pub fn IsDigit(Byte:u8) -> bool { Byte.is_ascii_digit() }
 /// characters, only ASCII uppercase letters, digits and underscores, with at
 /// least one uppercase letter.
 pub fn IsConstantName(Word:&str) -> bool {
+
 	let mut Count = 0usize;
 
 	let mut HasUpper = false;
@@ -91,6 +99,7 @@ pub fn IsConstantName(Word:&str) -> bool {
 /// ASCII uppercase letter, contains at least one ASCII lowercase letter, and
 /// otherwise only ASCII uppercase letters, digits or underscores.
 pub fn IsTypeName(Word:&str) -> bool {
+
 	let mut Chars = Word.chars();
 
 	let Some(First) = Chars.next() else {
@@ -107,7 +116,9 @@ pub fn IsTypeName(Word:&str) -> bool {
 		if Char.is_ascii_lowercase() {
 			HasLower = true;
 		} else if Char.is_ascii_uppercase()
+
 			|| Char.is_ascii_digit()
+
 			|| Char == '_'
 		{
 			// allowed
@@ -121,6 +132,7 @@ pub fn IsTypeName(Word:&str) -> bool {
 
 /// Whether `List` contains `Word`, optionally ignoring ASCII case.
 pub fn ContainsWord(List:&[&str], Word:&str, CaseInsensitive:bool) -> bool {
+
 	List.iter().any(|Entry| {
 		if CaseInsensitive {
 			Word.eq_ignore_ascii_case(Entry)
@@ -132,6 +144,7 @@ pub fn ContainsWord(List:&[&str], Word:&str, CaseInsensitive:bool) -> bool {
 
 /// Whether `Source` at `Index` starts with the ASCII `Prefix`.
 pub fn StartsWith(Source:&str, Index:usize, Prefix:&str) -> bool {
+
 	Source
 		.as_bytes()
 		.get(Index..)
@@ -140,6 +153,7 @@ pub fn StartsWith(Source:&str, Index:usize, Prefix:&str) -> bool {
 
 /// Advances `Index` by one whole UTF-8 character, clamped to the source length.
 pub fn NextBoundary(Source:&str, Index:usize) -> usize {
+
 	if Index >= Source.len() {
 		return Source.len();
 	}
@@ -154,6 +168,7 @@ pub fn NextBoundary(Source:&str, Index:usize) -> usize {
 
 /// Index of the next `\n` at or after `From`, or the source length.
 pub fn LineEnd(Source:&str, From:usize) -> usize {
+
 	Source
 		.as_bytes()
 		.get(From..)
@@ -164,6 +179,7 @@ pub fn LineEnd(Source:&str, From:usize) -> usize {
 
 /// Index of the first byte of the line containing `Index`.
 pub fn LineStartOf(Source:&str, Index:usize) -> usize {
+
 	let Clamped = Index.min(Source.len());
 
 	Source.as_bytes()[..Clamped]
@@ -175,6 +191,7 @@ pub fn LineStartOf(Source:&str, Index:usize) -> usize {
 
 /// Number of leading space/tab bytes on the line starting at `LineStart`.
 pub fn IndentOf(Source:&str, LineStart:usize) -> usize {
+
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -183,6 +200,7 @@ pub fn IndentOf(Source:&str, LineStart:usize) -> usize {
 
 	while LineStart + Count < Length
 		&& matches!(Bytes[LineStart + Count], b' ' | b'\t')
+
 	{
 		Count += 1;
 	}
@@ -192,6 +210,7 @@ pub fn IndentOf(Source:&str, LineStart:usize) -> usize {
 
 /// Whether the bytes `Start..End` contain only ASCII whitespace.
 pub fn IsBlankRange(Source:&str, Start:usize, End:usize) -> bool {
+
 	Source
 		.as_bytes()
 		.get(Start..End)
@@ -200,6 +219,7 @@ pub fn IsBlankRange(Source:&str, Start:usize, End:usize) -> bool {
 
 /// Index of the first non-whitespace byte at or after `From`.
 pub fn NextNonWhitespaceIndex(Source:&str, From:usize) -> Option<usize> {
+
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -215,12 +235,14 @@ pub fn NextNonWhitespaceIndex(Source:&str, From:usize) -> Option<usize> {
 
 /// First non-whitespace byte at or after `From`.
 pub fn NextNonWhitespace(Source:&str, From:usize) -> Option<u8> {
+
 	NextNonWhitespaceIndex(Source, From).map(|Index| Source.as_bytes()[Index])
 }
 
 /// Whether every byte from the start of the current line to `Index` is a
 /// space or tab (i.e. only indentation precedes `Index` on its line).
 pub fn AtLineStart(Source:&str, Index:usize) -> bool {
+
 	let Bytes = Source.as_bytes();
 
 	let mut Cursor = Index.min(Bytes.len());
@@ -246,6 +268,7 @@ pub fn AtLineStart(Source:&str, Index:usize) -> bool {
 
 /// Advances over the whole identifier starting at `Start`.
 pub fn IdentifierEnd(Source:&str, Start:usize) -> usize {
+
 	let Length = Source.len();
 
 	let mut Pos = Start;
@@ -279,6 +302,7 @@ pub fn BlockCommentEnd(
 
 	Nested:bool,
 ) -> usize {
+
 	let Length = Source.len();
 
 	let mut Pos = Start.saturating_add(Open.len());
@@ -344,6 +368,7 @@ pub fn DelimitedEnd(
 
 	Sink:&mut super::Sink::Sink,
 ) -> usize {
+
 	use super::Theme::Scope;
 
 	let Bytes = Source.as_bytes();
@@ -396,6 +421,7 @@ pub fn DelimitedEnd(
 
 		if StartsWith(Source, Pos, Close) {
 			if DoubledClose && Bytes.get(Pos + CloseLen) == Some(&CloseBytes[0])
+
 			{
 				Pos += CloseLen + 1;
 
@@ -435,6 +461,7 @@ pub fn DelimitedEnd(
 /// (`u32`, `f64`, `n`, `px`, `j`, ...). With `SQLLike`, date/time pieces
 /// (letters, `_` and `.`) continue the number token.
 pub fn NumberEnd(Source:&str, Start:usize, SQLLike:bool) -> usize {
+
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -457,6 +484,7 @@ pub fn NumberEnd(Source:&str, Start:usize, SQLLike:bool) -> usize {
 
 			while Pos < Length
 				&& (Bytes[Pos].is_ascii_hexdigit() || Bytes[Pos] == b'_')
+
 			{
 				Pos += 1;
 			}
@@ -475,6 +503,7 @@ pub fn NumberEnd(Source:&str, Start:usize, SQLLike:bool) -> usize {
 
 			while Pos < Length
 				&& ((b'0'..=b'7').contains(&Bytes[Pos]) || Bytes[Pos] == b'_')
+
 			{
 				Pos += 1;
 			}
@@ -484,6 +513,7 @@ pub fn NumberEnd(Source:&str, Start:usize, SQLLike:bool) -> usize {
 	if !Prefixed {
 		while Pos < Length
 			&& (Bytes[Pos].is_ascii_digit() || Bytes[Pos] == b'_')
+
 		{
 			Pos += 1;
 		}
@@ -491,11 +521,13 @@ pub fn NumberEnd(Source:&str, Start:usize, SQLLike:bool) -> usize {
 		if Pos + 1 < Length
 			&& Bytes[Pos] == b'.'
 			&& Bytes[Pos + 1].is_ascii_digit()
+
 		{
 			Pos += 1;
 
 			while Pos < Length
 				&& (Bytes[Pos].is_ascii_digit() || Bytes[Pos] == b'_')
+
 			{
 				Pos += 1;
 			}
@@ -506,6 +538,7 @@ pub fn NumberEnd(Source:&str, Start:usize, SQLLike:bool) -> usize {
 
 			if Cursor < Length
 				&& (Bytes[Cursor] == b'+' || Bytes[Cursor] == b'-')
+
 			{
 				Cursor += 1;
 			}
@@ -515,6 +548,7 @@ pub fn NumberEnd(Source:&str, Start:usize, SQLLike:bool) -> usize {
 
 				while Pos < Length
 					&& (Bytes[Pos].is_ascii_digit() || Bytes[Pos] == b'_')
+
 				{
 					Pos += 1;
 				}
@@ -527,12 +561,14 @@ pub fn NumberEnd(Source:&str, Start:usize, SQLLike:bool) -> usize {
 			&& (Bytes[Pos].is_ascii_alphanumeric()
 				|| Bytes[Pos] == b'_'
 				|| Bytes[Pos] == b'.')
+
 		{
 			Pos += 1;
 		}
 	} else {
 		while Pos < Length
 			&& (Bytes[Pos].is_ascii_alphanumeric() || Bytes[Pos] == b'_')
+
 		{
 			Pos += 1;
 		}

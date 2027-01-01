@@ -3,6 +3,7 @@
 #[repr(C)]
 #[cfg(target_os = "windows")]
 pub(super) struct PowerNotifySubscribeParameters {
+
 	pub(super) Callback:
 		Option<unsafe extern "system" fn(*mut c_void, u32, *mut c_void) -> u32>,
 

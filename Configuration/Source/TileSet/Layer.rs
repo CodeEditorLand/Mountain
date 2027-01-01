@@ -4,6 +4,7 @@
 #[cfg(feature = "Surface_Generated")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TileSetLayerEnum {
+
 	/// Manual `Source` tiles (`Tile::Registry::Tiles::Const`).
 	Manual,
 

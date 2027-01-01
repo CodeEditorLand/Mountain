@@ -45,6 +45,7 @@
 
 /// Feature state combining all feature-related components.
 pub struct FeatureStateStateRow {
+
 	/// Debug provider state.
 	pub Debug:DebugState,
 
@@ -184,6 +185,7 @@ pub mod ClearExternalURIOpeners;
 use std::sync::{Arc, atomic::AtomicU64};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::watch;
 
 use crate::{

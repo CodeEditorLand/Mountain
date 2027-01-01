@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter::Ignores: leaf
 
 impl WatchFilter {
+
 	/// Whether `Kind` is suppressed by this registration's ignore flags.
 	pub fn Ignores(
 		&self,
@@ -32,13 +33,18 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
+
 use async_trait::async_trait;
+
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+
 use serde_json::json;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
 	super::super::super::super::super::MountainEnvironment::MountainEnvironment,
 	FiltersWatchFilter as WatchFilter,
 };
+
 use crate::dev_log;

@@ -11,6 +11,7 @@ pub(crate) async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	Compositional::Lookup! {
 		Match: command,
 
@@ -358,7 +359,9 @@ pub(crate) async fn Fn(
 			Store::Foundation::Vocabulary::IPC::Extensions_Get_Uninstalled => {
 				dev_log!(
 					"extensions",
+
 					"{} (refused: no uninstalled-extension record)",
+
 					command
 				);
 
@@ -448,7 +451,9 @@ pub(crate) async fn Fn(
 			Store::Foundation::Vocabulary::IPC::Extensions_Get_Recommendations => {
 				dev_log!(
 					"extensions",
+
 					"{} (product-configured recommendations)",
+
 					command
 				);
 
@@ -575,16 +580,23 @@ pub(crate) async fn Fn(
 
 				dev_log!(
 					"extensions",
+
 					"extensions:getCoreTranslation {} locale={}",
+
 					Identifier,
+
 					Language
 				);
 
 				match crate::ExtensionManagement::Gallery::API::Translation::CoreTranslation::Fn(
 					&Identifier,
+
 					&Version,
+
 					&TargetPlatform,
+
 					&Language,
+
 					&Options,
 				)
 				.await
@@ -715,6 +727,7 @@ pub(crate) async fn Fn(
 					.skip(2)
 					.filter_map(Value::as_bool)
 					.any(|Skip| Skip)
+
 				{
 					Options.VerifySignature = false;
 				}
@@ -1386,29 +1399,41 @@ pub(crate) async fn Fn(
 									// that profile is the default (the shared root).
 									let Default = std::path::PathBuf::from(format!(
 										"{}/User/extensions.json",
+
 										crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Get::Fn()
 									));
+
 									if ProfilePath != Default {
 										let _ = crate::ExtensionManagement::Profile::Members::Remove(
 											&ProfilePath,
+
 											&[ID.to_lowercase()],
 										);
 									}
+
 									if let Some(Location) = ProfileEntryLocation.clone() {
 										let _ = crate::ExtensionManagement::Profile::Members::Add(
 											&Default,
+
 											&ID,
+
 											&ProfileEntryVersion,
+
 											&Location,
+
 											Some(&Metadata),
 										);
 									}
 								} else if let Some(Location) = ProfileEntryLocation.clone() {
 									let _ = crate::ExtensionManagement::Profile::Members::Add(
 										&ProfilePath,
+
 										&ID,
+
 										&ProfileEntryVersion,
+
 										&Location,
+
 										Some(&Metadata),
 									);
 								}
@@ -1557,6 +1582,7 @@ pub(crate) async fn Fn(
 				Some(
 					crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionTipsService::Route(
 						command,
+
 						&Arguments,
 					)
 					.unwrap_or_else(|| {
@@ -1603,6 +1629,7 @@ pub(crate) async fn Fn(
 								.get("identifier")
 								.and_then(|Identifier| Identifier.get("id"))
 								.and_then(Value::as_str)
+
 							{
 								Some(ID) => ID.to_string(),
 
@@ -1610,7 +1637,9 @@ pub(crate) async fn Fn(
 							};
 
 							if !Requested.is_empty()
+
 								&& !Requested.iter().any(|Each| Each.eq_ignore_ascii_case(&ID))
+
 							{
 								continue;
 							}
@@ -1631,16 +1660,22 @@ pub(crate) async fn Fn(
 
 							let Added = crate::ExtensionManagement::Profile::Members::Add(
 								&To,
+
 								&ID,
+
 								&Version,
+
 								&Location,
+
 								Metadata.as_ref(),
 							);
 
 							if Added.is_empty() {
 								Failure = Some(format!(
 									"extensions:installExtensionsFromProfile could not record {} in {}",
+
 									ID,
+
 									To.display()
 								));
 
@@ -1691,6 +1726,7 @@ pub(crate) async fn Fn(
 					_ => Some(Ok(Value::Array(Vec::new()))),
 				}
 			},
+
 			// Install an unpacked extension directory: package it as a `.vsix`
 			// (entries under `extension/`) and install it through the local
 			// VSIX path.
@@ -1765,6 +1801,7 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
+
 use serde_json::{Value, json};
 
 use crate::{

@@ -4,6 +4,7 @@
 #[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct StateKeybindingRule {
+
 	/// Key combination string from the contribution or registration.
 	pub(crate) key:String,
 
@@ -33,11 +34,15 @@ use Common::{
 	Keybinding,
 	Keybinding::WorkbenchKeybinding as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
 		KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,

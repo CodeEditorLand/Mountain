@@ -23,6 +23,7 @@
 /// projected SurfaceDescriptor Effect rows whose method prefix maps through
 /// `Route::Tier` to an ext-host-owned FeatureCore capability.
 pub fn Ext_Host_Domains() -> Vec<&'static str> {
+
 	let Capabilities = super::ExtHost::Tier_Capabilities();
 
 	let mut Out:Vec<&'static str> = Vec::new();
@@ -40,6 +41,7 @@ pub fn Ext_Host_Domains() -> Vec<&'static str> {
 		if let Some((_, Capability)) = Common::IPC::Channel::Route::Tier
 			.iter()
 			.find(|(Name, _)| *Name == Prefix)
+
 		{
 			if Capabilities.contains(Capability) && !Out.contains(&Domain) {
 				Out.push(Domain);
@@ -52,6 +54,7 @@ pub fn Ext_Host_Domains() -> Vec<&'static str> {
 
 /// The EffectClaims domain claiming `command`, if any.
 pub fn Domain(command:&str) -> Option<&'static str> {
+
 	if let Some(domain) = crate::EffectClaims::Domain(command) {
 		return Some(domain);
 	}
@@ -79,6 +82,7 @@ pub fn Domain(command:&str) -> Option<&'static str> {
 
 /// Whether an ext-host-owned EffectClaims domain claims `command`.
 pub fn IsExtHostOwned(command:&str) -> bool {
+
 	match Domain(command) {
 		Some(domain) => Ext_Host_Domains().contains(&domain),
 

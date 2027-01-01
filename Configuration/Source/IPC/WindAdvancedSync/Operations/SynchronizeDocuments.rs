@@ -24,6 +24,7 @@
 /// `UpdateSyncStatus`; three consecutive apply failures move the interval to
 /// 30 s, and any successful change restores 5 s.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
+
 	let mut interval = interval(Duration::from_secs(5));
 
 	let mut consecutive_failures = 0;
@@ -55,6 +56,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 					dev_log!(
 						"ipc",
+
 						"error: [WindAdvancedSync] Failed to apply document \
 						 change: {}",
 						e
@@ -67,6 +69,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 					if consecutive_failures >= 3 {
 						dev_log!(
 							"lifecycle",
+
 							"Too many consecutive failures, slowing sync \
 							 interval"
 						);
@@ -98,10 +101,13 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 		dev_log!(
 			"ipc-verbose",
+
 			"[WindAdvancedSync] Document sync completed: {} success, {} \
 			 errors, {:.2}ms",
 			success_count,
+
 			error_count,
+
 			Clock.Uptime().saturating_sub(sync_start).as_millis()
 		);
 	}

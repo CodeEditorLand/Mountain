@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetSelection: SetSelection
 
 impl SurfaceTreeViewStateDTO {
+
 	/// Replaces the ordered selected tree item handles.
 	///
 	/// Matches upstream `ExtHostTreeView.setSelectionAndFocus`

@@ -2,6 +2,7 @@
 
 /// Cached find-files result with its store time.
 pub(crate) struct CacheFindFilesCacheEntry {
+
 	/// Returned file URIs.
 	pub(crate) Result:Vec<Url>,
 

@@ -1,4 +1,5 @@
 impl AdvancedFeaturesFeatures {
+
 	/// Every 60 seconds, starting after the first interval, drop entries whose
 	/// `timestamp + ttl` has passed and refresh `cache_size`.
 	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn CleanupCache(
@@ -28,7 +29,9 @@ impl AdvancedFeaturesFeatures {
 
 			dev_log!(
 				"lifecycle",
+
 				"Cache cleaned, {} entries remaining",
+
 				cache.cache_size
 			);
 		}

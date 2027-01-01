@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let State = KeybindingState::default();
 
 	assert_eq!(State.GetRevision(), 0);
@@ -12,6 +13,7 @@ fn Fn() {
 
 	assert_eq!(
 		State.GetResolvedCache(&ResolvedKeybindingStamp::New(0, None, 0)),
+
 		None
 	);
 
@@ -33,7 +35,9 @@ fn Fn() {
 		State
 			.AddKeybinding(
 				"cmd.b".to_string(),
+
 				"ctrl+b".to_string(),
+
 				Some("editorFocus".to_string()),
 			)
 			.await;
@@ -57,8 +61,11 @@ fn Fn() {
 		State
 			.AddKeybindingFromSource(
 				"cmd.a".to_string(),
+
 				"ctrl+shift+a".to_string(),
+
 				None,
+
 				"ext.one".to_string(),
 			)
 			.await;
@@ -80,8 +87,11 @@ fn Fn() {
 		State
 			.AddKeybindingFromSource(
 				"cmd.a".to_string(),
+
 				"ctrl+shift+b".to_string(),
+
 				None,
+
 				"ext.one".to_string(),
 			)
 			.await;
@@ -144,16 +154,19 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetResolvedCache(&ResolvedKeybindingStamp::New(Stamp.Body.Revision + 1, Stamp.Body.Modified.clone(), Stamp.Body.Length)),
+
 			None
 		);
 
 		assert_eq!(
 			State.GetResolvedCache(&ResolvedKeybindingStamp::New(Stamp.Body.Revision, Stamp.Body.Modified.clone(), Stamp.Body.Length + 1)),
+
 			None
 		);
 
 		assert_eq!(
 			State.GetResolvedCache(&ResolvedKeybindingStamp::New(Stamp.Body.Revision, Some(std::time::SystemTime::UNIX_EPOCH), Stamp.Body.Length)),
+
 			None
 		);
 

@@ -39,7 +39,9 @@ use Reactor::{
 	Operation::{Completion, Outcome as OperationOutcome},
 	RequestSlab,
 };
+
 use serde_json::{Value, json};
+
 use tokio::sync::{
 	Notify,
 	mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel},
@@ -61,6 +63,7 @@ use super::{
 /// Run one async test body on the shared runtime under an outer safety
 /// timeout so a broken test fails instead of hanging the suite.
 fn Run<F:std::future::Future<Output = ()>>(Future:F) {
+
 	Shared::Get().block_on(async move {
 		tokio::time::timeout(Duration::from_secs(10), Future)
 			.await
@@ -71,12 +74,14 @@ fn Run<F:std::future::Future<Output = ()>>(Future:F) {
 /// Channel-synchronised handler gate: `Started` fires when a handler begins,
 /// `Release` lets the currently waiting handler resolve.
 struct Gate {
+
 	started:UnboundedSender<()>,
 
 	release:Arc<Notify>,
 }
 
 impl Gate {
+
 	fn New() -> (Self, UnboundedReceiver<()>) {
 		let (started, receiver) = unbounded_channel();
 
@@ -134,6 +139,7 @@ impl Gate {
 
 /// Build a test install plan.
 fn Plan() -> InstallPlan {
+
 	InstallPlan {
 		VsixPath:PathBuf::from("C:/cache/publisher.ext-1.0.0.vsix"),
 
@@ -143,6 +149,7 @@ fn Plan() -> InstallPlan {
 
 /// Build a test gallery key.
 fn Key(kind:Kind, identifier:&str, version:&str) -> FlightKey {
+
 	FlightKey::Gallery(kind, identifier, version, "", "opts")
 }
 
@@ -151,6 +158,7 @@ fn Key(kind:Kind, identifier:&str, version:&str) -> FlightKey {
 /// record exactly one settlement.
 #[test]
 fn single_flight_coalesces_duplicate_install_and_commits_once() {
+
 	Run(async {
 		let runtime = Runtime::New(
 			Configuration::default()
@@ -162,9 +170,13 @@ fn single_flight_coalesces_duplicate_install_and_commits_once() {
 
 		let key = FlightKey::Gallery(
 			Kind::Install,
+
 			"Publisher.Name",
+
 			"1.2.3",
+
 			"",
+
 			"pv=;pd=;pre=true;compat=false",
 		);
 
@@ -179,7 +191,9 @@ fn single_flight_coalesces_duplicate_install_and_commits_once() {
 
 		let first = Work::Install(
 			key.clone(),
+
 			prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
+
 			commit_gate.Commit(Ok(Reply::Value(envelope.clone()))),
 		);
 
@@ -187,7 +201,9 @@ fn single_flight_coalesces_duplicate_install_and_commits_once() {
 
 		let duplicate = Work::Install(
 			key.clone(),
+
 			duplicate_gate.Prepare(Ok(Reply::Prepared(Plan()))),
+
 			duplicate_gate.Commit(Ok(Reply::Value(json!("duplicate")))),
 		);
 
@@ -206,6 +222,7 @@ fn single_flight_coalesces_duplicate_install_and_commits_once() {
 
 		assert!(
 			duplicate_started.try_recv().is_err(),
+
 			"duplicate caller must not start its own work"
 		);
 
@@ -276,6 +293,7 @@ fn single_flight_coalesces_duplicate_install_and_commits_once() {
 
 		assert_eq!(
 			snapshot.last.as_ref().map(|last| last.outcome),
+
 			Some(OutcomeLabel::Delivered)
 		);
 
@@ -293,6 +311,7 @@ fn single_flight_coalesces_duplicate_install_and_commits_once() {
 /// and in `Into_Result`, and is recorded in the ledger, counters and event.
 #[test]
 fn download_failure_preserves_message_and_records_ledger() {
+
 	Run(async {
 		let runtime = Runtime::New(
 			Configuration::default().With_Timeout(Duration::from_secs(5)),
@@ -311,6 +330,7 @@ fn download_failure_preserves_message_and_records_ledger() {
 
 		let work = Work::Download(
 			key.clone(),
+
 			gate.Prepare(Err(Failure {
 				stage:Stage::Preparing,
 
@@ -326,6 +346,7 @@ fn download_failure_preserves_message_and_records_ledger() {
 
 		assert_eq!(
 			outcome,
+
 			Outcome::Failed(Failure {
 				stage:Stage::Preparing,
 
@@ -355,6 +376,7 @@ fn download_failure_preserves_message_and_records_ledger() {
 
 		assert_eq!(
 			snapshot.last.as_ref().map(|last| last.outcome),
+
 			Some(OutcomeLabel::Failed)
 		);
 
@@ -373,6 +395,7 @@ fn download_failure_preserves_message_and_records_ledger() {
 /// the active flight admits the queued one.
 #[test]
 fn bounded_queue_admits_fifo_and_refuses_when_full() {
+
 	Run(async {
 		let runtime = Runtime::New(
 			Configuration::default()
@@ -397,16 +420,19 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 
 		let work_a = Work::Download(
 			key_a.clone(),
+
 			gate_a.Prepare(Ok(Reply::Value(json!("file:///a.vsix")))),
 		);
 
 		let work_b = Work::Download(
 			key_b.clone(),
+
 			gate_b.Prepare(Ok(Reply::Value(json!("file:///b.vsix")))),
 		);
 
 		let work_c = Work::Download(
 			key_c.clone(),
+
 			gate_c.Prepare(Ok(Reply::Value(json!("file:///c.vsix")))),
 		);
 
@@ -436,6 +462,7 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 
 				Err(outcome) => outcome,
 			}),
+
 			Outcome::Gap(InstallGap::Overloaded {
 				max_in_flight:1,
 
@@ -445,6 +472,7 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 
 		assert!(
 			started_c.try_recv().is_err(),
+
 			"refused flight must never start"
 		);
 
@@ -462,11 +490,13 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 
 		assert_eq!(
 			ticket_a.Wait().await,
+
 			Outcome::Delivered(json!("file:///a.vsix"))
 		);
 
 		assert_eq!(
 			completions.recv().await.expect("a settled").flight,
+
 			Some(key_a.clone())
 		);
 
@@ -484,11 +514,13 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 
 		assert_eq!(
 			ticket_b.Wait().await,
+
 			Outcome::Delivered(json!("file:///b.vsix"))
 		);
 
 		assert_eq!(
 			completions.recv().await.expect("b settled").flight,
+
 			Some(key_b.clone())
 		);
 
@@ -508,6 +540,7 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 /// flight settles it `Cancelled`; cancelling an unknown key is `Not_Found`.
 #[test]
 fn cancel_removes_queued_and_settles_preparing_flights() {
+
 	Run(async {
 		let runtime = Runtime::New(
 			Configuration::default()
@@ -529,6 +562,7 @@ fn cancel_removes_queued_and_settles_preparing_flights() {
 		let ticket_a = runtime
 			.Submit(Work::Download(
 				key_a.clone(),
+
 				gate_a.Prepare(Ok(Reply::Value(json!("file:///a.vsix")))),
 			))
 			.expect("a admitted");
@@ -538,6 +572,7 @@ fn cancel_removes_queued_and_settles_preparing_flights() {
 		let ticket_b = runtime
 			.Submit(Work::Download(
 				key_b.clone(),
+
 				gate_b.Prepare(Ok(Reply::Value(json!("file:///b.vsix")))),
 			))
 			.expect("b queued");
@@ -591,6 +626,7 @@ fn cancel_removes_queued_and_settles_preparing_flights() {
 /// released afterwards.
 #[test]
 fn cancel_during_prepare_never_commits() {
+
 	Run(async {
 		let runtime = Runtime::New(
 			Configuration::default().With_Timeout(Duration::from_secs(5)),
@@ -605,7 +641,9 @@ fn cancel_during_prepare_never_commits() {
 		let ticket = runtime
 			.Submit(Work::Install(
 				key.clone(),
+
 				prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
+
 				commit_gate.Commit(Ok(Reply::Value(json!({ "ok": true })))),
 			))
 			.expect("admitted");
@@ -626,6 +664,7 @@ fn cancel_during_prepare_never_commits() {
 
 		assert!(
 			commit_started.try_recv().is_err(),
+
 			"a cancelled prepare must never start its commit"
 		);
 
@@ -646,6 +685,7 @@ fn cancel_during_prepare_never_commits() {
 /// admitted and the waiter resolves `Cancelled`.
 #[test]
 fn completed_prepare_is_discarded_when_cancelled_before_commit() {
+
 	Run(async {
 		let config = Configuration::default();
 
@@ -666,7 +706,9 @@ fn completed_prepare_is_discarded_when_cancelled_before_commit() {
 
 		let work = Work::Install(
 			key.clone(),
+
 			prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
+
 			commit_gate.Commit(Ok(Reply::Value(json!({ "ok": true })))),
 		);
 
@@ -694,9 +736,13 @@ fn completed_prepare_is_discarded_when_cancelled_before_commit() {
 
 				outcome:OperationOutcome::Completed(Reply::Prepared(Plan())),
 			},
+
 			None,
+
 			&config,
+
 			&latest,
+
 			&mut out,
 		);
 
@@ -710,6 +756,7 @@ fn completed_prepare_is_discarded_when_cancelled_before_commit() {
 
 		assert_eq!(
 			receiver.try_recv().expect("waiter settled"),
+
 			Outcome::Cancelled
 		);
 
@@ -725,6 +772,7 @@ fn completed_prepare_is_discarded_when_cancelled_before_commit() {
 
 		assert_eq!(
 			latest.borrow().last.as_ref().map(|last| last.outcome),
+
 			Some(OutcomeLabel::Cancelled)
 		);
 	});
@@ -735,6 +783,7 @@ fn completed_prepare_is_discarded_when_cancelled_before_commit() {
 /// waiter with the installed envelope.
 #[test]
 fn running_commit_is_not_cancellable_and_settles_its_waiters() {
+
 	Run(async {
 		let runtime = Runtime::New(
 			Configuration::default().With_Timeout(Duration::from_secs(5)),
@@ -753,7 +802,9 @@ fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 		let ticket = runtime
 			.Submit(Work::Install(
 				key.clone(),
+
 				prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
+
 				commit_gate.Commit(Ok(Reply::Value(envelope.clone()))),
 			))
 			.expect("admitted");
@@ -766,11 +817,13 @@ fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 
 		assert_eq!(
 			runtime.Cancel(&key).await,
+
 			CancelOutcome::Commit_In_Progress
 		);
 
 		assert_eq!(
 			runtime.Cancel_All().await,
+
 			CancelReport { queued:0, preparing:0, commits_left_running:1 }
 		);
 
@@ -806,6 +859,7 @@ fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 /// `TimedOut` and never reaches its commit.
 #[test]
 fn prepare_timeout_settles_timed_out_without_commit() {
+
 	Run(async {
 		let runtime = Runtime::New(
 			Configuration::default().With_Timeout(Duration::from_millis(40)),
@@ -823,12 +877,15 @@ fn prepare_timeout_settles_timed_out_without_commit() {
 			runtime
 				.Submit(Work::Install(
 					key.clone(),
+
 					prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
+
 					commit_gate.Commit(Ok(Reply::Value(json!({ "ok": true })))),
 				))
 				.expect("admitted")
 				.Wait()
 				.await,
+
 			Outcome::TimedOut
 		);
 
@@ -855,6 +912,7 @@ fn prepare_timeout_settles_timed_out_without_commit() {
 /// resolves the current flight's waiters or changes its request key.
 #[test]
 fn stale_completion_is_rejected_without_touching_the_current_flight() {
+
 	Run(async {
 		let config = Configuration::default();
 
@@ -875,6 +933,7 @@ fn stale_completion_is_rejected_without_touching_the_current_flight() {
 
 		let work = Work::Download(
 			key.clone(),
+
 			gate.Prepare(Ok(Reply::Value(json!("file:///current.vsix")))),
 		);
 
@@ -902,9 +961,13 @@ fn stale_completion_is_rejected_without_touching_the_current_flight() {
 					"file:///stale.vsix"
 				))),
 			},
+
 			None,
+
 			&config,
+
 			&latest,
+
 			&mut out,
 		);
 
@@ -926,11 +989,13 @@ fn stale_completion_is_rejected_without_touching_the_current_flight() {
 
 		assert_eq!(
 			coordinator.active.get(&key).and_then(|flight| flight.request),
+
 			Some(current)
 		);
 
 		assert!(
 			receiver.try_recv().is_err(),
+
 			"stale completion must not resolve the current flight's waiters"
 		);
 
@@ -938,6 +1003,7 @@ fn stale_completion_is_rejected_without_touching_the_current_flight() {
 
 		assert_eq!(
 			coordinator.ledger.iter().last().map(|entry| entry.outcome),
+
 			Some(OutcomeLabel::Stale)
 		);
 
@@ -950,6 +1016,7 @@ fn stale_completion_is_rejected_without_touching_the_current_flight() {
 /// remaining waiter.
 #[test]
 fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
+
 	Run(async {
 		let runtime = Runtime::New(
 			Configuration::default()
@@ -967,6 +1034,7 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 		let first = runtime
 			.Submit(Work::Download(
 				key.clone(),
+
 				gate.Prepare(Ok(Reply::Value(json!("file:///shared.vsix")))),
 			))
 			.expect("first admitted");
@@ -976,6 +1044,7 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 		let second = runtime
 			.Submit(Work::Download(
 				key.clone(),
+
 				gate.Prepare(Ok(Reply::Value(json!("file:///unused.vsix")))),
 			))
 			.expect("second coalesced");
@@ -985,12 +1054,14 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 		assert_eq!(
 			(match runtime.Submit(Work::Download(
 				key.clone(),
+
 				gate.Prepare(Ok(Reply::Value(json!("file:///unused.vsix")))),
 			)) {
 				Ok(_) => panic!("third waiter must be refused"),
 
 				Err(outcome) => outcome,
 			}),
+
 			Outcome::Gap(InstallGap::WaiterLimit { max_waiters:2 })
 		);
 
@@ -1002,6 +1073,7 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 
 		assert_eq!(
 			first.Wait().await,
+
 			Outcome::Delivered(json!("file:///shared.vsix"))
 		);
 
@@ -1019,6 +1091,7 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 /// refuses later submissions with `Gap::Closed`.
 #[test]
 fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
+
 	Run(async {
 		let runtime = Runtime::New(
 			Configuration::default()
@@ -1038,6 +1111,7 @@ fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 		let ticket_a = runtime
 			.Submit(Work::Download(
 				key_a.clone(),
+
 				gate_a.Prepare(Ok(Reply::Value(json!("file:///a.vsix")))),
 			))
 			.expect("a admitted");
@@ -1047,12 +1121,14 @@ fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 		let ticket_b = runtime
 			.Submit(Work::Download(
 				key_b.clone(),
+
 				gate_b.Prepare(Ok(Reply::Value(json!("file:///b.vsix")))),
 			))
 			.expect("b queued");
 
 		assert_eq!(
 			runtime.Shutdown().await,
+
 			CancelReport { queued:1, preparing:1, commits_left_running:0 }
 		);
 
@@ -1065,12 +1141,14 @@ fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 		assert_eq!(
 			(match runtime.Submit(Work::Download(
 				key_a.clone(),
+
 				gate_a.Prepare(Ok(Reply::Value(json!("file:///a.vsix")))),
 			)) {
 				Ok(_) => panic!("a closed runtime must refuse new work"),
 
 				Err(outcome) => outcome,
 			}),
+
 			Outcome::Gap(InstallGap::Closed)
 		);
 
@@ -1091,6 +1169,7 @@ fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 /// value is delivered; `Operations` counts the retry.
 #[test]
 fn outer_retry_is_opt_in_and_bounded() {
+
 	Run(async {
 		let runtime = Runtime::New(
 			Configuration::default()
@@ -1131,6 +1210,7 @@ fn outer_retry_is_opt_in_and_bounded() {
 				.expect("admitted")
 				.Wait()
 				.await,
+
 			Outcome::Delivered(json!("file:///retried.vsix"))
 		);
 

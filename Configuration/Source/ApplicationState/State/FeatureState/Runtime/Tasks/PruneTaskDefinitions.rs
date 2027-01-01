@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
+
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
 	pub(crate) fn PruneTaskDefinitions(&self) {
@@ -40,6 +41,7 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
+
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
 	///

@@ -13,5 +13,6 @@
 
 /// Returns whether `MethodName` is one of the extension-storage methods.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claimed_Exact("Storage", MethodName)
 }

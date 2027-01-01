@@ -34,6 +34,7 @@ impl Common::Environment::RuntimeEnvironment
 impl Common::Workbench::IPC::Provider::IPCProviderTrait
 	for MountainVinegRPCServiceVineIPCProvider
 {
+
 	async fn SendNotificationToSideCar(
 		&self,
 
@@ -109,8 +110,11 @@ impl Common::Workbench::IPC::Provider::IPCProviderTrait
 	) -> Result<serde_json::Value, Common::Error::Common::ErrorCommon> {
 		Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCarIdentifier,
+
 			Method,
+
 			Parameters,
+
 			TimeoutMilliseconds,
 		)
 		.await
@@ -127,6 +131,7 @@ use super::MountainVinegRPCServiceVineIPCProvider;
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
 	use ::Hosted::Execution::BestEffort::Outcome;
+
 	use Hosted::Execution::Recovery::Outcome::Describe;
 
 	use super::MountainVinegRPCServiceVineIPCProvider;
@@ -139,6 +144,7 @@ mod Test {
 
 		let Detail = Describe(&Outcome::degraded(
 			(),
+
 			"no Tokio runtime; notification not scheduled",
 		))
 		.expect("degraded outcome must be reported");
@@ -156,14 +162,18 @@ mod Test {
 		let Submitted = futures::executor::block_on(
 			<MountainVinegRPCServiceVineIPCProvider as Common::Workbench::IPC::Provider::IPCProviderTrait>::SendNotificationToSideCar(
 				&MountainVinegRPCServiceVineIPCProvider,
+
 				format!("cocoon-{}", "test"),
+
 				"test:notify".to_string(),
+
 				serde_json::json!({ "probe": true }),
 			),
 		);
 
 		assert!(
 			Submitted.is_err(),
+
 			"degraded submission must surface its detail"
 		);
 

@@ -8,6 +8,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Wanted:&str,
 ) -> Result<(String, String), String> {
+
 	let Preferred = Hosted::ExtensionCompatibility::Preferred_Platform(Wanted);
 
 	if Preferred != "universal" {
@@ -15,6 +16,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 			.get("downloads")
 			.and_then(|Downloads| Downloads.get(Preferred.as_str()))
 			.and_then(Value::as_str)
+
 		{
 			if !URL.is_empty() {
 				return Ok((URL.to_string(), Preferred));
@@ -45,6 +47,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	// for a concrete platform and the body has no `downloads` entry for it.
 	if Preferred != "universal"
 		&& !matches!(Platform, "universal" | "undefined")
+
 		&& Platform != Preferred
 	{
 		return Err(format!(

@@ -60,8 +60,11 @@ use std::{
 };
 
 use Common::IPC::SkyEvent;
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Runtime};
+
 use tokio::sync::mpsc::{Sender, channel, error::TrySendError};
 
 /// Pending envelopes accepted before `Submit` refuses and the caller emits
@@ -121,6 +124,7 @@ pub const StatusBarDisposeMessageChannel:&str =
 /// generated `SkyEvent` wire table (no hand channel list): every generated
 /// event wire under `sky://statusbar/`.
 pub fn StatusBarChannels() -> &'static [&'static str] {
+
 	static CHANNELS:OnceLock<Vec<&'static str>> = OnceLock::new();
 
 	CHANNELS.get_or_init(|| {
@@ -139,6 +143,7 @@ pub const DefaultMessageID:&str = "status.extensionMessage";
 type Emit = Arc<dyn Fn(&str, Value) + Send + Sync>;
 
 struct Envelope {
+
 	Emit:Emit,
 
 	Channel:String,
@@ -149,6 +154,7 @@ struct Envelope {
 }
 
 struct Pending {
+
 	Emit:Emit,
 
 	Channel:String,
@@ -164,11 +170,13 @@ static QueueSender:OnceLock<Sender<Envelope>> = OnceLock::new();
 /// coalescer buffers. Checked before any payload conversion so every other
 /// channel keeps the direct one-pass emit.
 pub fn Coalescable(Channel:&str) -> bool {
+
 	Common::Generated::TransportPolicy::ResolveCoalescing(Channel).is_some()
 }
 
 /// Window a channel is delivered to, or `None` for the app-wide broadcast.
 pub fn TargetOf(Channel:&str) -> Option<&'static str> {
+
 	if StatusBarChannels().contains(&Channel) { Some(MainWindow) } else { None }
 }
 
@@ -188,6 +196,7 @@ pub fn EmitInline<R:Runtime>(
 
 	Payload:Value,
 ) -> Result<(), String> {
+
 	match TargetOf(Channel) {
 		Some(Target) => {
 			Handle
@@ -211,6 +220,7 @@ pub fn Submit<R:Runtime>(
 
 	Payload:Value,
 ) -> Result<(), (String, Value)> {
+
 	if MergeKey(Channel, &Payload).is_none() {
 		return Err((Channel.to_string(), Payload));
 	}
@@ -232,6 +242,7 @@ pub fn Submit<R:Runtime>(
 		Ok(()) => Ok(()),
 
 		Err(TrySendError::Full(Rejected))
+
 		| Err(TrySendError::Closed(Rejected)) => {
 			Err((Rejected.Channel, Rejected.Payload))
 		},
@@ -240,6 +251,7 @@ pub fn Submit<R:Runtime>(
 
 /// The process-wide worker queue, starting the flusher on first use.
 fn Queue() -> &'static Sender<Envelope> {
+
 	QueueSender.get_or_init(|| {
 		let (Tx, mut Rx) = channel::<Envelope>(Capacity);
 
@@ -312,15 +324,18 @@ fn Queue() -> &'static Sender<Envelope> {
 /// Buffer one envelope, folding it into the buffered tail when the merge key
 /// matches and the payloads merge; otherwise append it in arrival order.
 fn Fold(Buffer:&mut Vec<Pending>, Envelope:Envelope) {
+
 	let Key = MergeKey(&Envelope.Channel, &Envelope.Payload);
 
 	if let Some(Key) = &Key {
 		if let Some(Last) = Buffer.last_mut() {
 			if Last.Channel == Envelope.Channel
 				&& Last.Key.as_deref() == Some(Key.as_str())
+
 			{
 				if let Some(Merged) =
 					Merge(&Envelope.Channel, &Last.Payload, &Envelope.Payload)
+
 				{
 					Last.Payload = Merged;
 
@@ -344,6 +359,7 @@ fn Fold(Buffer:&mut Vec<Pending>, Envelope:Envelope) {
 /// Merge identity of one event, or `None` when the channel/payload is not
 /// coalescable and must be emitted inline.
 fn MergeKey(Channel:&str, Payload:&Value) -> Option<String> {
+
 	match Channel {
 		DecorationsChannel => {
 			Some(format!("decorations:{}", FieldKey(Payload.get("handle"))))
@@ -352,6 +368,7 @@ fn MergeKey(Channel:&str, Payload:&Value) -> Option<String> {
 		DiagnosticsChannel => {
 			Some(format!(
 				"diagnostics:{}",
+
 				FieldKey(Payload.get("owner").or_else(|| Payload.get("Owner")))
 			))
 		},
@@ -376,6 +393,7 @@ fn MergeKey(Channel:&str, Payload:&Value) -> Option<String> {
 
 /// Stable textual identity of a handle field.
 fn FieldKey(Value:Option<&Value>) -> String {
+
 	match Value {
 		Some(Value::String(Text)) => Text.clone(),
 
@@ -387,6 +405,7 @@ fn FieldKey(Value:Option<&Value>) -> String {
 
 /// Status-bar item identity: `id` then `itemId`.
 fn StatusBarID(Payload:&Value) -> String {
+
 	FieldKey(
 		Payload
 			.get("id")
@@ -397,6 +416,7 @@ fn StatusBarID(Payload:&Value) -> String {
 
 /// Transient-message identity: `id`, `itemId`, `messageID`, then Sky's default.
 fn MessageID(Payload:&Value) -> String {
+
 	let ID = Payload
 		.get("id")
 		.filter(|Each| !Each.is_null())
@@ -414,6 +434,7 @@ fn MessageID(Payload:&Value) -> String {
 
 /// Merge `Next` into `Previous` for one channel; `None` keeps both separate.
 fn Merge(Channel:&str, Previous:&Value, Next:&Value) -> Option<Value> {
+
 	match Channel {
 		DecorationsChannel => MergeDecorations(Previous, Next),
 
@@ -438,6 +459,7 @@ fn Merge(Channel:&str, Previous:&Value, Next:&Value) -> Option<Value> {
 /// refreshes are idempotent in Sky) and a `null` list supersedes them all
 /// because it means "every decoration for this provider changed".
 fn MergeDecorations(Previous:&Value, Next:&Value) -> Option<Value> {
+
 	let Handle = Next.get("handle").or_else(|| Previous.get("handle"))?.clone();
 
 	let Resources = match (Previous.get("resources"), Next.get("resources")) {
@@ -460,6 +482,7 @@ fn MergeDecorations(Previous:&Value, Next:&Value) -> Option<Value> {
 /// Diagnostics changes for one owner: union the changed URI lists and merge
 /// per-URI marker snapshots with the later snapshot winning.
 fn MergeDiagnostics(Previous:&Value, Next:&Value) -> Option<Value> {
+
 	let (Value::Object(First), Value::Object(Second)) = (Previous, Next) else {
 		return None;
 	};
@@ -474,6 +497,7 @@ fn MergeDiagnostics(Previous:&Value, Next:&Value) -> Option<Value> {
 
 	Merged.insert(
 		"changedURIs".to_string(),
+
 		MergeChangedURIs(First.get("changedURIs"), Second.get("changedURIs"))?,
 	);
 
@@ -483,6 +507,7 @@ fn MergeDiagnostics(Previous:&Value, Next:&Value) -> Option<Value> {
 /// Configuration changes: union the changed key lists in first-seen order so
 /// one workbench reload covers the whole burst.
 fn MergeConfiguration(Previous:&Value, Next:&Value) -> Option<Value> {
+
 	let (Value::Object(First), Value::Object(Second)) = (Previous, Next) else {
 		return None;
 	};
@@ -505,6 +530,7 @@ fn MergeConfiguration(Previous:&Value, Next:&Value) -> Option<Value> {
 /// Status-bar entry and message payloads merge field by field: the later
 /// payload wins every field it carries and earlier fields it omits stay.
 fn MergeStatusBarFields(Previous:&Value, Next:&Value) -> Option<Value> {
+
 	let (Value::Object(First), Value::Object(Second)) = (Previous, Next) else {
 		return None;
 	};
@@ -521,6 +547,7 @@ fn MergeStatusBarFields(Previous:&Value, Next:&Value) -> Option<Value> {
 /// Dispose payloads collapse to the later payload: a dispose carries no
 /// incremental state to preserve.
 fn MergeStatusBarDispose(Previous:&Value, Next:&Value) -> Option<Value> {
+
 	let (Value::Object(_), Value::Object(_)) = (Previous, Next) else {
 		return None;
 	};
@@ -530,6 +557,7 @@ fn MergeStatusBarDispose(Previous:&Value, Next:&Value) -> Option<Value> {
 
 /// Union two arrays of scalars/URIs, preserving first-seen order.
 fn UnionArrays(First:Option<&Value>, Second:Option<&Value>) -> Option<Value> {
+
 	let mut Merged:Vec<Value> = Vec::new();
 
 	let mut Seen = BBTreeSet::<String>::new();
@@ -560,6 +588,7 @@ fn MergeChangedURIs(
 
 	Second:Option<&Value>,
 ) -> Option<Value> {
+
 	let mut Order:Vec<String> = Vec::new();
 
 	let mut ByURI:BBTreeMap<String, Value> =
@@ -600,6 +629,7 @@ fn MergeChangedURIs(
 /// merged result: strings count their UTF-8 bytes plus quotes, containers add
 /// their delimiters and separators, and scalars use a fixed estimate.
 fn Estimate(Payload:&Value) -> usize {
+
 	match Payload {
 		Value::Null => 4,
 
@@ -708,6 +738,7 @@ mod Tests {
 
 		assert_eq!(
 			MergeKey(ConfigurationChannel, &First).as_deref(),
+
 			Some("configuration")
 		);
 
@@ -715,9 +746,12 @@ mod Tests {
 
 		assert_eq!(
 			Merged["keys"],
+
 			json!([
 				"editor.fontSize",
+
 				"workbench.colorTheme",
+
 				"files.autoSave"
 			])
 		);
@@ -742,17 +776,20 @@ mod Tests {
 
 		assert_eq!(
 			MergeKey(StatusBarUpdateChannel, &ByID).as_deref(),
+
 			Some("statusbar:ext.status")
 		);
 
 		assert_eq!(
 			MergeKey(StatusBarUpdateChannel, &ByItemID).as_deref(),
+
 			Some("statusbar:ext.status")
 		);
 
 		assert_eq!(
 			MergeKey(StatusBarDisposeChannel, &json!({ "id": "ext.status" }))
 				.as_deref(),
+
 			Some("statusbar:ext.status")
 		);
 	}
@@ -762,20 +799,24 @@ mod Tests {
 		assert_eq!(
 			MergeKey(StatusBarSetMessageChannel, &json!({ "text": "Saved" }))
 				.as_deref(),
+
 			Some("statusbar:message:status.extensionMessage")
 		);
 
 		assert_eq!(
 			MergeKey(
 				StatusBarSetMessageChannel,
+
 				&json!({ "id": "ext.status", "text": "Saved" })
 			)
 			.as_deref(),
+
 			Some("statusbar:message:ext.status")
 		);
 
 		assert_eq!(
 			MergeKey(StatusBarDisposeMessageChannel, &json!({})).as_deref(),
+
 			Some("statusbar:message:status.extensionMessage")
 		);
 	}
@@ -797,6 +838,7 @@ mod Tests {
 
 		assert_eq!(
 			Merge(StatusBarUpdateChannel, &First, &Second),
+
 			Some(json!({
 				"id": "ext.status",
 				"priority": 2,
@@ -814,6 +856,7 @@ mod Tests {
 
 		assert_eq!(
 			Merge(StatusBarDisposeChannel, &First, &Second),
+
 			Some(json!({ "id": "ext.status" }))
 		);
 	}
@@ -826,11 +869,13 @@ mod Tests {
 
 		assert_eq!(
 			MergeKey(StatusBarSetMessageChannel, &First),
+
 			MergeKey(StatusBarSetMessageChannel, &Second)
 		);
 
 		assert_eq!(
 			Merge(StatusBarSetMessageChannel, &First, &Second),
+
 			Some(json!({ "hideAfter": 100, "text": "Saved again" }))
 		);
 	}
@@ -853,8 +898,11 @@ mod Tests {
 		for &Channel in StatusBarChannels() {
 			for Payload in [
 				json!({}),
+
 				json!({ "id": "ext.status" }),
+
 				json!({ "text": "Saved" }),
+
 				Value::Null,
 			] {
 				assert!(MergeKey(Channel, &Payload).is_some());
@@ -868,30 +916,37 @@ mod Tests {
 
 		Fold(
 			&mut Buffer,
+
 			EnvelopeOf(
 				StatusBarUpdateChannel,
+
 				json!({ "id": "ext.status", "text": "one" }),
 			),
 		);
 
 		Fold(
 			&mut Buffer,
+
 			EnvelopeOf(
 				StatusBarUpdateChannel,
+
 				json!({ "id": "ext.status", "text": "two" }),
 			),
 		);
 
 		Fold(
 			&mut Buffer,
+
 			EnvelopeOf(
 				StatusBarUpdateChannel,
+
 				json!({ "id": "ext.other", "text": "x" }),
 			),
 		);
 
 		Fold(
 			&mut Buffer,
+
 			EnvelopeOf(StatusBarDisposeChannel, json!({ "id": "ext.status" })),
 		);
 
@@ -901,6 +956,7 @@ mod Tests {
 
 		assert_eq!(
 			Buffer[0].Payload,
+
 			json!({ "id": "ext.status", "text": "two" })
 		);
 

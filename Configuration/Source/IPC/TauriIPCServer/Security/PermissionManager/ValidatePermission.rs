@@ -1,4 +1,5 @@
 impl SecurityPermissionManager {
+
 	/// Validate permission for an operation
 	pub async fn ValidatePermission(
 		&self,

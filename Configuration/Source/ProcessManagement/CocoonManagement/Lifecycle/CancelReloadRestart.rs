@@ -13,5 +13,6 @@
 
 /// Drops a reload's one-shot restart request after the notification failed.
 pub async fn Fn() {
+
 	Hosted::Platform::Process::Supervisor::Cancel_Reload_Restart("cocoon");
 }

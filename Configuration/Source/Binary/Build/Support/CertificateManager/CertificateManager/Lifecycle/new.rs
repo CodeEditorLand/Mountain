@@ -10,6 +10,7 @@
 //! - Never returns `Err`; the `Result` matches the async constructor signature.
 
 impl CertificateManagerCertificateManager {
+
 	/// Create a new CertificateManager instance
 	///
 	/// # Arguments
@@ -43,6 +44,7 @@ impl CertificateManagerCertificateManager {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use bbtree::BBTreeMap;
 
 use super::super::CertificateManagerCertificateManager;

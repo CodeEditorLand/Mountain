@@ -2,6 +2,7 @@
 
 /// `manualSync/apply`.
 pub fn Fn(Id:&str) -> Result<serde_json::Value, String> {
+
 	let _Store = super::super::State::RequireStore::Fn("manualSync/apply")?;
 
 	let mut Guard = super::super::State::Shared::Fn().lock();

@@ -1,4 +1,5 @@
 impl ServerTauriIPCServer {
+
 	/// Clears listeners and the queue and marks the connection disconnected.
 	///
 	/// # Errors

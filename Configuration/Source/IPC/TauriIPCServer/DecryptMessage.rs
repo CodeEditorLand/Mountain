@@ -37,9 +37,12 @@ pub(crate) fn Fn(
 
 	encrypted:&EncryptedMessage,
 ) -> Result<TauriIPCMessage, String> {
+
 	if !Hosted::Digest::HMAC::Verify(
 		&Channel.hmac_key,
+
 		&encrypted.ciphertext,
+
 		&encrypted.hmac_tag,
 	) {
 		return Err(String::from("HMAC verification failed"));
@@ -91,6 +94,7 @@ pub(crate) fn Fn(
 }
 
 use ring::aead::{self, AES_256_GCM};
+
 use serde::Deserialize;
 
 use super::super::{

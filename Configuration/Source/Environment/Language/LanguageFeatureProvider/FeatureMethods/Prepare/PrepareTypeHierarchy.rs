@@ -36,14 +36,20 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::DTOPosition,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
+
 	let (Handle, Response) =
 		super::super::Forward::Request_Method_With_Handle::Fn(
 			Environment,
+
 			ProviderType::DTOProviderType::TypeHierarchy,
+
 			&document_uri,
+
 			"$prepareTypeHierarchy",
+
 			vec![
 				json!({ "$mid": 1, "external": document_uri.to_string() }),
+
 				super::super::Wire::Position::Fn(&position_dto),
 			],
 		)
@@ -52,7 +58,9 @@ pub(crate) async fn Fn(
 	Ok(Response.map(|Reply| {
 		super::super::Resolve::RecordAndAnnotate::Fn(
 			ProviderType::DTOProviderType::TypeHierarchy,
+
 			Handle,
+
 			Reply,
 		)
 	}))
@@ -62,5 +70,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;

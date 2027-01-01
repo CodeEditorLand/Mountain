@@ -8,9 +8,12 @@ pub(crate) async fn Fn(
 
 	_show_options_value:Value,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"extensions",
+
 		"[WebviewProvider] Revealing WebviewPanel: {}",
+
 		handle
 	);
 
@@ -32,6 +35,7 @@ pub(crate) async fn Fn(
 			#[cfg(not(feature = "ReactorSurfaceState"))]
 			env.ApplicationState.Feature.Webviews.ActiveWebviews.update(
 				&handle,
+
 				|_, state| {
 					state.IsVisible = true;
 				},
@@ -48,12 +52,14 @@ pub(crate) async fn Fn(
 			env.ApplicationHandle
 				.emit::<Value>(
 					SkyEvent::Enum::WebviewRevealed.AsStr(),
+
 					json!({ "Handle": handle }),
 				)
 				.map_err(|error| {
 					Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"Failed to emit Webview revealed event: {}",
+
 							error
 						),
 					}
@@ -65,7 +71,9 @@ pub(crate) async fn Fn(
 				Some(StoredHTML) if !StoredHTML.is_empty() => {
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&env.ApplicationHandle,
+
 						SkyEvent::Enum::WebviewSetHTML.AsStr(),
+
 						json!({ "handle": handle, "html": StoredHTML }),
 					);
 				},
@@ -81,13 +89,16 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
+
 use crate::{
 	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,

@@ -2,6 +2,7 @@
 
 /// `userDataSync:createManualSyncTask`.
 pub fn Fn() -> Result<serde_json::Value, String> {
+
 	let _Store = super::super::State::RequireStore::Fn("createManualSyncTask")?;
 
 	let Id = super::super::StoreRoot::Fn::NewSession();

@@ -13,6 +13,7 @@
 /// Typed body of one resolved-keybinding cache stamp row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StampFields {
+
 	/// Dynamic-entry revision when the list was resolved.
 	pub Revision:u64,
 
@@ -39,6 +40,7 @@ pub fn New(
 
 	Length:u64,
 ) -> KeybindingsResolvedKeybindingStamp {
+
 	KeybindingsResolvedKeybindingStamp::From_Body(
 		format!("ResolvedKeybindingStamp:{Revision}:{Length}"),
 
@@ -52,6 +54,7 @@ use std::sync::{
 	};
 
 use parking_lot::Mutex;
+
 use serde::{Deserialize, Serialize};
 
 use crate::dev_log;

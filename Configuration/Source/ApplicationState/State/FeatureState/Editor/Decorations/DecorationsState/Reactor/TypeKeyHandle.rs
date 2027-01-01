@@ -6,6 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -25,6 +26,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable snapshot.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the known type keys.
 	Snapshot:Latest<Arc<SnapshotSet>>,
 
@@ -38,6 +40,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is an empty type-key set.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -80,9 +83,11 @@ impl Handle {
 			.send(Command::RegisterTypeKey { key:key.to_owned(), reply:Reply })
 			.await
 			.is_err()
+
 		{
 			dev_log!(
 				"decorations",
+
 				"warn: [DecorationsState] Decoration type-key reactor is not \
 				 accepting commands; registration skipped"
 			);
@@ -105,7 +110,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						TypeKeyReactor::new(Initial, self.Snapshot.clone()),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

@@ -17,6 +17,7 @@
 
 /// Show a transient status-bar message through `sky://statusbar/set-message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Text = M!(Params |> Key("text") |> Texted |> Or("") |> Genic);
 
 	let Text = match Text.is_empty() {
@@ -29,7 +30,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	// must not affect the caller
 	let _ = LogSkyEmit(
 		&Environment.ApplicationHandle,
+
 		"sky://statusbar/set-message",
+
 		json!({ "hideAfter": M!(Params |> Key("hideAfter") |> Numbered), "text": Text }),
 	);
 }

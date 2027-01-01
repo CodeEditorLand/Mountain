@@ -2,6 +2,7 @@
 
 /// One cached webview payload and its insertion time.
 pub(crate) struct StateEntryRowType {
+
 	/// Last HTML set for the pair.
 	pub(crate) HTML:String,
 
@@ -21,5 +22,6 @@ use super::{
 	Cache::Fn as Cache,
 	CacheCapacity::Const as CacheCapacity,
 };
+
 use self::StateEntryRowType as Entry;
 

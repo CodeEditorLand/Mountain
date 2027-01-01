@@ -49,10 +49,12 @@ pub(crate) async fn Fn(
 
 	cancellation_token_value:Option<Value>,
 ) -> Result<Option<CompletionList::DTOCompletionList>, Error_Common::ErrorCommon> {
+
 	let mut WireContext = Map::new();
 
 	WireContext.insert(
 		"triggerKind".to_string(),
+
 		json!(match context_dto.TriggerKind {
 			CompletionContext::TriggerKind::CompletionContextTriggerKind::TriggerCharacter => 1u8,
 
@@ -67,12 +69,18 @@ pub(crate) async fn Fn(
 
 	let Some(response) = super::super::super::super::Forward::Request::Fn(
 		Environment,
+
 		ProviderType::DTOProviderType::Completion,
+
 		&document_uri,
+
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 			super::super::super::super::Wire::Position::Fn(&position_dto),
+
 			Value::Object(WireContext),
+
 			cancellation_token_value.unwrap_or_else(|| json!(null)),
 		],
 	)
@@ -85,6 +93,7 @@ pub(crate) async fn Fn(
 		Error_Common::ErrorCommon::SerializationError {
 			Description:format!(
 				"Failed to deserialize CompletionList::DTOCompletionList: {}",
+
 				error
 			),
 		}
@@ -100,5 +109,7 @@ use Common::{
 		ProviderType,
 	},
 };
+
 use serde_json::{Map, Value, json};
+
 use url::Url;

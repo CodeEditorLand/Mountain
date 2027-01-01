@@ -53,6 +53,7 @@ pub const DefaultTimeout:u64 =
 pub fn Parse(
 	Request:&Request::DebugREPLRequestRow,
 ) -> Result<(String, Vec<Value>, u64), Failure> {
+
 	match &Request.JSON {
 		Some(JSON) => {
 			let Timeout = JSON
@@ -69,11 +70,13 @@ pub fn Parse(
 					_ => {
 						return Err(Failure::New(
 							"usage",
+
 							"usage: ui <command> [args-json]  |  {\"form\":\"ui\",\
 					 \"command\":\"<id>\",\"args\":[...],\"timeout_ms\":15000}",
 						));
 					},
 				},
+
 				match JSON.get("args") {
 					Some(Value::Array(Items)) => Items.clone(),
 
@@ -81,6 +84,7 @@ pub fn Parse(
 
 					Some(Other) => vec![Other.clone()],
 				},
+
 				Timeout,
 			))
 		},
@@ -110,12 +114,14 @@ pub fn Parse(
 			if Command.is_empty() {
 				return Err(Failure::New(
 					"usage",
+
 					"usage: ui <command> [args-json] [--timeout <ms>]",
 				));
 			}
 
 			Ok((
 				Command.to_string(),
+
 				if Remainder.is_empty() {
 					Vec::new()
 				} else {
@@ -127,11 +133,13 @@ pub fn Parse(
 						Err(Error) => {
 							return Err(Failure::New(
 								"parse",
+
 								format!("invalid args JSON: {Error}"),
 							));
 						},
 					}
 				},
+
 				Timeout,
 			))
 		},
@@ -140,6 +148,7 @@ pub fn Parse(
 
 /// Builds the JS expression that runs one workbench command.
 pub fn Script(Command:&str, Args:&[Value]) -> Result<String, Failure> {
+
 	let Payload = serde_json::json!({
 		"__LAND_ARGS__": Args,
 		"__LAND_COMMAND__": Command,
@@ -151,6 +160,7 @@ pub fn Script(Command:&str, Args:&[Value]) -> Result<String, Failure> {
 
 /// Maps one eval envelope from `Script` to the `ui` wire reply.
 pub fn ReplyOf(Command:&str, Payload:&Value) -> String {
+
 	if Payload.get("ok").and_then(Value::as_bool) == Some(true) {
 		Reply::Ok(json!({
 			"command": Command,
@@ -160,24 +170,32 @@ pub fn ReplyOf(Command:&str, Payload:&Value) -> String {
 			"via": Payload.get("via").cloned().unwrap_or(Value::Null),
 		}))
 	} else if Payload.get("unavailable").and_then(Value::as_bool) == Some(true)
+
 	{
 		Reply::Err(Failure::With(
 			"unavailable",
+
 			format!(
 				"unavailable: {}",
+
 				Payload
 					.get("reason")
 					.and_then(Value::as_str)
 					.unwrap_or("no workbench command service is exposed")
 			),
+
 			"command",
+
 			json!(Command),
 		))
 	} else {
 		Reply::Err(Failure::With(
 			"dispatch",
+
 			format!("unexpected ui bridge result: {Payload}"),
+
 			"command",
+
 			json!(Command),
 		))
 	}
@@ -185,6 +203,7 @@ pub fn ReplyOf(Command:&str, Payload:&Value) -> String {
 
 /// Runs one workbench command in the live WebView and returns its result.
 pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
+
 	let (Command, Args, Timeout) = match Parse(Request) {
 		Ok(Each) => Each,
 
@@ -203,8 +222,11 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 		Err(Problem) if Problem.kind == "eval_error" => {
 			Reply::Err(Failure::With(
 				"command_error",
+
 				Problem.message,
+
 				"command",
+
 				json!(Command),
 			))
 		},

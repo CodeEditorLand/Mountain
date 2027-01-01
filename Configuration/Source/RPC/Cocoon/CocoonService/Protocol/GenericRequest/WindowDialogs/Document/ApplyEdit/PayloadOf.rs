@@ -23,8 +23,10 @@
 
 /// Normalizes `applyEdit` parameters into Sky's WorkspaceEdit payload.
 pub(super) fn Fn(Params:&Value) -> Value {
+
 	NormalizeObject(match Params {
 		Value::Array(Items)
+
 			if !Items.is_empty() && !Items.iter().all(IsEntry) =>
 		{
 			Items[0].clone()
@@ -36,16 +38,23 @@ pub(super) fn Fn(Params:&Value) -> Value {
 
 /// Whether a value already looks like one Sky edit entry (text or file op).
 fn IsEntry(Value:&Value) -> bool {
+
 	let Some(Map) = Value.as_object() else {
 		return false;
 	};
 
 	Map.contains_key("_type")
+
 		|| Map.contains_key("resource")
+
 		|| Map.contains_key("type")
+
 		|| Map.contains_key("from")
+
 		|| Map.contains_key("oldUri")
+
 		|| Map.contains_key("newUri")
+
 		|| (Map.contains_key("uri")
 			&& (Map.contains_key("edits")
 				|| Map.contains_key("textEdits")
@@ -55,19 +64,26 @@ fn IsEntry(Value:&Value) -> bool {
 
 /// Unwraps `{ edit }` and wraps legacy single-resource text edits.
 fn NormalizeObject(Value:Value) -> Value {
+
 	let Value::Object(mut Map) = Value else {
 		return Value;
 	};
 
 	let HasEditList = Map.contains_key("edits")
+
 		|| Map.contains_key("_edits")
+
 		|| Map.contains_key("fileEdits")
+
 		|| Map.contains_key("textEdits");
 
 	if !HasEditList
 		&& !Map.contains_key("uri")
+
 		&& !Map.contains_key("resource")
+
 		&& !Map.contains_key("_type")
+
 	{
 		if let Some(Inner) = Map.get("edit").cloned() {
 			if Inner.is_object() || Inner.is_array() {
@@ -110,6 +126,7 @@ fn NormalizeObject(Value:Value) -> Value {
 
 			Map.insert(
 				"edits".to_string(),
+
 				json!([{ "edits": Edits, "resource": Resource }]),
 			);
 		}
@@ -139,6 +156,7 @@ mod Test {
 
 		assert_eq!(
 			PayloadOf(&json!([Edit.clone(), { "undoStopBefore": true }])),
+
 			Edit
 		);
 	}
@@ -159,6 +177,7 @@ mod Test {
 				"edits": [TextEdit.clone()],
 				"uri": "file:///a.rs"
 			})),
+
 			json!({
 				"edits": [{
 					"edits": [TextEdit.clone()],
@@ -172,6 +191,7 @@ mod Test {
 				"resource": { "path": "/a.rs", "scheme": "file" },
 				"textEdits": [TextEdit.clone()]
 			})),
+
 			json!({
 				"edits": [{
 					"edits": [TextEdit],
@@ -211,6 +231,7 @@ mod Test {
 
 		assert_eq!(
 			PayloadOf(&json!({ "edit": Inner.clone(), "metadata": {} })),
+
 			Inner
 		);
 

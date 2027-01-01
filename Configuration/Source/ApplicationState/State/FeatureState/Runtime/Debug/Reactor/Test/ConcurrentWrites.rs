@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -44,7 +45,9 @@ fn Fn() {
 				State
 					.RegisterDebugConfigurationProvider(
 						format!("type-{Index:02}"),
+
 						Index,
+
 						format!("sidecar-{Index}"),
 					)
 					.await
@@ -53,9 +56,13 @@ fn Fn() {
 				State
 					.RegisterDebugSession(DebugSessionEntry::New(
 						format!("session-{Index:02}"),
+
 						format!("type-{Index:02}"),
+
 						format!("sidecar-{Index}"),
+
 						None,
+
 						None,
 					))
 					.await
@@ -64,6 +71,7 @@ fn Fn() {
 				State
 					.RegisterDebugAdapterHandle(
 						&format!("session-{Index:02}"),
+
 						Index,
 					)
 					.await
@@ -83,6 +91,7 @@ fn Fn() {
 						.await
 						.await
 						.expect("response"),
+
 					Message
 				);
 			}));
@@ -103,6 +112,7 @@ fn Fn() {
 
 			assert!(
 				State.GetBreakpoints().iter().any(|Raw| Raw["id"] == json!(ID)),
+
 				"missing breakpoint {ID}"
 			);
 
@@ -110,17 +120,21 @@ fn Fn() {
 
 			assert!(
 				State.GetDebugSession(&SessionID).is_some(),
+
 				"missing session {SessionID}"
 			);
 
 			assert_eq!(
 				State.GetDebugAdapterHandle(&SessionID),
+
 				Some(Index),
+
 				"missing adapter handle for {SessionID}"
 			);
 
 			assert_eq!(
 				State.GetDebugSessionIDByAdapterHandle(Index),
+
 				Some(SessionID.clone())
 			);
 
@@ -128,6 +142,7 @@ fn Fn() {
 				State
 					.GetDebugConfigurationProvider(&format!("type-{Index:02}"))
 					.is_some(),
+
 				"missing provider type-{Index:02}"
 			);
 		}

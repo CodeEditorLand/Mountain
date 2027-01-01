@@ -1,6 +1,7 @@
 /// View state
 #[derive(Clone, Debug)]
 pub struct UIViewState {
+
 	/// Zoom factor; `New` starts at 1.0.
 	pub zoom_level:f32,
 
@@ -17,7 +18,9 @@ pub struct UIViewState {
 use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

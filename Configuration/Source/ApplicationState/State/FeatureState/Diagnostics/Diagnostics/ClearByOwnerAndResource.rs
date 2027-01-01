@@ -2,15 +2,19 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl DiagnosticsDiagnostics {
+
 	/// Clears diagnostics for a specific owner and resource.
 	pub fn ClearByOwnerAndResource(&self, owner:&str, resource:&str) {
 		if self
 			.DiagnosticsMap
 			.update(owner, |_, Resources| Resources.remove(resource).is_some())
+
 			== Some(true)
+
 		{
 			dev_log!(
 				"extensions",
+
 				"[DiagnosticsState] Diagnostics cleared for owner and resource"
 			);
 		}
@@ -19,6 +23,7 @@ impl DiagnosticsDiagnostics {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl DiagnosticsDiagnostics {
+
 	/// Clears diagnostics for a specific owner and resource.
 	///
 	/// # Reactor mode
@@ -30,6 +35,7 @@ impl DiagnosticsDiagnostics {
 		if self.DiagnosticsMap.ClearByOwnerAndResource(owner, resource).await {
 			dev_log!(
 				"extensions",
+
 				"[DiagnosticsState] Diagnostics cleared for owner and resource"
 			);
 		}

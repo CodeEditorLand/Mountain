@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Updates the provider capability flags recorded at registration time.
 	pub fn SetDebugConfigurationProviderCapabilities(
 		&self,
@@ -40,6 +41,7 @@ impl DebugDebugStateRow {
 		if let Some(mut Providers) = self
 			.DebugConfigurationProviderLists
 			.read(debug_type, |_, Providers| Providers.clone())
+
 		{
 			let mut Updated = false;
 
@@ -76,6 +78,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Updates the provider capability flags recorded at registration time.
 	pub async fn SetDebugConfigurationProviderCapabilities(
 		&self,
@@ -91,8 +94,11 @@ impl DebugDebugStateRow {
 		self.Registry
 			.SetConfigurationProviderCapabilities(
 				debug_type,
+
 				has_provide,
+
 				has_resolve,
+
 				has_resolve2,
 			)
 			.await

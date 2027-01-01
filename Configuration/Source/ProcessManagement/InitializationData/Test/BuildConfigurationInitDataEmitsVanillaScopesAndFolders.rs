@@ -13,6 +13,7 @@
 /// `configurationScopes`.
 #[test]
 fn BuildConfigurationInitDataEmitsVanillaScopesAndFolders() {
+
 	let Folders = vec![(
 		json!({
 			"authority": "",
@@ -21,22 +22,31 @@ fn BuildConfigurationInitDataEmitsVanillaScopesAndFolders() {
 			"query": "",
 			"scheme": "file",
 		}),
+
 		json!({ "editor.tabSize": 2 }),
 	)];
 
 	let Data = BuildConfigurationInitData::Fn(
 		&json!({ "editor.fontSize": 14 }),
+
 		&json!({ "editor.wordWrap": "on" }),
+
 		&json!({ "git.enabled": false }),
+
 		&Folders,
 	);
 
 	for Scope in [
 		"defaults",
+
 		"policy",
+
 		"application",
+
 		"userLocal",
+
 		"userRemote",
+
 		"workspace",
 	] {
 		assert!(Data[Scope]["contents"].is_object(), "{}", Scope);
@@ -50,6 +60,7 @@ fn BuildConfigurationInitDataEmitsVanillaScopesAndFolders() {
 
 	assert_eq!(
 		Data["userLocal"]["contents"]["editor"]["wordWrap"],
+
 		json!("on")
 	);
 
@@ -67,6 +78,7 @@ fn BuildConfigurationInitDataEmitsVanillaScopesAndFolders() {
 
 	assert_eq!(
 		Data["folders"][0][1]["contents"]["editor"]["tabSize"],
+
 		json!(2)
 	);
 }

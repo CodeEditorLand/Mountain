@@ -32,6 +32,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
+
 	let URI = Request.uri().to_string();
 
 	dev_log!("scheme-assets", "[LandFix:VSCodeWebview] Request: {}", URI);
@@ -44,6 +45,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		M!(Take_Some_Or(URI.strip_prefix("vscode-webview://"), Rest, {
 			return BuildErrorResponse::Fn(
 				400,
+
 				"vscode-webview scheme without prefix",
 			);
 		}));
@@ -54,6 +56,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		None => {
 			return BuildErrorResponse::Fn(
 				400,
+
 				"vscode-webview URI missing path component",
 			);
 		},
@@ -73,19 +76,24 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	if CleanPath.is_empty() || CleanPath.contains("..") {
 		return BuildErrorResponse::Fn(
 			404,
+
 			"vscode-webview path empty or traversal",
 		);
 	}
 
 	let ResolvedPath = format!(
 		"Static/Application/vs/workbench/contrib/webview/browser/pre/{}",
+
 		CleanPath
 	);
 
 	dev_log!(
 		"scheme-assets",
+
 		"[LandFix:VSCodeWebview] resolve {} -> {}",
+
 		CleanPath,
+
 		ResolvedPath
 	);
 
@@ -107,6 +115,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				match AppHandle.asset_resolver().get(ResolvedPath.clone()) {
 					Some(Asset) => {
 						if super::VSCodeFileSchemeHandlerInner::Dev_Active::Fn()
+
 						{
 							Some(std::sync::Arc::<[u8]>::from(Asset.bytes))
 						} else {
@@ -115,6 +124,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 							super::Embedded_Cache::Insert(
 								&ResolvedPath,
+
 								Shared.clone(),
 							);
 
@@ -132,9 +142,13 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 		dev_log!(
 			"scheme-assets",
+
 			"[LandFix:VSCodeWebview] serve embedded {} ({}, {} bytes)",
+
 			ResolvedPath,
+
 			MIME,
+
 			Bytes.len()
 		);
 
@@ -221,8 +235,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	dev_log!(
 		"lifecycle",
+
 		"warn: [LandFix:VSCodeWebview] Not found: {} (resolved: {})",
+
 		URI,
+
 		ResolvedPath
 	);
 
@@ -232,4 +249,5 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 use tauri::http::response::{Builder, Response};
 
 use super::{super::State::Response::BuildErrorResponse, MIMEFromExtension};
+
 use crate::dev_log;

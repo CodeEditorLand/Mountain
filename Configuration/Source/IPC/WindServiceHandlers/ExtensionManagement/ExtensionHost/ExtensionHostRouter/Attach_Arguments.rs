@@ -6,6 +6,7 @@
 pub(super) fn Fn(
 	Arguments:&[Value],
 ) -> (String, u64, String, Option<u32>, String) {
+
 	if let Some(Value::Object(Fields)) = Arguments.first() {
 		let Port = Fields.get("port").and_then(Value::as_u64).unwrap_or(0);
 
@@ -34,9 +35,13 @@ pub(super) fn Fn(
 				.and_then(Value::as_str)
 				.unwrap_or("")
 				.to_string(),
+
 			Port,
+
 			SubID,
+
 			PID,
+
 			DebugType,
 		);
 	}
@@ -65,9 +70,13 @@ pub(super) fn Fn(
 
 	(
 		SessionID,
+
 		Port,
+
 		SubID,
+
 		PID,
+
 		Extra
 			.and_then(|Each| Each.get("debugType").or_else(|| Each.get("type")))
 			.and_then(Value::as_str)

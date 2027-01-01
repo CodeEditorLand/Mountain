@@ -2,6 +2,7 @@
 
 /// State carried behind the single `TerminalState` mutex.
 pub struct TerminalsTerminals {
+
 	/// Active terminals organized by ID.
 	pub ActiveTerminals:BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>,
 
@@ -25,6 +26,7 @@ pub struct TerminalsTerminals {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

@@ -10,6 +10,7 @@
 //! - Generation failures propagate as `anyhow::Error`.
 
 impl CertificateManagerCertificateManager {
+
 	/// Force renewal of a server certificate
 	///
 	/// # Arguments
@@ -52,4 +53,5 @@ impl CertificateManagerCertificateManager {
 use anyhow::Result;
 
 use super::super::CertificateManagerCertificateManager;
+
 use crate::dev_log;

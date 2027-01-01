@@ -12,6 +12,7 @@
 //! - Logs lock poisoning; other failures return `None` silently.
 
 impl ServiceRegistryServiceRegistry {
+
 	/// Get TLS configuration for a service (if available)
 	///
 	/// # Parameters
@@ -40,7 +41,9 @@ impl ServiceRegistryServiceRegistry {
 			.map_err(|e| {
 				dev_log!(
 					"lifecycle",
+
 					"error: [ServiceRegistry] Failed to acquire lock: {}",
+
 					e
 				);
 			})
@@ -51,4 +54,5 @@ impl ServiceRegistryServiceRegistry {
 }
 
 use super::ServiceRegistryServiceRegistry;
+
 use crate::dev_log;

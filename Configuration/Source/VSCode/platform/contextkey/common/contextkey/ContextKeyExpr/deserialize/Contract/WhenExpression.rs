@@ -8,6 +8,7 @@
 /// `Not` only wraps a leaf (`Defined` or `Matches`).
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum ContractWhenExpression {
+
 	/// Constant true.
 	True,
 

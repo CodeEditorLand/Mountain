@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
+
 	match Instruction {
 		// `return this;` in TypeScript returns the receiver itself. Rust's
 		// receiver is a borrow, so the value is cloned rather than moved out
@@ -113,12 +114,14 @@ pub(crate) fn Fn(
 }
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
+
 use quote::quote;
 
 use crate::Model::{
 	Expression::Expression::ExpressionExpression as Expression,
 	Operation::Instruction::OperationInstruction as Instruction,
 };
+
 use super::{
 	super::{
 		Contract::Context::ContractContextRow as Context,

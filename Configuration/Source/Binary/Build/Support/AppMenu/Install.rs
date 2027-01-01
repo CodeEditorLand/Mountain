@@ -26,11 +26,13 @@
 
 /// Arms the debounced installer for the state's current generation.
 pub fn Schedule(ApplicationHandle:AppHandle, State:Arc<MenuState>) {
+
 	Arm(&ApplicationHandle, &State);
 }
 
 /// Arms the shared debounce timer; its wake installs on the main thread.
 fn Arm(ApplicationHandle:&AppHandle, State:&Arc<MenuState>) {
+
 	let Handle = ApplicationHandle.clone();
 
 	let Weak_State = Arc::downgrade(State);
@@ -56,11 +58,13 @@ fn Arm(ApplicationHandle:&AppHandle, State:&Arc<MenuState>) {
 
 /// The upstream debounce window before one menu rebuild.
 fn Debounce_Delay() -> std::time::Duration {
+
 	std::time::Duration::from_millis(10)
 }
 
 /// Runs one install on the main thread and re-arms when a newer template arrived.
 async fn Apply(ApplicationHandle:AppHandle, State:Arc<MenuState>) {
+
 	let (Sender, Receiver) = tokio::sync::oneshot::channel::<Result<bool, String>>();
 
 	let Handle = ApplicationHandle.clone();
@@ -77,7 +81,9 @@ async fn Apply(ApplicationHandle:AppHandle, State:Arc<MenuState>) {
 
 			dev_log!(
 				"menubar",
+
 				"warn: native menu main-thread dispatch failed: {}",
+
 				Error
 			);
 
@@ -107,13 +113,16 @@ async fn Apply(ApplicationHandle:AppHandle, State:Arc<MenuState>) {
 /// Returns a message when the template has no rows, Tauri refuses a menu row or
 /// `set_menu` fails; the scheduling flag is cleared so a later update retries.
 pub fn Fn(ApplicationHandle:&AppHandle, State:&Arc<MenuState>) -> Result<bool, String> {
+
 	let (Generation, _Window_ID, Data, Native_Tabs) = State.Snapshot();
 
 	let Options = super::Build::Options { Native_Tabs };
 
 	let (Built, Invocations) = match super::Build::With_Options(
 		ApplicationHandle,
+
 		&Data,
+
 		&Options,
 	) {
 		Ok(Built) => Built,
@@ -139,4 +148,5 @@ use std::sync::Arc;
 use tauri::AppHandle;
 
 use super::State::MenuState;
+
 use crate::dev_log;

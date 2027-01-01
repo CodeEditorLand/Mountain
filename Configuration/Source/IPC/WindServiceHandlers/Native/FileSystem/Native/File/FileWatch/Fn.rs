@@ -11,11 +11,13 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	// VS Code's `DiskFileSystemProviderClient.watch` sends
 	// `[sessionId, requestId, resource, options]`; Mountain-native callers
 	// (Wind's provider, Rest's adapted bridge) send `[resource, options]`.
 	let HasSessionShape = Arguments.len() >= 4
 		&& Arguments.get(0).is_some_and(Value::is_string)
+
 		&& Arguments
 			.get(1)
 			.is_some_and(|Each| Each.is_string() || Each.is_number());
@@ -23,7 +25,9 @@ pub async fn Fn(
 	let (SessionID, ResourceArgument, OptionsArgument) = if HasSessionShape {
 		(
 			Arguments.get(0).and_then(Value::as_str).map(str::to_string),
+
 			Arguments.get(2),
+
 			Arguments.get(3),
 		)
 	} else {
@@ -56,7 +60,9 @@ pub async fn Fn(
 		Some(Session) => {
 			format!(
 				"{}:{}",
+
 				Session,
+
 				Arguments
 					.get(1)
 					.and_then(|Each| {
@@ -77,10 +83,15 @@ pub async fn Fn(
 
 	dev_log!(
 		"filewatcher",
+
 		"file:watch handle={} path={} recursive={} pattern={:?}",
+
 		Handle,
+
 		Path,
+
 		IsRecursive,
+
 		Pattern
 	);
 
@@ -106,9 +117,11 @@ use std::{
 };
 
 use Common::FileSystem::{Watcher, Watcher::ContractWatcher as _};
+
 use serde_json::{Value, json};
 
 use super::WatchHandleSequence::Const as WatchHandleSequence;
+
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

@@ -17,6 +17,7 @@
 
 /// Sends forwarded arguments to the primary and waits for its acknowledgement.
 pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
+
 	Fn_With_Wait(Port, Token, Args, None)
 }
 
@@ -24,10 +25,14 @@ pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
 /// deletes when the opened window closes.
 pub fn Fn_With_Wait(
 	Port:u16,
+
 	Token:&str,
+
 	Args:&[String],
+
 	WaitMarker:Option<&std::path::Path>,
 ) -> Result<(), SendFailure> {
+
 	let Addr = SocketAddr::from(([127, 0, 0, 1], Port));
 
 	let mut Stream =
@@ -72,9 +77,11 @@ pub fn Fn_With_Wait(
 		Ok(_) => {
 			match Hosted::Boundary::Decode::Fn(
 				Response.trim(),
+
 				&Hosted::Boundary::Limit::Default(),
 			) {
 				Ok(Value)
+
 					if M!(Value |> Key("ok") |> Flagged) == Some(true) =>
 				{
 					Ok(())

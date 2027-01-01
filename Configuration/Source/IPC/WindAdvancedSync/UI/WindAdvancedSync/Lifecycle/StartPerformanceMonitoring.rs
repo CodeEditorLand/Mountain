@@ -1,4 +1,5 @@
 impl UIWindAdvancedSync {
+
 	/// Start performance monitoring
 	pub(in crate::IPC::WindAdvancedSync) async fn StartPerformanceMonitoring(
 		&self,

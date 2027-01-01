@@ -3,6 +3,7 @@
 /// One member of the enum.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SourceFileType {
+
 	/// The variant name.
 	pub Name:String,
 

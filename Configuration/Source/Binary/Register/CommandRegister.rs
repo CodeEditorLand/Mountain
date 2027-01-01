@@ -47,9 +47,12 @@ pub fn CommandRegister(
 
 	Relay:Composition::Relay,
 ) -> Result<(), String> {
+
 	Command::Bootstrap::Registration::RegisterNativeCommands::Fn(
 		ApplicationHandle,
+
 		AppState,
+
 		Relay,
 	)
 	.map_err(|Error| {
@@ -83,9 +86,12 @@ pub async fn CommandRegister(
 
 	Relay:Composition::Relay,
 ) -> Result<(), String> {
+
 	Command::Bootstrap::Registration::RegisterNativeCommands::Fn(
 		ApplicationHandle,
+
 		AppState,
+
 		Relay,
 	)
 	.await

@@ -21,6 +21,7 @@
 
 /// Sends the raw per-file `$handleTextSearchResult` notifications best-effort.
 pub(super) async fn Fn(Matches:&Value, SearchRequestID:u64) {
+
 	for File in super::TextSearchResultOf::Fn(Matches) {
 		let Payload = json!({
 			"requestId": SearchRequestID,
@@ -30,14 +31,18 @@ pub(super) async fn Fn(Matches:&Value, SearchRequestID:u64) {
 		#[cfg(feature = "ReactorBestEffort")]
 		crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
 			"cocoon-main",
+
 			"$handleTextSearchResult",
+
 			Payload,
 		);
 
 		#[cfg(not(feature = "ReactorBestEffort"))]
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$handleTextSearchResult".to_string(),
+
 			Payload,
 		)
 		.await
@@ -47,7 +52,9 @@ pub(super) async fn Fn(Matches:&Value, SearchRequestID:u64) {
 			Err(Error) => {
 				crate::dev_log!(
 					"search",
+
 					"warn: [FindTextInFiles] $handleTextSearchResult failed: {:?}",
+
 					Error
 				);
 			},

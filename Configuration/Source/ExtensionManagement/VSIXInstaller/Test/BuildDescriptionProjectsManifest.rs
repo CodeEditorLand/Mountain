@@ -9,6 +9,7 @@
 /// from the single manifest owner.
 #[test]
 fn build_description_projects_installed_manifest_through_shared_owner() {
+
 	let Root = Scratch("valid");
 
 	let InstalledAt = Root.join("acme.tools-1.2.3-win32-x64");
@@ -62,11 +63,13 @@ fn build_description_projects_installed_manifest_through_shared_owner() {
 
 	assert_eq!(
 		Description.ExtensionDependencies,
+
 		Some(vec![String::from("vscode.demo")])
 	);
 
 	assert_eq!(
 		Description.ExtensionPack,
+
 		Some(vec![String::from("acme.extra")])
 	);
 
@@ -76,9 +79,12 @@ fn build_description_projects_installed_manifest_through_shared_owner() {
 
 	assert_eq!(
 		Description.ActivationEvents,
+
 		Some(vec![
 			String::from("onCommand:acme.run"),
+
 			String::from("onUri:acme.tools"),
+
 			String::from("onView:acme.view"),
 		])
 	);
@@ -91,6 +97,7 @@ fn build_description_projects_installed_manifest_through_shared_owner() {
 			.as_ref()
 			.and_then(|Rows| Rows.pointer("/commands/0"))
 			.and_then(Value::as_str),
+
 		Some("acme.run")
 	);
 
@@ -100,11 +107,13 @@ fn build_description_projects_installed_manifest_through_shared_owner() {
 			.as_ref()
 			.and_then(|Rows| Rows.pointer("/views/0/ID"))
 			.and_then(Value::as_str),
+
 		Some("acme.view")
 	);
 
 	assert_eq!(
 		Description.ExtensionLocation,
+
 		json!(crate::VSCode::base::common::uri::URI::file::URL::Fn(
 			InstalledAt.as_path()
 		))
@@ -120,7 +129,9 @@ fn build_description_projects_installed_manifest_through_shared_owner() {
 
 	assert_eq!(
 		serde_json::to_value(&Description).expect("description serialises"),
+
 		serde_json::to_value(&Expected).expect("expected serialises"),
+
 		"installed description must match the shared manifest projection"
 	);
 
@@ -133,11 +144,14 @@ fn build_description_projects_installed_manifest_through_shared_owner() {
 /// fallbacks.
 #[test]
 fn build_description_maps_unreadable_or_unparseable_manifest_to_manifest_missing()
+
  {
+
 	let Root = Scratch("missing");
 
 	assert!(matches!(
 		BuildDescription::Fn(&Root.join("absent")),
+
 		Err(InstallError::ContractInstallError::ManifestMissing(_))
 	));
 
@@ -150,6 +164,7 @@ fn build_description_maps_unreadable_or_unparseable_manifest_to_manifest_missing
 
 	assert!(matches!(
 		BuildDescription::Fn(&Unparseable),
+
 		Err(InstallError::ContractInstallError::ManifestMissing(_))
 	));
 
@@ -162,6 +177,7 @@ fn build_description_maps_unreadable_or_unparseable_manifest_to_manifest_missing
 
 	assert!(matches!(
 		BuildDescription::Fn(&Empty),
+
 		Err(InstallError::ContractInstallError::ManifestMissing(_))
 	));
 
@@ -174,7 +190,9 @@ fn build_description_maps_unreadable_or_unparseable_manifest_to_manifest_missing
 /// and stray top-level install metadata never overrides the installer stamps.
 #[test]
 fn build_description_keeps_malformed_or_partial_manifest_with_shared_fallbacks()
+
 {
+
 	let Root = Scratch("malformed");
 
 	let MalformedAt = Root.join("acme.widget-1.0.0-win32-x64");
@@ -204,6 +222,7 @@ fn build_description_keeps_malformed_or_partial_manifest_with_shared_fallbacks()
 			Malformed.clone()
 		)
 		.is_err(),
+
 		"fixture must be rejected by the raw DTO deserialisation"
 	);
 
@@ -214,7 +233,9 @@ fn build_description_keeps_malformed_or_partial_manifest_with_shared_fallbacks()
 
 	assert_eq!(
 		Description.Identifier,
+
 		json!({"value": "acme.widget-1.0.0-win32-x64"}),
+
 		"directory identity fallback"
 	);
 
@@ -242,6 +263,7 @@ fn build_description_keeps_malformed_or_partial_manifest_with_shared_fallbacks()
 
 	assert_eq!(
 		Description.ExtensionLocation,
+
 		json!(crate::VSCode::base::common::uri::URI::file::URL::Fn(
 			MalformedAt.as_path()
 		))
@@ -288,10 +310,14 @@ fn build_description_keeps_malformed_or_partial_manifest_with_shared_fallbacks()
 }
 
 fn Scratch(Label:&str) -> PathBuf {
+
 	let Root = std::env::temp_dir().join(format!(
 		"land-vsix-description-{}-{}-{}",
+
 		Label,
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -304,10 +330,12 @@ fn Scratch(Label:&str) -> PathBuf {
 }
 
 fn WriteManifest(InstalledAt:&Path, Manifest:&Value) {
+
 	std::fs::create_dir_all(InstalledAt).expect("create install directory");
 
 	std::fs::write(
 		InstalledAt.join("package.json"),
+
 		serde_json::to_vec(Manifest).expect("serialise manifest"),
 	)
 	.expect("write manifest");
@@ -322,6 +350,7 @@ fn SharedProjection(
 
 	Manifest:&Value,
 ) -> ExtensionDescriptionStateDTO {
+
 	let EntryName = InstalledAt
 		.file_name()
 		.and_then(|Name| Name.to_str())

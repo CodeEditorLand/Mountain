@@ -38,7 +38,9 @@ pub mod RegisterChannel;
 pub mod DisposeChannel;
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::json;
+
 use tauri::Emitter;
 
 use crate::{
@@ -46,6 +48,7 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
 use super::ChannelVisibility::{
 	Content::NotifyVisibleChannel::Fn as NotifyVisibleChannel,
 	Operations::VisibleChannelOf::Fn as VisibleChannelOf,

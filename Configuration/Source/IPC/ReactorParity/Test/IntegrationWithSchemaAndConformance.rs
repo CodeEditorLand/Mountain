@@ -6,6 +6,7 @@ use super::super::{Catalog::Catalog, Source::Source};
 
 #[test]
 fn Fn() {
+
 	let Catalog = Catalog::Current();
 
 	// Structural checks never promote a generated endpoint to Exact parity.
@@ -17,8 +18,11 @@ fn Fn() {
 			if Entry.sources.contains(Source::Descriptor) {
 				assert_eq!(
 					Report.fidelity_for(Entry.endpoint),
+
 					Fidelity::Exact,
+
 					"descriptor endpoint {} must be behaviourally certified",
+
 					Entry.endpoint
 				);
 
@@ -30,8 +34,11 @@ fn Fn() {
 			} else {
 				assert_eq!(
 					Report.fidelity_for(Entry.endpoint),
+
 					Fidelity::Unverified,
+
 					"generated endpoint {} has no behavioural certificate",
+
 					Entry.endpoint
 				);
 			}
@@ -59,6 +66,7 @@ fn Fn() {
 		for Endpoint in &Expected {
 			assert!(
 				Exact_Set.contains(Endpoint.as_str()),
+
 				"descriptor endpoint {Endpoint} must be behaviourally certified"
 			);
 		}
@@ -76,6 +84,7 @@ fn Fn() {
 			let Descriptor = Schema.find(Entry.endpoint).unwrap_or_else(|| {
 				panic!(
 					"canonical schema is missing catalog endpoint {}",
+
 					Entry.endpoint
 				)
 			});
@@ -85,13 +94,17 @@ fn Fn() {
 
 				assert!(
 					Descriptor.capability.is_some(),
+
 					"{} needs capability metadata",
+
 					Entry.endpoint
 				);
 
 				assert!(
 					Descriptor.fallback.is_some(),
+
 					"{} needs fallback metadata",
+
 					Entry.endpoint
 				);
 			}

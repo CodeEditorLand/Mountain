@@ -252,6 +252,7 @@ macro_rules! MainThreadWriteSync {
 ///   feature.
 #[macro_export]
 macro_rules! MainThreadNext {
+
 	($Counter:expr) => {{
 		#[cfg(not(feature = "ReactorMainThread"))]
 		{
@@ -268,4 +269,5 @@ macro_rules! MainThreadNext {
 use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use parking_lot::Mutex;
+
 use serde_json::{Value, json};

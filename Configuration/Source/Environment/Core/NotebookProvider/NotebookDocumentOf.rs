@@ -2,6 +2,7 @@
 
 /// Maps a stored notebook-document JSON value to the live DTO.
 pub(crate) fn Fn(Key:&str, Document:&Value) -> NotebookDocument {
+
 	let URI = Document
 		.get("uri")
 		.and_then(Value::as_str)
@@ -81,10 +82,15 @@ use Common::{
 		Document::NotebookDocument::DocumentNotebookDocument as NotebookDocument,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::{MountainEnvironment, SubscriptionProvider};
+
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

@@ -2,6 +2,7 @@
 
 /// The policy values a walk collects.
 pub(crate) struct PolicyCollectorRow<'a> {
+
 	pub(crate) Source:&'a str,
 
 	pub(crate) Owner:String,

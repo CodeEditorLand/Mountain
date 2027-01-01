@@ -19,10 +19,14 @@
 /// two non-empty tables.
 #[test]
 fn Fn() {
+
 	let (Declared, Dispatched, Undispatched) = M!(Take_Ok(
 		crate::Protocol::Wire::Channel::Missing::Fn(&Root()),
+
 		Each,
+
 		Each,
+
 		{ panic!("the channel sets must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -40,6 +44,7 @@ fn Fn() {
 
 		assert!(
 			!Dispatched_Set.contains(Each.as_str()),
+
 			"{Each} cannot be both dispatch-only and undispatched"
 		);
 	}

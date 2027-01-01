@@ -3,6 +3,7 @@
 /// One entry in the pre-baked cache file.
 #[derive(Debug, Deserialize)]
 pub(crate) struct LoadFromCacheCachedEntry {
+
 	/// Extension identifier used as the map key.
 	pub(crate) id:String,
 
@@ -29,7 +30,9 @@ pub(crate) struct LoadFromCacheCachedEntry {
 use std::{path::PathBuf, time::Duration};
 
 use Common::Error::Common as Error_Common;
+
 use serde::Deserialize;
+
 use serde_json::Value;
 
 use crate::{

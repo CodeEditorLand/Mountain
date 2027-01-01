@@ -54,11 +54,13 @@ mod Test {
 		assert!(Mac["keyboardMapping"].as_object().is_some_and(|Map| {
 			Map.len() >= 53
 				&& Map.contains_key("KeyP")
+
 				&& Map.contains_key("Digit1")
 		}));
 
 		assert_eq!(
 			Info_From("", "de_DE.UTF-8")["keyboardLayoutInfo"]["layout"],
+
 			json!("de")
 		);
 
@@ -110,6 +112,7 @@ mod Test {
 			Route("keyboardLayout:setWaylandKeymapDefault", &[])
 				.expect("wayland arm")
 				.unwrap(),
+
 			Value::Null
 		);
 	}

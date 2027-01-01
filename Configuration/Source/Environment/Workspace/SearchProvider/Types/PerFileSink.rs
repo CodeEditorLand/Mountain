@@ -3,6 +3,7 @@
 /// Per-file `Sink` that accumulates matches in `own` and merges them into the
 /// shared results once in `finish`.
 pub(crate) struct TypesPerFileSink {
+
 	/// Path of the file being searched.
 	pub(crate) path:PathBuf,
 
@@ -41,10 +42,15 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
+
 use async_trait::async_trait;
+
 use globset::{Glob, GlobMatcher};
+
 use grep_matcher::{Captures as _, Matcher};
+
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
+
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -53,9 +59,13 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
+
 use ignore::WalkBuilder;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use super::{
@@ -63,4 +73,5 @@ use super::{
 	SearchResults::TypesSearchResultsRow as SearchResults,
 	TextMatch::TypesTextMatchRowType as TextMatch,
 };
+
 use crate::dev_log;

@@ -10,6 +10,7 @@
 //! - Idempotent; removing an unknown id is a no-op.
 
 impl ServiceRendererService {
+
 	/// Removes one in-flight operation from `Connection`.
 	pub(in super::super) fn Unregister_Operation(
 		Connection:&RendererConnection::ContractRendererConnection,

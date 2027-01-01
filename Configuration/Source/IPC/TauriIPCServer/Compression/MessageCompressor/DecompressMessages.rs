@@ -1,4 +1,5 @@
 impl CompressionMessageCompressor {
+
 	/// Decompresses gzip data back into IPC messages.
 	///
 	/// # Errors

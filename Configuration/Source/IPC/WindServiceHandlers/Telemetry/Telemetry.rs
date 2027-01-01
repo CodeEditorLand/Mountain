@@ -53,6 +53,7 @@ pub fn Route(
 
 	Environment:&MountainEnvironment,
 ) -> Option<Result<Value, String>> {
+
 	let Consent = ConsentOf(Environment);
 
 	Handle(Command, Arguments, &Consent)
@@ -66,6 +67,7 @@ pub fn Handle(
 
 	Consent:&TelemetryConsentRow,
 ) -> Option<Result<Value, String>> {
+
 	match Command {
 		"telemetryAppender:log" => {
 			let Payload = Arguments.first();
@@ -80,6 +82,7 @@ pub fn Handle(
 			let Kind = match Data
 				.and_then(|Each| Each.get("isError"))
 				.and_then(Value::as_bool)
+
 			{
 				Some(true) => TelemetryKindEnum::Error,
 
@@ -113,10 +116,15 @@ pub fn Handle(
 
 			dev_log!(
 				"telemetry",
+
 				"[Telemetry] {} endpoint={} {} {}",
+
 				Command.trim_start_matches("customEndpointTelemetry:"),
+
 				Endpoint.as_deref().unwrap_or("<none>"),
+
 				Name,
+
 				Data.unwrap_or(&Value::Null)
 			);
 
@@ -126,9 +134,13 @@ pub fn Handle(
 
 					false => TelemetryKindEnum::Usage,
 				},
+
 				Name,
+
 				Data,
+
 				Endpoint.as_deref(),
+
 				Consent,
 			);
 
@@ -144,6 +156,7 @@ pub fn Handle(
 /// Reads the runtime consent decision: the configured telemetry level and the
 /// product `enableTelemetry` switch (absent means enabled).
 fn ConsentOf(Environment:&MountainEnvironment) -> TelemetryConsentRow {
+
 	let Level = crate::Environment::MountainEnvironment::EnvironmentProvider::Configuration::TelemetryLevelOf::Fn(Environment);
 
 	let Product_Enabled = crate::ExtensionManagement::ProductDocument::Fn()
@@ -157,6 +170,7 @@ fn ConsentOf(Environment:&MountainEnvironment) -> TelemetryConsentRow {
 /// `(name, data)` shape or the upstream three-argument
 /// `(endpoint, name, data)` shape; returns `(endpoint id, event name, data)`.
 fn CustomEndpointPayload(Arguments:&[Value]) -> (Option<String>, &str, Option<&Value>) {
+
 	let Upstream = Arguments
 		.first()
 		.and_then(|Each| Each.get("id"))
@@ -200,6 +214,7 @@ fn Enqueue(
 
 	Consent:&TelemetryConsentRow,
 ) -> bool {
+
 	let Owned = Common::Telemetry::Delivery::Properties(Data.unwrap_or(&Value::Null));
 
 	let Attributes:Vec<(&str, &str)> = Owned
@@ -227,6 +242,7 @@ fn Deliver(
 
 	Consent:&TelemetryConsentRow,
 ) -> bool {
+
 	let mut Owned = Common::Telemetry::Delivery::Properties(Data.unwrap_or(&Value::Null));
 
 	if let Some(Endpoint) = Endpoint {
@@ -243,6 +259,7 @@ fn Deliver(
 
 /// Builds the discard ack row for one telemetry channel acknowledgement.
 fn Ack(Reason:&str) -> Result<Value, String> {
+
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New(Reason))
 }
 
@@ -267,7 +284,9 @@ mod Test {
 		assert!(
 			Handle(
 				"customEndpointTelemetry:publicLog",
+
 				&[json!("name"), json!({ "k": 1 })],
+
 				&Consent
 			)
 			.expect("public arm")
@@ -277,7 +296,9 @@ mod Test {
 		assert!(
 			Handle(
 				"customEndpointTelemetry:publicLogError",
+
 				&[json!("err")],
+
 				&Consent
 			)
 			.expect("error arm")
@@ -287,7 +308,9 @@ mod Test {
 		assert!(
 			Handle(
 				"customEndpointTelemetry:publicLog",
+
 				&[json!({ "id": "debug", "aiKey": "k" }), json!("ev"), json!({ "a": 1 })],
+
 				&Consent
 			)
 			.expect("upstream public arm")
@@ -302,8 +325,10 @@ mod Test {
 	#[test]
 	fn Custom_Endpoint_Reads_Both_Payload_Shapes() {
 		let (Endpoint, Name, Data) = CustomEndpointPayload(&[
-			json!({ "id": "debug", "aiKey": "k" }),
+			json!({ "aiKey": "k", "id": "debug" }),
+
 			json!("ev"),
+
 			json!({ "a": 1 }),
 		]);
 
@@ -332,9 +357,13 @@ mod Test {
 
 		assert!(!Deliver(
 			TelemetryKindEnum::Usage,
+
 			"x",
+
 			Some(&json!({ "k": 1 })),
+
 			None,
+
 			&Consent
 		));
 	}

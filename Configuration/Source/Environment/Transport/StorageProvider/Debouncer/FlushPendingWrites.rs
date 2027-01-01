@@ -18,6 +18,7 @@ pub async fn Fn(
 
 	WorkSpaceData:BBTreeMap<String, Value>,
 ) {
+
 	FlushAllPendingWrites::Fn().await;
 
 	match GlobalPath {
@@ -26,9 +27,11 @@ pub async fn Fn(
 				if let Err(Error) = MementoStore::Save(&Path, &GlobalData) {
 					dev_log!(
 						"storage",
+
 						"error: [StorageProvider] Failed to checkpoint global \
 						 storage '{}': {}",
 						Path.display(),
+
 						Error
 					);
 				}
@@ -44,9 +47,11 @@ pub async fn Fn(
 				if let Err(Error) = MementoStore::Save(&Path, &WorkSpaceData) {
 					dev_log!(
 						"storage",
+
 						"error: [StorageProvider] Failed to checkpoint \
 						 workspace storage '{}': {}",
 						Path.display(),
+
 						Error
 					);
 				}
@@ -61,6 +66,7 @@ pub async fn Fn(
 use serde_json::Value;
 
 use super::FlushAllPendingWrites;
+
 use crate::{ApplicationState::Internal::Persistence::MementoStore, dev_log};
 
 use bbtree::unsync::BBTreeMap;

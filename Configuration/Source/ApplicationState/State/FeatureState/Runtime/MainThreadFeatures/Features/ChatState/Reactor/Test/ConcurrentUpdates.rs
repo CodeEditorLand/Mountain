@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -18,10 +19,12 @@ fn Fn() {
 			("AgentCompletionsProviders", &State.AgentCompletionsProviders),
 			(
 				"ParticipantDetectionProviders",
+
 				&State.ParticipantDetectionProviders,
 			),
 			(
 				"SessionCustomizationProviders",
+
 				&State.SessionCustomizationProviders,
 			),
 			("PromptFileProviders", &State.PromptFileProviders),
@@ -69,14 +72,18 @@ fn Fn() {
 
 			assert_eq!(
 				Registry.Len(),
+
 				8,
+
 				"{Name}: every concurrent insert must survive"
 			);
 
 			for Index in 0..8 {
 				assert_eq!(
 					Registry.Get(&format!("key{Index}")),
+
 					Some(json!(Index)),
+
 					"{Name}: inserted key must be readable"
 				);
 			}
@@ -155,6 +162,7 @@ fn Fn() {
 
 		assert_eq!(
 			First.Get("log").expect("log array").as_array().map(Vec::len),
+
 			Some(32)
 		);
 

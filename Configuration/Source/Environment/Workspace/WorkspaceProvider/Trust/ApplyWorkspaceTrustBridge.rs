@@ -7,6 +7,7 @@
 /// current value. A decision that changes `WorkspaceState` also sounds the
 /// extension-host trust notifications a transition sends.
 pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
+
 	let Trusted = MergeWorkspaceTrustBridge(Environment).await?;
 
 	let Current = Environment.ApplicationState.Workspace.GetTrustStatus();
@@ -21,7 +22,9 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
 		for (Method, Payload) in NotifyWorkspaceTrustTransition(Current, Trusted) {
 			match Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
+
 				Method,
+
 				Payload,
 			)
 			.await
@@ -31,7 +34,9 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
 				Err(Error) => {
 					crate::dev_log!(
 						"ipc",
+
 						"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 						Error
 					);
 				},
@@ -86,4 +91,5 @@ use crate::{
 
 
 use super::MergeWorkspaceTrustBridge::Fn as MergeWorkspaceTrustBridge;
+
 use super::NotifyWorkspaceTrustTransition::Fn as NotifyWorkspaceTrustTransition;

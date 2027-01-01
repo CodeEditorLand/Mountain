@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Remove: Remove
 
 impl ExtensionStateScannedExtensionsRow {
+
 	/// Removes an extension by its identifier.
 	///
 	/// Default mode only: synchronous in-place removal; an absent identifier is
@@ -11,7 +12,9 @@ impl ExtensionStateScannedExtensionsRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ScannedExtensions] Extension removed: {}",
+
 			identifier
 		);
 	}
@@ -31,7 +34,9 @@ impl ExtensionStateScannedExtensionsRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ScannedExtensions] Extension removed: {}",
+
 			identifier
 		);
 	}

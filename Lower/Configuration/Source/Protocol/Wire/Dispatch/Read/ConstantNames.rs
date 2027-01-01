@@ -10,6 +10,7 @@ pub(crate) fn Fn(
 
 	Vocabulary:&BBTreeMap<String, String>,
 ) {
+
 	match Pattern {
 		syn::Pat::Path(Value) => {
 			if let Some(Wire) = Vocabulary_Constant(&Value.path, Vocabulary) {

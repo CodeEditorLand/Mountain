@@ -26,6 +26,7 @@ pub(super) fn Resolve(
 
 	Overlay:Map<String, Value>,
 ) -> Value {
+
 	let mut Fields = match Product {
 		Some(Value::Object(mut Fields)) => {
 			for (Field, Resolved) in Overlay {
@@ -39,6 +40,7 @@ pub(super) fn Resolve(
 	};
 
 	if !Fields.get("extensionEnabledApiProposals").is_some_and(Value::is_object)
+
 	{
 		Fields.insert("extensionEnabledApiProposals".to_string(), json!({}));
 	}
@@ -78,16 +80,19 @@ mod Tests {
 
 		assert_eq!(
 			Resolved["extensionEnabledApiProposals"]["vscode.git"],
+
 			json!(["workspaceFolderLocations", "workspaceTrust"])
 		);
 
 		assert_eq!(
 			Resolved["extensionEnabledApiProposals"]["vscode.npm"],
+
 			json!(["terminalQuickFixProvider"])
 		);
 
 		assert_eq!(
 			Resolved["extensionsGallery"]["serviceUrl"],
+
 			json!("https://open-vsx.org/api")
 		);
 	}
@@ -98,11 +103,13 @@ mod Tests {
 	fn defaults_absent_or_non_object_proposals_to_empty_object() {
 		assert_eq!(
 			Resolve(None, Map::new())["extensionEnabledApiProposals"],
+
 			json!({})
 		);
 
 		assert_eq!(
 			Resolve(Some(json!({ "nameShort": "FIDDEE" })), Map::new())["extensionEnabledApiProposals"],
+
 			json!({})
 		);
 
@@ -111,13 +118,16 @@ mod Tests {
 				Some(
 					json!({ "extensionEnabledApiProposals": ["not", "an", "object"] }),
 				),
+
 				Map::new(),
 			)["extensionEnabledApiProposals"],
+
 			json!({})
 		);
 
 		assert_eq!(
 			Resolve(Some(Value::Null), Map::new())["extensionEnabledApiProposals"],
+
 			json!({})
 		);
 	}

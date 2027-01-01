@@ -10,6 +10,7 @@
 
 /// Removes the logger named `Name`; unknown names are a no-op.
 pub fn Fn(Name:&str) {
+
 	if let Ok(mut Loggers) = Registry::Fn().lock() {
 		let _ = Loggers.remove(Name);
 	}

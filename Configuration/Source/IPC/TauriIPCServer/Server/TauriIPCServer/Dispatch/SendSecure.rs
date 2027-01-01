@@ -1,4 +1,5 @@
 impl ServerTauriIPCServer {
+
 	/// Encrypts a message on a fresh `SecureMessageChannel` and sends it on
 	/// `secure_message`.
 	///
@@ -30,6 +31,7 @@ impl ServerTauriIPCServer {
 
 		self.send(
 			"secure_message",
+
 			M!(serde_json::to_value(encrypted_message)
 			|> Context("Failed to serialize encrypted Message"))?,
 		)

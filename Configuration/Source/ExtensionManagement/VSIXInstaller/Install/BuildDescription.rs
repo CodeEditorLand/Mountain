@@ -8,6 +8,7 @@
 pub(crate) fn Fn(
 	InstalledAt:&Path,
 ) -> Result<ExtensionDescriptionStateDTO, InstallError::ContractInstallError> {
+
 	let ManifestPath = InstalledAt.join("package.json");
 
 	let Raw = fs::read_to_string(&ManifestPath).map_err(|Error| {
@@ -57,7 +58,9 @@ use std::{
 };
 
 use serde_json::Value;
+
 use zip::ZipArchive;
+
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

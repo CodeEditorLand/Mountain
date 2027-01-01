@@ -2,6 +2,7 @@
 
 /// The store Land product.json advertises, or `None`.
 pub fn Fn() -> Option<StoreConfiguration> {
+
 	let Product = super::Product::Fn()?;
 
 	let Store = Product.get("configurationSync.store")?.as_object()?;
@@ -47,4 +48,5 @@ pub fn Fn() -> Option<StoreConfiguration> {
 }
 
 use super::StoreConfiguration;
+
 use serde_json::Value;

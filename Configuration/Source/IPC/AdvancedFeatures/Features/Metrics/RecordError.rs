@@ -1,4 +1,5 @@
 impl AdvancedFeaturesFeatures {
+
 	/// Increment the cumulative error count.
 	pub async fn RecordError(&self) {
 		let mut stats = M!(Locked(self.performance_stats));

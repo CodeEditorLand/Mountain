@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::LineRange: LineRange
 
 impl DocumentRPCRangeDTORowType {
+
 	/// Creates a range covering part of a single line.
 	///
 	/// # Errors

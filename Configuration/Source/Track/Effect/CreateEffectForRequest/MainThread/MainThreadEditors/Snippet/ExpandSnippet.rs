@@ -5,6 +5,7 @@
 /// unknown braced variables empty text. Escaped characters are emitted
 /// literally.
 pub fn Fn(Snippet:&str, Context:&SnippetContext::MainThreadEditorsSnippetContext) -> String {
+
 	let Chars:Vec<char> = Snippet.chars().collect();
 
 	let mut Out = String::new();
@@ -54,11 +55,14 @@ pub fn Fn(Snippet:&str, Context:&SnippetContext::MainThreadEditorsSnippetContext
 		}
 
 		if matches!(Next, Some(Each) if Each.is_ascii_alphabetic() || Each == '_')
+
 		{
 			let mut End = Index + 1;
 
 			while End < Chars.len()
+
 				&& (Chars[End].is_ascii_alphanumeric() || Chars[End] == '_')
+
 			{
 				End += 1;
 			}

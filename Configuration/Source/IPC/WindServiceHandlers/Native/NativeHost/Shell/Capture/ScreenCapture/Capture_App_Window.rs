@@ -4,6 +4,7 @@
 ///
 /// Always returns `Ok`; a missing id, failure or non-macOS host answers `null`.
 pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	let ID = Arguments
 		.first()
 		.and_then(|Each| Each.get("id"))
@@ -13,9 +14,13 @@ pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		Some(ID) => {
 			super::Capture::Fn(vec![
 				"-x".into(),
+
 				"-l".into(),
+
 				ID.to_string(),
+
 				"-t".into(),
+
 				"png".into(),
 			])
 			.await

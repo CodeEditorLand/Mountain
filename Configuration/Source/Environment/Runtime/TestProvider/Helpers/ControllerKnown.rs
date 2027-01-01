@@ -2,6 +2,7 @@
 
 /// Whether `ControllerID` is registered through either controller registry.
 pub(crate) fn Fn(Environment:&MountainEnvironment, ControllerID:&str) -> bool {
+
 	if Environment
 		.ApplicationState
 		.Feature
@@ -9,6 +10,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment, ControllerID:&str) -> bool {
 		.Testing
 		.Controllers
 		.Contains(ControllerID)
+
 	{
 		return true;
 	}
@@ -33,8 +35,11 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use crate::{

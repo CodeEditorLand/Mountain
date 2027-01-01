@@ -2,6 +2,7 @@
 
 #[test]
 fn Set_Value_Rejects_Empty_Path() {
+
 	let mut DTO = MergedConfigurationStateDTO::Create(json!({}));
 
 	assert!(DTO.SetValue("", json!(1)).is_err());
@@ -10,6 +11,7 @@ fn Set_Value_Rejects_Empty_Path() {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 use crate::{

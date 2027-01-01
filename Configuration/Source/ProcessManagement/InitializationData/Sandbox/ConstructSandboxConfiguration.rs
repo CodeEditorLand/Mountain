@@ -51,8 +51,10 @@ pub async fn Fn(
 
 	ApplicationState:&Arc<ApplicationState>,
 ) -> Result<Value, Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"cocoon",
+
 		"[InitializationData] Constructing ISandboxConfiguration for Sky."
 	);
 
@@ -62,6 +64,7 @@ pub async fn Fn(
 		Error_Common::ErrorCommon::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve resource directory (app root): {}",
+
 				Error
 			),
 		}
@@ -272,9 +275,64 @@ pub async fn Fn(
 
 		"colorScheme": { "dark": false, "highContrast": false },
 
+		"debugId": LaunchOverrides
+			.DebugId
+			.as_ref()
+			.map(|Text| Value::String(Text.clone())),
+
 		"devDeviceId": "",
 
+		// Per-extension launch grants: Wind forwards them as the workbench's
+		// `disable-extension` / `enable-proposed-api` window-configuration
+		// arrays for this launch only (never persisted). Empty when unset.
+		"disable-extension": LaunchOverrides.DisableExtension.clone(),
+
+		"enable-proposed-api": LaunchOverrides.EnableProposedAPI.clone(),
+
 		"execPath": M!(env::current_exe() |> Default).to_string_lossy(),
+
+		"extensionDevelopmentKind": match LaunchOverrides.ExtensionDevelopmentKind.is_empty() {
+			true => Value::Null,
+
+			false => Value::Array(
+				LaunchOverrides
+					.ExtensionDevelopmentKind
+					.iter()
+					.map(|Kind| Value::String(Kind.clone()))
+					.collect(),
+			),
+		},
+
+		// Extension development/test launch args: upstream NativeParsedArgs
+		// spells the development path as `string[]` and the tests path as a
+		// string; `null` when unset so `isExtensionDevelopment` stays false.
+		// `--extensionDevelopmentPath` is repeatable, so the list is projected
+		// whole; `--extensionDevelopmentKind` carries one kind per path.
+		"extensionDevelopmentPath": match LaunchOverrides.ExtensionDevelopmentPath.is_empty() {
+			true => Value::Null,
+
+			false => Value::Array(
+				LaunchOverrides
+					.ExtensionDevelopmentPath
+					.iter()
+					.map(|Path| Value::String(Path.to_string_lossy().into_owned()))
+					.collect(),
+			),
+		},
+
+		// Upstream `--extensionEnvironment` and `--debugId`: the extension-host
+		// debug environment map and identifier, projected as the raw values Wind
+		// forwards to the workbench window configuration (`NativeWorkbench
+		// EnvironmentService` reads them through `args`). `null` when unset.
+		"extensionEnvironment": LaunchOverrides
+			.ExtensionEnvironment
+			.as_ref()
+			.map(|Text| Value::String(Text.clone())),
+
+		"extensionTestsPath": LaunchOverrides
+			.ExtensionTestsPath
+			.as_ref()
+			.map(|Path| Path.to_string_lossy().into_owned()),
 
 		// Plain OS paths for all home/data/tmp/backup.
 		// VS Code wraps these in `URI.file(path)` and `path.join(path, ...)`;
@@ -300,14 +358,11 @@ pub async fn Fn(
 		"nls": NLSSection,
 
 		"os": OSSection,
-
 		// Required non-optional fields in INativeWindowConfiguration.
 		// Missing these causes crashes in NativeWorkbenchEnvironmentService getters
 		// that access them without null-checks.
 		"perfMarks": [],
-
 		"platform": Platform,
-
 		// Pre-built above to keep this json! call under the macro recursion
 		// limit.
 		"productConfiguration": (match crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()
@@ -348,62 +403,10 @@ pub async fn Fn(
 		// Required non-optional fields added defensively to avoid future
 		// workbench crashes on properties accessed without null-checks.
 		"sqmId": "",
+
 		"tmpDir": TmpDir.to_string_lossy(),
+
 		"userDataDir": AppDataDir.to_string_lossy(),
-		// Per-extension launch grants: Wind forwards them as the workbench's
-		// `disable-extension` / `enable-proposed-api` window-configuration
-		// arrays for this launch only (never persisted). Empty when unset.
-		"disable-extension": LaunchOverrides.DisableExtension.clone(),
-
-		"enable-proposed-api": LaunchOverrides.EnableProposedAPI.clone(),
-
-		// Extension development/test launch args: upstream NativeParsedArgs
-		// spells the development path as `string[]` and the tests path as a
-		// string; `null` when unset so `isExtensionDevelopment` stays false.
-		// `--extensionDevelopmentPath` is repeatable, so the list is projected
-		// whole; `--extensionDevelopmentKind` carries one kind per path.
-		"extensionDevelopmentPath": match LaunchOverrides.ExtensionDevelopmentPath.is_empty() {
-			true => Value::Null,
-
-			false => Value::Array(
-				LaunchOverrides
-					.ExtensionDevelopmentPath
-					.iter()
-					.map(|Path| Value::String(Path.to_string_lossy().into_owned()))
-					.collect(),
-			),
-		},
-
-		"extensionDevelopmentKind": match LaunchOverrides.ExtensionDevelopmentKind.is_empty() {
-			true => Value::Null,
-
-			false => Value::Array(
-				LaunchOverrides
-					.ExtensionDevelopmentKind
-					.iter()
-					.map(|Kind| Value::String(Kind.clone()))
-					.collect(),
-			),
-		},
-
-		"extensionTestsPath": LaunchOverrides
-			.ExtensionTestsPath
-			.as_ref()
-			.map(|Path| Path.to_string_lossy().into_owned()),
-
-		// Upstream `--extensionEnvironment` and `--debugId`: the extension-host
-		// debug environment map and identifier, projected as the raw values Wind
-		// forwards to the workbench window configuration (`NativeWorkbench
-		// EnvironmentService` reads them through `args`). `null` when unset.
-		"extensionEnvironment": LaunchOverrides
-			.ExtensionEnvironment
-			.as_ref()
-			.map(|Text| Value::String(Text.clone())),
-
-		"debugId": LaunchOverrides
-			.DebugId
-			.as_ref()
-			.map(|Text| Value::String(Text.clone())),
 
 		"userEnv": UserEnvironment,
 		"versions": Versions,
@@ -422,7 +425,9 @@ use Common::{
 	Error::Common as Error_Common,
 	Profile::Layout::{Storage, Table},
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::{

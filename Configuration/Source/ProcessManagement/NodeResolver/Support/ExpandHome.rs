@@ -15,6 +15,7 @@
 
 /// Expands a leading `~/` against `$HOME`, returning `Raw` unchanged otherwise.
 pub fn Fn(Raw:&str) -> PathBuf {
+
 	match Raw.strip_prefix("~/") {
 		Some(Stripped) => {
 			match Hosted::Environment::Typed::ReadHomeDirectory() {

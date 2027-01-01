@@ -52,6 +52,7 @@
 /// counter.
 #[derive(Clone)]
 pub struct TerminalsTerminalState {
+
 	/// Single mutex guarding every terminal-state invariant.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	Inner:Arc<Mutex<Terminals>>,

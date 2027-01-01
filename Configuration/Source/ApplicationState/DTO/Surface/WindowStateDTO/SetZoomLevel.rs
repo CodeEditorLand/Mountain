@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::SetZoomLevel: SetZoomLevel
 
 impl SurfaceWindowStateDTORowType {
+
 	/// Sets the zoom level with validation.
 	///
 	/// # Errors
@@ -10,6 +11,7 @@ impl SurfaceWindowStateDTORowType {
 		if ZoomLevel < MinZoomLevel || ZoomLevel > MaxZoomLevel {
 			return Err(format!(
 				"Zoom level must be between {} and {}, got {}",
+
 				MinZoomLevel, MaxZoomLevel, ZoomLevel
 			));
 		}

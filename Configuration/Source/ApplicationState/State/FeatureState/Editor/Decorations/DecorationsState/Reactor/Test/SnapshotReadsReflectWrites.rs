@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -25,6 +26,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetDecoration("file:///build.rs"),
+
 			Some(json!({ "badge":"1" }))
 		);
 
@@ -37,11 +39,13 @@ fn Fn() {
 
 		assert_eq!(
 			BeforeUpdate.get("file:///build.rs"),
+
 			Some(&json!({ "badge":"1" }))
 		);
 
 		assert_eq!(
 			State.GetDecoration("file:///build.rs"),
+
 			Some(json!({ "badge":"2" }))
 		);
 
@@ -60,6 +64,7 @@ fn Fn() {
 
 		assert_eq!(
 			BeforeClear.get("file:///build.rs"),
+
 			Some(&json!({ "badge":"2" }))
 		);
 

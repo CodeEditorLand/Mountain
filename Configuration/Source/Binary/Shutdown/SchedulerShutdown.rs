@@ -24,6 +24,7 @@
 pub async fn SchedulerShutdown(
 	SchedulerForShutdown:Arc<Scheduler>,
 ) -> Result<(), String> {
+
 	dev_log!("lifecycle", "[Shutdown] [Scheduler] Stopping Echo scheduler...");
 
 	// Try to get exclusive ownership for shutdown
@@ -33,6 +34,7 @@ pub async fn SchedulerShutdown(
 
 			dev_log!(
 				"lifecycle",
+
 				"[Shutdown] [Scheduler] Echo scheduler stopped successfully."
 			);
 

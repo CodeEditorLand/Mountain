@@ -7,16 +7,20 @@ pub(crate) fn Fn(
 
 	Key:&str,
 ) {
+
 	let EmitPayload = json!({ "keys": [Key] });
 
 	match LogSkyEmit(
 		&Environment.ApplicationHandle,
+
 		SkyEvent::Enum::ConfigurationChanged.AsStr(),
+
 		EmitPayload,
 	) {
 		Err(Error) => {
 			dev_log!(
 				"config",
+
 				"warn: [ConfigurationProvider] sky://configuration/changed \
 				 emit failed: {}",
 				Error
@@ -39,7 +43,9 @@ use Common::{
 	},
 	IPC::SkyEvent,
 };
+
 use serde_json::{Map, Value, json};
+
 use tauri::Manager;
 
 use crate::{

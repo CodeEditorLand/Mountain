@@ -2,6 +2,7 @@
 
 /// Aggregate MainThread feature state stored in `FeatureState::State`.
 pub struct CoreStateRow {
+
 	/// Testing registries.
 	pub Testing:TestingState,
 

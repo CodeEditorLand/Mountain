@@ -13,6 +13,7 @@
 
 /// Finds the descriptor for a wire method string, or `None` when unsupported.
 pub fn Fn(Wire:&str) -> Option<&'static CommandDescriptor::CommandDescriptor> {
+
 	#[cfg(feature = "ReactorCommands")]
 	if let Some(Descriptor) = Find_In(super::All::File::Fn(), Wire) {
 		return Some(Descriptor);
@@ -28,6 +29,7 @@ pub fn Fn(Wire:&str) -> Option<&'static CommandDescriptor::CommandDescriptor> {
 
 /// Binary-searches one sorted descriptor slice by wire.
 fn Find_In(Descriptors:&'static [CommandDescriptor::CommandDescriptor], Wire:&str) -> Option<&'static CommandDescriptor::CommandDescriptor> {
+
 	Descriptors
 		.binary_search_by(|Descriptor| Descriptor.wire.cmp(Wire))
 		.ok()

@@ -44,6 +44,7 @@ pub async fn Fn(
 
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
+
 	#[cfg(feature = "AirIntegration")]
 	{
 		if let Some(mut Client) = super::Shared::Air::Client(&RunTime).await {

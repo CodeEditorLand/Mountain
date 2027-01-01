@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::RetainFinishedRuns: RetainFinishedRuns
 
 impl TestingTestingState {
+
 	/// Prunes the oldest finished test runs so at most `MaxFinishedRuns`
 	/// remain, removing each pruned run's outputs, coverage and messages too.
 	///
@@ -19,6 +20,7 @@ impl TestingTestingState {
 				if !(Run.get("finishedAt").is_some()
 					|| matches!(
 						Run.get("status").and_then(Value::as_str).unwrap_or(""),
+
 						"passed" | "failed" | "skipped" | "errored"
 					)) {
 					return None;
@@ -67,6 +69,7 @@ impl TestingTestingState {
 				if !(Run.get("finishedAt").is_some()
 					|| matches!(
 						Run.get("status").and_then(Value::as_str).unwrap_or(""),
+
 						"passed" | "failed" | "skipped" | "errored"
 					)) {
 					return None;

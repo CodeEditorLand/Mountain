@@ -4,6 +4,7 @@
 /// or belongs to the requested platform; another platform's asset is refused.
 #[test]
 fn selects_platform_asset_then_universal_fallback() {
+
 	let Generic = serde_json::json!({
 		"downloads": {
 			"win32-x64": "https://open-vsx.org/api/rust-lang/rust-analyzer/win32-x64/0.4.3053/file/rust-lang.rust-analyzer-0.4.3053@win32-x64.vsix"

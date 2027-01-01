@@ -2,6 +2,7 @@
 
 /// Deserialise one projection and lower it.
 pub(crate) fn Fn(JSON:&str) -> Result<Token, String> {
+
 	let Projection:Projection = serde_json::from_str(JSON)
 		.map_err(|Error| format!("projection is not valid JSON: {Error}"))?;
 
@@ -41,12 +42,14 @@ pub(crate) fn Fn(JSON:&str) -> Result<Token, String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use proc_macro2::TokenStream as Token;
 
 use crate::Model::{
 	Operation::Kind::OperationKindEnum as Kind,
 	Shape::Projection::ShapeProjection as Projection,
 };
+
 use super::{
 	Contract::Schema::Const as SCHEMA,
 	Type::{One::Fn as One, Snake::Fn as Snake},

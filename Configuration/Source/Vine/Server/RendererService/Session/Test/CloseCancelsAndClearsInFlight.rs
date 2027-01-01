@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let mut Session = Table::New(4);
 
 	assert_eq!(Session.Len(), 3);

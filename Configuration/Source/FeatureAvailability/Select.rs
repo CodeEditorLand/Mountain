@@ -26,6 +26,7 @@ use crate::Generated_FeatureCore::{ProfileSnapshot, Runtime};
 /// Typed body of one profile selection row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SelectionFields {
+
 	/// The chosen generated profile snapshot, if any.
 	pub Profile:Option<&'static ProfileSnapshot>,
 
@@ -44,6 +45,7 @@ pub type Selection = Common::Notice::Row<ProfileSelectionKind>;
 
 /// Selects the generated profile snapshot for the running build.
 pub fn Fn() -> Selection {
+
 	let Flavor = Runtime::Flavor::Current();
 
 	match Runtime::Profile::Select(Flavor.as_deref()) {

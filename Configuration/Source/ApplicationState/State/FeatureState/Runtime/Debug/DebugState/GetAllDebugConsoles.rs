@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Returns every recorded debug console snapshot.
 	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
 		self.DebugConsoles
@@ -13,6 +14,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Returns every recorded debug console snapshot.
 	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
 		self.Sessions

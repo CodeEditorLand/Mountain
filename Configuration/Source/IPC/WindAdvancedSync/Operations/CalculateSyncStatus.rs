@@ -19,6 +19,7 @@
 pub(crate) fn Fn(
 	documents:&BBTreeMap<String, SynchronizedDocument>,
 ) -> SyncStatus {
+
 	let total = documents.len() as u32;
 
 	let synced = documents

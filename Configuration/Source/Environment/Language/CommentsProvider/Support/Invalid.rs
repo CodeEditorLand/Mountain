@@ -2,6 +2,7 @@
 
 /// Builds an `InvalidArgument` error.
 pub(crate) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::ErrorCommon {
+
 	Error_Common::ErrorCommon::InvalidArgument {
 		ArgumentName:ArgumentName.to_string(),
 

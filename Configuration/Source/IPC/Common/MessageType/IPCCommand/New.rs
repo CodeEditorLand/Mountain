@@ -1,4 +1,5 @@
 impl MessageTypeIPCCommandRow {
+
 	/// Build a `Request` command with `Normal` priority and empty arguments.
 	pub fn new(Command:impl Into<String>) -> Self {
 		Self {

@@ -9,6 +9,7 @@
 //! - Constant only.
 
 impl CertificateManagerCertificateManager {
+
 	/// Renewal threshold (renew if expiring within 30 days)
 	pub const RenewalThresholdDays:i64 = 30;
 }

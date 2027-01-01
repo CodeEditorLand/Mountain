@@ -18,17 +18,20 @@
 /// Asserts resolved capabilities are well-formed and sourced from upstream.
 #[test]
 fn Fn() {
+
 	// The pinned Editor is a sibling checkout, not a build input: a build
 	// without it cannot answer this question, and says so instead of guessing.
 	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
 
 	if !Editor.join(crate::Protocol::Wire::Capability::Surface::Const).exists()
+
 	{
 		return;
 	}
 
 	let Rows = match crate::Protocol::Wire::Capability::Fn::Fn(
 		&Editor,
+
 		&Model().Provider,
 	) {
 		Ok(Each) => Each,
@@ -59,6 +62,7 @@ fn Fn() {
 
 	assert!(
 		Rows.iter().any(|Each| Each.API.is_some()),
+
 		"a present upstream checkout must resolve at least one registration"
 	);
 }

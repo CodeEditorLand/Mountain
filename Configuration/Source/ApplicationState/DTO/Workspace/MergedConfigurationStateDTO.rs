@@ -29,6 +29,7 @@
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkspaceMergedConfigurationStateDTO {
+
 	/// Merged configuration data from all sources
 	pub Data:Value,
 }
@@ -50,6 +51,7 @@ pub mod GetNumber;
 pub mod GetString;
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use crate::dev_log;

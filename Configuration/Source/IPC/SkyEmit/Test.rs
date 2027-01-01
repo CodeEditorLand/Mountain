@@ -50,6 +50,7 @@ mod Test {
 	fn one_emission_serialises_the_payload_once() {
 		assert!(
 			!crate::IPC::DevLog::IsEnabled::Fn("sky-emit"),
+
 			"run with Trace unset: this fixture asserts the unselected \
 			 construction"
 		);
@@ -58,14 +59,18 @@ mod Test {
 
 		EmitMeasured(
 			"sky://test/payload",
+
 			CountedPayload { Serialisations:Serialisations.clone(), Value:7 },
+
 			MockEmit,
 		)
 		.unwrap();
 
 		assert_eq!(
 			Serialisations.load(Ordering::SeqCst),
+
 			1,
+
 			"only the transport serialises; measurement is unselected"
 		);
 	}
@@ -77,6 +82,7 @@ mod Test {
 	fn unselected_tag_measures_nothing() {
 		assert!(
 			!crate::IPC::DevLog::IsEnabled::Fn("sky-emit"),
+
 			"run with Trace unset: this fixture asserts the unselected \
 			 construction"
 		);
@@ -88,6 +94,7 @@ mod Test {
 				Serialisations:Serialisations.clone(),
 				Value:7
 			}),
+
 			0
 		);
 
@@ -116,6 +123,7 @@ mod Test {
 				Serialisations:Serialisations.clone(),
 				Value:7
 			}),
+
 			1
 		);
 
@@ -133,6 +141,7 @@ mod Test {
 				Serialisations:Serialisations.clone(),
 				Value:7
 			}),
+
 			0
 		);
 
@@ -154,6 +163,7 @@ mod Test {
 			EmitMeasured(Channel, json!({ "a": 1 }), |_, _| {
 				Err("renderer gone".to_string())
 			}),
+
 			Err("renderer gone".to_string())
 		);
 
@@ -212,6 +222,7 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.per_channel_failed.get("sky://test/bounded").copied(),
+
 			Some(Total)
 		);
 
@@ -223,6 +234,7 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.per_channel_failed.len(),
+
 			Diagnostics::CHANNEL_CAPACITY
 		);
 

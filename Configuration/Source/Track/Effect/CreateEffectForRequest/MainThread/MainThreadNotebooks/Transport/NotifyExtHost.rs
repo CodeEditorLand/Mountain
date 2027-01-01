@@ -6,6 +6,7 @@
 /// `addedDocuments`; `CloseNotebook` and `SaveNotebook` also notify through
 /// this sender.
 pub async fn Fn(Method:&str, Parameters:Value) {
+
 	#[cfg(feature = "ReactorBestEffort")]
 	{
 		crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
@@ -21,7 +22,9 @@ pub async fn Fn(Method:&str, Parameters:Value) {
 	{
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			Method.to_string(),
+
 			Parameters,
 		)
 		.await
@@ -31,7 +34,9 @@ pub async fn Fn(Method:&str, Parameters:Value) {
 			Err(Error) => {
 				crate::dev_log!(
 					"ipc",
+
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 					Error
 				);
 			},

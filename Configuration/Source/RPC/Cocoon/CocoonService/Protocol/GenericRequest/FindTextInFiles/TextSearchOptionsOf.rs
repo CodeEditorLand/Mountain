@@ -21,6 +21,7 @@
 
 /// Normalizes the search request options and explicit folder root.
 pub(super) fn Fn(Params:&Value) -> Value {
+
 	let mut Options = Params
 		.get("options")
 		.or_else(|| Params.get(2))
@@ -94,6 +95,7 @@ pub(super) fn Fn(Params:&Value) -> Value {
 
 		if let Some(Raw) =
 			Object.get("disregardIgnoreFiles").and_then(Value::as_bool)
+
 		{
 			Object.insert("useIgnoreFiles".to_string(), json!(!Raw));
 		}
@@ -101,6 +103,7 @@ pub(super) fn Fn(Params:&Value) -> Value {
 		if let Some(Raw) = Object
 			.get("disregardGlobalIgnoreFiles")
 			.and_then(Value::as_bool)
+
 		{
 			Object.insert("useGlobalIgnoreFiles".to_string(), json!(!Raw));
 		}
@@ -108,6 +111,7 @@ pub(super) fn Fn(Params:&Value) -> Value {
 		if let Some(Raw) = Object
 			.get("disregardParentIgnoreFiles")
 			.and_then(Value::as_bool)
+
 		{
 			Object.insert("useParentIgnoreFiles".to_string(), json!(!Raw));
 		}
@@ -118,6 +122,7 @@ pub(super) fn Fn(Params:&Value) -> Value {
 
 		if let Some(Context) =
 			Object.get("surroundingContext").and_then(Value::as_u64)
+
 		{
 			Object.insert("beforeContext".to_string(), json!(Context));
 
@@ -130,6 +135,7 @@ pub(super) fn Fn(Params:&Value) -> Value {
 
 /// Reads a URI-shaped folder value as a parseable URI string.
 fn FolderURIOf(Value_:&Value) -> Option<String> {
+
 	match Value_ {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
@@ -138,6 +144,7 @@ fn FolderURIOf(Value_:&Value) -> Option<String> {
 				.get("external")
 				.or_else(|| Object.get("value"))
 				.and_then(Value::as_str)
+
 			{
 				return Some(External.to_string());
 			}

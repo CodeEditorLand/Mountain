@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Resource:Option<&Value>,
 ) -> Vec<PathBuf> {
+
 	let Folders = Environment.ApplicationState.Workspace.GetWorkSpaceFolders();
 
 	match FolderContainingResource(&Folders, Resource) {
@@ -33,7 +34,9 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -45,6 +48,7 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
+
 use super::{
 	FolderContainingResource::Fn as FolderContainingResource,
 	FolderSettingsPath::Fn as FolderSettingsPath,

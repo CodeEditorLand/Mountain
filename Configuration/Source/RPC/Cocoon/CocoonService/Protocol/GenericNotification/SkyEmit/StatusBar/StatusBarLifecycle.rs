@@ -20,6 +20,7 @@
 
 /// Emit `sky://statusbar/<suffix>` for `statusBar.update`/`statusBar.dispose`.
 pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
+
 	let ChannelSuffix =
 		match Method.strip_prefix("statusBar.").unwrap_or(Method) {
 			"update" => "update",

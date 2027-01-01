@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Appends one line to `SessionID`'s debug console buffer and returns the
 	/// updated `{ sessionId, lines }` snapshot.
 	pub fn AppendDebugConsole(
@@ -54,6 +55,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Appends one line to `SessionID`'s debug console buffer and returns the
 	/// updated `{ sessionId, lines }` snapshot.
 	pub async fn AppendDebugConsole(

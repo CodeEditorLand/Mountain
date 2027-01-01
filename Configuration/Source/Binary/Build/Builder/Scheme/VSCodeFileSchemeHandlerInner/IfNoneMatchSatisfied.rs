@@ -16,6 +16,7 @@ pub(super) fn Fn(
 
 	ETag:&str,
 ) -> bool {
+
 	Request
 		.headers()
 		.get("if-none-match")

@@ -27,6 +27,7 @@ use Reactor::{
 	Codec::Shape,
 	Schema::{Mechanism, ReturnKind},
 };
+
 use serde_json::{Map, Value, json};
 
 use crate::IPC::{
@@ -37,6 +38,7 @@ use crate::IPC::{
 
 /// A valid JSON value for one declared domain argument kind.
 fn Valid_Value(Kind:ArgKind::ArgumentKind) -> Value {
+
 	match Kind {
 		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => json!("/tmp/example"),
 
@@ -52,6 +54,7 @@ fn Valid_Value(Kind:ArgKind::ArgumentKind) -> Value {
 
 /// A wrong-typed JSON value for one declared argument kind, when one exists.
 fn Invalid_Value(Kind:ArgKind::ArgumentKind) -> Option<Value> {
+
 	match Kind {
 		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => Some(json!(42)),
 
@@ -67,6 +70,7 @@ fn Invalid_Value(Kind:ArgKind::ArgumentKind) -> Option<Value> {
 
 #[test]
 fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
+
 	let Schema = Canonical::Current();
 
 	let Codecs = Codecs::From_Schema(Schema);
@@ -106,6 +110,7 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 
 		assert_eq!(
 			Method.return_kind,
+
 			ReturnKind::Classify(Command.result_layout)
 		);
 
@@ -123,16 +128,21 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 			.zip(Command.args.iter())
 			.zip(Wire.args.iter())
 			.enumerate()
+
 		{
 			assert_eq!(
 				Param.name, Argument.name,
+
 				"{} param {Index}",
+
 				Command.wire
 			);
 
 			assert_eq!(
 				Param.optional, !Argument.required,
+
 				"{} param {Index}",
+
 				Command.wire
 			);
 
@@ -140,9 +150,13 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 
 			assert_eq!(
 				Param.shape,
+
 				Shape_For_Domain_ArgKind(Argument.kind),
+
 				"{} param {}",
+
 				Command.wire,
+
 				Param.name
 			);
 
@@ -150,35 +164,48 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 
 			assert_eq!(
 				Arg.required, !Param.optional,
+
 				"{} param {Index}",
+
 				Command.wire
 			);
 
 			assert_eq!(
 				Arg.shape, Param.shape,
+
 				"{} param {Index}",
+
 				Command.wire
 			);
 		}
 
 		assert_eq!(
 			Method.Min_Args(),
+
 			Command.args.iter().filter(|Arg| Arg.required).count(),
+
 			"{}",
+
 			Command.wire
 		);
 
 		assert_eq!(
 			Method.Max_Args(),
+
 			Some(Command.args.len()),
+
 			"{}",
+
 			Command.wire
 		);
 
 		assert_eq!(
 			Codecs::Current().find(Command.wire),
+
 			Some(Method),
+
 			"{}",
+
 			Command.wire
 		);
 	}
@@ -190,6 +217,7 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 
 #[test]
 fn Domain_Method_Codecs_Validate_Declared_Arguments() {
+
 	let Schema = Canonical::Current();
 
 	let Codecs = Codecs::From_Schema(Schema);
@@ -222,6 +250,7 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 		if let Err(Error) = Method.Validate_Args(&Positional) {
 			panic!(
 				"generated valid positional args failed for {}: {} (args: {:?})",
+
 				Command.wire, Error, Positional
 			);
 		}
@@ -236,6 +265,7 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 		if let Err(Error) = Method.Validate_Named_Args(&Named) {
 			panic!(
 				"generated valid named args failed for {}: {} (args: {:?})",
+
 				Command.wire, Error, Named
 			);
 		}
@@ -255,6 +285,7 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 				Ok(()) => {
 					panic!(
 						"invalid arg accepted for {} at index {Index}",
+
 						Command.wire
 					)
 				},
@@ -264,15 +295,21 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 
 			assert_eq!(
 				Error.path,
+
 				vec!["args".to_string(), format!("[{Index}]")],
+
 				"{} index {Index}",
+
 				Command.wire
 			);
 
 			assert_eq!(
 				Error.expected,
+
 				Method.params[Index].shape.Describe(),
+
 				"{} index {Index}",
+
 				Command.wire
 			);
 
@@ -283,17 +320,24 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 		for Param in &Method.params {
 			assert_eq!(
 				Shape::Parse(&Param.shape.Describe()),
+
 				Param.shape,
+
 				"{} param {}",
+
 				Command.wire,
+
 				Param.name
 			);
 		}
 
 		assert_eq!(
 			Shape::Parse(&Method.returns.Describe()),
+
 			Method.returns,
+
 			"return of {}",
+
 			Command.wire
 		);
 	}

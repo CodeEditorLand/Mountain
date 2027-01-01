@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
+
 	/// Removes a run-ID from the registry (called on task.didEnd).
 	pub fn Remove(&self, id:u64) {
 		self.ActiveExecutions.remove(&id);
@@ -12,6 +13,7 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
+
 	/// Removes a run-ID from the registry (called on task.didEnd).
 	///
 	/// # Reactor mode

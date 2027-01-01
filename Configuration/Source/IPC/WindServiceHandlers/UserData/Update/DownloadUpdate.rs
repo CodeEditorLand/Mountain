@@ -62,6 +62,7 @@
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
+
 	#[cfg(feature = "Telemetry")]
 	let Started = crate::Diagnostics::NowNano::Fn();
 
@@ -69,9 +70,12 @@ pub async fn Fn(
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::UpdateDownload.ID(),
+
 		Started,
+
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::UpdateStage,
+
 			"download"
 		)]
 	);
@@ -80,6 +84,7 @@ pub async fn Fn(
 }
 
 async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	#[cfg(feature = "AirIntegration")]
 	{
 		if let Some(mut Client) = Shared_Air::Client(&RunTime).await {
@@ -135,14 +140,20 @@ async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 			};
 
 			let Sha256Name = format!("{Name}.sha256");
+
 			let AscName = format!("{Name}.asc");
+
 			let SigName = format!("{Name}.sig");
 
 			let (DeclaredSize, Sha256URL, AscURL, SigURL) = Asset_Details(
 				&Assets,
+
 				&Name,
+
 				&Sha256Name,
+
 				&AscName,
+
 				&SigName,
 			);
 
@@ -155,13 +166,18 @@ async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 				.replace(' ', "-");
 
 			let Sha256Path = Cache_Directory().join(format!("{CacheName}.sha256"));
+
 			let AscPath = Cache_Directory().join(format!("{CacheName}.asc"));
+
 			let SigPath = Cache_Directory().join(format!("{CacheName}.sig"));
 
 			let Remove_All = |Installer:&Path| {
 				let _ = std::fs::remove_file(Installer);
+
 				let _ = std::fs::remove_file(&Sha256Path);
+
 				let _ = std::fs::remove_file(&AscPath);
+
 				let _ = std::fs::remove_file(&SigPath);
 			};
 
@@ -170,8 +186,10 @@ async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 					if DeclaredSize > 0 {
 						match std::fs::metadata(&Path) {
 							Ok(Metadata)
+
 								if Verify_Size(
 									Metadata.len(),
+
 									DeclaredSize,
 								) => {},
 
@@ -211,7 +229,9 @@ async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 					for (Suffix, URL, Sidecar) in [
 						("sha256", Sha256URL, &Sha256Path),
+
 						("asc", AscURL, &AscPath),
+
 						("sig", SigURL, &SigPath),
 					] {
 						match URL {
@@ -293,13 +313,16 @@ async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 async fn Air_Download(
 	Client:&mut AirServiceClient<tonic::transport::Channel>,
 ) -> Option<Value> {
+
 	let Answer = match Shared_Air::Check(Client, &Current_Version()).await {
 		Ok(Answer) => Answer,
 
 		Err(Why) => {
 			dev_log!(
 				"update",
+
 				"update: Air check failed, using native feed: {}",
+
 				Why
 			);
 
@@ -331,6 +354,7 @@ async fn Air_Download(
 		return Some(json!({
 			"error": format!(
 				"update: cache directory {} unavailable: {Error}",
+
 				Directory.display()
 			),
 			"type": "idle",
@@ -342,8 +366,11 @@ async fn Air_Download(
 
 	let Path = match Shared_Air::Download(
 		Client,
+
 		&Answer.DownloadURL,
+
 		&Target,
+
 		&Answer.Checksum,
 	)
 	.await
@@ -369,13 +396,16 @@ async fn Air_Download(
 		let _ = std::fs::remove_file(&Signature_Path);
 	} else if let Err(Error) =
 		std::fs::write(&Signature_Path, Answer.Signature.trim())
+
 	{
 		let _ = std::fs::remove_file(&Path);
+
 		let _ = std::fs::remove_file(&Signature_Path);
 
 		return Some(json!({
 			"error": format!(
 				"update: signature sidecar {} unwritable: {Error}",
+
 				Signature_Path.display()
 			),
 			"type": "idle",
@@ -385,6 +415,7 @@ async fn Air_Download(
 
 	if let Err(Why) = Verify_Installer(&Path) {
 		let _ = std::fs::remove_file(&Path);
+
 		let _ = std::fs::remove_file(&Signature_Path);
 
 		return Some(json!({
@@ -425,6 +456,7 @@ fn Asset_Details(
 
 	SigName:&str,
 ) -> (u64, Option<String>, Option<String>, Option<String>) {
+
 	let URL_Of = |Wanted:&str| {
 		Assets
 			.iter()
@@ -439,8 +471,11 @@ fn Asset_Details(
 			.find(|Each| Each.get("name").and_then(Value::as_str) == Some(Name))
 			.and_then(|Each| Each.get("size").and_then(Value::as_u64))
 			.unwrap_or(0),
+
 		URL_Of(Sha256Name),
+
 		URL_Of(AscName),
+
 		URL_Of(SigName),
 	)
 }
@@ -457,16 +492,19 @@ mod Test {
 				"size": 4096,
 				"url": "https://example.invalid/installer",
 			}),
+
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.sha256",
 				"size": 64,
 				"url": "https://example.invalid/sha256",
 			}),
+
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.asc",
 				"size": 256,
 				"url": "https://example.invalid/asc",
 			}),
+
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.sig",
 				"size": 128,
@@ -476,9 +514,13 @@ mod Test {
 
 		let (Size, Sha256, Asc, Sig) = super::Asset_Details(
 			&Assets,
+
 			"Land_1.2.3_x64-setup.exe",
+
 			"Land_1.2.3_x64-setup.exe.sha256",
+
 			"Land_1.2.3_x64-setup.exe.asc",
+
 			"Land_1.2.3_x64-setup.exe.sig",
 		);
 
@@ -501,10 +543,12 @@ mod Test {
 				"size": 4096,
 				"url": "https://example.invalid/installer",
 			}),
+
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.sha256",
 				"url": "https://example.invalid/sha256",
 			}),
+
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.sig",
 				"url": "https://example.invalid/sig",
@@ -513,9 +557,13 @@ mod Test {
 
 		let (Size, Sha256, Asc, Sig) = super::Asset_Details(
 			&Assets,
+
 			"land_1.2.3_x64-setup.exe",
+
 			"land_1.2.3_x64-setup.exe.sha256",
+
 			"land_1.2.3_x64-setup.exe.asc",
+
 			"land_1.2.3_x64-setup.exe.sig",
 		);
 
@@ -538,9 +586,13 @@ mod Test {
 
 		let (Size, Sha256, Asc, Sig) = super::Asset_Details(
 			&Assets,
+
 			"Land_1.2.3_x64-setup.exe",
+
 			"Land_1.2.3_x64-setup.exe.sha256",
+
 			"Land_1.2.3_x64-setup.exe.asc",
+
 			"Land_1.2.3_x64-setup.exe.sig",
 		);
 

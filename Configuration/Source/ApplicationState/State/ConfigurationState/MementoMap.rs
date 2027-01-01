@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::MementoMap: default-mode memento map selection
 
 impl StateConfigurationState {
+
 	/// Borrows the default-mode memento map for `Scope`.
 	pub(crate) fn MementoMap(
 		&self,
@@ -16,6 +17,7 @@ impl StateConfigurationState {
 }
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 use crate::ApplicationState::State::ConfigurationState::{

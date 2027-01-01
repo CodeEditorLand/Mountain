@@ -42,6 +42,7 @@ use super::{
 /// Project one canonical `SurfaceDescriptor` Container row into its routing
 /// schema descriptor, or `None` for a family outside the routing plane.
 pub fn From_SurfaceDescriptor(Row:&SurfaceDescriptor) -> Option<Descriptor> {
+
 	let Body = &Row.Body;
 
 	match &Body.Kind {
@@ -120,6 +121,7 @@ pub fn From_SurfaceDescriptor(Row:&SurfaceDescriptor) -> Option<Descriptor> {
 
 /// Member name without the dts overload index suffix (`<name>#<index>`).
 pub fn Member_Name(Member:&str) -> &str {
+
 	match Member.rsplit_once('#') {
 		Some((Name, _Index)) => Name,
 

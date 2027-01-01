@@ -3,6 +3,7 @@
 /// Whether a member is reached through the type or an instance.
 #[derive(Deserialize)]
 pub(crate) enum OperationKindEnum {
+
 	/// Reached as `Type::name`.
 	Static,
 

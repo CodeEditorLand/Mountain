@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
+
 	/// Resolves all keybindings into a sorted JSON array.
 	///
 	/// # Errors
@@ -11,6 +12,7 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 	async fn GetResolvedKeybinding(&self) -> Result<Value, Error_Common::ErrorCommon> {
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingProvider] Resolving all keybindings..."
 		);
 
@@ -83,7 +85,9 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 						#[cfg(not(feature = "ReactorKeybindings"))]
 						Keybindings.AddKeybinding(
 							Entry.CommandID,
+
 							Entry.Keybinding,
+
 							Entry.When,
 						);
 
@@ -91,7 +95,9 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 						Keybindings
 							.AddKeybinding(
 								Entry.CommandID,
+
 								Entry.Keybinding,
+
 								Entry.When,
 							)
 							.await;
@@ -118,7 +124,9 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 
 		let Stamp = ResolvedKeybindingStamp::New(
 			Keybindings.GetRevision(),
+
 			Modified,
+
 			Length,
 		);
 
@@ -147,6 +155,7 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 				.Contributes
 				.as_ref()
 				.and_then(|c| M!(c |> Key("keybindings")))
+
 			{
 				Some(Contributes) => {
 					match M!(Contributes |> Arrayed) {
@@ -158,12 +167,15 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 									Ok(mut KeybindingRule) => {
 										KeybindingRule.source = Some(format!(
 											"extension:{}",
+
 											Identifier
 										));
 
 										let UniqueKey = format!(
 											"{}{}",
+
 											KeybindingRule.key,
+
 											KeybindingRule
 												.when
 												.as_deref()
@@ -252,10 +264,12 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 
 										dev_log!(
 											"keybinding",
+
 											"warn: [KeybindingProvider] \
 										 skipping malformed entry in {}: \
 										 {}",
 											UserKeybindingsPath.display(),
+
 											Error
 										);
 
@@ -265,7 +279,9 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 
 							let UniqueKey = format!(
 								"{}{}",
+
 								UserKeybinding.key,
+
 								UserKeybinding.when.as_deref().unwrap_or("")
 							);
 
@@ -286,20 +302,26 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 								 keybindings.json ({}); the remaining \
 								 entries were applied.",
 								SkippedEntries,
+
 								if SkippedEntries == 1 { "y" } else { "ies" },
+
 								UserKeybindingsPath.display()
 							);
 
 							dev_log!(
 								"keybinding",
+
 								"warn: [KeybindingProvider] {}",
+
 								Message
 							);
 
 							let _ = crate::IPC::SkyEmit::LogSkyEmit(
 								&self.ApplicationHandle,
+
 								Common::IPC::SkyEvent::Enum::NotificationShow
 									.AsStr(),
+
 								json!({
 									"actions": [],
 									"id": "keybindings-malformed-entries",
@@ -322,6 +344,7 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 								Ok(()) => {
 									format!(
 										"A copy was saved to {}.",
+
 										BackupPath.display()
 									)
 								},
@@ -329,7 +352,9 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 								Err(BackupError) => {
 									format!(
 										"A backup could not be saved to {}: {}",
+
 										BackupPath.display(),
+
 										BackupError
 									)
 								},
@@ -337,21 +362,28 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 
 						let Message = format!(
 							"Failed to parse user keybindings.json ({}): {}. {}",
+
 							UserKeybindingsPath.display(),
+
 							Error,
+
 							BackupNote
 						);
 
 						dev_log!(
 							"keybinding",
+
 							"warn: [KeybindingProvider] {}",
+
 							Message
 						);
 
 						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&self.ApplicationHandle,
+
 							Common::IPC::SkyEvent::Enum::NotificationShow
 								.AsStr(),
+
 							json!({
 								"actions": [],
 								"id": "keybindings-malformed",
@@ -394,6 +426,7 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 		// writes nothing. A malformed file is never overwritten.
 		if !DynamicMalformed
 			&& (!LiveUserCommands.is_empty() || DynamicKeybindingsPath.exists())
+
 		{
 			M!(SaveDynamicKeybindings(
 				&DynamicKeybindingsPath,
@@ -463,7 +496,9 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 		#[cfg(not(feature = "ReactorKeybindings"))]
 		self.ApplicationState.Feature.Keybindings.AddKeybinding(
 			Command,
+
 			Key,
+
 			Rule.get("when").and_then(Value::as_str).map(str::to_string),
 		);
 
@@ -473,7 +508,9 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 			.Keybindings
 			.AddKeybinding(
 				Command,
+
 				Key,
+
 				Rule.get("when").and_then(Value::as_str).map(str::to_string),
 			)
 			.await;
@@ -588,13 +625,16 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 		if let Some(Rules) = Resolved.as_array() {
 			for Rule in Rules {
 				if Rule.get("key").and_then(Value::as_str) != Some(Key.as_str())
+
 				{
 					continue;
 				}
 
 				if let Some(ExpectedWhen) = When.as_deref() {
 					if Rule.get("when").and_then(Value::as_str)
+
 						!= Some(ExpectedWhen)
+
 					{
 						continue;
 					}
@@ -640,6 +680,7 @@ impl Keybinding::WorkbenchKeybinding for MountainEnvironment {
 
 		Ok(deserialize::Evaluate::EvaluateClause::Fn(
 			Some(When.as_str()),
+
 			&Context,
 		))
 	}
@@ -654,9 +695,13 @@ use Common::{
 	Keybinding,
 	Keybinding::WorkbenchKeybinding as _,
 };
+
 use async_trait::async_trait;
+
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::{
@@ -671,6 +716,7 @@ use super::super::{
 		SaveDynamicKeybindings::Fn as SaveDynamicKeybindings,
 	},
 };
+
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
 		KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,

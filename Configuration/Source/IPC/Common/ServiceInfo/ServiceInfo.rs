@@ -41,6 +41,7 @@ mod Test;
 /// Live descriptor of one registered service.
 #[derive(Clone, Serialize)]
 pub struct ServiceInfoServiceInfo {
+
 	/// Registered service name; also the registry key.
 	pub Name:String,
 
@@ -76,6 +77,7 @@ pub struct ServiceInfoServiceInfo {
 }
 
 impl std::fmt::Debug for ServiceInfoServiceInfo {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")

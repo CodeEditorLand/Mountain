@@ -33,6 +33,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	let Options = Options_Of(&Params);
 
 	match Environment
@@ -72,7 +73,9 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				Error.to_string(),
 			)
 		},
@@ -82,6 +85,7 @@ pub async fn Fn(
 /// Reads an optional `[start, end]` character-offset pair from the options
 /// object; malformed or out-of-range pairs are ignored.
 fn Selection_Of(Options:&Value) -> Option<(u32, u32)> {
+
 	let Pair = Options
 		.get("valueSelection")
 		.or_else(|| Options.get("ValueSelection"))?
@@ -97,11 +101,15 @@ fn Selection_Of(Options:&Value) -> Option<(u32, u32)> {
 }
 
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Common::UserInterface::{DTO::InputBox, Provider, Provider::UserInterfaceProviderTrait as _};
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
+
 use super::ShowOpenDialog::{
 	Flag_Of::Fn as Flag_Of,
 	Options_Of::Fn as Options_Of,

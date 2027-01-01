@@ -16,6 +16,7 @@ pub mod ImplFrom;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType {
+
 	/// Directory URL (`file://...`) for the folder.
 	#[serde(rename = "uri", alias = "uRI")]
 	pub URI:String,

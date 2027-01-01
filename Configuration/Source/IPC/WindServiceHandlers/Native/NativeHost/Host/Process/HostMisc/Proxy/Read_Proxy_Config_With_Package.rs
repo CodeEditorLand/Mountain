@@ -12,6 +12,7 @@
 /// Returns `Err` when `scutil` fails or this host is neither macOS nor
 /// Windows.
 pub fn Fn() -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		let Output = super::Scutil_Proxy_Output::Fn()?;

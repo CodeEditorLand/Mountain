@@ -16,6 +16,7 @@
 pub(crate) fn Fn<T>(Parameters:&Value, Label:&str) -> Option<T>
 where
 	T: serde::de::DeserializeOwned + Default, {
+
 	let Value::Object(Object) = Parameters.get(0)? else {
 		return None;
 	};

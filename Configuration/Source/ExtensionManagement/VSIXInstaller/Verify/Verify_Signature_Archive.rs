@@ -81,6 +81,7 @@ pub fn Fn(
 
 	SignatureArchivePath:&Path,
 ) -> Result<SignatureReport::ContractSignatureReport, InstallError::ContractInstallError> {
+
 	if !VSIXPath.exists() {
 		return Err(InstallError::ContractInstallError::SourceMissing(VSIXPath.to_path_buf()));
 	}
@@ -95,12 +96,14 @@ pub fn Fn(
 		ZipArchive::new(File::open(SignatureArchivePath).map_err(|Error| {
 			InstallError::ContractInstallError::SignatureArchiveInvalid(format!(
 				"{}: {Error}",
+
 				SignatureArchivePath.display()
 			))
 		})?)
 		.map_err(|Error| {
 			InstallError::ContractInstallError::SignatureArchiveInvalid(format!(
 				"{} is not a readable zip: {Error}",
+
 				SignatureArchivePath.display()
 			))
 		})?;
@@ -108,7 +111,9 @@ pub fn Fn(
 	if Archive.len() > MAX_SIGNATURE_ARCHIVE_ENTRIES {
 		return Err(InstallError::ContractInstallError::SignatureArchiveInvalid(format!(
 			"{} has {} entries (limit {MAX_SIGNATURE_ARCHIVE_ENTRIES})",
+
 			SignatureArchivePath.display(),
+
 			Archive.len()
 		)));
 	}
@@ -119,6 +124,7 @@ pub fn Fn(
 		let Entry = Archive.by_name(MANIFEST_ENTRY).map_err(|Error| {
 			InstallError::ContractInstallError::SignatureManifestMissing(format!(
 				"{}: {MANIFEST_ENTRY} is missing: {Error}",
+
 				SignatureArchivePath.display()
 			))
 		})?;
@@ -126,6 +132,7 @@ pub fn Fn(
 		if Entry.size() > MAX_MANIFEST_BYTES {
 			return Err(InstallError::ContractInstallError::SignatureManifestInvalid(format!(
 				"{MANIFEST_ENTRY} is {} bytes (limit {MAX_MANIFEST_BYTES})",
+
 				Entry.size()
 			)));
 		}
@@ -152,6 +159,7 @@ pub fn Fn(
 		let Entry = Archive.by_name(SIGNATURE_ENTRY).map_err(|Error| {
 			InstallError::ContractInstallError::SignatureMissing(format!(
 				"{}: {SIGNATURE_ENTRY} is missing: {Error}",
+
 				SignatureArchivePath.display()
 			))
 		})?;
@@ -159,6 +167,7 @@ pub fn Fn(
 		if Entry.size() > MAX_SIGNATURE_BYTES {
 			return Err(InstallError::ContractInstallError::SignatureInvalid(format!(
 				"{SIGNATURE_ENTRY} is {} bytes (limit {MAX_SIGNATURE_BYTES})",
+
 				Entry.size()
 			)));
 		}
@@ -188,6 +197,7 @@ pub fn Fn(
 	let PackageBytes = fs::read(VSIXPath).map_err(|Error| {
 		InstallError::ContractInstallError::ArchiveRead(format!(
 			"{}: {Error}",
+
 			VSIXPath.display()
 		))
 	})?;

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
+
 	/// Stores a fetched or resolved task DTO under its run-ID.
 	pub fn StoreTask(&self, id:u64, definition:Value) {
 		let _ = self.TaskDefinitions.insert(id, definition);
@@ -12,6 +13,7 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
+
 	/// Stores a fetched or resolved task DTO under its run-ID.
 	///
 	/// # Reactor mode

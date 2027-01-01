@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Telemetry::TelemetryService::New: telemetry handle constructor
 
 impl TelemetryTelemetryService {
+
 	/// Creates a new telemetry service handle with consent `Off`.
 	pub fn new() -> Self {
 		Self {

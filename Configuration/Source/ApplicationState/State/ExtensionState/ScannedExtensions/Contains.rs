@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Contains: Contains
 
 impl ExtensionStateScannedExtensionsRow {
+
 	/// Checks if an extension exists.
 	pub fn Contains(&self, identifier:&str) -> bool {
 		self.ScannedExtensions.contains_key(identifier)

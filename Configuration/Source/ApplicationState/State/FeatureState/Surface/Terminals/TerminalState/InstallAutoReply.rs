@@ -2,6 +2,7 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
+
 	/// Installs an auto-reply rule through the registry reactor.
 	///
 	/// Applies the same precedence as the default closure path: a custom rule

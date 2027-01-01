@@ -21,6 +21,7 @@
 /// `IConfigurationChange` to Cocoon as the `configuration.changed` Vine
 /// notification.
 pub(crate) async fn Fn(Environment:&MountainEnvironment, Change:Change) {
+
 	let Configuration =
 		super::ConstructConfigurationInitializationData::Fn(Environment).await;
 
@@ -52,7 +53,9 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Change:Change) {
 	{
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"configuration.changed".to_string(),
+
 			Parameters,
 		)
 		.await
@@ -62,6 +65,7 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Change:Change) {
 			Err(Error) => {
 				dev_log!(
 					"config",
+
 					"warn: [InitializationData] configuration.changed Cocoon \
 					 notify failed: {:?}",
 					Error
@@ -84,6 +88,7 @@ use crate::{
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
 	use ::Hosted::Execution::BestEffort::Outcome;
+
 	use Hosted::Execution::Recovery::Outcome::Describe;
 
 	#[test]
@@ -94,6 +99,7 @@ mod Test {
 
 		let Detail = Describe(&Outcome::degraded(
 			(),
+
 			"no Tokio runtime; notification not scheduled",
 		))
 		.expect("degraded outcome must be reported");

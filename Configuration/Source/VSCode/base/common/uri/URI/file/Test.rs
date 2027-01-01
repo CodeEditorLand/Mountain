@@ -14,11 +14,16 @@
 /// `URI.file` always yields a leading slash and never normalizes the path.
 #[test]
 fn RelativePathsGetLeadingSlash() {
+
 	for (Input, Expected) in [
 		("a.file", "/a.file"),
+
 		("foo/bar", "/foo/bar"),
+
 		("./foo/bar", "/./foo/bar"),
+
 		("/foo/bar", "/foo/bar"),
+
 		("", "/"),
 	] {
 		let Payload = Fn(Input);
@@ -38,6 +43,7 @@ fn RelativePathsGetLeadingSlash() {
 /// The argument is a path, not a URI: scheme-like text is kept literally.
 #[test]
 fn ArgumentIsPathNotUri() {
+
 	let Payload = Fn("file://path/to/file");
 
 	assert_eq!(Payload["scheme"], json!("file"));
@@ -56,6 +62,7 @@ fn ArgumentIsPathNotUri() {
 #[cfg(windows)]
 #[test]
 fn WindowsDrivePathAndFsPath() {
+
 	let Upper = Fn("C:/win/path");
 
 	assert_eq!(Upper["path"], json!("/C:/win/path"));
@@ -72,21 +79,25 @@ fn WindowsDrivePathAndFsPath() {
 	// separators, whether the input is a file:// URL or a bare URI path.
 	assert_eq!(
 		ToPath::Fn("file:///C:/win/path"),
+
 		std::path::PathBuf::from("c:\\win\\path")
 	);
 
 	assert_eq!(
 		ToPath::Fn("file:///c:/win/path/"),
+
 		std::path::PathBuf::from("c:\\win\\path\\")
 	);
 
 	assert_eq!(
 		ToPath::Fn(&Upper["path"].as_str().unwrap().to_string()),
+
 		std::path::PathBuf::from("c:\\win\\path")
 	);
 
 	assert_eq!(
 		DriveForm::Fn("/C:/win/path"),
+
 		Some("c:\\win\\path".to_string())
 	);
 }
@@ -94,6 +105,7 @@ fn WindowsDrivePathAndFsPath() {
 /// UNC paths carry the host as authority and always have a `/` path.
 #[test]
 fn UncAuthorityAndRootPath() {
+
 	let Unc = Fn("//shares/files/c%23/p.cs");
 
 	assert_eq!(Unc["scheme"], json!("file"));
@@ -119,6 +131,7 @@ fn UncAuthorityAndRootPath() {
 #[cfg(windows)]
 #[test]
 fn WindowsUncAndLiteralPercent() {
+
 	let Unc = Fn("\\\\localhost\\c$\\GitDevelopment\\express");
 
 	assert_eq!(Unc["scheme"], json!("file"));
@@ -129,11 +142,13 @@ fn WindowsUncAndLiteralPercent() {
 
 	assert_eq!(
 		Fn("c:\\test with %\\path")["path"],
+
 		json!("/c:/test with %/path")
 	);
 
 	assert_eq!(
 		Fn("c:\\test with %25\\path")["path"],
+
 		json!("/c:/test with %25/path")
 	);
 
@@ -148,13 +163,16 @@ fn WindowsUncAndLiteralPercent() {
 #[cfg(windows)]
 #[test]
 fn WindowsFsPathUnc() {
+
 	assert_eq!(
 		ToPath::Fn("file://monacotools/folder/isi.txt"),
+
 		std::path::PathBuf::from("\\\\monacotools\\folder\\isi.txt")
 	);
 
 	assert_eq!(
 		ToPath::Fn("file://shares/files/c%23/p.cs"),
+
 		std::path::PathBuf::from("\\\\shares\\files\\c#\\p.cs")
 	);
 }
@@ -163,4 +181,5 @@ use serde_json::json;
 
 #[cfg(windows)]
 use super::{DriveForm, ToPath};
+
 use super::Fn;

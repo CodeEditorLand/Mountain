@@ -15,12 +15,14 @@
 
 /// Builds the workbench secret key for an extension secret.
 pub(crate) fn Extension(ExtensionIdentifier:&str, Key:&str) -> String {
+
 	serde_json::json!({ "extensionId": ExtensionIdentifier, "key": Key })
 		.to_string()
 }
 
 /// Filters workbench secret keys down to the `key` names for `ExtensionIdentifier`.
 pub(crate) fn ExtensionKeys(Keys:Vec<String>, ExtensionIdentifier:&str) -> Vec<String> {
+
 	Keys
 		.into_iter()
 		.filter_map(|FullKey| {
@@ -29,7 +31,9 @@ pub(crate) fn ExtensionKeys(Keys:Vec<String>, ExtensionIdentifier:&str) -> Vec<S
 			if Parsed
 				.get("extensionId")
 				.and_then(serde_json::Value::as_str)
+
 				== Some(ExtensionIdentifier)
+
 			{
 				Parsed
 					.get("key")
@@ -48,6 +52,7 @@ mod Test {
 	fn extension_key_matches_upstream_main_thread_secret_state_shape() {
 		assert_eq!(
 			Extension("vscode.github-authentication", "github.auth"),
+
 			"{\"extensionId\":\"vscode.github-authentication\",\"key\":\"github.auth\"}"
 		);
 	}

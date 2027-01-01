@@ -18,6 +18,7 @@
 Common::Notice::Define_Closed_Enum!(Phase, Labels = ["quiesce", "save-persistence", "stop-process-supervisor", "release-session-scope", "start", "readiness", "restore"], Quiesce, Save_Persistence, Stop_Process_Supervisor, Release_Session_Scope, Start, Readiness, Restore);
 
 impl Phase {
+
 	/// Stable lowercase label used in logs and records.
 	pub const fn Label(&self) -> &'static str {
 		match self {

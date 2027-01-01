@@ -98,6 +98,7 @@ pub(crate) use Hosted::Cache::Limits;
 /// Read the registry cache knobs from the legacy environment names; malformed
 /// values keep the shared defaults and zero disables the matching cap.
 fn Limits_From_Env() -> Limits {
+
 	let mut Out = Limits { Max_Entries:64, ..Limits::default() };
 
 	if let Some(Value) = Env_U64("LAND_REACTOR_REGISTRY_LOCK_MS") {
@@ -125,12 +126,14 @@ fn Limits_From_Env() -> Limits {
 
 /// Parse one unsigned environment knob; unset or malformed is `None`.
 fn Env_U64(Name:&str) -> Option<u64> {
+
 	Hosted::Environment::Read::String(Name)?.trim().parse::<u64>().ok()
 }
 
 /// Where one recorded output lives.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Place {
+
 	/// `Generated/<Name>`: templates, expanded-only tables and routes.
 	Generated,
 
@@ -144,6 +147,7 @@ pub(crate) type Slot = (Place, &'static str);
 /// One recorded output: slot plus the final bytes' size and SHA-256.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Output {
+
 	pub(crate) Place:Place,
 
 	pub(crate) Name:String,
@@ -156,6 +160,7 @@ pub(crate) struct Output {
 /// One stage record: the key, answer, directives and outputs it produced.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Record {
+
 	pub(crate) Key:String,
 
 	pub(crate) Result:usize,
@@ -170,6 +175,7 @@ pub(crate) struct Record {
 /// Where the cache and the stage's output directories are.
 #[derive(Clone)]
 pub(crate) struct Context {
+
 	pub(crate) Dir:PathBuf,
 
 	pub(crate) Workspace:PathBuf,
@@ -183,6 +189,7 @@ pub(crate) struct Context {
 }
 
 impl Context {
+
 	/// Resolve the cache and output directories from the environment and the
 	/// current directory; `None` when `OUT_DIR` is unset.
 	pub(crate) fn Of(Generated:&Path) -> Option<Self> {
@@ -216,6 +223,7 @@ pub(crate) fn Enabled() -> bool { Hosted::Cache::Enabled::Fn() }
 
 /// Print one cache decision to stderr when the reactor build is enabled.
 fn Trace(Stage:&str, What:&str) {
+
 	if Enabled() {
 		Hosted::BestEffort_Stderr!(
 			"[land-reactor-build] registry-cache {Stage}: {What}"
@@ -226,6 +234,7 @@ fn Trace(Stage:&str, What:&str) {
 /// The outputs of `SettleExpandedRegistries`: every expanded-only table in
 /// `Generated()`.
 pub(crate) fn Expanded_Outputs() -> Vec<Slot> {
+
 	Constructive::Emit::Settle::Expanded_Table::Expanded_Registries()
 		.into_iter()
 		.map(|(File, _)| (Place::Generated, File))
@@ -236,6 +245,7 @@ pub(crate) fn Expanded_Outputs() -> Vec<Slot> {
 /// `Settlement.rs` in `Generated()`, then the same names expanded under
 /// `OUT_DIR/Expanded`.
 pub(crate) fn Settle_Outputs() -> Vec<Slot> {
+
 	let mut Names:Vec<&'static str> =
 		Constructive::Emit::Settle::Table::Registries()
 			.into_iter()
@@ -273,6 +283,7 @@ pub(crate) fn Run(
 
 	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
+
 	if !Enabled() {
 		Hosted::Cache::Metrics::Shared().Skip();
 
@@ -300,13 +311,20 @@ fn Run_With(
 
 	Execute:impl FnOnce(&mut Build) -> Result<usize, String>,
 ) -> Result<usize, String> {
+
 	Run_With_Flagged(
 		Context,
+
 		Stage,
+
 		Knowledge,
+
 		Outputs,
+
 		"",
+
 		Directives,
+
 		|Directives| Execute(Directives).map(|Answer| (Answer, true)),
 	)
 }
@@ -329,6 +347,7 @@ pub(crate) fn Run_With_Flagged(
 
 	Execute:impl FnOnce(&mut Build) -> Result<(usize, bool), String>,
 ) -> Result<usize, String> {
+
 	let Slots:Vec<(Place, String)> = Outputs
 		.iter()
 		.map(|(Place, Name)| (*Place, (*Name).to_string()))
@@ -336,6 +355,7 @@ pub(crate) fn Run_With_Flagged(
 
 	let Some(Key) =
 		Key_Of_Extra(Stage, Knowledge, &Context.Workspace, &Slots, Extra)
+
 	else {
 		Hosted::Cache::Metrics::Shared().Miss();
 
@@ -357,6 +377,7 @@ pub(crate) fn Run_With_Flagged(
 					Some(Record) if Record.Key == Key => {
 						if let Some((Answer, Repaired)) =
 							Try_Hit(Context, &Record, &Slots, Directives)
+
 						{
 							if Repaired == 0 {
 								Hosted::Cache::Metrics::Shared().Hit();
@@ -367,6 +388,7 @@ pub(crate) fn Run_With_Flagged(
 
 								Trace(
 									Stage,
+
 									&format!("hit (repaired {Repaired} output(s))"),
 								);
 							}
@@ -446,6 +468,7 @@ pub(crate) fn Run_With_Flagged(
 
 /// Fingerprint of the generator sources, cached per process for one workspace.
 fn Source_Tag(Workspace:&Path) -> Result<String, String> {
+
 	static Cached:OnceLock<(PathBuf, Result<String, String>)> = OnceLock::new();
 
 	let Known = Cached.get_or_init(|| {
@@ -463,6 +486,7 @@ fn Source_Tag(Workspace:&Path) -> Result<String, String> {
 /// and the manifests that pin dependency versions. An absent tree contributes
 /// no files; an unreadable directory, entry, metadata or file is an error.
 fn Source_Fingerprint(Workspace:&Path) -> Result<String, String> {
+
 	let mut Material = Vec::new();
 
 	let Substrate = Workspace.join("Substrate");
@@ -557,9 +581,11 @@ fn Source_Fingerprint(Workspace:&Path) -> Result<String, String> {
 /// Collect `.rs` paths below `Root`; an absent root is an empty tree while an
 /// unreadable directory, entry or metadata is an error.
 fn Collect_Tree(Root:&Path) -> Result<Vec<String>, String> {
+
 	let mut Files = Vec::new();
 
 	if let Err(Why) = Hosted::Cache::Collect_Sources::Fn(Root, Root, &mut Files)
+
 	{
 		let Absent = std::fs::metadata(Root)
 			.err()
@@ -587,6 +613,7 @@ fn Hash_Tree(
 
 	Files:&[String],
 ) -> Result<(), String> {
+
 	for Rel in Files {
 		let At = Root.join(Rel);
 
@@ -620,6 +647,7 @@ pub(crate) fn Extra_Fingerprint(
 
 	Files:&[&str],
 ) -> Result<String, String> {
+
 	let mut Material = Vec::new();
 
 	for Tree in Trees {
@@ -665,6 +693,7 @@ pub(crate) fn Extra_Fingerprint(
 /// declared family table (`Metadata/<Projection>/digest`), read from one
 /// read-only snapshot. Never file size, mtime or sampled bytes.
 fn Store_Fingerprint(Knowledge:&Path) -> Option<String> {
+
 	if !Knowledge.is_file() {
 		return None;
 	}
@@ -707,6 +736,7 @@ fn Key_Of(
 
 	Slots:&[(Place, String)],
 ) -> Option<String> {
+
 	Key_Of_Extra(Stage, Knowledge, Workspace, Slots, "")
 }
 
@@ -723,6 +753,7 @@ fn Key_Of_Extra(
 
 	Extra:&str,
 ) -> Option<String> {
+
 	let Store = Store_Fingerprint(Knowledge)?;
 
 	let Sources = Source_Tag(Workspace).ok()?;
@@ -770,6 +801,7 @@ fn Key_Of_Extra(
 
 /// The shared manager for one registry-cache context.
 pub(crate) fn Manager_For(Context:&Context) -> Hosted::Cache::Manager::Manager {
+
 	Hosted::Cache::Manager::Manager::New(
 		&Context.Dir,
 
@@ -781,12 +813,14 @@ pub(crate) fn Manager_For(Context:&Context) -> Hosted::Cache::Manager::Manager {
 /// The manager key of one stage record: namespace `maintain-registry`, name the
 /// stage, producer `FORMAT` and source the stage key digest.
 pub(crate) fn Manager_Key(Stage:&str, Key:&str) -> Option<Hosted::Cache::Key::Key> {
+
 	Hosted::Cache::Key::Key::Of(NAMESPACE, Stage, FORMAT, Key).ok()
 }
 
 /// Decode one envelope's typed stage record; foreign namespace/producer,
 /// malformed payloads, a mismatched key or invalid output rows are rejected.
 pub(crate) fn Decode_Record(Envelope:&Hosted::Cache::Entry::Entry) -> Option<Record> {
+
 	if Envelope.Namespace != NAMESPACE || Envelope.Producer != FORMAT {
 		return None;
 	}
@@ -794,8 +828,10 @@ pub(crate) fn Decode_Record(Envelope:&Hosted::Cache::Entry::Entry) -> Option<Rec
 	let Record:Record = serde_json::from_value(Envelope.Payload.clone()).ok()?;
 
 	if !Hosted::Digest::Is_Canonical::Fn(&Record.Key)
+
 		|| Record.Key != Envelope.Source
 		|| Record.Outputs.is_empty()
+
 	{
 		return None;
 	}
@@ -812,8 +848,11 @@ pub(crate) fn Decode_Record(Envelope:&Hosted::Cache::Entry::Entry) -> Option<Rec
 			};
 
 			if !Valid_Name(&Each.Name)
+
 				|| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
+
 				|| !Seen.insert((Kind, Each.Name.as_str()))
+
 			{
 				return None;
 			}
@@ -833,6 +872,7 @@ fn Collect(
 
 	Keep:&Hosted::Cache::Key::Key,
 ) {
+
 	let Dir = Context.Dir.clone();
 
 	let Content = |Entries:&[Hosted::Cache::Entry::Entry]| {
@@ -889,13 +929,16 @@ fn Collect(
 
 	Hosted::Cache::Metrics::Shared().Pruned(
 		Report.Evicted,
+
 		Report.Temps_Removed,
+
 		Report.Objects_Removed,
 	);
 }
 
 /// Resolve one output slot under the stage's output directories.
 fn Destination(Context:&Context, Place:Place, Name:&str) -> Option<PathBuf> {
+
 	if !Valid_Name(Name) {
 		return None;
 	}
@@ -909,6 +952,7 @@ fn Destination(Context:&Context, Place:Place, Name:&str) -> Option<PathBuf> {
 
 /// Whether `At` has exactly the recorded size and SHA-256.
 fn Matches(At:&Path, Expected:&Output) -> bool {
+
 	match Hosted::Digest::Stream::Read(At) {
 		Ok((Digest, Size)) => Size == Expected.Size && Digest == Expected.Digest,
 
@@ -928,6 +972,7 @@ fn Try_Hit(
 
 	Directives:&mut Build,
 ) -> Option<(usize, usize)> {
+
 	if Record.Outputs.len() != Slots.len() {
 		return None;
 	}
@@ -974,6 +1019,7 @@ fn Try_Hit(
 /// Directives one stage added: only `rerun-if-changed` and `warning` are
 /// cacheable; any other change refuses the record.
 struct Delta {
+
 	Rerun:Vec<String>,
 
 	Warnings:Vec<String>,
@@ -982,6 +1028,7 @@ struct Delta {
 /// Compute what `After` added to `Before`; `None` when a non-replayable
 /// directive kind changed.
 fn Delta_Of(Before:&Build, After:&Build) -> Option<Delta> {
+
 	if Before.Env_Watch != After.Env_Watch
 		|| Before.Env != After.Env
 		|| Before.Cfg != After.Cfg
@@ -1025,6 +1072,7 @@ fn Capture(
 
 	Delta:&Delta,
 ) -> bool {
+
 	let mut Outputs = Vec::with_capacity(Slots.len());
 
 	for (Place, Name) in Slots {
@@ -1064,6 +1112,7 @@ fn Capture(
 
 /// Whether `Name` is a single safe file name (no traversal or separators).
 fn Valid_Name(Name:&str) -> bool {
+
 	if Name.is_empty() || Name == "." || Name == ".." {
 		return false;
 	}

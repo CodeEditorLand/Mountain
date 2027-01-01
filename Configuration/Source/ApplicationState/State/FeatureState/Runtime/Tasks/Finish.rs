@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
+
 	/// Marks an execution as ended while keeping its state readable.
 	pub fn Finish(&self, id:u64, exit_code:Option<i64>) {
 		let EndedAt = Hosted::Time::Now_Millis::Fn();
@@ -16,17 +17,20 @@ impl RuntimeTasksRow {
 				if let Some(Object) = Entry.as_object_mut() {
 					Object.insert(
 						"state".to_string(),
+
 						serde_json::json!("ended"),
 					);
 
 					Object.insert(
 						"endedAt".to_string(),
+
 						serde_json::json!(EndedAt),
 					);
 
 					if let Some(Code) = exit_code {
 						Object.insert(
 							"exitCode".to_string(),
+
 							serde_json::json!(Code),
 						);
 					}
@@ -37,6 +41,7 @@ impl RuntimeTasksRow {
 		if !Changed {
 			let _ = self.ActiveExecutions.insert(
 				id,
+
 				serde_json::json!({
 					"endedAt": EndedAt,
 					"exitCode": exit_code,
@@ -48,8 +53,11 @@ impl RuntimeTasksRow {
 
 		dev_log!(
 			"task",
+
 			"[TaskExecutionState] Execution finished id={} exitCode={:?}",
+
 			id,
+
 			exit_code
 		);
 
@@ -59,6 +67,7 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
+
 	/// Marks an execution as ended while keeping its state readable.
 	///
 	/// # Reactor mode
@@ -73,8 +82,11 @@ impl RuntimeTasksRow {
 
 		dev_log!(
 			"task",
+
 			"[TaskExecutionState] Execution finished id={} exitCode={:?}",
+
 			id,
+
 			exit_code
 		);
 	}

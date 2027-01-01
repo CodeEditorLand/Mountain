@@ -3,6 +3,7 @@
 /// One member of the selected type.
 #[derive(Deserialize)]
 pub(crate) struct OperationOperationRow {
+
 	/// The member name, in upstream spelling.
 	pub(crate) Name:String,
 
@@ -32,4 +33,5 @@ pub(crate) struct OperationOperationRow {
 use serde::Deserialize;
 
 use super::{Instruction::OperationInstruction as Instruction, Kind::OperationKindEnum as Kind};
+
 use crate::Model::Shape::Parameter::ShapeParameter as Parameter;

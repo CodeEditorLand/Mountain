@@ -28,11 +28,13 @@ use Reactor::Coverage::{Classification, Decision};
 use crate::IPC::ReactorCoverage::{Plan, Shape};
 
 fn Classify(command:&str) -> Classification {
+
 	Plan::Current::Fn().classify(command, Shape::Flags::Fn(command))
 }
 
 #[test]
 fn Fn() {
+
 	// Common Route::Alias rows.
 	let alias = Classify("localFilesystem:stat");
 
@@ -46,6 +48,7 @@ fn Fn() {
 
 	assert_eq!(
 		Classify("extensionManagement:install").decision(),
+
 		Decision::Alias("extensions")
 	);
 
@@ -56,10 +59,15 @@ fn Fn() {
 
 		assert_eq!(
 			classification.decision(),
+
 			Decision::Delegate,
+
 			"{} classified as {:?} ({})",
+
 			command,
+
 			classification.decision(),
+
 			classification.reason()
 		);
 	}
@@ -68,20 +76,30 @@ fn Fn() {
 	// LanguageFeatures) and non-ext-host prefixes must NOT be Delegate.
 	for command in [
 		"language:provideHover",
+
 		"languages:getAll",
+
 		"debug:startDebugging",
+
 		"auth:getSessions",
+
 		"git:exec",
+
 		"extensionHostStarter:start",
+
 		"extensionhostdebugservice:attachSession",
 	] {
 		let classification = Classify(command);
 
 		assert_ne!(
 			classification.decision(),
+
 			Decision::Delegate,
+
 			"{} must not be ext-host Delegate ({})",
+
 			command,
+
 			classification.reason()
 		);
 	}
@@ -122,26 +140,42 @@ fn Fn() {
 	// Explicit notification-only discard rows.
 	for command in [
 		"telemetryAppender:log",
+
 		"telemetryAppender:flush",
+
 		"customEndpointTelemetry:publicLog",
+
 		"customEndpointTelemetry:publicLogError",
+
 		"logger:log",
+
 		"logger:info",
+
 		"logger:debug",
+
 		"logger:trace",
+
 		"logger:warn",
+
 		"logger:error",
+
 		"logger:critical",
+
 		"logger:flush",
 	] {
 		let classification = Classify(command);
 
 		assert_eq!(
 			classification.decision(),
+
 			Decision::DiscardAck,
+
 			"{} classified as {:?} ({})",
+
 			command,
+
 			classification.decision(),
+
 			classification.reason()
 		);
 	}
@@ -222,11 +256,13 @@ fn Fn() {
 
 #[test]
 fn Derived_Ext_Host_Ownership_Reconciles_With_FeatureCore_Policy() {
+
 	// External/Node capability (Tasks) is ext-host owned.
 	let Capabilities = Shape::ExtHost::Tier_Capabilities();
 
 	assert!(
 		Capabilities.contains(&"Tasks"),
+
 		"Tasks (TierDefault Node/External) must be ext-host owned: {Capabilities:?}"
 	);
 
@@ -234,17 +270,26 @@ fn Derived_Ext_Host_Ownership_Reconciles_With_FeatureCore_Policy() {
 	// are not ext-host owned.
 	for Capability in [
 		"Auth",
+
 		"Debug",
+
 		"SCM",
+
 		"LanguageFeatures",
+
 		"NativeHost",
+
 		"Terminal",
+
 		"FileSystem",
+
 		"OutputChannel",
+
 		"Storage",
 	] {
 		assert!(
 			!Capabilities.contains(&Capability),
+
 			"{Capability} must not be ext-host owned: {Capabilities:?}"
 		);
 	}
@@ -256,19 +301,26 @@ fn Derived_Ext_Host_Ownership_Reconciles_With_FeatureCore_Policy() {
 
 	assert!(
 		Domains.contains(&"Task"),
+
 		"Task domain must be ext-host owned: {Domains:?}"
 	);
 
 	for Domain in [
 		"Authentication",
+
 		"Debug",
+
 		"Git",
+
 		"LanguageFeatures",
+
 		"Languages",
+
 		"SCM",
 	] {
 		assert!(
 			!Domains.contains(&Domain),
+
 			"{Domain} must not be ext-host owned: {Domains:?}"
 		);
 	}

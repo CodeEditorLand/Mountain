@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Appends a proposed API name to an extension's enabled list.
 	///
 	/// Default mode only: synchronous in-place update. Under `ReactorRegistry`
@@ -10,7 +11,9 @@ impl ExtensionStateExtensionRegistryRow {
 	pub fn EnableProposedAPI(&self, extension_id:String, api_name:String) {
 		let _ = self.EnabledProposedAPIs.update_or_insert(
 			extension_id,
+
 			Vec::new(),
+
 			|_, List, _| {
 				List.push(api_name);
 			},
@@ -22,6 +25,7 @@ impl ExtensionStateExtensionRegistryRow {
 
 #[cfg(feature = "ReactorRegistry")]
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Appends a proposed API name to an extension's enabled list.
 	///
 	/// # Reactor mode
@@ -53,6 +57,7 @@ use std::{path::PathBuf, sync::{
 #[cfg(not(feature = "ReactorRegistry"))]
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -60,5 +65,6 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

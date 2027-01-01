@@ -13,6 +13,7 @@
 
 /// Whether `command` resolves to a MainThread-side generated RPC method row.
 pub fn Fn(command:&str) -> bool {
+
 	#[cfg(feature = "Surface_Generated")]
 	{
 		super::Match::Method(command)

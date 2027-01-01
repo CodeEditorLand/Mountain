@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let (Declared, _) = Features();
@@ -9,37 +10,55 @@ fn Fn() {
 	for (Feature, Parent, Module_File) in [
 		(
 			"ReactorCoverage",
+
 			"Configuration/Source/IPC.rs",
+
 			"Configuration/Source/IPC/ReactorCoverage.rs",
 		),
+
 		(
 			"ReactorParity",
+
 			"Configuration/Source/IPC.rs",
+
 			"Configuration/Source/IPC/ReactorParity.rs",
 		),
+
 		(
 			"ReactorSchema",
+
 			"Configuration/Source/IPC.rs",
+
 			"Configuration/Source/IPC/ReactorSchema.rs",
 		),
+
 		(
 			"ReactorConformance",
+
 			"Configuration/Source/IPC.rs",
+
 			"Configuration/Source/IPC/ReactorConformance.rs",
 		),
+
 		(
 			"ReactorRPC",
+
 			"Configuration/Source/RPC.rs",
+
 			"Configuration/Source/RPC/ReactorRPC.rs",
 		),
+
 		(
 			"ReactorProviders",
+
 			"Configuration/Source/Environment/Language.rs",
+
 			"Configuration/Source/Environment/Language/ReactorProviders.rs",
 		),
 	] {
 		assert!(
 			Declared.contains(Feature),
+
 			"module feature {Feature} is not declared in Cargo.toml"
 		);
 
@@ -75,12 +94,14 @@ fn Fn() {
 
 		assert!(
 			Gated,
+
 			"{Parent}: `{Declaration}` must be immediately preceded by \
 			 `{Attribute}`"
 		);
 
 		assert!(
 			Root.join(Module_File).is_file(),
+
 			"module file {Module_File} is missing"
 		);
 	}

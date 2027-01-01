@@ -3,6 +3,7 @@
 /// Seeds the extension host with the registered environment-variable
 /// collections (`$initEnvironmentVariableCollections`) when any exist.
 pub(crate) async fn Fn(Provider:&Arc<dyn IPC::Provider::IPCProviderTrait>) {
+
 	let Collections = super::super::super::super::super::TerminalEnvironmentCollection::Apply::Serialize::Fn();
 
 	let HasEntries =
@@ -11,7 +12,9 @@ pub(crate) async fn Fn(Provider:&Arc<dyn IPC::Provider::IPCProviderTrait>) {
 	if HasEntries {
 		SendCocoonNotification(
 			Provider,
+
 			"$initEnvironmentVariableCollections",
+
 			Collections,
 		)
 		.await;
@@ -31,8 +34,11 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -40,14 +46,18 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	Default::SendCocoonNotification::Fn as SendCocoonNotification,
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

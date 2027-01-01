@@ -4,6 +4,7 @@
 /// (`content.trust.model.key`), whose value is the renderer's
 /// `IWorkspaceTrustInfo` JSON text.
 pub(crate) fn Fn(Key:&str) -> bool {
+
 	Key == WorkspaceTrustMementoKey
 }
 

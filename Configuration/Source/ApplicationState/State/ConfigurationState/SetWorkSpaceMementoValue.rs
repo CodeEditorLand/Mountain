@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetWorkSpaceMementoValue: SetWorkSpaceMementoValue
 
 impl StateConfigurationState {
+
 	/// Sets a value in workspace memento storage.
 	///
 	/// Default mode inserts into the shared concurrent map. `ReactorMementos`
@@ -18,15 +19,21 @@ impl StateConfigurationState {
 	) {
 		self.ApplySetMementoValue(
 			MementoScope::WorkSpace,
+
 			key.clone(),
+
 			value,
+
 			None,
+
 			false,
 		);
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Workspace memento value updated for key: {}",
+
 			key
 		);
 	}
@@ -43,16 +50,22 @@ impl StateConfigurationState {
 	) {
 		self.SetMementoValue(
 			MementoScope::WorkSpace,
+
 			key.clone(),
+
 			value,
+
 			None,
+
 			false,
 		)
 		.await;
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Workspace memento value updated for key: {}",
+
 			key
 		);
 	}

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Returns the cached resolved configuration for `DebugType`.
 	pub fn GetResolvedConfiguration(
 		&self,
@@ -14,6 +15,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Returns the cached resolved configuration for `DebugType`.
 	pub fn GetResolvedConfiguration(
 		&self,

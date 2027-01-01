@@ -10,6 +10,7 @@
 //! - Constant only.
 
 impl CertificateManagerCertificateManager {
+
 	/// Keyring entry name for CA certificate
 	pub(crate) const KeyringCACertificate:&'static str = "ca_certificate";
 }

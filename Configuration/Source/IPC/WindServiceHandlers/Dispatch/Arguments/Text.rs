@@ -8,6 +8,7 @@ pub fn Fn(
 
 	Method:&str,
 ) -> Result<String, String> {
+
 	Arguments.get(Index).and_then(Value::as_str).map(str::to_string).ok_or_else(
 		|| format!("{}: argument {} must be a string", Method, Index),
 	)

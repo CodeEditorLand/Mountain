@@ -25,6 +25,7 @@ use crate::IPC::ChannelServer::Registry::{
 
 /// Classify one requested channel as `Mountain`, `Renderer`, `Unserved` or unclassified (`None`).
 pub fn Classify(Name:&str) -> Option<&'static str> {
+
 	if HasChannel(Name) {
 		return Some("Mountain");
 	}
@@ -42,6 +43,7 @@ pub fn Classify(Name:&str) -> Option<&'static str> {
 
 /// Every requested channel name with no owner classification.
 pub fn Gaps(Requested:&[&str]) -> Vec<String> {
+
 	Requested
 		.iter()
 		.filter(|Name| Classify(Name).is_none())

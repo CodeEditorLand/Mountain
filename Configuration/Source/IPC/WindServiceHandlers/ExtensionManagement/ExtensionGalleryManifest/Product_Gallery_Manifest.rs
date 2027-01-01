@@ -5,6 +5,7 @@
 /// lives at `Sky/Public/product.json`), read through the one
 /// `ExtensionManagement::ProductDocument` owner.
 pub(super) fn Fn() -> Option<Value> {
+
 	crate::ExtensionManagement::ProductDocument::Gallery()
 }
 

@@ -7,12 +7,14 @@
 /// Returns a message naming the absent fact and the generated file it would
 /// derive when `At` is not a file.
 pub(crate) fn Fn(At:&Path, What:&str, File:&str) -> Result<(), String> {
+
 	match At.is_file() {
 		true => Ok(()),
 
 		false => {
 			Err(format!(
 				"{What} facts absent ({}); cannot derive {File}",
+
 				At.display()
 			))
 		},

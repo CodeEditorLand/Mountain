@@ -4,6 +4,7 @@
 /// session file sink.
 #[cfg(feature = "Debug")]
 pub fn Fn(Tag:&str, Message:&str) {
+
 	let Formatted = format!("[DEV:{}] {}", Tag.to_uppercase(), Message);
 
 	Hosted::BestEffort_Stderr!("{}\n", Formatted);

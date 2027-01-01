@@ -10,6 +10,7 @@ pub(crate) fn Fn(
 
 	IsEditable:bool,
 ) -> CustomEditorDocumentState {
+
 	CustomEditorDocumentState {
 		BackupIdentifier:None,
 
@@ -62,9 +63,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::{
@@ -75,6 +80,7 @@ use super::super::super::{
 		CustomEditorPhase::TypesCustomEditorPhase as CustomEditorPhase,
 	},
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

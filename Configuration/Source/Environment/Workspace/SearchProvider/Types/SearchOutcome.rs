@@ -28,6 +28,7 @@ use super::FileMatch::TypesFileMatchRowType as FileMatch;
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TypesSearchOutcomeRow {
+
 	/// The requested page of matched files.
 	pub(crate) files:Vec<FileMatch>,
 
@@ -39,6 +40,7 @@ pub(crate) struct TypesSearchOutcomeRow {
 }
 
 impl TypesSearchOutcomeRow {
+
 	/// Build the outcome from the final page and the engine-side limit state.
 	pub(crate) fn Of(
 		Files:Vec<FileMatch>,

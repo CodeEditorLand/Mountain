@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let State = KeybindingState::default();
 
 	assert_eq!(State.GetRevision(), 0);
@@ -19,7 +20,9 @@ fn Fn() {
 		State
 			.AddKeybinding(
 				"cmd.a".to_string(),
+
 				"ctrl+a".to_string(),
+
 				Some("editorFocus".to_string()),
 			)
 			.await;

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl DiagnosticsDiagnostics {
+
 	/// Clears all diagnostics.
 	pub fn ClearAll(&self) {
 		let mut Owners = Vec::new();
@@ -26,6 +27,7 @@ impl DiagnosticsDiagnostics {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl DiagnosticsDiagnostics {
+
 	/// Clears all diagnostics.
 	///
 	/// # Reactor mode

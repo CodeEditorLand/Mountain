@@ -161,16 +161,16 @@ if cert_manager.should_renew(&cert_pem) {
 
 ### Available Commands
 
-| Command                    | Description                    | Parameters         | Returns                            |
-| -------------------------- | ------------------------------ | ------------------ | ---------------------------------- |
-| `tls_initialize`           | Initialize certificate manager | None               | Status message                     |
-| `tls_get_ca_cert`          | Get CA certificate PEM         | None               | CA certificate string              |
-| `tls_get_server_cert_info` | Get server certificate info    | `hostname: String` | `CertificateInfo`                  |
-| `tls_renew_certificate`    | Force certificate renewal      | `hostname: String` | Status message                     |
+| Command                    | Description                    | Parameters         | Returns                              |
+| -------------------------- | ------------------------------ | ------------------ | ------------------------------------ |
+| `tls_initialize`           | Initialize certificate manager | None               | Status message                       |
+| `tls_get_ca_cert`          | Get CA certificate PEM         | None               | CA certificate string                |
+| `tls_get_server_cert_info` | Get server certificate info    | `hostname: String` | `CertificateInfo`                    |
+| `tls_renew_certificate`    | Force certificate renewal      | `hostname: String` | Status message                       |
 | `tls_get_all_certs`        | List all certificates          | None               | `BBTreeMap<String, CertificateInfo>` |
-| `tls_check_cert_status`    | Check renewal status           | `hostname: String` | `CertificateStatus`                |
-| `tls_generate_cert`        | Generate certificate           | `hostname: String` | `CertificateGenerationResult`      |
-| `tls_delete_cert`          | Delete certificate             | `hostname: String` | Status message                     |
+| `tls_check_cert_status`    | Check renewal status           | `hostname: String` | `CertificateStatus`                  |
+| `tls_generate_cert`        | Generate certificate           | `hostname: String` | `CertificateGenerationResult`        |
+| `tls_delete_cert`          | Delete certificate             | `hostname: String` | Status message                       |
 
 ### Usage Examples
 

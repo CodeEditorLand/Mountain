@@ -42,6 +42,7 @@ const MaxBytes:usize =
 /// Returns a string error when one frame is longer than a `u32` length header
 /// can address.
 pub fn Encode(Frames:&[Vec<u8>]) -> Result<String, String> {
+
 	let mut Bytes:Vec<u8> = Vec::new();
 
 	for Frame in Frames {
@@ -66,6 +67,7 @@ pub fn Encode(Frames:&[Vec<u8>]) -> Result<String, String> {
 /// Policy item/byte bounds, a truncated length header, a length past the end
 /// of the buffer or a zero-length frame.
 pub fn Decode(Text:&str) -> Result<Vec<Vec<u8>>, String> {
+
 	// Standard base64 rejects whitespace, so the encoded text is at most
 	// `4 * ceil(MaxBytes / 3)` bytes; reject before allocating the decoded
 	// buffer for a payload that can never fit the byte budget.

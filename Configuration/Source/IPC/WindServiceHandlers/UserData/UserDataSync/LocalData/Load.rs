@@ -2,6 +2,7 @@
 
 /// Reads the local resource entries.
 pub fn Fn() -> serde_json::Map<String, Value> {
+
 	let Store = match super::Open::Fn() {
 		Ok(Store) => Store,
 

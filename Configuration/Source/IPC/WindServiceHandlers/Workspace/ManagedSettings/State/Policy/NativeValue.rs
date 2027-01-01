@@ -18,10 +18,12 @@
 /// Read one watched definition from the OS-native policy store.
 #[cfg(target_os = "macos")]
 pub fn Fn(Key:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
+
 	for Domain in [MacOSBundle::Const, MacOSManagedPlist::Const] {
 		let Ok(Output) = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("defaults")
 				.With_Arguments(["read", Domain, Key]),
+
 			&Hosted::Process::Cancellation::New(),
 		) else {
 			continue;
@@ -42,13 +44,18 @@ pub fn Fn(Key:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
 /// Read one watched definition from the Windows policy registry.
 #[cfg(target_os = "windows")]
 pub fn Fn(Key:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
+
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("reg").With_Arguments([
 			"query",
+
 			WindowsRegistry::Const,
+
 			"/v",
+
 			Key,
 		]),
+
 		&Hosted::Process::Cancellation::New(),
 	)
 	.ok()?;
@@ -70,6 +77,7 @@ pub fn Fn(Key:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
 
 		let Some(Position) =
 			Parts.iter().position(|Part| Part.starts_with("REG_"))
+
 		else {
 			continue;
 		};
@@ -80,6 +88,7 @@ pub fn Fn(Key:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
 			("REG_DWORD", _) => {
 				if let Ok(Number) = u64::from_str_radix(
 					Data.trim().trim_start_matches("0x"),
+
 					16,
 				) {
 					return Some(json!(Number));
@@ -114,6 +123,7 @@ pub fn Fn(Key:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
 /// No native MDM policy store exists on other platforms.
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub fn Fn(Key:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
+
 	let _ = (Key, Kind);
 
 	None
@@ -125,5 +135,6 @@ use super::{
 	super::Platform::{MacOSBundle, MacOSManagedPlist, WindowsRegistry},
 	Kind,
 };
+
 #[cfg(target_os = "macos")]
 use super::ParseDefaults;

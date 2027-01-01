@@ -6,6 +6,7 @@
 /// delegated to extension sidecar processes via RPC.
 #[Rail::gated]
 pub enum TypesCommandHandler<R:Runtime + 'static> {
+
 	/// A command handled by a native, asynchronous Rust function.
 	Native(
 		/// The native handler function.
@@ -47,15 +48,21 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::DTO::Target,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
+
 use Vine::Client;
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
+
 #[Rail::when("Capability/CommandRelay")]
 use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;

@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::MirrorCustomEditorDocument: leaf
 
 impl MountainEnvironment {
+
 	/// Mirrors one document state into `ApplicationState`.
 	#[cfg(not(feature = "ReactorDiagnostics"))]
 	pub(crate) fn MirrorCustomEditorDocument(
@@ -11,6 +12,7 @@ impl MountainEnvironment {
 		if let Some(DTO) = CustomDocumentDTOOf(State) {
 			self.ApplicationState.Feature.Markers.AddOrUpdateCustomDocument(
 				CustomEditorDocumentKey(&State.ViewType, &State.Resource),
+
 				DTO,
 			);
 		}
@@ -34,6 +36,7 @@ impl MountainEnvironment {
 				.Markers
 				.AddOrUpdateCustomDocument(
 					CustomEditorDocumentKey(&State.ViewType, &State.Resource),
+
 					DTO,
 				)
 				.await;
@@ -51,9 +54,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::super::{
@@ -64,6 +71,7 @@ use super::super::super::super::{
 	},
 	Types::CustomEditorDocumentState::TypesCustomEditorDocumentState as CustomEditorDocumentState,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

@@ -15,6 +15,7 @@
 
 /// Span filter value from the compile-time `Trace` environment variable.
 pub const Const:&str = match option_env!("Trace") {
+
 	Some(Value) => Value,
 
 	None => "",

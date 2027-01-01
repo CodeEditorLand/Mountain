@@ -19,6 +19,7 @@
 
 /// Registers a command from notification parameters, logging any failure.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let CommandID = M!(Params |> Key("commandID") |> Texted |> Or("") |> Genic);
 
 	match Environment
@@ -36,9 +37,11 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] notification: registerCommand '{}' \
 				 failed: {:?}",
 				CommandID,
+
 				Error
 			)
 		},
@@ -46,6 +49,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 }
 
 use serde_json::Value;
+
 use Common::Command::{Executor, Executor::CommandExecutor as _};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

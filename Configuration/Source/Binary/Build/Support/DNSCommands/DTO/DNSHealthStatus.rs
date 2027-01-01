@@ -15,6 +15,7 @@
 /// Aggregated DNS health snapshot returned by `dns_get_health_status`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DTODNSHealthStatus {
+
 	/// Server status string, e.g. `running` or `stopped`.
 	pub server_status:String,
 

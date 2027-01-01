@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetGlobalMemento: SetGlobalMemento
 
 impl StateConfigurationState {
+
 	/// Sets all global memento storage.
 	///
 	/// Default mode replaces the entries of the shared concurrent map in
@@ -16,7 +17,9 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Global memento storage updated ({} keys)",
+
 			Count
 		);
 	}
@@ -34,7 +37,9 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Global memento storage updated ({} keys)",
+
 			Count
 		);
 	}

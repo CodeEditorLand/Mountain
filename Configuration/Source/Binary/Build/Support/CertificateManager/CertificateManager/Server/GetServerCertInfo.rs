@@ -10,6 +10,7 @@
 //! - Does not generate or renew a certificate.
 
 impl CertificateManagerCertificateManager {
+
 	/// Get information about a server certificate
 	///
 	/// # Arguments
@@ -39,4 +40,5 @@ impl CertificateManagerCertificateManager {
 }
 
 use super::super::CertificateManagerCertificateManager;
+
 use crate::Binary::Build::Support::CertificateManager::CertificateInfo::CertificateManagerCertificateInfo as CertificateInfo;

@@ -2,6 +2,7 @@
 
 /// One queued lock request.
 pub struct ContractWaiterRow {
+
 	/// The request id the window passed to `acquire`.
 	pub RequestID:String,
 

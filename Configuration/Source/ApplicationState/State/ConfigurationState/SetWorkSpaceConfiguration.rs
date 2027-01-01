@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl StateConfigurationState {
+
 	/// Sets the workspace configuration.
 	///
 	/// Default mode only: synchronous locked write. Under
@@ -16,6 +17,7 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Workspace configuration updated"
 		);
 	}
@@ -23,6 +25,7 @@ impl StateConfigurationState {
 
 #[cfg(feature = "ReactorConfiguration")]
 impl StateConfigurationState {
+
 	/// Sets the workspace configuration.
 	///
 	/// # Reactor mode
@@ -36,6 +39,7 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Workspace configuration updated"
 		);
 	}

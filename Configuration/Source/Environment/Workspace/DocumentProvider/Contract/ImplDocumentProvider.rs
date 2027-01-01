@@ -4,6 +4,7 @@
 impl Document::Provider::DocumentProviderTrait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
+
 	/// Opens a document and returns its URI.
 	async fn OpenDocument(
 		&self,
@@ -16,8 +17,11 @@ impl Document::Provider::DocumentProviderTrait
 	) -> Result<url::Url, Common::Error::Common::ErrorCommon> {
 		OpenDocument::OpenDocument::Fn(
 			self,
+
 			URIComponentsDTO,
+
 			LanguageIdentifier,
+
 			Content,
 		)
 		.await
@@ -71,11 +75,17 @@ impl Document::Provider::DocumentProviderTrait
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		ApplyChanges::ApplyDocumentChanges(
 			self,
+
 			URI,
+
 			NewVersionIdentifier,
+
 			ChangesDTOCollection,
+
 			_IsDirtyAfterChange,
+
 			_IsUndoing,
+
 			_IsRedoing,
 		)
 		.await
@@ -158,6 +168,7 @@ impl Document::Provider::DocumentProviderTrait
 }
 
 use Common::{Document, Document::Provider::DocumentProviderTrait as _};
+
 use async_trait::async_trait;
 
 use super::super::{ApplyChanges, OpenDocument, SaveOperations};

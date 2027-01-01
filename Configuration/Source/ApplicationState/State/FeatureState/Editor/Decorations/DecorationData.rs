@@ -3,6 +3,7 @@
 /// A single file/folder decoration: badge letter, tooltip, color hint.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct DecorationsDecorationDataRowType {
+
 	/// Single character badge shown in the explorer (e.g. "M" for modified).
 	pub Badge:Option<String>,
 
@@ -20,6 +21,7 @@ pub struct DecorationsDecorationDataRowType {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
+
 use serde_json::Value;
 
 use crate::dev_log;

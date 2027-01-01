@@ -78,11 +78,13 @@ pub async fn Fn<C:Command::Trait>(
 
 	Context:ExecutionContext::Struct,
 ) -> Result<Value, String> {
+
 	Decoded.Execute(Context).await
 }
 
 #[cfg(feature = "ReactorCommands")]
 impl Command::Trait for Command::File::Enum {
+
 	fn Wire_Of(&self) -> &'static str { self.wire() }
 
 	async fn Execute(
@@ -96,6 +98,7 @@ impl Command::Trait for Command::File::Enum {
 
 #[cfg(feature = "ReactorDomainCommands")]
 impl Command::Trait for Command::Domain::Enum {
+
 	fn Wire_Of(&self) -> &'static str { self.wire() }
 
 	async fn Execute(
@@ -113,6 +116,7 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 
 	Context:ExecutionContext::Struct,
 ) -> Result<Value, String> {
+
 	match Decoded {
 		Command::File::ReadFile { path } => {
 			FileReadNative::Fn(vec![Value::String(path)]).await
@@ -147,6 +151,7 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 
 			FileWriteNative::Fn(vec![
 				Resource,
+
 				Value::Array(content.into_iter().map(Value::from).collect()),
 			])
 			.await
@@ -157,6 +162,7 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 				Some(RunTime) => {
 					FileDeleteNative::Fn(
 						RunTime,
+
 						vec![Resource(&path), json!({ "recursive":recursive })],
 					)
 					.await
@@ -171,6 +177,7 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 				Some(RunTime) => {
 					FileRenameNative::Fn(
 						RunTime,
+
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -185,6 +192,7 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 				Some(RunTime) => {
 					FileRenameNative::Fn(
 						RunTime,
+
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -209,6 +217,7 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 				Some(RunTime) => {
 					FileCloneNative::Fn(
 						RunTime,
+
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -223,6 +232,7 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 				Some(RunTime) => {
 					FileCloneNative::Fn(
 						RunTime,
+
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -238,6 +248,7 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 /// `PathExtraction` returns it verbatim instead of normalising it again.
 #[cfg(feature = "ReactorCommands")]
 fn Resource(Path:&str) -> Value {
+
 	if Path.is_empty() {
 		Value::String(String::new())
 	} else {
@@ -251,6 +262,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 	Context:ExecutionContext::Struct,
 ) -> Result<Value, String> {
+
 	let CommandWire = Decoded.wire();
 
 	match Decoded {
@@ -1583,6 +1595,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 /// A typed intentional null acknowledgement with the given static reason.
 #[cfg(feature = "ReactorDomainCommands")]
 fn Ack(Reason:&'static str) -> Result<Value, String> {
+
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::DiscardReasonRow::New(Reason),
 	)
@@ -1594,13 +1607,16 @@ fn Ack(Reason:&'static str) -> Result<Value, String> {
 /// runtime and handle, so the row is detached).
 #[cfg(feature = "ReactorDomainCommands")]
 fn DebugSourceURI(Source:&Value, SessionID:&str) -> Value {
+
 	let SourceReference =
 		Source.get("sourceReference").and_then(Value::as_u64).unwrap_or(0);
 
 	if SourceReference > 0 {
 		return json!(format!(
 			"debug:sourceReference?sourceReference={}{}",
+
 			SourceReference,
+
 			(match SessionID.is_empty() {
 				true => String::new(),
 
@@ -1613,6 +1629,7 @@ fn DebugSourceURI(Source:&Value, SessionID:&str) -> Value {
 		.get("path")
 		.and_then(Value::as_str)
 		.filter(|Text| !Text.is_empty())
+
 	else {
 		return Value::Null;
 	};
@@ -1644,6 +1661,7 @@ async fn TerminalCommand(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let RunTime = RequireRuntime(Context, Wire)?;
 
 	let Handle = RequireHandle(Context, Wire)?;
@@ -1671,6 +1689,7 @@ async fn WorkspacesCommand(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let RunTime = RequireRuntime(Context, Wire)?;
 
 	let Handle = RequireHandle(Context, Wire)?;
@@ -1693,12 +1712,14 @@ async fn GitCommand(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let RunTime = RequireRuntime(Context, Wire)?;
 
 	let Handle = RequireHandle(Context, Wire)?;
 
 	Store::Foundation::Discard::Routed::Fn(
 		GitRoute(Handle, RunTime, Wire, arguments).await,
+
 		Wire,
 	)
 }
@@ -1710,6 +1731,7 @@ fn RequireRuntime(
 
 	Wire:&str,
 ) -> Result<Arc<ApplicationRunTime>, String> {
+
 	Context.RunTime().cloned().ok_or_else(|| {
 		format!("{}: requires an application runtime context", Wire)
 	})
@@ -1723,6 +1745,7 @@ fn RequireHandle(
 
 	Wire:&str,
 ) -> Result<AppHandle<Wry>, String> {
+
 	Context.ApplicationHandle().cloned().ok_or_else(|| {
 		format!("{}: requires an application handle context", Wire)
 	})
@@ -1735,8 +1758,11 @@ use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	Storage::Provider::StorageProviderTrait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Manager, Wry};
+
 use Store::Foundation::Vocabulary::IPC as Wire;
 
 use crate::{
@@ -1866,6 +1892,7 @@ use crate::{
 	},
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
+
 use super::{
 	super::{Command, ExecutionContext},
 	Detached,

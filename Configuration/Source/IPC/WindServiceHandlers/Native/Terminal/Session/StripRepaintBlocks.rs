@@ -22,6 +22,7 @@ const ShowCursor:&[u8] = b"\x1b[?25h";
 
 /// Strips self-contained ConPTY screen-repaint blocks from replay data.
 pub(crate) fn Fn(Data:&[u8]) -> Vec<u8> {
+
 	let mut Clean:Vec<u8> = Vec::with_capacity(Data.len());
 
 	let mut Index = 0usize;
@@ -57,6 +58,7 @@ pub(crate) fn Fn(Data:&[u8]) -> Vec<u8> {
 
 /// Finds the first occurrence of `Needle` in `Haystack`.
 fn FindBytes(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
+
 	if Needle.is_empty() || Haystack.len() < Needle.len() {
 		return None;
 	}
@@ -93,6 +95,7 @@ mod Tests {
 
 		assert_eq!(
 			StripRepaintBlocks(Original.as_bytes()),
+
 			Original.as_bytes()
 		);
 	}
@@ -106,6 +109,7 @@ mod Tests {
 		assert_eq!(
 			String::from_utf8(StripRepaintBlocks(Contaminated.as_bytes()))
 				.expect("utf8"),
+
 			Original
 		);
 	}
@@ -114,13 +118,16 @@ mod Tests {
 	fn MultipleBlocksPreserveContentBetweenThem() {
 		let Input = format!(
 			"before\r\n{}middle\r\n{}tail\r\n",
+
 			Repaint(1..=3),
+
 			Repaint(4..=6)
 		);
 
 		assert_eq!(
 			String::from_utf8(StripRepaintBlocks(Input.as_bytes()))
 				.expect("utf8"),
+
 			"before\r\nmiddle\r\ntail\r\n"
 		);
 	}
@@ -131,6 +138,7 @@ mod Tests {
 			StripRepaintBlocks(
 				b"before\r\n\x1b[?25l\x1b[Hpartial repaint without show"
 			),
+
 			b"before\r\n".to_vec()
 		);
 	}

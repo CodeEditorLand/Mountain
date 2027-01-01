@@ -10,6 +10,7 @@
 //! - Idempotent; removing an unknown id is a no-op.
 
 impl MountainVinegRPCServiceMountainVinegRPCService {
+
 	/// Unregisters an operation after completion.
 	/// Must be called on both success and error paths for any operation
 	/// that called RegisterOperation.
@@ -20,11 +21,14 @@ impl MountainVinegRPCServiceMountainVinegRPCService {
 
 		dev_log!(
 			"grpc",
+
 			"[MountainVinegRPCService] Unregistered operation {}",
+
 			request_id
 		);
 	}
 }
 
 use super::super::MountainVinegRPCServiceMountainVinegRPCService;
+
 use crate::dev_log;

@@ -4,6 +4,7 @@
 /// configured raw entry that produced it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ToWorkspaceFoldersFolder {
+
 	/// The resolved folder URI.
 	pub URI:Url,
 

@@ -9,6 +9,7 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Directives.Watch_Existing(Facts);
 
 	Require_Fact(Path::new(Facts), "lifecycle", File)

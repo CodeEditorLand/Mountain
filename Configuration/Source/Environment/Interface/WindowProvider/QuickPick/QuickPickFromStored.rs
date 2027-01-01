@@ -28,8 +28,10 @@ pub(crate) fn Fn(
 
 	Stored:&Value,
 ) -> Window::DTO::Session::QuickPickSession::SessionQuickPickSession {
+
 	Window::DTO::Session::QuickPickSession::SessionQuickPickSession {
 		ID:Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
+
 			as u32,
 
 		Items:Stored
@@ -187,11 +189,17 @@ mod Tests {
 	fn MalformedLiveControllerFieldsYieldNone() {
 		for Bad in [
 			serde_json::json!("2,5"),
+
 			serde_json::json!([2]),
+
 			serde_json::json!([2, 5, 7]),
+
 			serde_json::json!([-1, 5]),
+
 			serde_json::json!([2, 5.5]),
+
 			serde_json::json!([2, 4294967296u64]),
+
 			serde_json::json!(null),
 		] {
 			let Description = Bad.to_string();
@@ -199,24 +207,31 @@ mod Tests {
 			assert_eq!(
 				QuickPickFromStored(
 					1,
+
 					&serde_json::json!({"valueSelection": Bad})
 				)
 				.ValueSelection,
+
 				None,
+
 				"expected None for valueSelection {Description}"
 			);
 		}
 
 		for Bad in [
 			serde_json::json!("yes"),
+
 			serde_json::json!(1),
+
 			serde_json::json!(null),
 		] {
 			let Description = Bad.to_string();
 
 			assert_eq!(
 				QuickPickFromStored(1, &serde_json::json!({"busy": Bad})).Busy,
+
 				None,
+
 				"expected None for busy {Description}"
 			);
 		}
@@ -230,9 +245,13 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use super::super::{

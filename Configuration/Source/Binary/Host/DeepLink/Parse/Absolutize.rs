@@ -24,6 +24,7 @@
 
 /// Converts relative path arguments to absolute paths before forwarding.
 pub fn Fn(Args:&[OsString]) -> Vec<String> {
+
 	let CWD = std::env::current_dir().ok();
 
 	let mut Out:Vec<String> = Vec::new();
@@ -78,6 +79,7 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 		if Text.len() > 2 && Text.starts_with("-F") && !Text.starts_with("--") {
 			Out.push(format!(
 				"-F{}",
+
 				AbsolutizeValue::Fn(&Text[2..], CWD.as_deref())
 			));
 
@@ -86,7 +88,9 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 
 		if Text.starts_with('-') {
 			if Text.starts_with("--")
+
 				&& let Some((Flag, Value)) = Text.split_once('=')
+
 			{
 				let Absolutized = match crate::CLI::FlagValue::PathMode(Flag) {
 					crate::CLI::FlagValue::CLIFlagPathEnum::Path => {

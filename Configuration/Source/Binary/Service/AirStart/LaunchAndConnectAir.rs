@@ -35,6 +35,7 @@ pub(super) async fn Fn(
 
 	_Environment:Arc<MountainEnvironment>,
 ) -> Result<(), String> {
+
 	dev_log!("grpc", "[AirStart] Resolving Air sidecar binary path...");
 
 	// Air builds into its own per-element Target dir
@@ -100,6 +101,7 @@ pub(super) async fn Fn(
 	let BinaryPath = M!(Take_Some_Or(BinaryPath, P, {
 		dev_log!(
 			"grpc",
+
 			"warn: [AirStart] Air binary not found in resources or \
 			 target/debug; running without Air"
 		);
@@ -109,7 +111,9 @@ pub(super) async fn Fn(
 
 	dev_log!(
 		"grpc",
+
 		"[AirStart] Spawning Air binary at: {}",
+
 		BinaryPath.display()
 	);
 
@@ -123,12 +127,16 @@ pub(super) async fn Fn(
 	Command.Environment = vec![
 		(
 			"VINE_AUTH_TOKEN".to_string(),
+
 			Vine::Security::Token::SessionToken::Fn().to_string(),
 		),
+
 		(
 			"AIR_GRPC_ADDRESS".to_string(),
+
 			Vine::Policy::Endpoint::AirAddress::Const.to_string(),
 		),
+
 		// The Air daemon is a separate binary: its `ReactorIndexing`
 		// feature compiles both paths and this runtime gate selects the
 		// single-owner actor. Mountain's ReactorBackend plan is the
@@ -136,18 +144,23 @@ pub(super) async fn Fn(
 		// when a previously built Air binary carries the feature.
 		(
 			"LAND_REACTOR_INDEXING".to_string(),
+
 			(if cfg!(feature = "ReactorBackend") { "1" } else { "0" })
 				.to_string(),
 		),
+
 		// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
 		// `AIR_` + `grpc.bind_address`); `AirgRPCAddress` above is kept
 		// for the AirClient-side convention.
 		(
 			"AIR_GRPC_BIND_ADDRESS".to_string(),
+
 			Vine::Policy::Endpoint::AirAddress::Const.to_string(),
 		),
+
 		(
 			"AIR_LOG_DIR".to_string(),
+
 			Hosted::Environment::Read::String("AIR_LOG_DIR").unwrap_or_else(
 				|| format!("{}/air-log", Common::Probe::Scratch::Tmp::Const),
 			),
@@ -172,6 +185,7 @@ pub(super) async fn Fn(
 					if Lease_Attached {
 						dev_log!(
 							"grpc",
+
 							"[AirStart] Air PID {} is owned by the shared \
 							 process lease",
 							PID
@@ -180,7 +194,9 @@ pub(super) async fn Fn(
 
 					dev_log!(
 						"grpc",
+
 						"[AirStart] Air spawned successfully (pid={})",
+
 						PID
 					);
 				},
@@ -188,9 +204,11 @@ pub(super) async fn Fn(
 				Supervisor_Event::Lease_Failed { PID, Message, .. } => {
 					dev_log!(
 						"grpc",
+
 						"warn: [AirStart] failed to attach a kill-on-close \
 						 lease to Air PID {}: {}",
 						PID,
+
 						Message
 					);
 				},
@@ -198,8 +216,11 @@ pub(super) async fn Fn(
 				Supervisor_Event::Log(Record) => {
 					dev_log!(
 						"grpc",
+
 						"[Air {}] {}",
+
 						Record.Stream.Label(),
+
 						Record.Line
 					);
 				},
@@ -207,8 +228,11 @@ pub(super) async fn Fn(
 				Supervisor_Event::Exited { Status, ExitCode, .. } => {
 					dev_log!(
 						"grpc",
+
 						"[AirStart] Air exited (status={:?}, code={:?})",
+
 						Status,
+
 						ExitCode
 					);
 				},
@@ -216,7 +240,9 @@ pub(super) async fn Fn(
 				Supervisor_Event::Failed { Message, .. } => {
 					dev_log!(
 						"grpc",
+
 						"warn: [AirStart] Air wait error: {}",
+
 						Message
 					);
 				},
@@ -233,6 +259,7 @@ pub(super) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"grpc",
+
 					"warn: [AirStart] Failed to spawn Air ({}); running \
 					 without Air",
 					Error
@@ -256,6 +283,7 @@ pub(super) async fn Fn(
 
 	match Vine::Client::Connection::ConnectToSideCar::Fn(
 		"air-main".to_string().clone(),
+
 		Address.clone(),
 	)
 	.await
@@ -263,7 +291,9 @@ pub(super) async fn Fn(
 		Ok(()) => {
 			dev_log!(
 				"grpc",
+
 				"[AirStart] Air gRPC connection established at {}",
+
 				Address
 			);
 		},
@@ -271,6 +301,7 @@ pub(super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"grpc",
+
 				"warn: [AirStart] Air spawned but gRPC connect failed ({}); \
 				 workbench continues in degraded mode",
 				Error

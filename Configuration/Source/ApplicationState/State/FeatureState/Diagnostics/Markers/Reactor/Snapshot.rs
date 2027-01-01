@@ -9,6 +9,7 @@
 /// Immutable marker state snapshot.
 #[derive(Clone)]
 pub struct Snapshot {
+
 	/// Active custom documents organized by ID.
 	pub ActiveCustomDocuments:BBTreeMap<String, Arc<CustomDocumentStateDTO>>,
 

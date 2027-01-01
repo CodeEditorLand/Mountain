@@ -12,6 +12,7 @@
 /// Returns an error naming the waiting artefacts when a claim is not ready;
 /// an absent store skips the check.
 pub(crate) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
+
 	if !::Generator::Fact::Legacy::Fn() {
 		println!("cargo:warning=store legacy disabled; claim check skipped");
 

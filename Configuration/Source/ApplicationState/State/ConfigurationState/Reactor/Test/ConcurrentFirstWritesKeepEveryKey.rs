@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -39,14 +40,18 @@ fn Fn() {
 
 		assert_eq!(
 			Scope.len(),
+
 			32,
+
 			"every concurrent first write must survive: {Global}"
 		);
 
 		for Index in 0..32 {
 			assert_eq!(
 				Scope.get(&format!("key{Index}")),
+
 				Some(&json!(Index)),
+
 				"missing key{Index}: {Global}"
 			);
 		}

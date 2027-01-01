@@ -3,8 +3,10 @@
 /// Nested `{buffer}` wrappers unwrap recursively.
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		ExtractBytes(&json!({ "buffer": { "buffer": [104, 105] } })),
+
 		Some(vec![104, 105])
 	);
 }

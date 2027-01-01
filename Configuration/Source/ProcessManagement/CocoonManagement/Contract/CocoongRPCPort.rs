@@ -16,6 +16,7 @@
 /// code.
 pub(crate) const Const:u16 = Port::Fn(
 	option_env!("NetworkCocoonPort"),
+
 	Vine::Policy::Endpoint::CocoonPort::Const,
 );
 

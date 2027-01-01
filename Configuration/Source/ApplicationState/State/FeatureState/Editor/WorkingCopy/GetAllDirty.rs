@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::GetAllDirty: GetAllDirty
 
 impl EditorWorkingCopy {
+
 	/// Return all URIs with unsaved changes.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn GetAllDirty(&self) -> Vec<String> {

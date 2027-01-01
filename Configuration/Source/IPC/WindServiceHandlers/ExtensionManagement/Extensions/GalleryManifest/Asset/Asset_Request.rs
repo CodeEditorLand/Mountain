@@ -9,16 +9,19 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Method:&str,
 ) -> Result<(String, String, String), String> {
+
 	let Identifier = super::Asset_Identifier::Fn(Arguments, Method)?;
 
 	if let Some(First) = Arguments.first().filter(|First| First.is_object()) {
 		return Ok((
 			Identifier,
+
 			First
 				.get("version")
 				.and_then(Value::as_str)
 				.unwrap_or("")
 				.to_string(),
+
 			First
 				.get("path")
 				.or_else(|| First.get("assetPath"))
@@ -45,6 +48,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Ok((
 		Identifier,
+
 		match Arguments.len() {
 			3 => {
 				Arguments
@@ -56,6 +60,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 			_ => String::new(),
 		},
+
 		Path,
 	))
 }

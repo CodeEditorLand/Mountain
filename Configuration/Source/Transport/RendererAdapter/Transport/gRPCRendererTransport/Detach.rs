@@ -11,6 +11,7 @@
 
 #[cfg(feature = "RouteCocoon")]
 impl TransportgRPCRendererTransport {
+
 	/// Detaches the emitter; `Emit` refuses again until a stream attaches.
 	pub fn Detach(&self) { *self.Attached.write() = None; }
 }

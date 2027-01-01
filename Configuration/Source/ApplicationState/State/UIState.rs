@@ -55,6 +55,7 @@
 /// User interface request state containing pending UI interactions.
 #[derive(Clone)]
 pub struct StateUIState {
+
 	/// Pending user interface request organized by request ID.
 	/// Each request has a oneshot sender for sending the response back.
 	#[cfg(not(feature = "ReactorUIState"))]
@@ -62,11 +63,16 @@ pub struct StateUIState {
 		Mutex<
 			bbtree::unsync::BBTreeMap<
 				String,
+
 				tokio::sync::oneshot::Sender<
 					Result<serde_json::Value, Error_Common::ErrorCommon>,
+
 				>,
+
 			>,
+
 		>,
+
 	>,
 
 	/// Pending user interface request organized by request ID.
@@ -104,6 +110,7 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorUIState"))]
 use Common::Error::Common as Error_Common;
 

@@ -32,6 +32,7 @@
 /// What one parsed `Open` verb asks the editor to open and configure.
 #[derive(Debug, Clone, Default)]
 pub struct CLILaunchOutcomeRow {
+
 	/// Folders passed with `--Folder`; empty when none were given.
 	pub Folder:Vec<std::path::PathBuf>,
 
@@ -111,6 +112,7 @@ pub struct CLILaunchOutcomeRow {
 /// What one parsed `Extension` verb asks the headless manager to do.
 #[derive(Debug, Clone, Default)]
 pub struct CLIExtensionOutcomeRow {
+
 	/// Extension specs installed from `publisher.name[@version]` or `.vsix`.
 	pub InstallExtension:Vec<String>,
 
@@ -145,6 +147,7 @@ pub struct CLIExtensionOutcomeRow {
 /// What one parsed verb asks the process to do.
 #[derive(Debug, Clone)]
 pub enum RunOutcomeEnum {
+
 	/// Launch or reuse the editor with these folders, targets and overrides.
 	Launch(CLILaunchOutcomeRow),
 

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Records an active debug session. Replaces any prior entry under the
 	/// same `SessionID` (defensive: shouldn't happen since IDs are uuids).
 	pub fn RegisterDebugSession(
@@ -23,6 +24,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Records an active debug session. Replaces any prior entry under the
 	/// same `SessionID` (defensive: shouldn't happen since IDs are uuids).
 	pub async fn RegisterDebugSession(

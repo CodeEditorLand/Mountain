@@ -2,6 +2,7 @@
 
 /// The machine registry as the workbench reads it.
 pub fn Fn() -> Value {
+
 	let Guard = super::Shared::Fn().lock();
 
 	json!(Guard
@@ -9,8 +10,8 @@ pub fn Fn() -> Value {
 		.iter()
 		.map(|Machine| json!({
 			"id": Machine.Id,
-			"name": Machine.Name,
 			"isCurrent": Machine.IsCurrent,
+			"name": Machine.Name,
 		}))
 		.collect::<Vec<_>>())
 }

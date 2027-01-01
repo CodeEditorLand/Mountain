@@ -35,6 +35,7 @@ pub fn XML_Escape(Value:&str) -> String { Hosted::Escape::XML::Fn(Value) }
 
 /// Whether `Value` is a valid RFC 3986 URI scheme name.
 fn Is_Scheme(Value:&str) -> bool {
+
 	let mut Chars = Value.chars();
 
 	match Chars.next() {
@@ -50,6 +51,7 @@ fn Is_Scheme(Value:&str) -> bool {
 
 /// Lowercases, validates and deduplicates `Schemes`.
 fn Normalized_Schemes(Schemes:&[String]) -> Vec<String> {
+
 	let mut Normalized:Vec<String> = Vec::new();
 
 	for Scheme in Schemes {
@@ -65,6 +67,7 @@ fn Normalized_Schemes(Schemes:&[String]) -> Vec<String> {
 
 /// Builds the `CFBundleURLTypes` plist fragment for `Schemes`.
 pub fn URL_Types(Schemes:&[String]) -> String {
+
 	let Schemes = Normalized_Schemes(Schemes);
 
 	if Schemes.is_empty() {
@@ -90,6 +93,7 @@ pub fn URL_Types(Schemes:&[String]) -> String {
 
 /// Inserts the `CFBundleURLTypes` fragment into an existing XML plist.
 pub fn Merge_Into(Plist:&str, Schemes:&[String]) -> Result<String, String> {
+
 	let Fragment = URL_Types(Schemes);
 
 	if Fragment.is_empty() || Plist.contains("<key>CFBundleURLTypes</key>") {
@@ -123,6 +127,7 @@ pub fn Merge_Into(Plist:&str, Schemes:&[String]) -> Result<String, String> {
 
 /// `CFBundleURLTypes` fragment for the configured deep-link schemes.
 pub fn Configured() -> String {
+
 	URL_Types(&crate::Binary::Host::DeepLink::Register::Schemes::Fn())
 }
 
@@ -185,9 +190,13 @@ mod Test {
 	fn URL_Types_Skips_Invalid_Schemes() {
 		let Fragment = URL_Types(&Schemes(&[
 			"land",
+
 			"1bad",
+
 			"has space",
+
 			"bad/scheme",
+
 			"",
 		]));
 
@@ -226,6 +235,7 @@ mod Test {
 
 		assert_eq!(
 			Merge_Into(&Merged, &Schemes(&["land", "fiddee"])).unwrap(),
+
 			Merged
 		);
 	}

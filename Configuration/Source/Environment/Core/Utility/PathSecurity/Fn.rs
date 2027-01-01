@@ -31,13 +31,16 @@ pub fn Fn(
 
 	PathToCheck:&Path,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	// Per-call verification line is one of the highest-volume tags
 	// (~15k hits per long session). The failure path below logs its own
 	// line; the success path is auditable from IPC-side request logs.
 	// Keep under `vfs-verbose` for deep debugging only.
 	dev_log!(
 		"vfs-verbose",
+
 		"[EnvironmentSecurity] Verifying path: {}",
+
 		PathToCheck.display()
 	);
 
@@ -131,8 +134,11 @@ pub fn Fn(
 
 		// Try both canonical-canonical AND raw-raw - either match wins.
 		PathToCheck.starts_with(&FolderPath)
+
 			|| PathToCheck.starts_with(&CanonicalFolderPath)
+
 			|| CanonicalPathToCheck.starts_with(&FolderPath)
+
 			|| CanonicalPathToCheck.starts_with(&CanonicalFolderPath)
 	}) {
 		Ok(())
@@ -153,9 +159,13 @@ pub fn Fn(
 
 		dev_log!(
 			"vfs",
+
 			"[PathSecurity] reject path={} canonical={} folders=[{}]",
+
 			PathToCheck.display(),
+
 			CanonicalPathToCheck.display(),
+
 			FolderPaths.join(", ")
 		);
 
@@ -175,4 +185,5 @@ use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };
+
 use super::IsTrustedSystemPath;

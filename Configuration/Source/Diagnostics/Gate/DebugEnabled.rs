@@ -7,8 +7,10 @@
 /// unset `RUST_LOG` in a debug build.
 #[cfg(feature = "Debug")]
 pub fn Fn(Tag:&str) -> bool {
+
 	if !crate::Generated_FeatureCore::Runtime::Feature::Debug
 		|| !cfg!(debug_assertions)
+
 	{
 		return false;
 	}
@@ -16,6 +18,7 @@ pub fn Fn(Tag:&str) -> bool {
 	if super::EnvTruthy::Fn(
 		Common::Probe::Diagnostics::Trace::Variable_DebugLog::Const,
 	) || super::TraceTagEnabled::Fn(Tag)
+
 	{
 		return true;
 	}
@@ -24,6 +27,7 @@ pub fn Fn(Tag:&str) -> bool {
 		Common::Probe::Diagnostics::Preview::Variable_RUST_LOG::Const,
 	)
 	.and_then(|Value| Value.parse::<log::LevelFilter>().ok())
+
 	{
 		Some(Level) => {
 			matches!(Level, log::LevelFilter::Trace | log::LevelFilter::Debug)

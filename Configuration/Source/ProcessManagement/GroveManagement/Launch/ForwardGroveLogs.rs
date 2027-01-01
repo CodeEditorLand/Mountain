@@ -4,10 +4,12 @@ use crate::Hosted::Platform::Process::Supervisor::Supervisor_Log_Record;
 
 /// Log forwarder for Grove stdout/stderr classification.
 pub struct LaunchForwardGroveLogs {
+
     // Pattern matching for Grove log classification
 }
 
 impl LaunchForwardGroveLogs {
+
     pub fn New() -> Self {
         Self {}
     }

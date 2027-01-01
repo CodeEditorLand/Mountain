@@ -15,6 +15,7 @@
 /// client cannot be built, the download fails or its body is unreadable, or
 /// the write fails.
 pub async fn Fn(Name:&str, URL:&str) -> Result<PathBuf, String> {
+
 	let SafeName = Name.rsplit('/').next().unwrap_or(Name).replace(' ', "-");
 
 	let Directory = super::Cache_Directory::Fn();
@@ -22,6 +23,7 @@ pub async fn Fn(Name:&str, URL:&str) -> Result<PathBuf, String> {
 	tokio::fs::create_dir_all(&Directory).await.map_err(|Error| {
 		format!(
 			"update: cache directory {} unavailable: {Error}",
+
 			Directory.display()
 		)
 	})?;
@@ -45,6 +47,7 @@ pub async fn Fn(Name:&str, URL:&str) -> Result<PathBuf, String> {
 	if !Response.status().is_success() {
 		return Err(format!(
 			"update: asset download answered {}",
+
 			Response.status()
 		));
 	}
@@ -62,6 +65,7 @@ pub async fn Fn(Name:&str, URL:&str) -> Result<PathBuf, String> {
 
 		return Err(format!(
 			"update: writing {} failed: {Error}",
+
 			Target.display()
 		));
 	}
@@ -71,6 +75,7 @@ pub async fn Fn(Name:&str, URL:&str) -> Result<PathBuf, String> {
 
 		return Err(format!(
 			"update: committing {} failed: {Error}",
+
 			Target.display()
 		));
 	}

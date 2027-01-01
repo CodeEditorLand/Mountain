@@ -24,6 +24,7 @@ use super::Codecs;
 /// Deterministic counts over one codec collection.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Summary {
+
 	/// Number of method codecs.
 	pub codecs:usize,
 
@@ -44,6 +45,7 @@ pub struct Summary {
 }
 
 impl Summary {
+
 	/// Count a codec collection.
 	pub fn Build(Codecs:&Codecs) -> Self {
 		let mut Params = 0usize;
@@ -89,10 +91,15 @@ impl Summary {
 	pub fn lines(&self) -> Vec<String> {
 		vec![
 			format!("codecs={}", self.codecs),
+
 			format!("descriptor_codecs={}", self.descriptor_codecs),
+
 			format!("named_refs={}", self.named_refs),
+
 			format!("params={}", self.params),
+
 			format!("returns={}", self.returns),
+
 			format!("unknown_shapes={}", self.unknown_shapes),
 		]
 	}

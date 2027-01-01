@@ -18,6 +18,7 @@
 /// Wind desktop configuration payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WindServiceAdaptersWindDesktopConfiguration {
+
 	/// Window identifier.
 	pub window_id:u32,
 

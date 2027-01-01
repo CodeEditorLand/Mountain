@@ -2,6 +2,7 @@
 
 /// Dispatches one `watcher:*` command, or `None` when unknown.
 pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+
 	match Command {
 		"watcher:setVerboseLogging" => {
 			let Enabled =

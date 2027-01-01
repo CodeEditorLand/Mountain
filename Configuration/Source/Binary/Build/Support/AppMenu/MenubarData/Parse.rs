@@ -21,6 +21,7 @@
 
 /// Parses one `IMenubarData` JSON payload.
 pub fn Fn(Payload:&Value) -> Result<MenubarData, String> {
+
 	let Object = Payload
 		.as_object()
 		.ok_or_else(|| String::from("menubar:updateMenubar: menu data must be an object"))?;
@@ -72,11 +73,13 @@ pub fn Fn(Payload:&Value) -> Result<MenubarData, String> {
 /// Used by the persistent cache restore, where a stale or corrupted stored
 /// template is reported as a restore refusal instead of a malformed wire.
 pub fn Labeled(Label:&str, Payload:&Value) -> Result<MenubarData, String> {
+
 	Fn(Payload).map_err(|Message| Message.replacen("menubar:updateMenubar", Label, 1))
 }
 
 /// Parses one `{ items }` menu row.
 fn Parse_Menu(Menu_ID:&str, Raw:&Value) -> Result<MenubarMenu, String> {
+
 	let Items = Raw
 		.get("items")
 		.and_then(Value::as_array)
@@ -97,6 +100,7 @@ fn Parse_Menu(Menu_ID:&str, Raw:&Value) -> Result<MenubarMenu, String> {
 
 /// Parses one item with upstream's type-guard order.
 fn Parse_Item(Menu_ID:&str, Raw:&Value) -> Result<MenubarItem, String> {
+
 	let Object = Raw.as_object().ok_or_else(|| {
 		format!("menubar:updateMenubar: menu `{Menu_ID}` item must be an object")
 	})?;
@@ -172,6 +176,7 @@ fn Parse_Item(Menu_ID:&str, Raw:&Value) -> Result<MenubarItem, String> {
 
 /// Parses one keybinding entry; a null entry is absent.
 fn Parse_Keybinding(Command_ID:&str, Raw:&Value) -> Result<Option<MenubarKeybinding>, String> {
+
 	if Raw.is_null() {
 		return Ok(None);
 	}

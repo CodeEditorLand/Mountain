@@ -9,6 +9,7 @@
 /// scanned source file is unreadable or the silent-null scan refuses it.
 #[cfg(feature = "Surface_Generated")]
 pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
+
 	let Configuration = MountainRoot.join("Configuration");
 
 	let mut Summary = BoundarySummaryRow::default();
@@ -38,6 +39,7 @@ pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
 	for Path in Files.iter() {
 		if std::fs::canonicalize(Path).ok().is_some_and(|Item| {
 			Some(&Item) == Own.as_ref()
+
 				|| Own_Directory
 					.as_ref()
 					.is_some_and(|Directory| Item.starts_with(Directory))
@@ -72,10 +74,12 @@ pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
 			.ok()
 			.and_then(|Rest| Rest.to_str())
 			.is_some_and(|Rest| Rest.starts_with("Source"))
+
 		{
 			for (Line, Text) in super::Scan::Facades_Of::Fn(&Text) {
 				if let Some(Root) =
 					Common::Boundary::Rule::FacadeRoot::Fn(&Text)
+
 				{
 					if Common::Boundary::Rule::FacadeAllowed::Fn(
 						&Relative, &Root,
@@ -131,5 +135,6 @@ pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
 use std::path::{Path, PathBuf};
 
 use crate::Boundary::Summary::BoundarySummaryRow;
+
 #[cfg(feature = "Surface_Generated")]
 use crate::RPC::Gate;

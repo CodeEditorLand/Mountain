@@ -7,6 +7,7 @@ pub(crate) fn Fn(
 
 	Steps:&mut Vec<Step::ModelStepRow>,
 ) -> Result<(), Vec<String>> {
+
 	for Each in Statements {
 		match Each {
 			syn::Stmt::Macro(Value) => {
@@ -30,6 +31,7 @@ pub(crate) fn Fn(
 					Err(Each) => {
 						return Err(vec![format!(
 							"`{}` body: {Each}",
+
 							if Declining { "TryDeclining!" } else { "Try!" }
 						)]);
 					},
@@ -46,4 +48,5 @@ pub(crate) fn Fn(
 }
 
 use crate::Track::Model::Step;
+
 use super::CollectExpr::Fn as CollectExpr;

@@ -1,4 +1,5 @@
 impl PerformanceMetricsThroughputMetrics {
+
 	/// Count one sent message of `Bytes` bytes.
 	pub fn RecordSent(&mut self, Bytes:u64) {
 		self.MessagesSent += 1;

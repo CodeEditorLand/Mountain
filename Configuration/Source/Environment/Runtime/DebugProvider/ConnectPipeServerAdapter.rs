@@ -36,6 +36,7 @@ pub(crate) async fn Fn(
 
 	TargetSideCar:&str,
 ) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Error_Common::ErrorCommon> {
+
 	// Connect to an already-running debug adapter over a Unix
 	// domain socket (macOS/Linux) or named pipe (Windows). The
 	// descriptor shape is `{ type: "pipeServer", path }`.
@@ -50,9 +51,11 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] Connecting to debug adapter pipe at '{}' (session \
 		 '{}')",
 		PipePath,
+
 		SessionID
 	);
 
@@ -85,6 +88,7 @@ pub(crate) async fn Fn(
 					Error_Common::ErrorCommon::IPCError {
 						Description:format!(
 							"Failed to open named pipe '{}' for session {}: {}",
+
 							PipePath, SessionID, Error
 						),
 					}
@@ -107,9 +111,11 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"exthost",
+
 						"warn: [DebugAdapter/pipe] write failed for session \
 						 {}: {}",
 						PipeWriterSessionID,
+
 						Error
 					);
 
@@ -155,9 +161,11 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"exthost",
+
 							"warn: [DebugAdapter/pipe] read failed for \
 							 session {}: {}",
 							PipeReaderSessionID,
+
 							Error
 						);
 
@@ -197,9 +205,11 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"exthost",
+
 						"warn: [DebugAdapter/pipe] body read failed for \
 						 session {}: {}",
 						PipeReaderSessionID,
+
 						Error
 					);
 
@@ -214,6 +224,7 @@ pub(crate) async fn Fn(
 
 			if let Err(Error) = PipeReaderHandle.emit(
 				"sky://debug/dap-message",
+
 				json!({
 					"message": Parsed,
 					"sessionId": PipeReaderSessionID,
@@ -222,9 +233,11 @@ pub(crate) async fn Fn(
 			) {
 				dev_log!(
 					"exthost",
+
 					"warn: [DebugAdapter/pipe] dap-message emit failed for \
 					 session {}: {}",
 					PipeReaderSessionID,
+
 					Error
 				);
 			}
@@ -234,6 +247,7 @@ pub(crate) async fn Fn(
 
 				if let Err(Error) = PipeReaderHandle.emit(
 					"sky://debug/consoleAppend",
+
 					json!({
 						"category": OutputBody
 					.and_then(|Body| Body.get("category"))
@@ -248,9 +262,11 @@ pub(crate) async fn Fn(
 				) {
 					dev_log!(
 						"exthost",
+
 						"warn: [DebugAdapter/pipe] consoleAppend emit failed \
 						 for session {}: {}",
 						PipeReaderSessionID,
+
 						Error
 					);
 				}
@@ -261,7 +277,9 @@ pub(crate) async fn Fn(
 			// recorded for pipe adapters too.
 			ObserveDAPMessage(
 				&PipeReaderEnvironment,
+
 				&PipeReaderSessionID,
+
 				&Parsed,
 			)
 			.await;
@@ -269,8 +287,11 @@ pub(crate) async fn Fn(
 
 		HandleAdapterExit(
 			&PipeReaderState,
+
 			&PipeReaderHandle,
+
 			PipeReaderIPC,
+
 			&PipeReaderSessionID,
 		)
 		.await;
@@ -280,8 +301,11 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] Connected to pipe adapter at '{}' for session '{}'",
+
 		PipePath,
+
 		SessionID
 	);
 
@@ -294,7 +318,9 @@ use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{

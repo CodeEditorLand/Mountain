@@ -17,6 +17,7 @@
 //!   host are never returned to the next session.
 
 impl ExtensionStateProviderRegistrationRow {
+
 	/// Removes every registered language provider.
 	///
 	/// Default mode only: synchronous in-place removal of every handle.
@@ -44,6 +45,7 @@ impl ExtensionStateProviderRegistrationRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ProviderRegistration] Cleared {} providers for a fresh \
 			 extension-host session",
 			Removed
@@ -69,6 +71,7 @@ impl ExtensionStateProviderRegistrationRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ProviderRegistration] Cleared {} providers for a fresh \
 			 extension-host session",
 			Removed

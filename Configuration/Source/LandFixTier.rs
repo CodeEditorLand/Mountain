@@ -49,6 +49,7 @@ pub const Baked: Hosted::Environment::Baked::Snapshot =
 /// wins over the selected profile/baked value, so a shell `export TierX=Node`
 /// at launch still overrides without a rebuild.
 pub fn LogResolvedTiers() {
+
 	for Row in crate::Generated_FeatureCore::CAPABILITIES {
 		let Resolved =
 			crate::Generated_FeatureCore::Runtime::Capability::Resolve(
@@ -114,13 +115,16 @@ mod Test {
 
 			assert_eq!(
 				Row.Scope,
+
 				Hosted::Environment::Registry::Scope::Baked,
+
 				"{Key} must be a Scope::Baked registry row"
 			);
 		}
 
 		assert!(
 			!Baked.Rows().iter().any(|(Key, _)| Key.starts_with("Product")),
+
 			"product identity must not be baked into the snapshot"
 		);
 	}

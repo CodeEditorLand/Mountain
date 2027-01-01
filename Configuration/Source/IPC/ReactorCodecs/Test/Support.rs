@@ -18,19 +18,25 @@
 
 
 use Reactor::Codec::Shape;
+
 use serde_json::{Map, Number, Value, json};
 
 use super::super::MethodCodec;
 
 /// Build one JSON value satisfying `Shape`.
 pub fn Sample(Shape:&Shape) -> Option<Value> {
+
 	match Shape {
 		Shape::Any
 		| Shape::Unknown
 		| Shape::UnknownNamed(_)
+
 		| Shape::Function(..)
+
 		| Shape::Thenable(_)
+
 		| Shape::Promise(_)
+
 		| Shape::Disposable => Some(Value::Null),
 
 		Shape::Never => None,
@@ -105,9 +111,13 @@ pub fn Sample(Shape:&Shape) -> Option<Value> {
 					Shape::Any
 					| Shape::Unknown
 					| Shape::UnknownNamed(_)
+
 					| Shape::Function(..)
+
 					| Shape::Thenable(_)
+
 					| Shape::Promise(_)
+
 					| Shape::Disposable => {},
 
 					Other_Shape => {
@@ -123,6 +133,7 @@ pub fn Sample(Shape:&Shape) -> Option<Value> {
 			};
 
 			if Members.iter().all(|Member| Member.Validate(&Candidate).is_ok())
+
 			{
 				Some(Candidate)
 			} else {
@@ -155,6 +166,7 @@ pub fn Sample(Shape:&Shape) -> Option<Value> {
 
 /// Build positional arguments that satisfy `Method`.
 pub fn Valid_Args(Method:&MethodCodec) -> Option<Vec<Value>> {
+
 	let mut Args:Vec<Value> = Vec::new();
 
 	for Param in &Method.params {
@@ -170,6 +182,7 @@ pub fn Valid_Args(Method:&MethodCodec) -> Option<Vec<Value>> {
 
 /// Build named arguments that satisfy `Method` (rest parameters omitted).
 pub fn Valid_Named_Args(Method:&MethodCodec) -> Option<Map<String, Value>> {
+
 	let mut Args:Map<String, Value> = Map::new();
 
 	for Param in &Method.params {
@@ -185,6 +198,7 @@ pub fn Valid_Named_Args(Method:&MethodCodec) -> Option<Map<String, Value>> {
 
 /// Sorted `(name, optional, rest)` summary of a method's parameters.
 pub fn Param_Names(Method:&MethodCodec) -> BBTreeMap<String, (bool, bool)> {
+
 	Method
 		.params
 		.iter()
@@ -194,6 +208,7 @@ pub fn Param_Names(Method:&MethodCodec) -> BBTreeMap<String, (bool, bool)> {
 
 /// Build a JSON object map from `(key, value)` pairs.
 pub fn Named_Args(Pairs:&[(&str, Value)]) -> Map<String, Value> {
+
 	let mut Map:Map<String, Value> = Map::new();
 
 	for (Key, Value) in Pairs {

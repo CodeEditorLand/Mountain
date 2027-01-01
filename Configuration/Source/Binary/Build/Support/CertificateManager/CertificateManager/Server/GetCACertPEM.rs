@@ -10,6 +10,7 @@
 //! - Never exposes the CA private key.
 
 impl CertificateManagerCertificateManager {
+
 	/// Get the CA certificate in PEM format
 	///
 	/// This can be used to install the CA in the system trust store

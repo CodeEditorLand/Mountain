@@ -11,6 +11,7 @@
 
 /// Shows, unminimizes and focuses the `main` window when present.
 pub(super) fn Fn(AppHandle:&tauri::AppHandle) {
+
 	if let Some(Window) = AppHandle.get_webview_window("main") {
 		let _ = Window.show();
 

@@ -1,8 +1,10 @@
 impl ServiceInfoServiceRegistryRow {
+
 	/// Build an empty registry with the given discovery interval.
 	pub fn new(DiscoveryInterval:Duration) -> Self {
 		Self::With_Clock(
 			DiscoveryInterval,
+
 			Arc::new(Hosted::Time::System_Clock::New()),
 		)
 	}

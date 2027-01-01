@@ -16,6 +16,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Options:&Query_Options::OptionsQuery_Options,
 ) -> Option<Value> {
+
 	if !Options.Active() {
 		return Some(Body);
 	}
@@ -53,6 +54,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	Candidates.sort_by(|Left, Right| {
 		Hosted::ExtensionCompatibility::Compare_Version(
 			&Right.Version,
+
 			&Left.Version,
 		)
 	});
@@ -64,8 +66,11 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 		if let Some(Next) = Fetch_Version_Body::Fn(
 			Publisher,
+
 			Name,
+
 			&Candidate.Version,
+
 			Preferred,
 		)
 		.await

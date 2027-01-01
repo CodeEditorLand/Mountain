@@ -15,6 +15,7 @@
 /// Ignores `_app_handle` and returns `ApplicationState::default()`; available
 /// only under `cfg(test)` or the `Test` feature.
 pub fn Fn<Handle>(_app_handle:Handle) -> Result<ApplicationState, String> {
+
 	dev_log!("lifecycle", "[StateBuild] Creating minimal test state");
 
 	// Create minimal ApplicationState for tests (no environment needed)

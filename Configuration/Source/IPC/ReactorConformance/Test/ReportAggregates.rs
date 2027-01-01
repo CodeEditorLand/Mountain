@@ -8,6 +8,7 @@ use Reactor::{
 
 #[test]
 fn Fn() {
+
 	let Families = crate::IPC::ReactorConformance::State::Families();
 
 	let State_Suites = crate::IPC::ReactorConformance::State::Suites();
@@ -27,16 +28,19 @@ fn Fn() {
 
 	assert_eq!(
 		First.suites().len(),
+
 		2 + Families.len() + VSCode_Suites.len() + 3
 	);
 
 	assert_eq!(
 		First.suite("FileSystem::Differential").map(|Suite| Suite.len()),
+
 		Some(First.suites()[0].len())
 	);
 
 	assert_eq!(
 		First.suite("Routing::Policy").map(|Suite| Suite.len()),
+
 		Some(First.suites()[1].len())
 	);
 
@@ -55,21 +59,25 @@ fn Fn() {
 	// suites.
 	assert_eq!(
 		First.suites()[2 + Families.len() + VSCode_Suites.len()],
+
 		DomainCommands_Suite
 	);
 
 	assert_eq!(
 		First.suites()[2 + Families.len() + VSCode_Suites.len() + 1],
+
 		Providers_Suite
 	);
 
 	assert_eq!(
 		First.suites()[2 + Families.len() + VSCode_Suites.len() + 2],
+
 		RPC_Suite
 	);
 
 	assert_eq!(
 		DomainCommands_Suite.name,
+
 		"DomainCommands::DescriptorsAndProactor"
 	);
 
@@ -105,6 +113,7 @@ fn Fn() {
 
 	assert_eq!(
 		First.total_checks(),
+
 		First.passed() + First.failed() + First.unsupported() + First.gaps()
 	);
 
@@ -144,10 +153,15 @@ fn Fn() {
 			(Pair[0].endpoint < Pair[1].endpoint
 				|| (Pair[0].endpoint == Pair[1].endpoint
 					&& Pair[0].family < Pair[1].family)),
+
 			"certificates out of order: ({}, {}) then ({}, {})",
+
 			Pair[0].endpoint,
+
 			Pair[0].family,
+
 			Pair[1].endpoint,
+
 			Pair[1].family
 		);
 	}
@@ -157,6 +171,7 @@ fn Fn() {
 		.map(|Certificate| {
 			(
 				Certificate.endpoint.to_ascii_lowercase(),
+
 				Certificate.family.to_ascii_lowercase(),
 			)
 		})
@@ -164,7 +179,9 @@ fn Fn() {
 
 	assert_eq!(
 		Folded_Pairs.len(),
+
 		Certificates.len(),
+
 		"one canonical certificate per ASCII case-insensitive (endpoint, family) group"
 	);
 
@@ -201,6 +218,7 @@ fn Fn() {
 			+ VSCode_Certificates.len()
 			+ Providers_Certificates.len()
 			+ RPC_Certificates.len(),
+
 		Certificates.len()
 	);
 
@@ -265,28 +283,46 @@ fn Fn() {
 	{
 		for Family in [
 			"DomainCommands",
+
 			"LifecyclePhase",
+
 			"TestProviderState",
+
 			"TreeViews",
+
 			"Webviews",
+
 			"ScannedExtensions",
+
 			"ProviderRegistration",
+
 			"Providers",
+
 			"RPC",
+
 			"MainThreadCore",
+
 			"EditorState",
+
 			"TestingState",
+
 			"ChatState",
+
 			"LanguageModelState",
+
 			"NotebookState",
+
 			"ServiceState",
+
 			"Mementos",
+
 			"ExtensionMetadata",
 		] {
 			assert!(
 				Expected
 					.iter()
 					.any(|Endpoint| Endpoint.starts_with(&format!("{Family}::"))),
+
 				"expected exact endpoints must include {Family}"
 			);
 		}
@@ -296,7 +332,9 @@ fn Fn() {
 	// explicitly unsupported when their reactor feature is not compiled.
 	for (Family, Suite) in [
 		("DomainCommands", &DomainCommands_Suite),
+
 		("Providers", &Providers_Suite),
+
 		("RPC", &RPC_Suite),
 	] {
 		let Family_Certificates = First.certificates_for_family(Family);
@@ -329,6 +367,7 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(&Certificate.endpoint),
+
 					Fidelity::Exact
 				);
 			} else {
@@ -340,6 +379,7 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(&Certificate.endpoint),
+
 					Fidelity::Unverified
 				);
 			}
@@ -350,17 +390,22 @@ fn Fn() {
 	{
 		for (Family, Suite) in [
 			("DomainCommands", &DomainCommands_Suite),
+
 			("Providers", &Providers_Suite),
+
 			("RPC", &RPC_Suite),
 		] {
 			assert!(
 				Suite.certifies(),
+
 				"{Family} must certify under ReactorBackend"
 			);
 
 			assert!(
 				Suite.len() >= 8,
+
 				"{Family} has only {} behavioural checks",
+
 				Suite.len()
 			);
 
@@ -372,13 +417,16 @@ fn Fn() {
 
 			assert!(
 				Endpoints.len() >= 3,
+
 				"{Family} covers only {} endpoints",
+
 				Endpoints.len()
 			);
 
 			for Endpoint in &Endpoints {
 				assert!(
 					Endpoint.starts_with(&format!("{Family}::")),
+
 					"{Family} endpoint {Endpoint} is not namespaced by family"
 				);
 			}
@@ -390,6 +438,7 @@ fn Fn() {
 	assert!(Routing_Certificates.iter().all(|Certificate| {
 		Certificate.oracle == OracleKind::Structural
 			&& !Certificate.is_exact()
+
 			&& Certificate.fidelity() == Fidelity::Unverified
 	}));
 
@@ -413,7 +462,9 @@ fn Fn() {
 
 			assert!(
 				Wires.contains(Certificate.endpoint.as_str()),
+
 				"unexpected behavioural certificate endpoint {}",
+
 				Certificate.endpoint
 			);
 
@@ -435,11 +486,13 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(&Certificate.endpoint),
+
 				Fidelity::Exact
 			);
 
 			assert_eq!(
 				First.fidelity_for(Certificate.endpoint.as_str()),
+
 				Fidelity::Exact
 			);
 		}
@@ -513,6 +566,7 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(&Certificate.endpoint),
+
 				Fidelity::Exact
 			);
 		} else {
@@ -524,6 +578,7 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(&Certificate.endpoint),
+
 				Fidelity::Unverified
 			);
 		}
@@ -556,8 +611,11 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(Entry.endpoint),
+
 				Fidelity::Unverified,
+
 				"non-behavioural endpoint {} must stay Unverified",
+
 				Entry.endpoint
 			);
 
@@ -570,15 +628,20 @@ fn Fn() {
 
 			assert!(
 				!Endpoint_Certificates.is_empty(),
+
 				"catalog endpoint {} has no routing certificate",
+
 				Entry.endpoint
 			);
 
 			for Certificate in Endpoint_Certificates {
 				assert_eq!(
 					Certificate.oracle,
+
 					OracleKind::Structural,
+
 					"{} must only have structural coverage",
+
 					Entry.endpoint
 				);
 
@@ -590,6 +653,7 @@ fn Fn() {
 
 		assert!(
 			Checked > 0,
+
 			"catalog has no non-behavioural endpoints to check"
 		);
 
@@ -606,8 +670,11 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(Method.Surface),
+
 					Fidelity::Unverified,
+
 					"generated RPC method endpoint {} must stay Unverified",
+
 					Method.Surface
 				);
 			}
@@ -621,8 +688,11 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(Handler.Surface),
+
 					Fidelity::Unverified,
+
 					"generated RPC handler endpoint {} must stay Unverified",
+
 					Handler.Surface
 				);
 			}
@@ -636,8 +706,11 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(Dispatch.Surface),
+
 					Fidelity::Unverified,
+
 					"generated RPC dispatch endpoint {} must stay Unverified",
+
 					Dispatch.Surface
 				);
 			}
@@ -654,6 +727,7 @@ fn Fn() {
 
 	assert_eq!(
 		Cached,
+
 		crate::IPC::ReactorConformance::Report::Current().certificates()
 	);
 

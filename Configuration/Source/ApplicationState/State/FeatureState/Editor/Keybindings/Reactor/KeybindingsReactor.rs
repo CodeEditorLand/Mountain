@@ -8,6 +8,7 @@ use ::Reactor::{
 };
 
 use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
+
 use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
 	KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
 	ResolvedKeybindingCache::KeybindingsResolvedKeybindingCache as ResolvedKeybindingCache,
@@ -20,6 +21,7 @@ use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
 /// the actor-owned aggregate, swaps in a new immutable `Arc<Snapshot>` and
 /// publishes it to the shared `Latest` before replying.
 pub struct KeybindingsReactor {
+
 	/// The keybinding aggregate owned by this actor.
 	State:Arc<Snapshot>,
 
@@ -28,6 +30,7 @@ pub struct KeybindingsReactor {
 }
 
 impl KeybindingsReactor {
+
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
@@ -46,6 +49,7 @@ impl KeybindingsReactor {
 }
 
 impl Reactor for KeybindingsReactor {
+
 	type Command = Command;
 
 	type Event = ();

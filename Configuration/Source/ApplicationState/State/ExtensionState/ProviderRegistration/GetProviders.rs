@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::GetProviders: GetProviders
 
 impl ExtensionStateProviderRegistrationRow {
+
 	/// Gets all registered language providers.
 	pub fn GetProviders(&self) -> BBTreeMap<u32, ProviderRegistrationDTO> {
 		self.LanguageProviders

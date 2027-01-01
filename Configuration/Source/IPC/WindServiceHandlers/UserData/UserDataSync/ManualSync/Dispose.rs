@@ -2,12 +2,14 @@
 
 /// `manualSync/dispose`.
 pub fn Fn(Id:&str) -> Result<serde_json::Value, String> {
+
 	let mut Guard = super::super::State::Shared::Fn().lock();
 
 	if let Some(Operation) = Guard
 		.Operations
 		.iter_mut()
 		.find(|Operation| Operation.Id == Id)
+
 	{
 		Operation.Cancelled = true;
 	}

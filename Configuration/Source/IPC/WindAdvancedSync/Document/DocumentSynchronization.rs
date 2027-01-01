@@ -1,6 +1,7 @@
 /// Document synchronization state
 #[derive(Clone)]
 pub struct DocumentDocumentSynchronization {
+
 	/// Tracked documents keyed by document id.
 	pub synchronized_documents:BBTreeMap<String, SynchronizedDocument>,
 
@@ -17,7 +18,9 @@ pub struct DocumentDocumentSynchronization {
 use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

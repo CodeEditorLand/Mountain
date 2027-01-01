@@ -3,6 +3,7 @@
 /// FeatureCore service-plan descriptor (`TierGate`) and the selected profile.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum RoutingRouteTier {
+
 	/// Mountain-native Rust handlers (the default for most prefixes).
 	Mountain,
 

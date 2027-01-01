@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::ToDTO: ToDTO
 
 impl DocumentDocumentStateDTO {
+
 	/// Converts the struct to a `serde_json::Value`, useful for notifications.
 	///
 	/// # Errors
@@ -17,8 +18,11 @@ impl DocumentDocumentStateDTO {
 }
 
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use url::Url;
 
 use crate::{

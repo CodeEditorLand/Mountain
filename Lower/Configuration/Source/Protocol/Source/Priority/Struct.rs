@@ -3,6 +3,7 @@
 /// One method and its lane.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SourcePriorityRow {
+
 	/// The wire method.
 	pub Method:String,
 

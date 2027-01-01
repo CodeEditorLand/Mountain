@@ -12,6 +12,7 @@
 
 /// Reads and parses the lockfile record.
 pub fn Fn(LockPath:&FSPath) -> Result<Record, ReadFailure> {
+
 	let Bytes = std::fs::read(LockPath).map_err(|Error| {
 		match Error.kind() {
 			std::io::ErrorKind::NotFound => ReadFailure::Missing,

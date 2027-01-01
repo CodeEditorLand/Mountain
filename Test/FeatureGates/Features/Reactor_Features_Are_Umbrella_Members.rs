@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Table = Reactor_Table();
 
 	let (Declared, Default) = Features();
@@ -20,7 +21,9 @@ fn Fn() {
 
 	assert!(
 		Duplicates.is_empty(),
+
 		"[features] declares duplicate feature names: {:?}",
+
 		Duplicates
 	);
 
@@ -39,11 +42,13 @@ fn Fn() {
 
 	assert_eq!(
 		Reactor, From_Helper,
+
 		"Reactor feature parse must agree with Support::Features"
 	);
 
 	assert!(
 		Reactor.contains("ReactorBackend"),
+
 		"Cargo.toml must declare the ReactorBackend umbrella feature"
 	);
 
@@ -62,7 +67,9 @@ fn Fn() {
 
 	assert!(
 		Member_Duplicates.is_empty(),
+
 		"ReactorBackend lists duplicate members: {:?}",
+
 		Member_Duplicates
 	);
 
@@ -82,7 +89,9 @@ fn Fn() {
 
 	assert!(
 		Missing.is_empty(),
+
 		"declared Reactor* features missing from ReactorBackend: {:?}",
+
 		Missing
 	);
 
@@ -93,12 +102,15 @@ fn Fn() {
 
 	assert!(
 		Unknown.is_empty(),
+
 		"ReactorBackend lists undeclared or non-Reactor feature members: {:?}",
+
 		Unknown
 	);
 
 	assert!(
 		!Members.iter().any(|Token| Token.starts_with("dep:")),
+
 		"ReactorBackend is an umbrella and must only enable Reactor features"
 	);
 
@@ -106,7 +118,9 @@ fn Fn() {
 
 	assert!(
 		Defaulted.is_empty(),
+
 		"Reactor* features are opt-in migration gates and must not be in `default`: {:?}",
+
 		Defaulted
 	);
 }

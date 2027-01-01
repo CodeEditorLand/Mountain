@@ -4,10 +4,13 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Entry:&Value,
 ) -> Option<Version_Candidate::CandidateVersion_Candidate> {
+
 	let Version = Entry.get("version").and_then(Value::as_str)?;
 
 	if Version.is_empty()
+
 		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Version)
+
 	{
 		return None;
 	}

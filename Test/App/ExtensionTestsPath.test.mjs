@@ -49,8 +49,7 @@ const TestRunnerRoutes =
 const RestExtension =
 	"Element/Rest/Configuration/Source/Test/Build/Extension.rs";
 const ScenarioRunner = "Element/Maintain/Scenario/Source/Runner.rs";
-const ScenarioPackaged =
-	"Element/Maintain/Scenario/Source/Adapter/Packaged.rs";
+const ScenarioPackaged = "Element/Maintain/Scenario/Source/Adapter/Packaged.rs";
 const ScenarioSchema = "Element/Maintain/Scenario/Source/Schema.rs";
 const ScenarioDefinition =
 	"Element/Maintain/Scenario/Source/Definition/ConformanceExtensionSuites.toml";
@@ -58,7 +57,10 @@ const ScenarioDefinition =
 test("Mountain CLI parses the VS Code extension dev/test launch flags", () => {
 	const Text = Read(CliVerb);
 	assert.match(Text, /#\[arg\(long = "extensionDevelopmentPath"\)\]/u);
-	assert.match(Text, /#\[arg\(long = "ExtensionTestsPath", alias = "extensionTestsPath"\)\]/u);
+	assert.match(
+		Text,
+		/#\[arg\(long = "ExtensionTestsPath", alias = "extensionTestsPath"\)\]/u,
+	);
 	assert.match(Text, /ExtensionDevelopmentPath:Vec<PathBuf>/u);
 	assert.match(Text, /ExtensionTestsPath:Option<PathBuf>/u);
 });
@@ -67,15 +69,27 @@ test("Cocoon init data carries both extension dev/test locations", () => {
 	const Text = Read(InitData);
 	assert.match(Text, /LaunchOverridesRef\s*\.\s*ExtensionDevelopmentPath/u);
 	assert.match(Text, /LaunchOverridesRef\s*\.\s*ExtensionTestsPath/u);
-	assert.match(Text, /"extensionDevelopmentLocationURI": ExtensionDevelopmentLocations/u);
+	assert.match(
+		Text,
+		/"extensionDevelopmentLocationURI": ExtensionDevelopmentLocations/u,
+	);
 	assert.match(Text, /"extensionTestsLocationURI": ExtensionTestsLocation/u);
 });
 
 test("Sandbox configuration reports upstream NativeParsedArgs spelling", () => {
 	const Text = Read(Sandbox);
-	assert.match(Text, /"extensionDevelopmentPath": match LaunchOverrides\.ExtensionDevelopmentPath\.is_empty\(\)/u);
-	assert.match(Text, /"extensionDevelopmentKind": match LaunchOverrides\.ExtensionDevelopmentKind\.is_empty\(\)/u);
-	assert.match(Text, /"extensionTestsPath": LaunchOverrides\s*\.\s*ExtensionTestsPath\s*\.\s*as_ref\(\)\s*\.\s*map\(\|Path\| Path\s*\.\s*to_string_lossy\(\)\s*\.\s*into_owned\(\)\)/u);
+	assert.match(
+		Text,
+		/"extensionDevelopmentPath": match LaunchOverrides\.ExtensionDevelopmentPath\.is_empty\(\)/u,
+	);
+	assert.match(
+		Text,
+		/"extensionDevelopmentKind": match LaunchOverrides\.ExtensionDevelopmentKind\.is_empty\(\)/u,
+	);
+	assert.match(
+		Text,
+		/"extensionTestsPath": LaunchOverrides\s*\.\s*ExtensionTestsPath\s*\.\s*as_ref\(\)\s*\.\s*map\(\|Path\| Path\s*\.\s*to_string_lossy\(\)\s*\.\s*into_owned\(\)\)/u,
+	);
 });
 
 test("Wind forwards both window-configuration args to the native workbench", () => {
@@ -84,7 +98,10 @@ test("Wind forwards both window-configuration args to the native workbench", () 
 	assert.match(Text, /extensionTestsPath\?: string;/u);
 	assert.match(Text, /Array\.isArray\(Raw\["extensionDevelopmentPath"\]\)/u);
 	assert.match(Text, /typeof Raw\["extensionTestsPath"\] === "string"/u);
-	assert.match(Text, /\{ extensionDevelopmentPath: ExtensionDevelopmentPathList \}/u);
+	assert.match(
+		Text,
+		/\{ extensionDevelopmentPath: ExtensionDevelopmentPathList \}/u,
+	);
 	assert.match(Text, /\{ extensionTestsPath: ExtensionTestsPathValue \}/u);
 });
 
@@ -96,14 +113,26 @@ test("extension test runner route and native exit code funnel exist", () => {
 	const Exit = Read(ExitFunnel);
 	assert.match(Exit, /crate::Binary::Shutdown::Exit::Fn\(/u);
 	assert.match(Exit, /"IPCNativeHostExit"/u);
-	assert.match(Exit, /Arguments\)\.get\(0\)\.and_then\(::serde_json::Value::as_i64\)/u);
+	assert.match(
+		Exit,
+		/Arguments\)\.get\(0\)\.and_then\(::serde_json::Value::as_i64\)/u,
+	);
 });
 
 test("Rest emits each suite launch contract from one helper owner", () => {
 	const Text = Read(RestExtension);
-	assert.match(Text, /pub fn Compose_Launch_Arguments\(Suite:&Suite\) -> Vec<String>/u);
-	assert.match(Text, /pub fn Compose_Web_Payload_Pairs\(Suite:&Suite\) -> Vec<Vec<String>>/u);
-	assert.match(Text, /pub fn Resolve_Workspace_Kind\(Suite:&Suite\) -> &'static str/u);
+	assert.match(
+		Text,
+		/pub fn Compose_Launch_Arguments\(Suite:&Suite\) -> Vec<String>/u,
+	);
+	assert.match(
+		Text,
+		/pub fn Compose_Web_Payload_Pairs\(Suite:&Suite\) -> Vec<Vec<String>>/u,
+	);
+	assert.match(
+		Text,
+		/pub fn Resolve_Workspace_Kind\(Suite:&Suite\) -> &'static str/u,
+	);
 	assert.match(Text, /pub fn Resolve_Proposed_API_Grants\(Suite:&Suite\)/u);
 	assert.match(Text, /"arguments": Compose_Launch_Arguments\(Each\)/u);
 	assert.match(Text, /"payload": Compose_Web_Payload_Pairs\(Each\)/u);
@@ -121,7 +150,10 @@ test("Maintain Scenario forwards packaged argv and runs manifest suites", () => 
 	assert.match(Packaged, /&Request\.Arguments,/u);
 	const Schema = Read(ScenarioSchema);
 	assert.match(Schema, /Action::ExtensionSuite => \{/u);
-	assert.match(Schema, /Action::PackagedLaunch => \{\s*&\[\s*"name",\s*"package_directory",\s*"workspace",\s*"arguments",/u);
+	assert.match(
+		Schema,
+		/Action::PackagedLaunch => \{\s*&\[\s*"name",\s*"package_directory",\s*"workspace",\s*"arguments",/u,
+	);
 	const Runner = Read(ScenarioRunner);
 	assert.match(Runner, /Action::ExtensionSuite => \{/u);
 	assert.match(Runner, /pub fn Extension_Suite_Rows\(/u);

@@ -2,10 +2,14 @@
 
 #[test]
 fn Fn() {
+
 	let Route = Resolution::From_Pairs::Fn(&[
 		("LandRoute", "Sidecar"),
+
 		("LandWorkbench", "Embedded"),
+
 		("LandExtensionHost", "None"),
+
 		("LandCompile", "Static"),
 	])
 	.expect("overrides");

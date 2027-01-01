@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Records `SessionID` as the focused debug session.
 	pub fn SetActiveDebugSession(&self, SessionID:Option<String>) {
 		*self.ActiveDebugSessionID.lock() = SessionID;
@@ -10,6 +11,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Records `SessionID` as the focused debug session.
 	pub async fn SetActiveDebugSession(&self, SessionID:Option<String>) {
 		self.Sessions.SetActiveSession(SessionID).await;

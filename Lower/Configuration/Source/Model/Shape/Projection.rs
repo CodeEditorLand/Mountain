@@ -3,6 +3,7 @@
 /// One selected source module, as the consumer reads it.
 #[derive(Deserialize)]
 pub(crate) struct ShapeProjection {
+
 	/// The schema the producer wrote.
 	pub(crate) Schema:String,
 

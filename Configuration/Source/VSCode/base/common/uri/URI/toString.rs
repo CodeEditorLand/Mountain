@@ -39,6 +39,7 @@ pub fn Fn(Components:&Value) -> String { Fn_With(Components, false) }
 
 /// Renders a decoded URI payload like `URI.toString(SkipEncoding)`.
 pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
+
 	let Scheme = Field(Components, "scheme");
 
 	let mut Authority = Field(Components, "authority");
@@ -71,8 +72,11 @@ pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
 				Some(Colon) => {
 					Rendered.push_str(&Encode::Fn(
 						&UserInfo[..Colon],
+
 						false,
+
 						false,
+
 						SkipEncoding,
 					));
 
@@ -80,8 +84,11 @@ pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
 
 					Rendered.push_str(&Encode::Fn(
 						&UserInfo[Colon + 1..],
+
 						false,
+
 						false,
+
 						SkipEncoding,
 					));
 				},
@@ -89,8 +96,11 @@ pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
 				None => {
 					Rendered.push_str(&Encode::Fn(
 						&UserInfo,
+
 						false,
+
 						false,
+
 						SkipEncoding,
 					));
 				},
@@ -105,8 +115,11 @@ pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
 			Some(Colon) => {
 				Rendered.push_str(&Encode::Fn(
 					&Authority[..Colon],
+
 					false,
+
 					true,
+
 					SkipEncoding,
 				));
 
@@ -116,8 +129,11 @@ pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
 			None => {
 				Rendered.push_str(&Encode::Fn(
 					&Authority,
+
 					false,
+
 					true,
+
 					SkipEncoding,
 				));
 			},
@@ -135,7 +151,9 @@ pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
 			if Bytes[1].is_ascii_uppercase() && !IsHttp {
 				Path = format!(
 					"/{}:{}",
+
 					(Bytes[1] as char).to_ascii_lowercase(),
+
 					&Path[3..]
 				);
 			}
@@ -143,7 +161,9 @@ pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
 			if Bytes[0].is_ascii_uppercase() && !IsHttp {
 				Path = format!(
 					"{}:{}",
+
 					(Bytes[0] as char).to_ascii_lowercase(),
+
 					&Path[2..]
 				);
 			}
@@ -166,8 +186,11 @@ pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
 		} else {
 			Rendered.push_str(&Encode::Fn(
 				&Fragment,
+
 				false,
+
 				false,
+
 				SkipEncoding,
 			));
 		}
@@ -178,6 +201,7 @@ pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
 
 /// Reads a string field from the payload, defaulting to the empty string.
 fn Field(Components:&Value, Name:&str) -> String {
+
 	Hosted::JSON::Field::Str::Fn(Components, Name).unwrap_or("").to_string()
 }
 

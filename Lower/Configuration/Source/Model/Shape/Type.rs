@@ -3,6 +3,7 @@
 /// One type the consumer emits.
 #[derive(Deserialize)]
 pub(crate) struct ModelShapeRow {
+
 	/// The type name.
 	pub(crate) Name:String,
 
@@ -31,4 +32,5 @@ use super::{
 	Service::ShapeService as Service,
 	Variant::ShapeVariant as Variant,
 };
+
 use crate::Model::Operation::Operation::OperationOperationRow as Operation;

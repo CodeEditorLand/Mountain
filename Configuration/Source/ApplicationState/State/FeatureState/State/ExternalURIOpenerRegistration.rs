@@ -3,6 +3,7 @@
 /// Registration entry for a `vscode.window.registerExternalUriOpener` call.
 #[derive(Clone, Debug)]
 pub struct StateExternalURIOpenerRegistration {
+
 	/// URI scheme this opener handles (e.g. `"http"`, `"https"`).
 	pub Scheme:String,
 

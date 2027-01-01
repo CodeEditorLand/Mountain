@@ -27,11 +27,13 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::Value;
 
 /// Why a provider invocation failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProviderError {
+
 	/// The existing provider path returned an error.
 	Forward {
 		/// Display text of the existing error.
@@ -68,6 +70,7 @@ pub enum ProviderError {
 }
 
 impl ProviderError {
+
 	/// Build a `Forward` error from the existing provider path error.
 	pub fn FromCommon(error:Error_Common::ErrorCommon) -> Self {
 		Self::Forward { description:error.to_string() }
@@ -85,10 +88,12 @@ impl ProviderError {
 }
 
 impl From<Error_Common::ErrorCommon> for ProviderError {
+
 	fn from(error:Error_Common::ErrorCommon) -> Self { Self::FromCommon(error) }
 }
 
 impl fmt::Display for ProviderError {
+
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::Forward { description } => {
@@ -102,6 +107,7 @@ impl fmt::Display for ProviderError {
 			Self::Unavailable { kind, method, reason } => {
 				write!(
 					formatter,
+
 					"provider {kind}::{method} unavailable: {reason}"
 				)
 			},
@@ -120,6 +126,7 @@ impl fmt::Display for ProviderError {
 /// A structural gap before or around a provider invocation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProviderGap {
+
 	/// No provider is registered for the requested kind/document.
 	MissingProvider {
 		/// Provider kind label.
@@ -173,6 +180,7 @@ pub enum ProviderGap {
 }
 
 impl ProviderGap {
+
 	/// Convert into the crate's common error type.
 	pub fn IntoCommon(self) -> Error_Common::ErrorCommon {
 		Error_Common::ErrorCommon::IPCError { Description:self.to_string() }
@@ -180,6 +188,7 @@ impl ProviderGap {
 }
 
 impl fmt::Display for ProviderGap {
+
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::MissingProvider { kind } => {
@@ -189,6 +198,7 @@ impl fmt::Display for ProviderGap {
 			Self::MissingExtHost { kind, method, sidecar } => {
 				write!(
 					formatter,
+
 					"provider {kind}::{method} has no extension host \
 					 (sidecar='{sidecar}')"
 				)
@@ -201,6 +211,7 @@ impl fmt::Display for ProviderGap {
 			Self::UnknownInvocation { kind, method } => {
 				write!(
 					formatter,
+
 					"provider kind {kind} has no derived invocation '{method}'"
 				)
 			},
@@ -212,6 +223,7 @@ impl fmt::Display for ProviderGap {
 			Self::Overloaded { max_in_flight } => {
 				write!(
 					formatter,
+
 					"provider proactor overloaded (max_in_flight={max_in_flight})"
 				)
 			},
@@ -227,6 +239,7 @@ impl fmt::Display for ProviderGap {
 /// Structured outcome of one provider operation.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Outcome {
+
 	/// The provider returned a value (possibly JSON `null`, which is a real
 	/// provider reply and not a missing-provider gap).
 	Delivered(Value),
@@ -249,6 +262,7 @@ pub enum Outcome {
 }
 
 impl Outcome {
+
 	/// Whether this outcome carries a delivered provider value.
 	pub fn Is_Delivered(&self) -> bool { matches!(self, Self::Delivered(_)) }
 
@@ -311,12 +325,17 @@ impl Outcome {
 			Self::Gap(gap) => {
 				Some(match gap {
 					ProviderGap::MissingProvider { kind }
+
 					| ProviderGap::MissingExtHost { kind, .. }
+
 					| ProviderGap::Unsupported { kind, .. }
+
 					| ProviderGap::UnknownInvocation { kind, .. } => kind.as_str(),
 
 					ProviderGap::InvalidRequest { .. }
+
 					| ProviderGap::Overloaded { .. }
+
 					| ProviderGap::Closed => "",
 				})
 			},
@@ -328,5 +347,6 @@ impl Outcome {
 
 /// Provider kind label helper used by errors and events.
 pub(crate) fn Kind_Label(kind:ProviderType::DTOProviderType) -> String {
+
 	format!("{kind:?}")
 }

@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Collide:&BBTreeSet<String>,
 ) -> Result<Token, String> {
+
 	let Name = Ident::new(&Type.Name, Span::call_site());
 
 	let Context =
@@ -243,13 +244,16 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
+
 use quote::quote;
 
 use crate::Model::{
 	Operation::Kind::OperationKindEnum as Kind,
 	Shape::Type::ModelShapeRow as Type,
 };
+
 use super::{
 	super::{
 		Contract::Context::ContractContextRow as Context,

@@ -35,6 +35,7 @@ pub(crate) fn Fn(
 
 	method:Method,
 ) -> Result<(u16, Vec<u8>, BBTreeMap<String, String>), String> {
+
 	// Parse URL to get host and path
 	let parsed_url = M!(url.parse::<http::uri::Uri>()
 		|> Context("Invalid URL"))?;
@@ -102,8 +103,11 @@ pub(crate) fn Fn(
 
 			request_str.Text(&format!(
 				"{} {} HTTP/1.1\r\nHost: {}\r\n",
+
 				method.as_str(),
+
 				path,
+
 				host
 			));
 
@@ -152,6 +156,7 @@ pub(crate) fn Fn(
 					// Limit to 1MB
 					dev_log!(
 						"lifecycle",
+
 						"warn: [Scheme] Response too large, truncating"
 					);
 
@@ -174,10 +179,13 @@ pub(crate) fn Fn(
 									.trim_start_matches("content-length:")
 									.trim()
 									.parse::<usize>()
+
 								{
 									Ok(cl) => {
 										if buffer.len()
+
 											>= (headers_end + 4 + cl)
+
 										{
 											break;
 										}
@@ -190,6 +198,7 @@ pub(crate) fn Fn(
 							_ => {
 								if !headers
 									.contains("Transfer-Encoding: chunked")
+
 								{
 									// No Content-Length and not chunked, assume
 									// complete if connection closes
@@ -221,6 +230,7 @@ pub(crate) fn Fn(
 use tauri::http::{Method, request::Request};
 
 use super::ParseHTTPResponse;
+
 use crate::dev_log;
 
 use bbtree::unsync::BBTreeMap;

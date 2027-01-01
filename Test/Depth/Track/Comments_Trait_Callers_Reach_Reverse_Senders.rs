@@ -2,11 +2,13 @@
 
 #[test]
 fn Fn() {
+
 	assert!(
 		!Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
 		)
 		.contains("SendCreateCommentThreadTemplate"),
+
 		"stock renderer owns the comment controller arms; the refused MainThread comment arms are gone"
 	);
 
@@ -14,19 +16,32 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Language/CommentsProvider",
 		),
+
 		"CommentsProvider.rs",
+
 		&[
 			"pub async fn Fn(",
+
 			"pub async fn Fn(",
+
 			"pub async fn Fn(",
+
 			"pub async fn Fn(",
+
 			"pub async fn Fn(",
+
 			"pub async fn Fn(",
+
 			"ExtHostComments$provideCommentingRanges",
+
 			"ExtHostComments$createCommentThreadTemplate",
+
 			"ExtHostComments$updateCommentThreadTemplate",
+
 			"ExtHostComments$deleteCommentThread",
+
 			"ExtHostComments$setActiveComment",
+
 			"ExtHostComments$toggleReaction",
 		],
 	);
@@ -35,6 +50,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
+
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

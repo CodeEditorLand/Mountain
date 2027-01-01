@@ -14,10 +14,14 @@
 
 /// Emits `_open.mergeEditor` for the four merge paths.
 pub(super) fn Fn(AppHandle:&AppHandle, Paths:&[PathBuf]) -> Result<(), String> {
+
 	let (Some(Path1), Some(Path2), Some(Base), Some(ResultPath)) = (
 		Paths.first(),
+
 		Paths.get(1),
+
 		Paths.get(2),
+
 		Paths.get(3),
 	) else {
 		return Err(String::from(

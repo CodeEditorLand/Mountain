@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	for (Profile, PresetName) in Common::Domain::Route::Profiles::Const {
 		let Route = Lookup::Profile_Route::Fn(Profile)
 			.unwrap_or_else(|| panic!("profile {Profile} must map to a route"));
@@ -10,30 +11,47 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution::Validate::Fn(&Route),
+
 			Ok(()),
+
 			"profile {Profile} -> {} must validate",
+
 			Route.Route
 		);
 	}
 
 	for Existing in [
 		"bundler-preparation",
+
 		"debug",
+
 		"debug-electron",
+
 		"debug-mountain",
+
 		"production",
+
 		"release",
+
 		"web-browser",
+
 		"debug-electron-bundled",
+
 		"debug-browser-bundled",
+
 		"debug-sessions-bundled",
+
 		"debug-workbench-bundled",
+
 		"debug-bundled-all",
+
 		"oxc-bundle",
+
 		"swc-bundle",
 	] {
 		assert!(
 			Lookup::Profile_Route::Fn(Existing).is_some(),
+
 			"existing profile {Existing} must be preserved as a mapping"
 		);
 	}

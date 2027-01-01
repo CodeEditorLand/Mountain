@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
 	/// and the reverse-RPC dispatch when no session-id is supplied.
 	pub fn GetAllDebugSessions(&self) -> BBTreeMap<String, DebugSessionEntry> {
@@ -11,6 +12,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
 	/// and the reverse-RPC dispatch when no session-id is supplied.
 	pub fn GetAllDebugSessions(&self) -> BBTreeMap<String, DebugSessionEntry> {
@@ -32,6 +34,7 @@ use std::sync::{
 	};
 
 use bbtree::unsync::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

@@ -8,13 +8,13 @@ the [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁 sidecars.
 
 This directory is the [Mountain][Mountain] ⛰️ documentation index:
 
-- [Architecture.md](Architecture.md) - system architecture, lifecycle, module
-  map, state, providers, gRPC, sidecars, IPC, telemetry and boundaries
-- [DeepDive.md](DeepDive.md) - module-level details for the runtime, state,
+- [Architecture.md][Architecture] - system architecture, lifecycle, module map,
+  state, providers, gRPC, sidecars, IPC, telemetry and boundaries
+- [DeepDive.md][DeepDive] - module-level details for the runtime, state,
   [Vine][Vine] 🌿, process management, initialization data, IPC handlers,
   encryption, extension scanning and telemetry
-- [NamingConventions.md](NamingConventions.md) - PascalCase rules, provider and
-  DTO naming, module and file layout, exceptions and checks
+- [NamingConventions.md][NamingConventions] - PascalCase rules, provider and DTO
+  naming, module and file layout, exceptions and checks
 
 ---
 
@@ -165,7 +165,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 | `Configuration/Source/Surface.rs`               | Derived-table store and walker over `Configuration/Generated/Rest/`                                                                                                                                   |
 | `Configuration/Source/Tile.rs`                  | Manual tile registry and evidence checks                                                                                                                                                              |
 | `Configuration/Source/TileSet.rs`               | Surface layer rows and precedence lookup                                                                                                                                                              |
-| `Configuration/Source/FactTable.rs`             | Generic row sets over generated [Rest][Rest] ⛱️ tables                                                                                                                                                |
+| `Configuration/Source/FactTable.rs`             | Generic row sets over generated [`Rest`][Rest] ⛱️ tables                                                                                                                                                |
 | `Configuration/Source/Path.rs`                  | Surface path roots and manual source/tile-id mapping                                                                                                                                                  |
 | `Configuration/Source/Relay.rs`                 | Generic `Passthrough` relay tile                                                                                                                                                                      |
 | `Configuration/Source/Wiring.rs`                | Mountain-local `$executeCommand` wiring graph declaration                                                                                                                                             |
@@ -221,11 +221,11 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 
 ## Documentation Index 📚
 
-| Document                                     | Contents                                                                                                                                                                                                                |
-| :------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Architecture.md](Architecture.md)           | Overview, lifecycle, module map, state, providers, Tauri commands, [Vine][Vine] 🌿, sidecars, IPC, telemetry, extension management and shim compatibility                                                               |
-| [DeepDive.md](DeepDive.md)                   | Runtime and dispatch, state persistence, [Vine][Vine] 🌿 details, [Cocoon][Cocoon] 🦋 and [Air][Air] 🪁, initialization data, IPC handlers, encryption, extension cache, telemetry, security and development guidelines |
-| [NamingConventions.md](NamingConventions.md) | PascalCase patterns, leaf item names, provider and DTO naming, handler naming, module layout, exceptions and checks                                                                                                     |
+| Document                                  | Contents                                                                                                                                                                                                                |
+| :---------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Architecture.md][Architecture]           | Overview, lifecycle, module map, state, providers, Tauri commands, [Vine][Vine] 🌿, sidecars, IPC, telemetry, extension management and shim compatibility                                                               |
+| [DeepDive.md][DeepDive]                   | Runtime and dispatch, state persistence, [Vine][Vine] 🌿 details, [Cocoon][Cocoon] 🦋 and [Air][Air] 🪁, initialization data, IPC handlers, encryption, extension cache, telemetry, security and development guidelines |
+| [NamingConventions.md][NamingConventions] | PascalCase patterns, leaf item names, provider and DTO naming, handler naming, module layout, exceptions and checks                                                                                                     |
 
 ---
 
@@ -233,21 +233,14 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 
 - [Mountain README](https://github.com/CodeEditorLand/Mountain) - project
   overview and build entry
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
-  abstract traits and `ActionEffect` system
-- [Echo](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) 📣 -
-  work-stealing scheduler
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
-  gRPC protocol and security policy
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋 -
-  Node.js extension host
-- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) 🪁 -
-  background daemon
-- [Rest][Rest] ⛱️ - compiled VS Code tree
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
-  build pipeline
-- [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
-  protocol specification
+- [Common][CommonArchitecture] 🧑🏻‍🏭 - abstract traits and `ActionEffect` system
+- [Echo][EchoArchitecture] 📣 - work-stealing scheduler
+- [Vine][VineArchitecture] 🌿 - gRPC protocol and security policy
+- [Cocoon][CocoonArchitecture] 🦋 - Node.js extension host
+- [Air][AirArchitecture] 🪁 - background daemon
+- [`Rest`][Rest] ⛱️ - compiled VS Code tree
+- [BuildPipeline][BuildPipeline] - build pipeline
+- [InterComponentProtocol][InterComponentProtocol] - protocol specification
 
 ---
 
@@ -260,22 +253,64 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/DeepDive.md
+[README]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[NamingConventions]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/NamingConventions.md
+[CommonArchitecture]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[EchoArchitecture]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/Architecture.md
+[VineArchitecture]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/Architecture.md
+[CocoonArchitecture]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/Architecture.md
+[AirArchitecture]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[MistArchitecture]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/Architecture.md
+[BuildPipeline]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[InterComponentProtocol]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/InterComponentProtocol.md
+[Shim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md

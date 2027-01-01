@@ -1,4 +1,5 @@
 impl WindServiceAdaptersWindServiceAdapter {
+
 	/// Builds the Wind storage service from the runtime's storage provider.
 	///
 	/// Returns `Ok` unconditionally.

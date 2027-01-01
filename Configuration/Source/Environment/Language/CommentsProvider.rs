@@ -96,6 +96,7 @@
 
 #[async_trait]
 impl Comments::ContractComments for MountainEnvironment {
+
 	/// Creates a comment controller and returns its handle.
 	async fn CreateCommentController(
 		&self,
@@ -107,6 +108,7 @@ impl Comments::ContractComments for MountainEnvironment {
 		if ID.is_empty() {
 			return Err(Invalid::Fn(
 				"ID",
+
 				"A comment controller requires a non-empty id".to_string(),
 			));
 		}
@@ -117,6 +119,7 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		if let Err(Refusal) =
 			State.Registrations.Register_Comment(&Handle.to_string(), &ID)
+
 		{
 			return Err(Error_Common::ErrorCommon::ProviderRegistration {
 				ProviderType:"CommentController".to_string(),
@@ -127,8 +130,10 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.CommentControllers,
+
 			Insert(
 				Handle.to_string(),
+
 				json!({
 					"extensionId": Value::Null,
 
@@ -145,9 +150,13 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		EmitCommentsChanged::Fn(
 			self,
+
 			"registerController",
+
 			&Handle.to_string(),
+
 			"",
+
 			Some(json!({
 				"extensionId": Value::Null,
 				"id": ID,
@@ -184,9 +193,11 @@ impl Comments::ContractComments for MountainEnvironment {
 						.map(|Text| Text == HandleText.as_str())
 				})
 				.unwrap_or(false)
+
 			{
 				crate::MainThreadWrite!(
 					State.CommentThreadsViews,
+
 					Remove(&ViewKey)
 				);
 			}
@@ -196,6 +207,7 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		for Key in State.CommentThreads.Keys() {
 			if Key.starts_with(&Prefix)
+
 				|| State
 					.CommentThreads
 					.Get(&Key)
@@ -206,6 +218,7 @@ impl Comments::ContractComments for MountainEnvironment {
 							.map(|Text| Text == HandleText.as_str())
 					})
 					.unwrap_or(false)
+
 			{
 				crate::MainThreadWrite!(State.CommentThreads, Remove(&Key));
 			}
@@ -213,9 +226,13 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		EmitCommentsChanged::Fn(
 			self,
+
 			"unregisterController",
+
 			&HandleText,
+
 			"",
+
 			None,
 		);
 
@@ -241,6 +258,7 @@ impl Comments::ContractComments for MountainEnvironment {
 		if !State.CommentControllers.Contains(&ControllerText) {
 			return Err(Invalid::Fn(
 				"ControllerHandle",
+
 				format!("Unknown comment controller {}", ControllerHandle),
 			));
 		}
@@ -251,8 +269,10 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.CommentThreads,
+
 			Insert(
 				Key.clone(),
+
 				json!({
 					"applicability": Value::Null,
 
@@ -285,9 +305,13 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		EmitCommentsChanged::Fn(
 			self,
+
 			"createThread",
+
 			&ControllerText,
+
 			&ThreadHandle.to_string(),
+
 			State.CommentThreads.Get(&Key),
 		);
 
@@ -307,6 +331,7 @@ impl Comments::ContractComments for MountainEnvironment {
 		let Some(Key) = ThreadKeyForHandle::Fn(State, ThreadHandle) else {
 			return Err(Invalid::Fn(
 				"ThreadHandle",
+
 				format!("Unknown comment thread {}", ThreadHandle),
 			));
 		};
@@ -327,10 +352,12 @@ impl Comments::ContractComments for MountainEnvironment {
 		if let Some(CommentList) = Parsed.Comments {
 			Patch.push((
 				"comments",
+
 				serde_json::to_value(&CommentList).map_err(|Error| {
 					Error_Common::ErrorCommon::SerializationError {
 						Description:format!(
 							"CommentThreadUpdate.comments: {}",
+
 							Error
 						),
 					}
@@ -341,10 +368,12 @@ impl Comments::ContractComments for MountainEnvironment {
 		if let Some(Collapsible) = Parsed.CollapsibleState {
 			Patch.push((
 				"collapsibleState",
+
 				serde_json::to_value(&Collapsible).map_err(|Error| {
 					Error_Common::ErrorCommon::SerializationError {
 						Description:format!(
 							"CommentThreadUpdate.collapsibleState: {}",
+
 							Error
 						),
 					}
@@ -355,10 +384,12 @@ impl Comments::ContractComments for MountainEnvironment {
 		if let Some(State_) = Parsed.State {
 			Patch.push((
 				"state",
+
 				serde_json::to_value(&State_).map_err(|Error| {
 					Error_Common::ErrorCommon::SerializationError {
 						Description:format!(
 							"CommentThreadUpdate.state: {}",
+
 							Error
 						),
 					}
@@ -369,10 +400,12 @@ impl Comments::ContractComments for MountainEnvironment {
 		if let Some(Applicability) = Parsed.Applicability {
 			Patch.push((
 				"applicability",
+
 				serde_json::to_value(&Applicability).map_err(|Error| {
 					Error_Common::ErrorCommon::SerializationError {
 						Description:format!(
 							"CommentThreadUpdate.applicability: {}",
+
 							Error
 						),
 					}
@@ -390,6 +423,7 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.CommentThreads,
+
 			UpdateEntry(&Key, move |Thread| {
 				for (Name, Value_) in Patch {
 					Thread.insert(Name.to_string(), Value_);
@@ -401,9 +435,13 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		EmitCommentsChanged::Fn(
 			self,
+
 			"updateThread",
+
 			&ControllerOfKey::Fn(&Key),
+
 			&ThreadHandle.to_string(),
+
 			State.CommentThreads.Get(&Key),
 		);
 
@@ -423,9 +461,13 @@ impl Comments::ContractComments for MountainEnvironment {
 
 			EmitCommentsChanged::Fn(
 				self,
+
 				"deleteThread",
+
 				&ControllerOfKey::Fn(&Key),
+
 				&ThreadHandle.to_string(),
+
 				None,
 			);
 		}
@@ -444,6 +486,7 @@ impl Comments::ContractComments for MountainEnvironment {
 		if ViewID.is_empty() {
 			return Err(Invalid::Fn(
 				"ViewID",
+
 				"A comment-thread view requires a non-empty id".to_string(),
 			));
 		}
@@ -455,14 +498,17 @@ impl Comments::ContractComments for MountainEnvironment {
 		if !State.CommentControllers.Contains(&ControllerText) {
 			return Err(Invalid::Fn(
 				"ControllerHandle",
+
 				format!("Unknown comment controller {}", ControllerHandle),
 			));
 		}
 
 		crate::MainThreadWrite!(
 			State.CommentThreadsViews,
+
 			Insert(
 				ViewID.clone(),
+
 				json!({
 					"controllerHandle": ControllerText,
 
@@ -477,9 +523,13 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		EmitCommentsChanged::Fn(
 			self,
+
 			"createView",
+
 			&ControllerText,
+
 			&ViewID,
+
 			None,
 		);
 
@@ -493,7 +543,9 @@ impl Comments::ContractComments for MountainEnvironment {
 		ControllerHandle:u32,
 	) -> Result<
 		Vec<Comments::DTO::Thread::CommentThread::ThreadCommentThread>,
+
 		Error_Common::ErrorCommon,
+
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -514,6 +566,7 @@ impl Comments::ContractComments for MountainEnvironment {
 					.and_then(Value::as_str)
 					.map(|Text| Text == ControllerText.as_str())
 					.unwrap_or(false))
+
 			{
 				continue;
 			}
@@ -537,6 +590,7 @@ impl Comments::ContractComments for MountainEnvironment {
 		let Some(Key) = ThreadKeyForHandle::Fn(State, ThreadHandle) else {
 			return Err(Invalid::Fn(
 				"ThreadHandle",
+
 				format!("Unknown comment thread {}", ThreadHandle),
 			));
 		};
@@ -549,6 +603,7 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.CommentThreads,
+
 			UpdateEntry(&Key, move |Thread| {
 				Thread
 					.insert("collapsibleState".to_string(), Serialized.clone());
@@ -559,9 +614,13 @@ impl Comments::ContractComments for MountainEnvironment {
 
 		EmitCommentsChanged::Fn(
 			self,
+
 			"updateThread",
+
 			&ControllerOfKey::Fn(&Key),
+
 			&ThreadHandle.to_string(),
+
 			State.CommentThreads.Get(&Key),
 		);
 
@@ -576,6 +635,7 @@ impl Comments::ContractComments for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"comments.onDidChangeCommentThreads",
+
 			ListenerHandle,
 		);
 
@@ -590,6 +650,7 @@ impl Comments::ContractComments for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"comments.onDidChangeActiveCommentThread",
+
 			ListenerHandle,
 		);
 

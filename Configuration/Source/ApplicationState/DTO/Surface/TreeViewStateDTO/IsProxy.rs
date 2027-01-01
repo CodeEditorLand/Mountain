@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::IsProxy: IsProxy
 
 impl SurfaceTreeViewStateDTO {
+
 	/// Checks if this is a proxy (extension) tree view.
 	pub fn IsProxy(&self) -> bool { self.SideCarIdentifier.is_some() }
 }

@@ -10,6 +10,7 @@
 //! - Logs parse and dispatch failures; the caller gets no rejection.
 
 impl ServiceRendererService {
+
 	/// Runs one validated notification through the shared renderer dispatch
 	/// seam as a fire-and-forget request.
 	pub(in super::super::super::super) async fn Dispatch_Notification(
@@ -20,15 +21,18 @@ impl ServiceRendererService {
 		let MethodName = Notification.method;
 
 		let ParametersValue = match ParseParameters::Fn(&Notification.parameter)
+
 		{
 			Ok(Parsed) => Parsed,
 
 			Err(Message) => {
 				dev_log!(
 					"grpc",
+
 					"error: [RendererService] Failed to deserialize parameters \
 					 for notification '{}': {}",
 					MethodName,
+
 					Message
 				);
 
@@ -64,6 +68,7 @@ impl ServiceRendererService {
 use Vine::Generated::GenericNotification;
 
 use super::super::{super::super::Protocol::ParseParameters, ServiceRendererService};
+
 use crate::{
 	Transport::RendererAdapter::{
 		Contract::RendererTransport::ContractRendererTransport as RendererTransport,

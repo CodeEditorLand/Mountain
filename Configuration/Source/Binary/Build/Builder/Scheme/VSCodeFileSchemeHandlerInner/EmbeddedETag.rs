@@ -27,5 +27,6 @@ const TAG:&str = concat!("land-", env!("CARGO_PKG_VERSION"));
 /// a validator that `Cache-Control: no-store` responses never reuse. The
 /// length-derived weak tag is O(1) to build and needs no memoization.
 pub(super) fn Fn(_CleanPath:&str, Length:usize) -> String {
+
 	format!("W/\"{TAG}-{Length:x}\"")
 }

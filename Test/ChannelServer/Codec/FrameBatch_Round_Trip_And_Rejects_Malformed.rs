@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Frames = vec![vec![1, 2, 3], vec![4], vec![5, 6]];
 
 	let Encoded = FrameBatch::Encode(&Frames).expect("encode");
@@ -48,6 +49,7 @@ fn Fn() {
 
 	assert_eq!(
 		serde_json::to_value(&Batch_Reply).expect("serialize batch reply"),
+
 		json!({ "batch": Encoded })
 	);
 
@@ -55,6 +57,7 @@ fn Fn() {
 
 	assert_eq!(
 		serde_json::to_value(&Single_Reply).expect("serialize single reply"),
+
 		json!({ "frame": [1, 2] })
 	);
 
@@ -62,6 +65,7 @@ fn Fn() {
 
 	assert_eq!(
 		serde_json::to_value(&Empty_Reply).expect("serialize empty reply"),
+
 		json!({})
 	);
 }
@@ -73,7 +77,9 @@ const Max_Bytes:usize =
 	Common::Generated::TransportPolicy::TAURI_COALESCE_MAX_BYTES;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde_json::json;
+
 use LibraryMountain::IPC::ChannelServer::Contract::{
 	ChannelReply::ContractChannelReply as ChannelReply,
 	FrameBatch,

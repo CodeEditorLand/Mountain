@@ -8,6 +8,7 @@ use Reactor::{
 
 #[test]
 fn Fn() {
+
 	let Families = crate::IPC::ReactorConformance::State::Families();
 
 	let Suites:Vec<Suite> = crate::IPC::ReactorConformance::State::Suites();
@@ -37,8 +38,11 @@ fn Fn() {
 
 		assert_eq!(
 			Suite.failed(),
+
 			0,
+
 			"{Family} has failing checks: {:#?}",
+
 			Suite
 				.checks()
 				.iter()
@@ -48,8 +52,11 @@ fn Fn() {
 
 		assert_eq!(
 			Suite.gaps(),
+
 			0,
+
 			"{Family} has gap checks: {:#?}",
+
 			Suite
 				.checks()
 				.iter()
@@ -66,7 +73,9 @@ fn Fn() {
 
 			assert!(
 				Suite.len() >= 4,
+
 				"{Family} has only {} behavioural checks",
+
 				Suite.len()
 			);
 
@@ -78,18 +87,22 @@ fn Fn() {
 
 			assert!(
 				Endpoints.len() >= 2,
+
 				"{Family} covers only {} endpoints",
+
 				Endpoints.len()
 			);
 
 			for Endpoint in &Endpoints {
 				assert!(
 					Endpoint.starts_with(&format!("{Family}::")),
+
 					"{Family} endpoint {Endpoint} is not namespaced by family"
 				);
 
 				assert!(
 					All_Endpoints.insert((*Endpoint).to_string()),
+
 					"endpoint {Endpoint} is shared between state suites"
 				);
 			}
@@ -97,7 +110,9 @@ fn Fn() {
 			for Check in Suite.checks() {
 				assert!(
 					Check.name.starts_with(&format!("{}/", Check.endpoint)),
+
 					"{Family} check {} is not namespaced by endpoint",
+
 					Check.name
 				);
 			}
@@ -110,13 +125,17 @@ fn Fn() {
 
 			assert_eq!(
 				Names.len(),
+
 				Suite.len(),
+
 				"{Family} has duplicate check names"
 			);
 		} else {
 			assert_eq!(
 				Suite.len(),
+
 				1,
+
 				"{Family} must report exactly one Unsupported check when its reactor feature is off"
 			);
 
@@ -124,7 +143,9 @@ fn Fn() {
 
 			assert_eq!(
 				Suite.checks()[0].endpoint,
+
 				format!("reactor:{Family}"),
+
 				"{Family} Unsupported check must use the reactor fallback endpoint"
 			);
 		}
@@ -136,14 +157,20 @@ fn Fn() {
 		// dynamic loop above.
 		for Required in [
 			"LifecyclePhase",
+
 			"TestProviderState",
+
 			"TreeViews",
+
 			"Webviews",
+
 			"ScannedExtensions",
+
 			"ProviderRegistration",
 		] {
 			assert!(
 				Families.contains(&Required),
+
 				"missing wave-5 state family {Required}"
 			);
 		}
@@ -152,35 +179,49 @@ fn Fn() {
 		// dynamic loop above.
 		for Required in [
 			"MainThreadCore",
+
 			"EditorState",
+
 			"TestingState",
+
 			"ChatState",
+
 			"LanguageModelState",
+
 			"NotebookState",
+
 			"ServiceState",
+
 			"Mementos",
+
 			"ExtensionMetadata",
 		] {
 			assert!(
 				Families.contains(&Required),
+
 				"missing wave-6 state family {Required}"
 			);
 		}
 
 		assert_eq!(
 			Certifying,
+
 			Families.len(),
+
 			"every state family must certify under ReactorBackend"
 		);
 
 		assert!(
 			Total_Checks >= 200,
+
 			"expected at least 200 state behavioural checks, got {Total_Checks}"
 		);
 
 		assert!(
 			All_Endpoints.len() >= 100,
+
 			"expected at least 100 state endpoints, got {}",
+
 			All_Endpoints.len()
 		);
 	}
@@ -191,7 +232,9 @@ fn Fn() {
 		for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 			assert!(
 				!All_Endpoints.contains(Descriptor.wire),
+
 				"state endpoint collides with descriptor wire {}",
+
 				Descriptor.wire
 			);
 		}
@@ -206,9 +249,13 @@ fn Fn() {
 			for Check in Suite.checks() {
 				assert_eq!(
 					Report.fidelity_for(&Check.endpoint),
+
 					Fidelity::Exact,
+
 					"endpoint {} from passing suite {} must be Exact",
+
 					Check.endpoint,
+
 					Suite.name
 				);
 			}
@@ -216,9 +263,13 @@ fn Fn() {
 			for Check in Suite.checks() {
 				assert_eq!(
 					Report.fidelity_for(&Check.endpoint),
+
 					Fidelity::Unverified,
+
 					"endpoint {} from unsupported suite {} must stay Unverified",
+
 					Check.endpoint,
+
 					Suite.name
 				);
 			}
@@ -242,6 +293,7 @@ fn Fn() {
 			.find(|Suite| Suite.family == Certificate.family)
 			.expect("state suite for certificate family")
 			.certifies()
+
 		{
 			assert!(Certificate.is_exact());
 

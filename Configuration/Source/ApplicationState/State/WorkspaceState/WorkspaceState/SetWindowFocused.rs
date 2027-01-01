@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
+
 	/// Applies one main-window focus event.
 	///
 	/// Writes `IsFocused` and derives `IsActive` from it (the single-window
@@ -21,8 +22,11 @@ impl WorkspaceStateWorkspaceStateRow {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Window focus set to: focused={} active={}",
+
 			State.IsFocused,
+
 			State.IsActive
 		);
 
@@ -38,6 +42,7 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
+
 	/// Applies one main-window focus event.
 	///
 	/// Writes `IsFocused` and derives `IsActive` from it (the single-window
@@ -61,8 +66,11 @@ impl WorkspaceStateWorkspaceStateRow {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Window focus set to: focused={} active={}",
+
 			Transition.State.IsFocused,
+
 			Transition.State.IsActive
 		);
 

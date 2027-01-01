@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::GetEnabledProposedAPIs: GetEnabledProposedAPIs
 
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Gets all enabled proposed APIs.
 	///
 	/// Synchronous in both modes. Default mode reads the shared map; reactor
@@ -24,7 +25,9 @@ use std::{path::PathBuf, sync::{
 	}};
 
 use bbtree::unsync::BBTreeMap;
+
 use parking_lot::Mutex;
+
 use tauri::Wry;
 
 use crate::{

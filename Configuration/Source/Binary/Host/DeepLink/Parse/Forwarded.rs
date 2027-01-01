@@ -22,6 +22,7 @@
 
 /// Parses argv forwarded by a second instance into targets.
 pub fn Fn(Args:&[String]) -> Vec<Target> {
+
 	let mut Targets:Vec<Target> = Vec::new();
 
 	let mut Commands:Vec<String> = Vec::new();
@@ -43,6 +44,7 @@ pub fn Fn(Args:&[String]) -> Vec<Target> {
 			let (Flag, Inline) = match Text
 				.strip_prefix("--")
 				.and_then(|Rest| Rest.split_once('='))
+
 			{
 				Some((Name, Value)) => {
 					(format!("--{Name}"), Some(Value.to_string()))
@@ -75,6 +77,7 @@ pub fn Fn(Args:&[String]) -> Vec<Target> {
 
 					if let Some(Row) =
 						Value.and_then(|Each| crate::CLI::GotoTarget::Parse(&Each).ok())
+
 					{
 						Targets.push(Target::Goto(Row));
 					}
@@ -131,6 +134,7 @@ pub fn Fn(Args:&[String]) -> Vec<Target> {
 								if Args
 									.get(Index + 1)
 									.is_some_and(|Next| !Next.starts_with('-') && Next != "Open")
+
 								{
 									Consumed = 1;
 								}
@@ -169,6 +173,7 @@ pub fn Fn(Args:&[String]) -> Vec<Target> {
 
 /// Returns the next argv token as a value and counts it as consumed.
 fn NextValue(Args:&[String], Index:usize, Consumed:&mut usize) -> Option<String> {
+
 	let Value = Args.get(Index + 1).cloned();
 
 	if Value.is_some() {
@@ -180,6 +185,7 @@ fn NextValue(Args:&[String], Index:usize, Consumed:&mut usize) -> Option<String>
 
 /// Returns up to `Count` following argv tokens and counts them as consumed.
 fn NextValues(Args:&[String], Index:usize, Count:usize, Consumed:&mut usize) -> Vec<String> {
+
 	let Values:Vec<String> = Args
 		.iter()
 		.skip(Index + 1)

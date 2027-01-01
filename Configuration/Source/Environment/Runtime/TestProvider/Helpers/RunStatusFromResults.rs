@@ -3,6 +3,7 @@
 /// Derives a run status from its per-test results map. Shared with
 /// `MainThreadTesting`, which used to carry an identical copy.
 pub fn Fn(Results:&Value) -> &'static str {
+
 	let Some(Map) = Results.as_object() else {
 		return "passed";
 	};
@@ -47,8 +48,11 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use crate::{

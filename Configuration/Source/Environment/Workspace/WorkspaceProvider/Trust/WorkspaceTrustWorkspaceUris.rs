@@ -4,6 +4,7 @@
 /// every workspace folder URI and, when present, the saved workspace
 /// configuration file URI. Empty when no workspace is open.
 pub(crate) fn Fn(Environment:&MountainEnvironment) -> Vec<String> {
+
 	let mut Out:Vec<String> = Environment
 		.ApplicationState
 		.Workspace

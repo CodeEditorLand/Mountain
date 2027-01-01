@@ -2,6 +2,7 @@
 
 /// Collects the locale identifiers known from the bundle registry.
 pub(crate) fn Fn(State:&ServiceState) -> Vec<String> {
+
 	let mut Locales = Vec::new();
 
 	for Key in State.LocalizationBundles.Keys() {
@@ -13,6 +14,7 @@ pub(crate) fn Fn(State:&ServiceState) -> Vec<String> {
 
 		if !Segment.chars().all(|Character| {
 			Character.is_ascii_alphanumeric()
+
 				|| Character == '-'
 				|| Character == '_'
 		}) {

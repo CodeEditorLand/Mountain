@@ -31,6 +31,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 
@@ -64,7 +65,9 @@ pub async fn Fn(
 	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptDidDeleteFiles".to_string(),
+
 			json!({ "files": [{ "uri": FileURI }] }),
 		)
 		.await
@@ -72,6 +75,7 @@ pub async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"vfs",
+
 					"warn: [FileDeleteNative] $acceptDidDeleteFiles notify \
 					 failed: {:?}",
 					Error
@@ -92,6 +96,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{

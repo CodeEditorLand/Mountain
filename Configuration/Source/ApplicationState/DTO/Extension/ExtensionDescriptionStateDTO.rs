@@ -56,6 +56,7 @@
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct ExtensionExtensionDescriptionStateDTO {
+
 	// --- Core Metadata ---
 	/// Extension identifier: { value: string, uuid?: string }
 	/// Not present in package.json - constructed from publisher.name after

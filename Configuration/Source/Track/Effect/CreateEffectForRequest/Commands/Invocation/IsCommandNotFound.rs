@@ -14,5 +14,6 @@
 /// Other execution errors (handler threw, IPC failure) MUST NOT trigger the
 /// Cocoon fallback: the command was found and already ran.
 pub(crate) fn Fn(Error:&str) -> bool {
+
 	Error.starts_with("Command '") && Error.ends_with("' not found")
 }

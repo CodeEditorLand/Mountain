@@ -2,8 +2,10 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::{Value, json};
+
 		use Store::Foundation::Vocabulary::IPC as Wire;
 
 		use super::super::{Dispatch, ExecutionContext, Plan as CommandPlan};
@@ -31,7 +33,9 @@ fn Fn() {
 
 			assert_eq!(
 				WithContext,
+
 				Dispatch::TryWithPlan::Fn::<Slice::Domain>(WireName, &Arguments, Plan).await,
+
 				"{WireName} context-free dispatch matches plan dispatch"
 			);
 
@@ -39,7 +43,9 @@ fn Fn() {
 
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::Domain>(WireName, &Arguments).await,
+
 				WithContext,
+
 				"{WireName} default entry matches context dispatch"
 			);
 		}

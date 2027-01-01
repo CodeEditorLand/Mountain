@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Replace: Replace
 
 impl SurfaceOutputChannelStateDTO {
+
 	/// Replaces the whole buffer content with size validation.
 	///
 	/// Matches upstream `IOutputChannel.replace` (`extHostOutput.ts:62-68`):
@@ -14,6 +15,7 @@ impl SurfaceOutputChannelStateDTO {
 		if Content.len() > MaxBufferSize {
 			return Err(format!(
 				"Buffer would exceed maximum size of {} bytes",
+
 				MaxBufferSize
 			));
 		}

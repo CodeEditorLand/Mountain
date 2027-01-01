@@ -5,6 +5,7 @@
 /// unchanged; an envelope that cannot be opened returns `None` so ciphertext
 /// is never handed to a caller.
 pub(crate) async fn Fn(Key:&str, Stored:&Value) -> Option<Value> {
+
 	if !IsSensitiveKey(Key) {
 		return Some(Stored.clone());
 	}
@@ -31,6 +32,7 @@ pub(crate) async fn Fn(Key:&str, Stored:&Value) -> Option<Value> {
 						Err(Error) => {
 							dev_log!(
 								"storage",
+
 								"warn: [StorageProvider] sealed value did not \
 								 decode as JSON; omitting: {}",
 								Error.Message
@@ -44,6 +46,7 @@ pub(crate) async fn Fn(Key:&str, Stored:&Value) -> Option<Value> {
 				_ => {
 					dev_log!(
 						"storage",
+
 						"warn: [StorageProvider] sealed value could not be \
 						 opened; omitting"
 					);
@@ -56,6 +59,7 @@ pub(crate) async fn Fn(Key:&str, Stored:&Value) -> Option<Value> {
 		Err(Error) => {
 			dev_log!(
 				"storage",
+
 				"warn: [StorageProvider] decryption unavailable; omitting \
 				 sealed value: {}",
 				Error
@@ -74,16 +78,22 @@ use std::{io::{Read, Write}, path::PathBuf, sync::{
 	}, time::{SystemTime, UNIX_EPOCH}};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
+
 use async_trait::async_trait;
+
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::fs;
 
 use super::super::{
@@ -91,5 +101,6 @@ use super::super::{
 	Constants::Envelope::EncryptedEnvelopeField::Const as EncryptedEnvelopeField,
 	Validation::IsSensitiveKey::Fn as IsSensitiveKey,
 };
+
 use crate::dev_log;
 

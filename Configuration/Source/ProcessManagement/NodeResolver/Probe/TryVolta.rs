@@ -19,6 +19,7 @@
 
 /// Returns Volta's `bin/node` shim when it exists.
 pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
+
 	let ShimCandidate = ToolInstall::Query::FirstDir::Fn(
 		ToolInstall::Environment::Volta::Const,
 	)?

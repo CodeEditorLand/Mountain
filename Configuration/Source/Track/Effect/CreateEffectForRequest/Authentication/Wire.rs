@@ -58,6 +58,7 @@ pub async fn Fn(
 
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Result<Value, String> {
+
 	let Parameters = match Arguments {
 		[Only] if Only.is_object() => Only.clone(),
 
@@ -100,7 +101,9 @@ pub async fn Fn(
 			Environment
 				.CreateSession(
 					ProviderID,
+
 					ScopesOf::Fn(&Parameters),
+
 					OptionsOf::Fn(&Parameters),
 				)
 				.await
@@ -145,6 +148,7 @@ pub async fn Fn(
 
 /// Reads the required provider id for a wire, refusing an empty one.
 fn RequiredProviderOf(Parameters:&Value, Wire:&str) -> Result<String, String> {
+
 	let ProviderID = ProviderIDOf::Fn(Parameters);
 
 	if ProviderID.is_empty() {
@@ -156,6 +160,7 @@ fn RequiredProviderOf(Parameters:&Value, Wire:&str) -> Result<String, String> {
 
 /// Reads a named string field or the positional string at `Index`.
 fn NamedTextOf(Parameters:&Value, Name:&str, Index:usize) -> String {
+
 	Parameters
 		.get(Name)
 		.and_then(Value::as_str)
@@ -172,6 +177,7 @@ fn NamedTextOf(Parameters:&Value, Name:&str, Index:usize) -> String {
 /// Reads the session options object from positional index 2 or the named
 /// `options` field.
 fn OptionsOf(Parameters:&Value) -> Option<Value> {
+
 	Parameters
 		.get(2)
 		.or_else(|| Parameters.get("options"))
@@ -188,7 +194,7 @@ mod Test {
 	/// Named and positional argument readers accept both wire forms.
 	#[test]
 	fn reads_named_and_positional_arguments() {
-		let Named = json!({ "providerId": "github", "sessionId": "s-1", "token": "t-1", "options": { "createIfNone": true } });
+		let Named = json!({ "options": { "createIfNone": true }, "providerId": "github", "sessionId": "s-1", "token": "t-1" });
 
 		assert_eq!(NamedTextOf(&Named, "sessionId", 1), "s-1");
 

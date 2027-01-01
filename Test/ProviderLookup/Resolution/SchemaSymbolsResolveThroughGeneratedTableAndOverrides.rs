@@ -6,6 +6,7 @@
 /// and manual tiles winning over generated dispatch.
 #[test]
 fn Fn() {
+
 	let GeneratedRows = Surface::Projection::Surfaces::Rows();
 
 	assert!(!GeneratedRows.is_empty(), "generated surface rows");
@@ -17,7 +18,9 @@ fn Fn() {
 	for &Row in GeneratedRows {
 		assert!(
 			Previous.map_or(true, |Prev| Prev < Row.Body.Member.as_str()),
+
 			"generated rows sorted at {}",
+
 			Row.Body.Member.as_str()
 		);
 
@@ -25,14 +28,19 @@ fn Fn() {
 
 		assert!(
 			GeneratedSurfaces.insert(Row.Body.Member.as_str().to_string()),
+
 			"duplicate generated surface {}",
+
 			Row.Body.Member.as_str()
 		);
 
 		assert!(
 			matches!(Row.Body.Provider.as_str(), "Native" | "Relay" | "Discard" | "Passthrough"),
+
 			"provider for {} is {}",
+
 			Row.Body.Member.as_str(),
+
 			Row.Body.Provider.as_str()
 		);
 
@@ -50,8 +58,11 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution.Body.Provider.as_str(),
+
 			Expected_Provider(Row.Body.Member.as_str(), Row.Body.Provider.as_str()),
+
 			"provider for {}",
+
 			Row.Body.Member.as_str()
 		);
 
@@ -59,6 +70,7 @@ fn Fn() {
 		let ExpectedState = if OverrideSurfaces::Rows()
 			.iter()
 			.any(|Override| Override.Body.Member.as_str() == Row.Body.Member.as_str())
+
 		{
 			"Override"
 		} else {
@@ -70,7 +82,9 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution.Body.RowState.as_str(), ExpectedState,
+
 			"state for {}",
+
 			Row.Body.Member.as_str()
 		);
 	}
@@ -91,16 +105,19 @@ fn Fn() {
 			Some(Surface) => {
 				assert!(
 					Surface.starts_with("VSCodeAPI/languages/"),
+
 					"variant {Variant:?} maps to non-language surface {Surface}"
 				);
 
 				assert!(
 					GeneratedSurfaces.contains(Surface),
+
 					"variant {Variant:?} maps to missing generated surface {Surface}"
 				);
 
 				assert_eq!(
 					ProviderLookup::Resolution::ResolveSurface::Fn(Variant),
+
 					Some(Surface)
 				);
 
@@ -123,7 +140,9 @@ fn Fn() {
 
 				assert_eq!(
 					Resolution.Body.Provider.as_str(),
+
 					Expected_Provider(Surface, Row.Body.Provider.as_str()),
+
 					"provider for {Surface}"
 				);
 
@@ -135,16 +154,19 @@ fn Fn() {
 
 				assert_eq!(
 					ProviderLookup::Resolution::ResolveSurface::Fn(Variant),
+
 					None
 				);
 
 				assert_eq!(
 					ProviderLookup::Resolution::ResolveFeature::Fn(Variant),
+
 					None
 				);
 
 				assert_eq!(
 					ProviderLookup::Native::ResolveNative::Fn(Variant, "[]"),
+
 					None
 				);
 			},
@@ -159,6 +181,7 @@ fn Fn() {
 		!MappedVariants
 			.iter()
 			.any(|Surface| Surface.contains("setNotebookTypeResolver")),
+
 		"setNotebookTypeResolver is an interface method, not a mapped provider"
 	);
 
@@ -167,7 +190,9 @@ fn Fn() {
 	// Surface row claims Provider Native without a manual tile binding it.
 	assert_eq!(
 		Surface::Projection::Surfaces::Native().len(),
+
 		0,
+
 		"no SurfaceNative replay rows are fabricated"
 	);
 
@@ -178,7 +203,9 @@ fn Fn() {
 
 		assert!(
 			LibraryMountain::Tile::Registry::Known::Fn(Row.Body.Member.as_str()),
+
 			"Native classification {} binds a manual tile",
+
 			Row.Body.Member.as_str()
 		);
 	}
@@ -195,7 +222,9 @@ fn Fn() {
 	for &Override in OverrideRows {
 		assert!(
 			Previous.map_or(true, |Prev| Prev < Override.Body.Member.as_str()),
+
 			"override rows sorted at {}",
+
 			Override.Body.Member.as_str()
 		);
 
@@ -205,47 +234,62 @@ fn Fn() {
 			.unwrap_or_else(|| {
 				panic!(
 					"override surface missing from generated table: {}",
+
 					Override.Body.Member.as_str()
 				)
 			});
 
 		assert!(
 			GeneratedSurfaces.contains(Override.Body.Member.as_str()),
+
 			"override surface missing from generated table: {}",
+
 			Override.Body.Member.as_str()
 		);
 
 		assert_eq!(
 			Override.Body.RowState.as_str(), "Override",
+
 			"override state for {}",
+
 			Override.Body.Member.as_str()
 		);
 
 		assert_eq!(
 			Override.Body.Tile.as_str(), Row.Body.Tile.as_str(),
+
 			"override tile for {}",
+
 			Override.Body.Member.as_str()
 		);
 
 		assert_eq!(
 			Override.Body.Match.as_str(), Row.Body.Match.as_str(),
+
 			"override match for {}",
+
 			Override.Body.Member.as_str()
 		);
 
 		assert_eq!(
 			Row.Body.Provider.as_str(), "Passthrough",
+
 			"override reclassifies a generated Passthrough row for {}",
+
 			Override.Body.Member.as_str()
 		);
 
 		assert!(
 			matches!(
 				Override.Body.Provider.as_str(),
+
 				"Native" | "Relay" | "Discard" | "Passthrough"
 			),
+
 			"override provider for {} is {}",
+
 			Override.Body.Member.as_str(),
+
 			Override.Body.Provider.as_str()
 		);
 
@@ -254,6 +298,7 @@ fn Fn() {
 				.unwrap_or_else(|| {
 					panic!(
 						"ResolveRow missing override surface {}",
+
 						Override.Body.Member.as_str()
 					)
 				});
@@ -266,22 +311,29 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution.Body.Provider.as_str(),
+
 			Expected_Provider(Override.Body.Member.as_str(), Row.Body.Provider.as_str()),
+
 			"provider for {}",
+
 			Override.Body.Member.as_str()
 		);
 
 		#[cfg(feature = "Surface_Override")]
 		assert_eq!(
 			Resolution.Body.RowState.as_str(), "Override",
+
 			"override wins for {}",
+
 			Override.Body.Member.as_str()
 		);
 
 		#[cfg(not(feature = "Surface_Override"))]
 		assert_eq!(
 			Resolution.Body.RowState.as_str(), "ProductTile",
+
 			"generated row without override for {}",
+
 			Override.Body.Member.as_str()
 		);
 	}
@@ -297,18 +349,24 @@ fn Fn() {
 		match Override.Body.Provider.as_str() {
 			"Native" => {
 				Native_Tiles += 1;
+
 				assert!(
 					LibraryMountain::Tile::Registry::Known::Fn(Override.Body.Member.as_str()),
+
 					"Native override {} binds a manual tile",
+
 					Override.Body.Member.as_str()
 				);
 			},
 
 			"Relay" => {
 				Relay_Tiles += 1;
+
 				assert!(
 					LibraryMountain::Tile::Registry::Known::Fn(Override.Body.Member.as_str()),
+
 					"Relay override {} binds a manual tile",
+
 					Override.Body.Member.as_str()
 				);
 			},
@@ -343,11 +401,13 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution.Body.RowState.as_str(), "Override",
+
 			"override ResolveFeature state for {Variant:?}"
 		);
 
 		assert_eq!(
 			Resolution.Body.Provider.as_str(), "Discard",
+
 			"override ResolveFeature provider for {Variant:?}"
 		);
 
@@ -356,20 +416,26 @@ fn Fn() {
 				.unwrap_or_else(|Error| {
 					panic!("override Handle for {Variant:?}: {Error}")
 				}),
+
 			"",
+
 			"Discard override Handle for {Variant:?}"
 		);
 
 		assert_eq!(
 			ProviderLookup::Native::ResolveNative::Fn(Variant, "[]"),
+
 			None,
+
 			"Discard override ResolveNative for {Variant:?}"
 		);
 	}
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use Common::LanguageFeature::Contract::DTO::ProviderType;
+
 use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,

@@ -21,6 +21,7 @@ pub(crate) fn Fn(
 
 	WorkspaceName:&str,
 ) -> Value {
+
 	let mut ByLayoutID:BBTreeMap<u64, &TerminalStateDTO> =
 		BBTreeMap::with_capacity(Terminals.len());
 
@@ -56,8 +57,11 @@ pub(crate) fn Fn(
 			.map(|Terminal| {
 				TerminalProcessDetails(
 					Terminal,
+
 					true,
+
 					WorkspaceID,
+
 					WorkspaceName,
 				)
 			})
@@ -71,6 +75,7 @@ pub(crate) fn Fn(
 
 			if let Some(Entries) =
 				Tab.get("terminals").and_then(Value::as_array)
+
 			{
 				for Entry in Entries {
 					let RelativeSize = Entry
@@ -107,6 +112,7 @@ pub(crate) fn Fn(
 	let mut ExpandedBackground:Vec<Value> = Vec::new();
 
 	if let Some(Background) = Layout.get("background").and_then(Value::as_array)
+
 	{
 		for Entry in Background {
 			if let Some(Details) = Resolve(Entry) {
@@ -125,6 +131,7 @@ pub(crate) fn Fn(
 use serde_json::{Value, json};
 
 use super::TerminalProcessDetails::Fn as TerminalProcessDetails;
+
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO;
 
 use bbtree::unsync::BBTreeMap;

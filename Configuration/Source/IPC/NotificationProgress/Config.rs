@@ -23,6 +23,7 @@ use std::time::Duration;
 /// Bounds and coalescing policy for `NotificationProgressActor`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Configuration {
+
 	/// Coalescing window between the first pending update and its flush.
 	pub Window:Duration,
 
@@ -40,6 +41,7 @@ pub struct Configuration {
 }
 
 impl Default for Configuration {
+
 	fn default() -> Self {
 		Self {
 			Window:Duration::from_millis(16),

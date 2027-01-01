@@ -2,6 +2,7 @@
 
 /// Append one PNG chunk: length, type, data, CRC32 over type + data.
 pub(super) fn Fn(Out:&mut Vec<u8>, Kind:&[u8; 4], Data:&[u8]) {
+
 	Out.extend_from_slice(&(Data.len() as u32).to_be_bytes());
 
 	Out.extend_from_slice(Kind);

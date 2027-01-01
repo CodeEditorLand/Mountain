@@ -23,6 +23,7 @@
 
 /// The product-configured recommended extension identifiers as a JSON array.
 pub fn Fn() -> Result<Value, String> {
+
 	let Recommendations = crate::ExtensionManagement::ProductDocument::Fn()
 		.and_then(|Product| Product.get("extensionRecommendations").cloned())
 		.unwrap_or(Value::Null);
@@ -32,6 +33,7 @@ pub fn Fn() -> Result<Value, String> {
 
 /// The identifier keys of a recommendation map (condition objects only).
 pub(super) fn Ids(Recommendations:&Value) -> Vec<String> {
+
 	Recommendations
 		.as_object()
 		.map(|Entries| {
@@ -57,8 +59,10 @@ mod Test {
 
 		assert_eq!(
 			super::Ids(&Recommendations),
+
 			vec![
 				"dbaeumer.vscode-eslint".to_string(),
+
 				"esbenp.prettier-vscode".to_string()
 			]
 		);

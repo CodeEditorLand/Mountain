@@ -2,6 +2,7 @@
 
 /// `IUserDataSyncResourceProviderService:getMachineId`.
 pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
+
 	if super::super::State::UsableStore::Fn().is_none() {
 		return Ok(serde_json::Value::Null);
 	}

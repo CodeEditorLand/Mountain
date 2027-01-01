@@ -37,10 +37,14 @@ pub async fn GetTreeViewItem(
 
 	ElementHandle:String,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"getting TreeView item for '{}', element: {}",
+
 		ViewID,
+
 		ElementHandle
 	);
 
@@ -57,6 +61,7 @@ pub async fn GetTreeViewItem(
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to get tree item for view '{}': {}",
+
 				ViewID, Error
 			);
 
@@ -74,7 +79,9 @@ use Common::{
 	TreeView,
 	TreeView::Provider::TreeViewProviderTrait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{

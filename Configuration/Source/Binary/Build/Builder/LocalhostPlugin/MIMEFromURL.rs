@@ -35,5 +35,6 @@
 /// Returns `None` for unknown extensions so the plugin's `asset.mime_type`
 /// fallback still applies.
 pub(super) fn Fn(URL:&str) -> Option<&'static str> {
+
 	Hosted::MIME::FromURL::Fn(URL)
 }

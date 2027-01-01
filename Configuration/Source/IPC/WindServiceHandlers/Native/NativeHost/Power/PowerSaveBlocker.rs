@@ -64,6 +64,7 @@ pub mod Linux_Power;
 
 /// One live power-save blocker owned by `Blockers`.
 pub(super) enum Blocker {
+
 	/// macOS/Linux: the `caffeinate` or `systemd-inhibit` child process.
 	#[cfg(any(target_os = "macos", target_os = "linux"))]
 	Child(Hosted::Process::Child),

@@ -20,6 +20,7 @@
 /// per-aggregate reactor handles. `Handle::new` only builds the initial
 /// snapshots and spawns nothing, so this remains safe outside a Tokio runtime.
 pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
+
 	#[cfg(feature = "ReactorWindSync")]
 	{
 		WindAdvancedSync {
@@ -116,6 +117,7 @@ use crate::{
 	},
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
+
 #[cfg(feature = "ReactorWindSync")]
 use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor;
 

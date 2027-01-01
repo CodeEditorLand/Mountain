@@ -24,6 +24,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let TerminalID = ArgU64(&Arguments, 0);
 
 	let PreserveFocus = ArgBool(&Arguments, 1);
@@ -39,6 +40,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::Services::Surface::Terminal::Provider::TerminalProviderTrait as _;
+
 use serde_json::Value;
 
 use crate::{

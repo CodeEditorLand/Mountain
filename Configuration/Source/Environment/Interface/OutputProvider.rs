@@ -24,6 +24,7 @@ mod ChannelVisibility;
 impl Output::Manager::OutputManagerTrait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
+
 	/// Registers a channel and returns its identifier.
 	async fn RegisterChannel(
 		&self,
@@ -46,7 +47,9 @@ impl Output::Manager::OutputManagerTrait
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		ChannelContent::Content::AppendToChannel::Fn(
 			self,
+
 			channel_identifier,
+
 			value,
 		)
 		.await
@@ -62,7 +65,9 @@ impl Output::Manager::OutputManagerTrait
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		ChannelContent::Content::ReplaceChannelContent::Fn(
 			self,
+
 			channel_identifier,
+
 			value,
 		)
 		.await
@@ -88,7 +93,9 @@ impl Output::Manager::OutputManagerTrait
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		ChannelVisibility::Content::RevealChannel::Fn(
 			self,
+
 			channel_identifier,
+
 			preserve_focus,
 		)
 		.await
@@ -115,4 +122,5 @@ impl Output::Manager::OutputManagerTrait
 }
 
 use Common::{Output, Output::Manager::OutputManagerTrait as _};
+
 use async_trait::async_trait;

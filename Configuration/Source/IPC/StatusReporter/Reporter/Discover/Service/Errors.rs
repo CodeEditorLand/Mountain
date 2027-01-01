@@ -3,6 +3,7 @@
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(
 	Service:&str,
 ) -> f64 {
+
 	match Service {
 		"EditorService" => 0.1,
 

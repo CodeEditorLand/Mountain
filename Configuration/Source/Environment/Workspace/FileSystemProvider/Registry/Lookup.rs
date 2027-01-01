@@ -19,4 +19,5 @@ pub mod Registration;
 pub mod Queries;
 
 pub use Registration::*;
+
 pub use Queries::*;

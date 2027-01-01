@@ -50,6 +50,7 @@
 
 /// Installs the native application menu owner and the startup menu.
 pub fn Fn(App:&tauri::App) {
+
 	let ApplicationHandle = App.handle().clone();
 
 	Install_Owner(App, &ApplicationHandle);
@@ -89,6 +90,7 @@ pub fn Fn(App:&tauri::App) {
 
 			dev_log!(
 				"lifecycle",
+
 				"[UI] [Menu] macOS startup application menu set (application \
 				 submenu and clipboard Edit submenu; the workbench template \
 				 replaces it on menubar:updateMenubar)."
@@ -99,6 +101,7 @@ pub fn Fn(App:&tauri::App) {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [UI] [Menu] Failed to set the macOS startup \
 					 application menu ({}); the default menu stays until the \
 					 workbench template arrives.",
@@ -116,6 +119,7 @@ pub fn Fn(App:&tauri::App) {
 			Ok(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"[UI] [Menu] No startup native window menu on this \
 					 platform; the stock workbench menubar owns the titlebar \
 					 until menubar:updateMenubar sends the template."
@@ -125,6 +129,7 @@ pub fn Fn(App:&tauri::App) {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [UI] [Menu] Failed to remove the startup native \
 					 menu ({}); the workbench template still replaces it.",
 					Error
@@ -136,9 +141,11 @@ pub fn Fn(App:&tauri::App) {
 
 /// Manages the menu state and registers the menu-event handler once.
 fn Install_Owner(App:&tauri::App, ApplicationHandle:&tauri::AppHandle) {
+
 	if ApplicationHandle
 		.try_state::<std::sync::Arc<MenuState>>()
 		.is_some()
+
 	{
 		return;
 	}
@@ -160,11 +167,14 @@ fn Install_Owner(App:&tauri::App, ApplicationHandle:&tauri::AppHandle) {
 /// the application state is managed; without it the cache stays in memory.
 fn Install_Cache(
 	ApplicationHandle:&tauri::AppHandle,
+
 	State:&std::sync::Arc<MenuState>,
 ) {
+
 	let Some(ApplicationState) = ApplicationHandle
 		.try_state::<std::sync::Arc<ApplicationState>>()
 		.map(|Managed| Managed.inner().clone())
+
 	else {
 		return;
 	};
@@ -174,12 +184,14 @@ fn Install_Cache(
 
 /// Reads the cached native menubar template JSON from the global memento.
 pub fn Cache_Load(ApplicationState:&ApplicationState) -> Option<Value> {
+
 	Menubar_Cache::Value(&ApplicationState.Configuration)
 }
 
 /// Writes the native menubar template JSON into the global memento.
 #[cfg(not(feature = "ReactorMementos"))]
 pub fn Cache_Store(ApplicationState:&ApplicationState, Stored:Value) {
+
 	Menubar_Cache::Store(&ApplicationState.Configuration, Stored);
 }
 
@@ -190,14 +202,17 @@ pub fn Cache_Store(ApplicationState:&ApplicationState, Stored:Value) {
 /// retries; the restored value then comes from the last synchronous write.
 #[cfg(feature = "ReactorMementos")]
 pub fn Cache_Store(_ApplicationState:&ApplicationState, _Stored:Value) {
+
 	dev_log!(
 		"menubar",
+
 		"cache store skipped: global memento reactor requires an async writer"
 	);
 }
 
 /// Restores a stored template and schedules one debounced install.
 fn Restore_Cache(ApplicationHandle:&tauri::AppHandle) {
+
 	let Some(State) = super::State::Of(ApplicationHandle) else {
 		return;
 	};
@@ -208,12 +223,14 @@ fn Restore_Cache(ApplicationHandle:&tauri::AppHandle) {
 
 	match super::MenubarData::Parse::Labeled(
 		"menubar:restore: lastKnownMenubarData",
+
 		&Stored,
 	) {
 		Ok(Data) => {
 			if State.Restore(Data, false) {
 				dev_log!(
 					"lifecycle",
+
 					"[UI] [Menu] restored the cached menubar template from the \
 					 global memento"
 				);
@@ -225,7 +242,9 @@ fn Restore_Cache(ApplicationHandle:&tauri::AppHandle) {
 		Err(Why) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [UI] [Menu] cached menubar template ignored: {}",
+
 				Why
 			);
 		},
@@ -240,7 +259,9 @@ use serde_json::Value;
 use tauri::Manager;
 
 use super::{HandleEvent, State::MenuState};
+
 use crate::dev_log;
 
 use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;
+
 use crate::ApplicationState::State::ConfigurationState::Last_Known_Menubar_Data as Menubar_Cache;

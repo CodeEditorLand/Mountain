@@ -7,6 +7,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn Fn(
 
 	Executable:Option<&str>,
 ) -> Result<Value, String> {
+
 	let Tips = crate::ExtensionManagement::ProductDocument::Fn()
 		.and_then(|Product| Product.get("exeBasedExtensionTips").cloned())
 		.unwrap_or(Value::Null);
@@ -38,6 +39,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn Rows_With(
 
 	Exists:fn(&str, Option<&str>) -> bool,
 ) -> (Vec<Value>, Vec<Value>) {
+
 	let Some(Entries) = Tips.as_object() else {
 		return (Vec::new(), Vec::new());
 	};
@@ -115,6 +117,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn Rows_With(
 /// Whether the executable exists on this host: the product's expanded Windows
 /// path on Windows, else the `/usr/local/bin`, `/usr/bin` and `$HOME` probes.
 fn Executable_Present(Exe_Name:&str, Windows_Path:Option<&str>) -> bool {
+
 	let Platform = Hosted::ExtensionCompatibility::Current_Target_Platform();
 
 	if Platform.starts_with("win32-") {
@@ -130,7 +133,9 @@ fn Executable_Present(Exe_Name:&str, Windows_Path:Option<&str>) -> bool {
 	}
 
 	if std::path::Path::new(&format!("/usr/local/bin/{Exe_Name}")).exists()
+
 		|| std::path::Path::new(&format!("/usr/bin/{Exe_Name}")).exists()
+
 	{
 		return true;
 	}
@@ -145,13 +150,18 @@ fn Executable_Present(Exe_Name:&str, Windows_Path:Option<&str>) -> bool {
 /// Expands the `%VARIABLE%` placeholders a product `windowsPath` may carry.
 /// `None` when a named variable is absent from the environment.
 fn Expand_Windows_Path(Template:&str) -> Option<String> {
+
 	let mut Path = Template.to_string();
 
 	for (Token, Variable) in [
 		("%USERPROFILE%", "USERPROFILE"),
+
 		("%ProgramFiles(x86)%", "ProgramFiles(x86)"),
+
 		("%ProgramFiles%", "ProgramFiles"),
+
 		("%APPDATA%", "APPDATA"),
+
 		("%WINDIR%", "WINDIR"),
 	] {
 		if Path.contains(Token) {

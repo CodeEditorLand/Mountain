@@ -17,6 +17,7 @@
 
 /// Stops the stored vanilla server child, if any.
 pub fn Fn() {
+
 	let _ = Hosted::Platform::Process::Supervisor::Stop("server");
 
 	let _ = Hosted::Platform::Process::Registry::Release("server");

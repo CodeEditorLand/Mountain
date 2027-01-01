@@ -42,6 +42,7 @@ use Common::Domain::FeatureAvailability::{
 };
 
 use super::Fallback;
+
 use crate::Generated_FeatureCore::{ProfileSnapshot, SnapshotFeature};
 
 /// Schema tag of the rendered availability report.
@@ -50,6 +51,7 @@ pub const Schema:&str = "land.feature-availability/1";
 /// Typed body of one feature runtime status row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StatusFields {
+
 	/// Stable feature id.
 	pub ID:&'static str,
 
@@ -90,6 +92,7 @@ pub type Status = Common::Notice::Row<FeatureStatusKind>;
 /// Typed body of one capability runtime value row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CapabilityStatusFields {
+
 	/// Stable capability id (`Tier.<Name>` for registry rows).
 	pub ID:&'static str,
 
@@ -115,6 +118,7 @@ pub type CapabilityStatus = Common::Notice::Row<CapabilityStatusKind>;
 /// Typed body of one report summary count row: every count is a ContainerCount (1 Container = 1 C).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CountsFields {
+
 	/// Every reported feature (enabled snapshot rows plus registry-only rows).
 	pub Features:Common::Notice::ContainerCount,
 
@@ -149,36 +153,52 @@ pub type Counts = Common::Notice::Row<FeatureCountsKind>;
 /// Typed body of one runtime feature availability report row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReportFields {
+
 	/// Schema tag (`land.feature-availability/1`).
 	pub Schema:&'static str,
+
 	/// Generated profile name.
 	pub Profile:String,
+
 	/// Profile base name.
 	pub Base:String,
+
 	/// Product flavor.
 	pub Flavor:String,
+
 	/// Shell kind.
 	pub Shell:String,
+
 	/// Workbench kind.
 	pub Workbench:String,
+
 	/// Extension-host kind.
 	pub ExtensionHost:String,
+
 	/// Transport kind.
 	pub Transport:String,
+
 	/// Whether the profile is a reactor profile.
 	pub Reactor:bool,
+
 	/// Cargo profile name.
 	pub CargoProfile:String,
+
 	/// How the profile snapshot was selected.
 	pub SelectedBy:&'static str,
+
 	/// Per-feature runtime states.
 	pub Features:Vec<Status>,
+
 	/// Per-capability runtime values.
 	pub Capabilities:Vec<CapabilityStatus>,
+
 	/// Fallback/degradation notices.
 	pub Fallbacks:Vec<Fallback::Notice>,
+
 	/// Human-readable warnings.
 	pub Warnings:Vec<String>,
+
 	/// Summary counts.
 	pub Counts:Counts,
 }
@@ -191,6 +211,7 @@ pub type Report = Common::Notice::Row<FeatureReportKind>;
 
 /// The honest report when no generated profile matches this build.
 pub fn Missing() -> Report {
+
 	Report::From_Body(
 		String::from("FeatureAvailabilityReport:unknown"),
 
@@ -250,6 +271,7 @@ pub fn Build(
 
 	Ambiguous:bool,
 ) -> Report {
+
 	let Compiled = |Name:&str| {
 		crate::Generated_FeatureCore::Runtime::Feature::Compiled(Name)
 	};
@@ -258,10 +280,15 @@ pub fn Build(
 
 	Build_With(
 		Profile,
+
 		&Features,
+
 		Profile.Capabilities,
+
 		SelectedBy,
+
 		Ambiguous,
+
 		&Compiled,
 	)
 }
@@ -283,6 +310,7 @@ pub fn Build_With(
 
 	Compiled:&dyn Fn(&str) -> bool,
 ) -> Report {
+
 	let mut Features:Vec<Status> = Vec::new();
 
 	let mut Fallbacks:Vec<Fallback::Notice> = Vec::new();
@@ -318,17 +346,24 @@ pub fn Build_With(
 
 		let Resolution = Resolve::Fn(
 			Declared,
+
 			Feature.Enabled,
+
 			Feature.ReactorFeature,
+
 			Feature.NonReactorFeature,
+
 			Compiled,
 		);
 
 		if Resolution.Degraded {
 			Fallbacks.push(Fallback::New(
 				Feature.ID,
+
 				Declared,
+
 				Resolution.State,
+
 				"reactor gate not compiled; non-reactor path active",
 			));
 
@@ -336,15 +371,21 @@ pub fn Build_With(
 				"feature `{}`: declared {} but reactor gate `{}` is not compiled; \
 				 degraded to {} on the non-reactor path",
 				Feature.ID,
+
 				Declared.Key(),
+
 				Feature.ReactorFeature,
+
 				Resolution.State.Key()
 			));
 		} else if Resolution.State == Availability::Degraded {
 			Fallbacks.push(Fallback::New(
 				Feature.ID,
+
 				Declared,
+
 				Resolution.State,
+
 				"declared degraded availability",
 			));
 		}
@@ -390,9 +431,11 @@ pub fn Build_With(
 		}
 
 		let ReactorCompiled = !Definition.ReactorFeature.is_empty()
+
 			&& Compiled(Definition.ReactorFeature);
 
 		let NonReactorCompiled = Definition.NonReactorFeature.is_empty()
+
 			|| Compiled(Definition.NonReactorFeature);
 
 		Features.push(Status::From_Body(
@@ -418,6 +461,7 @@ pub fn Build_With(
 	for Definition in crate::Generated_FeatureCore::CAPABILITIES {
 		let Value = crate::Generated_FeatureCore::Runtime::Capability::Value(
 			Profile,
+
 			Definition.Name,
 		)
 		.unwrap_or(Definition.Default)
@@ -440,6 +484,7 @@ pub fn Build_With(
 		if Capabilities
 			.iter()
 			.any(|Each| Each.Body.Name == *Key || Each.Body.ID == *Key)
+
 		{
 			continue;
 		}

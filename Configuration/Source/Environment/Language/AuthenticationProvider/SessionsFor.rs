@@ -7,8 +7,11 @@ pub(crate) fn Fn(
 	ProviderID:&str,
 ) -> Result<
 	Vec<Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession>,
+
 	Error_Common::ErrorCommon,
+
 > {
+
 	let Prefix = format!("{}/", ProviderID);
 
 	Matching(State, |Key| Key.starts_with(&Prefix))
@@ -19,8 +22,11 @@ pub(crate) fn All(
 	State:&ServiceState,
 ) -> Result<
 	Vec<Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession>,
+
 	Error_Common::ErrorCommon,
+
 > {
+
 	Matching(State, |_| true)
 }
 
@@ -31,8 +37,11 @@ fn Matching(
 	Matches:impl Fn(&str) -> bool,
 ) -> Result<
 	Vec<Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession>,
+
 	Error_Common::ErrorCommon,
+
 > {
+
 	let mut Sessions = Vec::new();
 
 	for Key in State.AuthenticationSessions.Keys() {
@@ -47,11 +56,13 @@ fn Matching(
 		Sessions.push(
 			serde_json::from_value::<
 				Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
+
 			>(Stored)
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::SerializationError {
 					Description:format!(
 						"AuthenticationSessions['{}']: {}",
+
 						Key, Error
 					),
 				}

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::AddOrUpdate: AddOrUpdate
 
 impl TerminalsTerminalState {
+
 	/// Adds or updates a terminal.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn AddOrUpdate(&self, id:u64, terminal:TerminalStateDTO) {
@@ -13,7 +14,9 @@ impl TerminalsTerminalState {
 
 		dev_log!(
 			"terminal",
+
 			"[TerminalState] Terminal added/updated with ID: {}",
+
 			id
 		);
 	}
@@ -31,7 +34,9 @@ impl TerminalsTerminalState {
 
 		dev_log!(
 			"terminal",
+
 			"[TerminalState] Terminal added/updated with ID: {}",
+
 			id
 		);
 	}

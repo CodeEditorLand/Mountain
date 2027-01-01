@@ -2,15 +2,20 @@
 
 /// Reads the platform machine identifier, returning `None` when unavailable.
 pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
+
 -> Option<String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		match Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("ioreg").With_Arguments([
 				"-rd1",
+
 				"-c",
+
 				"IOPlatformExpertDevice",
 			]),
+
 			&Hosted::Process::Cancellation::New(),
 		) {
 			Ok(Out) => {
@@ -75,10 +80,14 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 		match Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("reg").With_Arguments([
 				"query",
+
 				"HKLM\\SOFTWARE\\Microsoft\\Cryptography",
+
 				"/v",
+
 				"MachineGuid",
 			]),
+
 			&Hosted::Process::Cancellation::New(),
 		) {
 			Ok(Out) => {
@@ -87,6 +96,7 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 					.Text()
 					.lines()
 					.find(|L| L.contains("MachineGuid"))
+
 				{
 					Some(Line) => {
 						match Line.split_whitespace().last() {

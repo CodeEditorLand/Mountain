@@ -24,11 +24,13 @@
 /// The second `ALL` column is the merged runtime side, not a title; the side lives on the
 /// typed dispatch row and is not a `Descriptor` slot.
 pub fn Rows() -> Vec<Common::Notice::Command> {
+
 	super::ALL.iter().map(|(ID, _Side)| Row(ID)).collect()
 }
 
 /// Builds the canonical `Notice<CommandKind>` row for one catalogue command.
 pub fn Row(ID:&str) -> Common::Notice::Command {
+
 	let Address = format!("Command:{ID}");
 
 	let Body = Common::Surface::Descriptor::Struct {
@@ -106,6 +108,7 @@ pub fn Row(ID:&str) -> Common::Notice::Command {
 
 /// One canonical `Notice<CommandKind>` Container row per typed command dispatch row.
 pub fn Contribution_Rows() -> Vec<Common::Notice::Command> {
+
 	super::CONTRIBUTION_COMMANDS
 		.iter()
 		.map(|Each| {
@@ -132,11 +135,13 @@ pub fn Contribution_Rows() -> Vec<Common::Notice::Command> {
 
 /// One ContainerGraph over the command catalogue, contribution rows and their routing links.
 pub fn Graph() -> Common::Notice::ContainerGraph {
+
 	let mut Graph = Common::Notice::ContainerGraph::New();
 
 	for Each in Rows() {
 		Graph.Containers.push(Common::Notice::ContainerRef::Resolved(
 			Each.NoticeID.clone(),
+
 			String::from("Command"),
 		));
 	}
@@ -146,9 +151,11 @@ pub fn Graph() -> Common::Notice::ContainerGraph {
 			.Containers
 			.iter()
 			.any(|Container| Container.EntityID() == Some(Each.NoticeID.as_str()))
+
 		{
 			Graph.Containers.push(Common::Notice::ContainerRef::Resolved(
 				Each.NoticeID.clone(),
+
 				String::from("Command"),
 			));
 		}
@@ -157,7 +164,9 @@ pub fn Graph() -> Common::Notice::ContainerGraph {
 			Graph.Links.push(
 				Common::Notice::Link::<Common::Notice::Provides>::New(
 					Each.NoticeID.clone(),
+
 					Each.Body.Handle.clone(),
+
 					String::from("Contribution"),
 				)
 				.Body,

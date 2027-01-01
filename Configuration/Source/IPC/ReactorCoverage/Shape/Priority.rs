@@ -14,5 +14,6 @@ use Common::IPC::Channel::Priority::ChannelPriorityEnum as Lane;
 
 /// Return the scheduling lane of a known wire, or `None`.
 pub fn Fn(command:&str) -> Option<Lane> {
+
 	super::Known::Fn(command).map(|channel| channel.Priority())
 }

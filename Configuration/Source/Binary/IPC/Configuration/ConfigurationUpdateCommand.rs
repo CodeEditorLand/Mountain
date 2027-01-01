@@ -25,6 +25,7 @@ pub async fn MountainUpdateConfigurationFromWind(
 
 	config:Value,
 ) -> Result<Value, String> {
+
 	crate::IPC::ConfigurationBridge::Commands::MountainUpdateConfigurationFromWind::mountain_update_configuration_from_wind(
 		app_handle, config,
 	)
@@ -38,4 +39,5 @@ pub async fn MountainUpdateConfigurationFromWind(
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;

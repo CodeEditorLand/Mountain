@@ -22,6 +22,7 @@
 /// One goto target: an absolute path with an optional 1-based position.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CLIGotoTargetRow {
+
 	/// Absolute filesystem path the goto opens.
 	pub Path:PathBuf,
 
@@ -40,6 +41,7 @@ pub struct CLIGotoTargetRow {
 /// segment is not numeric, the position overflows `u32`, or a colon remains
 /// inside the path.
 pub fn Parse(Spec:&str) -> Result<CLIGotoTargetRow, String> {
+
 	let Trimmed = Spec.trim();
 
 	if Trimmed.is_empty() {
@@ -72,6 +74,7 @@ pub fn Parse(Spec:&str) -> Result<CLIGotoTargetRow, String> {
 /// Absolutises the path portion of one goto spec against `CWD`; a malformed
 /// spec is returned unchanged so the primary parser reports the shape error.
 pub fn Absolutize(Spec:&str, CWD:Option<&Path>) -> String {
+
 	let Some(CWD) = CWD else {
 		return Spec.to_string();
 	};
@@ -103,11 +106,13 @@ pub fn Absolutize(Spec:&str, CWD:Option<&Path>) -> String {
 
 /// Splits `FILE(:LINE(:CHARACTER))` into its path text and optional position.
 fn Split(Spec:&str) -> Result<(String, Option<u32>, Option<u32>), String> {
+
 	let Bytes = Spec.as_bytes();
 
 	// A Windows drive prefix (`C:`) is part of the path, not a position separator.
 	let Start = if Bytes.len() >= 2
 		&& Bytes[0].is_ascii_alphabetic()
+
 		&& Bytes[1] == b':'
 	{
 		2
@@ -176,7 +181,9 @@ fn Split(Spec:&str) -> Result<(String, Option<u32>, Option<u32>), String> {
 
 	Ok((
 		Spec[..PathEnd].to_string(),
+
 		Line.filter(|Value| *Value > 0),
+
 		Character.filter(|Value| *Value > 0),
 	))
 }
@@ -189,16 +196,19 @@ mod tests {
 	fn splits_file_line_and_character() {
 		assert_eq!(
 			Split("C:\\foo\\bar:33:34").unwrap(),
+
 			(String::from("C:\\foo\\bar"), Some(33), Some(34))
 		);
 
 		assert_eq!(
 			Split("/foo/bar:33").unwrap(),
+
 			(String::from("/foo/bar"), Some(33), None)
 		);
 
 		assert_eq!(
 			Split("C:\\foo\\bar").unwrap(),
+
 			(String::from("C:\\foo\\bar"), None, None)
 		);
 	}

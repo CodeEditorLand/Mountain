@@ -9,6 +9,7 @@
 /// bytes.
 #[test]
 fn Fn() {
+
 	let test_data = b"test certificate data";
 
 	let pem = CertificateManager::CertDERToPEM(test_data).unwrap();
@@ -23,6 +24,7 @@ fn Fn() {
 
 	assert_eq!(
 		CertificateManager::PEMToDER(&pem, "CERTIFICATE").unwrap(),
+
 		test_data
 	);
 }

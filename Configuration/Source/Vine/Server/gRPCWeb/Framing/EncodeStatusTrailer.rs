@@ -12,6 +12,7 @@
 /// Encode a flag-`0x80` trailer frame carrying `grpc-status` and
 /// `grpc-message`.
 pub(crate) fn Fn(Status:u16, Message:&str) -> Bytes {
+
 	let mut Body = format!("grpc-status: {Status}\r\n");
 
 	if !Message.is_empty() {

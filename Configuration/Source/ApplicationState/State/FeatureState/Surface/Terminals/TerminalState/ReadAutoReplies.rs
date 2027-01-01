@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ReadAutoReplies: ReadAutoReplies
 
 impl TerminalsTerminalState {
+
 	/// Runs `Access` with the session-wide auto-reply rules.
 	///
 	/// Synchronous in both modes. Default mode locks the shared state for the

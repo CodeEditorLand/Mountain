@@ -20,8 +20,10 @@ use super::{
 /// differently-cased names are rejected.
 #[test]
 fn AllowedCommandsBinarySearchIsExact() {
+
 	assert!(
 		ALLOWED_COMMANDS.windows(2).all(|Pair| Pair[0] < Pair[1]),
+
 		"ALLOWED_COMMANDS must stay strictly ascending"
 	);
 
@@ -44,14 +46,17 @@ fn AllowedCommandsBinarySearchIsExact() {
 /// and near-misses are rejected.
 #[test]
 fn GrantedPermissionsBinarySearchIsExact() {
+
 	assert!(
 		PERMISSIONS.windows(2).all(|Pair| Pair[0] < Pair[1]),
+
 		"PERMISSIONS must stay strictly ascending"
 	);
 
 	for &Permission in super::Active_Permissions() {
 		assert!(
 			Is_Granted_Permission(Permission),
+
 			"generated permission {Permission} missing"
 		);
 	}
@@ -69,6 +74,7 @@ fn GrantedPermissionsBinarySearchIsExact() {
 /// directives return `None`.
 #[test]
 fn CspDirectiveLookupIsExact() {
+
 	for &(Name, Value) in super::Active_Csp() {
 		assert_eq!(Csp_Directive(Name), Some(Value));
 	}
@@ -83,6 +89,7 @@ fn CspDirectiveLookupIsExact() {
 /// Matching static and live allowlists produce a clean drift report.
 #[test]
 fn CommandsCleanWhenStaticAndLiveAgree() {
+
 	let Static = ["Alpha", "Beta", "Gamma"];
 
 	let Live =
@@ -101,6 +108,7 @@ fn CommandsCleanWhenStaticAndLiveAgree() {
 /// commands are reported as extra.
 #[test]
 fn CommandsReportMissingAndExtra() {
+
 	let Static = ["Alpha", "Gamma"];
 
 	let Live = vec!["Beta".to_string(), "Gamma".to_string()];
@@ -118,15 +126,20 @@ fn CommandsReportMissingAndExtra() {
 /// side, and is clean for identical pairs.
 #[test]
 fn CspReportsValueAndMembershipDrift() {
+
 	let Generated = [
 		("connect-src", "'self' ipc:"),
+
 		("script-src", "'self'"),
+
 		("style-src", "'self' 'unsafe-inline'"),
 	];
 
 	let Clean = vec![
 		("connect-src".to_string(), "'self' ipc:".to_string()),
+
 		("script-src".to_string(), "'self'".to_string()),
+
 		("style-src".to_string(), "'self' 'unsafe-inline'".to_string()),
 	];
 
@@ -134,7 +147,9 @@ fn CspReportsValueAndMembershipDrift() {
 
 	let Drifted = vec![
 		("connect-src".to_string(), "'self' ipc: https:".to_string()),
+
 		("script-src".to_string(), "'self'".to_string()),
+
 		("img-src".to_string(), "'self' data:".to_string()),
 	];
 
@@ -155,6 +170,7 @@ fn CspReportsValueAndMembershipDrift() {
 /// The summary is bounded and names every drift category.
 #[test]
 fn DriftSummaryIsBounded() {
+
 	let Drift = Verify::Drift {
 		Missing_From_ACL:(0..20)
 			.map(|Index| format!("Command{Index}"))

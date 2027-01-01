@@ -19,6 +19,7 @@
 /// Remove an output channel and tell the renderer it was disposed.
 #[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -41,13 +42,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/dispose",
+
 		OutputDisposeDTO { channel:Channel },
 	) {
 		crate::dev_log!(
 			"sky-emit",
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://output/dispose",
+
 			Error
 		);
 	}
@@ -57,6 +63,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 /// `sky://output/dispose`.
 #[cfg(feature = "ReactorOutput")]
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -79,20 +86,27 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/dispose",
+
 		OutputDisposeDTO { channel:Channel },
 	) {
 		crate::dev_log!(
 			"sky-emit",
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://output/dispose",
+
 			Error
 		);
 	}
 }
 
 use serde_json::Value;
+
 use tauri::Emitter;
+
 use Common::Generated::Contract::CrossLanguage::OutputDisposeDTO;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

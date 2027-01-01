@@ -11,6 +11,7 @@
 //!   exists.
 
 impl WorkspaceWorkspaceService {
+
 	/// Returns the workspace root this handle was constructed with.
 	pub fn root(&self) -> Option<&std::path::Path> {
 		self.workspace_root.as_deref()
@@ -31,6 +32,7 @@ mod Test {
 				"/tmp/land-workspace",
 			))
 			.root(),
+
 			Some(std::path::Path::new("/tmp/land-workspace"))
 		);
 	}

@@ -41,10 +41,16 @@ pub mod Find;
 pub mod Row;
 
 pub use crate::IPC::ReactorDescriptor::{
+
 	ArgKind,
+
 	ArgSource,
+
 	ArgSpec,
+
 	CancelPolicy,
+
 	Lane,
+
 	ResultKind,
 };

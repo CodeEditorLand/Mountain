@@ -10,6 +10,7 @@
 /// installer is not newer than `Current_Version`, verification fails, or the
 /// platform opener rejects it.
 pub fn Fn() -> Result<PathBuf, String> {
+
 	let (Installer, _Version) = super::Select_Installer::Fn()?;
 
 	open::that_detached(&Installer).map_err(|Error| {

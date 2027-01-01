@@ -17,10 +17,12 @@
 use Reactor::Routing::{ResultKind, Route};
 
 use super::Serial;
+
 use crate::IPC::ReactorObservation::{Record, Snapshot};
 
 #[test]
 fn Fn() {
+
 	let _Guard = Serial();
 
 	let Before = Snapshot::Attributes();
@@ -78,6 +80,7 @@ fn Fn() {
 
 	assert_eq!(
 		Record::SpanLabels("ReactorObservationTest:attributes-unknown"),
+
 		vec![("ipc.command", "ReactorObservationTest:attributes-unknown")]
 	);
 
@@ -106,6 +109,7 @@ fn Fn() {
 
 #[test]
 fn SnapshotIsBounded() {
+
 	let _Guard = Serial();
 
 	let Before = Snapshot::Attributes();
@@ -113,7 +117,9 @@ fn SnapshotIsBounded() {
 	for Index in 0..300usize {
 		Record::Invoke(
 			&format!("ReactorObservationTest:attributes-bounded-{Index}"),
+
 			true,
+
 			None,
 		);
 	}
@@ -130,9 +136,13 @@ fn SnapshotIsBounded() {
 	// beyond the retained set is accounted as evicted.
 	assert!(
 		After.evicted >= Before.evicted + 300usize.saturating_sub(After.capacity),
+
 		"evicted before={} after={} capacity={}",
+
 		Before.evicted,
+
 		After.evicted,
+
 		After.capacity
 	);
 

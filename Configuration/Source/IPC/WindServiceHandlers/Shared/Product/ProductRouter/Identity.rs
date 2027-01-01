@@ -39,6 +39,7 @@ static Product_Flavor:LazyLock<String> = LazyLock::new(|| {
 
 /// The generated identity row for `Field`, when the product document names it.
 fn Row(Field:&str) -> Option<&'static Common::Generated::ProductIdentity::IdentityField> {
+
 	Common::Generated::ProductIdentity::Identity_Fields
 		.iter()
 		.find(|Each| Each.Key == Field)
@@ -47,6 +48,7 @@ fn Row(Field:&str) -> Option<&'static Common::Generated::ProductIdentity::Identi
 /// The frozen product descriptor value for `Field`, preferring the row that
 /// matches the resolved `ProductFlavor`.
 fn Frozen_Row(Field:&str) -> Option<String> {
+
 	let Variant = Product_Flavor.as_str();
 
 	let mut Fallback:Option<&'static str> = None;
@@ -72,24 +74,28 @@ fn Frozen_Row(Field:&str) -> Option<String> {
 
 /// The runtime `Product*` environment override for `Field`, when set.
 fn Override(Field:&str) -> Option<String> {
+
 	Hosted::Environment::Read::String(Row(Field)?.Override)
 }
 
 /// The generated identity constant for `Field`, when the product document
 /// carries the field.
 fn Generated(Field:&str) -> Option<String> {
+
 	Row(Field)?.Value.map(str::to_string)
 }
 
 /// Resolve one product identity field with the frozen descriptor first: frozen
 /// descriptor row, then runtime `Product*` override, then generated constant.
 pub fn Frozen(Field:&str) -> Option<String> {
+
 	Frozen_Row(Field).or_else(|| Override(Field)).or_else(|| Generated(Field))
 }
 
 /// Resolve one product identity field with the runtime override first: runtime
 /// `Product*` override, then frozen descriptor row, then generated constant.
 pub fn Resolve(Field:&str) -> Option<String> {
+
 	Override(Field).or_else(|| Frozen_Row(Field)).or_else(|| Generated(Field))
 }
 
@@ -100,6 +106,7 @@ pub fn Flavor() -> &'static str { Product_Flavor.as_str() }
 /// Every product identity field overlaid onto the product document, in
 /// generated field order.
 pub fn Overlay() -> Map<String, Value> {
+
 	let mut Fields = Map::new();
 
 	for Row in Common::Generated::ProductIdentity::Identity_Fields {

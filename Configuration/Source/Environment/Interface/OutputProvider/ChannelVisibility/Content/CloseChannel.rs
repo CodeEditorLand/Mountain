@@ -11,9 +11,12 @@ pub(crate) async fn Fn(
 
 	channel_identifier:String,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"output",
+
 		"[OutputProvider] Closing channel: '{}'",
+
 		channel_identifier
 	);
 
@@ -26,14 +29,18 @@ pub(crate) async fn Fn(
 	#[cfg(not(feature = "ReactorOutput"))]
 	let Result = CloseChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		Emit,
 	);
 
 	#[cfg(feature = "ReactorOutput")]
 	let Result = CloseChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		Emit,
 	)
 	.await;
@@ -57,7 +64,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -65,6 +74,7 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
 use super::{
 	super::Operations::{
 		CloseChannel_With::Fn as CloseChannel_With,

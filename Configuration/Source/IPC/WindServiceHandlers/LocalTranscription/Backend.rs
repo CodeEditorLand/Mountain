@@ -62,6 +62,7 @@ pub const SUPPORTED_TARGETS:&[&str] = &[
 /// The host capability probe row for on-device transcription.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ProbeRow {
+
 	/// Whether the platform/architecture is a published Foundry Local target.
 	pub Target_Supported:bool,
 
@@ -74,6 +75,7 @@ pub struct ProbeRow {
 
 /// Maps one Node platform name to its target-table spelling.
 fn Platform_Name(Value:&str) -> &str {
+
 	match Value {
 		"windows" => "win32",
 
@@ -85,6 +87,7 @@ fn Platform_Name(Value:&str) -> &str {
 
 /// Maps one Node architecture name to its target-table spelling.
 fn Arch_Name(Value:&str) -> &str {
+
 	match Value {
 		"x86_64" => "x64",
 
@@ -98,11 +101,13 @@ fn Arch_Name(Value:&str) -> &str {
 
 /// Whether one explicit platform and architecture pair is a published target.
 pub fn Target_Matches(Platform:&str, Arch:&str) -> bool {
+
 	SUPPORTED_TARGETS.contains(&format!("{}-{}", Platform_Name(Platform), Arch_Name(Arch)).as_str())
 }
 
 /// Whether this platform/architecture is a published Foundry Local target.
 pub fn Target_Supported() -> bool {
+
 	Target_Matches(std::env::consts::OS, std::env::consts::ARCH)
 }
 
@@ -114,6 +119,7 @@ pub fn Supported() -> bool { Engine_Present() && Target_Supported() }
 
 /// The host capability probe row for on-device transcription.
 pub fn Probe() -> ProbeRow {
+
 	let Target_Supported = Target_Supported();
 
 	let Engine_Present = Engine_Present();
@@ -129,19 +135,21 @@ pub fn Probe() -> ProbeRow {
 
 /// The model status the stock renderer expects for the unavailable backend.
 pub fn Status() -> Value {
+
 	if !Target_Supported() {
-		return json!({ "state": "error", "error": "unsupported" });
+		return json!({ "error": "unsupported", "state": "error" });
 	}
 
 	json!({
-		"state": "error",
 		"error": "no on-device transcription engine is configured",
 		"errorCode": "engine",
+		"state": "error",
 	})
 }
 
 /// Refuses an on-device transcription operation while no engine is available.
 pub fn Refuse() -> Result<Value, String> {
+
 	if !Target_Supported() {
 		return Err(String::from(UnsupportedMessage));
 	}

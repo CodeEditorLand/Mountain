@@ -61,6 +61,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Provider:Arc<dyn Secret::Provider::SecretProviderTrait> = RunTime.Environment.Require();
 
 	Run(Provider.as_ref(), Arguments).await
@@ -68,6 +69,7 @@ pub async fn Fn(
 
 /// The generated `SurfaceDescriptor` row for the `secrets:workbench` IPC entry.
 pub(crate) fn Descriptor() -> Result<Common::Notice::SurfaceDescriptor, String> {
+
 	crate::Generated_Transport_SurfaceDescriptor::By_Kind(
 		Common::Surface::Kind::Enum::HostBoundaryIPC,
 	)
@@ -90,10 +92,12 @@ pub(crate) async fn Run(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Descriptor = Descriptor()?;
 
 	let Bridge = Common::Surface::Runtime::Bridge::<
 		Common::Surface::Pattern::RequestResponse,
+
 	>::New(Descriptor.Body, "MountainIPCInvoke".to_string());
 
 	let Codec = Common::Surface::Runtime::JsonCodec;
@@ -123,6 +127,7 @@ pub(crate) async fn Dispatch(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	let Operation = Arguments
 		.first()
 		.and_then(Value::as_str)
@@ -159,7 +164,9 @@ pub(crate) async fn Dispatch(
 			Provider
 				.StoreSecret(
 					Namespace::Const.to_string(),
+
 					Key,
+
 					SecretValue.to_string(),
 				)
 				.await
@@ -195,6 +202,7 @@ pub(crate) async fn Dispatch(
 
 /// The required string key at `Arguments[1]`.
 fn RequiredKey(Arguments:&[Value]) -> Result<String, String> {
+
 	Arguments
 		.get(1)
 		.and_then(Value::as_str)
@@ -204,6 +212,7 @@ fn RequiredKey(Arguments:&[Value]) -> Result<String, String> {
 
 /// The key-only dev-log line for one operation; never receives a value.
 pub(crate) fn DescribeOperation(Operation:&str, Key:&str) -> String {
+
 	format!("secrets:{Operation} key: {Key}")
 }
 
@@ -215,6 +224,7 @@ mod Test {
 	};
 
 	use async_trait::async_trait;
+
 	use serde_json::json;
 
 	/// An in-memory keyring stand-in that fails for the key `fail`.
@@ -316,12 +326,14 @@ mod Test {
 
 		let Bridge = Common::Surface::Runtime::Bridge::<
 			Common::Surface::Pattern::RequestResponse,
+
 		>::New(Row.Body, "MountainIPCInvoke".to_string());
 
 		assert_eq!(Bridge.Surface().Describe().Member, "secrets:workbench");
 
 		assert_eq!(
 			Bridge.Surface().Route().as_deref(),
+
 			Some("HostBoundaryIPC/IPC")
 		);
 	}
@@ -332,6 +344,7 @@ mod Test {
 
 		let Stored = Dispatch(
 			&Provider,
+
 			&[json!("set"), json!("github.auth"), json!("token")],
 		)
 		.await;
@@ -340,6 +353,7 @@ mod Test {
 
 		let Read = Dispatch(
 			&Provider,
+
 			&[json!("get"), json!("github.auth")],
 		)
 		.await;
@@ -352,6 +366,7 @@ mod Test {
 
 		let Deleted = Dispatch(
 			&Provider,
+
 			&[json!("delete"), json!("github.auth")],
 		)
 		.await;
@@ -360,6 +375,7 @@ mod Test {
 
 		assert_eq!(
 			Dispatch(&Provider, &[json!("get"), json!("github.auth")]).await,
+
 			Ok(json!(null))
 		);
 	}
@@ -370,6 +386,7 @@ mod Test {
 
 		let Failed = Dispatch(
 			&Provider,
+
 			&[json!("set"), json!("fail"), json!("super-secret-value")],
 		)
 		.await;
@@ -397,6 +414,7 @@ mod Test {
 	}
 
 	use super::*;
+
 	use Common::{
 		Error::Common as Error_Common,
 		Secret,
@@ -412,7 +430,9 @@ use Common::{
 	Secret::Provider::SecretProviderTrait as _,
 	Surface::Runtime::Codec as _,
 };
+
 use serde_json::{Value, json};
 
 use super::super::Namespace;
+
 use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime, dev_log};

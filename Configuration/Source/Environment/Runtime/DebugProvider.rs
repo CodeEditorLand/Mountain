@@ -162,6 +162,7 @@ pub use Helpers::*;
 /// parallel Mountain session/breakpoint store are explicitly unsupported.
 /// Non-native shells (no renderer relay) keep the full fallback behavior.
 pub(crate) fn IsStockDebugOwner() -> bool {
+
 	crate::IPC::WindServiceHandlers::ExtensionManagement::Cocoon::NativeExtensionHostRPC::IsActive()
 }
 
@@ -180,6 +181,7 @@ const STOCK_DEBUG_DESCRIPTOR_ID:&str =
 /// refused; outside that path the fallback is admitted. No local owner-gate
 /// table is stored here.
 pub(crate) fn AdmitDebugFallback(Feature:&str) -> Result<(), String> {
+
 	if !IsStockDebugOwner() {
 		return Ok(());
 	}
@@ -197,6 +199,7 @@ pub(crate) fn AdmitDebugFallback(Feature:&str) -> Result<(), String> {
 	Common::Surface::Runtime::OwnerGate::Admit(&Gate, "Mountain").map_err(|Why| {
 		format!(
 			"{}: Mountain-native debug sessions and the parallel breakpoint/session store are unsupported while stock MainThreadDebugService owns the native renderer debug path ({Why})",
+
 			Feature
 		)
 	})
@@ -205,6 +208,7 @@ pub(crate) fn AdmitDebugFallback(Feature:&str) -> Result<(), String> {
 /// Structured `NotImplemented` refusal for the Mountain-native debug fallback
 /// while the stock renderer owns the native debug path.
 pub(crate) fn RequireDebugFallback(Feature:&str) -> Result<(), Error_Common::ErrorCommon> {
+
 	AdmitDebugFallback(Feature).map_err(|Why| Error_Common::ErrorCommon::NotImplemented {
 		FeatureName: Why,
 	})

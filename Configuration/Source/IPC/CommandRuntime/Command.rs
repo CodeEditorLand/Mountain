@@ -32,6 +32,7 @@ pub mod Wire;
 /// Shared behaviour of decoded commands across descriptor slices.
 #[allow(async_fn_in_trait)]
 pub trait Trait:Sized {
+
 	/// Canonical wire string of this command.
 	fn Wire_Of(&self) -> &'static str;
 

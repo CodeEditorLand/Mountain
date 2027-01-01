@@ -9,6 +9,7 @@
 /// direct `SendNotification` route is kept and a failure is logged instead of
 /// being discarded.
 pub(in super::super::super) async fn Fn() {
+
 	let Wire = "ExtHostChatProvider$onChatModelsChange";
 
 	let Payload = Value::Null;

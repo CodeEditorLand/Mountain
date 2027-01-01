@@ -8,10 +8,13 @@ pub fn Fn(
 
 	Context:&SnippetContext::MainThreadEditorsSnippetContext,
 ) -> (String, usize) {
+
 	let mut Index = Start;
 
 	while Index < Chars.len()
+
 		&& (Chars[Index].is_ascii_alphanumeric() || Chars[Index] == '_')
+
 	{
 		Index += 1;
 	}
@@ -27,6 +30,7 @@ pub fn Fn(
 			(
 				super::ExpandSnippetVariable::Fn(&Name, Context)
 					.unwrap_or_default(),
+
 				Index + 1,
 			)
 		},
@@ -57,6 +61,7 @@ pub fn Fn(
 
 			(
 				super::TransformSnippet::Fn(&Value, &Regex, &Format, &Options),
+
 				End,
 			)
 		},
@@ -69,6 +74,7 @@ pub fn Fn(
 /// backslash-escaped `,`, `|` and `\`, and returns it with the index after the
 /// closing `|` (and `}` when present).
 fn ReadFirstChoice(Chars:&[char], Start:usize) -> (String, usize) {
+
 	let mut Out = String::new();
 
 	let mut Index = Start;
@@ -148,8 +154,10 @@ mod Test {
 		assert_eq!(
 			super::super::ExpandSnippet::Fn(
 				"${TM_FILENAME/(.*)\\..+$/$1/}",
+
 				&Context
 			),
+
 			"demo"
 		);
 	}

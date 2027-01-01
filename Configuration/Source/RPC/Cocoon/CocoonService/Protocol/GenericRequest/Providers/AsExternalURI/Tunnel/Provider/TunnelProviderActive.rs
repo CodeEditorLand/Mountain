@@ -16,6 +16,7 @@
 
 /// Returns true when the extension host has an active tunnel provider.
 pub fn Fn(Environment:&MountainEnvironment) -> bool {
+
 	Environment
 		.ApplicationState
 		.Feature

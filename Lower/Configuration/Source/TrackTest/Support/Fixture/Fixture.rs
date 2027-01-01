@@ -12,6 +12,7 @@ pub(crate) fn Fn(
 
 	Operation:&str,
 ) -> Domain::ModelDomain {
+
 	Domain::ModelDomain {
 		Declining,
 

@@ -6,6 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -30,6 +31,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Snapshot` expose the whole snapshot map directly.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the scanned-extension table.
 	Snapshot:Latest<Arc<SnapshotMap>>,
 
@@ -43,6 +45,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is an empty scanned-extension table.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -90,6 +93,7 @@ impl Handle {
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
+
 		Q: Ord + ?Sized, {
 		self.Read(|Map| {
 			Map.get_key_value(key)
@@ -109,6 +113,7 @@ impl Handle {
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
+
 		Q: Ord + ?Sized, {
 		self.Read(|Map| {
 			for (Identifier, Extension) in Map.range::<Q, _>(range) {
@@ -131,7 +136,9 @@ impl Handle {
 	) -> std::vec::IntoIter<(String, ExtensionDescriptionStateDTO)>
 	where
 		String: Borrow<Q> + Clone,
+
 		Q: Ord + ?Sized,
+
 		R: RangeBounds<Q>, {
 		self.Read(|Map| {
 			Map.range::<Q, R>(range)
@@ -148,6 +155,7 @@ impl Handle {
 	pub fn contains_key<Q>(&self, key:&Q) -> bool
 	where
 		String: Borrow<Q>,
+
 		Q: Ord + ?Sized, {
 		self.Read(|Map| Map.contains_key(key))
 	}
@@ -222,6 +230,7 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
+
 				"warn: [ScannedExtensions] Scanned extensions reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -245,9 +254,12 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						ScannedExtensionsReactor::new(
 							Initial,
+
 							self.Snapshot.clone(),
 						),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

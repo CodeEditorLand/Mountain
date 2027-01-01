@@ -2,6 +2,7 @@
 
 /// Removes the provider registered for `Scheme`.
 pub fn Fn(Scheme:&str) -> Option<Registration> {
+
 	let Normalized = Scheme.trim().to_ascii_lowercase();
 
 	let Removed = {
@@ -21,8 +22,11 @@ pub fn Fn(Scheme:&str) -> Option<Registration> {
 	if let Some(Registration) = &Removed {
 		dev_log!(
 			"provider-register",
+
 			"[FileSystemProvider] unregistered scheme='{}' handle={}",
+
 			Registration.Scheme,
+
 			Registration.Handle
 		);
 	}
@@ -32,7 +36,9 @@ pub fn Fn(Scheme:&str) -> Option<Registration> {
 
 
 use once_cell::sync::Lazy;
+
 use parking_lot::RwLock;
+
 use serde_json::{Value, json};
 
 use crate::{

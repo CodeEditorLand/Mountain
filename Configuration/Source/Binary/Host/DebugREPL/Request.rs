@@ -21,6 +21,7 @@
 
 /// One parsed request: either a plain `form arg...` line or a JSON object.
 pub struct DebugREPLRequestRow {
+
 	/// Lower-cased form name (first word, or JSON `form`).
 	pub Form:String,
 
@@ -36,6 +37,7 @@ pub struct DebugREPLRequestRow {
 
 /// Parses one request line into a `DebugREPLRequestRow` or a structured failure.
 pub fn Parse(Line:&str) -> Result<DebugREPLRequestRow, Failure> {
+
 	let Trimmed = Line.trim();
 
 	if Trimmed.starts_with('{') {
@@ -78,6 +80,7 @@ pub fn Parse(Line:&str) -> Result<DebugREPLRequestRow, Failure> {
 
 /// Splits text into words honouring double quotes and backslash escapes.
 pub fn Words(Text:&str) -> Vec<String> {
+
 	let mut Words = Vec::new();
 
 	let mut Current = String::new();

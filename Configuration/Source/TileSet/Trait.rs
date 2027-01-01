@@ -2,6 +2,7 @@
 
 /// A layer of surface rows addressed by surface id.
 pub trait MountainTileSet {
+
 	/// One row in the layer.
 	type Row: 'static;
 

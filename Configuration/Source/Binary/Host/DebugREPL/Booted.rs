@@ -11,6 +11,7 @@
 
 /// Boot clock, for `uptime_ms`.
 pub(in super::super) fn Fn() -> &'static Hosted::Time::System_Clock {
+
 	static Booted:OnceLock<Hosted::Time::System_Clock> = OnceLock::new();
 
 	Booted.get_or_init(Hosted::Time::System_Clock::New)

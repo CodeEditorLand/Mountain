@@ -14,10 +14,13 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	let Some(Raw) = Payload::Fn(Arguments) else {
 		return Ok(ResultOf::Fn(
 			false,
+
 			None,
+
 			Some("missing ServiceRegistration payload".to_string()),
 		));
 	};
@@ -33,7 +36,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	let Ok(mut Services) = Registry::Fn().lock() else {
 		return Ok(ResultOf::Fn(
 			false,
+
 			None,
+
 			Some("grove registry lock poisoned".to_string()),
 		));
 	};
@@ -42,6 +47,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 
 	Services.insert(
 		Service_ID.clone(),
+
 		Registered::LifecycleRegistered {
 			Last_Seen:Hosted::Time::Now_Millis::Fn(),
 			Registration,

@@ -16,6 +16,7 @@
 /// Known services and the schedule on which discovery refreshes them.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthServiceRegistryRow {
+
 	/// Discovered services keyed by service name.
 	pub services:BBTreeMap<String, ServiceInfo::HealthServiceInfoRow>,
 

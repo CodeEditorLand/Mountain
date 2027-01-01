@@ -2,6 +2,7 @@
 
 /// The store to use for a channel method, or `Err` naming the method.
 pub fn Fn(Method:&str) -> Result<StoreConfiguration, String> {
+
 	match super::UsableStore::Fn() {
 		Some(Store) => Ok(Store),
 

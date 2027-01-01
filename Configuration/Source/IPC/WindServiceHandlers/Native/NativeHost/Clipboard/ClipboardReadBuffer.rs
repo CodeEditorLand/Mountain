@@ -19,6 +19,7 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	match crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Read_Text() {
 		Ok(Text) => Ok(json!(Text.into_bytes())),
 

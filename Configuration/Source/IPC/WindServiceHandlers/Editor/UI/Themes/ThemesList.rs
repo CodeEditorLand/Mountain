@@ -23,6 +23,7 @@
 //! - Entries carry no `type` or `semanticHighlighting` fields.
 
 fn Kind_Of(UITheme:&str) -> &'static str {
+
 	match UITheme {
 		"vs" => "light",
 
@@ -37,6 +38,7 @@ fn Kind_Of(UITheme:&str) -> &'static str {
 }
 
 fn Builtin_Themes() -> Vec<Value> {
+
 	THEME_ROWS
 		.iter()
 		.filter(|Row| Row.Kind == "theme")
@@ -56,6 +58,7 @@ fn Builtin_Themes() -> Vec<Value> {
 ///
 /// Never returns `Err`.
 pub async fn Fn(_runtime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	Ok(json!(Builtin_Themes()))
 }
 
@@ -78,6 +81,7 @@ mod Test {
 
 		assert!(
 			THEME_ROWS.iter().any(|Row| Row.Kind != "theme"),
+
 			"fixture includes icon/product themes for the exclusion control"
 		);
 
@@ -88,6 +92,7 @@ mod Test {
 
 			assert!(matches!(
 				Row["kind"].as_str(),
+
 				Some("dark" | "light" | "highContrast" | "highContrastLight")
 			));
 		}
@@ -106,16 +111,19 @@ mod Test {
 
 		assert_eq!(
 			Find("Default High Contrast")["label"],
+
 			"Dark High Contrast"
 		);
 
 		assert_eq!(
 			Find("Default High Contrast Light")["kind"],
+
 			"highContrastLight"
 		);
 
 		assert_eq!(
 			Find("Default High Contrast Light")["label"],
+
 			"Light High Contrast"
 		);
 
@@ -123,13 +131,18 @@ mod Test {
 		// the color-theme list; the workbench reads manifest ids.
 		for ID in [
 			"vs-minimal",
+
 			"vscode-modern-icons",
+
 			"Test Product Icons",
+
 			"Default Dark Modern",
+
 			"High Contrast",
 		] {
 			assert!(
 				Rows.iter().all(|Row| Row["id"] != ID),
+
 				"{ID} must not be listed as a color theme"
 			);
 		}

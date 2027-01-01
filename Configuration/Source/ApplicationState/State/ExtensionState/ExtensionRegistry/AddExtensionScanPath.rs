@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Adds an extension scan path.
 	///
 	/// Default mode only: synchronous locked append. Under `ReactorRegistry`
@@ -14,7 +15,9 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Extension scan path added: {:?}",
+
 			path
 		);
 	}
@@ -22,6 +25,7 @@ impl ExtensionStateExtensionRegistryRow {
 
 #[cfg(feature = "ReactorRegistry")]
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Adds an extension scan path.
 	///
 	/// # Reactor mode
@@ -37,7 +41,9 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Extension scan path added: {:?}",
+
 			PathForLog
 		);
 	}
@@ -48,12 +54,14 @@ use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
 	}};
+
 #[cfg(feature = "ReactorRegistry")]
 use std::path::PathBuf;
 
 #[cfg(not(feature = "ReactorRegistry"))]
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -61,5 +69,6 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

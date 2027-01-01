@@ -8,10 +8,13 @@ pub(in super::super) async fn Fn(
 
 	Value:&str,
 ) -> Result<(), String> {
+
 	Environment
 		.StoreSecret(
 			super::AuthSecretNamespace::Const.to_string(),
+
 			Key.to_string(),
+
 			Value.to_string(),
 		)
 		.await

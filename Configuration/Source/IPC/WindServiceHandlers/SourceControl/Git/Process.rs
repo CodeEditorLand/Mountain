@@ -101,24 +101,28 @@ pub async fn Execute(
 
 	CWD:Option<&str>,
 ) -> Result<(i32, String, String), String> {
+
 	Global().Execute(OperationID, Args, CWD).await
 }
 
 /// Cancels every tracked invocation sharing `OperationID`.
 #[cfg(feature = "ReactorGitProcess")]
 pub async fn Cancel(OperationID:&str) -> Option<Outcome::CancelOutcome> {
+
 	Global().Cancel(OperationID).await
 }
 
 /// Captures every tracked invocation in arrival order.
 #[cfg(feature = "ReactorGitProcess")]
 pub async fn Snapshot() -> Option<Snapshot::Snapshot> {
+
 	Global().Snapshot().await
 }
 
 /// Closes the actor to new invocations and signals tracked work.
 #[cfg(feature = "ReactorGitProcess")]
 pub async fn Shutdown() -> Option<Outcome::ShutdownOutcome> {
+
 	Global().Shutdown().await
 }
 

@@ -37,6 +37,7 @@ pub(crate) fn Fn(
 
 	IsDev:bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	if IsDev {
 		return Ok(());
 	}

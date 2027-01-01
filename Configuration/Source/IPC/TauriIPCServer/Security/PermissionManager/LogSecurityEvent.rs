@@ -1,4 +1,5 @@
 impl SecurityPermissionManager {
+
 	/// Log security event
 	pub async fn LogSecurityEvent(&self, event:SecurityEvent) {
 		let mut audit_log = self.audit_log.write().await;

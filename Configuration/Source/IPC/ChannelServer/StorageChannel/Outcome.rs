@@ -2,6 +2,7 @@
 /// for `onDidChangeStorage` publication.
 #[derive(Clone, Debug, Default)]
 pub struct StorageChannelOutcomeRow {
+
 	/// Reply value returned to the caller.
 	pub Value:Value,
 
@@ -14,7 +15,9 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
 
 use crate::{

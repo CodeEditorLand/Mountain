@@ -4,12 +4,16 @@
 /// the terminal provider, which reads the terminal map.
 #[tokio::test]
 async fn Fn() {
+
 	let Terminals = TerminalState::default();
 
 	let DTO = TerminalStateDTO::Create(
 		1,
+
 		"zsh".to_string(),
+
 		&json!({}),
+
 		"/bin/zsh".to_string(),
 	)
 	.expect("terminal DTO");
@@ -37,6 +41,7 @@ async fn Fn() {
 			.await
 			.expect("replay held ActiveTerminals across emit")
 			.expect("replay thread panicked"),
+
 		1
 	);
 }
@@ -44,6 +49,7 @@ async fn Fn() {
 use serde_json::json;
 
 use super::{super::ReplayTerminals::Fn as ReplayTerminals, Support::Bound};
+
 use crate::ApplicationState::{
 	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	State::FeatureState::Surface::Terminals::TerminalState::TerminalsTerminalState as TerminalState,

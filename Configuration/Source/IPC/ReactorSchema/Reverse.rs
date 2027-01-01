@@ -46,8 +46,10 @@ use super::{
 
 /// Register every canonical reverse SurfaceDescriptor row into `Into` (first id wins).
 pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
+
 	for Row in
 		crate::Generated_Transport_SurfaceDescriptor::By_Family("Reverse")
+
 	{
 		if let Some(Descriptor) = From_SurfaceDescriptor(&Row) {
 			Merge(Into, Descriptor);
@@ -57,6 +59,7 @@ pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 
 /// The handler wire encoded in a descriptor row's type signature.
 pub(crate) fn Wire_Of(Row:&Common::Notice::SurfaceDescriptor) -> String {
+
 	let Prefix = format!("{}.{}(", Row.Body.Shape, Row.Body.Member);
 
 	if let Some(Rest) = Row.Body.TypeSignature.strip_prefix(&Prefix) {
@@ -70,6 +73,7 @@ pub(crate) fn Wire_Of(Row:&Common::Notice::SurfaceDescriptor) -> String {
 
 /// Contract of one reverse transport row, derived from its manifest id suffix.
 pub fn Contract_Of(ID:&str) -> Contract {
+
 	if ID.ends_with("/Request") {
 		Contract::Request()
 	} else if ID.ends_with("/Notification") {

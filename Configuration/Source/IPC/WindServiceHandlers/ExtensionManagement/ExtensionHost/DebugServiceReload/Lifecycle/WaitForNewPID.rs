@@ -6,6 +6,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::Debu
 
 	BudgetMilliseconds:u64,
 ) -> Option<u32> {
+
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let Deadline = Clock

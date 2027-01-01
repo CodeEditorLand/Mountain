@@ -22,6 +22,7 @@
 
 /// Outcome of the startup single-instance claim.
 pub enum StartupClaimOutcome {
+
 	/// This process is the primary; the guard releases the lockfile on drop.
 	Primary(Guard),
 

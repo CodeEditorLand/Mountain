@@ -26,6 +26,7 @@ use ::Hosted::Execution::BestEffort::RetryPolicy;
 /// Bounds and retry policy for the best-effort notification proactor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Configuration {
+
 	/// Maximum jobs retained per sidecar lane before the oldest is evicted.
 	pub per_sidecar_capacity:usize,
 
@@ -37,6 +38,7 @@ pub struct Configuration {
 }
 
 impl Configuration {
+
 	/// Default jobs retained per sidecar lane.
 	pub const DEFAULT_PER_SIDECAR_CAPACITY:usize = 256;
 
@@ -70,6 +72,7 @@ impl Configuration {
 		Self {
 			per_sidecar_capacity:clamp(
 				per_sidecar_capacity,
+
 				Self::MAX_PER_SIDECAR_CAPACITY,
 			),
 
@@ -93,15 +96,19 @@ impl Configuration {
 }
 
 impl Default for Configuration {
+
 	fn default() -> Self {
 		Self::new(
 			Self::DEFAULT_PER_SIDECAR_CAPACITY,
+
 			Self::DEFAULT_GAP_CAPACITY,
+
 			RetryPolicy::with_backoff(
 				Hosted::Backoff::Policy::Policy::Resolve(
 					Hosted::Backoff::Policy::OperationClass::Interactive,
 				)
 				.MaxAttempts,
+
 				Duration::from_millis(Self::DEFAULT_BACKOFF_MILLISECONDS),
 			),
 		)
@@ -110,6 +117,7 @@ impl Default for Configuration {
 
 /// Clamp a capacity into `1..=max`.
 const fn clamp(capacity:usize, max:usize) -> usize {
+
 	if capacity < 1 {
 		1
 	} else if capacity > max {

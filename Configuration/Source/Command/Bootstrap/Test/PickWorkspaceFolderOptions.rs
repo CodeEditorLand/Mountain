@@ -12,10 +12,12 @@
 
 #[test]
 fn Pick_Workspace_Folder_Options_Unwraps_Nested_Arguments() {
+
 	let Options = json!({ "placeHolder": "Choose a folder" });
 
 	assert_eq!(
 		PickWorkspaceFolderOptions::Fn(&json!([[Options.clone()]])),
+
 		Options
 	);
 

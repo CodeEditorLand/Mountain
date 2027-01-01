@@ -14,6 +14,7 @@
 
 /// Returns a second handle over the same shared reporter state.
 pub(crate) fn Fn(Reporter:&StatusReporterReporter) -> StatusReporterReporter {
+
 	StatusReporterReporter {
 		discovered_services:Reporter.discovered_services.clone(),
 

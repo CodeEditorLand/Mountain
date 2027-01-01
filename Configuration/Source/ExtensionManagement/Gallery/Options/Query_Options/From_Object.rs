@@ -1,6 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options::From_Object: From_Object
 
 impl OptionsQuery_Options {
+
 	/// Reads `productVersion`, `preRelease`/`includePreRelease` and
 	/// `compatible` from one options object (or an extension envelope's
 	/// `properties`).
@@ -86,6 +87,7 @@ impl OptionsQuery_Options {
 				Properties.and_then(|Properties| Properties.get("exclude"))
 			})
 			.and_then(Value::as_array)
+
 		{
 			Out.Exclude = Exclude
 				.iter()
@@ -114,6 +116,7 @@ impl OptionsQuery_Options {
 			})
 			.map(str::trim)
 			.filter(|Text| !Text.is_empty())
+
 		{
 			Out.Source = Source.to_string();
 		}

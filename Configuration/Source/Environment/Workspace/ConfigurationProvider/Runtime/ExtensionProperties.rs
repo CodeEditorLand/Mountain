@@ -35,6 +35,7 @@
 /// One extension-contributed configuration property row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Property {
+
 	/// Dotted configuration key.
 	pub(crate) Key:String,
 
@@ -55,7 +56,9 @@ pub(crate) struct Property {
 /// sorted map unless the `preserve_order` feature is enabled, so the node
 /// order is read in sorted key order and never depends on insertion order.
 fn Ordered_Properties(Node:&Value) -> Vec<(String, &Value)> {
+
 	let Some(Properties) = Node.get("properties").and_then(Value::as_object)
+
 	else {
 		return Vec::new();
 	};
@@ -74,6 +77,7 @@ fn Ordered_Properties(Node:&Value) -> Vec<(String, &Value)> {
 pub(crate) fn Rows(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Vec<Property> {
+
 	let mut Registry:BBTreeMap<String, Property> = BBTreeMap::new();
 
 	let Extensions = Environment
@@ -113,6 +117,7 @@ pub(crate) fn Find(
 
 	Key:&str,
 ) -> Option<Property> {
+
 	Rows(Environment).into_iter().find(|Row| Row.Key == Key)
 }
 
@@ -122,6 +127,7 @@ pub(crate) fn Find(
 pub(crate) fn ConfigurationScopes(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Vec<(String, String)> {
+
 	let mut Scopes:Vec<(String, String)> = Rows(Environment)
 		.into_iter()
 		.map(|Row| (Row.Key, Row.Scope))
@@ -136,6 +142,7 @@ pub(crate) fn ConfigurationScopes(
 
 /// Builds one property row from its manifest JSON-schema object.
 fn Property_Of(Key:&str, Schema:&Value) -> Property {
+
 	let Text = |Field:&str| -> String {
 		Schema
 			.get(Field)
@@ -175,4 +182,5 @@ fn Property_Of(Key:&str, Schema:&Value) -> Property {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;

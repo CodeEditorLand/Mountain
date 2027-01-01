@@ -2,6 +2,7 @@
 
 /// `IUserDataSyncResourceProviderService:getRemoteSyncedProfiles`.
 pub fn Fn() -> Result<serde_json::Value, String> {
+
 	if super::super::State::UsableStore::Fn().is_none() {
 		return Ok(json!([]));
 	}

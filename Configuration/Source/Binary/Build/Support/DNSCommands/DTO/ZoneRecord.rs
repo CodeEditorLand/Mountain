@@ -15,6 +15,7 @@
 /// Single DNS zone record returned inside `ZoneInfo::DTOZoneInfo`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DTOZoneRecord {
+
 	/// Record owner name, e.g. `editor.land.`.
 	pub name:String,
 

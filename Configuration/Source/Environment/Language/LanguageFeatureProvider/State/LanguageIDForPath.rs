@@ -52,7 +52,9 @@ pub(crate) fn Fn(
 
 	Path:&Path,
 ) -> String {
+
 	let Some(Filename) = Path.file_name().and_then(std::ffi::OsStr::to_str)
+
 	else {
 		return "plaintext".to_string();
 	};
@@ -78,12 +80,14 @@ fn Offer_Scanned(
 
 	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow,
 ) {
+
 	let _ = Scanned.ScannedExtensions.scan::<String, ()>(.., |_, Extension| {
 		let Some(Entries) = Extension
 			.Contributes
 			.as_ref()
 			.and_then(|Contributes| Contributes.get("languages"))
 			.and_then(Value::as_array)
+
 		else {
 			return ControlFlow::Continue(());
 		};
@@ -101,9 +105,13 @@ fn Offer_Scanned(
 
 			Offer_Contribution(
 				Selection,
+
 				ID,
+
 				&Extensions,
+
 				&Filenames,
+
 				&Patterns,
 			);
 		}
@@ -116,6 +124,7 @@ fn Offer_Scanned(
 /// manifest declaration order; a missing or non-array field yields an empty
 /// list.
 fn String_List(Value_:&Value, Field:&str) -> Vec<String> {
+
 	Value_
 		.get(Field)
 		.and_then(Value::as_array)

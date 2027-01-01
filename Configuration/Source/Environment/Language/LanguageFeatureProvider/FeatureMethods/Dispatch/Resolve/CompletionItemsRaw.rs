@@ -28,6 +28,7 @@ pub(crate) async fn Fn(
 
 	token_value:Value,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
+
 	let Matching = crate::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::GetMatchingProviders::Fn(
 		Environment,
 
@@ -52,12 +53,18 @@ pub(crate) async fn Fn(
 
 		let Reply = match super::super::super::InvokeProvider::Dispatch::Fn::Fn(
 			Environment,
+
 			&registration,
+
 			vec![
 				json!(Handle),
+
 				TaggedURI.clone(),
+
 				WirePosition.clone(),
+
 				context_dto.clone(),
+
 				token_value.clone(),
 			],
 		)
@@ -68,8 +75,11 @@ pub(crate) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"language",
+
 					"warn: completion provider handle {} failed: {:?}",
+
 					Handle,
+
 					Error
 				);
 
@@ -91,7 +101,9 @@ pub(crate) async fn Fn(
 
 		return Ok(Some(super::super::Annotation::RecordAndAnnotate::Fn(
 			ProviderType::DTOProviderType::Completion,
+
 			Some(Handle),
+
 			Reply,
 		)));
 	}
@@ -99,7 +111,9 @@ pub(crate) async fn Fn(
 	Ok(FirstEmpty.map(|(Handle, Reply)| {
 		super::super::Annotation::RecordAndAnnotate::Fn(
 			ProviderType::DTOProviderType::Completion,
+
 			Some(Handle),
+
 			Reply,
 		)
 	}))
@@ -109,6 +123,7 @@ pub(crate) async fn Fn(
 /// accepts: the extHost compressed suggest DTO (`b`), an explicit
 /// `suggestions`/`items` list, or a bare array.
 fn IsCompletionReplyEmpty(Reply:&Value) -> bool {
+
 	match Reply {
 		Value::Array(Items) => Items.is_empty(),
 
@@ -116,6 +131,7 @@ fn IsCompletionReplyEmpty(Reply:&Value) -> bool {
 			if let Some(Value::Array(Items)) = Object.get("b") {
 				Items.is_empty()
 			} else if let Some(Value::Array(Items)) = Object.get("suggestions")
+
 			{
 				Items.is_empty()
 			} else if let Some(Value::Array(Items)) = Object.get("items") {
@@ -133,7 +149,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::dev_log;

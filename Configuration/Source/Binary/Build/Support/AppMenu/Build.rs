@@ -64,6 +64,7 @@
 /// The build options that are not part of the renderer template.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Options {
+
 	/// macOS `window.nativeTabs`: draw the five native tab rows in the Window
 	/// submenu (upstream `currentEnableNativeTabs`).
 	pub Native_Tabs:bool,
@@ -75,6 +76,7 @@ pub fn Fn(
 
 	Data:&MenubarData,
 ) -> Result<(Menu, BBTreeMap<String, MenuInvocationRow>), String> {
+
 	With_Options(ApplicationHandle, Data, Options::default())
 }
 
@@ -86,6 +88,7 @@ pub fn With_Options(
 
 	Options:&Options,
 ) -> Result<(Menu, BBTreeMap<String, MenuInvocationRow>), String> {
+
 	let mut Sequence:usize = 0;
 
 	let mut Invocations:BBTreeMap<String, MenuInvocationRow> = BBTreeMap::new();
@@ -95,8 +98,11 @@ pub fn With_Options(
 	if cfg!(target_os = "macos") {
 		Top.push(NativeItem::Submenu(Build_Application_Menu(
 			ApplicationHandle,
+
 			Data,
+
 			&mut Sequence,
+
 			&mut Invocations,
 		)?));
 	}
@@ -105,10 +111,15 @@ pub fn With_Options(
 		if let Some(Rows) = Data.Menus.get(Name) {
 			Top.push(NativeItem::Submenu(Build_Submenu(
 				ApplicationHandle,
+
 				Name,
+
 				&Rows.Items,
+
 				Data,
+
 				&mut Sequence,
+
 				&mut Invocations,
 			)?));
 		}
@@ -117,9 +128,13 @@ pub fn With_Options(
 	if cfg!(target_os = "macos") && !Data.Menus.is_empty() {
 		Top.push(NativeItem::Submenu(Build_Window_Menu(
 			ApplicationHandle,
+
 			Data,
+
 			Options,
+
 			&mut Sequence,
+
 			&mut Invocations,
 		)?));
 	}
@@ -127,10 +142,15 @@ pub fn With_Options(
 	if let Some(Rows) = Data.Menus.get("Help") {
 		Top.push(NativeItem::Submenu(Build_Submenu(
 			ApplicationHandle,
+
 			"Help",
+
 			&Rows.Items,
+
 			Data,
+
 			&mut Sequence,
+
 			&mut Invocations,
 		)?));
 	}
@@ -151,13 +171,18 @@ pub fn With_Options(
 
 /// One built Tauri menu item of any kind.
 enum NativeItem {
+
 	Text(MenuItem<Wry>),
+
 	Check(CheckMenuItem<Wry>),
+
 	Predefined(PredefinedMenuItem<Wry>),
+
 	Submenu(Submenu<Wry>),
 }
 
 impl NativeItem {
+
 	/// Borrows the item as the Tauri menu item trait object.
 	fn As_Item(&self) -> &dyn IsMenuItem<Wry> {
 		match self {
@@ -182,16 +207,24 @@ fn Build_Application_Menu(
 
 	Invocations:&mut BBTreeMap<String, MenuInvocationRow>,
 ) -> Result<Submenu<Wry>, String> {
+
 	let mut Items:Vec<NativeItem> = Vec::new();
 
 	Items.push(Build_Action(
 		ApplicationHandle,
+
 		Data,
+
 		"workbench.action.showAboutDialog",
+
 		"About Land",
+
 		false,
+
 		true,
+
 		Sequence,
+
 		Invocations,
 	)?);
 
@@ -200,10 +233,15 @@ fn Build_Application_Menu(
 
 		Items.push(NativeItem::Submenu(Build_Submenu(
 			ApplicationHandle,
+
 			"Preferences",
+
 			&Rows.Items,
+
 			Data,
+
 			Sequence,
+
 			Invocations,
 		)?));
 	}
@@ -222,6 +260,7 @@ fn Build_Application_Menu(
 	Items.push(NativeItem::Predefined(
 		PredefinedMenuItem::hide(
 			ApplicationHandle,
+
 			Some(Label::Mnemonic_Mode(MnemonicMode::Literal, "Hide Land").as_str()),
 		)
 			.map_err(|Error| format!("menubar: hide item: {Error}"))?,
@@ -230,6 +269,7 @@ fn Build_Application_Menu(
 	Items.push(NativeItem::Predefined(
 		PredefinedMenuItem::hide_others(
 			ApplicationHandle,
+
 			Some(Label::Mnemonic_Mode(MnemonicMode::Literal, "Hide Others").as_str()),
 		)
 			.map_err(|Error| format!("menubar: hide others item: {Error}"))?,
@@ -238,6 +278,7 @@ fn Build_Application_Menu(
 	Items.push(NativeItem::Predefined(
 		PredefinedMenuItem::show_all(
 			ApplicationHandle,
+
 			Some(Label::Mnemonic_Mode(MnemonicMode::Literal, "Show All").as_str()),
 		)
 			.map_err(|Error| format!("menubar: show all item: {Error}"))?,
@@ -247,12 +288,19 @@ fn Build_Application_Menu(
 
 	Items.push(Build_Action(
 		ApplicationHandle,
+
 		Data,
+
 		"workbench.action.quit",
+
 		"Quit Land",
+
 		false,
+
 		true,
+
 		Sequence,
+
 		Invocations,
 	)?);
 
@@ -271,6 +319,7 @@ fn Build_Window_Menu(
 
 	Invocations:&mut BBTreeMap<String, MenuInvocationRow>,
 ) -> Result<Submenu<Wry>, String> {
+
 	let Always_On_Top = ApplicationHandle
 		.get_webview_window("main")
 		.and_then(|Window| Window.is_always_on_top().ok())
@@ -290,12 +339,19 @@ fn Build_Window_Menu(
 
 	Items.push(Build_Action(
 		ApplicationHandle,
+
 		Data,
+
 		"workbench.action.toggleWindowAlwaysOnTop",
+
 		"Always on Top",
+
 		Always_On_Top,
+
 		true,
+
 		Sequence,
+
 		Invocations,
 	)?);
 
@@ -303,12 +359,19 @@ fn Build_Window_Menu(
 
 	Items.push(Build_Action(
 		ApplicationHandle,
+
 		Data,
+
 		"workbench.action.switchWindow",
+
 		"Switch &&Window...",
+
 		false,
+
 		true,
+
 		Sequence,
+
 		Invocations,
 	)?);
 
@@ -317,51 +380,81 @@ fn Build_Window_Menu(
 
 		Items.push(Build_Native_Tabs_Role(
 			ApplicationHandle,
+
 			Data,
+
 			"workbench.action.newWindowTab",
+
 			"New Tab",
+
 			None,
+
 			Sequence,
+
 			Invocations,
 		)?);
 
 		Items.push(Build_Native_Tabs_Role(
 			ApplicationHandle,
+
 			Data,
+
 			"workbench.action.showPreviousWindowTab",
+
 			"Show Previous Tab",
+
 			Some("selectPreviousTab"),
+
 			Sequence,
+
 			Invocations,
 		)?);
 
 		Items.push(Build_Native_Tabs_Role(
 			ApplicationHandle,
+
 			Data,
+
 			"workbench.action.showNextWindowTab",
+
 			"Show Next Tab",
+
 			Some("selectNextTab"),
+
 			Sequence,
+
 			Invocations,
 		)?);
 
 		Items.push(Build_Native_Tabs_Role(
 			ApplicationHandle,
+
 			Data,
+
 			"workbench.action.moveWindowTabToNewWindow",
+
 			"Move Tab to New Window",
+
 			Some("moveTabToNewWindow"),
+
 			Sequence,
+
 			Invocations,
 		)?);
 
 		Items.push(Build_Native_Tabs_Role(
 			ApplicationHandle,
+
 			Data,
+
 			"workbench.action.mergeAllWindowTabs",
+
 			"Merge All Windows",
+
 			Some("mergeAllWindows"),
+
 			Sequence,
+
 			Invocations,
 		)?);
 	}
@@ -371,6 +464,7 @@ fn Build_Window_Menu(
 	Items.push(NativeItem::Predefined(
 		PredefinedMenuItem::bring_all_to_front(
 			ApplicationHandle,
+
 			Some(Label::Mnemonic_Mode(MnemonicMode::Literal, "Bring All to Front").as_str()),
 		)
 			.map_err(|Error| format!("menubar: bring all to front item: {Error}"))?,
@@ -396,6 +490,7 @@ fn Build_Native_Tabs_Role(
 
 	Invocations:&mut BBTreeMap<String, MenuInvocationRow>,
 ) -> Result<NativeItem, String> {
+
 	let Binding = Data.Keybindings.get(Command_ID);
 
 	let (Text, Accelerator) = Label::Menu(Menu_Label, Binding);
@@ -422,6 +517,7 @@ fn Build_Native_Tabs_Role(
 
 	Invocations.insert(
 		Item_ID.clone(),
+
 		MenuInvocationRow::Command {
 			ID:Command_ID.to_owned(),
 			Native_Tabs_Role,
@@ -431,9 +527,13 @@ fn Build_Native_Tabs_Role(
 
 	let Built = MenuItem::with_id(
 		ApplicationHandle,
+
 		Item_ID,
+
 		Text,
+
 		true,
+
 		Accelerator.as_deref(),
 	)
 	.map_err(|Error| format!("menubar: native tab item `{Command_ID}`: {Error}"))?;
@@ -455,14 +555,19 @@ fn Build_Submenu(
 
 	Invocations:&mut BBTreeMap<String, MenuInvocationRow>,
 ) -> Result<Submenu<Wry>, String> {
+
 	let mut Items:Vec<NativeItem> = Vec::with_capacity(Rows.len());
 
 	for Row in Rows {
 		Items.push(Build_Item(
 			ApplicationHandle,
+
 			Data,
+
 			Row,
+
 			Sequence,
+
 			Invocations,
 		)?);
 	}
@@ -482,28 +587,39 @@ fn Build_Item(
 
 	Invocations:&mut BBTreeMap<String, MenuInvocationRow>,
 ) -> Result<NativeItem, String> {
+
 	match Row {
 		MenubarItem::Separator => Ok(NativeItem::Predefined(Separator(ApplicationHandle)?)),
 
 		MenubarItem::Submenu { ID: _, Label: Menu_Label, Submenu } => {
 			Ok(NativeItem::Submenu(Build_Submenu(
 				ApplicationHandle,
+
 				Menu_Label,
+
 				&Submenu.Items,
+
 				Data,
+
 				Sequence,
+
 				Invocations,
 			)?))
 		},
 
 		MenubarItem::Action { ID, Label: Menu_Label, Checked, Enabled } => Build_Action(
 			ApplicationHandle,
+
 			Data,
+
 			ID,
+
 			Menu_Label,
+
 			*Checked,
 			*Enabled,
 			Sequence,
+
 			Invocations,
 		),
 
@@ -514,6 +630,7 @@ fn Build_Item(
 
 			Invocations.insert(
 				Item_ID.clone(),
+
 				MenuInvocationRow::Recent {
 					ID: ID.clone(),
 					URI: URI.clone(),
@@ -523,8 +640,11 @@ fn Build_Item(
 
 			let Built = MenuItem::with_id(
 				ApplicationHandle,
+
 				Item_ID,
+
 				Label::Mnemonic(Menu_Label),
+
 				*Enabled,
 				None::<&str>,
 			)
@@ -553,6 +673,7 @@ fn Build_Action(
 
 	Invocations:&mut BBTreeMap<String, MenuInvocationRow>,
 ) -> Result<NativeItem, String> {
+
 	let Binding = Data.Keybindings.get(Command_ID);
 
 	let (Text, Accelerator) = Label::Menu(Menu_Label, Binding);
@@ -590,6 +711,7 @@ fn Build_Action(
 
 	Invocations.insert(
 		Item_ID.clone(),
+
 		MenuInvocationRow::Command {
 			ID: Command_ID.to_owned(),
 			Native_Tabs_Role: None,
@@ -600,10 +722,15 @@ fn Build_Action(
 	if Checked {
 		let Built = CheckMenuItem::with_id(
 			ApplicationHandle,
+
 			Item_ID,
+
 			Text,
+
 			Enabled,
+
 			true,
+
 			Accelerator.as_deref(),
 		)
 		.map_err(|Error| format!("menubar: checkbox item `{Command_ID}`: {Error}"))?;
@@ -613,9 +740,13 @@ fn Build_Action(
 
 	let Built = MenuItem::with_id(
 		ApplicationHandle,
+
 		Item_ID,
+
 		Text,
+
 		Enabled,
+
 		Accelerator.as_deref(),
 	)
 	.map_err(|Error| format!("menubar: item `{Command_ID}`: {Error}"))?;
@@ -631,6 +762,7 @@ fn Submenu_Of(
 
 	Items:&[NativeItem],
 ) -> Result<Submenu<Wry>, String> {
+
 	let Refs:Vec<&dyn IsMenuItem<Wry>> = Items.iter().map(NativeItem::As_Item).collect();
 
 	Submenu::with_items(ApplicationHandle, Title, true, &Refs)
@@ -639,6 +771,7 @@ fn Submenu_Of(
 
 /// One separator item.
 fn Separator(ApplicationHandle:&AppHandle) -> Result<PredefinedMenuItem<Wry>, String> {
+
 	PredefinedMenuItem::separator(ApplicationHandle)
 		.map_err(|Error| format!("menubar: separator: {Error}"))
 }
@@ -648,10 +781,15 @@ use bbtree::unsync::BBTreeMap;
 use tauri::menu::{
 	CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu,
 };
+
 use tauri::{AppHandle, Manager, Wry};
 
 use super::MenubarData::{Label, MenubarData, MenubarItem};
+
 use super::MenubarData::Label::MnemonicMode;
+
 use super::State::Invocation::MenuInvocationRow;
+
 use super::State::Invocation::NativeTabsRole;
+
 use super::State::Invocation::Native_Tabs_Role;

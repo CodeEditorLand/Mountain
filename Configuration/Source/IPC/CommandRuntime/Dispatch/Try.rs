@@ -24,6 +24,7 @@ pub async fn Fn<S:Slice::Trait>(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	TryWithPlan::Fn::<S>(Wire, Arguments, Current::Fn::<S>()).await
 }
 

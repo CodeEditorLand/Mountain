@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetGlobalMementoKeysForTarget: GetGlobalMementoKeysForTarget
 
 impl StateConfigurationState {
+
 	/// Returns the keys present in global memento storage whose recorded
 	/// storage target is `target`, ascending.
 	pub fn GetGlobalMementoKeysForTarget(

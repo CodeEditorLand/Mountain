@@ -17,6 +17,7 @@
 /// One health-check finding attached to a health snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthHealthIssueRow {
+
 	/// Kind of anomaly detected.
 	pub issue_type:HealthIssueType::HealthHealthIssueType,
 

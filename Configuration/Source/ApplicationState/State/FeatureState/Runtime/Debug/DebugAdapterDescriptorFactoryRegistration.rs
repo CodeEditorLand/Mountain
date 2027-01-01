@@ -11,6 +11,7 @@
 /// Typed body of one debug adapter descriptor factory registration row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FactoryRegistrationFields {
+
 	/// The factory handle.
 	pub FactoryHandle:u32,
 
@@ -26,6 +27,7 @@ pub type DebugDebugAdapterDescriptorFactoryRegistration = Common::Notice::Row<De
 
 /// Builds one debug adapter descriptor factory registration row.
 pub fn New(FactoryHandle:u32, SideCarIdentifier:String) -> DebugDebugAdapterDescriptorFactoryRegistration {
+
 	DebugDebugAdapterDescriptorFactoryRegistration::From_Body(
 		format!("DebugAdapterDescriptorFactory:{FactoryHandle}"),
 

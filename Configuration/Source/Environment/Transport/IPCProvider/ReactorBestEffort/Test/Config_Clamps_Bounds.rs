@@ -20,6 +20,7 @@ use super::super::Configuration;
 
 #[test]
 fn Config_Defaults_And_Clamps_Capacities() {
+
 	let default = Configuration::default();
 
 	assert_eq!(default.per_sidecar_capacity, 256);

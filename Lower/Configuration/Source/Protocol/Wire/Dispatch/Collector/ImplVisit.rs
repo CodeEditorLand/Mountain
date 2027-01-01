@@ -1,6 +1,7 @@
 //! # Protocol::Wire::Dispatch::Collector::ImplVisit: the syn visitor for dispatch matches.
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for DispatchCollectorRow<'a> {
+
 	fn visit_expr_match(&mut self, Node:&'ast syn::ExprMatch) {
 		let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
@@ -20,10 +21,12 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for DispatchCollectorRow<'a> {
 			.last()
 			.map(|Each| Each.ident == "Trigger" || Each.ident == "Lookup")
 			.unwrap_or(false)
+
 			&& Segments
 				.first()
 				.map(|Each| Each.ident == "Compositional")
 				.unwrap_or(false)
+
 		{
 			WalkTokens(&Node.tokens, self);
 		}

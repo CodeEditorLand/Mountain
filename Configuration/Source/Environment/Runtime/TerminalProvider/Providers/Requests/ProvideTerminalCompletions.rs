@@ -9,11 +9,13 @@ pub(crate) async fn Fn(
 
 	Options:Value,
 ) -> Result<Value, Error_Common::ErrorCommon> {
+
 	if !HasTerminalCompletionProvider(Environment, &ProviderID) {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"TerminalCompletionProvider".into(),
 			Reason:format!(
 				"no terminal completion provider is registered for id '{}'",
+
 				ProviderID
 			),
 		});
@@ -25,7 +27,9 @@ pub(crate) async fn Fn(
 
 	let Reply = SendTerminalProviderRequest(
 		Environment,
+
 		"$provideTerminalCompletions",
+
 		json!([ProviderID, Options]),
 	)
 	.await?;
@@ -48,8 +52,11 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -57,8 +64,11 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::{
@@ -77,6 +87,7 @@ use super::super::{
 		SendTerminalProviderRequest::Fn as SendTerminalProviderRequest,
 	},
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

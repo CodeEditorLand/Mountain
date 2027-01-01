@@ -9,6 +9,7 @@
 /// resolve to Mountain (no Cocoon forward). Unrecognised values resolve to
 /// Mountain - the safe default is the native Rust path.
 pub(super) fn Fn(Capability:&'static str) -> RouteTier {
+
 	if let Some(Cached) = RouteTiers.read().get(Capability) {
 		return *Cached;
 	}

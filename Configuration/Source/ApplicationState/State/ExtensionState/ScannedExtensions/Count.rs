@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Count: Count
 
 impl ExtensionStateScannedExtensionsRow {
+
 	/// Gets the count of scanned extensions.
 	pub fn Count(&self) -> usize {
 		let mut Count = 0usize;

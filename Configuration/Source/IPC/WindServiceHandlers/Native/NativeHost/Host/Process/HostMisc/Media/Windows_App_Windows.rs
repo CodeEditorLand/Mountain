@@ -4,7 +4,9 @@
 /// PowerShell; `None` when the script fails.
 #[cfg(windows)]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn()
+
 -> Option<Vec<Value>> {
+
 	let OwnPID = std::process::id();
 
 	// The script returns one row per visible titled top-level window in
@@ -21,6 +23,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			&Hosted::Process::Specification::New("powershell").With_Arguments(
 				["-NoProfile", "-NonInteractive", "-Command", Script.as_str()],
 			),
+
 			&Hosted::Process::Cancellation::New(),
 		)
 		.ok()?;
@@ -64,6 +67,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		});
 
 		if let Some(Bounds) = Row.get("bounds").filter(|Each| Each.is_object())
+
 		{
 			Entry["bounds"] = Bounds.clone();
 		}

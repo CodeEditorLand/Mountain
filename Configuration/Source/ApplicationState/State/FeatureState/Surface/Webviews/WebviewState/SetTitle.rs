@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::SetTitle: SetTitle
 
 impl WebviewsWebviewState {
+
 	/// Updates the title of the active webview `id` through the owning reactor.
 	///
 	/// Mirrors `BBTreeMap::update`: an absent id is a no-op and a new snapshot

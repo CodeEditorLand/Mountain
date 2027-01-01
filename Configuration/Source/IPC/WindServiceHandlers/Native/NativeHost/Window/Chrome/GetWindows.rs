@@ -21,6 +21,7 @@
 
 /// Returns the single main window with its title and active document URI.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	let Title = M!(crate::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity::Resolve("nameShort") |> Default);
 
 	Ok(json!([{ "filename": M!(RunTime

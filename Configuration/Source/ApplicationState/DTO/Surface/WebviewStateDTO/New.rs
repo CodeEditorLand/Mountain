@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::New: New
 
 impl SurfaceWebviewStateDTO {
+
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -26,6 +27,7 @@ impl SurfaceWebviewStateDTO {
 		if Handle.len() > MaxHandleLength {
 			return Err(format!(
 				"Handle exceeds maximum length of {} bytes",
+
 				MaxHandleLength
 			));
 		}
@@ -34,6 +36,7 @@ impl SurfaceWebviewStateDTO {
 		if ViewType.len() > MaxViewTypeLength {
 			return Err(format!(
 				"ViewType exceeds maximum length of {} bytes",
+
 				MaxViewTypeLength
 			));
 		}
@@ -42,6 +45,7 @@ impl SurfaceWebviewStateDTO {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
+
 				MaxTitleLength
 			));
 		}
@@ -50,6 +54,7 @@ impl SurfaceWebviewStateDTO {
 		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCar identifier exceeds maximum length of {} bytes",
+
 				MaxSidecarIdentifierLength
 			));
 		}
@@ -58,6 +63,7 @@ impl SurfaceWebviewStateDTO {
 		if ExtensionIdentifier.len() > MaxExtensionIdentifierLength {
 			return Err(format!(
 				"Extension identifier exceeds maximum length of {} bytes",
+
 				MaxExtensionIdentifierLength
 			));
 		}
@@ -79,7 +85,9 @@ impl SurfaceWebviewStateDTO {
 }
 
 use Common::Webview::DTO;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Surface::WebviewStateDTO::{

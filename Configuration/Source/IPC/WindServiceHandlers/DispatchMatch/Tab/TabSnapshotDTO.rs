@@ -5,6 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 	Tab:&TabSnapshot,
 ) -> Value {
+
 	let mut DTO = json!({
 		"id": Tab.ID,
 		"isActive": Tab.IsActive,

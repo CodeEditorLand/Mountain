@@ -2,6 +2,7 @@
 
 /// One Atlas node attribute value by key.
 pub fn Fn(Node:&Composite::Structure::Atlas::Node::Struct, Key:&str) -> String {
+
 	Node.Body.Attributes
 		.iter()
 		.find(|(Each, _)| Each == Key)

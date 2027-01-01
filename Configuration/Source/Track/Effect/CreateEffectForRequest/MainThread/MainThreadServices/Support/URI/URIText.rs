@@ -3,12 +3,14 @@
 /// Reads a URI-shaped value (bare string or `URIComponents` object) into its
 /// canonical string form (`scheme://authority/path?query#fragment`).
 pub(crate) fn Fn(Value:&Value) -> String {
+
 	match Value {
 		Value::String(Text) => Text.clone(),
 
 		Value::Object(Object) => {
 			if let Some(External) =
 				Object.get("external").and_then(Value::as_str)
+
 			{
 				return External.to_string();
 			}
@@ -27,12 +29,16 @@ pub(crate) fn Fn(Value:&Value) -> String {
 
 				return Hosted::URL::Build::Fn(
 					Scheme,
+
 					Object
 						.get("authority")
 						.and_then(Value::as_str)
 						.unwrap_or(""),
+
 					Path,
+
 					Query,
+
 					Fragment,
 				);
 			}

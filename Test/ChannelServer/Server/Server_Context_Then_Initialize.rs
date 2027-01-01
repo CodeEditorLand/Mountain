@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let mut Server = Server::new();
 
 	assert!(Server.Context().is_none());
@@ -15,6 +16,7 @@ fn Fn() {
 
 			Other => panic!("expected initialize reply, got {Other:?}"),
 		}),
+
 		EncodeInitialize::Fn()
 	);
 
@@ -32,6 +34,7 @@ use std::{
 };
 
 use serde_json::json;
+
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

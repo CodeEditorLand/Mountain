@@ -9,6 +9,7 @@ use super::{
 
 #[test]
 fn Fn() {
+
 	let Catalog = Catalog::Current();
 
 	let Summary:&Summary = Catalog.summary();
@@ -25,11 +26,13 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.parity,
+
 		Catalog.plan().report(&Available, &Policy::Parity())
 	);
 
 	assert_eq!(
 		Summary.compatible,
+
 		Catalog.plan().report(&Available, &Policy::Compatible())
 	);
 
@@ -39,6 +42,7 @@ fn Fn() {
 			+ Summary.parity.degraded
 			+ Summary.parity.unverified
 			+ Summary.parity.gaps,
+
 		Summary.total
 	);
 
@@ -48,6 +52,7 @@ fn Fn() {
 			+ Summary.compatible.degraded
 			+ Summary.compatible.unverified
 			+ Summary.compatible.gaps,
+
 		Summary.total
 	);
 
@@ -56,6 +61,7 @@ fn Fn() {
 
 	for ((Label, Flag), Count) in
 		Source::Flags.iter().zip(Summary.sources.iter())
+
 	{
 		assert_eq!(Count.source, *Label);
 
@@ -69,14 +75,19 @@ fn Fn() {
 
 		assert_eq!(
 			Count.count, Expected,
+
 			"source count mismatch for {}",
+
 			Label
 		);
 
 		assert_eq!(
 			Summary.count(*Flag),
+
 			Expected,
+
 			"Summary::count mismatch for {}",
+
 			Label
 		);
 

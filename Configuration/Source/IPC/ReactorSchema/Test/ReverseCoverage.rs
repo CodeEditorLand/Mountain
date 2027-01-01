@@ -29,6 +29,7 @@ use Reactor::{
 };
 
 use crate::Generated_Transport_SurfaceDescriptor;
+
 use super::{
 	super::{
 		Canonical::Canonical,
@@ -39,6 +40,7 @@ use super::{
 
 #[test]
 fn Fn() {
+
 	let Current = Canonical::Current();
 
 	let Provenance = Canonical::Provenance();
@@ -58,11 +60,13 @@ fn Fn() {
 
 		assert!(
 			Manifest_IDs.insert(ID.clone()),
+
 			"duplicate reverse manifest id {ID}"
 		);
 
 		assert!(
 			ID.ends_with("/Request") || ID.ends_with("/Notification"),
+
 			"unexpected reverse id suffix {ID}"
 		);
 
@@ -75,6 +79,7 @@ fn Fn() {
 			// would add nothing; the live manifest has no such collision.
 			assert_ne!(
 				Descriptor.source,
+
 				"Generated_Transport_SurfaceDescriptor"
 			);
 
@@ -95,6 +100,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.contract,
+
 			(if ID.ends_with("/Request") {
 				Requests += 1;
 
@@ -110,6 +116,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.provider,
+
 			match Row.Body.Handle.as_str() {
 				"None" | "" => String::new(),
 
@@ -119,6 +126,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.source,
+
 			"Generated_Transport_SurfaceDescriptor"
 		);
 
@@ -130,7 +138,9 @@ fn Fn() {
 
 		assert_eq!(
 			Provenance.get(&ID),
+
 			None,
+
 			"reverse route {ID} must not enter the routing catalog"
 		);
 	}
@@ -157,12 +167,15 @@ fn Fn() {
 		if Descriptor.id.starts_with("Reverse/") {
 			assert!(
 				Manifest_IDs.contains(&Descriptor.id),
+
 				"extra reverse descriptor {}",
+
 				Descriptor.id
 			);
 
 			assert_eq!(
 				Descriptor.source,
+
 				"Generated_Transport_SurfaceDescriptor"
 			);
 
@@ -170,6 +183,7 @@ fn Fn() {
 		} else {
 			assert_ne!(
 				Descriptor.source,
+
 				"Generated_Transport_SurfaceDescriptor"
 			);
 		}

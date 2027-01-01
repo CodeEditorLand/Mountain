@@ -35,6 +35,7 @@
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct SurfaceWindowStateDTORowType {
+
 	/// Whether the window currently has input focus
 	#[serde(default = "Support::DefaultFocused::Fn")]
 	pub IsFocused:bool,

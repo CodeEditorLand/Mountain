@@ -6,8 +6,11 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use serde_json::Value;
+
 use bbtree::unsync::BBTreeSet;
+
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -15,6 +18,7 @@ use super::{
 	PendingReactor::PendingReactor,
 	PendingSnapshot::PendingSnapshot,
 };
+
 use crate::dev_log;
 
 /// Bounded capacity of the pending-request actor's command mailbox.
@@ -27,6 +31,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// borrow the latest immutable `Arc<PendingSnapshot>` of pending ids.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the pending ids and next sequence.
 	Snapshot:Latest<Arc<PendingSnapshot>>,
 
@@ -36,6 +41,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot has no pending requests and whose next
 	/// sequence is `1`.
 	///
@@ -86,9 +92,11 @@ impl Handle {
 			.send(PendingCommand::NextSequence { reply:Reply })
 			.await
 			.is_err()
+
 		{
 			dev_log!(
 				"debug",
+
 				"warn: [DebugState] Pending DAP reactor is not accepting \
 				 commands; sequence allocation skipped"
 			);
@@ -110,9 +118,11 @@ impl Handle {
 			.send(PendingCommand::Register { seq, sender, reply:Reply })
 			.await
 			.is_err()
+
 		{
 			dev_log!(
 				"debug",
+
 				"warn: [DebugState] Pending DAP reactor is not accepting \
 				 commands; register pending request skipped"
 			);
@@ -134,9 +144,11 @@ impl Handle {
 			.send(PendingCommand::Resolve { seq, message, reply:Reply })
 			.await
 			.is_err()
+
 		{
 			dev_log!(
 				"debug",
+
 				"warn: [DebugState] Pending DAP reactor is not accepting \
 				 commands; resolve pending request skipped"
 			);
@@ -158,9 +170,11 @@ impl Handle {
 			.send(PendingCommand::Cancel { seq, reply:Reply })
 			.await
 			.is_err()
+
 		{
 			dev_log!(
 				"debug",
+
 				"warn: [DebugState] Pending DAP reactor is not accepting \
 				 commands; cancel pending request skipped"
 			);
@@ -183,7 +197,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						PendingReactor::new(Initial, self.Snapshot.clone()),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

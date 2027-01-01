@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Kind::FromProvider: leaf
 
 impl Kind {
+
 	/// Maps a provider type to its lifecycle kind, or `None` when the provider
 	/// kind has no resolve/release lifecycle tracked here.
 	pub(crate) fn FromProvider(
@@ -30,8 +31,10 @@ impl Kind {
 use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::TypesKindEnum as Kind;
 

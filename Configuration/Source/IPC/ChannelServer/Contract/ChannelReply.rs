@@ -2,6 +2,7 @@
 /// compact batch invoke.
 #[derive(Clone, Debug, Serialize)]
 pub struct ContractChannelReply {
+
 	/// Reply frame bytes; omitted when the frame needs no immediate answer.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub frame:Option<Vec<u8>>,
@@ -16,7 +17,9 @@ pub struct ContractChannelReply {
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
+
 use tauri::{AppHandle, Manager};
+
 use tokio::sync::Mutex;
 
 use crate::{

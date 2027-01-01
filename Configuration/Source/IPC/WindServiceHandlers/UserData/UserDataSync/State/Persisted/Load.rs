@@ -2,6 +2,7 @@
 
 /// Loads `{ account, machines, autoSync, lastSyncTime }`.
 pub fn Fn() -> State {
+
 	let mut Loaded = State::default();
 
 	Loaded.Store = super::ActiveStore::Fn().unwrap_or_default();
@@ -26,6 +27,7 @@ pub fn Fn() -> State {
 		if let Some(Provider) = Account
 			.get("authenticationProviderId")
 			.and_then(Value::as_str)
+
 		{
 			Loaded.Account.AuthenticationProviderId = Provider.to_string();
 		}
@@ -70,5 +72,7 @@ pub fn Fn() -> State {
 }
 
 use super::Machine;
+
 use super::State;
+
 use serde_json::Value;

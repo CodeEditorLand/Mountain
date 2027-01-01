@@ -18,6 +18,7 @@
 pub(super) fn Fn(
 	Names:&[x509_parser::extensions::GeneralName<'_>],
 ) -> Vec<String> {
+
 	Names
 		.iter()
 		.filter_map(|Each| {

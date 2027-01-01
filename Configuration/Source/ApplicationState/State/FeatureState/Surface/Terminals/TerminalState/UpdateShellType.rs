@@ -2,6 +2,7 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
+
 	/// Sets an existing terminal's shell type through the registry reactor.
 	///
 	/// Returns `true` when the terminal existed and the snapshot was published;

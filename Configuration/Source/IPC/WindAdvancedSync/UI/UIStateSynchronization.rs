@@ -1,6 +1,7 @@
 /// UI state synchronization
 #[derive(Clone, Debug)]
 pub struct UIUIStateSynchronization {
+
 	/// Active editor identifier, if any.
 	pub active_editor:Option<String>,
 
@@ -23,7 +24,9 @@ pub struct UIUIStateSynchronization {
 use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

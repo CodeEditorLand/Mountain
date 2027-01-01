@@ -14,6 +14,7 @@
 /// `ExtHostCommands` fallback shape the `VSCodeAPI/commands/executeCommand`
 /// tile produced.
 pub(crate) struct CommandsCommandInvocation {
+
 	/// Command id to execute.
 	pub(crate) CommandID:String,
 

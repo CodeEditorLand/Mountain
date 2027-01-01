@@ -4,6 +4,7 @@
 /// effective classification of a manual-tile surface.
 #[test]
 fn Fn() {
+
 	let Surface = ProviderLookup::Resolution::ResolveSurface::Fn(
 		ProviderType::DTOProviderType::Definition,
 	)
@@ -20,12 +21,14 @@ fn Fn() {
 
 	assert_eq!(
 		Resolution.Body.Tile.as_str(),
+
 		"Mountain/VSCodeAPI/languages/registerDefinitionProvider"
 	);
 
 	#[cfg(feature = "Surface_Override")]
 	assert_eq!(
 		Resolution.Body.Provider.as_str(), "Discard",
+
 		"registration override classifies the surface as Discard"
 	);
 
@@ -35,12 +38,14 @@ fn Fn() {
 	#[cfg(feature = "Surface_Override")]
 	assert_eq!(
 		Resolution.Body.RowState.as_str(), "Override",
+
 		"override wins under Surface_Override"
 	);
 
 	#[cfg(not(feature = "Surface_Override"))]
 	assert_eq!(
 		Resolution.Body.RowState.as_str(), "ProductTile",
+
 		"generated row without override"
 	);
 
@@ -48,6 +53,7 @@ fn Fn() {
 		ProviderLookup::Resolution::ResolveFeature::Fn(
 			ProviderType::DTOProviderType::WorkspaceSymbol
 		),
+
 		None
 	);
 
@@ -61,17 +67,21 @@ fn Fn() {
 		assert_eq!(
 			ProviderLookup::Resolution::ResolveRow::Fn(NativeSurface)
 				.map(|Row| Row.Body.Provider.as_str()),
+
 			Some("Native")
 		);
 
 		assert!(
 			LibraryMountain::Tile::Registry::Known::Fn(NativeSurface),
+
 			"Native classification is bound to a manual tile"
 		);
 
 		assert_eq!(
 			Surface::Projection::Surfaces::Native().len(),
+
 			0,
+
 			"no SurfaceNative replay rows are fabricated"
 		);
 
@@ -85,7 +95,9 @@ fn Fn() {
 	assert_eq!(
 		ProviderLookup::Native::Handle::Fn(Surface, "[]")
 			.expect("discard override"),
+
 		"",
+
 		"Discard override acknowledges without relaying"
 	);
 
@@ -94,13 +106,16 @@ fn Fn() {
 	assert_eq!(
 		ProviderLookup::Native::ResolveNative::Fn(
 			ProviderType::DTOProviderType::Hover,
+
 			"[]"
 		),
+
 		None
 	);
 }
 
 use Common::LanguageFeature::Contract::DTO::ProviderType;
+
 use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,

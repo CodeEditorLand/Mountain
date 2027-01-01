@@ -2,6 +2,7 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
+
 	/// Buffers a pre-start PTY output chunk through the registry reactor, or
 	/// reports the terminal's started bit.
 	///

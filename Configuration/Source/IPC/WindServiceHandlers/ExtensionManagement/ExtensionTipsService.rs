@@ -49,6 +49,7 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	let Method = Command
 		.rsplit_once(':')
 		.map(|(_, Method)| Method)
@@ -84,6 +85,7 @@ pub fn Route(
 
 			Some(Executable_Based_Tips::Fn(
 				true,
+
 				Executable.as_deref(),
 			))
 		},
@@ -101,12 +103,16 @@ mod Test {
 	fn reports_no_tips_without_product_data() {
 		for Method in [
 			"extensionTipsService:getImportantExecutableBasedTips",
+
 			"extensionTipsService:getOtherExecutableBasedTips",
+
 			"extensionTipsService:getAllWorkSpacesTips",
+
 			"extensions:getImportantExecutableBasedTips",
 		] {
 			assert_eq!(
 				Route(Method, &[]).expect("tips arm").unwrap(),
+
 				json!([])
 			);
 		}

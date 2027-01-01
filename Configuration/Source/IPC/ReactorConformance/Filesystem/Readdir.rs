@@ -13,12 +13,14 @@
 //!   privileges on Windows.
 
 use Reactor::Conformance::Check;
+
 use serde_json::json;
 
 use super::{super::Runtime::TempDirectory, Compare};
 
 /// Builds every `file:readdir` differential check.
 pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
+
 	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReaddirNative::Fn as FileReaddirNative;
 
 	let mut Checks = Vec::new();
@@ -39,8 +41,11 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
+
 			"directory-entries",
+
 			&[json!(Sub.to_string_lossy().into_owned())],
+
 			FileReaddirNative,
 		)
 		.await,
@@ -54,8 +59,11 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
+
 			"missing-directory",
+
 			&[json!(Sub.join("absent").to_string_lossy().into_owned())],
+
 			FileReaddirNative,
 		)
 		.await,

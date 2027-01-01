@@ -8,12 +8,16 @@ pub fn Fn(
 
 	Message:String,
 ) -> Response<GenericResponse> {
+
 	super::super::super::Err::Fn(
 		RequestID,
+
 		-32000,
+
 		format!("{}: {}", Operation, Message),
 	)
 }
 
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;

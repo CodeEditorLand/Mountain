@@ -5,6 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn Fn(
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	let Argument = Arguments.first().ok_or_else(|| {
 		String::from(
 			"extensionTipsService:getConfigBasedTips requires a folder argument",
@@ -31,7 +32,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn Fn(
 
 	Ok(Value::Array(From_Object(
 		&Tips,
+
 		std::path::Path::new(&Folder),
+
 		Scheme,
 	)))
 }
@@ -44,6 +47,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn From_Object(
 
 	Scheme:&str,
 ) -> Vec<Value> {
+
 	let Some(Entries) = Tips.as_object() else {
 		return Vec::new();
 	};
@@ -68,6 +72,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn From_Object(
 			.unwrap_or("");
 
 		if !Config_Scheme.is_empty() && !Config_Scheme.eq_ignore_ascii_case(Scheme)
+
 		{
 			continue;
 		}
@@ -115,6 +120,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn From_Object(
 
 /// JavaScript `mig` regex semantics: case-insensitive, multi-line.
 fn Pattern_Matches(Pattern:&str, Content:&str) -> bool {
+
 	let Options = Hosted::Regex::Compile::Options::CompileOptionsRow::New(
 		true, true, false,
 	);
@@ -125,6 +131,7 @@ fn Pattern_Matches(Pattern:&str, Content:&str) -> bool {
 		Err(Error) => {
 			dev_log!(
 				"extensions",
+
 				"warn: extension tips contentPattern `{Pattern}` is not a valid \
 				 pattern: {Error}"
 			);

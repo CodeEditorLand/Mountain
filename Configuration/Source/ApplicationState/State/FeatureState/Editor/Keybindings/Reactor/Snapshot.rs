@@ -7,6 +7,7 @@
 /// they need.
 #[derive(Clone)]
 pub struct ReactorSnapshotRowType {
+
 	/// Registered keybinding entries in insertion order.
 	pub(crate) Entries:Vec<KeybindingEntry>,
 
@@ -20,6 +21,7 @@ pub struct ReactorSnapshotRowType {
 }
 
 impl ReactorSnapshotRowType {
+
 	/// Empty keybinding aggregate: no entries, revision zero and no resolved
 	/// cache.
 	pub fn new() -> Self {

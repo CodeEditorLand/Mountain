@@ -2,6 +2,7 @@
 
 /// `userDataAutoSync:turnOff`.
 pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
+
 	let Everywhere = Arguments
 		.first()
 		.and_then(serde_json::Value::as_bool)

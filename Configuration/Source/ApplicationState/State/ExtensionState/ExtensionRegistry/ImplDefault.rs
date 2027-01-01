@@ -2,9 +2,11 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl Default for ExtensionStateExtensionRegistryRow {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Initializing default extension registry..."
 		);
 
@@ -26,9 +28,11 @@ impl Default for ExtensionStateExtensionRegistryRow {
 /// through its handle.
 #[cfg(feature = "ReactorRegistry")]
 impl Default for ExtensionStateExtensionRegistryRow {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Initializing default extension registry..."
 		);
 
@@ -48,8 +52,10 @@ use std::{path::PathBuf, sync::{
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -57,5 +63,6 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

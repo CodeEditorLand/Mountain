@@ -2,6 +2,7 @@
 
 /// Returns a clone of the positional value at `Index`, or `Null`.
 pub fn Fn(Parameters:&Value, Index:usize) -> Value {
+
 	Parameters.get(Index).cloned().unwrap_or(Value::Null)
 }
 

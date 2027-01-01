@@ -7,6 +7,7 @@
 /// without a trailing `.exe` (any case) and ASCII-lowercased, or an empty
 /// string when the path has no file name.
 pub(crate) fn Fn(ShellPath:&str) -> String {
+
 	Common::Terminal::Resolve::ShellName(ShellPath)
 }
 
@@ -20,8 +21,11 @@ mod Tests {
 	fn StripsExeSuffixAndLowercases() {
 		for Path in [
 			"C:\\Program Files\\Git\\bin\\BASH.EXE",
+
 			"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\PowerShell.exe",
+
 			"/usr/bin/pwsh",
+
 			"cmd.exe",
 		] {
 			let Name = ShellName(Path);

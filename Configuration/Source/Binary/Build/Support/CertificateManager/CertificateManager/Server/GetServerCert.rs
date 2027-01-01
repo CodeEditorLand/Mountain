@@ -11,6 +11,7 @@
 //! - Cache is in memory only; generation failures propagate as `anyhow::Error`.
 
 impl CertificateManagerCertificateManager {
+
 	/// Get or generate a server certificate for a specific hostname
 	///
 	/// # Arguments
@@ -51,7 +52,9 @@ impl CertificateManagerCertificateManager {
 					if !self.ShouldRenew(&CertPEM) {
 						dev_log!(
 							"security",
+
 							"using cached server certificate for {}",
+
 							hostname
 						);
 
@@ -82,7 +85,9 @@ impl CertificateManagerCertificateManager {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use rustls::ServerConfig;
 
 use super::super::CertificateManagerCertificateManager;
+
 use crate::dev_log;

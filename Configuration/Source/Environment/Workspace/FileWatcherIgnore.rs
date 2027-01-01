@@ -103,6 +103,7 @@ mod Test {
 
 		assert_eq!(
 			IgnoreSegments::SegmentsOf(Some(" build : tmp ")),
+
 			vec!["build".to_string(), "tmp".to_string()]
 		);
 

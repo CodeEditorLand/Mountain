@@ -17,6 +17,7 @@
 /// (Passed, Failed, Skipped, Errored).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TestProviderTestRunStatusEnumType {
+
 	/// Test is queued and awaiting execution.
 	Queued,
 

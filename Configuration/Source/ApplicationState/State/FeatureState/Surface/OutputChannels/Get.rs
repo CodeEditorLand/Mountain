@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Get: Get
 
 impl SurfaceOutputChannels {
+
 	/// Gets an output channel by its ID.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Get(&self, id:&str) -> Option<OutputChannelStateDTO> {

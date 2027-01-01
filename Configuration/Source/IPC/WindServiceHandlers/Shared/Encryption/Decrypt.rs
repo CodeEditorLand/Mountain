@@ -28,6 +28,7 @@
 /// Returns an error string when the value is malformed or cannot be opened, or
 /// when the machine key cannot be derived.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Ciphertext = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	if Ciphertext.is_empty() {
@@ -37,7 +38,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Blob = B64.decode(&Ciphertext).map_err(|Error| {
 		dev_log!(
 			"encryption",
+
 			"warn: encryption:decrypt invalid base64: {}",
+
 			Error
 		);
 
@@ -48,12 +51,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	if Blob.len() < 28 {
 		dev_log!(
 			"encryption",
+
 			"warn: encryption:decrypt blob too short ({} bytes)",
+
 			Blob.len()
 		);
 
 		return Err(format!(
 			"encryption:decrypt blob too short ({} bytes)",
+
 			Blob.len()
 		));
 	}
@@ -88,6 +94,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Err(Error) => {
 			dev_log!(
 				"encryption",
+
 				"warn: encryption:decrypt open_in_place failed (wrong key or \
 				 corrupt): {:?}",
 				Error
@@ -99,8 +106,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
+
 use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
+
 use serde_json::{Value, json};
 
 use crate::dev_log;
+
 use super::Key::Dispatch::Fn::Fn as DeriveKey;

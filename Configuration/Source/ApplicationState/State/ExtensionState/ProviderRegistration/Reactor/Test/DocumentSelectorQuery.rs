@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -14,8 +15,10 @@ fn Fn() {
 		State
 			.RegisterProvider(
 				1,
+
 				Provider(
 					1,
+
 					json!([{
 						"language": "typescript",
 						"pattern": "**/*.ts",
@@ -29,6 +32,7 @@ fn Fn() {
 		State
 			.RegisterProvider(
 				2,
+
 				Provider(2, json!([{ "language": "typescript" }])),
 			)
 			.await;
@@ -40,8 +44,10 @@ fn Fn() {
 		assert_eq!(
 			Handles(&State.GetProvidersForDocument(
 				"file:///work/src/a.ts",
+
 				"typescript"
 			)),
+
 			vec![1, 2, 3]
 		);
 
@@ -50,9 +56,11 @@ fn Fn() {
 			Handles(
 				&State.GetProvidersForDocument(
 					"untitled:Untitled-1",
+
 					"typescript"
 				)
 			),
+
 			vec![2, 3]
 		);
 
@@ -60,14 +68,17 @@ fn Fn() {
 		assert_eq!(
 			Handles(&State.GetProvidersForDocument(
 				"file:///work/src/a.tsx",
+
 				"typescript"
 			)),
+
 			vec![2, 3]
 		);
 
 		// Language-only convenience query keeps its language-only semantics.
 		assert_eq!(
 			Handles(&State.GetProvidersForLanguage("typescript")),
+
 			vec![1, 2, 3]
 		);
 
@@ -76,6 +87,7 @@ fn Fn() {
 			Handles(
 				&State.GetProvidersForDocument("file:///work/src/a.rs", "rust")
 			),
+
 			vec![3]
 		);
 
@@ -85,14 +97,17 @@ fn Fn() {
 		assert_eq!(
 			Handles(&State.GetProvidersForDocument(
 				"file:///work/src/a.ts",
+
 				"typescript"
 			)),
+
 			vec![1, 3]
 		);
 	});
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::{Value, json};
 
 use crate::ApplicationState::{
@@ -101,6 +116,7 @@ use crate::ApplicationState::{
 };
 
 fn Provider(Handle:u32, Selector:Value) -> ProviderRegistrationDTO {
+
 	ProviderRegistrationDTO {
 		ExtensionIdentifier:json!("ext.one"),
 
@@ -117,5 +133,6 @@ fn Provider(Handle:u32, Selector:Value) -> ProviderRegistrationDTO {
 }
 
 fn Handles(Providers:&[ProviderRegistrationDTO]) -> Vec<u32> {
+
 	Providers.iter().map(|Provider| Provider.Handle).collect()
 }

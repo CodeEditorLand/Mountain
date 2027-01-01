@@ -23,6 +23,7 @@
 /// ACL/CSP state Tauri embedded for the active feature/profile build.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Drift {
+
 	/// Commands the generated static allowlist allows but Tauri's embedded ACL
 	/// does not. Tauri rejects these before dispatch.
 	pub Missing_From_ACL:Vec<String>,
@@ -41,11 +42,15 @@ pub struct Drift {
 }
 
 impl Drift {
+
 	/// Whether the generated table and the live security state agree.
 	pub fn Is_Clean(&self) -> bool {
 		self.Missing_From_ACL.is_empty()
+
 			&& self.Extra_In_ACL.is_empty()
+
 			&& self.Missing_Feature_Commands.is_empty()
+
 			&& self.Csp_Mismatches.is_empty()
 	}
 
@@ -56,8 +61,11 @@ impl Drift {
 			 static-only commands [{}]; acl-only commands [{}]; missing active \
 			 feature commands [{}]; csp [{}]",
 			Bounded(&self.Missing_From_ACL),
+
 			Bounded(&self.Extra_In_ACL),
+
 			Bounded(&self.Missing_Feature_Commands),
+
 			Bounded(&self.Csp_Mismatches)
 		)
 	}
@@ -65,6 +73,7 @@ impl Drift {
 
 /// First `LIMIT` entries joined with `, `, plus a count of the remainder.
 fn Bounded(Items:&[String]) -> String {
+
 	const LIMIT:usize = 12;
 
 	if Items.is_empty() {
@@ -93,6 +102,7 @@ fn Bounded(Items:&[String]) -> String {
 /// list is expected in ascending order
 /// (`RuntimeAuthority::app_command_allowlist`).
 pub fn Commands(Static_Commands:&[&str], Live_ACL:&[String]) -> Drift {
+
 	let Static:BBTreeSet<&str> = Static_Commands.iter().copied().collect();
 
 	let Live:BBTreeSet<&str> = Live_ACL.iter().map(String::as_str).collect();
@@ -118,6 +128,7 @@ pub fn Commands(Static_Commands:&[&str], Live_ACL:&[String]) -> Drift {
 /// config's directive/value pairs. Reports mismatched values and directives
 /// present on only one side.
 pub fn Csp(Generated:&[(&str, &str)], Live:&[(String, String)]) -> Vec<String> {
+
 	let Live_Map:BBTreeMap<&str, &str> = Live
 		.iter()
 		.map(|(Name, Value)| (Name.as_str(), Value.as_str()))

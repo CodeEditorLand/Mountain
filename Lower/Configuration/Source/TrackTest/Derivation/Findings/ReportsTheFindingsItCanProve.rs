@@ -19,6 +19,7 @@
 /// no shadowing or unresolved reachability.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	let Domains:bbtree::unsync::BBTreeSet<&str> =
@@ -31,7 +32,9 @@ fn Fn() {
 				|| Each.Kind == "NoLocalCheckObserved"
 				|| Each.Kind == "Shadowed"
 				|| Each.Kind == "Unresolved",
+
 			"unknown finding kind: {}",
+
 			Each.Kind
 		);
 
@@ -41,7 +44,9 @@ fn Fn() {
 
 		assert!(
 			Domains.contains(Each.Domain.as_str()),
+
 			"finding names an underived domain: {}",
+
 			Each.Domain
 		);
 	}

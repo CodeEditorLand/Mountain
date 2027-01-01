@@ -11,12 +11,14 @@
 
 /// Get a cached response if available
 pub(crate) fn Fn(path:&str) -> Option<CacheEntry> {
+
 	let mut cache = Cache.write().ok()?;
 
 	let entries = cache.as_mut()?;
 
 	let expired = entries.get(path).is_some_and(|entry| {
 		Hosted::Time::Now_Millis::Fn().saturating_sub(entry.cached_at)
+
 			> CacheTTL.as_millis() as u64
 	});
 

@@ -20,6 +20,7 @@
 /// One domain in the dispatcher.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelDomain {
+
 	/// The domain's module name.
 	pub Name:String,
 

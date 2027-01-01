@@ -22,6 +22,7 @@
 
 #[async_trait]
 impl CommandRelay for RelaySkyCommandRelay {
+
 	/// Emits `sky://command/execute` on the `main` webview.
 	///
 	/// # Errors
@@ -36,6 +37,7 @@ impl CommandRelay for RelaySkyCommandRelay {
 			})?
 			.emit(
 				"sky://command/execute",
+
 				json!({
 					"Origin": Common::IPC::Origin::Origin::Mountain.AsStr(),
 					"args": Args,
@@ -94,10 +96,13 @@ impl CommandRelay for RelaySkyCommandRelay {
 use std::sync::Arc;
 
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::RelaySkyCommandRelay;
+
 use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay,

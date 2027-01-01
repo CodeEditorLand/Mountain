@@ -5,6 +5,7 @@
 /// the synchronous materialization loop.
 #[test]
 fn Fn() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Table = Reactor_Table();
@@ -22,7 +23,9 @@ fn Fn() {
 
 	assert_eq!(
 		Forward,
+
 		vec![String::from("MountainComposition/Reactor")],
+
 		"ReactorBackend forwards only the build-script leaf's Reactor feature"
 	);
 
@@ -33,6 +36,7 @@ fn Fn() {
 		Section(&Mountain, "build-dependencies")
 			.iter()
 			.any(|Each| Key(Each) == "MountainComposition"),
+
 		"Mountain [build-dependencies] must declare MountainComposition"
 	);
 
@@ -48,6 +52,7 @@ fn Fn() {
 
 	assert!(
 		Reactor_Feature.contains("\"dep:Reactor\""),
+
 		"MountainComposition Reactor must enable its optional Reactor dependency: {Reactor_Feature}"
 	);
 
@@ -61,6 +66,7 @@ fn Fn() {
 	assert!(
 		Reactor_Dependency.contains("optional = true")
 			&& Reactor_Dependency.contains("workspace = true"),
+
 		"MountainComposition Reactor must be an optional workspace dependency: {Reactor_Dependency}"
 	);
 
@@ -72,6 +78,7 @@ fn Fn() {
 	for Feature in ["macros", "rt", "sync"] {
 		assert!(
 			Tokio.contains(&format!("\"{Feature}\"")),
+
 			"MountainComposition tokio must enable `{Feature}` for Asset_Proactor: {Tokio}"
 		);
 	}
@@ -82,6 +89,7 @@ fn Fn() {
 
 	assert!(
 		Tauri.contains("#[cfg(feature = \"Reactor\")]\npub mod Asset_Proactor;"),
+
 		"Asset_Proactor must stay behind the Reactor cfg"
 	);
 
@@ -92,6 +100,7 @@ fn Fn() {
 
 	assert!(
 		Proactor.contains("#[tokio::test]"),
+
 		"Asset_Proactor tests use the tokio test macro"
 	);
 
@@ -105,12 +114,14 @@ fn Fn() {
 	assert!(
 		Materialize.contains("#[cfg(feature = \"Reactor\")]")
 			&& Materialize.contains("Asset_Proactor::Requested()"),
+
 		"the synchronous materializer routes through the proactor only under the Reactor cfg and the env gate"
 	);
 }
 
 /// The manifest key of one `key = value` statement.
 fn Key(Statement:&str) -> &str {
+
 	Statement
 		.split_once('=')
 		.map(|(Name, _)| Name.trim())
@@ -120,6 +131,7 @@ fn Key(Statement:&str) -> &str {
 /// The statements of `[Name]` in one Cargo manifest, comments stripped and
 /// multi-line arrays joined on one line.
 fn Section(Text:&str, Name:&str) -> Vec<String> {
+
 	let Header = format!("[{Name}]");
 
 	let mut Out:Vec<String> = Vec::new();
@@ -167,6 +179,7 @@ fn Section(Text:&str, Name:&str) -> Vec<String> {
 
 /// Strips a `#` comment that is outside a double-quoted string.
 fn Strip_Comment(Line:&str) -> String {
+
 	let mut Out = String::new();
 
 	let mut In_String = false;
@@ -190,6 +203,7 @@ fn Strip_Comment(Line:&str) -> String {
 
 /// Counts `[` minus `]` outside double-quoted strings.
 fn Bracket_Depth(Text:&str) -> i32 {
+
 	let mut Depth = 0;
 
 	let mut In_String = false;

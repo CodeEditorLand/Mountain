@@ -39,6 +39,7 @@
 #[cfg(not(feature = "ReactorKeybindings"))]
 #[derive(Clone)]
 pub struct KeybindingsKeybindingStateRow {
+
 	/// Entries and resolved cache behind one mutex.
 	Inner:Arc<Mutex<Keybindings>>,
 
@@ -54,6 +55,7 @@ pub struct KeybindingsKeybindingStateRow {
 #[cfg(feature = "ReactorKeybindings")]
 #[derive(Clone)]
 pub struct KeybindingsKeybindingStateRow {
+
 	/// Handle to the keybinding-state reactor.
 	Handle:super::Reactor::Handle::Handle,
 }
@@ -89,6 +91,7 @@ use std::sync::{
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 use parking_lot::Mutex;
+
 use serde::{Deserialize, Serialize};
 
 #[cfg(not(feature = "ReactorKeybindings"))]

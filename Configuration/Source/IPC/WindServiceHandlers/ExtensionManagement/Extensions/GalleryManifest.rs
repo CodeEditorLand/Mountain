@@ -77,6 +77,7 @@ mod Test {
 
 		assert!(
 			Platform.as_str().is_some_and(|Text| !Text.is_empty()),
+
 			"{Platform}"
 		);
 
@@ -97,6 +98,7 @@ mod Test {
 
 		assert!(
 			Error.contains("product.json has no extensionsGallery object"),
+
 			"{Error}"
 		);
 	}

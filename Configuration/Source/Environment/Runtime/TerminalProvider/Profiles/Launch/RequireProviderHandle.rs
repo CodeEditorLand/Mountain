@@ -2,6 +2,7 @@
 
 /// Refuses a zero provider handle for a terminal provider registration.
 pub(crate) fn Fn(ProviderHandle:u32) -> Result<(), Error_Common::ErrorCommon> {
+
 	if ProviderHandle == 0 {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"ProviderHandle".into(),
@@ -27,8 +28,11 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -36,14 +40,18 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

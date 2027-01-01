@@ -34,6 +34,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Picking a workspace folder...");
 
@@ -58,6 +59,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 				Item.insert(
 					"label".to_string(),
+
 					json!(Folder.GetDisplayName()),
 				);
 
@@ -65,6 +67,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				// name, so carry it as `detail` for the reply lookup below.
 				Item.insert(
 					"detail".to_string(),
+
 					json!(Folder.URI.to_string()),
 				);
 
@@ -86,6 +89,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 		Options.insert(
 			"placeHolder".to_string(),
+
 			json!(
 				RequestOptions
 					.get("placeHolder")
@@ -100,6 +104,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			.get("title")
 			.or_else(|| RequestOptions.get("Title"))
 			.and_then(Value::as_str)
+
 		{
 			Options.insert("title".to_string(), json!(Title));
 		}
@@ -108,6 +113,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			.get("ignoreFocusOut")
 			.or_else(|| RequestOptions.get("IgnoreFocusOut"))
 			.and_then(Value::as_bool)
+
 		{
 			Options.insert("ignoreFocusOut".to_string(), json!(IgnoreFocusOut));
 		}
@@ -205,10 +211,13 @@ use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	IPC::SkyEvent,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, WebviewWindow, Wry};
 
 use super::{PickWorkspaceFolderOptions, WorkspaceFolderParent};
+
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

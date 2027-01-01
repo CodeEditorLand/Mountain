@@ -21,6 +21,7 @@
 /// Splits `<TextContent>` into normalised lines and returns them with the
 /// detected EOL.
 pub fn Fn(TextContent:&str) -> (Vec<String>, String) {
+
 	let bytes = TextContent.as_bytes();
 
 	let mut crlf = 0usize;
@@ -67,10 +68,15 @@ pub fn Fn(TextContent:&str) -> (Vec<String>, String) {
 
 	dev_log!(
 		"model",
+
 		"[AnalyzeTextLinesAndEOL] Detected EOL: {:?} (cr={} lf={} crlf={})",
+
 		detected_eol,
+
 		cr,
+
 		lf,
+
 		crlf
 	);
 
@@ -112,8 +118,11 @@ pub fn Fn(TextContent:&str) -> (Vec<String>, String) {
 
 	dev_log!(
 		"model",
+
 		"[AnalyzeTextLinesAndEOL] Analyzed {} lines with EOL: {:?}",
+
 		lines.len(),
+
 		detected_eol
 	);
 

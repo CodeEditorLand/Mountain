@@ -1,6 +1,7 @@
 //! # Protocol::Source::Feature::Read::Collector::ImplVisit: the syn visitor for feature attributes.
 
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
+
 	fn visit_attribute(&mut self, Node:&'ast syn::Attribute) {
 		let Text = Node.to_token_stream().to_string();
 

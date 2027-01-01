@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	use Reactor::Capability::{Capability, Fallback, Plan, Requirement, Route};
 
 	use super::super::Plan as CommandPlan;
@@ -10,16 +11,27 @@ use crate::IPC::CommandDescriptor::All::File as All;
 
 	let Expected = [
 		("file:cloneFile", "file.clone"),
+
 		("file:copy", "file.copy"),
+
 		("file:delete", "file.delete"),
+
 		("file:exists", "file.exists"),
+
 		("file:mkdir", "file.mkdir"),
+
 		("file:move", "file.move"),
+
 		("file:readFile", "file.read"),
+
 		("file:readdir", "file.readdir"),
+
 		("file:realpath", "file.realpath"),
+
 		("file:rename", "file.rename"),
+
 		("file:stat", "file.stat"),
+
 		("file:writeFile", "file.write"),
 	];
 
@@ -29,6 +41,7 @@ use crate::IPC::CommandDescriptor::All::File as All;
 
 	for (Descriptor, (Wire, CapabilityID)) in
 		Descriptors.iter().zip(Expected.iter())
+
 	{
 		assert_eq!(Descriptor.wire, *Wire);
 
@@ -44,6 +57,7 @@ use crate::IPC::CommandDescriptor::All::File as All;
 	assert_eq!(Requirements.len(), Expected.len());
 
 	for (Requirement, Descriptor) in Requirements.iter().zip(Descriptors.iter())
+
 	{
 		assert_eq!(Requirement.capability, Descriptor.capability);
 
@@ -124,6 +138,7 @@ use crate::IPC::CommandDescriptor::All::File as All;
 
 	assert_eq!(
 		Mutated.resolve(Capability::new("file.read")),
+
 		Some(Route::Native)
 	);
 

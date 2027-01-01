@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	for Row in Common::Domain::Route::Overlays::Const {
 		match Row.Preset {
 			Some(PresetName) => {
@@ -16,7 +17,9 @@ fn Fn() {
 			None => {
 				assert!(
 					Lookup::Overlay_Route::Fn(Row.Name).is_none(),
+
 					"tier-only overlay {} must leave the route unchanged",
+
 					Row.Name
 				);
 			},
@@ -25,23 +28,36 @@ fn Fn() {
 
 	for Existing in [
 		"Bundled",
+
 		"Diagnostics",
+
 		"Extensions",
+
 		"Full",
+
 		"Node",
+
 		"NodeFirst",
+
 		"PostHog",
+
 		"Production",
+
 		"Production.Node",
+
 		"Production.Shim",
+
 		"RustOnly",
+
 		"Shim",
+
 		"Telemetry",
 	] {
 		assert!(
 			Common::Domain::Route::Overlays::Const
 				.iter()
 				.any(|Row| Row.Name == Existing),
+
 			"overlay {Existing} must be preserved"
 		);
 	}

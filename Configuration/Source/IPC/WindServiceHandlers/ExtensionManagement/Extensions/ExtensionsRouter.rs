@@ -188,10 +188,15 @@ mod Test {
 		let (Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform) =
 			Search_Arguments(&[
 				json!("git"),
+
 				json!(25),
+
 				json!(10),
+
 				json!("InstallCount"),
+
 				json!(2),
+
 				json!("win32-x64"),
 			]);
 
@@ -217,14 +222,21 @@ mod Test {
 		assert_eq!(
 			IDs_From_Args(&[
 				json!("pub.one"),
+
 				json!({ "id": "pub.two" }),
+
 				json!({ "identifier": { "id": "pub.three" } }),
+
 				json!([{ "id": "pub.four" }]),
 			]),
+
 			vec![
 				"pub.one".to_string(),
+
 				"pub.two".to_string(),
+
 				"pub.three".to_string(),
+
 				"pub.four".to_string(),
 			]
 		);

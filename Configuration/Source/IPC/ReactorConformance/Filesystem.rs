@@ -82,6 +82,7 @@ mod WriteFile;
 
 /// Builds the differential filesystem conformance suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorCommands")]
 	{
 		super::Runtime::Run(async {
@@ -90,6 +91,7 @@ pub fn Fn() -> Suite {
 			let mut Checks:Vec<Check> = Vec::new();
 
 			for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn()
+
 			{
 				let Wire = Descriptor.wire;
 
@@ -145,8 +147,11 @@ pub fn Fn() -> Suite {
 					Unknown => {
 						Checks.push(Check::Gap(
 							format!("{Unknown}/no-differential-oracle"),
+
 							Unknown,
+
 							"FileSystem",
+
 							"no differential oracle is registered for this descriptor wire",
 						));
 					},
@@ -161,11 +166,16 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"FileSystem::Differential",
+
 			"FileSystem",
+
 			vec![Check::Unsupported(
 				"filesystem/differential-oracle",
+
 				"FileSystem",
+
 				"FileSystem",
+
 				"ReactorCommands not compiled: no descriptor wires are available to compare",
 			)],
 		)

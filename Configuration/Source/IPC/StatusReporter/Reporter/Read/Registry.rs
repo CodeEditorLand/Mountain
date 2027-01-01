@@ -17,6 +17,7 @@
 /// # Errors
 /// Never returns `Err`; the `Result` matches the shared reader shape.
 pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<ServiceRegistry, String> {
+
 	let Registry = Reporter.service_registry.read().await;
 
 	Ok(Registry.clone())

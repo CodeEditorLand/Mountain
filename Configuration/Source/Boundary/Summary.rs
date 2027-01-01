@@ -19,6 +19,7 @@
 #[cfg(feature = "Surface_Generated")]
 #[derive(Clone, Debug, Default)]
 pub struct BoundarySummaryRow {
+
 	/// Product source files scanned.
 	pub Files_Scanned:usize,
 

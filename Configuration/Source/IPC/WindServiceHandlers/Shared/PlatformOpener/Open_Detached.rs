@@ -4,6 +4,7 @@
 /// `Hosted::Process::Spawn::Detached` without waiting for exit status; a spawn
 /// failure is reported synchronously.
 pub fn Fn(URI:&str) -> Result<(), String> {
+
 	let Started = if Hosted::Platform::Is_MacOS::Const {
 		Hosted::Process::Spawn::Detached(
 			&Hosted::Process::Specification::New("open")

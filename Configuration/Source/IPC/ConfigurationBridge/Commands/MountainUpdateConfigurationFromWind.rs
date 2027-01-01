@@ -9,8 +9,10 @@ pub async fn mountain_update_configuration_from_wind(
 
 	config:serde_json::Value,
 ) -> Result<(), String> {
+
 	dev_log!(
 		"config",
+
 		"[ConfigurationBridge] Tauri command: update_configuration_from_wind"
 	);
 
@@ -35,7 +37,9 @@ use Common::{
 	},
 	Environment::Requires::EnvironmentRequires as _,
 };
+
 use serde::{Deserialize, Serialize};
+
 use tauri::Manager;
 
 use crate::{

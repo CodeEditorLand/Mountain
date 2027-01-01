@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorUIState"))]
 impl StateUIState {
+
 	/// Clears all pending user interface requests.
 	pub fn ClearAll(&self) {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
@@ -14,6 +15,7 @@ impl StateUIState {
 
 #[cfg(feature = "ReactorUIState")]
 impl StateUIState {
+
 	/// Clears all pending user interface requests.
 	///
 	/// # Reactor mode
@@ -35,6 +37,7 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorUIState"))]
 use Common::Error::Common as Error_Common;
 

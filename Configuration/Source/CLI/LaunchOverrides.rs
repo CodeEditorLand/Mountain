@@ -41,6 +41,7 @@
 /// The launch overrides chosen on the command line.
 #[derive(Debug, Clone, Default)]
 pub struct CLILaunchOverrides {
+
 	/// `--user-data-dir`: profile root replacing Tauri's app-data directory.
 	pub UserDataDir:Option<std::path::PathBuf>,
 

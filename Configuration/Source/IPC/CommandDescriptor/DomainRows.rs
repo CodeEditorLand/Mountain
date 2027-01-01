@@ -25,6 +25,7 @@ use super::{ArgKind, ArgSource, ArgSpec, Context, Row};
 /// The authored rows, in strict ascending wire order.
 pub const ROWS:&[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::CommandsExecute,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -47,7 +48,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::CommandsExecuteCommand,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -70,7 +73,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::CommandsGetAll,
 
 		args:&[],
@@ -85,7 +90,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::CommandsGetCommands,
 
 		args:&[],
@@ -100,7 +107,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ConfigurationGet,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -123,7 +132,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ConfigurationGetValue,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -146,7 +157,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ConfigurationInspect,
 
 		args:&[
@@ -159,6 +172,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"overrides",
 
@@ -180,7 +194,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ConfigurationLookup,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -203,7 +219,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ConfigurationOnDidChange,
 
 		args:&[],
@@ -218,7 +236,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Event(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ConfigurationUpdate,
 
 		args:&[
@@ -231,6 +251,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"configuration value",
 
@@ -252,7 +273,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ConfigurationUpdateValue,
 
 		args:&[
@@ -265,6 +288,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"configuration value",
 
@@ -286,7 +310,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::DebugAddBreakpoints,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -309,7 +335,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::DebugAsDebugSourceURI,
 
 		args:&[
@@ -322,6 +350,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"session",
 
@@ -343,7 +372,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::DebugGetBreakpoints,
 
 		args:&[],
@@ -358,7 +389,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::DebugRemoveBreakpoints,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -381,7 +414,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::DecorationsClear,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -404,7 +439,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::DecorationsGetMany,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -427,7 +464,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::DecorationsSet,
 
 		args:&[
@@ -440,6 +479,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"decoration",
 
@@ -461,7 +501,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::EnvironmentGet,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -484,7 +526,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::GitCancel,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -507,7 +551,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::GitCheckout,
 
 		args:&[
@@ -520,6 +566,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"repoPath",
 
@@ -529,6 +576,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"treeish",
 
@@ -538,6 +586,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"detached",
 
@@ -559,7 +608,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::GitClone,
 
 		args:&[
@@ -572,6 +623,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"cloneURL",
 
@@ -581,6 +633,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"targetPath",
 
@@ -590,6 +643,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"branch",
 
@@ -611,7 +665,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::GitExec,
 
 		args:&[
@@ -624,6 +680,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"cwd",
 
@@ -645,7 +702,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::GitFetch,
 
 		args:&[
@@ -658,6 +717,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"repoPath",
 
@@ -679,7 +739,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::GitIsAvailable,
 
 		args:&[],
@@ -694,7 +756,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::GitPull,
 
 		args:&[
@@ -707,6 +771,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"repoPath",
 
@@ -728,7 +793,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::GitPush,
 
 		args:&[
@@ -741,6 +808,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"repoPath",
 
@@ -750,6 +818,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"arguments",
 
@@ -771,7 +840,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::GitRevListCount,
 
 		args:&[
@@ -784,6 +855,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"fromRef",
 
@@ -793,6 +865,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"toRef",
 
@@ -814,7 +887,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::GitRevParse,
 
 		args:&[
@@ -827,6 +902,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"reference",
 
@@ -848,7 +924,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::KeybindingAdd,
 
 		args:&[
@@ -861,6 +939,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"keybinding",
 
@@ -870,6 +949,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"when",
 
@@ -891,7 +971,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::KeybindingEvaluateWhen,
 
 		args:&[
@@ -904,6 +986,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"context",
 
@@ -925,7 +1008,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::KeybindingGetAll,
 
 		args:&[],
@@ -940,7 +1025,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::KeybindingLookup,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -963,7 +1050,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::KeybindingRemove,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -986,7 +1075,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::KeybindingResolve,
 
 		args:&[
@@ -999,6 +1090,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"context",
 
@@ -1020,7 +1112,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYAcceptDetachInstanceReply,
 
 		args:&[],
@@ -1035,7 +1129,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYAcknowledgeDataEvent,
 
 		args:&[],
@@ -1050,7 +1146,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYAttachToProcess,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1073,7 +1171,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYClearBuffer,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1096,7 +1196,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYCreateProcess,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1119,7 +1221,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYDetachFromProcess,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1142,7 +1246,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYDispose,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1165,7 +1271,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYFreePortKillProcess,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1188,7 +1296,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetBackendOS,
 
 		args:&[],
@@ -1203,7 +1313,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetCWD,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1226,7 +1338,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetDefaultSystemShell,
 
 		args:&[],
@@ -1241,7 +1355,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetEnvironment,
 
 		args:&[],
@@ -1256,7 +1372,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetInitialCWD,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1279,7 +1397,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetLatency,
 
 		args:&[],
@@ -1294,7 +1414,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetPerformanceMarks,
 
 		args:&[],
@@ -1309,7 +1431,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetProfiles,
 
 		args:&[],
@@ -1324,7 +1448,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetRevivedPTYNewID,
 
 		args:&[
@@ -1337,6 +1463,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"old terminal id",
 
@@ -1358,7 +1485,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetTerminalLayoutInfo,
 
 		args:&[],
@@ -1373,7 +1502,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYGetWSLPath,
 
 		args:&[],
@@ -1388,7 +1519,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYInput,
 
 		args:&[
@@ -1401,6 +1534,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"text",
 
@@ -1422,7 +1556,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYInstallAutoReply,
 
 		args:&[
@@ -1435,6 +1571,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"reply",
 
@@ -1444,6 +1581,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"useCustomAnswer",
 
@@ -1465,7 +1603,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYListProcesses,
 
 		args:&[],
@@ -1480,7 +1620,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYOrphanQuestionReply,
 
 		args:&[],
@@ -1495,7 +1637,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYProcessBinary,
 
 		args:&[
@@ -1508,6 +1652,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"text",
 
@@ -1529,7 +1674,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYReduceConnectionGraceTime,
 
 		args:&[],
@@ -1544,7 +1691,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYRefreshProperty,
 
 		args:&[
@@ -1557,6 +1706,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"property_id",
 
@@ -1578,7 +1728,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYRequestDetachInstance,
 
 		args:&[],
@@ -1593,7 +1745,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYResize,
 
 		args:&[
@@ -1606,6 +1760,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"columns",
 
@@ -1615,6 +1770,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"rows",
 
@@ -1636,7 +1792,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYReviveTerminalProcesses,
 
 		args:&[
@@ -1649,6 +1807,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"dateTimeFormatLocale",
 
@@ -1670,7 +1829,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSendSignal,
 
 		args:&[
@@ -1683,6 +1844,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"signal",
 
@@ -1704,7 +1866,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSerializeTerminalState,
 
 		args:&[],
@@ -1719,7 +1883,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSetActive,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1742,7 +1908,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSetCWD,
 
 		args:&[
@@ -1755,6 +1923,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"cwd",
 
@@ -1776,7 +1945,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSetInteracted,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1799,7 +1970,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSetNextCommandID,
 
 		args:&[],
@@ -1814,7 +1987,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSetParentWindow,
 
 		args:&[],
@@ -1829,7 +2004,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSetShellIntegrationActive,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1852,7 +2029,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSetTerminalLayoutInfo,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1875,7 +2054,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSetUnicodeVersion,
 
 		args:&[],
@@ -1890,7 +2071,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYShellExecutionEnd,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1913,7 +2096,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYShellExecutionStart,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1936,7 +2121,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYShutdown,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1959,7 +2146,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYShutdownAll,
 
 		args:&[],
@@ -1974,7 +2163,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYSpawn,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -1997,7 +2188,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYStart,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2020,7 +2213,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYUninstallAllAutoReplies,
 
 		args:&[],
@@ -2035,7 +2230,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYUpdateIcon,
 
 		args:&[],
@@ -2050,7 +2247,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYUpdateProperty,
 
 		args:&[
@@ -2063,6 +2262,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"property_id",
 
@@ -2072,6 +2272,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"value",
 
@@ -2093,7 +2294,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYUpdateTitle,
 
 		args:&[],
@@ -2108,7 +2311,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::LocalPTYWrite,
 
 		args:&[
@@ -2121,6 +2326,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"text",
 
@@ -2142,7 +2348,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::NotificationEndProgress,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2165,7 +2373,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::NotificationShow,
 
 		args:&[
@@ -2178,6 +2388,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"severity",
 
@@ -2187,6 +2398,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"actions",
 
@@ -2208,7 +2420,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::NotificationShowProgress,
 
 		args:&[
@@ -2221,6 +2435,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"cancellable",
 
@@ -2242,7 +2457,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::NotificationUpdateProgress,
 
 		args:&[
@@ -2255,6 +2472,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"increment",
 
@@ -2264,6 +2482,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"message",
 
@@ -2285,7 +2504,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::OutputAppendLine,
 
 		args:&[
@@ -2298,6 +2519,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"text",
 
@@ -2319,7 +2541,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::OutputClear,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2342,7 +2566,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::OutputCreate,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2365,7 +2591,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::OutputDispose,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2388,7 +2616,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::OutputReplace,
 
 		args:&[
@@ -2401,6 +2631,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"text",
 
@@ -2422,7 +2653,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::OutputShow,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2445,7 +2678,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ProcessGetArch,
 
 		args:&[],
@@ -2460,7 +2695,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ProcessGetCPUInfo,
 
 		args:&[],
@@ -2475,7 +2712,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ProcessGetExecPath,
 
 		args:&[],
@@ -2490,7 +2729,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ProcessGetMemoryInfo,
 
 		args:&[],
@@ -2505,7 +2746,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ProcessGetPID,
 
 		args:&[],
@@ -2520,7 +2763,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ProcessGetPlatform,
 
 		args:&[],
@@ -2535,7 +2780,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ProgressBegin,
 
 		args:&[
@@ -2548,6 +2795,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"title",
 
@@ -2557,6 +2805,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"cancellable",
 
@@ -2578,7 +2827,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ProgressEnd,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2601,7 +2852,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SCMGetSourceControls,
 
 		args:&[],
@@ -2616,7 +2869,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SCMSetActiveProvider,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2639,7 +2894,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SearchCancel,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2662,7 +2919,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SearchClearCache,
 
 		args:&[],
@@ -2677,7 +2936,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SearchFileSearch,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2700,7 +2961,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SearchFindFiles,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2723,7 +2986,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SearchFindInFiles,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2746,7 +3011,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SearchOnDidChangeResult,
 
 		args:&[],
@@ -2761,7 +3028,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Event(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SearchSearchFile,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2784,7 +3053,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SearchSearchText,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2807,7 +3078,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::SearchTextSearch,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2830,7 +3103,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageClose,
 
 		args:&[],
@@ -2845,7 +3120,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageDelete,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2868,7 +3145,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageGet,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2891,7 +3170,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageGetItems,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2914,7 +3195,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageIsUsed,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2937,7 +3220,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageKeys,
 
 		args:&[],
@@ -2952,7 +3237,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageLogStorage,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2975,7 +3262,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Notification(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageOnDidChangeItems,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -2998,7 +3287,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Event(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageOptimize,
 
 		args:&[],
@@ -3013,7 +3304,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageSet,
 
 		args:&[
@@ -3026,6 +3319,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"storage value",
 
@@ -3047,7 +3341,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::StorageUpdateItems,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3070,7 +3366,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::TerminalCreate,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3093,7 +3391,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::TerminalDispose,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3116,7 +3416,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::TerminalHide,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3139,7 +3441,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::TerminalSendText,
 
 		args:&[
@@ -3152,6 +3456,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"text",
 
@@ -3173,7 +3478,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::TerminalShow,
 
 		args:&[
@@ -3186,6 +3493,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"preserve_focus",
 
@@ -3207,7 +3515,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ThemesGetActive,
 
 		args:&[],
@@ -3222,7 +3532,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ThemesList,
 
 		args:&[],
@@ -3237,7 +3549,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::ThemesSet,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3260,7 +3574,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WindowGetActiveWindowCount,
 
 		args:&[],
@@ -3275,7 +3591,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WindowSetTitle,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3298,7 +3616,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkbenchGetConfiguration,
 
 		args:&[],
@@ -3313,7 +3633,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkingCopyGetAllDirty,
 
 		args:&[],
@@ -3328,7 +3650,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkingCopyGetDirtyCount,
 
 		args:&[],
@@ -3343,7 +3667,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkingCopyIsDirty,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3366,7 +3692,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkingCopySetDirty,
 
 		args:&[
@@ -3379,6 +3707,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:false,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"dirty",
 
@@ -3400,7 +3729,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesAddFolder,
 
 		args:&[
@@ -3413,6 +3744,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"folder name",
 
@@ -3434,7 +3766,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesAddRecentlyOpened,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3457,7 +3791,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesAddWorkSpaceFolders,
 
 		args:&[
@@ -3470,6 +3806,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"folder name",
 
@@ -3491,7 +3828,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesClearRecentlyOpened,
 
 		args:&[],
@@ -3506,7 +3845,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesCreateUntitledWorkSpace,
 
 		args:&[],
@@ -3521,7 +3862,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesDeleteUntitledWorkSpace,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3544,7 +3887,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesEnterWorkSpace,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3567,7 +3912,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesGetDirtyWorkSpaces,
 
 		args:&[],
@@ -3582,7 +3929,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesGetFolders,
 
 		args:&[],
@@ -3597,7 +3946,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesGetName,
 
 		args:&[],
@@ -3612,7 +3963,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesGetRecentlyOpened,
 
 		args:&[],
@@ -3627,7 +3980,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkspacesGetWorkSpaceName,
 
 		args:&[],
@@ -3642,7 +3997,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesGetWorkSpace,
 
 		args:&[],
@@ -3657,7 +4014,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesGetWorkSpaceFolders,
 
 		args:&[],
@@ -3672,7 +4031,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesGetWorkSpaceIdentifier,
 
 		args:&[],
@@ -3687,7 +4048,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesRemoveFolder,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3710,7 +4073,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesRemoveRecentlyOpened,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -3733,7 +4098,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::WorkSpacesRemoveWorkSpaceFolders,
 
 		args:&[ArgSpec::ArgumentSpec {

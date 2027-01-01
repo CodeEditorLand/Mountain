@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Registers a debug adapter descriptor factory.
 	pub fn RegisterDebugAdapterDescriptorFactory(
 		&self,
@@ -14,6 +15,7 @@ impl DebugDebugStateRow {
 	) -> Result<(), String> {
 		if let Err(Refusal) = self.Registrations.Replace_Debug(
 			&format!("factory:{factory_handle}"),
+
 			&sidecar_identifier,
 		) {
 			return Err(Refusal.Message);
@@ -21,8 +23,10 @@ impl DebugDebugStateRow {
 
 		let _ = self.DebugAdapterDescriptorFactories.insert(
 			debug_type,
+
 			DebugAdapterDescriptorFactoryRegistration::New(
 				factory_handle,
+
 				sidecar_identifier,
 			),
 		);
@@ -33,6 +37,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Registers a debug adapter descriptor factory.
 	pub async fn RegisterDebugAdapterDescriptorFactory(
 		&self,
@@ -45,6 +50,7 @@ impl DebugDebugStateRow {
 	) -> Result<(), String> {
 		if let Err(Refusal) = self.Registrations.Replace_Debug(
 			&format!("factory:{factory_handle}"),
+
 			&sidecar_identifier,
 		) {
 			return Err(Refusal.Message);
@@ -53,7 +59,9 @@ impl DebugDebugStateRow {
 		self.Registry
 			.RegisterAdapterDescriptorFactory(
 				debug_type,
+
 				factory_handle,
+
 				sidecar_identifier,
 			)
 			.await;

@@ -3,6 +3,7 @@
 /// A comparison the consumer has a lowering for.
 #[derive(Deserialize)]
 pub(crate) enum ExpressionComparison {
+
 	/// `a < b`
 	LessThan,
 

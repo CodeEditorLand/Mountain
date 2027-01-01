@@ -2,9 +2,11 @@
 
 #[cfg(not(feature = "ReactorSurfaceState"))]
 impl Default for WebviewsWebviewState {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[WebviewState] Initializing default webview state..."
 		);
 
@@ -27,9 +29,11 @@ impl Default for WebviewsWebviewState {
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorSurfaceState")]
 impl Default for WebviewsWebviewState {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[WebviewState] Initializing default webview state..."
 		);
 
@@ -44,6 +48,7 @@ impl Default for WebviewsWebviewState {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 use crate::{

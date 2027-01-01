@@ -7,6 +7,7 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	let ID = super::ID_From_Args::Fn(Arguments);
 
 	let Signal = match Arguments.get(1) {
@@ -32,6 +33,7 @@ pub fn Fn(
 		.Terminals
 		.Get(ID)
 		.and_then(|State| State.OSProcessIdentifier)
+
 	{
 		#[cfg(unix)]
 		{
@@ -40,9 +42,12 @@ pub fn Fn(
 			let _ = Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::New("kill").With_Arguments([
 					String::from("-s"),
+
 					Signal.clone(),
+
 					PID.to_string(),
 				]),
+
 				&Hosted::Process::Cancellation::New(),
 			);
 		}

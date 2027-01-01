@@ -21,6 +21,7 @@
 
 /// Converts Mountain `FileMatch[]` JSON into raw `IFileMatch` rows.
 pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
+
 	let mut Files:Vec<Value> = Vec::new();
 
 	// Accept the engine-emitted page `{ files, limitHit, messages }` and the
@@ -57,6 +58,7 @@ pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
 
 				if let Some(Before) =
 					LineMatch.get("contextBefore").and_then(Value::as_array)
+
 				{
 					let Count = Before.len() as u64;
 
@@ -64,8 +66,8 @@ pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
 
 					for (Index, Text) in Before.iter().enumerate() {
 						Results.push(json!({
-							"text": Text,
 							"lineNumber": First + Index as u64,
+							"text": Text,
 						}));
 					}
 				}
@@ -86,22 +88,22 @@ pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
 						Column.get("end").and_then(Value::as_u64).unwrap_or(0) + 1;
 
 					let Source = json!({
-						"startLineNumber": LineNumber,
-						"startColumn": Start,
-						"endLineNumber": LineNumber,
 						"endColumn": End,
+						"endLineNumber": LineNumber,
+						"startColumn": Start,
+						"startLineNumber": LineNumber,
 					});
 
 					let PreviewRange = json!({
-						"startLineNumber": 1,
-						"startColumn": Start,
-						"endLineNumber": 1,
 						"endColumn": End,
+						"endLineNumber": 1,
+						"startColumn": Start,
+						"startLineNumber": 1,
 					});
 
 					Ranges.push(json!({
-						"source": Source,
 						"preview": PreviewRange,
+						"source": Source,
 					}));
 				}
 
@@ -112,6 +114,7 @@ pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
 
 				if let Some(After) =
 					LineMatch.get("contextAfter").and_then(Value::as_array)
+
 				{
 					for (Index, Text) in After.iter().enumerate() {
 						Results.push(json!({

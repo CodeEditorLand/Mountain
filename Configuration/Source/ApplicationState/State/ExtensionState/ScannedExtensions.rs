@@ -49,6 +49,7 @@
 #[cfg(not(feature = "ReactorExtensionState"))]
 #[derive(Clone)]
 pub struct ExtensionStateScannedExtensionsRow {
+
 	/// Scanned extensions by identifier.
 	pub ScannedExtensions:Arc<BBTreeMap<String, ExtensionDescriptionStateDTO>>,
 }
@@ -61,6 +62,7 @@ pub struct ExtensionStateScannedExtensionsRow {
 #[cfg(feature = "ReactorExtensionState")]
 #[derive(Clone)]
 pub struct ExtensionStateScannedExtensionsRow {
+
 	/// Handle to the scanned extensions reactor; reads mirror `BBTreeMap` over
 	/// the latest immutable snapshot and writes are typed commands.
 	pub ScannedExtensions:Reactor::Handle::Handle,

@@ -2,6 +2,7 @@
 
 /// Removes `ListenerHandle` from `Channel`.
 pub fn Fn(Channel:&str, ListenerHandle:u32) {
+
 	let mut Guard = Registry::Fn().lock();
 
 	if let Some(Handles) = Guard.get_mut(Channel) {

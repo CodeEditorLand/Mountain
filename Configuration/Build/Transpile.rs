@@ -25,6 +25,7 @@
 /// Compile one TypeScript script to JavaScript with the shared OXC pipeline.
 #[cfg_attr(feature = "ReactorBuild", allow(dead_code))]
 pub(super) fn Fn(File: &Path) -> Result<String, Box<dyn std::error::Error>> {
+
 	let Text = std::fs::read_to_string(File)?;
 
 	Source(&Text, File)
@@ -38,6 +39,7 @@ pub(super) fn Source(
 
 	File: &Path,
 ) -> Result<String, Box<dyn std::error::Error>> {
+
 	let FilePath = File.display().to_string();
 
 	let Compiled = Rest::Transpile::Fn(Text, &FilePath, None)?;

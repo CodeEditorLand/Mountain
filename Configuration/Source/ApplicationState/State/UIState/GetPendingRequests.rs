@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorUIState"))]
 impl StateUIState {
+
 	/// Gets all pending user interface request IDs.
 	/// Note: Returns only the IDs since oneshot::Sender cannot be cloned.
 	pub fn GetPendingRequests(&self) -> Vec<String> {
@@ -11,6 +12,7 @@ impl StateUIState {
 
 #[cfg(feature = "ReactorUIState")]
 impl StateUIState {
+
 	/// Gets all pending user interface request IDs.
 	/// Note: Returns only the IDs since oneshot::Sender cannot be cloned.
 	///
@@ -27,10 +29,12 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorUIState"))]
 use Common::Error::Common as Error_Common;
 
 use crate::ApplicationState::State::UIState::StateUIState;
+
 #[cfg(not(feature = "ReactorUIState"))]
 use crate::dev_log;
 

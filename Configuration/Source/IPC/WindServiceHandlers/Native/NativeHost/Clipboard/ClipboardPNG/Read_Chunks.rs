@@ -3,6 +3,7 @@
 /// Parses PNG chunks into `(type, data)` views, or `None` when the signature
 /// or a chunk boundary is invalid.
 pub(super) fn Fn(PNG:&[u8]) -> Option<Vec<Chunk_View>> {
+
 	if PNG.len() < 8 || &PNG[..8] != b"\x89PNG\r\n\x1a\n" {
 		return None;
 	}
@@ -14,8 +15,11 @@ pub(super) fn Fn(PNG:&[u8]) -> Option<Vec<Chunk_View>> {
 	while PNG.len().saturating_sub(At) >= 12 {
 		let Length = u32::from_be_bytes([
 			PNG[At],
+
 			PNG[At + 1],
+
 			PNG[At + 2],
+
 			PNG[At + 3],
 		]) as usize;
 

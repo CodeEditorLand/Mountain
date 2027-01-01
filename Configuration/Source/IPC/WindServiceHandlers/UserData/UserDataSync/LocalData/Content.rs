@@ -2,6 +2,7 @@
 
 /// Resolves the stored local content for one resource URI.
 pub fn Fn(Uri:&str) -> Option<String> {
+
 	let Resources = super::Load::Fn();
 
 	let Direct = Resources

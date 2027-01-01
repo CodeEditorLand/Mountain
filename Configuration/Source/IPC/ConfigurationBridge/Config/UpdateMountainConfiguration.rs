@@ -1,4 +1,5 @@
 impl IPCConfigurationBridge {
+
 	/// Update Mountain's configuration
 	pub(in crate::IPC::ConfigurationBridge) async fn UpdateMountainConfiguration(
 		&self,
@@ -7,12 +8,14 @@ impl IPCConfigurationBridge {
 	) -> Result<(), String> {
 		dev_log!(
 			"config",
+
 			"[ConfigurationBridge] Updating Mountain configuration"
 		);
 
 		// Validate configuration before updating
 		M!(Guard(
 			self.ValidateConfiguration(&config),
+
 			"Invalid configuration data".to_string()
 		));
 
@@ -26,15 +29,20 @@ impl IPCConfigurationBridge {
 					config_provider
 						.UpdateConfigurationValue(
 							key.clone(),
+
 							value.clone(),
+
 							Target::Enum::User,
+
 							Overrides::DTOOverrides::default(),
+
 							None,
 						)
 						.await
 						.map_err(|e| {
 							format!(
 								"Failed to update configuration key {}: {}",
+
 								key, e
 							)
 						})?;

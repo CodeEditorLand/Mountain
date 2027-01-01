@@ -33,6 +33,7 @@ pub const THREAD_NAME:&str = "land-runtime";
 /// Resolved runtime tuning.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Configuration {
+
 	/// Number of async worker threads.
 	pub WorkerThreads:usize,
 
@@ -48,6 +49,7 @@ pub struct Configuration {
 /// clamped to `[1, 512]`; an unset, empty or unparsable value falls back to
 /// the default.
 pub fn FromEnv() -> Configuration {
+
 	let Workers = Hosted::Environment::Read::String("LAND_RUNTIME_WORKERS");
 
 	let MaxBlocking =
@@ -55,7 +57,9 @@ pub fn FromEnv() -> Configuration {
 
 	Resolve(
 		Workers.as_deref(),
+
 		MaxBlocking.as_deref(),
+
 		std::thread::available_parallelism().map(|N| N.get()).unwrap_or(1),
 	)
 }
@@ -71,6 +75,7 @@ pub fn Resolve(
 
 	AvailableParallelism:usize,
 ) -> Configuration {
+
 	let WorkerDefault = AvailableParallelism.clamp(1, MAX_WORKER_THREADS);
 
 	Configuration {
@@ -88,6 +93,7 @@ pub fn Resolve(
 /// its default. A numeric zero clamps to 1 instead of reaching Tokio's
 /// `assert!(val > 0)` panic.
 fn ParseOverride(Raw:Option<&str>, Max:usize) -> Option<usize> {
+
 	let Parsed = Raw?.trim().parse::<usize>().ok()?;
 
 	Some(Parsed.clamp(1, Max))
@@ -102,6 +108,7 @@ pub fn Apply(
 
 	Configuration:Configuration,
 ) -> tokio::runtime::Builder {
+
 	Builder
 		.worker_threads(Configuration.WorkerThreads)
 		.max_blocking_threads(Configuration.MaxBlockingThreads)
@@ -154,6 +161,7 @@ mod Tests {
 
 		assert_eq!(
 			Resolve(Some("999999"), None, 8).WorkerThreads,
+
 			MAX_WORKER_THREADS
 		);
 
@@ -161,6 +169,7 @@ mod Tests {
 
 		assert_eq!(
 			Resolve(None, None, 100_000).WorkerThreads,
+
 			MAX_WORKER_THREADS
 		);
 	}
@@ -171,6 +180,7 @@ mod Tests {
 
 		assert_eq!(
 			Resolve(None, Some("999999"), 8).MaxBlockingThreads,
+
 			MAX_BLOCKING_THREADS
 		);
 	}
@@ -186,6 +196,7 @@ mod Tests {
 
 			assert_eq!(
 				Resolved.MaxBlockingThreads,
+
 				DEFAULT_MAX_BLOCKING_THREADS
 			);
 		}
@@ -224,6 +235,7 @@ mod Tests {
 					.expect("blocking task")
 				})
 				.as_deref(),
+
 			Some(THREAD_NAME)
 		);
 
@@ -237,6 +249,7 @@ mod Tests {
 					.expect("worker task")
 				})
 				.as_deref(),
+
 			Some(THREAD_NAME)
 		);
 	}

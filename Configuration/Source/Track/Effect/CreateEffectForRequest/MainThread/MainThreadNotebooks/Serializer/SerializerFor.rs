@@ -8,6 +8,7 @@ pub(in super::super) fn Fn(
 
 	URI:&str,
 ) -> Option<(String, String)> {
+
 	let Path = URI.split('?').next().unwrap_or(URI);
 
 	let mut Fallback:Option<(String, String)> = None;
@@ -25,7 +26,9 @@ pub(in super::super) fn Fn(
 			.to_string();
 
 		if !ViewType.is_empty()
+
 			&& !EntryViewType.is_empty()
+
 			&& EntryViewType != ViewType
 		{
 			continue;
@@ -44,6 +47,7 @@ pub(in super::super) fn Fn(
 				.iter()
 				.any(|Pattern| {
 					super::PatternMatches::Fn(Pattern, Path)
+
 						|| super::PatternMatches::Fn(Pattern, URI)
 				}) {
 				return Some((Key, EntryViewType));

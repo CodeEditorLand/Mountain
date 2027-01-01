@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Removes the adapter descriptor factory whose handle matches.
 	pub fn UnregisterDebugAdapterDescriptorFactoryByHandle(
 		&self,
@@ -12,6 +13,7 @@ impl DebugDebugStateRow {
 
 		let _ = self.DebugAdapterDescriptorFactories.scan::<String, ()>(
 			..,
+
 			|DebugType, Factory| {
 				if Factory.Body.FactoryHandle == handle {
 					Keys.push(DebugType.clone());
@@ -35,6 +37,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Removes the adapter descriptor factory whose handle matches.
 	pub async fn UnregisterDebugAdapterDescriptorFactoryByHandle(
 		&self,

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::RemoveExternalURIOpenersByOpenerID: RemoveExternalURIOpenersByOpenerID
 
 impl FeatureStateStateRow {
+
 	/// Removes every legacy opener mirror row registered by `OpenerID`.
 	///
 	/// Both storage modes expose the same `async fn` signature so callers need
@@ -17,6 +18,7 @@ impl FeatureStateStateRow {
 
 			let _ = self.ExternalURIOpeners.scan::<String, ()>(
 				..,
+
 				|Scheme, Registration:&ExternalURIOpenerRegistration| {
 					if Registration.OpenerID == OpenerID {
 						StaleSchemes.push(Scheme.to_string());

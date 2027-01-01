@@ -8,6 +8,7 @@ pub(crate) fn Fn<'a>(
 
 	At:&Path,
 ) -> Result<&'a Common::TauriConfig::Row::Row, String> {
+
 	Parsed.iter().find(|Each| Each.Key == Key).ok_or_else(|| {
 		format!("{}: {Key} is not in the Tauri config fact", At.display())
 	})

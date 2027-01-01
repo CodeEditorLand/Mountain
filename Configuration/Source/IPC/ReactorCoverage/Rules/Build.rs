@@ -13,6 +13,7 @@
 
 /// Build the complete coverage rule table.
 pub fn Fn() -> Vec<Reactor::Coverage::Rule> {
+
 	let mut rules = Vec::new();
 
 	rules.extend(super::Discard::Fn());

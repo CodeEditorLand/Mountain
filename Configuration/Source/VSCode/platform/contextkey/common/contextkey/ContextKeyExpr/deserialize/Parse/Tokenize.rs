@@ -20,6 +20,7 @@
 
 /// Tokenize a when-clause source string.
 pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
+
 	let mut Tokens = Vec::new();
 
 	let Characters:Vec<char> = Source.chars().collect();
@@ -78,6 +79,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected '&' at offset {} in when clause",
+
 						Index
 					));
 				}
@@ -91,6 +93,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected '|' at offset {} in when clause",
+
 						Index
 					));
 				}
@@ -114,6 +117,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected '=' at offset {} in when clause",
+
 						Index
 					));
 				}
@@ -213,8 +217,10 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				let mut Seen = String::new();
 
 				while FlagEnd < Characters.len()
+
 					&& matches!(
 						Characters[FlagEnd],
+
 						'i' | 'g' | 's' | 'm' | 'y' | 'u'
 					) {
 					let Flag = Characters[FlagEnd];
@@ -249,7 +255,9 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 					let mut End = Index;
 
 					while End < Characters.len()
+
 						&& IsWordCharacter(Characters[End])
+
 					{
 						End += 1;
 					}
@@ -282,14 +290,18 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 /// VS Code scanner `stringRe` characters (a word may not start with `/`,
 /// which is always a regex delimiter there).
 fn IsWordStart(Character:char) -> bool {
+
 	Character != '/' && IsWordCharacter(Character)
 }
 
 /// VS Code scanner `stringRe` character class.
 fn IsWordCharacter(Character:char) -> bool {
+
 	Character.is_alphanumeric()
+
 		|| matches!(
 			Character,
+
 			'_' | '.'
 				| '-'
 				| ':'

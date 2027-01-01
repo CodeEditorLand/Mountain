@@ -11,5 +11,6 @@
 
 /// Returns whether `MethodName` is a workspace method.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claimed_Exact("Workspace", MethodName)
 }

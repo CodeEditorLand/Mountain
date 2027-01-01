@@ -39,11 +39,16 @@ pub async fn OnTreeViewExpansionChanged(
 
 	IsExpanded:bool,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"TreeView '{}' element '{}' expanded={}",
+
 		ViewID,
+
 		ElementHandle,
+
 		IsExpanded
 	);
 
@@ -63,6 +68,7 @@ pub async fn OnTreeViewExpansionChanged(
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to report tree view expansion for '{}': {}",
+
 				ViewID, Error
 			);
 
@@ -80,7 +86,9 @@ use Common::{
 	TreeView,
 	TreeView::Provider::TreeViewProviderTrait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{

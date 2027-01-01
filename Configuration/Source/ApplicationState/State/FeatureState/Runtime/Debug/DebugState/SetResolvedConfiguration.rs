@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Caches the last resolved configuration for `DebugType`.
 	pub fn SetResolvedConfiguration(
 		&self,
@@ -18,6 +19,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Caches the last resolved configuration for `DebugType`.
 	pub async fn SetResolvedConfiguration(
 		&self,

@@ -2,9 +2,11 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Default for KeybindingsKeybindingStateRow {
+
 	fn default() -> Self {
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Initializing default keybinding state..."
 		);
 
@@ -26,9 +28,11 @@ impl Default for KeybindingsKeybindingStateRow {
 /// lazily on the first async write.
 #[cfg(feature = "ReactorKeybindings")]
 impl Default for KeybindingsKeybindingStateRow {
+
 	fn default() -> Self {
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Initializing default keybinding state..."
 		);
 

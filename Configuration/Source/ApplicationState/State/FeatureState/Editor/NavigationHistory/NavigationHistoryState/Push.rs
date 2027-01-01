@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl NavigationHistoryNavigationHistoryStateRow {
+
 	/// Push a URI onto the navigation stack. Truncates any forward history
 	/// beyond the current index.
 	pub fn Push(&self, URI:String) {
@@ -22,8 +23,11 @@ impl NavigationHistoryNavigationHistoryStateRow {
 
 		dev_log!(
 			"history",
+
 			"[NavigationHistoryState] Push uri={} index={}",
+
 			URI,
+
 			Index
 		);
 	}
@@ -31,6 +35,7 @@ impl NavigationHistoryNavigationHistoryStateRow {
 
 #[cfg(feature = "ReactorNavigation")]
 impl NavigationHistoryNavigationHistoryStateRow {
+
 	/// Push a URI onto the navigation stack. Truncates any forward history
 	/// beyond the current index.
 	///

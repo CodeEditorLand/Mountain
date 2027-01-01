@@ -16,6 +16,7 @@ use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 /// a new immutable snapshot through `Reactor::Latest`, then replies so a writer
 /// that awaits the reply can immediately observe it.
 pub struct ProviderRegistrationReactor {
+
 	/// The provider table owned by this actor, keyed by handle.
 	Providers:SnapshotMap,
 
@@ -24,6 +25,7 @@ pub struct ProviderRegistrationReactor {
 }
 
 impl ProviderRegistrationReactor {
+
 	/// Creates a reactor owning the providers of `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
@@ -41,6 +43,7 @@ impl ProviderRegistrationReactor {
 }
 
 impl Reactor for ProviderRegistrationReactor {
+
 	type Command = Command;
 
 	type Event = ();

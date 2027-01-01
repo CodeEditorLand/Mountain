@@ -39,6 +39,7 @@ const NAMESPACE:&str = "mountain-script";
 /// One record row: the unit digest that produced `Output`.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(super) struct Entry {
+
 	pub(super) Unit:String,
 
 	pub(super) Output:String,
@@ -46,16 +47,20 @@ pub(super) struct Entry {
 
 /// The shared layout root for the script-transpile manifest cache.
 pub(super) fn Root(Target:&Path) -> PathBuf {
+
 	Hosted::Cache::Layout::Directory(
 		Target,
+
 		Hosted::Cache::Layout::Kind::Mountain_Script,
 	)
 }
 
 /// The shared manager over `Root` with the family's shared layout limits.
 fn Manager_For(Root:&Path) -> Hosted::Cache::Manager::Manager {
+
 	Hosted::Cache::Manager::Manager::New(
 		Root,
+
 		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(
 			Hosted::Cache::Layout::Limits(
 				Hosted::Cache::Layout::Kind::Mountain_Script,
@@ -66,12 +71,14 @@ fn Manager_For(Root:&Path) -> Hosted::Cache::Manager::Manager {
 
 /// The manager key for one relative script path and unit digest.
 fn Key_Of(Rel:&str, Unit:&str) -> Result<Hosted::Cache::Key::Key, String> {
+
 	Hosted::Cache::Key::Key::Of(NAMESPACE, Rel, FORMAT, Unit)
 }
 
 /// Read the manifest as a relative-path map; missing or malformed records are
 /// absent and every such unit re-transpiles.
 pub(super) fn Read(Root:&Path, Target:&Path) -> BBTreeMap<String, Entry> {
+
 	let Manager = Manager_For(Root);
 
 	let mut Entries = BBTreeMap::new();
@@ -82,12 +89,15 @@ pub(super) fn Read(Root:&Path, Target:&Path) -> BBTreeMap<String, Entry> {
 		}
 
 		let Ok(Row) = serde_json::from_value::<Entry>(Envelope.Payload.clone())
+
 		else {
 			continue;
 		};
 
 		if !Hosted::Digest::Is_Canonical::Fn(&Row.Unit)
+
 			|| !Hosted::Digest::Is_Canonical::Fn(&Row.Output)
+
 			|| Row.Unit != Envelope.Source
 		{
 			continue;
@@ -111,6 +121,7 @@ pub(super) fn Write(
 
 	Entries:&BBTreeMap<String, Entry>,
 ) -> std::io::Result<()> {
+
 	let Manager = Manager_For(Root);
 
 	for (Rel, Row) in Entries {
@@ -163,10 +174,15 @@ pub(super) fn Write(
 /// Map a manifest-relative source path to its output under `Target`, refusing
 /// anything that could escape `Target`.
 pub(super) fn Output_Path(Rel:&str, Target:&Path) -> Option<PathBuf> {
+
 	if Rel.is_empty()
+
 		|| Rel.starts_with('/')
+
 		|| Rel.contains('\\')
+
 		|| Rel.contains(':')
+
 	{
 		return None;
 	}

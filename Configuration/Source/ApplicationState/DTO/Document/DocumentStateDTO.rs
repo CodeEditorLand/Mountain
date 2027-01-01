@@ -44,6 +44,7 @@
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct DocumentDocumentStateDTO {
+
 	/// The unique resource identifier for this document.
 	#[serde(rename = "uri", alias = "uRI", with = "URLSerializationHelper")]
 	pub URI:Url,
@@ -94,8 +95,11 @@ pub mod ApplyChanges;
 mod Test;
 
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use url::Url;
 
 use crate::{

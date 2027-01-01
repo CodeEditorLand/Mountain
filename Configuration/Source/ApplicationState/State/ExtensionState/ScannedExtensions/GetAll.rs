@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::GetAll: GetAll
 
 impl ExtensionStateScannedExtensionsRow {
+
 	/// Gets all scanned extensions.
 	pub fn GetAll(&self) -> BBTreeMap<String, ExtensionDescriptionStateDTO> {
 		self.ScannedExtensions.range_cloned::<String, _>(..).collect()

@@ -16,6 +16,7 @@
 /// and timing.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TelemetryTraceSpan {
+
 	/// Trace identifier of the span.
 	pub trace_id:String,
 

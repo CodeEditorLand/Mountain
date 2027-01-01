@@ -15,11 +15,13 @@
 
 #[test]
 fn Fn() {
+
 	for Surface in Tile::Registry::Tiles::Const {
 		assert_eq!(
 			Manual::TileSetManual::surface(
 				Manual::TileSetManual::find(Surface).expect("manual row")
 			),
+
 			Surface
 		);
 

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::IsTypeKeyKnown: IsTypeKeyKnown
 
 impl DecorationsDecorationsState {
+
 	/// Check if a decoration type key is already registered.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn IsTypeKeyKnown(&self, Key:&str) -> bool {

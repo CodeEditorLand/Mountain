@@ -26,6 +26,7 @@ use super::{
 
 #[test]
 fn Generated_Rows_Match_Embedded_Fact() {
+
 	let Store = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Target/Knowledge.redb");
 
@@ -51,6 +52,7 @@ fn Generated_Rows_Match_Embedded_Fact() {
 
 #[test]
 fn Fn() {
+
 	let Current = Canonical::Current();
 
 	let mut First_Domain:BBTreeMap<String, String> = BBTreeMap::new();

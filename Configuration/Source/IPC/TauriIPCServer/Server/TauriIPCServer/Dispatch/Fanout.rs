@@ -37,6 +37,7 @@ pub(super) fn Fn(
 
 	Data:serde_json::Value,
 ) {
+
 	if Listeners
 		.read(Channel, |_, ChannelListeners| {
 			for Callback in ChannelListeners {
@@ -44,9 +45,11 @@ pub(super) fn Fn(
 					Err(e) => {
 						dev_log!(
 							"ipc",
+
 							"error: [TauriIPCServer] Error in listener for \
 							 channel {}: {}",
 							Channel,
+
 							e
 						);
 					},
@@ -56,10 +59,13 @@ pub(super) fn Fn(
 			}
 		})
 		.is_none()
+
 	{
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] No listeners found for channel: {}",
+
 			Channel
 		);
 	}
@@ -80,13 +86,16 @@ pub(super) fn Fn(
 
 	mut ReportError:impl FnMut(String),
 ) {
+
 	let Callbacks =
 		Listeners.read(Channel, |_, ChannelListeners| ChannelListeners.clone());
 
 	let Some(Callbacks) = Callbacks else {
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] No listeners found for channel: {}",
+
 			Channel
 		);
 
@@ -137,6 +146,7 @@ pub mod Diagnostics {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
+
 	use ::Reactor::Ring;
 
 	/// Maximum gap entries retained by the bounded ring.

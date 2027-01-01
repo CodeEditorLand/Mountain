@@ -5,6 +5,7 @@
 pub(in crate::ExtensionManagement::Scanner) fn Fn(
 	Description:&ExtensionDescriptionStateDTO,
 ) -> String {
+
 	Description
 		.Identifier
 		.get("value")
@@ -32,8 +33,11 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
+
 use futures::future::join_all;
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{

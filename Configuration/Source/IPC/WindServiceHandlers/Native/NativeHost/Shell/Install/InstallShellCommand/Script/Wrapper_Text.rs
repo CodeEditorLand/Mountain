@@ -4,5 +4,6 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::InstallShellCommand) fn Fn(
 	ExePath:&str,
 ) -> String {
+
 	format!("#!/bin/sh\nexec {} \"$@\"\n", super::Shell_Quote::Fn(ExePath))
 }

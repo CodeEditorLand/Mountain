@@ -17,6 +17,7 @@
 /// MainThread-last order.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	assert!(!Model.Domain.is_empty());
@@ -30,8 +31,11 @@ fn Fn() {
 
 		assert_eq!(
 			Each.Order as usize,
+
 			Position,
+
 			"{} must sit at its declared order",
+
 			Each.Name
 		);
 	}

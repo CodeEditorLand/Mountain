@@ -5,6 +5,7 @@
 #[cfg(feature = "Surface_Override")]
 #[test]
 fn Fn() {
+
 	let Surface = "VSCodeAPI/workspace/saveAll";
 
 	let Row = ProviderLookup::Resolution::ResolveRow::Fn(Surface)
@@ -16,6 +17,7 @@ fn Fn() {
 
 	assert!(
 		LibraryMountain::Tile::Registry::Known::Fn(Surface),
+
 		"a Relay classification is bound to a manual tile"
 	);
 
@@ -31,4 +33,5 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup;

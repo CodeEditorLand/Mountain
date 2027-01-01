@@ -25,6 +25,7 @@ use super::Gap;
 /// Owned diagnostic snapshot of the best-effort notification proactor.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BestEffortMetrics {
+
 	/// Jobs accepted into a sidecar lane.
 	pub submitted:Common::Notice::ContainerCount,
 

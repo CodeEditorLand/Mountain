@@ -2,9 +2,11 @@
 
 #[cfg(not(feature = "ReactorOutput"))]
 impl Default for SurfaceOutputChannels {
+
 	fn default() -> Self {
 		dev_log!(
 			"output",
+
 			"[OutputChannelState] Initializing default output channel state..."
 		);
 
@@ -17,9 +19,11 @@ impl Default for SurfaceOutputChannels {
 /// starts lazily on the first async write.
 #[cfg(feature = "ReactorOutput")]
 impl Default for SurfaceOutputChannels {
+
 	fn default() -> Self {
 		dev_log!(
 			"output",
+
 			"[OutputChannelState] Initializing default output channel state..."
 		);
 

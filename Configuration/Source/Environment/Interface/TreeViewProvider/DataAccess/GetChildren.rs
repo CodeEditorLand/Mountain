@@ -32,10 +32,14 @@ pub(crate) async fn Fn(
 
 	element_handle:Option<String>,
 ) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"extensions",
+
 		"[TreeViewProvider] Getting children for view '{}', handle: {:?}",
+
 		view_identifier,
+
 		element_handle
 	);
 
@@ -67,15 +71,20 @@ pub(crate) async fn Fn(
 								}
 								.SendRequestToSideCar(
 									side_car_id,
+
 									format!(
 										"{}$getChildren",
+
 										Target::Enum::ExtHostTreeView
 											.GetTargetPrefix()
 									),
+
 									serde_json::json!([
 										view_identifier,
+
 										element_handle
 									]),
+
 									10000,
 								)
 								.await?,
@@ -105,6 +114,7 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use serde_json::Value;
 
 use crate::dev_log;

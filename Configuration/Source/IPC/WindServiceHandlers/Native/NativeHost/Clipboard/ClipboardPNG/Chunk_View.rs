@@ -2,6 +2,7 @@
 
 /// One PNG chunk: `(type, data)`.
 pub(super) struct ClipboardPNGChunk_View {
+
 	/// Chunk type code, four ASCII bytes.
 	pub(super) Kind:[u8; 4],
 

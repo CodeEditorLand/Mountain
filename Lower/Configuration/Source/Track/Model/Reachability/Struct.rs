@@ -3,6 +3,7 @@
 /// One operation whose reachability is not the default.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelReachability {
+
 	/// The domain that implements the operation.
 	pub Domain:String,
 

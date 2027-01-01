@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -30,6 +31,7 @@ fn Fn() {
 		State
 			.Insert(
 				7,
+
 				json!({
 					"name": "build",
 					"pid": 123,
@@ -41,6 +43,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get(7),
+
 			Some(json!({
 				"state": "running",
 				"pid": 123,
@@ -70,6 +73,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetTask(7),
+
 			Some(json!({ "name": "build", "type": "shell" }))
 		);
 
@@ -131,6 +135,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetTask(7),
+
 			Some(json!({ "name": "build", "type": "shell" }))
 		);
 

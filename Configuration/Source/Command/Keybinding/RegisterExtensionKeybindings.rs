@@ -38,9 +38,12 @@ pub async fn RegisterExtensionKeybindings(
 
 	Keybindings:Value,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"keybinding",
+
 		"registering keybindings for extension: {}",
+
 		ExtensionIdentifier
 	);
 
@@ -78,8 +81,11 @@ pub async fn RegisterExtensionKeybindings(
 				(&RunTime.Environment.ApplicationState.Feature.Keybindings)
 					.AddKeybindingFromSource(
 						Command.to_owned(),
+
 						Key.to_owned(),
+
 						When,
+
 						ExtensionIdentifier.clone(),
 					);
 
@@ -87,8 +93,11 @@ pub async fn RegisterExtensionKeybindings(
 				(&RunTime.Environment.ApplicationState.Feature.Keybindings)
 					.AddKeybindingFromSource(
 						Command.to_owned(),
+
 						Key.to_owned(),
+
 						When,
+
 						ExtensionIdentifier.clone(),
 					)
 					.await;
@@ -115,6 +124,7 @@ pub async fn RegisterExtensionKeybindings(
 pub async fn Seed(
 	Keybindings:&crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow,
 ) -> usize {
+
 	if Seeded.swap(true, std::sync::atomic::Ordering::AcqRel) {
 		return 0;
 	}
@@ -137,8 +147,11 @@ pub async fn Seed(
 		#[cfg(not(feature = "ReactorKeybindings"))]
 		Keybindings.AddKeybindingFromSource(
 			Row.Command.to_string(),
+
 			Row.Key.to_string(),
+
 			When,
+
 			Source,
 		);
 
@@ -146,8 +159,11 @@ pub async fn Seed(
 		Keybindings
 			.AddKeybindingFromSource(
 				Row.Command.to_string(),
+
 				Row.Key.to_string(),
+
 				When,
+
 				Source,
 			)
 			.await;
@@ -165,6 +181,7 @@ static Seeded:std::sync::atomic::AtomicBool =
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime, dev_log};

@@ -29,6 +29,7 @@ mod RuntimeConfig;
 
 /// Runs the pre-runtime prelude, builds the runtime and parses CLI and route.
 pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
+
 	// -------------------------------------------------------------------------
 	// [Boot] [Environment] Kick off the interactive-shell env probe FIRST so
 	// the `$SHELL -ilc env` child runs concurrently with the dev-log sink open
@@ -44,6 +45,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 	// -------------------------------------------------------------------------
 	let IsTTYLaunch = Hosted::Environment::Read::String("TERM_PROGRAM")
 		.is_some()
+
 		|| Hosted::Environment::Read::String("TERM")
 			.is_some_and(|V| V != "dumb" && V != "unknown");
 
@@ -114,6 +116,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 								.trim_matches('\'');
 
 							if Hosted::Environment::Read::OS(CleanKey).is_none()
+
 							{
 								// SAFETY: set_var is called once per key during
 								// bootstrap before any
@@ -200,7 +203,9 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 				if LoadEnvironmentFile(&Candidate) {
 					dev_log!(
 						"lifecycle",
+
 						"[Boot] [Env] Loaded env from {}",
+
 						Candidate.display()
 					);
 
@@ -213,6 +218,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			if !Loaded {
 				dev_log!(
 					"lifecycle",
+
 					"[Boot] [Env] No .env.Land / .env.Land.Sample found - \
 					 using defaults"
 				);
@@ -237,13 +243,17 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 	{
 		dev_log!(
 			"lifecycle",
+
 			"[LandFix:Profile] Active profile={} workbench={} bundle={} \
 			 compiler={}",
 			Hosted::Environment::Read::String("Profile")
 				.unwrap_or_else(|| String::from("unknown")),
+
 			Hosted::Environment::Read::String("Pack")
 				.unwrap_or_else(|| String::from("Unknown")),
+
 			Hosted::Environment::Read::String("Bundle").unwrap_or_default(),
+
 			Hosted::Environment::Read::String("Compiler")
 				.unwrap_or_else(|| String::from("default"))
 		);
@@ -272,7 +282,9 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] [Runtime] Failed to build Tokio runtime: {}",
+
 				Error
 			);
 
@@ -287,10 +299,13 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 		dev_log!(
 			"lifecycle",
+
 			"[Boot] [Runtime] ReactorRuntime tuning: workers={} \
 			 max_blocking={} thread_name={}",
 			Config.WorkerThreads,
+
 			Config.MaxBlockingThreads,
+
 			RuntimeConfig::THREAD_NAME
 		);
 
@@ -308,7 +323,9 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [Boot] [Runtime] Failed to build Tokio runtime: {}",
+
 					Error
 				);
 
@@ -357,6 +374,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 		dev_log!(
 			"lifecycle",
+
 			"[Boot] [Runtime] ReactorRuntime: registered Mountain's Tokio \
 			 handle with Tauri"
 		);
@@ -505,7 +523,9 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 						dev_log!(
 							"lifecycle",
+
 							"[Boot] [CLI] --Wait marker={} watches the window close",
+
 							Marker.display()
 						);
 					},
@@ -513,6 +533,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 					None => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [Boot] [CLI] --Wait marker could not be created; \
 							 the launcher does not wait for the window close"
 						);
@@ -587,13 +608,17 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 			dev_log!(
 				"lifecycle",
+
 				"[Boot] [Route] {}",
+
 				crate::Route::Describe::Fn(&Route)
 			);
 
 			dev_log!(
 				"lifecycle",
+
 				"[Boot] [Route] path={}",
+
 				crate::Route::Branch::Path::Runtime_Path::Fn(&Route)
 			);
 

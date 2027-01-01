@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Terminals::GetTerminalProcessID: read a terminal process id
 
 impl ServiceTerminalsRow {
+
 	/// Reads a terminal's process id through the attached provider.
 	///
 	/// # Errors

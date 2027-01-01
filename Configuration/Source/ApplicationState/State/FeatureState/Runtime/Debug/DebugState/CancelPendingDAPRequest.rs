@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Drops a pending DAP request that timed out or was abandoned.
 	pub fn CancelPendingDAPRequest(&self, seq:u64) {
 		self.PendingDAPRequests.lock().remove(&seq);
@@ -10,6 +11,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Drops a pending DAP request that timed out or was abandoned.
 	pub async fn CancelPendingDAPRequest(&self, seq:u64) {
 		self.Pending.Cancel(seq).await;

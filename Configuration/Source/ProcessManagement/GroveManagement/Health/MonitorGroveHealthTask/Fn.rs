@@ -16,6 +16,7 @@
 /// Monitors the Grove child until it exits or the handle is absent, logging
 /// healthy ticks while it is ready.
 pub(crate) async fn Fn() {
+
     loop {
         tokio::time::sleep(std::time::Duration::from_secs(
             crate::ProcessManagement::GroveManagement::Contract::HealthCheckIntervalSeconds,
@@ -24,6 +25,7 @@ pub(crate) async fn Fn() {
 
         let Some(Snapshot) =
             crate::Hosted::Platform::Process::Supervisor::Snapshot("grove")
+
         else {
             return;
         };
@@ -32,7 +34,9 @@ pub(crate) async fn Fn() {
             crate::Hosted::Platform::Process::Supervisor::Phase::Ready => {
                 crate::dev_log!(
                     "grove",
+
                     "[GroveHealth] Grove process is healthy [PID: {}]",
+
                     Snapshot.PID.unwrap_or(0)
                 );
             },

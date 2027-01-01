@@ -31,6 +31,7 @@ pub use crate::GeneratedSurface::LanguageFeatureSurface::Const;
 
 /// The provider kind registered under a legacy provider wire name.
 pub fn Provider(MethodName:&str) -> Option<ProviderType::DTOProviderType> {
+
 	if let Some((_, Kind)) = Const.iter().find(|(Wire, _)| *Wire == MethodName) {
 		return Some(*Kind);
 	}
@@ -43,6 +44,7 @@ pub fn Provider(MethodName:&str) -> Option<ProviderType::DTOProviderType> {
 
 	for Row in
 		crate::Generated_Transport_SurfaceDescriptor::By_Family("LanguageFeaturesProvider")
+
 	{
 		if Snake_Case(&Row.Body.Member) == Token {
 			return Provider_Type_Of(&Row.Body.Member);
@@ -56,6 +58,7 @@ pub fn Provider(MethodName:&str) -> Option<ProviderType::DTOProviderType> {
 pub fn Is_Provider_Wire(MethodName:&str) -> bool { Provider(MethodName).is_some() }
 
 fn Provider_Type_Of(Variant:&str) -> Option<ProviderType::DTOProviderType> {
+
 	let Wire = match Variant {
 		"URIHandler" => "UriHandler",
 
@@ -70,6 +73,7 @@ fn Provider_Type_Of(Variant:&str) -> Option<ProviderType::DTOProviderType> {
 /// Snake-case a CamelCase/PascalCase identifier, keeping acronym boundaries
 /// (`URIHandler` -> `uri_handler`, `ExternalURIOpener` -> `external_uri_opener`).
 fn Snake_Case(Text:&str) -> String {
+
 	let Chars:Vec<char> = Text.chars().collect();
 
 	let mut Out = String::new();

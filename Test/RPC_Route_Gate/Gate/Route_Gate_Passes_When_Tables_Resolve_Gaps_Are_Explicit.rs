@@ -4,15 +4,21 @@
 /// shapes are explicit and `Silent == 0`.
 #[test]
 fn Fn() {
+
 	let Dispatch = [
 		Dispatch_Fn(
 			"ExtHostRPC/MainThreadAlphaShape/$a",
+
 			"MainThreadAlphaShape",
+
 			"$a",
 		),
+
 		Dispatch_Fn(
 			"ExtHostRPC/MainThreadBetaShape/$b",
+
 			"MainThreadBetaShape",
+
 			"$b",
 		),
 	];
@@ -21,6 +27,7 @@ fn Fn() {
 
 	let Surfaces = [
 		Surface_Fn("VSCodeAPI/alpha", "Native"),
+
 		Surface_Fn("VSCodeAPI/beta", "Passthrough"),
 	];
 
@@ -28,6 +35,7 @@ fn Fn() {
 
 	let Summary = Evaluate(
 		&Input,
+
 		&Fixture_Lookup {
 			Resolve_Dispatch:true,
 			Resolve_Gap:true,
@@ -53,6 +61,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	Generated::{
 		RPC::{Dispatch as Dispatch_Row, Gap},

@@ -3,6 +3,7 @@
 /// One registered webview view provider or panel serializer.
 #[derive(Clone, Debug)]
 pub struct WebviewsWebviewProviderRegistration {
+
 	/// Provider handle minted by Mountain or supplied by the extension host.
 	pub Handle:u32,
 

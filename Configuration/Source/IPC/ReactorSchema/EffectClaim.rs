@@ -35,6 +35,7 @@ pub fn Collect(
 
 	Provenance:&mut ProvenanceMap,
 ) {
+
 	for &Row in crate::EffectClaims::All() {
 		let Domain = crate::EffectClaims::Domain_Of(Row);
 
@@ -42,10 +43,15 @@ pub fn Collect(
 
 		Provenance.record(
 			Method,
+
 			Sources::EffectClaim,
+
 			Domain,
+
 			None,
+
 			None,
+
 			None,
 		);
 

@@ -36,6 +36,7 @@
 /// bookkeeping reads + cooperating neighbour-tool probes without
 /// handing extensions an unbounded filesystem.
 pub(crate) fn Fn(PathToCheck:&Path) -> bool {
+
 	// Canonicalising is best-effort - when the path doesn't exist yet
 	// (e.g. first-boot probes for `globalStorage/<extension>/state.json`)
 	// `canonicalize` returns Err and we compare against the raw path.
@@ -48,7 +49,9 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 				let OverridePath = PathBuf::from(&Override);
 
 				if Candidate.starts_with(&OverridePath)
+
 					|| PathToCheck.starts_with(&OverridePath)
+
 				{
 					return true;
 				}
@@ -66,7 +69,9 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn();
 
 	if Candidate.starts_with(&FiddeeRoot)
+
 		|| PathToCheck.starts_with(&FiddeeRoot)
+
 	{
 		return true;
 	}
@@ -82,7 +87,9 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 			let LandRoot = Home.join(Common::Probe::Root::Root::Legacy::Const);
 
 			if Candidate.starts_with(&LandRoot)
+
 				|| PathToCheck.starts_with(&LandRoot)
+
 			{
 				return true;
 			}
@@ -97,7 +104,9 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 
 				if (Candidate.starts_with(&RootPath)
 					|| PathToCheck.starts_with(&RootPath))
+
 					&& ContainsLandEditorSegment::Fn(PathToCheck)
+
 				{
 					return true;
 				}
@@ -118,6 +127,7 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 							&Cache::PathCanon::Canonicalize::Fn(&Root)
 								.unwrap_or(Root.clone()),
 						) || PathToCheck.starts_with(&Root)
+
 						{
 							return true;
 						}
@@ -151,8 +161,10 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 			let TempPath = PathBuf::from(&TempDir);
 
 			if !TempPath.as_os_str().is_empty()
+
 				&& (Candidate.starts_with(&TempPath)
 					|| PathToCheck.starts_with(&TempPath))
+
 			{
 				return true;
 			}
@@ -166,8 +178,10 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 	let SystemTemp = std::env::temp_dir();
 
 	if !SystemTemp.as_os_str().is_empty()
+
 		&& (Candidate.starts_with(&SystemTemp)
 			|| PathToCheck.starts_with(&SystemTemp))
+
 	{
 		return true;
 	}
@@ -186,7 +200,9 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 		let RootPath = PathBuf::from(Root);
 
 		if Candidate.starts_with(&RootPath)
+
 			|| PathToCheck.starts_with(&RootPath)
+
 		{
 			return true;
 		}
@@ -204,7 +220,9 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 				let ToolRoot = Home.join(Suffix);
 
 				if Candidate.starts_with(&ToolRoot)
+
 					|| PathToCheck.starts_with(&ToolRoot)
+
 				{
 					return true;
 				}
@@ -221,7 +239,9 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 	// rejects them as "outside workspace" but there's no plausible
 	// abuse vector. Match by full equality to keep the carve-out tight.
 	if Common::Probe::OSInfo::Fn::Fn(&Candidate)
+
 		|| Common::Probe::OSInfo::Fn::Fn(PathToCheck)
+
 	{
 		return true;
 	}
@@ -237,4 +257,5 @@ use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };
+
 use super::{ContainsLandEditorSegment, ContainsPathSegments, Fn};

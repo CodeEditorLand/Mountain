@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ApplyManifest: consume the shared normalized manifest rows
 
 impl ExtensionExtensionDescriptionStateDTO {
+
 	/// Overwrites every manifest-derived field of this description with the
 	/// shared `Hosted::ExtensionManifest` typed projection: identity, entries,
 	/// engines, enabled API proposals, normalized activation events, raw

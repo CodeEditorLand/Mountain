@@ -11,6 +11,7 @@
 
 #[cfg(feature = "RouteCocoon")]
 impl TransportgRPCRendererTransport {
+
 	/// Attaches the emitter that fans events to the open renderer streams.
 	pub fn Attach(&self, Emitter:gRPCEmitter::ContractgRPCEmitter) {
 		*self.Attached.write() = Some(Emitter);
@@ -18,4 +19,5 @@ impl TransportgRPCRendererTransport {
 }
 
 use super::TransportgRPCRendererTransport;
+
 use crate::Transport::RendererAdapter::Contract::gRPCEmitter;

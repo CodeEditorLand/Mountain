@@ -8,6 +8,7 @@
 /// Returns `InstallError::ContractInstallError::FilesystemIO` when the file cannot be read and
 /// `InstallError::ContractInstallError::ChecksumMismatch` when the digests differ.
 pub fn Fn(Path:&Path, Expected:&str) -> Result<(), InstallError::ContractInstallError> {
+
 	let Expected = Expected.trim();
 
 	if Expected.is_empty() {
@@ -36,7 +37,9 @@ use std::{
 };
 
 use serde_json::Value;
+
 use zip::ZipArchive;
+
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

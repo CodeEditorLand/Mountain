@@ -3,6 +3,7 @@
 /// Builds URI components from a URI string; a string without a parseable
 /// scheme yields an empty-scheme object.
 pub fn Fn(Text:&str) -> Value {
+
 	let Trimmed = Text.trim();
 
 	match url::Url::parse(Trimmed) {
@@ -54,10 +55,13 @@ pub fn Fn(Text:&str) -> Value {
 					// Extract fragment and query before splitting authority/path
 					let (RestNoFrag, Fragment) = match Rest.split_once('#') {
 						Some((Before, After)) => (Before, After.to_string()),
+
 						None => (Rest, String::new()),
 					};
+
 					let (RestNoQuery, Query) = match RestNoFrag.split_once('?') {
 						Some((Before, After)) => (Before, After.to_string()),
+
 						None => (RestNoFrag, String::new()),
 					};
 
@@ -102,7 +106,9 @@ pub fn Fn(Text:&str) -> Value {
 
 
 use once_cell::sync::Lazy;
+
 use parking_lot::RwLock;
+
 use serde_json::{Value, json};
 
 use crate::dev_log;

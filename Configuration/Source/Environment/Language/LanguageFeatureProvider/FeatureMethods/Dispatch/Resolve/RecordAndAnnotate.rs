@@ -9,11 +9,13 @@ pub(crate) fn Fn(
 
 	Reply:Value,
 ) -> Value {
+
 	let Some(Handle) = Handle else {
 		return Reply;
 	};
 
 	if let Some(Kind) = Lifecycle::Types::Kind::TypesKindEnum::FromProvider(ProviderKind)
+
 	{
 		let _ = Lifecycle::RecordItem(Handle, Kind, &Reply);
 	}
@@ -25,8 +27,11 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
+
 use super::Annotate;

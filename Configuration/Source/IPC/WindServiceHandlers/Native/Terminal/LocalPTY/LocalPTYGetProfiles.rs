@@ -23,6 +23,7 @@
 
 /// Discovers installed terminal profiles for the current platform.
 pub async fn Fn() -> Result<Value, String> {
+
 	let mut Profiles = Vec::new();
 
 	#[cfg(unix)]
@@ -61,6 +62,7 @@ pub async fn Fn() -> Result<Value, String> {
 						if !Profiles.iter().any(|P| {
 							M!(P |> Key("path") |> Texted) == Some(Trimmed)
 						}) && std::path::Path::new(Trimmed).exists()
+
 						{
 							let Name = std::path::Path::new(Trimmed)
 								.file_name()
@@ -112,6 +114,7 @@ pub async fn Fn() -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
+
 use Common::Probe::Terminal;
 
 use crate::dev_log;

@@ -15,6 +15,7 @@
 /// document.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkspaceTextDocumentInfoRowType {
+
 	/// Document URI.
 	pub uri:String,
 

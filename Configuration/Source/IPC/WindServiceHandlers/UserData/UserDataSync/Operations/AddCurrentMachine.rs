@@ -2,6 +2,7 @@
 
 /// `userDataSyncMachines:addCurrentMachine`.
 pub fn Fn() -> Result<serde_json::Value, String> {
+
 	let _Store = super::super::State::RequireStore::Fn("addCurrentMachine")?;
 
 	let Id = super::super::State::MachineId::Fn();

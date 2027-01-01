@@ -12,6 +12,7 @@
 /// `SendNotification::Fn(...).await` call is preserved and its result is
 /// ignored, exactly like the `let _ =` sites it replaces.
 macro_rules! NotifyCocoon {
+
 	($Sidecar:expr, $Method:expr, $Payload:expr) => {{
 		#[cfg(feature = "ReactorBestEffort")]
 		{
@@ -49,6 +50,7 @@ pub async fn Fn(
 
 	CorrelationID:Option<String>,
 ) -> Result<Value, String> {
+
 	// Determine high-frequency status first - used to skip OTLP timing,
 	// dev-logs and span emission for noisy calls.
 	let IsHighFrequencyCommand = matches!(
@@ -392,6 +394,7 @@ pub async fn Fn(
 				Store::Foundation::Vocabulary::IPC::Menubar_Update_Menubar => {
 					return match crate::Binary::Build::Support::AppMenu::Update::Fn(
 						&ApplicationHandle,
+
 						&Arguments,
 					) {
 						Ok(_) => Discard::Ack::Fn(Reason::New("Menubar:Applied")),
@@ -444,22 +447,31 @@ pub async fn Fn(
 	// declines that target and lets the arm below run.
 	#[cfg(feature = "ReactorCommands")]
 	if !FamilyRoutesToNode("file")
+
 		&& !SavedConfigurationWire(
 			&RunTime.Environment,
+
 			command.as_str(),
+
 			&Arguments,
 		) {
 		if let Some(Outcome) =
 			crate::IPC::CommandRuntime::Dispatch::TryWithContext::Fn::<
 				crate::IPC::CommandRuntime::Slice::File,
+
 			>(
 				command.as_str(),
+
 				&Arguments,
+
 				crate::IPC::CommandRuntime::Plan::Current::Fn::<
 					crate::IPC::CommandRuntime::Slice::File,
+
 				>(),
+
 				&crate::IPC::CommandRuntime::ExecutionContext::Struct::Create(
 					RunTime.clone(),
+
 					ApplicationHandle.clone(),
 				),
 			)
@@ -468,8 +480,11 @@ pub async fn Fn(
 			#[cfg(feature = "Telemetry")]
 			EmitFastPathSpan(
 				command.as_str(),
+
 				OTLPStart,
+
 				Outcome.is_ok(),
+
 				IsHighFrequencyCommand,
 			);
 
@@ -539,6 +554,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorDomainCommands")]
 	if DomainFastPathApplies(
 		command.as_str(),
+
 		DomainFastPathTier {
 			StorageToNode:FamilyRoutesToNode("storage"),
 
@@ -556,6 +572,7 @@ pub async fn Fn(
 		if let Some(Outcome) =
 			crate::IPC::CommandRuntime::Dispatch::TryWithContext::Fn::<
 				crate::IPC::CommandRuntime::Slice::Domain,
+
 			>(
 				command.as_str(),
 
@@ -563,6 +580,7 @@ pub async fn Fn(
 
 				crate::IPC::CommandRuntime::Plan::Current::Fn::<
 					crate::IPC::CommandRuntime::Slice::Domain,
+
 				>(),
 
 				&crate::IPC::CommandRuntime::ExecutionContext::Struct::Create(
@@ -604,7 +622,9 @@ pub async fn Fn(
 	// nothing.
 	let Cancellation = crate::IPC::Cancellation::Admit::Fn(
 		&ApplicationHandle,
+
 		CorrelationID.as_deref(),
+
 		&command,
 	);
 
@@ -646,6 +666,7 @@ pub async fn Fn(
 
 	let Dispatch = crate::IPC::Cancellation::Scoped::Fn(
 		Cancellation.Scope.clone(),
+
 		async move {
 			let ApplicationHandle = DispatchAppHandle;
 
@@ -663,8 +684,11 @@ pub async fn Fn(
 			if crate::IPC::Cancellation::IsCancelled::Fn(&DispatchToken) {
 				dev_log!(
 					"ipc",
+
 					"invoke: {} cancelled before the handler started (id={:?})",
+
 					command,
+
 					DispatchLogCorrelation
 				);
 
@@ -4647,7 +4671,9 @@ pub async fn Fn(
 			| Store::Foundation::Vocabulary::IPC::Auth_Remove_Session | Store::Foundation::Vocabulary::IPC::Auth_Validate_Token => {
 				crate::Track::Effect::CreateEffectForRequest::Authentication::Wire::Fn(
 					&command,
+
 					&Arguments,
+
 					RunTime.Environment.as_ref(),
 				)
 				.await
@@ -4839,6 +4865,7 @@ pub async fn Fn(
 			crate::RunTime::Execute::ReactorLanes::Lane::ReactorLanesLaneEnum::from(
 				CommandPriority,
 			),
+
 			Dispatch,
 		)
 		.await;
@@ -4859,6 +4886,7 @@ pub async fn Fn(
 	let Result = M!(Take_Ok_Or(DispatchedResult, Dispatched, _, {
 		dev_log!(
 			"ipc",
+
 			"error: [WindServiceHandlers] IPC task cancelled before producing \
 			 a result"
 		);
@@ -4877,6 +4905,7 @@ pub async fn Fn(
 	if !IsHighFrequencyCommand {
 		let SpanName = Common::Generated::TelemetrySchema::IPCSpanName(
 			&command,
+
 			Result.is_err(),
 		);
 
@@ -4898,7 +4927,9 @@ pub async fn Fn(
 
 			crate::IPC::ReactorObservation::Record::SpanLabelsForOutcome(
 				command.as_str(),
+
 				Result.is_ok(),
+
 				ObservedFallback,
 			)
 		};
@@ -4909,9 +4940,12 @@ pub async fn Fn(
 		#[cfg(not(feature = "ReactorObservation"))]
 		otel_span!(
 			&SpanName,
+
 			OTLPStart,
+
 			&[(
 				Common::Generated::TelemetrySchema::OTelAttributes::IPCCommand,
+
 				command.as_str()
 			)]
 		);
@@ -4924,9 +4958,13 @@ pub async fn Fn(
 	if !IsHighFrequencyCommand {
 		dev_log!(
 			"ipc",
+
 			"done: {} ok={} t_ns={}",
+
 			command,
+
 			!Result.is_err(),
+
 			crate::IPC::DevLog::NowNano::Fn().saturating_sub(OTLPStart)
 		);
 	}
@@ -5269,6 +5307,7 @@ const NOTIFY_DETAIL_LIMIT:usize = 160;
 /// any non-accepted outcome with its bounded detail and kind.
 #[cfg(feature = "ReactorBestEffort")]
 fn SubmitCocoonNotification(Sidecar:String, Method:String, Payload:Value) {
+
 	if let Some(Detail) = BestEffortNotifyDetail(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 			Sidecar, Method, Payload,
 		)) {
@@ -5287,8 +5326,10 @@ fn SubmitCocoonNotification(Sidecar:String, Method:String, Payload:Value) {
 /// (`Queued`/`Delivered`).
 #[cfg(feature = "ReactorBestEffort")]
 fn BestEffortNotifyDetail(Submitted:&Outcome<()>) -> Option<String> {
+
 	Hosted::Execution::Recovery::Outcome::Describe_Clipped(
 		Submitted,
+
 		NOTIFY_DETAIL_LIMIT,
 	)
 }
@@ -5301,6 +5342,7 @@ fn BestEffortNotifyDetail(Submitted:&Outcome<()>) -> Option<String> {
 /// enters the name - arguments and error text never do.
 #[cfg(any(feature = "Telemetry", test))]
 fn IPCSpanName(command:&str, OutcomeOk:bool) -> String {
+
 	Common::Generated::TelemetrySchema::IPCSpanName(command, !OutcomeOk)
 }
 
@@ -5713,12 +5755,14 @@ mod DomainFastPathTest {
 		] {
 			assert!(
 				DomainFastPathApplies(StorageWire, Native),
+
 				"{StorageWire} is interceptable when TierStorage is native"
 			);
 
 			assert!(
 				DomainFastPathApplies(
 					StorageWire,
+
 					DomainFastPathTier {
 						SearchToNode:true,
 						TerminalToNode:true,
@@ -5728,14 +5772,17 @@ mod DomainFastPathTest {
 						..Native
 					}
 				),
+
 				"{StorageWire} ignores every tier but TierStorage"
 			);
 
 			assert!(
 				!DomainFastPathApplies(
 					StorageWire,
+
 					DomainFastPathTier { StorageToNode:true, ..Native }
 				),
+
 				"{StorageWire} must reach Cocoon when TierStorage routes to Node"
 			);
 		}
@@ -5750,6 +5797,7 @@ mod DomainFastPathTest {
 
 			assert!(DomainFastPathApplies(
 				SearchWire,
+
 				DomainFastPathTier {
 					StorageToNode:true,
 					TerminalToNode:true,
@@ -5762,6 +5810,7 @@ mod DomainFastPathTest {
 
 			assert!(!DomainFastPathApplies(
 				SearchWire,
+
 				DomainFastPathTier { SearchToNode:true, ..Native }
 			));
 		}
@@ -5771,32 +5820,51 @@ mod DomainFastPathTest {
 	fn terminal_and_local_pty_wires_follow_the_terminal_tier_gate() {
 		for TerminalWire in [
 			Wire::Terminal_Create,
+
 			Wire::Terminal_Dispose,
+
 			Wire::Terminal_Hide,
+
 			Wire::Terminal_Send_Text,
+
 			Wire::Terminal_Show,
+
 			Wire::Local_PTY_Acknowledge_Data_Event,
+
 			Wire::Local_PTY_Get_Profiles,
+
 			Wire::Local_PTY_Get_Terminal_Layout_Info,
+
 			Wire::Local_PTY_Start,
+
 			Wire::Local_PTY_Set_Active,
+
 			Wire::Local_PTY_Set_CWD,
+
 			Wire::Local_PTY_Set_Interacted,
+
 			Wire::Local_PTY_Set_Shell_Integration_Active,
+
 			Wire::Local_PTY_Update_Property,
+
 			Wire::Local_PTY_Shell_Execution_Start,
+
 			Wire::Local_PTY_Shell_Execution_End,
+
 			Wire::Local_PTY_Free_Port_Kill_Process,
+
 			Wire::Local_PTY_Revive_Terminal_Processes,
 		] {
 			assert!(
 				DomainFastPathApplies(TerminalWire, Native),
+
 				"{TerminalWire} is interceptable when TierTerminal is native"
 			);
 
 			assert!(
 				DomainFastPathApplies(
 					TerminalWire,
+
 					DomainFastPathTier {
 						StorageToNode:true,
 						SearchToNode:true,
@@ -5806,19 +5874,23 @@ mod DomainFastPathTest {
 						..Native
 					}
 				),
+
 				"{TerminalWire} ignores every tier but TierTerminal"
 			);
 
 			assert!(
 				!DomainFastPathApplies(
 					TerminalWire,
+
 					DomainFastPathTier { TerminalToNode:true, ..Native }
 				),
+
 				"{TerminalWire} must reach Cocoon when TierTerminal routes to Node"
 			);
 
 			assert!(!DomainFastPathApplies(
 				TerminalWire,
+
 				DomainFastPathTier {
 					StorageToNode:true,
 					SearchToNode:true,
@@ -5845,6 +5917,7 @@ mod DomainFastPathTest {
 
 		assert!(DomainFamilyStaysNative(
 			OutputFamily,
+
 			DomainFastPathTier {
 				StorageToNode:true,
 				SearchToNode:true,
@@ -5856,6 +5929,7 @@ mod DomainFastPathTest {
 
 		assert!(!DomainFamilyStaysNative(
 			OutputFamily,
+
 			DomainFastPathTier { OutputToNode:true, ..Native }
 		));
 
@@ -5868,6 +5942,7 @@ mod DomainFastPathTest {
 
 		assert!(DomainFamilyStaysNative(
 			DebugFamily,
+
 			DomainFastPathTier {
 				StorageToNode:true,
 				SearchToNode:true,
@@ -5879,6 +5954,7 @@ mod DomainFastPathTest {
 
 		assert!(!DomainFamilyStaysNative(
 			DebugFamily,
+
 			DomainFastPathTier { DebugToNode:true, ..Native }
 		));
 	}
@@ -5890,22 +5966,31 @@ mod DomainFastPathTest {
 		// fallback, so no tier mask admits a tasks wire.
 		for TasksWire in [
 			Wire::Tasks_Execute_Task,
+
 			Wire::Tasks_Get_Task_Execution,
+
 			Wire::Tasks_Get_Tasks,
+
 			"tasks:fetchTasks",
+
 			"tasks:taskExecutions",
+
 			"tasks.registerTaskProvider",
+
 			"tasks.unregisterTaskProvider",
 		] {
 			assert_eq!(
 				DomainFamilyTierOf(TasksWire),
+
 				Some(DomainFamilyTier::Tasks),
+
 				"{TasksWire} is classified as the stock-owned Tasks family"
 			);
 
 			for Mask in 0..128u8 {
 				assert!(
 					!DomainFastPathApplies(TasksWire, TierForMask(Mask)),
+
 					"{TasksWire} must always forward to Cocoon under mask {Mask}"
 				);
 			}
@@ -5916,24 +6001,35 @@ mod DomainFastPathTest {
 	fn git_wires_follow_the_scm_tier_gate() {
 		for GitWire in [
 			Wire::Git_Cancel,
+
 			Wire::Git_Checkout,
+
 			Wire::Git_Clone,
+
 			Wire::Git_Exec,
+
 			Wire::Git_Fetch,
+
 			Wire::Git_Is_Available,
+
 			Wire::Git_Pull,
+
 			Wire::Git_Push,
+
 			Wire::Git_Rev_List_Count,
+
 			Wire::Git_Rev_Parse,
 		] {
 			assert!(
 				DomainFastPathApplies(GitWire, Native),
+
 				"{GitWire} is interceptable when TierSCM is native"
 			);
 
 			assert!(
 				DomainFastPathApplies(
 					GitWire,
+
 					DomainFastPathTier {
 						StorageToNode:true,
 						SearchToNode:true,
@@ -5943,14 +6039,17 @@ mod DomainFastPathTest {
 						..Native
 					}
 				),
+
 				"{GitWire} ignores every tier but TierSCM"
 			);
 
 			assert!(
 				!DomainFastPathApplies(
 					GitWire,
+
 					DomainFastPathTier { GitToNode:true, ..Native }
 				),
+
 				"{GitWire} must reach Cocoon when TierSCM routes to Node"
 			);
 		}
@@ -5959,6 +6058,7 @@ mod DomainFastPathTest {
 		// row, so the family prefix never admits it.
 		assert_eq!(
 			DomainFamilyTierOf("git:status"),
+
 			Some(DomainFamilyTier::Git)
 		);
 
@@ -5969,16 +6069,24 @@ mod DomainFastPathTest {
 	fn provider_relay_wires_that_await_provider_callbacks_are_excluded() {
 		for Excluded in [
 			Wire::Auth_Get_Sessions,
+
 			Wire::Auth_Create_Session,
+
 			Wire::Auth_Remove_Session,
+
 			Wire::Auth_Validate_Token,
+
 			Wire::Debug_Start_Debugging,
+
 			Wire::Debug_Stop_Debugging,
+
 			Wire::Debug_Get_Sessions,
 		] {
 			assert_eq!(
 				DomainFamilyTierOf(Excluded),
+
 				None,
+
 				"{Excluded} awaits a provider callback on the Echo path"
 			);
 
@@ -5992,18 +6100,27 @@ mod DomainFastPathTest {
 	fn ungated_domain_families_stay_native() {
 		for UngatedWire in [
 			Wire::Configuration_On_Did_Change,
+
 			Wire::Environment_Get,
+
 			Wire::Workspaces_Get_Recently_Opened,
+
 			Wire::Process_Get_Platform,
+
 			Wire::Window_Get_Active_Window_Count,
+
 			Wire::Keybinding_Add,
+
 			Wire::Decorations_Set,
+
 			Wire::Notification_Show,
+
 			Wire::Progress_Begin,
 		] {
 			for Mask in 0..128u8 {
 				assert!(
 					DomainFastPathApplies(UngatedWire, TierForMask(Mask)),
+
 					"{UngatedWire} has no Node tier gate in this dispatcher"
 				);
 			}
@@ -6014,24 +6131,35 @@ mod DomainFastPathTest {
 	fn keybinding_and_decorations_families_are_ungated_descriptor_rows() {
 		for UngatedWire in [
 			Wire::Keybinding_Add,
+
 			Wire::Keybinding_Evaluate_When,
+
 			Wire::Keybinding_Get_All,
+
 			Wire::Keybinding_Lookup,
+
 			Wire::Keybinding_Remove,
+
 			Wire::Keybinding_Resolve,
+
 			Wire::Decorations_Clear,
+
 			Wire::Decorations_Get_Many,
+
 			Wire::Decorations_Set,
 		] {
 			assert_eq!(
 				DomainFamilyTierOf(UngatedWire),
+
 				Some(DomainFamilyTier::Ungated),
+
 				"{UngatedWire} reaches a native Echo arm without a Tier* gate"
 			);
 
 			for Mask in 0..128u8 {
 				assert!(
 					DomainFastPathApplies(UngatedWire, TierForMask(Mask)),
+
 					"{UngatedWire} is descriptor-backed and ignores tier routing mask {Mask}"
 				);
 			}
@@ -6042,21 +6170,29 @@ mod DomainFastPathTest {
 	fn notification_and_progress_families_are_ungated_descriptor_rows() {
 		for UngatedWire in [
 			Wire::Notification_Show,
+
 			Wire::Notification_Show_Progress,
+
 			Wire::Notification_Update_Progress,
+
 			Wire::Notification_End_Progress,
+
 			Wire::Progress_Begin,
+
 			Wire::Progress_End,
 		] {
 			assert_eq!(
 				DomainFamilyTierOf(UngatedWire),
+
 				Some(DomainFamilyTier::Ungated),
+
 				"{UngatedWire} reaches a native Echo arm without a Tier* gate"
 			);
 
 			for Mask in 0..128u8 {
 				assert!(
 					DomainFastPathApplies(UngatedWire, TierForMask(Mask)),
+
 					"{UngatedWire} is descriptor-backed and ignores tier routing mask {Mask}"
 				);
 			}
@@ -6066,6 +6202,7 @@ mod DomainFastPathTest {
 		// and has no descriptor row, so the family prefix never admits it.
 		assert_eq!(
 			DomainFamilyTierOf(Wire::Progress_Report),
+
 			Some(DomainFamilyTier::Ungated)
 		);
 
@@ -6076,13 +6213,16 @@ mod DomainFastPathTest {
 	fn provider_backed_decoration_read_is_excluded_from_the_fast_path() {
 		assert_eq!(
 			DomainFamilyTierOf(Wire::Decorations_Get),
+
 			None,
+
 			"decorations:get queries a Cocoon provider on a cache miss"
 		);
 
 		for Mask in 0..128u8 {
 			assert!(!DomainFastPathApplies(
 				Wire::Decorations_Get,
+
 				TierForMask(Mask)
 			));
 		}
@@ -6095,6 +6235,7 @@ mod DomainFastPathTest {
 
 		assert!(
 			!Descriptors.is_empty(),
+
 			"the descriptor table must not be empty"
 		);
 
@@ -6110,6 +6251,7 @@ mod DomainFastPathTest {
 			if Family == DomainFamilyTier::Tasks {
 				assert!(
 					!DomainFastPathApplies(DescriptorWire, Native),
+
 					"{DescriptorWire} is owned by the stock Tasks service and is never intercepted natively"
 				);
 
@@ -6118,20 +6260,25 @@ mod DomainFastPathTest {
 
 			assert!(
 				DomainFastPathApplies(DescriptorWire, Native),
+
 				"{DescriptorWire} ({Family:?}) is descriptor-backed and native on the Mountain baseline"
 			);
 
 			assert!(
 				DomainFastPathApplies(
 					DescriptorWire,
+
 					EveryOtherFamilyToNode(Family)
 				),
+
 				"{DescriptorWire} ({Family:?}) ignores every tier except its own"
 			);
 
 			assert_eq!(
 				DomainFastPathApplies(DescriptorWire, OnlyFamilyToNode(Family)),
+
 				Family == DomainFamilyTier::Ungated,
+
 				"{DescriptorWire} ({Family:?}) only stays interceptable when its own tier is native"
 			);
 		}
@@ -6141,34 +6288,60 @@ mod DomainFastPathTest {
 	fn ungated_families_are_classified_without_a_tier_gate() {
 		for UngatedWire in [
 			"configuration:get",
+
 			"environment:get",
+
 			"workbench:getConfiguration",
+
 			"workspaces:getRecentlyOpened",
+
 			"workspaces:enterWorkspace",
+
 			"workspaces:createUntitledWorkspace",
+
 			"workspaces:deleteUntitledWorkspace",
+
 			"workspaces:addRecentlyOpened",
+
 			"workspaces:removeRecentlyOpened",
+
 			"workspaces:clearRecentlyOpened",
+
 			"commands:getAll",
+
 			"commands:getCommands",
+
 			"process:getPlatform",
+
 			"workingCopy:isDirty",
+
 			"themes:getActive",
+
 			"window:getActiveWindowCount",
+
 			"keybinding:add",
+
 			"keybinding:resolve",
+
 			"decorations:set",
+
 			"decorations:clear",
+
 			"decorations:getMany",
+
 			"notification:show",
+
 			"progress:begin",
+
 			"scm:getSourceControls",
+
 			"scm:setActiveProvider",
 		] {
 			assert_eq!(
 				DomainFamilyTierOf(UngatedWire),
+
 				Some(DomainFamilyTier::Ungated),
+
 				"{UngatedWire} has no tier gate on the Echo path"
 			);
 		}
@@ -6178,12 +6351,15 @@ mod DomainFastPathTest {
 	fn unconditionally_forwarded_scm_mutation_is_never_admitted() {
 		assert_eq!(
 			DomainFamilyTierOf(Wire::SCM_Create_Source_Control),
+
 			None,
+
 			"scm:createSourceControl always forwards to Cocoon on the Echo path"
 		);
 
 		assert!(!DomainFastPathApplies(
 			Wire::SCM_Create_Source_Control,
+
 			Native
 		));
 	}
@@ -6240,11 +6416,13 @@ mod FastPathSpanTest {
 	fn span_name_matches_the_ipc_convention() {
 		assert_eq!(
 			IPCSpanName("file:readFile", true),
+
 			"land:mountain:ipc:file:readFile"
 		);
 
 		assert_eq!(
 			IPCSpanName("environment:get", true),
+
 			"land:mountain:ipc:environment:get"
 		);
 	}
@@ -6253,16 +6431,19 @@ mod FastPathSpanTest {
 	fn only_failed_outcomes_carry_the_error_suffix() {
 		assert_eq!(
 			IPCSpanName("file:readFile", false),
+
 			"land:mountain:ipc:file:readFile:error"
 		);
 
 		assert_eq!(
 			IPCSpanName("environment:get", false),
+
 			"land:mountain:ipc:environment:get:error"
 		);
 
 		assert!(
 			!IPCSpanName("environment:get", true).ends_with(":error"),
+
 			"successful fast-path spans keep the plain command name"
 		);
 	}

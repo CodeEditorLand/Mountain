@@ -2,6 +2,7 @@
 
 /// Language-model and tool registries.
 pub struct FeaturesLanguageModelState {
+
 	/// Vendor -> provider registration.
 	pub Providers:Registry,
 

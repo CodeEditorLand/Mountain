@@ -8,6 +8,7 @@
 /// Proves `ZoneRecord` JSON round-trip is lossless.
 #[test]
 fn Fn() {
+
 	let record = ZoneRecord {
 		data:"127.0.0.1".to_string(),
 

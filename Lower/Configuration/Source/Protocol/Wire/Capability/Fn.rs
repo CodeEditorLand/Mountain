@@ -10,6 +10,7 @@ pub fn Fn(
 
 	Provider:&[Provider::ModelProvider],
 ) -> Result<Vec<WireCapability>, Vec<String>> {
+
 	let Path = Editor.join(SURFACE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
@@ -34,7 +35,9 @@ pub fn Fn(
 			.iter()
 			.filter(|(_, Type, _)| {
 				Type.starts_with(Each.Provider.as_str())
+
 					|| Type.starts_with(Stem)
+
 					|| Type.starts_with(Documented.as_str())
 			})
 			.collect();
@@ -46,6 +49,7 @@ pub fn Fn(
 					Type.strip_suffix("Provider").unwrap_or(Type.as_str());
 
 				Name == Each.Provider.as_str()
+
 					|| Name == Stem
 					|| Name == Documented.as_str()
 			})
@@ -77,4 +81,5 @@ pub fn Fn(
 use std::path::Path;
 
 use super::{Parse::Fn as Surface, Struct::WireCapability, Surface::Const as SURFACE};
+
 use crate::Track::Model::Provider;

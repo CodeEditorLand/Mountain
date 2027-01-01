@@ -6,6 +6,7 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
+
 use serde_json::{Value, json};
 
 use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
@@ -18,6 +19,7 @@ use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 /// immutable snapshot through `Reactor::Latest`, then replies so a writer that
 /// awaits the reply can immediately observe it.
 pub struct RegistryReactor {
+
 	/// Registry entries owned by this actor, keyed by string identifier.
 	Entries:SnapshotMap,
 
@@ -26,6 +28,7 @@ pub struct RegistryReactor {
 }
 
 impl RegistryReactor {
+
 	/// Creates a reactor owning the entries of `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
@@ -41,6 +44,7 @@ impl RegistryReactor {
 }
 
 impl Reactor for RegistryReactor {
+
 	type Command = Command;
 
 	type Event = ();
@@ -132,6 +136,7 @@ impl Reactor for RegistryReactor {
 						if Stored.is_object() && patch.is_object() {
 							if let (Some(Target), Some(Source)) =
 								(Stored.as_object_mut(), patch.as_object())
+
 							{
 								for (Name, Value_) in Source {
 									Target.insert(Name.clone(), Value_.clone());

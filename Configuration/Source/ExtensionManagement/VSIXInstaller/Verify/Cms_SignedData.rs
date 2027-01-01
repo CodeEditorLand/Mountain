@@ -27,6 +27,7 @@
 
 /// The certificate whose key verified the CMS signature.
 pub struct Signer {
+
 	/// Subject distinguished name of the signer certificate.
 	pub Subject:String,
 
@@ -49,6 +50,7 @@ pub struct Signer {
 
 /// One parsed DER tag-length-value.
 struct Tlv<'a> {
+
 	Tag:u8,
 
 	Content:&'a [u8],
@@ -63,11 +65,13 @@ const OID_SIGNED_DATA:&[u8] =
 const OID_DATA:&[u8] = &[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x01];
 
 fn Invalid(Reason:String) -> InstallError::ContractInstallError {
+
 	InstallError::ContractInstallError::SignatureInvalid(format!("CMS/PKCS#7: {Reason}"))
 }
 
 /// Reads one definite-length DER TLV and returns it with the remaining input.
 fn Read_Tlv<'a>(Input:&'a [u8]) -> Result<(Tlv<'a>, &'a [u8]), String> {
+
 	let Tag =
 		*Input.first().ok_or_else(|| String::from("truncated DER tag"))?;
 
@@ -117,6 +121,7 @@ fn Read_Tlv<'a>(Input:&'a [u8]) -> Result<(Tlv<'a>, &'a [u8]), String> {
 
 	Ok((
 		Tlv { Tag, Content:&Input[Header..End], Raw:&Input[..End] },
+
 		&Input[End..],
 	))
 }
@@ -138,6 +143,7 @@ pub fn Fn(
 
 	SignedBytes:&[u8],
 ) -> Result<Signer, InstallError::ContractInstallError> {
+
 	let (ContentInfo, Trailing) = Read_Tlv(SignatureBytes).map_err(Invalid)?;
 
 	if !Trailing.is_empty() {
@@ -358,6 +364,7 @@ pub fn Fn(
 	} else {
 		return Err(InstallError::ContractInstallError::SignatureUnsupported(format!(
 			"CMS digest algorithm OID 0x{} (only SHA-256/384/512 are verified)",
+
 			Hosted::Hex::Fn(DigestOID.Content)
 		)));
 	};
@@ -398,6 +405,7 @@ pub fn Fn(
 	{
 		return Err(InstallError::ContractInstallError::SignatureUnsupported(format!(
 			"CMS signature algorithm OID 0x{} (only RSA PKCS#1 v1.5 is verified)",
+
 			Hosted::Hex::Fn(SignatureOID.Content)
 		)));
 	}
@@ -502,6 +510,7 @@ pub fn Fn(
 		})?;
 
 		if ring::digest::digest(HashAlgorithm, SignedBytes).as_ref()
+
 			!= ExpectedDigest
 		{
 			return Err(Invalid(String::from(
@@ -548,6 +557,7 @@ pub fn Fn(
 
 		let Ok((CertificateRest, Certificate)) =
 			x509_parser::parse_x509_certificate(Choice.Raw)
+
 		else {
 			continue;
 		};
@@ -558,8 +568,11 @@ pub fn Fn(
 
 		Parsed.push((
 			Certificate.subject().to_string(),
+
 			Certificate.issuer().to_string(),
+
 			Choice.Raw,
+
 			Certificate,
 		));
 	}

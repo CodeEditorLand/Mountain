@@ -8,14 +8,18 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Name:&str,
 ) -> Option<Vec<String>> {
+
 	if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Namespace)
+
 		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name)
+
 	{
 		return None;
 	}
 
 	let Url = format!(
 		"{}/{Namespace}/{Name}",
+
 		Common::Probe::Gallery::Service()
 	);
 

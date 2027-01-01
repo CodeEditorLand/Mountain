@@ -47,6 +47,7 @@
 /// Returns a message for wrong arguments, a malformed template or a variant
 /// without the native menu owner.
 pub fn Fn(ApplicationHandle:&AppHandle, Arguments:&[Value]) -> Result<(), String> {
+
 	let (Window_Value, Payload, Options) = match Arguments {
 		[Window_Value, Payload] => (Window_Value, Payload, None),
 
@@ -55,6 +56,7 @@ pub fn Fn(ApplicationHandle:&AppHandle, Arguments:&[Value]) -> Result<(), String
 		_ => {
 			return Err(format!(
 				"menubar:updateMenubar expects (windowId, menuData[, options]), got {} argument(s)",
+
 				Arguments.len()
 			));
 		},

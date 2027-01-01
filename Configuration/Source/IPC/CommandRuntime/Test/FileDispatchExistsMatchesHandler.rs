@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::{Value, json};
 
@@ -36,6 +37,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(Wire, &[json!(FileText)]).await,
+
 			Some(Ok(json!(true)))
 		);
 
@@ -57,6 +59,7 @@ fn Fn() {
 		// Missing path argument error parity.
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(Wire, &[]).await,
+
 			Some(Err("Missing file path".to_string()))
 		);
 
@@ -71,6 +74,7 @@ fn Fn() {
 
 		assert_eq!(
 			FastInvalid.unwrap().unwrap_err(),
+
 			"File path must be a string or URI object with path/fsPath field"
 		);
 

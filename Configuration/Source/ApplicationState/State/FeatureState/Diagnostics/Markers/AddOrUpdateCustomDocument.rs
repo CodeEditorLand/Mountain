@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
+
 	/// Adds or updates a custom document.
 	pub fn AddOrUpdateCustomDocument(
 		&self,
@@ -18,6 +19,7 @@ impl MarkerState {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
+
 	/// Adds or updates a custom document.
 	///
 	/// # Reactor mode

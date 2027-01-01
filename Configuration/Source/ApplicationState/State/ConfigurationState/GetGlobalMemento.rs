@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetGlobalMemento: GetGlobalMemento
 
 impl StateConfigurationState {
+
 	/// Gets all global memento storage.
 	///
 	/// Default mode reads the shared concurrent map; `ReactorMementos` reads

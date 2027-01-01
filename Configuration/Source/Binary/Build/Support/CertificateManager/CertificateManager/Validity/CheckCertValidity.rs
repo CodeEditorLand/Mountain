@@ -11,6 +11,7 @@
 //! - PEM decode or X.509/time parse failures return `anyhow::Error`.
 
 impl CertificateManagerCertificateManager {
+
 	/// Check certificate validity and renewal status
 	pub(crate) fn CheckCertValidity(
 		&self,
@@ -45,4 +46,5 @@ impl CertificateManagerCertificateManager {
 use anyhow::Result;
 
 use super::{super::CertificateManagerCertificateManager, ParseNotAfter};
+
 use crate::Binary::Build::Support::CertificateManager::CertValidityResult::CertificateManagerCertValidityResult as CertValidityResult;

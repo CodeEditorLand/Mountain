@@ -3,6 +3,7 @@
 /// One account `{ authenticationProviderId, token }`.
 #[derive(Clone, Debug, Default)]
 pub struct Account {
+
 	/// Authentication provider id the store lists.
 	pub AuthenticationProviderId: String,
 

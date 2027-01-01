@@ -2,6 +2,7 @@
 
 #[test]
 fn test_default_outside_runtime() {
+
 	// No Tokio runtime is active here: `default()` must not spawn a task and
 	// synchronous snapshot reads must work.
 	assert!(tokio::runtime::Handle::try_current().is_err());

@@ -3,13 +3,16 @@
 /// Moves a session to `ResolveRequested`; returns `false` only when the
 /// provider handle is not registered or its kind differs.
 pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionID:Option<u64>) -> bool {
+
 	let mut Registry =
 		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	let Some(Provider) = Registry.Providers.get(&Handle) else {
 		dev_log!(
 			"language",
+
 			"warn: [Lifecycle] resolve requested for unregistered provider handle {}",
+
 			Handle
 		);
 
@@ -19,9 +22,13 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionID:Option<u64>) -> bool {
 	if Provider.Kind != Kind {
 		dev_log!(
 			"language",
+
 			"warn: [Lifecycle] resolve requested with kind {:?} for provider handle {} registered as {:?}",
+
 			Kind,
+
 			Handle,
+
 			Provider.Kind
 		);
 
@@ -31,7 +38,9 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionID:Option<u64>) -> bool {
 	let Some(SessionID) = SessionID else {
 		dev_log!(
 			"language",
+
 			"warn: [Lifecycle] resolve requested without a session id for provider handle {}",
+
 			Handle
 		);
 
@@ -49,9 +58,13 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionID:Option<u64>) -> bool {
 	} else if Session.Phase != Phase::ResolveRequested {
 		dev_log!(
 			"language",
+
 			"warn: [Lifecycle] resolve requested from unexpected phase {:?} for handle {} session {}",
+
 			Session.Phase,
+
 			Handle,
+
 			SessionID
 		);
 
@@ -64,9 +77,11 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionID:Option<u64>) -> bool {
 use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::{
 	super::{
 		super::Types::{
@@ -80,5 +95,6 @@ use super::{
 	},
 	Resolved::Fn as Resolved,
 };
+
 use self::Fn as ResolveRequested;
 

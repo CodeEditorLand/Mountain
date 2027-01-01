@@ -1,4 +1,5 @@
 impl ServerTauriIPCServer {
+
 	/// Decodes a base64 `compressed_batch` payload and dispatches each message
 	/// it contains.
 	///

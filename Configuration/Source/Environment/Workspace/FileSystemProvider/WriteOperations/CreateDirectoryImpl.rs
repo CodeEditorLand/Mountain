@@ -14,6 +14,7 @@ pub(crate) async fn Fn(
 
 	recursive:bool,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	let Port = Async::Adapter::New(Local::PortLocal::New());
@@ -27,6 +28,7 @@ pub(crate) async fn Fn(
 					.await
 					.map_err(|Error| Error_Common::ErrorCommon::from(Error))?
 					.Is_File()
+
 				{
 					return Err(Error_Common::ErrorCommon::InvalidArgument {
 						ArgumentName:"Path".to_string(),
@@ -51,6 +53,7 @@ pub(crate) async fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
+
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use super::super::super::super::{

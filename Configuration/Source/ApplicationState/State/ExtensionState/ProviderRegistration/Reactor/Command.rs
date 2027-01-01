@@ -6,6 +6,7 @@ use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionP
 
 /// Typed commands accepted by the provider registration reactor.
 pub enum Command {
+
 	/// Inserts or replaces the provider stored under `handle`.
 	RegisterProvider {
 		/// Provider handle the registration is stored under.

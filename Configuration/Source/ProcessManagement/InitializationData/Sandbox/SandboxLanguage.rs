@@ -18,6 +18,7 @@
 /// because this builder has no async environment), then the host environment,
 /// defaulting to `en`.
 pub(crate) fn Fn(State:&ApplicationState) -> String {
+
 	let Configured = State
 		.Configuration
 		.with_memory(|Memory| {

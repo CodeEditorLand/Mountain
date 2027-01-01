@@ -9,13 +9,18 @@
 /// Proves the TLS port fallback is `port + 1000` while HTTP keeps its port.
 #[test]
 fn Fn() {
+
 	let registry = ServiceRegistry::new();
 
 	registry.RegisterWithOptions(
 		"secure.service.land".to_string(),
+
 		8080,
+
 		None,
+
 		true,
+
 		None,
 	);
 

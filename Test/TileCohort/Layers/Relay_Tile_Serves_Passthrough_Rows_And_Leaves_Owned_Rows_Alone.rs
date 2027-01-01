@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Body = Parsed(
 		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			"Node/fs",
@@ -50,6 +51,7 @@ fn Fn() {
 	assert!(
 		LibraryMountain::Relay::Handle::Fn(
 			"VSCodeAPI/debug/addBreakpoints",
+
 			"[]"
 		)
 		.is_none()
@@ -67,6 +69,7 @@ fn Fn() {
 				NativeSurface
 			)
 			.map(|Row| Row.Body.Provider.as_str()),
+
 			Some("Native")
 		);
 
@@ -77,10 +80,13 @@ fn Fn() {
 		assert_eq!(
 			LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 				NativeSurface,
+
 				"[]"
 			)
 			.expect("manual tile handles the Native surface"),
+
 			Tile,
+
 			"the manual tile keeps precedence over Relay"
 		);
 	}
@@ -107,6 +113,7 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Surface::Projection::Contract::Surface,

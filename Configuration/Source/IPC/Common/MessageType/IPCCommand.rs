@@ -35,6 +35,7 @@ pub mod IsCancel;
 /// An IPC command request envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MessageTypeIPCCommandRow {
+
 	/// Wire command name.
 	pub Command:String,
 

@@ -116,6 +116,7 @@ pub fn Fn(
 
 	Route:&crate::Route::Record::RouteRecordRow,
 ) -> Result<tauri::WebviewWindow<Wry>, Box<dyn std::error::Error>> {
+
 	// Restore the most-recently-opened folder so the webview boots
 	// directly into the workspace. Without this, every launch lands
 	// on the Welcome tab, the user clicks "Open Folder", and the
@@ -142,7 +143,9 @@ pub fn Fn(
 	let ExplicitDevURL = crate::Route::URL::Dev_URL::Fn();
 
 	let ConfiguredDevURL = if cfg!(debug_assertions)
+
 		&& ExplicitDevURL.is_empty()
+
 	{
 		match Application.config().build.dev_url.as_ref() {
 			Some(URL) if super::Dev_URL_Reachable::Fn(URL.as_str()) => {
@@ -152,6 +155,7 @@ pub fn Fn(
 			Some(URL) => {
 				log::info!(
 					"[WindowBuild] build.devUrl {} is not accepting connections; using the embedded frontend",
+
 					URL
 				);
 
@@ -190,7 +194,9 @@ pub fn Fn(
 	// Sky crashes before signalling phase 3.
 	let mut WindowBuilder = WebviewWindowBuilder::new(
 		Application,
+
 		"main",
+
 		if crate::Route::Branch::Predicate::Embedded_Branch::Fn(Route) {
 			#[cfg(feature = "RouteEmbedded")]
 			{
@@ -220,8 +226,11 @@ pub fn Fn(
 		} else {
 			let InitialURL = crate::Route::URL::Initial_URL::Fn(
 				Route,
+
 				&LocalhostURL,
+
 				&ServerURL,
+
 				&Query,
 			);
 
@@ -243,12 +252,14 @@ pub fn Fn(
 		}
 	})
 	.browser_extensions_enabled(false)
+
 	// Dev path: a non-persistent WKWebsiteDataStore keeps the
 	// WebView HTTP cache and website data out of the process
 	// entirely, so a restarted dev app never serves stale modules
 	// or product.json from an earlier launch (the live dev server
 	// already sends Cache-Control: no-store).
 	.incognito(Dev)
+
 	// macOS first-responder: by default WKWebView swallows the
 	// first click on an unfocused window as a "make me key"
 	// no-op and the click never reaches the inner content. With
@@ -267,6 +278,7 @@ pub fn Fn(
 	.shadow(true)
 	.visible(!Dev)
 	.focused(Dev)
+
 	// Terminals, tasks, file watchers and the extension host keep running in
 	// this webview while the window is minimized, occluded or hidden to the
 	// tray; browser throttling would clamp their timers to roughly 1 Hz.
@@ -342,7 +354,9 @@ pub fn Fn(
 		if let Some(Port) = super::CdpPort::Fn() {
 			let _ = write!(
 				Args,
+
 				" --remote-debugging-port={} --remote-allow-origins=*",
+
 				Port
 			);
 
@@ -404,6 +418,7 @@ pub fn Fn(
 		)
 		.map(|v| v != "0" && !v.is_empty())
 		.unwrap_or(false)
+
 		{
 			// Installed at document start (`initialization_script`), not after
 			// load: early script errors, CSP/TrustedTypes violations and
@@ -436,6 +451,7 @@ pub fn Fn(
 	// runs; Sky's `LoadgRPCRendererClient` reads these globals.
 	if matches!(
 		Route.Transport,
+
 		crate::Route::Dimension::Transport::Enum::DimensionTransportEnum::VinegRPC
 			| crate::Route::Dimension::Transport::Enum::DimensionTransportEnum::VinegRPCWeb
 	) {
@@ -449,11 +465,13 @@ pub fn Fn(
 		// uppercase by convention like `MOUNTAIN_GRPC_*`).
 		let gRPCEndpoint = format!(
 			"{}://127.0.0.1:{}",
+
 			if Vine::Security::TLS::TLSEnabled::Fn() {
 				"https"
 			} else {
 				"http"
 			},
+
 			Vine::Policy::Endpoint::MountainPort::Const
 		);
 
@@ -465,16 +483,19 @@ pub fn Fn(
 			Script!("Binary/Build/Builder/WindowBuild/gRPCConfig")
 				.replace(
 					"__LAND_GRPC_ENDPOINT_VALUE__",
+
 					&serde_json::to_string(&gRPCEndpoint)
 						.unwrap_or_else(|_| String::from("null")),
 				)
 				.replace(
 					"__LAND_GRPC_SHELL_VALUE__",
+
 					&serde_json::to_string(&gRPCShell)
 						.unwrap_or_else(|_| String::from("null")),
 				)
 				.replace(
 					"__LAND_GRPC_TOKEN_VALUE__",
+
 					&serde_json::to_string(&gRPCToken)
 						.unwrap_or_else(|_| String::from("null")),
 				),

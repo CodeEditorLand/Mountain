@@ -1,6 +1,7 @@
 /// Natural-language support configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationNLSConfiguration {
+
 	/// Localized message table.
 	pub messages:BBTreeMap<String, String>,
 

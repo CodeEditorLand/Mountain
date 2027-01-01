@@ -6,6 +6,7 @@
 /// work the caller performs before `Finish()` counts toward the
 /// shell's budget instead of extending it.
 pub fn Fn() -> Option<Probe> {
+
 	// TTY = launched from terminal = already has the user's shell env.
 	if IsTTY() {
 		return None;
@@ -14,6 +15,7 @@ pub fn Fn() -> Option<Probe> {
 	let Some(Shell) = Hosted::Environment::Read::String("SHELL")
 		.filter(|Value| !Value.trim().is_empty())
 		.or_else(DefaultShell)
+
 	else {
 		return None;
 	};
@@ -29,7 +31,9 @@ pub fn Fn() -> Option<Probe> {
 			.With_Stdin(Hosted::Process::Stdin::Null)
 			.With_Stdout(Hosted::Process::Output::Capture)
 			.With_Stderr(Hosted::Process::Output::Null),
+
 		Hosted::Platform::Process::Policy::Owned,
+
 		None,
 	) {
 		// Hard cap so a misbehaving rc-file (network call in `.zshrc`,

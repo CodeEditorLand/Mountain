@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Handle = Handle::new();
 
 	// Hold a published snapshot across later writes: it must stay immutable.
@@ -33,6 +34,7 @@ fn Fn() {
 
 		assert_eq!(
 			After.read("alpha", |_, Value| Value.clone()),
+
 			Some(json!({"n": 1}))
 		);
 
@@ -43,6 +45,7 @@ fn Fn() {
 
 		assert_eq!(
 			After.read("alpha", |_, Value| Value.clone()),
+
 			Some(json!({"n": 1}))
 		);
 
@@ -69,17 +72,20 @@ fn Fn() {
 		State
 			.SetWorkSpaceMementoValue(
 				"workspace.key".to_string(),
+
 				json!("workspace"),
 			)
 			.await;
 
 		assert_eq!(
 			State.GetGlobalMementoValue("global.key"),
+
 			Some(json!("global"))
 		);
 
 		assert_eq!(
 			State.GetWorkSpaceMementoValue("workspace.key"),
+
 			Some(json!("workspace"))
 		);
 
@@ -92,4 +98,5 @@ fn Fn() {
 use serde_json::json;
 
 use super::super::Handle::Handle;
+
 use crate::ApplicationState::State::ConfigurationState::StateConfigurationState as ConfigurationState;

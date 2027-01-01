@@ -18,6 +18,7 @@
 pub async fn MountainGetSyncStatus(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
+
 	crate::IPC::WindAdvancedSync::Commands::MountainGetSyncStatus::mountain_get_sync_status(app_handle)
 		.await
 		.map_err(|Error| {
@@ -35,6 +36,7 @@ pub async fn MountainGetSyncStatus(
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 use crate::dev_log;

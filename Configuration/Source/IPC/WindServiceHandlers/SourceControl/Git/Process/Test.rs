@@ -32,6 +32,7 @@ use super::{
 
 /// One slot and one queue position: deterministic queue-bound tests.
 fn Tiny() -> Limits {
+
 	Limits {
 		MaxInFlight:1,
 
@@ -53,6 +54,7 @@ async fn Admit(
 
 	OperationID:&str,
 ) -> (u64, tokio::sync::oneshot::Receiver<()>) {
+
 	match Handle.Begin(Token, OperationID, Some("/repo")).await {
 		Some(BeginOutcome::Admitted { Generation, Cancel, .. }) => {
 			(Generation, Cancel)
@@ -65,6 +67,7 @@ async fn Admit(
 /// The actor tracks admission, PID registration and exactly-once settlement.
 #[tokio::test]
 async fn Admits_Starts_And_Completes_With_Generation() {
+
 	let Handle = Handle::With_Limits(Tiny());
 
 	let (Generation, Cancel) = Admit(&Handle, 1, "git:test:one").await;
@@ -73,6 +76,7 @@ async fn Admits_Starts_And_Completes_With_Generation() {
 
 	assert_eq!(
 		Handle.Started(1, Generation, 4242).await,
+
 		Some(StartedOutcome::Recorded)
 	);
 
@@ -84,6 +88,7 @@ async fn Admits_Starts_And_Completes_With_Generation() {
 
 	assert_eq!(
 		Handle.Read(|Status| Status.Entries[0].State),
+
 		EntryState::Running
 	);
 
@@ -91,6 +96,7 @@ async fn Admits_Starts_And_Completes_With_Generation() {
 		Handle
 			.Complete(1, Generation, WorkerOutcome::Exited { ExitCode:0 })
 			.await,
+
 		Some(CompleteOutcome::Applied {
 			Token:1,
 
@@ -125,6 +131,7 @@ async fn Admits_Starts_And_Completes_With_Generation() {
 /// The queue is bounded, FIFO and promoted when a slot frees.
 #[tokio::test]
 async fn Queue_Is_Bounded_Fifo_And_Promoted_On_Completion() {
+
 	let Handle = Handle::With_Limits(Tiny());
 
 	let (FirstGeneration, _FirstCancel) =
@@ -141,6 +148,7 @@ async fn Queue_Is_Bounded_Fifo_And_Promoted_On_Completion() {
 
 	assert!(matches!(
 		Third,
+
 		Some(BeginOutcome::Overloaded { MaxInFlight:1, MaxQueue:1 })
 	));
 
@@ -156,6 +164,7 @@ async fn Queue_Is_Bounded_Fifo_And_Promoted_On_Completion() {
 		Handle
 			.Complete(1, FirstGeneration, WorkerOutcome::Exited { ExitCode:0 })
 			.await,
+
 		Some(CompleteOutcome::Applied {
 			Token:1,
 
@@ -185,6 +194,7 @@ async fn Queue_Is_Bounded_Fifo_And_Promoted_On_Completion() {
 		Handle
 			.Complete(2, SecondGeneration, WorkerOutcome::Exited { ExitCode:1 })
 			.await,
+
 		Some(CompleteOutcome::Applied {
 			Token:2,
 
@@ -205,12 +215,14 @@ async fn Queue_Is_Bounded_Fifo_And_Promoted_On_Completion() {
 /// PID and makes cancellation win over the worker's own exit report.
 #[tokio::test]
 async fn Cancel_Running_Signals_Worker_Returns_PID_And_Wins() {
+
 	let Handle = Handle::With_Limits(Limits::default());
 
 	let (Generation, Cancel) = Admit(&Handle, 1, "git:cancel:run").await;
 
 	assert_eq!(
 		Handle.Started(1, Generation, 777).await,
+
 		Some(StartedOutcome::Recorded)
 	);
 
@@ -229,6 +241,7 @@ async fn Cancel_Running_Signals_Worker_Returns_PID_And_Wins() {
 
 	assert_eq!(
 		Handle.Read(|Status| Status.Entries[0].State),
+
 		EntryState::Cancelling
 	);
 
@@ -249,6 +262,7 @@ async fn Cancel_Running_Signals_Worker_Returns_PID_And_Wins() {
 		Handle
 			.Complete(1, Generation, WorkerOutcome::Exited { ExitCode:1 })
 			.await,
+
 		Some(CompleteOutcome::Applied {
 			Token:1,
 
@@ -273,6 +287,7 @@ async fn Cancel_Running_Signals_Worker_Returns_PID_And_Wins() {
 /// `Cancelled { Queued: true }`; the running slot is untouched.
 #[tokio::test]
 async fn Cancel_Queued_Replies_Cancelled_And_Frees_Queue() {
+
 	let Handle = Handle::With_Limits(Tiny());
 
 	let (Generation, _Cancel) = Admit(&Handle, 1, "git:busy").await;
@@ -309,6 +324,7 @@ async fn Cancel_Queued_Replies_Cancelled_And_Frees_Queue() {
 		Handle
 			.Complete(1, Generation, WorkerOutcome::Exited { ExitCode:0 })
 			.await,
+
 		Some(CompleteOutcome::Applied {
 			Token:1,
 
@@ -323,6 +339,7 @@ async fn Cancel_Queued_Replies_Cancelled_And_Frees_Queue() {
 /// touching the settled state.
 #[tokio::test]
 async fn Stale_Completions_Are_Rejected_And_Counted() {
+
 	let Handle = Handle::With_Limits(Limits::default());
 
 	let (Generation, _Cancel) = Admit(&Handle, 1, "git:stale").await;
@@ -331,6 +348,7 @@ async fn Stale_Completions_Are_Rejected_And_Counted() {
 		Handle
 			.Complete(1, Generation, WorkerOutcome::Exited { ExitCode:0 })
 			.await,
+
 		Some(CompleteOutcome::Applied {
 			Token:1,
 
@@ -345,12 +363,14 @@ async fn Stale_Completions_Are_Rejected_And_Counted() {
 		Handle
 			.Complete(1, Generation, WorkerOutcome::Exited { ExitCode:0 })
 			.await,
+
 		Some(CompleteOutcome::Stale { Token:1, Generation })
 	);
 
 	// Unknown token.
 	assert_eq!(
 		Handle.Complete(99, Generation, WorkerOutcome::Cancelled).await,
+
 		Some(CompleteOutcome::Stale { Token:99, Generation })
 	);
 
@@ -362,10 +382,13 @@ async fn Stale_Completions_Are_Rejected_And_Counted() {
 		Handle
 			.Complete(
 				2,
+
 				SecondGeneration.saturating_add(50),
+
 				WorkerOutcome::Exited { ExitCode:0 }
 			)
 			.await,
+
 		Some(CompleteOutcome::Stale {
 			Token:2,
 
@@ -377,6 +400,7 @@ async fn Stale_Completions_Are_Rejected_And_Counted() {
 
 	assert_eq!(
 		Handle.Complete(2, SecondGeneration, WorkerOutcome::TimedOut).await,
+
 		Some(CompleteOutcome::Applied {
 			Token:2,
 
@@ -403,12 +427,14 @@ async fn Stale_Completions_Are_Rejected_And_Counted() {
 /// admissions; already-tracked completions still settle.
 #[tokio::test]
 async fn Shutdown_Cancels_Running_Closes_Queued_And_Refuses_New() {
+
 	let Handle = Handle::With_Limits(Tiny());
 
 	let (Generation, Cancel) = Admit(&Handle, 1, "git:shutdown:running").await;
 
 	assert_eq!(
 		Handle.Started(1, Generation, 10).await,
+
 		Some(StartedOutcome::Recorded)
 	);
 
@@ -419,6 +445,7 @@ async fn Shutdown_Cancels_Running_Closes_Queued_And_Refuses_New() {
 
 	assert_eq!(
 		Handle.Shutdown().await,
+
 		Some(ShutdownOutcome::Closed { Cancelled:1, Queued:1 })
 	);
 
@@ -434,6 +461,7 @@ async fn Shutdown_Cancels_Running_Closes_Queued_And_Refuses_New() {
 
 	assert!(matches!(
 		Handle.Begin(3, "git:after:shutdown", None).await,
+
 		Some(BeginOutcome::Closed)
 	));
 
@@ -446,6 +474,7 @@ async fn Shutdown_Cancels_Running_Closes_Queued_And_Refuses_New() {
 	// The tracked running entry still settles its completion after shutdown.
 	assert_eq!(
 		Handle.Complete(1, Generation, WorkerOutcome::Cancelled).await,
+
 		Some(CompleteOutcome::Applied {
 			Token:1,
 
@@ -468,6 +497,7 @@ async fn Shutdown_Cancels_Running_Closes_Queued_And_Refuses_New() {
 /// distinct generations and cancelled together.
 #[tokio::test]
 async fn Duplicate_Operation_IDs_Track_Distinct_Generations() {
+
 	let Handle = Handle::With_Limits(Limits {
 		MaxInFlight:2,
 
@@ -486,11 +516,13 @@ async fn Duplicate_Operation_IDs_Track_Distinct_Generations() {
 
 	assert_eq!(
 		Handle.Started(1, FirstGeneration, 11).await,
+
 		Some(StartedOutcome::Recorded)
 	);
 
 	assert_eq!(
 		Handle.Started(2, SecondGeneration, 22).await,
+
 		Some(StartedOutcome::Recorded)
 	);
 
@@ -507,6 +539,7 @@ async fn Duplicate_Operation_IDs_Track_Distinct_Generations() {
 
 	assert_eq!(
 		Handle.Complete(1, FirstGeneration, WorkerOutcome::Cancelled).await,
+
 		Some(CompleteOutcome::Applied {
 			Token:1,
 
@@ -518,6 +551,7 @@ async fn Duplicate_Operation_IDs_Track_Distinct_Generations() {
 
 	assert_eq!(
 		Handle.Complete(2, SecondGeneration, WorkerOutcome::Cancelled).await,
+
 		Some(CompleteOutcome::Applied {
 			Token:2,
 
@@ -536,6 +570,7 @@ async fn Duplicate_Operation_IDs_Track_Distinct_Generations() {
 /// the same wire operation id running.
 #[tokio::test]
 async fn Cancel_Token_Targets_Only_That_Invocation() {
+
 	let Handle = Handle::With_Limits(Limits {
 		MaxInFlight:2,
 
@@ -550,26 +585,31 @@ async fn Cancel_Token_Targets_Only_That_Invocation() {
 
 	assert_eq!(
 		Handle.Started(1, FirstGeneration, 11).await,
+
 		Some(StartedOutcome::Recorded)
 	);
 
 	assert_eq!(
 		Handle.Started(2, SecondGeneration, 22).await,
+
 		Some(StartedOutcome::Recorded)
 	);
 
 	assert_eq!(
 		Handle.Cancel_Token(1).await,
+
 		Some(CancelTokenOutcome::Cancelled { Queued:false, PID:Some(11) })
 	);
 
 	assert_eq!(
 		Handle.Cancel_Token(1).await,
+
 		Some(CancelTokenOutcome::AlreadyCancelling { PID:Some(11) })
 	);
 
 	assert_eq!(
 		Handle.Cancel_Token(404).await,
+
 		Some(CancelTokenOutcome::Unknown)
 	);
 
@@ -583,6 +623,7 @@ async fn Cancel_Token_Targets_Only_That_Invocation() {
 				.find(|Entry| Entry.Token == 1)
 				.map(|Entry| Entry.State)
 		}),
+
 		Some(EntryState::Cancelling)
 	);
 
@@ -594,11 +635,13 @@ async fn Cancel_Token_Targets_Only_That_Invocation() {
 				.find(|Entry| Entry.Token == 2)
 				.map(|Entry| Entry.State)
 		}),
+
 		Some(EntryState::Running)
 	);
 
 	assert_eq!(
 		Handle.Complete(1, FirstGeneration, WorkerOutcome::Cancelled).await,
+
 		Some(CompleteOutcome::Applied {
 			Token:1,
 
@@ -612,6 +655,7 @@ async fn Cancel_Token_Targets_Only_That_Invocation() {
 		Handle
 			.Complete(2, SecondGeneration, WorkerOutcome::Exited { ExitCode:0 })
 			.await,
+
 		Some(CompleteOutcome::Applied {
 			Token:2,
 
@@ -632,6 +676,7 @@ async fn Cancel_Token_Targets_Only_That_Invocation() {
 /// bounded and sequenced.
 #[tokio::test]
 async fn Snapshot_Orders_By_Arrival_And_Ledger_Is_Bounded() {
+
 	let Handle = Handle::With_Limits(Limits {
 		MaxInFlight:4,
 

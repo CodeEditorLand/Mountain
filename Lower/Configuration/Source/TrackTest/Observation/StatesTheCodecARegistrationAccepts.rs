@@ -19,10 +19,14 @@
 /// process-lifetimed.
 #[test]
 fn Fn() {
+
 	let Keys = M!(Take_Ok(
 		crate::Protocol::Wire::Codec::Fn::Fn(&Root()),
+
 		Each,
+
 		Each,
+
 		panic!("the codec must be readable:\n{}", Each.join("\n"))
 	));
 
@@ -52,6 +56,7 @@ fn Fn() {
 	for Row in Bindings {
 		assert!(
 			Row["Wire"].as_str().is_some_and(|Wire| !Wire.is_empty()),
+
 			"binding without a wire: {Row}"
 		);
 
@@ -77,6 +82,7 @@ fn Fn() {
 
 		assert!(
 			Digest.chars().all(|Each| Each.is_ascii_hexdigit()),
+
 			"handler source digest must be hexadecimal: {Digest}"
 		);
 	}

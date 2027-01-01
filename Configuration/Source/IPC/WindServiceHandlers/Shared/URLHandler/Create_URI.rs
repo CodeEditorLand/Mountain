@@ -3,6 +3,7 @@
 /// Builds a URI string from a URI string or `{ scheme, authority, path,
 /// query, fragment }` options.
 pub fn Fn(Options:&Value) -> Option<String> {
+
 	match Options {
 		Value::String(URI) if !URI.is_empty() => Some(URI.clone()),
 
@@ -21,9 +22,13 @@ pub fn Fn(Options:&Value) -> Option<String> {
 
 			Some(Hosted::URL::Build::Fn(
 				Scheme,
+
 				M!(Texted(Object, "authority", "")),
+
 				Path,
+
 				Query,
+
 				Fragment,
 			))
 		},

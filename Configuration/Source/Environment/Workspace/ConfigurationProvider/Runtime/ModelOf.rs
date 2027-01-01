@@ -18,6 +18,7 @@
 /// Builds one vanilla `ConfigurationModel` (`{ contents, keys, overrides }`)
 /// from a settings map.
 pub(crate) fn Fn(Raw:&Value) -> Value {
+
 	let mut Contents = serde_json::Map::new();
 
 	let mut Keys:Vec<String> = Vec::new();
@@ -45,7 +46,9 @@ pub(crate) fn Fn(Raw:&Value) -> Value {
 					for (InnerKey, InnerValue) in &Block {
 						FlattenSettingKeys(
 							InnerKey,
+
 							InnerValue,
+
 							&mut OverrideKeys,
 						);
 					}
@@ -90,6 +93,7 @@ fn InsertSetting(
 
 	Entry:Value,
 ) {
+
 	let Parts:Vec<&str> = Key.split('.').collect();
 
 	let (Last, Parents) = match Parts.split_last() {
@@ -121,6 +125,7 @@ fn InsertSetting(
 
 /// Flattens one setting entry into dotted leaf keys, appending to `Out`.
 fn FlattenSettingKeys(Prefix:&str, Entry:&Value, Out:&mut Vec<String>) {
+
 	match Entry.as_object() {
 		Some(Object) if !Object.is_empty() => {
 			for (Key, Child) in Object {

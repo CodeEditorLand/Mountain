@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::OnDidChangeMementoTarget: OnDidChangeMementoTarget
 
 impl StateConfigurationState {
+
 	/// Subscribes to storage-target metadata changes.
 	///
 	/// `Scope: None` receives events for both scopes; `Some(scope)` receives

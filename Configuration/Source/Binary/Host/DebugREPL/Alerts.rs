@@ -23,6 +23,7 @@
 /// One recorded alert and its dialog outcome.
 #[derive(Clone)]
 pub struct Record {
+
 	/// Monotonic alert id (starts at 1).
 	pub ID:u64,
 
@@ -49,6 +50,7 @@ pub struct Record {
 }
 
 impl Record {
+
 	/// Renders the record as the JSON object used by every alert reply.
 	pub fn JSON(&self) -> Value {
 		json!({
@@ -69,6 +71,7 @@ pub(in super::super) const Capacity:usize = 64;
 
 /// Appends a pending alert record and returns its id.
 pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
+
 	static Next:AtomicU64 = AtomicU64::new(1);
 
 	let ID = Next.fetch_add(1, Ordering::Relaxed);
@@ -97,6 +100,7 @@ pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
 
 /// Records the dialog outcome for `ID` and wakes waiters.
 pub fn Finish(ID:u64, Outcome:Result<Value, String>) {
+
 	let (Lock, Signal) = Store();
 
 	let mut Guard = M!(Locked(Lock));
@@ -127,6 +131,7 @@ pub fn Finish(ID:u64, Outcome:Result<Value, String>) {
 
 /// Waits until alert `ID` leaves `pending` or `Millis` elapses.
 pub fn Wait(ID:u64, Millis:u64) -> Option<Record> {
+
 	let (Lock, Signal) = Store();
 
 	let Clock = Hosted::Time::System_Clock::New();
@@ -163,6 +168,7 @@ pub fn Wait(ID:u64, Millis:u64) -> Option<Record> {
 
 /// Returns a clone of alert `ID`, if it is still in the ledger.
 pub fn Find(ID:u64) -> Option<Record> {
+
 	let (Lock, _) = Store();
 
 	M!(Locked(Lock)).iter().find(|Each| Each.ID == ID).cloned()
@@ -170,6 +176,7 @@ pub fn Find(ID:u64) -> Option<Record> {
 
 /// Returns every alert record, oldest first.
 pub fn List() -> Vec<Record> {
+
 	let (Lock, _) = Store();
 
 	M!(Locked(Lock)).iter().cloned().collect()
@@ -177,6 +184,7 @@ pub fn List() -> Vec<Record> {
 
 /// Returns the most recent alert record, if any.
 pub fn Last() -> Option<Record> {
+
 	let (Lock, _) = Store();
 
 	M!(Locked(Lock)).back().cloned()
@@ -184,6 +192,7 @@ pub fn Last() -> Option<Record> {
 
 /// The ledger storage and its completion signal.
 fn Store() -> &'static (Mutex<VecDeque<Record>>, Condvar) {
+
 	static Store:OnceLock<(Mutex<VecDeque<Record>>, Condvar)> = OnceLock::new();
 
 	Store.get_or_init(|| (Mutex::new(VecDeque::new()), Condvar::new()))

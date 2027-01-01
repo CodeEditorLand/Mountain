@@ -28,6 +28,7 @@ pub(crate) fn Fn(
 
 	Patterns:&[String],
 ) -> Vec<String> {
+
 	const MaxEntriesPerRoot:usize = 4096;
 
 	// Keep the caller's pattern order (a `BBTreeSet` returned the patterns in

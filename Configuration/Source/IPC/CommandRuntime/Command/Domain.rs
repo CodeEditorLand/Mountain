@@ -23,6 +23,7 @@
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Enum {
+
 	/// `commands:getAll` - list every registered command identifier.
 	CommandsGetAll,
 

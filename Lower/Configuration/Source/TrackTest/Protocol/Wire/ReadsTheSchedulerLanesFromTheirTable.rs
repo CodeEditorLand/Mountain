@@ -15,10 +15,14 @@
 /// Asserts the lane table has only explicit, named lanes with no default row.
 #[test]
 fn Fn() {
+
 	let Rows = M!(Take_Ok(
 		crate::Protocol::Source::Priority::Fn::Fn(&Root()),
+
 		Each,
+
 		Each,
+
 		{ panic!("the lane table must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -35,6 +39,7 @@ fn Fn() {
 	assert!(
 		Rows.iter()
 			.all(|Each| matches!(Each.Lane.as_str(), "High" | "Low")),
+
 		"the default lane must never be a row"
 	);
 }

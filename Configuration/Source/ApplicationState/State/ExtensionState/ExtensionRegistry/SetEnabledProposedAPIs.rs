@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Sets the enabled proposed APIs.
 	///
 	/// Default mode only: synchronous in-place map replacement. Under
@@ -34,7 +35,9 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Enabled proposed APIs updated ({} entries)",
+
 			Count
 		);
 	}
@@ -42,6 +45,7 @@ impl ExtensionStateExtensionRegistryRow {
 
 #[cfg(feature = "ReactorRegistry")]
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Sets the enabled proposed APIs.
 	///
 	/// # Reactor mode
@@ -61,7 +65,9 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Enabled proposed APIs updated ({} entries)",
+
 			Count
 		);
 	}
@@ -72,12 +78,15 @@ use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
 	}};
+
 #[cfg(feature = "ReactorRegistry")]
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::unsync::BBTreeMap;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -85,5 +94,6 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

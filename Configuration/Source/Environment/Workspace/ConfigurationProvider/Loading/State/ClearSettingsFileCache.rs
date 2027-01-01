@@ -3,6 +3,7 @@
 /// Drops every cached `settings.json` parse. Caller: `UpdateValue` after
 /// writing settings.
 pub(crate) fn Fn() {
+
 	if let Ok(mut Cache) = SettingsFileCache().lock() {
 		Cache.clear();
 	}
@@ -15,7 +16,9 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -27,4 +30,5 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
+
 use super::SettingsFileCache::Fn as SettingsFileCache;

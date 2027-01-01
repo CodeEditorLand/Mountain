@@ -37,6 +37,7 @@ use super::Check::Fn as Verify;
 
 /// Builds the `VSCode::LanguageDetection` behavioural suite.
 pub fn Fn() -> Suite {
+
 	let Family = "VSCode::LanguageDetection";
 
 	let Endpoint = "VSCode::LanguageDetection::getLanguageId";
@@ -57,8 +58,11 @@ pub fn Fn() -> Suite {
 	// `extensions/shellscript/package.json`:29-58 (.sh).
 	Checks.push(Verify(
 		"built-in-extension-associations",
+
 		Endpoint,
+
 		Family,
+
 		|| {
 			for (Path, Expected) in [
 				("a.js", "javascript"),
@@ -102,8 +106,11 @@ pub fn Fn() -> Suite {
 	// association is registered).
 	Checks.push(Verify(
 		"built-in-filename-and-longest-suffix-associations",
+
 		Endpoint,
+
 		Family,
+
 		|| {
 			for (Path, Expected) in [
 				("tsconfig.json", "jsonc"),
@@ -129,8 +136,11 @@ pub fn Fn() -> Suite {
 	// substitutes `plaintext` for an `unknown` guess).
 	Checks.push(Verify(
 		"case-normalized-and-unknown-associations",
+
 		Endpoint,
+
 		Family,
+
 		|| {
 			for (Path, Expected) in [
 				("src/main.RS", "rust"),
@@ -155,8 +165,11 @@ pub fn Fn() -> Suite {
 	// Land's built-in lexer recognizes.
 	Checks.push(Verify(
 		"built-in-filename-pattern-and-supplemental-associations",
+
 		Endpoint,
+
 		Family,
+
 		|| {
 			for (Path, Expected) in [
 				("Dockerfile.dev", "dockerfile"),
@@ -189,8 +202,11 @@ pub fn Fn() -> Suite {
 	// filename patterns).
 	Checks.push(Verify(
 		"generated-language-association-tables",
+
 		Endpoint,
+
 		Family,
+
 		|| {
 			use crate::Generated_Fact_LanguageAssociations as Tables;
 
@@ -200,6 +216,7 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				Tables::COUNTS.FilenamePatterns,
+
 				Tables::FILENAME_PATTERNS.len()
 			);
 

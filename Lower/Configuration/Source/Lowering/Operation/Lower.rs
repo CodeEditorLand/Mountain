@@ -10,10 +10,12 @@ pub(crate) fn Fn(
 
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
+
 	let Spelled = Owner.to_string();
 
 	let Name = Ident::new(
 		&Operation_Name(Operation, &Spelled, Context),
+
 		Span::call_site(),
 	);
 
@@ -108,7 +110,9 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use proc_macro2::{Ident, Span, TokenStream as Token};
+
 use quote::quote;
 
 use crate::Model::Operation::{
@@ -116,6 +120,7 @@ use crate::Model::Operation::{
 	Kind::OperationKindEnum as Kind,
 	Operation::OperationOperationRow as Operation,
 };
+
 use super::{
 	super::{
 		Contract::Context::ContractContextRow as Context,

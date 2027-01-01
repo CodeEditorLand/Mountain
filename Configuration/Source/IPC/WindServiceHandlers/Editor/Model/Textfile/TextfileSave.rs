@@ -30,6 +30,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let ResourceArg = Arguments
 		.first()
 		.ok_or("textFile:save requires a resource argument")?;
@@ -60,7 +61,9 @@ pub async fn Fn(
 			#[cfg(not(feature = "ReactorBestEffort"))]
 			let _ = Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
+
 				"$acceptModelSaved".to_string(),
+
 				json!({ "uri": URI }),
 			);
 

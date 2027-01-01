@@ -11,9 +11,12 @@ pub(crate) async fn Fn(
 
 	entry_identifier:String,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"lifecycle",
+
 		"[StatusBarProvider] Disposing entry: {}",
+
 		entry_identifier
 	);
 
@@ -45,12 +48,15 @@ pub(crate) async fn Fn(
 
 	crate::Environment::Core::ObjectOwnership::Dispose_Status_Item(
 		&entry_identifier,
+
 		ExistingOwner.as_deref(),
 	);
 
 	LogSkyEmit(
 		&env.ApplicationHandle,
+
 		SkyEvent::Enum::StatusBarDisposeEntry.AsStr(),
+
 		json!({ "id": entry_identifier }),
 	)
 	.map_err(|error| {
@@ -67,10 +73,12 @@ use Common::{
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	StatusBar::DTO::StatusBarDTORow,
 };
+
 use serde_json::{Value, json};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
+
 use crate::{IPC::SkyEmit::LogSkyEmit, dev_log};

@@ -53,6 +53,7 @@ pub const RECEIPT_CAPACITY:usize = 256;
 /// spawned dispatch task.
 #[derive(Debug)]
 pub struct Token {
+
 	/// Command this token was created for.
 	command:String,
 
@@ -64,6 +65,7 @@ pub struct Token {
 }
 
 impl Token {
+
 	/// Build a token for one dispatch of `command`.
 	pub fn New(command:&str) -> Arc<Self> {
 		Arc::new(Self {
@@ -106,12 +108,14 @@ tokio::task_local! {
 
 /// Run `Operation` with `Token` published as the active invocation.
 pub async fn Scope<F:Future>(Token:Arc<Token>, Operation:F) -> F::Output {
+
 	ACTIVE.scope(Token, Operation).await
 }
 
 /// Mark the active invocation handled by the coverage fallback when it names
 /// `Command`; a no-op outside `Scope` or for another command.
 pub fn Mark(Command:&str) {
+
 	let _ = ACTIVE.try_with(|Token| {
 		if Token.command == Command {
 			Token.Mark();
@@ -123,6 +127,7 @@ pub fn Mark(Command:&str) {
 /// invocation token when it names `Command`; a no-op outside `Scope` or for
 /// another command.
 pub fn Remember(Command:&str, Attributes:SpanAttributes) {
+
 	let _ = ACTIVE.try_with(|Token| {
 		if Token.command == Command {
 			Token.Remember(Attributes);
@@ -132,6 +137,7 @@ pub fn Remember(Command:&str, Attributes:SpanAttributes) {
 
 /// One handled-invocation receipt awaiting the wrapper's `Record::Invoke`.
 struct Receipt {
+
 	/// Tokio task that received the dispatch result.
 	task:Option<tokio::task::Id>,
 
@@ -141,6 +147,7 @@ struct Receipt {
 
 /// Bounded receipt queue with its eviction counter.
 struct Pending {
+
 	/// Unconsumed receipts, oldest first.
 	receipts:VecDeque<Receipt>,
 
@@ -153,6 +160,7 @@ static RECEIPTS:OnceLock<Mutex<Pending>> = OnceLock::new();
 
 /// Lock the receipt queue, initializing it once and recovering poisoning.
 fn Receipts() -> MutexGuard<'static, Pending> {
+
 	RECEIPTS
 		.get_or_init(|| {
 			Mutex::new(Pending { receipts:VecDeque::new(), evicted:0 })
@@ -164,6 +172,7 @@ fn Receipts() -> MutexGuard<'static, Pending> {
 /// Publish one handled-invocation receipt for the current caller task when
 /// `Token` was marked by the coverage fallback; a no-op otherwise.
 pub fn Publish(Token:&Token) {
+
 	if !Token.Handled() {
 		return;
 	}
@@ -185,6 +194,7 @@ pub fn Publish(Token:&Token) {
 /// Consume a receipt for `Command` on the current task, returning whether the
 /// coverage fallback already recorded this invocation.
 pub fn Consume(Command:&str) -> bool {
+
 	let task = tokio::task::try_id();
 
 	let mut Pending = Receipts();

@@ -17,8 +17,10 @@
 
 /// Returns the parsed `RecentlyOpened.json`, or the empty envelope.
 pub fn Fn() -> Result<Value, String> {
+
 	let Store = match Hosted::Persistence::Store::Store::Open(
 		super::Path::Fn(),
+
 		Hosted::Persistence::Options::Options::New(super::Path::Schema),
 	) {
 		Ok(Store) => Store,

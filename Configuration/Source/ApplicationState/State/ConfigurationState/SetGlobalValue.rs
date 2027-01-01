@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl StateConfigurationState {
+
 	/// Sets a value in the global configuration at a dot-separated path,
 	/// creating nested objects as needed.
 	///
@@ -27,6 +28,7 @@ impl StateConfigurationState {
 			Ok(()) => {
 				dev_log!(
 					"config",
+
 					"[ConfigurationState] Global configuration value updated \
 					 at: {}",
 					path
@@ -36,9 +38,11 @@ impl StateConfigurationState {
 			Err(e) => {
 				dev_log!(
 					"config",
+
 					"warn: [ConfigurationState] Failed to set value at path \
 					 '{}': {}",
 					path,
+
 					e
 				);
 			},
@@ -48,6 +52,7 @@ impl StateConfigurationState {
 
 #[cfg(feature = "ReactorConfiguration")]
 impl StateConfigurationState {
+
 	/// Sets a value in the global configuration at a dot-separated path,
 	/// creating nested objects as needed.
 	///
@@ -73,6 +78,7 @@ impl StateConfigurationState {
 					Ok(()) => {
 						dev_log!(
 							"config",
+
 							"[ConfigurationState] Global configuration value \
 							 updated at: {}",
 							path
@@ -82,9 +88,11 @@ impl StateConfigurationState {
 					Err(e) => {
 						dev_log!(
 							"config",
+
 							"warn: [ConfigurationState] Failed to set value at \
 							 path '{}': {}",
 							path,
+
 							e
 						);
 					},

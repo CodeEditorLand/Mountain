@@ -51,6 +51,7 @@ const MaxPendingNotifications:usize = 64;
 
 /// Per-connection concurrent channel session controller.
 struct ProtocolChannelSession {
+
 	/// Registry channel id carried on every outbound `Envelope`.
 	ChannelID:u64,
 
@@ -75,27 +76,32 @@ struct ProtocolChannelSession {
 
 /// Removes a request id from the tracked in-flight set when its task exits.
 struct RequestGuard {
+
 	InFlight:Arc<parking_lot::Mutex<BBTreeSet<u64>>>,
 
 	RequestID:u64,
 }
 
 impl Drop for RequestGuard {
+
 	fn drop(&mut self) { self.InFlight.lock().remove(&self.RequestID); }
 }
 
 /// Decrements the pending-notification count when a notification task exits.
 struct NotificationGuard {
+
 	Pending:Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl Drop for NotificationGuard {
+
 	fn drop(&mut self) {
 		self.Pending.fetch_sub(1, std::sync::atomic::Ordering::AcqRel);
 	}
 }
 
 impl ProtocolChannelSession {
+
 	/// Builds a session controller for one channel.
 	fn New(ChannelID:u64, OutTx:tokio::sync::mpsc::Sender<Envelope>) -> Self {
 		Self {
@@ -129,9 +135,11 @@ impl ProtocolChannelSession {
 
 				dev_log!(
 					"cocoon",
+
 					"warn: [CocoonService] channel_id={} session task ended \
 					 abnormally: {}",
 					self.ChannelID,
+
 					Error
 				);
 			}
@@ -155,6 +163,7 @@ impl ProtocolChannelSession {
 
 				dev_log!(
 					"cocoon",
+
 					"warn: [CocoonService] channel_id={} outbound response \
 					 dropped: channel closed",
 					self.ChannelID
@@ -190,10 +199,13 @@ impl ProtocolChannelSession {
 
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] channel_id={} rejecting request id \
 				 {}: {}",
 				self.ChannelID,
+
 				RequestIdentifier,
+
 				if AlreadyInFlight {
 					"duplicate in-flight identifier"
 				} else {
@@ -204,6 +216,7 @@ impl ProtocolChannelSession {
 			#[cfg(feature = "ReactorRPC")]
 			super::SpawnChannelReadPump::Boundary::Request_Rejected(
 				super::SpawnChannelReadPump::Boundary::Shared(),
+
 				&Method,
 			);
 
@@ -216,6 +229,7 @@ impl ProtocolChannelSession {
 					message:if AlreadyInFlight {
 						format!(
 							"Request identifier {} is already in flight",
+
 							RequestIdentifier
 						)
 					} else {
@@ -261,6 +275,7 @@ impl ProtocolChannelSession {
 
 			let DispatchResult = super::GenericRequest::Dispatcher::Fn(
 				&Service,
+
 				tonic::Request::new(RequestData),
 			)
 			.await;
@@ -269,9 +284,13 @@ impl ProtocolChannelSession {
 			if let Err(Status) = &DispatchResult {
 				super::SpawnChannelReadPump::Boundary::Request_Failed(
 					super::SpawnChannelReadPump::Boundary::Shared(),
+
 					ChannelID,
+
 					&Method,
+
 					RequestIdentifier,
+
 					Status,
 				);
 			}
@@ -302,6 +321,7 @@ impl ProtocolChannelSession {
 				})
 				.await
 				.is_err()
+
 			{
 				#[cfg(feature = "ReactorRPC")]
 				{
@@ -311,10 +331,13 @@ impl ProtocolChannelSession {
 
 					dev_log!(
 						"cocoon",
+
 						"warn: [CocoonService] channel_id={} request id={} \
 						 '{}': outbound response channel closed",
 						ChannelID,
+
 						RequestIdentifier,
+
 						Method
 					);
 				}
@@ -343,15 +366,18 @@ impl ProtocolChannelSession {
 
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] channel_id={} dropping notification \
 				 '{}': too many pending notifications",
 				self.ChannelID,
+
 				Notification.method
 			);
 
 			#[cfg(feature = "ReactorRPC")]
 			super::SpawnChannelReadPump::Boundary::Notification_Dropped(
 				super::SpawnChannelReadPump::Boundary::Shared(),
+
 				&Notification.method,
 			);
 
@@ -389,6 +415,7 @@ impl ProtocolChannelSession {
 			{
 				let Result_ = super::GenericNotification::Dispatcher::Fn(
 					&Service,
+
 					tonic::Request::new(Notification),
 				)
 				.await;
@@ -411,6 +438,7 @@ impl ProtocolChannelSession {
 				// methods are logged by the dispatcher
 				let _ = super::GenericNotification::Dispatcher::Fn(
 					&Service,
+
 					tonic::Request::new(Notification),
 				)
 				.await;
@@ -428,6 +456,7 @@ impl ProtocolChannelSession {
 
 		for RequestID in &RequestIDs {
 			if let Some(Token) = Service.ActiveOperations.get_cloned(RequestID)
+
 			{
 				Token.cancel();
 			}
@@ -455,6 +484,7 @@ pub(super) async fn Run(
 
 	OutTx:tokio::sync::mpsc::Sender<Envelope>,
 ) {
+
 	let mut Session = ProtocolChannelSession::New(ChannelID, OutTx);
 
 	loop {
@@ -476,8 +506,11 @@ pub(super) async fn Run(
 			Err(Status) => {
 				dev_log!(
 					"cocoon",
+
 					"[CocoonService] channel_id={} inbound error: {}",
+
 					ChannelID,
+
 					Status
 				);
 
@@ -501,6 +534,7 @@ pub(super) async fn Run(
 			Payload::Response(_) => {
 				dev_log!(
 					"cocoon",
+
 					"[CocoonService] channel_id={} unexpected Response frame; \
 					 ignored",
 					ChannelID
@@ -521,7 +555,9 @@ pub(super) async fn Run(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] open_channel_from_mountain channel_id={} closed",
+
 		ChannelID
 	);
 }
@@ -529,6 +565,7 @@ pub(super) async fn Run(
 use std::sync::Arc;
 
 use futures_util::StreamExt;
+
 use Vine::Generated::{
 	Envelope,
 	GenericNotification,
@@ -539,6 +576,7 @@ use Vine::Generated::{
 };
 
 use super::super::CocoonCocoonService as CocoonService;
+
 use crate::dev_log;
 
 use bbtree::unsync::BBTreeSet;

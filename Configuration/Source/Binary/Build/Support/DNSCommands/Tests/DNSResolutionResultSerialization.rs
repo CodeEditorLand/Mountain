@@ -10,6 +10,7 @@
 /// shape.
 #[test]
 fn Fn() {
+
 	let result = DNSResolutionResult {
 		addresses:vec!["127.0.0.1".to_string()],
 

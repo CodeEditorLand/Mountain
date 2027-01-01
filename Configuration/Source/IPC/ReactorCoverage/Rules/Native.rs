@@ -38,6 +38,7 @@ use crate::IPC::ReactorCoverage::Protocol;
 
 /// Build the native, known-wire and protocol gap rules.
 pub fn Fn() -> Vec<Rule> {
+
 	let mut rules = Vec::new();
 
 	#[cfg(feature = "ReactorCommands")]
@@ -46,7 +47,9 @@ pub fn Fn() -> Vec<Rule> {
 			rules.push(
 				Rule::exact(
 					descriptor.wire,
+
 					Decision::Native,
+
 					"ReactorCommands descriptor-backed wire",
 				)
 				.requires("native:reactor-commands")
@@ -59,7 +62,9 @@ pub fn Fn() -> Vec<Rule> {
 	rules.push(
 		Rule::predicate(
 			|method, _flags| Protocol::MountainDispatch::Fn(method),
+
 			Decision::Native,
+
 			"Generated RPC: MainThread dispatch row",
 		)
 		.requires("native:generated-rpc")
@@ -69,15 +74,20 @@ pub fn Fn() -> Vec<Rule> {
 	rules.push(Rule::predicate(
 		|method, _flags| {
 			Protocol::MountainMethod::Fn(method)
+
 				&& !Protocol::MountainDispatch::Fn(method)
 		},
+
 		Decision::Unavailable,
+
 		"Generated RPC: MainThread method row has no dispatch row",
 	));
 
 	rules.push(Rule::predicate(
 		|method, _flags| Protocol::Gap::Fn(method).is_some(),
+
 		Decision::Unavailable,
+
 		"Generated RPC: gap shape has no dispatch rows",
 	));
 
@@ -86,10 +96,13 @@ pub fn Fn() -> Vec<Rule> {
 			|method, _flags| {
 				Common::IPC::Channel::Route::Predicate.iter().any(|prefix| {
 					method.starts_with(prefix)
+
 						&& method.as_bytes().get(prefix.len()) == Some(&b':')
 				})
 			},
+
 			Decision::Native,
+
 			"Common Route::Predicate: starts_with prefix predicate arm",
 		)
 		.requires("native:predicate")
@@ -99,7 +112,9 @@ pub fn Fn() -> Vec<Rule> {
 	rules.push(
 		Rule::predicate(
 			|_method, flags| flags.contains(Flags::KNOWN),
+
 			Decision::Native,
+
 			"Common IPC Channel registry: known wire",
 		)
 		.requires("native:dispatch")

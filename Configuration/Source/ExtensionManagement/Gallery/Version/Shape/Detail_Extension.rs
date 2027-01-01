@@ -15,22 +15,30 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Options:&Query_Options::OptionsQuery_Options,
 ) -> Option<Value> {
+
 	let Namespace = Meta.get("namespace")?.as_str()?;
 
 	let Name = Meta.get("name")?.as_str()?;
 
 	if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Namespace)
+
 		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name)
+
 	{
 		return None;
 	}
 
 	let Versions = Detail_Versions::Fn(
 		Meta,
+
 		Preferred,
+
 		Download,
+
 		Platform,
+
 		Include_All,
+
 		Options,
 	);
 

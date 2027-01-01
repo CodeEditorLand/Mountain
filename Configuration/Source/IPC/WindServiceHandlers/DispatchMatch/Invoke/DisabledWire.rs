@@ -19,6 +19,7 @@
 
 /// The typed disable reason for a disabled wire, or `None`.
 pub fn Reason(Wire:&str) -> Option<&'static str> {
+
 	Common::IPC::Channel::Route::DisabledWire::Const
 		.iter()
 		.find(|(Name, _)| *Name == Wire)
@@ -27,6 +28,7 @@ pub fn Reason(Wire:&str) -> Option<&'static str> {
 
 /// The typed null acknowledgement for a disabled wire, or `None`.
 pub fn Acknowledge(Wire:&str) -> Option<Result<Value, String>> {
+
 	Reason(Wire).map(|Reason| {
 		Store::Foundation::Discard::Ack::Fn(
 			Store::Foundation::Discard::Reason::DiscardReasonRow::New(Reason),

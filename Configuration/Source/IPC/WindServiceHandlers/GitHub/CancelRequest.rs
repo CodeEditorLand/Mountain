@@ -2,6 +2,7 @@
 
 /// Flags one pending GitHub request as cancelled.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	super::Service::CancelRequest(Arguments)
 }
 

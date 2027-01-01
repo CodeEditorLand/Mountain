@@ -5,6 +5,7 @@
 /// the legacy map and the `ReactorDebug` session reactor.
 #[tokio::test]
 async fn retains_bounded_console_lines_and_drops_on_unregister() {
+
 	use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 		DebugSessionEntry,
 		DebugState::{MaxRetainedConsoleLines, DebugDebugStateRow as DebugState},
@@ -14,9 +15,13 @@ async fn retains_bounded_console_lines_and_drops_on_unregister() {
 
 	let Entry = DebugSessionEntry::New(
 		"bounded".to_string(),
+
 		"node".to_string(),
+
 		"cocoon-main".to_string(),
+
 		None,
+
 		None,
 	);
 
@@ -48,6 +53,7 @@ async fn retains_bounded_console_lines_and_drops_on_unregister() {
 
 		assert_eq!(
 			Lines.last().unwrap()["output"],
+
 			serde_json::json!(Index.to_string())
 		);
 	}
@@ -62,6 +68,7 @@ async fn retains_bounded_console_lines_and_drops_on_unregister() {
 
 	assert_eq!(
 		Lines[Max - 1]["output"],
+
 		serde_json::json!((Total - 1).to_string())
 	);
 

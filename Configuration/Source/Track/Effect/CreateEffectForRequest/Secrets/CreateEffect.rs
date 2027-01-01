@@ -45,6 +45,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"secrets.get" => {
 			effect!(run_time, {
@@ -56,6 +57,7 @@ pub fn Fn<R:Runtime>(
 				let FullKey =
 					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
 						&ExtensionID,
+
 						&Key,
 					);
 
@@ -81,11 +83,13 @@ pub fn Fn<R:Runtime>(
 				let FullKey =
 					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
 						&ExtensionID,
+
 						&Key,
 					);
 
 				Run_Secret(
 					provider.as_ref(),
+
 					vec![json!("set"), json!(FullKey), json!(SecretValue)],
 				)
 				.await
@@ -102,6 +106,7 @@ pub fn Fn<R:Runtime>(
 				let FullKey =
 					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
 						&ExtensionID,
+
 						&Key,
 					);
 
@@ -122,6 +127,7 @@ pub fn Fn<R:Runtime>(
 				let FullKey =
 					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
 						&ExtensionID,
+
 						&Key,
 					);
 
@@ -144,11 +150,13 @@ pub fn Fn<R:Runtime>(
 				let FullKey =
 					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
 						&ExtensionID,
+
 						&Key,
 					);
 
 				Run_Secret(
 					provider.as_ref(),
+
 					vec![json!("set"), json!(FullKey), json!(SecretValue)],
 				)
 				.await
@@ -168,6 +176,7 @@ pub fn Fn<R:Runtime>(
 				let FullKey =
 					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
 						&ExtensionID,
+
 						&Key,
 					);
 
@@ -200,6 +209,7 @@ pub fn Fn<R:Runtime>(
 				Ok(json!(
 					crate::IPC::WindServiceHandlers::Editor::Secrets::Key::ExtensionKeys(
 						Keys,
+
 						&ExtensionID,
 					)
 				))
@@ -215,10 +225,13 @@ use std::sync::Arc;
 use Common::{Environment::Requires::EnvironmentRequires as _, Secret};
 
 use crate::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run as Run_Secret;
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use super::Parameters::ExtractSecretKey::Fn as ExtractSecretKey;
+
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
 	MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,

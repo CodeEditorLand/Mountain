@@ -26,7 +26,9 @@
 
 /// The VS Code `InstallOperation` ordinal an install request carries.
 pub(crate) fn Operation(Options:Option<&Value>) -> u64 {
+
 	match Options.and_then(|Each| Each.get("operation")).and_then(Value::as_u64)
+
 	{
 		Some(3) => 3,
 
@@ -38,6 +40,7 @@ pub(crate) fn Operation(Options:Option<&Value>) -> u64 {
 
 /// The `profileLocation` URI object the install options name, when present.
 pub(super) fn ProfileLocation(Options:Option<&Value>) -> Option<Value> {
+
 	Options
 		.and_then(|Each| Each.get("profileLocation"))
 		.filter(|Location| Location.is_object())
@@ -54,6 +57,7 @@ pub(super) fn Metadata(
 
 	IsGallery:bool,
 ) -> Map<String, Value> {
+
 	let OptionFlag = |Key:&str| -> Option<bool> {
 		Options.and_then(|Each| Each.get(Key)).and_then(Value::as_bool)
 	};
@@ -88,6 +92,7 @@ pub(super) fn Metadata(
 
 		None => {
 			OptionFlag("installPreReleaseVersion").unwrap_or(false)
+
 				|| GalleryPreRelease
 				|| Existing.map(|Each| Each.PreRelease).unwrap_or(false)
 		},
@@ -95,14 +100,17 @@ pub(super) fn Metadata(
 
 	let HasPreReleaseVersion =
 		Existing.map(|Each| Each.HasPreReleaseVersion).unwrap_or(false)
+
 			|| GalleryPreRelease
 			|| GalleryHasPreReleaseVersion;
 
 	let IsApplicationScoped = OptionFlag("isApplicationScoped")
 		.unwrap_or(false)
+
 		|| Existing.map(|Each| Each.IsApplicationScoped).unwrap_or(false);
 
 	let IsMachineScoped = OptionFlag("isMachineScoped").unwrap_or(false)
+
 		|| Existing.map(|Each| Each.IsMachineScoped).unwrap_or(false);
 
 	let NowMilliseconds = Hosted::Time::Now_Millis::Fn();
@@ -115,6 +123,7 @@ pub(super) fn Metadata(
 
 	Fields.insert(
 		"isApplicationScoped".to_string(),
+
 		Value::Bool(IsApplicationScoped),
 	);
 
@@ -122,11 +131,13 @@ pub(super) fn Metadata(
 
 	Fields.insert(
 		"hasPreReleaseVersion".to_string(),
+
 		Value::Bool(HasPreReleaseVersion),
 	);
 
 	Fields.insert(
 		"source".to_string(),
+
 		Value::String(match IsGallery {
 			true => "gallery".to_string(),
 
@@ -142,6 +153,7 @@ pub(super) fn Metadata(
 		.and_then(Value::as_str)
 		.map(str::to_string)
 		.or_else(|| Existing.and_then(|Each| Each.UUID.clone()))
+
 	{
 		Fields.insert("uuid".to_string(), Value::String(UUID));
 	}
@@ -151,6 +163,7 @@ pub(super) fn Metadata(
 		.and_then(Value::as_str)
 		.map(str::to_string)
 		.or_else(|| Existing.and_then(|Each| Each.PublisherID.clone()))
+
 	{
 		Fields.insert("publisherId".to_string(), Value::String(PublisherID));
 	}
@@ -167,6 +180,7 @@ pub(super) async fn Persist(
 
 	ProfileLocation:Option<&str>,
 ) {
+
 	let Key = Identifier.to_lowercase();
 
 	let _ =
@@ -225,6 +239,7 @@ mod tests {
 
 		assert_eq!(
 			ProfileLocation(Some(&json!({ "profileLocation": Location }))),
+
 			Some(Location.clone())
 		);
 
@@ -232,6 +247,7 @@ mod tests {
 
 		assert_eq!(
 			ProfileLocation(Some(&json!({ "profileLocation": "not-a-uri" }))),
+
 			None
 		);
 	}
@@ -268,6 +284,7 @@ mod tests {
 
 		assert_eq!(
 			Fields.get("uuid"),
+
 			Some(&json!("11111111-2222-3333-4444-555555555555"))
 		);
 
@@ -292,8 +309,11 @@ mod tests {
 
 		let Fields = Metadata(
 			Some(&json!({ "installPreReleaseVersion": false })),
+
 			None,
+
 			Some(&Existing),
+
 			false,
 		);
 
@@ -313,8 +333,11 @@ mod tests {
 		// preRelease=false overrides the gallery's pre-release flag.
 		let Cleared = Metadata(
 			Some(&json!({ "pinned": false, "preRelease": false })),
+
 			Some(&json!({ "properties": { "isPreReleaseVersion": true } })),
+
 			Some(&Existing),
+
 			true,
 		);
 
@@ -326,8 +349,11 @@ mod tests {
 		// `pinned` flag.
 		let Given = Metadata(
 			Some(&json!({ "installGivenVersion": true })),
+
 			None,
+
 			None,
+
 			true,
 		);
 

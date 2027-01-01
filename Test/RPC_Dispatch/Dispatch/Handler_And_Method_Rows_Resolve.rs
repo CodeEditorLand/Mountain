@@ -3,6 +3,7 @@
 /// Asserts every handler and method row resolves; gaps keep their shapes.
 #[test]
 fn Fn() {
+
 	for Row in Generated::RPC::HANDLERS {
 		let Outcome = Resolve(Row.Surface);
 
@@ -11,7 +12,9 @@ fn Fn() {
 				Outcome::Gap(Gap) => {
 					assert_eq!(
 						Gap.Shape, Row.Shape,
+
 						"gap precedence for {}",
+
 						Row.Shape
 					);
 				},
@@ -42,8 +45,11 @@ fn Fn() {
 
 				assert_eq!(
 					Dispatch.is_some(),
+
 					Expected_Dispatch,
+
 					"dispatch presence for {}",
+
 					Row.Surface
 				);
 			},
@@ -57,8 +63,11 @@ fn Fn() {
 
 				assert_eq!(
 					Dispatch.is_some(),
+
 					Expected_Dispatch,
+
 					"pair dispatch presence for {}",
+
 					Row.Surface
 				);
 			},

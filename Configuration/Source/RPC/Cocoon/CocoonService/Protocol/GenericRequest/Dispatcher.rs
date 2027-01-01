@@ -119,6 +119,7 @@ pub async fn Fn(
 
 	request:Request<GenericRequestMsg>,
 ) -> Result<Response<GenericResponse>, Status> {
+
 	let Request = request.into_inner();
 
 	let RequestID = Request.request_identifier;
@@ -128,8 +129,11 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] generic request: method={} id={}",
+
 		Request.method,
+
 		RequestID
 	);
 
@@ -155,6 +159,7 @@ pub async fn Fn(
 		None => {
 			dev_log!(
 				"cocoon",
+
 				"[CocoonService] generic method '{}' not in explicit routes; \
 				 trying Track passthrough",
 				Request.method
@@ -223,7 +228,9 @@ pub async fn Fn(
 			#[cfg(feature = "ReactorRPC")]
 			let Fallback = crate::RPC::ReactorRPC::Request::Finish(
 				&Request.method,
+
 				false,
+
 				Fallback,
 			);
 
@@ -302,8 +309,11 @@ pub async fn Fn(
 		DispatcherRoute::ShowInformation => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
+
 				Severity::DTOSeverityEnum::Info,
 			)
 			.await
@@ -312,8 +322,11 @@ pub async fn Fn(
 		DispatcherRoute::ShowWarning => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
+
 				Severity::DTOSeverityEnum::Warning,
 			)
 			.await
@@ -322,8 +335,11 @@ pub async fn Fn(
 		DispatcherRoute::ShowError => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
+
 				Severity::DTOSeverityEnum::Error,
 			)
 			.await
@@ -332,7 +348,9 @@ pub async fn Fn(
 		DispatcherRoute::ShowMessage => {
 			WindowDialogs::ShowMessageRequest::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
 			)
 			.await
@@ -341,7 +359,9 @@ pub async fn Fn(
 		DispatcherRoute::CreateStatusBarItem => {
 			WindowDialogs::CreateStatusBarItem::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
 			)
 		},
@@ -353,7 +373,9 @@ pub async fn Fn(
 		DispatcherRoute::CreateWebviewPanel => {
 			WindowDialogs::CreateWebviewPanel::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
 			)
 		},
@@ -404,18 +426,25 @@ pub async fn Fn(
 				.FindFilesInWorkSpace(
 					M!(Alias_Valued(
 						Params,
+
 						"pattern",
+
 						"include",
+
 						serde_json::Value::String("**".into())
 					)),
+
 					M!(
 						Params
 							|> Key("exclude")
 							|> Clone
 							|> Filtered(|V| !V.is_null())
 					),
+
 					M!(Params |> Key("maxResults") |> Numbered |> Map(|N| N as usize)),
+
 					M!(Params |> Key("useIgnoreFiles") |> Flagged |> Or(true)),
+
 					M!(Params |> Key("followSymlinks") |> Flagged |> Or(false)),
 				)
 				.await
@@ -423,6 +452,7 @@ pub async fn Fn(
 				Ok(URLs) => {
 					FileSystem::Ok::Fn(
 						RequestID,
+
 						&json!({ "uris": URLs.into_iter().map(|U| U.to_string()).collect::<Vec<_>>() }),
 					)
 				},
@@ -430,7 +460,9 @@ pub async fn Fn(
 				Err(Error) => {
 					FileSystem::Err::Fn(
 						RequestID,
+
 						-32000,
+
 						format!("findFiles: {}", Error),
 					)
 				},
@@ -470,6 +502,7 @@ pub async fn Fn(
 					match Environment
 						.PrepareCallHierarchy(
 							DocURI,
+
 							Position::DTOPosition {
 								Column:Char as u32,
 
@@ -483,7 +516,9 @@ pub async fn Fn(
 						Err(Error) => {
 							FileSystem::Err::Fn(
 								RequestID,
+
 								-32000,
+
 								format!("prepareCallHierarchy: {}", Error),
 							)
 						},
@@ -493,6 +528,7 @@ pub async fn Fn(
 				Err(_) => {
 					FileSystem::Ok::Fn(
 						RequestID,
+
 						&serde_json::Value::Array(Vec::new()),
 					)
 				},
@@ -523,6 +559,7 @@ pub async fn Fn(
 					match Environment
 						.PrepareTypeHierarchy(
 							DocURI,
+
 							Position::DTOPosition {
 								Column:Char as u32,
 
@@ -536,7 +573,9 @@ pub async fn Fn(
 						Err(Error) => {
 							FileSystem::Err::Fn(
 								RequestID,
+
 								-32000,
+
 								format!("prepareTypeHierarchy: {}", Error),
 							)
 						},
@@ -546,6 +585,7 @@ pub async fn Fn(
 				Err(_) => {
 					FileSystem::Ok::Fn(
 						RequestID,
+
 						&serde_json::Value::Array(Vec::new()),
 					)
 				},
@@ -555,8 +595,11 @@ pub async fn Fn(
 		DispatcherRoute::ProviderAcknowledge => {
 			Providers::Acknowledge::Fn(
 				RequestID,
+
 				&Request.method,
+
 				Params,
+
 				Environment,
 			)
 		},
@@ -565,8 +608,11 @@ pub async fn Fn(
 		DispatcherRoute::TaskProvider => {
 			Providers::TaskProvider::Fn(
 				RequestID,
+
 				&Request.method,
+
 				Params,
+
 				Environment,
 			)
 		},
@@ -575,8 +621,11 @@ pub async fn Fn(
 		DispatcherRoute::TaskProvider => {
 			Providers::TaskProvider::Fn(
 				RequestID,
+
 				&Request.method,
+
 				Params,
+
 				Environment,
 			)
 			.await
@@ -601,8 +650,11 @@ pub async fn Fn(
 
 			Providers::Acknowledge::Fn(
 				RequestID,
+
 				&Request.method,
+
 				Params,
+
 				Environment,
 			)
 		},
@@ -643,6 +695,7 @@ pub async fn Fn(
 					if State.Providers.Contains(&Vendor) {
 						crate::MainThreadWrite!(
 							State.Providers,
+
 							Remove(&Vendor)
 						);
 
@@ -666,12 +719,15 @@ pub async fn Fn(
 			if RemovedModel {
 				FileSystem::Ok::Fn(
 					RequestID,
+
 					&json!({ "removed": true, "success": true }),
 				)
 			} else {
 				FileSystem::UnregisterProvider::Fn(
 					RequestID,
+
 					Params,
+
 					Environment,
 				)
 			}
@@ -680,7 +736,9 @@ pub async fn Fn(
 		DispatcherRoute::AsExternalURI => {
 			Providers::AsExternalURI::Resolution::Fn::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
 			)
 			.await
@@ -693,7 +751,9 @@ pub async fn Fn(
 		DispatcherRoute::ComputeFullSyntaxHighlighting => {
 			Languages::ComputeFullSyntaxHighlighting::Fn(
 				RequestID,
+
 				Params,
+
 				Environment,
 			)
 			.await
@@ -728,7 +788,9 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorRPC")]
 	let Response = crate::RPC::ReactorRPC::Request::FinishResult(
 		&Request.method,
+
 		true,
+
 		Response,
 	);
 
@@ -736,12 +798,16 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use tonic::{Request, Response, Status};
+
 use url::Url;
+
 use Common::{
 	LanguageFeature::{DTO::Position, Registry::ContractRegistryTrait as _},
 	UserInterface::DTO::Severity,
 };
+
 use Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
 
 use super::{
@@ -753,5 +819,7 @@ use super::{
 	Providers,
 	WindowDialogs,
 };
+
 use crate::{RPC::CocoonService::CocoonCocoonService, dev_log};
+
 use self::Route::DispatcherRoute;

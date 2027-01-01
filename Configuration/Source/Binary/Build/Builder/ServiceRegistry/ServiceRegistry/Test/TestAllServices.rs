@@ -10,6 +10,7 @@
 /// Proves `AllServices` lists every registered service once in key order.
 #[test]
 fn Fn() {
+
 	let registry = ServiceRegistry::new();
 
 	assert!(registry.AllServices().is_empty());

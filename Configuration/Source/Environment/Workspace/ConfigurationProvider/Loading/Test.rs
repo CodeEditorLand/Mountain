@@ -2,6 +2,7 @@
 
 #[test]
 fn Settings_File_Cache_Accepts_Heap_Keys() {
+
 	ClearSettingsFileCache();
 
 	let Key = PathBuf::from("/tmp/land-settings-cache-test.json");
@@ -11,6 +12,7 @@ fn Settings_File_Cache_Accepts_Heap_Keys() {
 
 		let _ = Cache.insert(
 			Key.clone(),
+
 			CachedSettingsValue {
 				Parsed:Value::String("value".to_string()),
 				StoredAt:Hosted::Time::Now_Millis::Fn(),
@@ -19,6 +21,7 @@ fn Settings_File_Cache_Accepts_Heap_Keys() {
 
 		assert_eq!(
 			Cache.get(&Key).map(|Entry| Entry.Parsed.clone()),
+
 			Some(Value::String("value".to_string()))
 		);
 	}
@@ -27,12 +30,14 @@ fn Settings_File_Cache_Accepts_Heap_Keys() {
 
 	assert!(
 		SettingsFileCache().lock().expect("cache lock").is_empty(),
+
 		"ClearSettingsFileCache must empty the heap-keyed map"
 	);
 }
 
 #[test]
 fn Normalize_Splits_Dotted_Keys_Into_Nested_Tree() {
+
 	let Raw = serde_json::json!({
 		"[rust]": { "editor.fontSize": 16 },
 		"editor": { "wordWrap": "on" },
@@ -45,22 +50,27 @@ fn Normalize_Splits_Dotted_Keys_Into_Nested_Tree() {
 
 	assert_eq!(
 		Tree.get("editor").and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(14))
 	);
 
 	assert_eq!(
 		Tree.get("editor").and_then(|Entry| Entry.get("tabSize")),
+
 		Some(&Value::from(4))
 	);
 
 	assert_eq!(
 		Tree.get("editor").and_then(|Entry| Entry.get("wordWrap")),
+
 		Some(&Value::from("on")),
+
 		"nested input and flat dotted input merge into one node"
 	);
 
 	assert!(
 		Tree.get("editor.fontSize").is_none(),
+
 		"flat dotted key must not survive normalization"
 	);
 
@@ -68,7 +78,9 @@ fn Normalize_Splits_Dotted_Keys_Into_Nested_Tree() {
 		Tree.get("files")
 			.and_then(|Entry| Entry.get("exclude"))
 			.and_then(|Entry| Entry.get("**/*.js")),
+
 		Some(&Value::from(true)),
+
 		"map-valued setting keys stay literal"
 	);
 
@@ -76,13 +88,16 @@ fn Normalize_Splits_Dotted_Keys_Into_Nested_Tree() {
 		Tree.get("[rust]")
 			.and_then(|Entry| Entry.get("editor"))
 			.and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(16)),
+
 		"dotted keys inside [<language>] blocks normalize too"
 	);
 }
 
 #[test]
 fn Normalize_Settings_Tree_Is_Idempotent() {
+
 	let Raw = serde_json::json!({
 		"[rust]": {
 			"editor.fontSize": 16,
@@ -100,21 +115,25 @@ fn Normalize_Settings_Tree_Is_Idempotent() {
 
 	assert_eq!(
 		Once, Twice,
+
 		"cached normalized layers must survive ModelOf normalization unchanged"
 	);
 
 	assert_eq!(
 		Once.get("editor").and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(14))
 	);
 
 	assert_eq!(
 		Once.get("editor").and_then(|Entry| Entry.get("tabSize")),
+
 		Some(&Value::from(4))
 	);
 
 	assert!(
 		Once.get("editor.fontSize").is_none(),
+
 		"dotted top-level key must not survive normalization"
 	);
 
@@ -122,7 +141,9 @@ fn Normalize_Settings_Tree_Is_Idempotent() {
 		Once.get("files")
 			.and_then(|Entry| Entry.get("exclude"))
 			.and_then(|Entry| Entry.get("**/*.rs")),
+
 		Some(&Value::from(false)),
+
 		"map-valued settings stay literal"
 	);
 
@@ -130,13 +151,16 @@ fn Normalize_Settings_Tree_Is_Idempotent() {
 		Once.get("[rust]")
 			.and_then(|Entry| Entry.get("editor"))
 			.and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(16)),
+
 		"dotted keys inside [<language>] blocks normalize once"
 	);
 }
 
 #[test]
 fn Merge_Merges_Nested_Objects_And_Overrides_Scalars() {
+
 	let mut Base = NormalizeSettingsTree(
 		serde_json::json!({
 			"editor.fontSize": 12,
@@ -149,6 +173,7 @@ fn Merge_Merges_Nested_Objects_And_Overrides_Scalars() {
 
 	MergeSettingsTrees(
 		&mut Base,
+
 		&NormalizeSettingsTree(
 			serde_json::json!({
 				"editor.fontSize": 16,
@@ -162,33 +187,39 @@ fn Merge_Merges_Nested_Objects_And_Overrides_Scalars() {
 
 	assert_eq!(
 		Base.get("editor").and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(16))
 	);
 
 	assert_eq!(
 		Base.get("editor").and_then(|Entry| Entry.get("tabSize")),
+
 		Some(&Value::from(4))
 	);
 
 	assert_eq!(
 		Base.get("editor").and_then(|Entry| Entry.get("wordWrap")),
+
 		Some(&Value::from("on"))
 	);
 
 	assert_eq!(
 		Base.get("workbench").and_then(|Entry| Entry.get("colorTheme")),
+
 		Some(&Value::from("Dark"))
 	);
 }
 
 #[test]
 fn Set_And_Remove_Dotted_Value_Round_Trip() {
+
 	let mut Tree = Map::new();
 
 	SetDottedValue(&mut Tree, "workbench.colorTheme", Value::from("Dark+"));
 
 	assert_eq!(
 		Tree.get("workbench").and_then(|Entry| Entry.get("colorTheme")),
+
 		Some(&Value::from("Dark+"))
 	);
 
@@ -196,6 +227,7 @@ fn Set_And_Remove_Dotted_Value_Round_Trip() {
 
 	assert_eq!(
 		Tree.get("editor").and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(15))
 	);
 
@@ -203,6 +235,7 @@ fn Set_And_Remove_Dotted_Value_Round_Trip() {
 
 	assert!(
 		Tree.get("workbench").is_none(),
+
 		"empty intermediate objects are pruned"
 	);
 
@@ -210,22 +243,29 @@ fn Set_And_Remove_Dotted_Value_Round_Trip() {
 
 	assert_eq!(
 		Tree.get("editor").and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(15))
 	);
 }
 
 #[test]
 fn Folder_Selection_Prefers_Most_Specific_Containing_Folder() {
+
 	let Folders = vec![
 		WorkSpaceFolderStateDTO::New(
 			url::Url::parse("file:///work").unwrap(),
+
 			"work".to_string(),
+
 			0,
 		)
 		.unwrap(),
+
 		WorkSpaceFolderStateDTO::New(
 			url::Url::parse("file:///work/pkg").unwrap(),
+
 			"pkg".to_string(),
+
 			1,
 		)
 		.unwrap(),
@@ -234,6 +274,7 @@ fn Folder_Selection_Prefers_Most_Specific_Containing_Folder() {
 	assert_eq!(
 		FolderContainingResource(
 			&Folders,
+
 			Some(&serde_json::json!({
 				"authority": "",
 				"path": "/work/pkg/src/main.rs",
@@ -242,12 +283,14 @@ fn Folder_Selection_Prefers_Most_Specific_Containing_Folder() {
 		)
 		.expect("matching folder")
 		.Index,
+
 		1
 	);
 
 	assert!(
 		FolderContainingResource(
 			&Folders,
+
 			Some(&serde_json::json!({
 				"scheme": "file",
 				"authority": "",
@@ -255,6 +298,7 @@ fn Folder_Selection_Prefers_Most_Specific_Containing_Folder() {
 			})),
 		)
 		.is_none(),
+
 		"resource outside every folder has no folder scope"
 	);
 
@@ -263,6 +307,7 @@ fn Folder_Selection_Prefers_Most_Specific_Containing_Folder() {
 
 #[test]
 fn Language_Block_Keys_Split_Multi_Identifiers() {
+
 	assert!(IsLanguageOverrideKey("[rust]"));
 
 	assert!(IsLanguageOverrideKey("[typescript][javascript]"));
@@ -273,6 +318,7 @@ fn Language_Block_Keys_Split_Multi_Identifiers() {
 
 	assert_eq!(
 		LanguageIdentifiersOfKey("[typescript][javascript]"),
+
 		vec!["typescript", "javascript"]
 	);
 
@@ -281,6 +327,7 @@ fn Language_Block_Keys_Split_Multi_Identifiers() {
 
 #[test]
 fn Language_Values_Resolve_Multi_Identifier_Blocks() {
+
 	let Layer = serde_json::json!({
 		"[javascript]": { "editor": { "fontSize": 20 } },
 		"[rust]": { "editor": { "fontSize": 14 } },
@@ -291,22 +338,27 @@ fn Language_Values_Resolve_Multi_Identifier_Blocks() {
 
 	assert_eq!(
 		LanguageValueFor(&Layer, "rust", "editor.fontSize"),
+
 		Some(Value::from(14))
 	);
 
 	assert_eq!(
 		LanguageValueFor(&Layer, "typescript", "editor.fontSize"),
+
 		Some(Value::from(16))
 	);
 
 	assert_eq!(
 		LanguageValueFor(&Layer, "javascript", "editor.tabSize"),
+
 		Some(Value::from(2))
 	);
 
 	assert_eq!(
 		LanguageValueFor(&Layer, "javascript", "editor.fontSize"),
+
 		Some(Value::from(20)),
+
 		"the single [javascript] block wins over [typescript][javascript]"
 	);
 
@@ -324,6 +376,7 @@ fn Language_Values_Resolve_Multi_Identifier_Blocks() {
 		LanguageLayerFor(&Layer, "javascript")
 			.get("editor")
 			.and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(20))
 	);
 
@@ -338,19 +391,24 @@ fn Language_Values_Resolve_Multi_Identifier_Blocks() {
 
 #[test]
 fn Apply_Settings_Write_Base_And_Language_Round_Trip() {
+
 	let mut Root = Map::new();
 
 	ApplySettingsWrite(&mut Root, "editor.fontSize", Value::from(15), None);
 
 	assert_eq!(
 		Root.get("editor").and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(15))
 	);
 
 	ApplySettingsWrite(
 		&mut Root,
+
 		"editor.fontSize",
+
 		Value::from(18),
+
 		Some("rust"),
 	);
 
@@ -358,6 +416,7 @@ fn Apply_Settings_Write_Base_And_Language_Round_Trip() {
 		Root.get("[rust]")
 			.and_then(|Entry| Entry.get("editor"))
 			.and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(18))
 	);
 
@@ -369,6 +428,7 @@ fn Apply_Settings_Write_Base_And_Language_Round_Trip() {
 	// The base value is untouched by the language removal.
 	assert_eq!(
 		Root.get("editor").and_then(|Entry| Entry.get("fontSize")),
+
 		Some(&Value::from(15))
 	);
 
@@ -379,6 +439,7 @@ fn Apply_Settings_Write_Base_And_Language_Round_Trip() {
 
 #[test]
 fn Generated_Model_Projects_CSS_Lint_And_Language_Defaults() {
+
 	let Defaults = CollectDefaultConfigurations().expect("generated defaults");
 
 	let Lookup = |Path:&str| -> Option<Value> {
@@ -393,11 +454,13 @@ fn Generated_Model_Projects_CSS_Lint_And_Language_Defaults() {
 
 	assert_eq!(
 		Lookup("css.lint.unknownProperties"),
+
 		Some(Value::from("warning"))
 	);
 
 	assert_eq!(
 		Lookup("css.lint.compatibleVendorPrefixes"),
+
 		Some(Value::from("ignore"))
 	);
 
@@ -408,7 +471,9 @@ fn Generated_Model_Projects_CSS_Lint_And_Language_Defaults() {
 	for Identifier in ["css", "scss", "less"] {
 		assert_eq!(
 			Lookup(&format!("[{Identifier}].editor.suggest.insertMode")),
+
 			Some(Value::from("replace")),
+
 			"generated configurationDefaults [{Identifier}] must seed the \
 			 language block"
 		);
@@ -416,15 +481,18 @@ fn Generated_Model_Projects_CSS_Lint_And_Language_Defaults() {
 
 	assert_eq!(
 		Lookup("workbench.editorAssociations"),
+
 		Some(serde_json::json!({
 			"*.copilotmd": "vscode.markdown.preview.editor",
 		})),
+
 		"non-language configurationDefaults rows seed the setting default"
 	);
 }
 
 #[test]
 fn Default_Tree_Projects_Every_Generated_Model_Default() {
+
 	let Defaults = CollectDefaultConfigurations().expect("generated defaults");
 
 	let Lookup = |Path:&str| -> Option<Value> {
@@ -445,8 +513,11 @@ fn Default_Tree_Projects_Every_Generated_Model_Default() {
 
 		assert_eq!(
 			Lookup(Property.Key),
+
 			Some(Expected),
+
 			"generated default for {} must reach the default tree",
+
 			Property.Key
 		);
 
@@ -455,6 +526,7 @@ fn Default_Tree_Projects_Every_Generated_Model_Default() {
 
 	assert!(
 		Property_Default_Count >= 700,
+
 		"expected the manifest defaults from the generated model, got \
 		 {Property_Default_Count}"
 	);
@@ -468,10 +540,13 @@ fn Default_Tree_Projects_Every_Generated_Model_Default() {
 		if !IsLanguageOverrideKey(Row.Key) {
 			assert_eq!(
 				Lookup(Row.Key),
+
 				Some(Row_Value),
+
 				"generated configurationDefaults {} from {} must seed the \
 				 setting default",
 				Row.Key,
+
 				Row.Extension
 			);
 
@@ -486,9 +561,13 @@ fn Default_Tree_Projects_Every_Generated_Model_Default() {
 		for (Key, Entry) in Row_Object {
 			assert_eq!(
 				Lookup(&format!("{}.{}", Row.Key, Key)),
+
 				Some(Entry.clone()),
+
 				"generated configurationDefaults {}/{} must seed the tree",
+
 				Row.Key,
+
 				Row.Extension
 			);
 		}
@@ -498,27 +577,34 @@ fn Default_Tree_Projects_Every_Generated_Model_Default() {
 
 	assert_eq!(
 		Default_Row_Count,
+
 		crate::Generated_ConfigurationModel::DEFAULT_COUNT
 	);
 
 	assert_eq!(
 		crate::Generated_ConfigurationModel::PROPERTIES.len(),
+
 		crate::Generated_ConfigurationModel::PROPERTY_COUNT
 	);
 }
 
 #[test]
 fn Extensions_Settings_Keys_Come_From_Generated_Model() {
+
 	for Key in [
 		"extensions.autoUpdate",
+
 		"extensions.autoUpdateDelay",
+
 		"extensions.autoCheckUpdates",
+
 		"extensions.ignoreRecommendations",
 	] {
 		assert!(
 			crate::Generated_ConfigurationModel::PROPERTIES
 				.iter()
 				.any(|Property| Property.Key == Key),
+
 			"generated model must own extension setting {Key}"
 		);
 	}
@@ -530,6 +616,7 @@ fn Extensions_Settings_Keys_Come_From_Generated_Model() {
 
 	assert!(
 		Extension_Count >= 17,
+
 		"generated model must carry every extensions.* setting; found \
 		 {Extension_Count}"
 	);
@@ -537,6 +624,7 @@ fn Extensions_Settings_Keys_Come_From_Generated_Model() {
 
 #[test]
 fn Default_Collection_Reads_Generated_Model_Not_Extension_Manifests() {
+
 	let Walker = include_str!("../Runtime/Defaults.rs");
 
 	assert!(Walker.contains("Generated_ConfigurationModel::PROPERTIES"));
@@ -553,6 +641,7 @@ fn Default_Collection_Reads_Generated_Model_Not_Extension_Manifests() {
 
 	assert!(
 		!Merge.contains("ScannedExtensions"),
+
 		"the startup configuration merge must not read scanned extensions"
 	);
 
@@ -571,7 +660,9 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -589,6 +680,7 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
+
 use super::{
 	Language::{
 		IsLanguageOverrideKey::Fn as IsLanguageOverrideKey,

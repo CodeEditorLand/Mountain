@@ -2,8 +2,10 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		First::Fn(Tile::Registry::Tiles::Const[0]),
+
 		Some(Layer::TileSetLayerEnum::Manual)
 	);
 
@@ -15,6 +17,7 @@ fn Fn() {
 				.expect("rpc-only surface")
 				.Surface
 		),
+
 		Some(Layer::TileSetLayerEnum::RPC)
 	);
 
@@ -26,6 +29,7 @@ fn Fn() {
 					.iter()
 					.find(|Row| {
 						!Tile::Registry::Known::Fn(Row.Body.Member.as_str())
+
 							&& !Row.Body.Member.starts_with(
 								LibraryMountain::RPC::Family::PREFIX::Const,
 							)
@@ -35,6 +39,7 @@ fn Fn() {
 					.Member
 					.as_str()
 			),
+
 			Some(Layer::TileSetLayerEnum::Override)
 		);
 
@@ -47,6 +52,7 @@ fn Fn() {
 				.iter()
 				.find(|Row| {
 					if Tile::Registry::Known::Fn(Row.Body.Member.as_str())
+
 						|| Row.Body.Member.starts_with(
 							LibraryMountain::RPC::Family::PREFIX::Const,
 						) {
@@ -59,6 +65,7 @@ fn Fn() {
 						.any(|Override_Row| {
 							Override_Row.Body.Member == Row.Body.Member
 						})
+
 					{
 						return false;
 					}
@@ -70,6 +77,7 @@ fn Fn() {
 				.Member
 				.as_str()
 		),
+
 		Some(Layer::TileSetLayerEnum::Generated)
 	);
 

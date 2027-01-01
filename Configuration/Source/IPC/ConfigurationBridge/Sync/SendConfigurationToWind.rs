@@ -1,4 +1,5 @@
 impl IPCConfigurationBridge {
+
 	/// Send configuration to Wind frontend via IPC
 	pub(in crate::IPC::ConfigurationBridge) async fn SendConfigurationToWind(
 		&self,
@@ -7,6 +8,7 @@ impl IPCConfigurationBridge {
 	) -> Result<(), String> {
 		dev_log!(
 			"config",
+
 			"[ConfigurationBridge] Sending configuration to Wind"
 		);
 

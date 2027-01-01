@@ -21,6 +21,7 @@
 
 /// The parsed `product.json` document at the application root.
 pub fn Fn() -> Option<Value> {
+
 	let Root =
 		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()?;
 
@@ -34,6 +35,7 @@ pub fn Fn() -> Option<Value> {
 
 /// The `extensionsGallery` object of the product document.
 pub fn Gallery() -> Option<Value> {
+
 	Fn()?.get("extensionsGallery").cloned()
 }
 

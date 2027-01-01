@@ -16,6 +16,7 @@
 /// Cumulative IPC performance counters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AdvancedFeaturesPerformanceStats {
+
 	/// Total messages counted as sent.
 	pub total_messages_sent:u64,
 

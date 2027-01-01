@@ -1,4 +1,5 @@
 impl IPCConfigurationBridge {
+
 	/// Handle configuration changes from Wind
 	///
 	/// # Errors
@@ -17,6 +18,7 @@ impl IPCConfigurationBridge {
 	) -> Result<(), String> {
 		dev_log!(
 			"config",
+
 			"[ConfigurationBridge] Handling Wind configuration change"
 		);
 
@@ -38,6 +40,7 @@ impl IPCConfigurationBridge {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationBridge] Wind configuration change handled"
 		);
 

@@ -13,6 +13,7 @@
 /// Typed body of one debug configuration provider registration row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProviderRegistrationFields {
+
 	/// The provider handle.
 	pub ProviderHandle:u32,
 
@@ -38,6 +39,7 @@ pub type DebugDebugConfigurationProviderRegistration = Common::Notice::Row<Debug
 
 /// Builds one debug configuration provider registration row with false capability flags.
 pub fn New(ProviderHandle:u32, SideCarIdentifier:String) -> DebugDebugConfigurationProviderRegistration {
+
 	DebugDebugConfigurationProviderRegistration::From_Body(
 		format!("DebugConfigurationProvider:{ProviderHandle}"),
 

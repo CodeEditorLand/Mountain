@@ -1,4 +1,5 @@
 impl ServerTauriIPCServer {
+
 	/// Deserialises an encrypted message, decrypts it on a fresh
 	/// `SecureMessageChannel` and dispatches it.
 	///
@@ -18,6 +19,7 @@ impl ServerTauriIPCServer {
 	) -> Result<(), String> {
 		Hosted::Boundary::Check::Fn(
 			&encrypted_data,
+
 			&Hosted::Boundary::Limit::Default(),
 		)
 		.map_err(|Error| {

@@ -1,4 +1,5 @@
 impl ServerTauriIPCServer {
+
 	/// Removes `callback` from the listeners registered for `channel` by
 	/// pointer identity, and drops the channel entry when it becomes empty.
 	///
@@ -34,7 +35,9 @@ impl ServerTauriIPCServer {
 
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Listener removed from channel: {}",
+
 			channel
 		);
 

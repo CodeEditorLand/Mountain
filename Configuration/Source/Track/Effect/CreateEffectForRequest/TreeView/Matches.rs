@@ -11,5 +11,6 @@
 
 /// Returns whether `MethodName` is a tree-view method.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Matches("TreeView", MethodName)
 }

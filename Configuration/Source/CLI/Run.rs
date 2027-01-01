@@ -52,6 +52,7 @@ pub mod Outcome;
 /// Returns a refusal string for an unsupported flag, an invalid goto spec, a
 /// non-JSON command argument, or an invalid extension-operation combination.
 pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
+
 	let Some(Verb) = Verb else {
 		return Ok(Outcome::RunOutcomeEnum::Launch(
 			Outcome::CLILaunchOutcomeRow::default(),
@@ -61,42 +62,76 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 	match Verb {
 		CLIVerbEnum::Open {
 			Folder,
+
 			Workspace,
+
 			UserDataDir,
+
 			ExtensionsDir,
+
 			ExtensionDevelopmentPath,
+
 			ExtensionDevelopmentKind,
+
 			ExtensionEnvironment,
+
 			DebugId,
+
 			ExtensionTestsPath,
+
 			Locale,
+
 			DisableExtensions,
+
 			DisableExtension,
+
 			EnableProposedAPI,
+
 			Goto,
+
 			Diff,
+
 			Merge,
+
 			Wait,
+
 			NewWindow,
+
 			ReuseWindow: _,
+
 			Command,
+
 			CommandArgument,
+
 			Remote,
+
 			Status,
+
 			Profile,
+
 			InspectExtensions,
+
 			InspectBreakExtensions,
+
 			InspectPtyHost,
+
 			InspectBreakPtyHost,
+
 			InspectAgentHost,
+
 			InspectBreakAgentHost,
+
 			InspectSharedProcess,
+
 			InspectBreakSharedProcess,
 		} => {
 			if let Some(Refused) = crate::CLI::Capability::Open(
 				NewWindow,
+
 				Remote.as_deref(),
+
 				Status,
+
 				Profile.as_deref(),
 			) {
 				return Err(Refused);
@@ -162,19 +197,25 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 
 			let InspectPtyHost = crate::CLI::InspectBinding::Parse_Process(
 				crate::CLI::InspectBinding::ProcessInspectKind::PtyHost,
+
 				InspectPtyHost.as_deref(),
+
 				InspectBreakPtyHost.as_deref(),
 			)?;
 
 			let InspectAgentHost = crate::CLI::InspectBinding::Parse_Process(
 				crate::CLI::InspectBinding::ProcessInspectKind::AgentHost,
+
 				InspectAgentHost.as_deref(),
+
 				InspectBreakAgentHost.as_deref(),
 			)?;
 
 			let InspectSharedProcess = crate::CLI::InspectBinding::Parse_Process(
 				crate::CLI::InspectBinding::ProcessInspectKind::SharedProcess,
+
 				InspectSharedProcess.as_deref(),
+
 				InspectBreakSharedProcess.as_deref(),
 			)?;
 
@@ -206,19 +247,31 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 
 		CLIVerbEnum::Extension {
 			InstallExtension,
+
 			ListExtensions,
+
 			UninstallExtension,
+
 			UpdateExtensions,
+
 			ShowVersions,
+
 			Category,
+
 			PreRelease,
+
 			Force,
+
 			UserDataDir,
+
 			ExtensionsDir,
 		} => {
 			let Actions = u8::from(!InstallExtension.is_empty())
+
 				+ u8::from(ListExtensions)
+
 				+ u8::from(!UninstallExtension.is_empty())
+
 				+ u8::from(UpdateExtensions);
 
 			if Actions != 1 {
@@ -257,6 +310,7 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 
 /// Resolves one path-shaped flag value against the current working directory.
 fn AbsolutePathValue(Raw:&str) -> std::path::PathBuf {
+
 	let Raw = Raw.trim();
 
 	let Path = std::path::PathBuf::from(Raw);

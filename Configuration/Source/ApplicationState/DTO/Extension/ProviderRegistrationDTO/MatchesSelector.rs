@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::MatchesSelector: MatchesSelector
 
 impl ExtensionProviderRegistrationDTO {
+
 	/// Checks whether this provider's selector accepts `DocumentURI` for
 	/// `LanguageIdentifier`.
 	///
@@ -27,7 +28,9 @@ impl ExtensionProviderRegistrationDTO {
 			Value::Object(_) => {
 				SelectorEntryMatches(
 					&self.Selector,
+
 					DocumentURI,
+
 					LanguageIdentifier,
 				)
 			},
@@ -38,7 +41,9 @@ impl ExtensionProviderRegistrationDTO {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{

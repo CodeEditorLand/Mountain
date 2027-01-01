@@ -84,7 +84,7 @@ cross-language development and keeps gRPC contracts type-safe.
 Data Transfer Objects in `Rust` map directly to:
 
 - **Protocol Buffer Messages** (gRPC service contracts)
-- **TypeScript Interfaces** ([Wind][Wind] 🍃 UI and workbench payloads)
+- **TypeScript Interfaces** ([`Wind`][Wind] 🍃 UI and workbench payloads)
 - **JSON** (serialization and deserialization with camelCase wire fields)
 
 Example of DTO alignment:
@@ -492,10 +492,9 @@ Rust in Mountain/Cocoon/Wind
 
 ## Further Reading 📚
 
-- [README](README.md) - [Mountain][Mountain] ⛰️ documentation index and source
-  map
-- [Architecture](Architecture.md) - System architecture and lifecycle
-- [Deep Dive](DeepDive.md) - Module-level implementation details
+- [README][README] - [Mountain][Mountain] ⛰️ documentation index and source map
+- [Architecture][Architecture] - System architecture and lifecycle
+- [Deep Dive][DeepDive] - Module-level implementation details
 - [Common Crate Documentation](https://github.com/CodeEditorLand/Common)
 - [gRPC Best Practices](https://grpc.io/docs/guides/)
 - [Protocol Buffers Style Guide](https://developers.google.com/protocol-buffers/docs/style)
@@ -511,22 +510,64 @@ Rust in Mountain/Cocoon/Wind
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/DeepDive.md
+[README]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[NamingConventions]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/NamingConventions.md
+[CommonArchitecture]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[EchoArchitecture]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/Architecture.md
+[VineArchitecture]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/Architecture.md
+[CocoonArchitecture]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/Architecture.md
+[AirArchitecture]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[MistArchitecture]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/Architecture.md
+[BuildPipeline]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[InterComponentProtocol]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/InterComponentProtocol.md
+[Shim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md

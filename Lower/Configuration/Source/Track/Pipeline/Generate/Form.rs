@@ -2,6 +2,7 @@
 
 /// One predicate as a compact Rust value expression token tree.
 pub(crate) fn Fn(Value:&Predicate) -> TokenStream {
+
 	match Value {
 		Predicate::Exact(Text) => {
 			quote! { crate::Track::Predicate::Enum::Exact(String::from(#Text)) }

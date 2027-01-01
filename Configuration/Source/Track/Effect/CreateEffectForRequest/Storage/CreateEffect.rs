@@ -40,6 +40,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Storage.Get" => {
 			effect!(run_time, {
@@ -105,7 +106,9 @@ pub fn Fn<R:Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"storage",
+
 							"warn: [Storage] Storage.GetItems failed: {:?}",
+
 							Error
 						);
 
@@ -134,6 +137,7 @@ pub fn Fn<R:Runtime>(
 				if shared && !extension_id.is_empty() {
 					WatchExtensionStorage::Watch(
 						WatchExtensionStorage::DefaultSideCarIdentifier,
+
 						&extension_id,
 					);
 				}
@@ -185,6 +189,7 @@ pub fn Fn<R:Runtime>(
 				if shared && !extension_id.is_empty() {
 					WatchExtensionStorage::Watch(
 						WatchExtensionStorage::DefaultSideCarIdentifier,
+
 						&extension_id,
 					);
 				}
@@ -252,7 +257,9 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{

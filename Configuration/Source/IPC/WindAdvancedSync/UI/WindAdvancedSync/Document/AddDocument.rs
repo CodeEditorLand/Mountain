@@ -1,5 +1,6 @@
 #[cfg(not(feature = "ReactorWindSync"))]
 impl UIWindAdvancedSync {
+
 	/// Add document for synchronization
 	pub async fn AddDocument(
 		&self,
@@ -34,6 +35,7 @@ impl UIWindAdvancedSync {
 
 #[cfg(feature = "ReactorWindSync")]
 impl UIWindAdvancedSync {
+
 	/// Add document for synchronization.
 	///
 	/// Reactor mode: sends the typed `AddDocument` command to the

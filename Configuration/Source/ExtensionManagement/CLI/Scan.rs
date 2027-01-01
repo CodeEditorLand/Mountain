@@ -18,6 +18,7 @@
 /// One installed user extension discovered on disk.
 #[derive(Debug, Clone)]
 pub struct CLIInstalledExtensionRow {
+
 	/// Canonical `publisher.name` identifier.
 	pub ID:String,
 
@@ -36,6 +37,7 @@ pub struct CLIInstalledExtensionRow {
 
 /// Discovers the installed user extensions under `Root`.
 pub fn Fn(Root:&Path) -> Vec<CLIInstalledExtensionRow> {
+
 	let mut Rows:Vec<CLIInstalledExtensionRow> = Vec::new();
 
 	let Entries = match std::fs::read_dir(Root) {
@@ -67,8 +69,11 @@ pub fn Fn(Root:&Path) -> Vec<CLIInstalledExtensionRow> {
 			Err(Error) => {
 				dev_log!(
 					"extensions",
+
 					"warn: [ExtensionCLI] skipping {} without a readable manifest: {}",
+
 					Directory.display(),
+
 					Error
 				);
 

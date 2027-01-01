@@ -9,6 +9,7 @@
 /// `KnownTypeKeys` reaches the type-key reactor.
 #[derive(Clone)]
 pub struct DecorationsDecorationsState {
+
 	/// Decoration values keyed by document URI.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	Entries:Arc<BBTreeMap<String, Value>>,
@@ -55,7 +56,9 @@ pub mod Reactor;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
+
 use serde_json::Value;
 
 use crate::dev_log;

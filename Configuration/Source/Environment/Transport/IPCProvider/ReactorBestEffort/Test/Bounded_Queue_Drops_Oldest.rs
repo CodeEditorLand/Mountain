@@ -24,6 +24,7 @@ use super::{
 
 #[tokio::test]
 async fn Overflow_Evicts_Oldest_And_Counts_Dropped() {
+
 	let transport = Arc::new(FakeTransport::new());
 
 	let proactor = proactor(&transport, config(4, 8, 2));
@@ -31,6 +32,7 @@ async fn Overflow_Evicts_Oldest_And_Counts_Dropped() {
 	for index in 0..7 {
 		assert_eq!(
 			proactor.submit(job("cocoon", &format!("method-{index}"))),
+
 			Outcome::queued(())
 		);
 	}
@@ -55,11 +57,13 @@ async fn Overflow_Evicts_Oldest_And_Counts_Dropped() {
 			.iter()
 			.map(|gap| gap.method.as_str())
 			.collect::<Vec<_>>(),
+
 		vec!["method-0", "method-1", "method-2"]
 	);
 
 	assert_eq!(
 		snapshot.last_gaps.iter().map(|gap| gap.sequence).collect::<Vec<_>>(),
+
 		vec![1, 2, 3]
 	);
 
@@ -74,6 +78,7 @@ async fn Overflow_Evicts_Oldest_And_Counts_Dropped() {
 
 	assert_eq!(
 		transport.delivered_methods(),
+
 		vec!["method-3", "method-4", "method-5", "method-6"]
 	);
 
@@ -92,6 +97,7 @@ async fn Overflow_Evicts_Oldest_And_Counts_Dropped() {
 
 #[tokio::test]
 async fn Overflow_Is_Per_Sidecar_Lane() {
+
 	let transport = Arc::new(FakeTransport::new());
 
 	let proactor = proactor(&transport, config(2, 8, 1));

@@ -2,6 +2,7 @@
 
 /// The terminal id named by argument 0.
 pub(super) fn Fn(Arguments:&[Value]) -> u64 {
+
 	Arguments.first().and_then(Value::as_u64).unwrap_or(0)
 }
 

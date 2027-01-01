@@ -39,6 +39,7 @@
 
 /// Handles one Tauri application-menu event.
 pub fn Fn(ApplicationHandle:&AppHandle, Event:&MenuEvent) {
+
 	let State = match super::State::Of(ApplicationHandle) {
 		Some(State) => State,
 
@@ -76,13 +77,16 @@ fn Relay_Recent(
 
 	Remote_Authority:Option<String>,
 ) {
+
 	if let Some(Authority) = Remote_Authority.as_deref() {
 		if !Authority.is_empty() {
 			dev_log!(
 				"menubar",
+
 				"warn: recent item `{}` names remoteAuthority `{}`; remote windows \
 				 are unavailable in this variant, opening the local URI",
 				ID,
+
 				Authority
 			);
 		}
@@ -91,13 +95,17 @@ fn Relay_Recent(
 	match ID {
 		"openRecentFile" => Relay_Command(
 			ApplicationHandle,
+
 			"_workbench.open",
+
 			json!([URI, [-1, { "preserveFocus": false }]]),
 		),
 
 		"openRecentFolder" | "openRecentWorkspace" => Relay_Command(
 			ApplicationHandle,
+
 			"vscode.openFolder",
+
 			json!([URI, { "forceReuseWindow": true }]),
 		),
 
@@ -108,12 +116,14 @@ fn Relay_Recent(
 /// Emits one `sky://command/execute` through the composed workbench relay.
 #[Rail::when("Capability/CommandRelay")]
 fn Relay_Command(ApplicationHandle:&AppHandle, ID:&str, Args:Value) {
+
 	let Relay = crate::Command::Relay::SkyCommandRelay::RelaySkyCommandRelay::New(
 		ApplicationHandle.clone(),
 	);
 
 	if let Err(Error) =
 		crate::Command::Relay::CommandRelay::RelayCommandRelay::Execute(&Relay, ID, Args)
+
 	{
 		dev_log!("menubar", "warn: menu command `{}` not relayed: {}", ID, Error);
 	}
@@ -122,9 +132,12 @@ fn Relay_Command(ApplicationHandle:&AppHandle, ID:&str, Args:Value) {
 /// Logs a click in a variant that composes no workbench command relay.
 #[Rail::unless("Capability/CommandRelay")]
 fn Relay_Command(_ApplicationHandle:&AppHandle, ID:&str, _Args:Value) {
+
 	dev_log!(
 		"menubar",
+
 		"warn: menu command `{}` not relayed: this variant composes no workbench command relay",
+
 		ID
 	);
 }
@@ -132,9 +145,12 @@ fn Relay_Command(_ApplicationHandle:&AppHandle, ID:&str, _Args:Value) {
 /// Logs the native window-tab role of one native tab row; the row's workbench
 /// command relayed right after applies the tab action.
 fn Apply_Native_Tabs_Role(ApplicationHandle:&AppHandle, Role:Native_Tabs_Role) {
+
 	dev_log!(
 		"menubar",
+
 		"[UI] [Menu] native window tab role `{}` delegated to its workbench command",
+
 		Role.AsStr()
 	);
 
@@ -146,4 +162,5 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, menu::MenuEvent};
 
 use super::State::Invocation::{MenuInvocationRow, Native_Tabs_Role};
+
 use crate::dev_log;

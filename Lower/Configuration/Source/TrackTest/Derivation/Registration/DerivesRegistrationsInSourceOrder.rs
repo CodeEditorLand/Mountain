@@ -18,6 +18,7 @@
 /// Asserts the derived registration rows are unique, realised and non-empty.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	assert!(!Model.Provider.is_empty());

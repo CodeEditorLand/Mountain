@@ -8,10 +8,14 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 
 	Body:&str,
 ) -> bool {
+
 	let mut Arguments:Vec<String> = vec![
 		String::from("--app-name"),
+
 		String::from("Land"),
+
 		String::from("--"),
+
 		Title.to_string(),
 	];
 
@@ -22,6 +26,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("notify-send")
 			.With_Arguments(Arguments),
+
 		&Hosted::Process::Cancellation::New(),
 	)
 	.is_ok_and(|Output| Output.Success)

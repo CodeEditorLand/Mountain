@@ -1,4 +1,5 @@
 impl WindServiceAdaptersWindFileService {
+
 	/// Returns the stat result for `path` as JSON.
 	///
 	/// # Errors

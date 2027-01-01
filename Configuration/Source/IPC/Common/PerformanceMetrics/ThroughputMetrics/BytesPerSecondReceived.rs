@@ -1,4 +1,5 @@
 impl PerformanceMetricsThroughputMetrics {
+
 	/// Received bytes per second since `StartTime`, or `0.0` when no time has
 	/// elapsed.
 	pub fn BytesPerSecondReceived(&self) -> f64 {

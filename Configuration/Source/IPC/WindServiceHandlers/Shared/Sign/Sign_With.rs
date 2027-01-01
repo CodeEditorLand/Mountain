@@ -3,6 +3,7 @@
 /// Signs `Value` with `Key`, returning standard base64 of the
 /// `Hosted::Digest::HMAC` HMAC-SHA256 tag.
 pub fn Fn(Key:&[u8], Value:&str) -> String {
+
 	STANDARD.encode(Hosted::Digest::HMAC::Sign(Key, Value.as_bytes()))
 }
 

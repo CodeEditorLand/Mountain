@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with an empty aggregate snapshot and spawns nothing.
 	let State = WorkspaceState::default();
@@ -48,6 +49,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetActiveDocumentURI(),
+
 			Some("file:///work/demo/src/main.rs".to_string())
 		);
 
@@ -97,9 +99,12 @@ use crate::ApplicationState::{
 };
 
 fn Folder(Name:&str, Index:usize) -> WorkSpaceFolderStateDTO {
+
 	WorkSpaceFolderStateDTO::New(
 		Url::parse(&format!("file:///work/{Name}")).expect("folder URI"),
+
 		Name.to_string(),
+
 		Index,
 	)
 	.expect("folder DTO")

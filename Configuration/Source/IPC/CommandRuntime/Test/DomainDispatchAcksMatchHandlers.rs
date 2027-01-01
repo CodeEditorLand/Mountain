@@ -2,8 +2,10 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::{Value, json};
+
 		use Store::Foundation::{
 			Discard::{Ack, Reason},
 			Vocabulary::IPC as Wire,
@@ -28,17 +30,22 @@ fn Fn() {
 
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::Domain>(WireName, &[]).await,
+
 				Some(Expected.clone()),
+
 				"{WireName} with no arguments"
 			);
 
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::Domain>(
 					WireName,
+
 					&[json!({ "payload": 1 }), json!("ignored")]
 				)
 				.await,
+
 				Some(Expected),
+
 				"{WireName} ignores positional arguments"
 			);
 		}
@@ -47,6 +54,7 @@ fn Fn() {
 		// reasons for the same typed null acknowledgement.
 		assert_eq!(
 			Ack::Fn(Reason::DiscardReasonRow::New("Configuration:Router")),
+
 			Ok(Value::Null)
 		);
 
@@ -56,6 +64,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::Domain>(Wire::Search_Clear_Cache, &[]).await,
+
 			Some(Ok(Value::Null))
 		);
 	});

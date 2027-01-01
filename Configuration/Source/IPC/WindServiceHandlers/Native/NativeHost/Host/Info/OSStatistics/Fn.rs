@@ -4,6 +4,7 @@
 ///
 /// Always returns `Ok`; a poisoned mutex is ignored.
 pub async fn Fn() -> Result<Value, String> {
+
 	let Cache = OSStatisticsCache.get_or_init(|| Mutex::new(None));
 
 	match Cache.lock() {
@@ -12,6 +13,7 @@ pub async fn Fn() -> Result<Value, String> {
 				Some((ComputedAt, Cached)) => {
 					if Hosted::Time::Now_Millis::Fn()
 						.saturating_sub(*ComputedAt)
+
 						< CacheTTL.as_millis() as u64
 					{
 						return Ok(Cached.clone());

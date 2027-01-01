@@ -40,5 +40,7 @@ pub mod General;
 pub mod Access;
 
 pub use Images::*;
+
 pub use Text::*;
+
 pub use General::*;

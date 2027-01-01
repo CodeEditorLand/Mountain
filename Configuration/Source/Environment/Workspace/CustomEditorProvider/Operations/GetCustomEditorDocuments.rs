@@ -2,6 +2,7 @@
 
 /// Returns every document state.
 pub fn Fn() -> Vec<CustomEditorDocumentState> {
+
 	WithDocuments(|Documents| {
 		Documents
 			.range_cloned::<String, _>(..)
@@ -20,9 +21,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::{
@@ -30,6 +35,7 @@ use super::super::super::{
 	State::WithDocuments::Fn as WithDocuments,
 	Types::CustomEditorDocumentState::TypesCustomEditorDocumentState as CustomEditorDocumentState,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

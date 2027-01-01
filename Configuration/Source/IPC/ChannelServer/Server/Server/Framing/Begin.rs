@@ -1,4 +1,5 @@
 impl ServerServer {
+
 	/// Consumes one raw frame and returns the next action.
 	///
 	/// # Errors
@@ -68,6 +69,7 @@ impl ServerServer {
 
 						self.Client_Responses.insert(
 							ID,
+
 							Err(Error
 								.get("message")
 								.and_then(Value::as_str)
@@ -79,6 +81,7 @@ impl ServerServer {
 					ResponseType::PromiseErrorObj::Const => {
 						self.Client_Responses.insert(
 							ID,
+
 							Err(VQL::Convert::ToJSON::Fn(&Data).to_string()),
 						);
 					},
@@ -97,4 +100,5 @@ impl ServerServer {
 }
 
 use super::*;
+
 use crate::IPC::ChannelServer::Server::Begin::ServerBegin as BeginAction;

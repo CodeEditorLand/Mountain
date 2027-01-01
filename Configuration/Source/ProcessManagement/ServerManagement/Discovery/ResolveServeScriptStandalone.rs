@@ -15,6 +15,7 @@
 ///
 /// Returns the refusal text naming every tried path.
 pub fn Fn() -> Result<PathBuf, String> {
+
 	let Candidates = Candidates::Fn(None);
 
 	Candidates.iter().find(|Path| Path.exists()).cloned().ok_or_else(|| {

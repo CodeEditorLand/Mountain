@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::WillCreateEditSessionIdentity: leaf
 
 impl MountainEnvironment {
+
 	/// Sends `ExtHostWorkspace$onWillCreateEditSessionIdentity(workspaceFolder,
 	/// token, timeout)` and records `replied`/`failed`; returns whether the
 	/// ext host acknowledged the participant event.
@@ -17,6 +18,7 @@ impl MountainEnvironment {
 
 		let Some((_, SideCar)) =
 			ProviderRegistration(&State.EditSessionIdentityProviders, Scheme)
+
 		else {
 			return false;
 		};
@@ -34,16 +36,23 @@ impl MountainEnvironment {
 
 		SetProviderState(
 			&State.EditSessionIdentityProviders,
+
 			Scheme,
+
 			"requested",
+
 			"lastRequest",
+
 			Request.clone(),
 		);
 
 		match Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
+
 			"ExtHostWorkspace$onWillCreateEditSessionIdentity".to_string(),
+
 			Request,
+
 			Timeout
 				.saturating_add(EditSessionIdentityTransportGraceMilliseconds),
 		)
@@ -52,9 +61,13 @@ impl MountainEnvironment {
 			Ok(_) => {
 				SetProviderState(
 					&State.EditSessionIdentityProviders,
+
 					Scheme,
+
 					"replied",
+
 					"lastWillCreate",
+
 					json!(true),
 				);
 
@@ -64,17 +77,23 @@ impl MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"workspaces",
+
 					"warn: [WorkspaceProvider] \
 					 ExtHostWorkspace$onWillCreateEditSessionIdentity failed for {}: {}",
 					Folder,
+
 					Error
 				);
 
 				SetProviderState(
 					&State.EditSessionIdentityProviders,
+
 					Scheme,
+
 					"failed",
+
 					"lastError",
+
 					json!(Error.to_string()),
 				);
 

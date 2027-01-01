@@ -45,6 +45,7 @@ pub(crate) fn Fn<F>(
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	let Payload:Option<Value> =
 		TreeViews.update(ViewIdentifier, |_, ViewState| {
 			match M!(StateValue |> Key("Title") |> Texted) {
@@ -71,9 +72,11 @@ where
 						Err(Error) => {
 							dev_log!(
 								"extensions",
+
 								"warn: [TreeViewProvider] persisted message for '{}' \
 								skipped: {}",
 								ViewIdentifier,
+
 								Error
 							);
 						},
@@ -91,9 +94,11 @@ where
 						Err(Error) => {
 							dev_log!(
 								"extensions",
+
 								"warn: [TreeViewProvider] persisted badge for '{}' \
 								skipped: {}",
 								ViewIdentifier,
+
 								Error
 							);
 						},
@@ -105,30 +110,35 @@ where
 
 			if let Some(CanSelectMany) =
 				StateValue.get("CanSelectMany").and_then(Value::as_bool)
+
 			{
 				ViewState.CanSelectMany = CanSelectMany;
 			}
 
 			if let Some(HasHandleDrag) =
 				StateValue.get("HasHandleDrag").and_then(Value::as_bool)
+
 			{
 				ViewState.HasHandleDrag = HasHandleDrag;
 			}
 
 			if let Some(HasHandleDrop) =
 				StateValue.get("HasHandleDrop").and_then(Value::as_bool)
+
 			{
 				ViewState.HasHandleDrop = HasHandleDrop;
 			}
 
 			if let Some(IsVisible) =
 				StateValue.get("IsVisible").and_then(Value::as_bool)
+
 			{
 				ViewState.IsVisible = IsVisible;
 			}
 
 			if let Some(Expanded) =
 				StateValue.get("ExpandedNodes").and_then(Value::as_object)
+
 			{
 				for (Handle, Flag) in Expanded {
 					if let Some(FlagValue) = Flag.as_bool() {
@@ -139,6 +149,7 @@ where
 
 			if let Some(Selected) =
 				StateValue.get("SelectedHandles").and_then(Value::as_array)
+
 			{
 				ViewState.SetSelection(
 					Selected
@@ -191,6 +202,7 @@ pub(crate) async fn Fn<F>(
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	let StateValueForUpdate = StateValue.clone();
 
 	let ViewIdentifierForUpdate = ViewIdentifier.to_string();
@@ -221,9 +233,11 @@ where
 						Err(Error) => {
 							dev_log!(
 								"extensions",
+
 								"warn: [TreeViewProvider] persisted message for '{}' \
 								skipped: {}",
 								ViewIdentifierForUpdate,
+
 								Error
 							);
 						},
@@ -241,9 +255,11 @@ where
 						Err(Error) => {
 							dev_log!(
 								"extensions",
+
 								"warn: [TreeViewProvider] persisted badge for '{}' \
 								skipped: {}",
 								ViewIdentifierForUpdate,
+
 								Error
 							);
 						},
@@ -256,6 +272,7 @@ where
 			if let Some(CanSelectMany) = StateValueForUpdate
 				.get("CanSelectMany")
 				.and_then(Value::as_bool)
+
 			{
 				ViewState.CanSelectMany = CanSelectMany;
 			}
@@ -263,6 +280,7 @@ where
 			if let Some(HasHandleDrag) = StateValueForUpdate
 				.get("HasHandleDrag")
 				.and_then(Value::as_bool)
+
 			{
 				ViewState.HasHandleDrag = HasHandleDrag;
 			}
@@ -270,12 +288,14 @@ where
 			if let Some(HasHandleDrop) = StateValueForUpdate
 				.get("HasHandleDrop")
 				.and_then(Value::as_bool)
+
 			{
 				ViewState.HasHandleDrop = HasHandleDrop;
 			}
 
 			if let Some(IsVisible) =
 				StateValueForUpdate.get("IsVisible").and_then(Value::as_bool)
+
 			{
 				ViewState.IsVisible = IsVisible;
 			}
@@ -283,6 +303,7 @@ where
 			if let Some(Expanded) = StateValueForUpdate
 				.get("ExpandedNodes")
 				.and_then(Value::as_object)
+
 			{
 				for (Handle, Flag) in Expanded {
 					if let Some(FlagValue) = Flag.as_bool() {
@@ -294,6 +315,7 @@ where
 			if let Some(Selected) = StateValueForUpdate
 				.get("SelectedHandles")
 				.and_then(Value::as_array)
+
 			{
 				ViewState.SetSelection(
 					Selected
@@ -338,10 +360,13 @@ where
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::{Value, json};
 
 #[cfg(not(feature = "ReactorSurfaceState"))]
 use super::TreeViewsState::StatePersistenceTreeViewsState as TreeViewsState;
+
 #[cfg(feature = "ReactorSurfaceState")]
 use crate::ApplicationState::State::FeatureState::Surface::TreeViews::SurfaceTreeViews as TreeViews;
+
 use crate::dev_log;

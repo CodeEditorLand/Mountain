@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Allocates the next DAP request sequence number.
 	pub fn NextDAPSequence(&self) -> u64 {
 		self.NextDAPSeq.fetch_add(1, Ordering::SeqCst)
@@ -10,6 +11,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Allocates the next DAP request sequence number.
 	pub async fn NextDAPSequence(&self) -> u64 {
 		self.Pending.NextSequence().await

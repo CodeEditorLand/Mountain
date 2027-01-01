@@ -35,6 +35,7 @@
 /// OTel telemetry service handle.
 #[derive(Clone)]
 pub struct TelemetryTelemetryService {
+
 	/// Whether the dev OTLP gate was open when this handle was constructed.
 	Enabled:bool,
 

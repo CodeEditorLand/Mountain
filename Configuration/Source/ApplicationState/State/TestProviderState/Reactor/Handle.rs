@@ -6,7 +6,9 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -14,6 +16,7 @@ use super::{
 	Snapshot::Snapshot,
 	TestProviderReactor::TestProviderReactor,
 };
+
 use crate::{
 	Environment::TestProvider::{
 		TestControllerState,
@@ -35,6 +38,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the test-provider state.
 	Snapshot:Latest<Arc<Snapshot>>,
 
@@ -48,6 +52,7 @@ pub struct Handle {
 }
 
 impl fmt::Debug for Handle {
+
 	fn fmt(&self, Formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		Formatter
 			.debug_struct("TestProviderStateHandle")
@@ -56,6 +61,7 @@ impl fmt::Debug for Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is empty test-provider state.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -262,6 +268,7 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
+
 				"warn: [TestProviderState] Test-provider reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -285,9 +292,12 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						TestProviderReactor::new(
 							Initial,
+
 							self.Snapshot.clone(),
 						),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

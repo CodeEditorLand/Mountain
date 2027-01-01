@@ -3,6 +3,7 @@
 /// `{ batch: string }` (`Contract::FrameBatch`) instead of `frame`.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ContractChannelFrame {
+
 	/// Raw VQL frame bytes.
 	pub frame:Vec<u8>,
 }
@@ -10,7 +11,9 @@ pub struct ContractChannelFrame {
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
+
 use tauri::{AppHandle, Manager};
+
 use tokio::sync::Mutex;
 
 use crate::{

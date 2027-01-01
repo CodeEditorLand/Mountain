@@ -1,4 +1,5 @@
 impl SecuritySecureMessageChannel {
+
 	/// Replaces both keys with a freshly generated pair.
 	///
 	/// # Errors

@@ -112,13 +112,16 @@
 
 #[async_trait]
 impl Window::SurfaceWindow for MountainEnvironment {
+
 	/// Returns the active text editor from the active document and tracked
 	/// editor records.
 	async fn GetActiveTextEditor(
 		&self,
 	) -> Result<
 		Option<Window::DTO::Editor::TextEditor::EditorTextEditor>,
+
 		Error_Common::ErrorCommon,
+
 	> {
 		let ActiveURI = self.ApplicationState.Workspace.GetActiveDocumentURI();
 
@@ -126,6 +129,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 			.iter()
 			.find(|Editor| Editor.IsActive)
 			.cloned()
+
 		{
 			return Ok(Some(Active));
 		}
@@ -210,6 +214,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		let ViewColumn =
 			Options.get("viewColumn").and_then(Value::as_u64).unwrap_or(1)
+
 				as u32;
 
 		let Registry =
@@ -238,6 +243,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 			crate::MainThreadWrite!(
 				Registry,
+
 				UpdateEntry(&OtherKey, move |Record| {
 					Record.insert("active".to_string(), json!(false));
 				})
@@ -247,8 +253,10 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		if !Registry.Contains(&Key) {
 			crate::MainThreadWrite!(
 				Registry,
+
 				Insert(
 					Key.clone(),
+
 					json!({
 						"id": Key,
 
@@ -268,6 +276,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			Registry,
+
 			UpdateEntry(&Key, move |Record| {
 				Record.insert("active".to_string(), json!(true));
 
@@ -292,7 +301,9 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
+
 			SkyEvent::Enum::WindowShowTextDocument.AsStr(),
+
 			json!({ "uri": URI, "viewColumn": ViewColumn }),
 		);
 
@@ -332,6 +343,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let Some(Active) =
 			self.ApplicationState.Workspace.GetActiveDocumentURI()
+
 		{
 			if let Ok(DocumentURI) = ParseURI::Fn(&Active) {
 				return Ok(Some(TabFromEditor::Fn(
@@ -394,6 +406,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		let Configured = self
 			.GetConfigurationValue(
 				Some("workbench.colorTheme".to_string()),
+
 				Overrides::DTOOverrides::default(),
 			)
 			.await?;
@@ -501,6 +514,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let (Some(Target), Some(Source)) =
 			(Stored.as_object_mut(), Options.as_object())
+
 		{
 			for (Name, Value_) in Source {
 				if !Target.contains_key(Name) {
@@ -513,6 +527,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.QuickPickSessions,
+
 			Insert(ID.to_string(), Stored)
 		);
 
@@ -561,6 +576,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let (Some(Target), Some(Source)) =
 			(Stored.as_object_mut(), Options.as_object())
+
 		{
 			for (Name, Value_) in Source {
 				if !Target.contains_key(Name) {
@@ -573,6 +589,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.InputBoxSessions,
+
 			Insert(ID.to_string(), Stored)
 		);
 
@@ -591,6 +608,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.QuickPickSessions.Get(&SessionID.to_string())
+
 		else {
 			return Err(UnknownSession::Fn("quick-pick", SessionID));
 		};
@@ -599,12 +617,14 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let (Some(Target), Some(Source)) =
 			(Updated.as_object_mut(), Options.as_object())
+
 		{
 			MergeSessionOptions::Fn(Target, Source);
 		}
 
 		crate::MainThreadWrite!(
 			State.QuickPickSessions,
+
 			Insert(SessionID.to_string(), Updated.clone())
 		);
 
@@ -627,6 +647,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.InputBoxSessions.Get(&SessionID.to_string())
+
 		else {
 			return Err(UnknownSession::Fn("input-box", SessionID));
 		};
@@ -635,12 +656,14 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let (Some(Target), Some(Source)) =
 			(Updated.as_object_mut(), Options.as_object())
+
 		{
 			MergeSessionOptions::Fn(Target, Source);
 		}
 
 		crate::MainThreadWrite!(
 			State.InputBoxSessions,
+
 			Insert(SessionID.to_string(), Updated.clone())
 		);
 
@@ -662,6 +685,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.QuickPickSessions.Get(&SessionID.to_string())
+
 		else {
 			return Err(UnknownSession::Fn("quick-pick", SessionID));
 		};
@@ -674,6 +698,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.QuickPickSessions,
+
 			Insert(SessionID.to_string(), Updated.clone())
 		);
 
@@ -696,6 +721,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.QuickPickSessions.Get(&SessionID.to_string())
+
 		else {
 			return Err(UnknownSession::Fn("quick-pick", SessionID));
 		};
@@ -708,6 +734,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.QuickPickSessions,
+
 			Insert(SessionID.to_string(), Updated.clone())
 		);
 
@@ -731,6 +758,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.QuickPickSessions.Get(&SessionID.to_string())
+
 		else {
 			return Err(UnknownSession::Fn("quick-pick", SessionID));
 		};
@@ -740,17 +768,20 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		if let Some(Object) = Updated.as_object_mut() {
 			Object.insert(
 				"validationMessage".to_string(),
+
 				Message.clone().map(Value::String).unwrap_or(Value::Null),
 			);
 
 			Object.insert(
 				"severity".to_string(),
+
 				Severity.map(|Each| json!(Each)).unwrap_or(Value::Null),
 			);
 		}
 
 		crate::MainThreadWrite!(
 			State.QuickPickSessions,
+
 			Insert(SessionID.to_string(), Updated.clone())
 		);
 
@@ -773,6 +804,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Some(Current) = State.InputBoxSessions.Get(&SessionID.to_string())
+
 		else {
 			return Err(UnknownSession::Fn("input-box", SessionID));
 		};
@@ -791,6 +823,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 				Some((Message, Severity)) => {
 					Object.insert(
 						"validationMessage".to_string(),
+
 						json!(Message),
 					);
 
@@ -807,6 +840,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.InputBoxSessions,
+
 			Insert(SessionID.to_string(), Updated.clone())
 		);
 
@@ -829,6 +863,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let Some(Current) =
 			State.QuickPickSessions.Get(&SessionID.to_string())
+
 		{
 			let mut Updated = Current.clone();
 
@@ -838,6 +873,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 			crate::MainThreadWrite!(
 				State.QuickPickSessions,
+
 				Insert(SessionID.to_string(), Updated.clone())
 			);
 
@@ -848,6 +884,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let Some(Current) =
 			State.InputBoxSessions.Get(&SessionID.to_string())
+
 		{
 			let mut Updated = Current.clone();
 
@@ -857,6 +894,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 			crate::MainThreadWrite!(
 				State.InputBoxSessions,
+
 				Insert(SessionID.to_string(), Updated.clone())
 			);
 
@@ -878,6 +916,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let Some(Current) =
 			State.QuickPickSessions.Get(&SessionID.to_string())
+
 		{
 			let mut Updated = Current.clone();
 
@@ -887,6 +926,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 			crate::MainThreadWrite!(
 				State.QuickPickSessions,
+
 				Insert(SessionID.to_string(), Updated.clone())
 			);
 
@@ -897,6 +937,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let Some(Current) =
 			State.InputBoxSessions.Get(&SessionID.to_string())
+
 		{
 			let mut Updated = Current.clone();
 
@@ -906,6 +947,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 			crate::MainThreadWrite!(
 				State.InputBoxSessions,
+
 				Insert(SessionID.to_string(), Updated.clone())
 			);
 
@@ -928,6 +970,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let Some(Removed) = crate::MainThreadWrite!(
 			State.QuickPickSessions,
+
 			Remove(&SessionID.to_string())
 		) {
 			EmitQuickPickHide::Fn(self, SessionID, &Removed, true);
@@ -937,6 +980,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		if let Some(Removed) = crate::MainThreadWrite!(
 			State.InputBoxSessions,
+
 			Remove(&SessionID.to_string())
 		) {
 			EmitInputBoxHide::Fn(self, SessionID, &Removed, true);
@@ -952,7 +996,9 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		SessionID:u32,
 	) -> Result<
 		Option<Window::DTO::Session::QuickPickSession::SessionQuickPickSession>,
+
 		Error_Common::ErrorCommon,
+
 	> {
 		Ok((&self.ApplicationState.Feature.MainThread.Services)
 			.QuickPickSessions
@@ -967,7 +1013,9 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		SessionID:u32,
 	) -> Result<
 		Option<Window::DTO::Session::InputBoxSession::SessionInputBoxSession>,
+
 		Error_Common::ErrorCommon,
+
 	> {
 		Ok((&self.ApplicationState.Feature.MainThread.Services)
 			.InputBoxSessions
@@ -981,7 +1029,9 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		&self,
 	) -> Result<
 		Option<Window::DTO::Session::BrowserTab::SessionBrowserTab>,
+
 		Error_Common::ErrorCommon,
+
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -1039,6 +1089,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		let ID = format!(
 			"browser-tab-{}",
+
 			crate::MainThreadNext!(State.NextBrowserTabID)
 		);
 
@@ -1047,6 +1098,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		for Key in State.BrowserTabs.Keys() {
 			crate::MainThreadWrite!(
 				State.BrowserTabs,
+
 				UpdateEntry(&Key, |Tab| {
 					Tab.insert("active".to_string(), json!(false));
 				})
@@ -1137,6 +1189,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		let Some(Removed) =
 			crate::MainThreadWrite!(State.BrowserTabs, Remove(&BrowserID))
+
 		else {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
 				ArgumentName:"BrowserID".to_string(),
@@ -1149,6 +1202,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 			if let Some(Next) = State.BrowserTabs.Keys().into_iter().next() {
 				crate::MainThreadWrite!(
 					State.BrowserTabs,
+
 					UpdateEntry(&Next, |Tab| {
 						Tab.insert("active".to_string(), json!(true));
 					})
@@ -1198,6 +1252,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeActiveTextEditor",
+
 			ListenerHandle,
 		);
 
@@ -1212,6 +1267,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeVisibleTextEditors",
+
 			ListenerHandle,
 		);
 
@@ -1226,6 +1282,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeTextEditorSelection",
+
 			ListenerHandle,
 		);
 
@@ -1240,6 +1297,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeTextEditorVisibleRanges",
+
 			ListenerHandle,
 		);
 
@@ -1254,6 +1312,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeTextEditorOptions",
+
 			ListenerHandle,
 		);
 
@@ -1268,6 +1327,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeTextEditorViewColumn",
+
 			ListenerHandle,
 		);
 
@@ -1282,6 +1342,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeWindowState",
+
 			ListenerHandle,
 		);
 
@@ -1296,6 +1357,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeActiveColorTheme",
+
 			ListenerHandle,
 		);
 
@@ -1310,6 +1372,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.tabGroups.onDidChangeTabs",
+
 			ListenerHandle,
 		);
 
@@ -1324,6 +1387,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.tabGroups.onDidChangeTabGroups",
+
 			ListenerHandle,
 		);
 
@@ -1338,6 +1402,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeActiveTerminal",
+
 			ListenerHandle,
 		);
 
@@ -1352,6 +1417,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidOpenTerminal",
+
 			ListenerHandle,
 		);
 
@@ -1366,6 +1432,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidCloseTerminal",
+
 			ListenerHandle,
 		);
 
@@ -1380,6 +1447,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeTerminalState",
+
 			ListenerHandle,
 		);
 
@@ -1398,6 +1466,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 				.or_else(|| Active.get("resource"))
 				.or_else(|| Active.get("sessionResource"))
 				.cloned()
+
 			{
 				if let Some(Text) = URIText::Fn(&Resource) {
 					if let Ok(Parsed) = Url::parse(&Text) {
@@ -1409,6 +1478,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 					.get("sessionResource")
 					.or_else(|| Resource.get("resource"))
 					.and_then(URIText::Fn)
+
 				{
 					if let Ok(Parsed) = Url::parse(&Text) {
 						return Ok(Some(Parsed));
@@ -1427,6 +1497,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 				.or_else(|| Session.get("isActive"))
 				.and_then(Value::as_bool)
 				.unwrap_or(false)
+
 			{
 				continue;
 			}
@@ -1454,6 +1525,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeActiveChatPanelSessionResource",
+
 			ListenerHandle,
 		);
 
@@ -1465,7 +1537,9 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		&self,
 	) -> Result<
 		Vec<Window::DTO::Link::LinkPresentationRule::LinkLinkPresentationRule>,
+
 		Error_Common::ErrorCommon,
+
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -1473,6 +1547,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		for Key in State.LinkPresentationProviders.Keys() {
 			let Some(Provider) = State.LinkPresentationProviders.Get(&Key)
+
 			else {
 				continue;
 			};
@@ -1512,6 +1587,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"window.onDidChangeLinkPresentationRules",
+
 			ListenerHandle,
 		);
 
@@ -1532,6 +1608,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 			|| State.LinkPresentationProviders.Values().iter().any(
 				|Provider| {
 					Provider.get("id").and_then(Value::as_str)
+
 						== Some(ProviderID.as_str())
 				},
 			)) {
@@ -1540,6 +1617,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 				Reason:format!(
 					"Unknown link-presentation provider '{}'",
+
 					ProviderID
 				),
 			});
@@ -1549,8 +1627,10 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.LinkPresentationWatchers,
+
 			Insert(
 				WatcherID.to_string(),
+
 				json!({
 					"createdAt": NowMillis::Fn(),
 
@@ -1590,8 +1670,10 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.Services)
 				.LinkPresentationProviders,
+
 			Insert(
 				ProviderID.clone(),
+
 				json!({
 					"handle": ProviderHandle,
 
@@ -1620,6 +1702,7 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		{
 			if let Some(Window_) =
 				self.ApplicationHandle.get_webview_window("main")
+
 			{
 				if let Ok(Handle) = Window_.hwnd() {
 					return Ok(Some(
@@ -1661,8 +1744,10 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.Services)
 				.ProfileContentHandlers,
+
 			Insert(
 				HandlerID.clone(),
+
 				json!({
 					"description": Value::Null,
 
@@ -1709,8 +1794,10 @@ impl Window::SurfaceWindow for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.Services).ShareProviders,
+
 			Insert(
 				ProviderHandle.to_string(),
+
 				json!({
 					"handle": ProviderHandle,
 
@@ -1738,7 +1825,9 @@ impl Window::SurfaceWindow for MountainEnvironment {
 		&self,
 	) -> Result<
 		Vec<Window::DTO::Share::ShareProvider::ShareShareProvider>,
+
 		Error_Common::ErrorCommon,
+
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -1794,13 +1883,21 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
+
 pub use Session::*;
+
 pub use Editor::*;
+
 pub use QuickPick::*;
+
 pub use Convert::*;
 
 use super::super::MountainEnvironment::{

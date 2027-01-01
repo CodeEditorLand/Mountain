@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorLifecycle"))]
 impl RuntimeLifecyclePhaseRow {
+
 	/// Advance the lifecycle phase. Only advances forward - never backwards.
 	pub fn SetPhase(&self, NewPhase:Phase) {
 		let mut Guard = self.CurrentPhase.lock();
@@ -9,7 +10,9 @@ impl RuntimeLifecyclePhaseRow {
 		if NewPhase > *Guard {
 			dev_log!(
 				"lifecycle",
+
 				"[LifecyclePhaseState] Phase advanced: {} → {}",
+
 				*Guard,
 				NewPhase
 			);
@@ -24,6 +27,7 @@ impl RuntimeLifecyclePhaseRow {
 
 #[cfg(feature = "ReactorLifecycle")]
 impl RuntimeLifecyclePhaseRow {
+
 	/// Advance the lifecycle phase through the owning reactor. Only advances
 	/// forward - never backwards.
 	///
@@ -42,7 +46,9 @@ impl RuntimeLifecyclePhaseRow {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
+
 use tokio::sync::Notify;
+
 use Common::IPC::SkyEvent;
 
 use crate::{

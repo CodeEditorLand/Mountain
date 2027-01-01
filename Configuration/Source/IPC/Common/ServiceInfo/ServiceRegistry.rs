@@ -52,6 +52,7 @@ mod Test;
 /// Registered services keyed by name plus the discovery schedule.
 #[derive(Clone)]
 pub struct ServiceInfoServiceRegistryRow {
+
 	/// Services keyed by `ServiceInfo::ServiceInfoServiceInfo::Name`.
 	pub Services:BBTreeMap<String, ServiceInfo::ServiceInfoServiceInfo>,
 
@@ -66,6 +67,7 @@ pub struct ServiceInfoServiceRegistryRow {
 }
 
 impl std::fmt::Debug for ServiceInfoServiceRegistryRow {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")

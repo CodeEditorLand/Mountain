@@ -2,6 +2,7 @@
 
 /// Returns the resource-dir path for a named integration script.
 pub(crate) fn Fn(AppHandle:&AppHandle, Name:&str) -> Option<PathBuf> {
+
 	let Base = AppHandle.path().resource_dir().ok()?;
 
 	let Candidate = Base.join("scripts/shell-integration").join(Name);
@@ -11,7 +12,9 @@ pub(crate) fn Fn(AppHandle:&AppHandle, Name:&str) -> Option<PathBuf> {
 	} else {
 		dev_log!(
 			"terminal",
+
 			"[ShellIntegration] script not found at {} (bundled .app only)",
+
 			Candidate.display()
 		);
 
@@ -22,6 +25,7 @@ pub(crate) fn Fn(AppHandle:&AppHandle, Name:&str) -> Option<PathBuf> {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;

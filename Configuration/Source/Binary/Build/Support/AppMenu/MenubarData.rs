@@ -32,6 +32,7 @@
 /// The whole menubar template one renderer sends per update.
 #[derive(Clone, Debug, Default)]
 pub struct MenubarData {
+
 	/// Top-level menu id (`File`, `Edit`, ...) to its menu rows.
 	pub Menus:BBTreeMap<String, MenubarMenu>,
 
@@ -42,6 +43,7 @@ pub struct MenubarData {
 /// One menu's item rows, in render order.
 #[derive(Clone, Debug, Default)]
 pub struct MenubarMenu {
+
 	/// The menu's items in order.
 	pub Items:Vec<MenubarItem>,
 }
@@ -49,6 +51,7 @@ pub struct MenubarMenu {
 /// One item of a menubar menu (upstream `MenubarMenuItem`).
 #[derive(Clone, Debug)]
 pub enum MenubarItem {
+
 	/// A command action (`IMenubarMenuItemAction`).
 	Action {
 		/// The command id (`workbench.action...`).
@@ -101,6 +104,7 @@ pub enum MenubarItem {
 /// One keybinding row (upstream `IMenubarKeybinding`).
 #[derive(Clone, Debug)]
 pub struct MenubarKeybinding {
+
 	/// Electron menu accelerator or display label.
 	pub Label:String,
 
@@ -127,4 +131,5 @@ pub mod Label;
 pub mod Value;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;

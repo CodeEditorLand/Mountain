@@ -1,4 +1,5 @@
 impl UIWindAdvancedSync {
+
 	/// Synchronize UI state
 	pub(in crate::IPC::WindAdvancedSync) async fn SynchronizeUIState(&self) {
 		let mut interval = interval(Duration::from_secs(1));
@@ -8,6 +9,7 @@ impl UIWindAdvancedSync {
 
 			dev_log!(
 				"ipc-verbose",
+
 				"[WindAdvancedSync] Synchronizing UI state"
 			);
 
@@ -19,6 +21,7 @@ impl UIWindAdvancedSync {
 				Err(e) => {
 					dev_log!(
 						"ipc",
+
 						"error: [WindAdvancedSync] Failed to update UI state: \
 						 {}",
 						e

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use Reactor::Capability::{Capability, Plan, Route};
 
@@ -29,7 +30,9 @@ use crate::IPC::CommandDescriptor::All::File as All;
 		// existing handler byte for byte.
 		let Native = Dispatch::TryWithPlan::Fn::<Slice::File>(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 			&Arguments,
+
 			FullPlan,
 		)
 		.await
@@ -53,6 +56,7 @@ use crate::IPC::CommandDescriptor::All::File as All;
 
 			assert_eq!(
 				Plan.resolve(Descriptor.capability),
+
 				Some(Route::Legacy)
 			);
 
@@ -72,6 +76,7 @@ use crate::IPC::CommandDescriptor::All::File as All;
 
 			assert_eq!(
 				Coverage.missing_capabilities,
+
 				vec![Descriptor.capability]
 			);
 
@@ -80,16 +85,22 @@ use crate::IPC::CommandDescriptor::All::File as All;
 			// dispatcher receives the wire unchanged.
 			assert_eq!(
 				Dispatch::TryWithPlan::Fn::<Slice::File>(Descriptor.wire, &[], &Plan).await,
+
 				None,
+
 				"{} must fall through to the legacy dispatcher",
+
 				Descriptor.wire
 			);
 
 			assert_eq!(
 				Dispatch::TryWithPlan::Fn::<Slice::File>(Descriptor.wire, &Arguments, &Plan)
 					.await,
+
 				None,
+
 				"{} must fall through with valid arguments",
+
 				Descriptor.wire
 			);
 
@@ -113,17 +124,22 @@ use crate::IPC::CommandDescriptor::All::File as All;
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::File>(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 				&Arguments,
+
 				&Plan::assemble(&CommandPlan::Requirements::Fn::<Slice::File>(), &WithoutRead),
 			)
 			.await,
+
 			None
 		);
 
 		let StillNative:Option<Result<Value, String>> =
 			Dispatch::TryWithPlan::Fn::<Slice::File>(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 				&Arguments,
+
 				FullPlan,
 			)
 			.await;
@@ -134,11 +150,13 @@ use crate::IPC::CommandDescriptor::All::File as All;
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 				&Arguments,
 			)
 			.await
 			.unwrap()
 			.unwrap(),
+
 			Legacy
 		);
 

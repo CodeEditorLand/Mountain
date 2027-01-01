@@ -18,6 +18,7 @@ use super::Source::Source;
 /// One generated fact row turned into a catalog coverage case.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Case {
+
 	/// Exact canonical endpoint name from the generated row.
 	pub endpoint:&'static str,
 
@@ -26,6 +27,7 @@ pub struct Case {
 }
 
 impl Case {
+
 	/// Build a case for one generated row.
 	pub const fn new(endpoint:&'static str, sources:Source) -> Self {
 		Self { endpoint, sources }

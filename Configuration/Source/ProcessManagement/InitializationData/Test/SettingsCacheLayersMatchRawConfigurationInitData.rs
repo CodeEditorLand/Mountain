@@ -15,6 +15,7 @@
 /// configuration init payload as raw settings values.
 #[test]
 fn SettingsCacheLayersMatchRawConfigurationInitData() {
+
 	let Merged = json!({
 		"[rust]": { "editor.tabSize": 2 },
 		"editor.fontSize": 14,
@@ -55,13 +56,17 @@ fn SettingsCacheLayersMatchRawConfigurationInitData() {
 
 	let Cached = BuildConfigurationInitData::Fn(
 		&NormalizeLayer(&Merged),
+
 		&NormalizeLayer(&User),
+
 		&NormalizeLayer(&Workspace),
+
 		&CachedFolders,
 	);
 
 	assert_eq!(
 		Raw, Cached,
+
 		"cached normalized layers must produce the same init payload as raw \
 		 layers"
 	);
@@ -72,11 +77,13 @@ fn SettingsCacheLayersMatchRawConfigurationInitData() {
 
 	assert_eq!(
 		Raw["userLocal"]["contents"]["files"]["exclude"]["**/*.js"],
+
 		json!(true)
 	);
 
 	assert_eq!(
 		Raw["userLocal"]["contents"]["[rust]"]["editor"]["tabSize"],
+
 		json!(4)
 	);
 
@@ -87,11 +94,13 @@ fn SettingsCacheLayersMatchRawConfigurationInitData() {
 	assert_eq!(
 		Raw["folders"][0][1]["contents"]["[typescript][javascript]"]["editor"]
 			["fontSize"],
+
 		json!(16)
 	);
 
 	assert!(
 		Raw["userLocal"]["contents"].get("editor.fontSize").is_none(),
+
 		"dotted keys must not survive into the ConfigurationModel contents"
 	);
 }
@@ -99,12 +108,16 @@ fn SettingsCacheLayersMatchRawConfigurationInitData() {
 /// Non-object settings layers still normalize to the empty model.
 #[test]
 fn NonObjectSettingsLayersYieldEmptyModels() {
+
 	let Empty = json!({ "contents": {}, "keys": [], "overrides": [] });
 
 	let Data = BuildConfigurationInitData::Fn(
 		&Value::Null,
+
 		&json!("not-an-object"),
+
 		&json!([1, 2]),
+
 		&[(json!({ "path": "/work", "scheme": "file" }), json!(false))],
 	);
 
@@ -119,6 +132,7 @@ fn NonObjectSettingsLayersYieldEmptyModels() {
 
 /// Mirrors the cache owner's object filter and normalization of one layer.
 fn NormalizeLayer(Raw:&Value) -> Value {
+
 	match Raw.as_object() {
 		Some(Object) => Value::Object(NormalizeSettingsTree(Object)),
 

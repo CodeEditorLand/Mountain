@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -24,6 +25,7 @@ fn Fn() {
 				State
 					.AddOrUpdate(
 						Identifier.clone(),
+
 						Extension(&Identifier, &format!("Extension {Index}")),
 					)
 					.await;
@@ -32,6 +34,7 @@ fn Fn() {
 				// writer immediately observes its own update.
 				assert_eq!(
 					State.Get(&Identifier).map(|Extension| Extension.Name),
+
 					Some(format!("Extension {Index}"))
 				);
 			}));
@@ -52,7 +55,9 @@ fn Fn() {
 
 			assert_eq!(
 				All.get(&Identifier).map(|Extension| Extension.Name.clone()),
+
 				Some(format!("Extension {Index}")),
+
 				"missing {Identifier}"
 			);
 		}
@@ -79,7 +84,9 @@ fn Fn() {
 		for Index in 0..32u32 {
 			assert_eq!(
 				State.Contains(&format!("acme.ext-{Index}")),
+
 				Index % 2 == 1,
+
 				"unexpected presence for acme.ext-{Index}"
 			);
 		}
@@ -95,6 +102,7 @@ fn Fn() {
 				State
 					.AddOrUpdate(
 						"acme.shared".to_string(),
+
 						Extension("acme.shared", &format!("Shared {Index}")),
 					)
 					.await;
@@ -109,7 +117,9 @@ fn Fn() {
 
 		assert!(
 			(0..16).any(|Index| Shared.Name == format!("Shared {Index}")),
+
 			"unexpected shared name {}",
+
 			Shared.Name
 		);
 
@@ -124,6 +134,7 @@ fn Fn() {
 
 			Map.insert(
 				"acme.only-a".to_string(),
+
 				Extension("acme.only-a", "Only A"),
 			);
 
@@ -135,6 +146,7 @@ fn Fn() {
 
 			Map.insert(
 				"acme.only-b".to_string(),
+
 				Extension("acme.only-b", "Only B"),
 			);
 
@@ -152,6 +164,7 @@ fn Fn() {
 		assert!(
 			FinalKeys == vec!["acme.only-a".to_string()]
 				|| FinalKeys == vec!["acme.only-b".to_string()],
+
 			"SetAll results merged: {FinalKeys:?}"
 		);
 
@@ -167,10 +180,14 @@ use crate::ApplicationState::{
 };
 
 fn Extension(Identifier:&str, Name:&str) -> ExtensionDescriptionStateDTO {
+
 	ExtensionDescriptionStateDTO::CreateMinimal(
 		json!({ "value": Identifier }),
+
 		Name.to_string(),
+
 		"1.0.0".to_string(),
+
 		"acme".to_string(),
 	)
 	.expect("minimal extension")

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::GetCommands: GetCommands
 
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Gets all registered commands.
 	pub fn GetCommands(&self) -> BBTreeMap<String, CommandHandler<Wry>> {
 		self.WithCommands(|commands| {
@@ -15,7 +16,9 @@ use std::{path::PathBuf, sync::{
 	}};
 
 use bbtree::unsync::BBTreeMap;
+
 use parking_lot::Mutex;
+
 use tauri::Wry;
 
 use crate::{

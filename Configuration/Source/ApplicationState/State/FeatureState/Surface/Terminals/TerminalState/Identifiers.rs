@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Identifiers: Identifiers
 
 impl TerminalsTerminalState {
+
 	/// Returns every active terminal identifier in ascending id order.
 	///
 	/// Synchronous in both modes: default mode scans the locked map; reactor

@@ -11,6 +11,7 @@ pub(crate) async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	Compositional::Lookup! {
 		Match: command,
 

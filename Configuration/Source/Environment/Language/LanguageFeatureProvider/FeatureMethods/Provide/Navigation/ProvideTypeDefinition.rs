@@ -37,12 +37,17 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::DTOPosition,
 ) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
+
 	let Some(response) = super::super::super::super::Forward::Request::Fn(
 		Environment,
+
 		ProviderType::DTOProviderType::TypeDefinition,
+
 		&document_uri,
+
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 			super::super::super::super::Wire::Position::Fn(&position_dto),
 		],
 	)
@@ -66,5 +71,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Location, Position, ProviderType},
 };
+
 use serde_json::json;
+
 use url::Url;

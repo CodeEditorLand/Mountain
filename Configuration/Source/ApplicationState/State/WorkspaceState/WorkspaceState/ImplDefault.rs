@@ -2,12 +2,14 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl Default for WorkspaceStateWorkspaceStateRow {
+
 	/// Creates empty workspace state: no folders, no configuration path,
 	/// untrusted, default window state (focused/active until the live window
 	/// is read) and no active document.
 	fn default() -> Self {
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Initializing default workspace state..."
 		);
 
@@ -32,9 +34,11 @@ impl Default for WorkspaceStateWorkspaceStateRow {
 /// runtime; the actor starts lazily on the first async write.
 #[cfg(feature = "ReactorWorkspaceState")]
 impl Default for WorkspaceStateWorkspaceStateRow {
+
 	fn default() -> Self {
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Initializing default workspace state..."
 		);
 
@@ -65,6 +69,7 @@ use crate::{
 	},
 	dev_log,
 };
+
 #[cfg(feature = "ReactorWorkspaceState")]
 use crate::{
 	ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,

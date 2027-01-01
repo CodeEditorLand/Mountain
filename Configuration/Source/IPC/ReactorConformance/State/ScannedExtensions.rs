@@ -24,6 +24,7 @@ use super::Unsupported;
 
 /// Builds the `ScannedExtensions` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorExtensionState")]
 	{
 		use std::{ops::ControlFlow, sync::Arc};
@@ -40,6 +41,7 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Family = "ScannedExtensions";
@@ -59,8 +61,11 @@ pub fn Fn() -> Suite {
 		let Extension = |Identifier:&str, Name:&str| {
 			ExtensionDescriptionStateDTO::CreateMinimal(
 				json!({ "value": Identifier }),
+
 				Name.to_string(),
+
 				"1.0.0".to_string(),
+
 				"acme".to_string(),
 			)
 			.expect("minimal extension")
@@ -68,12 +73,17 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::ScannedExtensions",
+
 			Family,
+
 			vec![
 				Verify(
 					"default-is-empty-and-reads-are-side-effect-free",
+
 					Read,
+
 					Family,
+
 					|| {
 						let State = ScannedExtensions::default();
 
@@ -99,6 +109,7 @@ pub fn Fn() -> Suite {
 							State
 								.ScannedExtensions
 								.read("scanned.default.missing", |_, _| ()),
+
 							None
 						);
 
@@ -108,6 +119,7 @@ pub fn Fn() -> Suite {
 								.scan::<String, ()>(.., |_, _| {
 									ControlFlow::Continue(())
 								}),
+
 							None
 						);
 
@@ -116,6 +128,7 @@ pub fn Fn() -> Suite {
 								.ScannedExtensions
 								.range_cloned::<String, _>(..)
 								.count(),
+
 							0
 						);
 
@@ -134,10 +147,14 @@ pub fn Fn() -> Suite {
 						assert_eq!(Constructed.len(), 0);
 					},
 				),
+
 				Verify(
 					"add-update-and-ordered-reads",
+
 					AddOrUpdate,
+
 					Family,
+
 					|| {
 						let State = ScannedExtensions::default();
 
@@ -145,6 +162,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"scanned.order.b".to_string(),
+
 									Extension("scanned.order.b", "Bee"),
 								)
 								.await;
@@ -152,6 +170,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"scanned.order.a".to_string(),
+
 									Extension("scanned.order.a", "Aye"),
 								)
 								.await;
@@ -159,6 +178,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"scanned.order.c".to_string(),
+
 									Extension("scanned.order.c", "Cee"),
 								)
 								.await;
@@ -177,6 +197,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("scanned.order.a")
 									.map(|Extension| Extension.Name),
+
 								Some("Aye".to_string())
 							);
 
@@ -197,6 +218,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("scanned.order.a")
 									.map(|Extension| Extension.Name),
+
 								Some("Aye".to_string())
 							);
 
@@ -210,9 +232,12 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Keys,
+
 								vec![
 									"scanned.order.a".to_string(),
+
 									"scanned.order.b".to_string(),
+
 									"scanned.order.c".to_string()
 								]
 							);
@@ -220,15 +245,19 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								State.ScannedExtensions.read(
 									"scanned.order.b",
+
 									|Identifier, Extension| {
 										(
 											Identifier.clone(),
+
 											Extension.Name.clone(),
 										)
 									}
 								),
+
 								Some((
 									"scanned.order.b".to_string(),
+
 									"Bee".to_string()
 								))
 							);
@@ -237,6 +266,7 @@ pub fn Fn() -> Suite {
 								State
 									.ScannedExtensions
 									.read("scanned.order.missing", |_, _| ()),
+
 								None
 							);
 
@@ -260,8 +290,10 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Visited,
+
 								vec![
 									"scanned.order.a".to_string(),
+
 									"scanned.order.b".to_string()
 								]
 							);
@@ -272,6 +304,7 @@ pub fn Fn() -> Suite {
 									.scan::<String, ()>(.., |_, _| {
 										ControlFlow::Continue(())
 									}),
+
 								None
 							);
 
@@ -280,6 +313,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"scanned.order.a".to_string(),
+
 									Extension("scanned.order.a", "Updated"),
 								)
 								.await;
@@ -290,6 +324,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("scanned.order.a")
 									.map(|Extension| Extension.Name),
+
 								Some("Updated".to_string())
 							);
 
@@ -303,6 +338,7 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify("remove-drops-only-target", Remove, Family, || {
 					let State = ScannedExtensions::default();
 
@@ -310,6 +346,7 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"scanned.remove.a".to_string(),
+
 								Extension("scanned.remove.a", "Aye"),
 							)
 							.await;
@@ -317,6 +354,7 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"scanned.remove.b".to_string(),
+
 								Extension("scanned.remove.b", "Bee"),
 							)
 							.await;
@@ -352,6 +390,7 @@ pub fn Fn() -> Suite {
 						assert!(State.ScannedExtensions.is_empty());
 					});
 				}),
+
 				Verify("clear-drops-every-entry", Clear, Family, || {
 					let State = ScannedExtensions::default();
 
@@ -369,6 +408,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									Identifier.to_string(),
+
 									Extension(Identifier, Identifier),
 								)
 								.await;
@@ -398,6 +438,7 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"scanned.clear.after".to_string(),
+
 								Extension("scanned.clear.after", "After"),
 							)
 							.await;
@@ -408,10 +449,12 @@ pub fn Fn() -> Suite {
 							State
 								.Get("scanned.clear.after")
 								.map(|Extension| Extension.Name),
+
 							Some("After".to_string())
 						);
 					});
 				}),
+
 				Verify("set-all-replaces-whole-table", SetAll, Family, || {
 					let State = ScannedExtensions::default();
 
@@ -419,6 +462,7 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"scanned.setall.old".to_string(),
+
 								Extension("scanned.setall.old", "Old"),
 							)
 							.await;
@@ -430,16 +474,19 @@ pub fn Fn() -> Suite {
 
 						Replacement.insert(
 							"scanned.setall.z".to_string(),
+
 							Extension("scanned.setall.z", "Zee"),
 						);
 
 						Replacement.insert(
 							"scanned.setall.x".to_string(),
+
 							Extension("scanned.setall.x", "Ex"),
 						);
 
 						Replacement.insert(
 							"scanned.setall.y".to_string(),
+
 							Extension("scanned.setall.y", "Why"),
 						);
 
@@ -462,6 +509,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get(Identifier)
 									.map(|Extension| Extension.Name),
+
 								Some(Name.to_string())
 							);
 						}
@@ -474,9 +522,12 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							Keys,
+
 							vec![
 								"scanned.setall.x".to_string(),
+
 								"scanned.setall.y".to_string(),
+
 								"scanned.setall.z".to_string()
 							]
 						);
@@ -500,10 +551,14 @@ pub fn Fn() -> Suite {
 						assert!(After_Empty.is_empty());
 					});
 				}),
+
 				Verify(
 					"snapshots-are-immutable-copy-on-write",
+
 					Snapshot,
+
 					Family,
+
 					|| {
 						let State = ScannedExtensions::default();
 
@@ -517,6 +572,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"scanned.snapshot.a".to_string(),
+
 									Extension("scanned.snapshot.a", "Aye"),
 								)
 								.await;
@@ -529,12 +585,14 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								Empty.is_empty(),
+
 								"published snapshot must stay immutable"
 							);
 
 							State
 								.AddOrUpdate(
 									"scanned.snapshot.b".to_string(),
+
 									Extension("scanned.snapshot.b", "Bee"),
 								)
 								.await;
@@ -545,7 +603,9 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								After_A.len(),
+
 								1,
+
 								"published snapshot must stay immutable"
 							);
 
@@ -566,8 +626,10 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"scanned.snapshot.b".to_string(),
+
 									Extension(
 										"scanned.snapshot.b",
+
 										"Bee Updated",
 									),
 								)
@@ -587,11 +649,13 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								Arc::ptr_eq(&Stored_A_Before, &Stored_A_After),
+
 								"unchanged entry must be shared"
 							);
 
 							assert!(
 								!Arc::ptr_eq(&Stored_B, &Stored_B_After),
+
 								"updated entry must be replaced"
 							);
 
@@ -599,6 +663,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Stored_B.Name, "Bee",
+
 								"old snapshot value must stay immutable"
 							);
 
@@ -609,12 +674,14 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Handle.Snapshot(),
+
 								&Clone.Snapshot()
 							));
 
 							Clone
 								.AddOrUpdate(
 									"scanned.snapshot.c".to_string(),
+
 									Extension("scanned.snapshot.c", "Cee"),
 								)
 								.await;
@@ -625,6 +692,7 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Handle.Snapshot(),
+
 								&Clone.Snapshot()
 							));
 
@@ -636,6 +704,7 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Handle.Snapshot(),
+
 								&Clone.Snapshot()
 							));
 
@@ -650,10 +719,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"concurrent-unique-writes-are-all-retained",
+
 					AddOrUpdate,
+
 					Family,
+
 					|| {
 						let State = ScannedExtensions::default();
 
@@ -715,16 +788,21 @@ pub fn Fn() -> Suite {
 									State
 										.Get(&Identifier)
 										.map(|Extension| Extension.Name),
+
 									Some(format!("Concurrent {Index}"))
 								);
 							}
 						});
 					},
 				),
+
 				Verify(
 					"separate-instances-are-independent",
+
 					Read,
+
 					Family,
+
 					|| {
 						let First = ScannedExtensions::default();
 
@@ -734,6 +812,7 @@ pub fn Fn() -> Suite {
 							First
 								.AddOrUpdate(
 									"scanned.independent.a".to_string(),
+
 									Extension("scanned.independent.a", "Aye"),
 								)
 								.await;
@@ -748,6 +827,7 @@ pub fn Fn() -> Suite {
 
 							assert!(!Arc::ptr_eq(
 								&First.ScannedExtensions.Snapshot(),
+
 								&Second.ScannedExtensions.Snapshot()
 							));
 						});
@@ -761,7 +841,9 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::ScannedExtensions",
+
 			"ScannedExtensions",
+
 			"ReactorExtensionState",
 		)
 	}

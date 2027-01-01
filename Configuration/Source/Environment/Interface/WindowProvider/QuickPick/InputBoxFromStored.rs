@@ -6,8 +6,10 @@ pub(crate) fn Fn(
 
 	Stored:&Value,
 ) -> Window::DTO::Session::InputBoxSession::SessionInputBoxSession {
+
 	Window::DTO::Session::InputBoxSession::SessionInputBoxSession {
 		ID:Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
+
 			as u32,
 
 		Value:Stored
@@ -64,9 +66,13 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

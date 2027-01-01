@@ -6,6 +6,7 @@
 ///
 /// Returns a parameter error when `requestId` is missing or not a string.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let RequestID = Request_ID(&Arguments).ok_or_else(|| {
 		"extensionLock:release requires a requestId string".to_string()
 	})?;
@@ -63,6 +64,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				})
 				.await
 				.is_ok()
+
 			{
 				Pending.push(Response);
 			}

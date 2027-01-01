@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::AddOrUpdate: AddOrUpdate
 
 impl EditorDocuments {
+
 	/// Adds or updates a document.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn AddOrUpdate(&self, uri:String, document:DocumentStateDTO) {

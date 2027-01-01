@@ -1,4 +1,5 @@
 impl WindServiceAdaptersWindServiceAdapter {
+
 	/// Parses Mountain's sandbox configuration and converts it to Wind's
 	/// desktop configuration.
 	///
@@ -13,6 +14,7 @@ impl WindServiceAdaptersWindServiceAdapter {
 	) -> Result<WindDesktopConfiguration, String> {
 		dev_log!(
 			"ipc",
+
 			"[WindServiceAdapters] Converting Mountain config to Wind config"
 		);
 

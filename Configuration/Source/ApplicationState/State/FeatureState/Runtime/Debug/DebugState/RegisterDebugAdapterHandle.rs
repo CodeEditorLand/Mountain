@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Records the ext-host debug adapter handle allocated for `SessionID`.
 	pub fn RegisterDebugAdapterHandle(
 		&self,
@@ -18,6 +19,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Records the ext-host debug adapter handle allocated for `SessionID`.
 	pub async fn RegisterDebugAdapterHandle(
 		&self,

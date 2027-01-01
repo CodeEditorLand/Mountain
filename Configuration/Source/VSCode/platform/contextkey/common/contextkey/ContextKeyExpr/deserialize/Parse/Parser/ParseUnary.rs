@@ -1,6 +1,7 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseUnary: negation or primary
 
 impl ParseParser {
+
 	/// `term := '!' (KEY | true | false | '(' expression ')') | primary`
 	///
 	/// Mirrors VS Code's `Parser._term`: `!` binds only to a key, a boolean
@@ -44,6 +45,7 @@ impl ParseParser {
 				Other => {
 					Err(format!(
 						"Unexpected token {:?} after '!' in when clause",
+
 						Other
 					))
 				},

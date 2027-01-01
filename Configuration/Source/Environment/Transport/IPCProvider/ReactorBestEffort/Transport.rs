@@ -27,6 +27,7 @@ use super::{Gap, Job};
 
 /// The delivery port the notification proactor drives.
 pub trait Transport: Send + Sync + 'static {
+
 	/// The transport error type.
 	type Error: std::fmt::Display + Send + 'static;
 

@@ -1,6 +1,7 @@
 //! # LibraryMountain::TileSet::Manual::ImplTileSet: Manual layer implementation
 
 impl crate::TileSet::Trait::MountainTileSet for super::TileSetManual {
+
 	type Row = &'static str;
 
 	fn rows() -> &'static [Self::Row] {

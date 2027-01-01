@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Contains: Contains
 
 impl TerminalsTerminalState {
+
 	/// Checks if a terminal exists.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Contains(&self, id:u64) -> bool {

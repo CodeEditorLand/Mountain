@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetWorkSpaceMementoValue: GetWorkSpaceMementoValue
 
 impl StateConfigurationState {
+
 	/// Gets a value from workspace memento storage.
 	///
 	/// Default mode reads the shared concurrent map; `ReactorMementos` reads

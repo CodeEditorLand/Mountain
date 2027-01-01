@@ -20,25 +20,40 @@
 
 #[test]
 fn Fn() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Source = Root.join("Configuration/Source");
 
 	for Relative in [
 		"Binary/Build/Builder/TauriBuild.rs",
+
 		"Binary/Build/Support/AppMenu.rs",
+
 		"Binary/Build/Support/AppMenu/Build.rs",
+
 		"Binary/Build/Support/AppMenu/HandleEvent.rs",
+
 		"Binary/Build/Support/AppMenu/Install.rs",
+
 		"Binary/Build/Support/AppMenu/MenubarData.rs",
+
 		"Binary/Build/Support/AppMenu/MenubarData/Accelerator.rs",
+
 		"Binary/Build/Support/AppMenu/MenubarData/Label.rs",
+
 		"Binary/Build/Support/AppMenu/MenubarData/Parse.rs",
+
 		"Binary/Build/Support/AppMenu/MenubarData/Value.rs",
+
 		"Binary/Build/Support/AppMenu/SetAppMenu.rs",
+
 		"Binary/Build/Support/AppMenu/State.rs",
+
 		"Binary/Build/Support/AppMenu/State/Invocation.rs",
+
 		"Binary/Build/Support/AppMenu/Update.rs",
+
 		"Binary/Host/Tray/EnableTray/InstallTraySurface.rs",
 	] {
 		let Text = std::fs::read_to_string(Source.join(Relative))
@@ -48,18 +63,28 @@ fn Fn() {
 
 		for Forbidden in [
 			"predefinedmenuitem::print",
+
 			"predefinedmenuitem::reload",
+
 			"predefinedmenuitem::view_source",
+
 			"predefinedmenuitem::inspect",
+
 			"predefinedmenuitem::undo",
+
 			"predefinedmenuitem::redo",
+
 			".print()",
+
 			".reload()",
+
 			".undo()",
+
 			".redo()",
 		] {
 			assert!(
 				!Lower.contains(Forbidden),
+
 				"{Relative} must not add native browser/undo menu item `{Forbidden}`"
 			);
 		}
@@ -73,6 +98,7 @@ fn Fn() {
 			.expect("read TauriBuild.rs")
 		)
 		.contains("enable_macos_default_menu(false)"),
+
 		"Tauri's default macOS menu must stay disabled"
 	);
 
@@ -86,6 +112,7 @@ fn Fn() {
 	for Role in [".cut()", ".copy()", ".paste()", ".select_all()"] {
 		assert!(
 			SetAppMenu.contains(Role),
+
 			"macOS Edit menu must keep clipboard role {Role}"
 		);
 	}
@@ -99,12 +126,16 @@ fn Fn() {
 
 	for Marker in [
 		"Command::Relay::SkyCommandRelay",
+
 		"RelayCommandRelay::Execute",
+
 		"\"_workbench.open\"",
+
 		"\"vscode.openFolder\"",
 	] {
 		assert!(
 			HandleEvent.contains(Marker),
+
 			"AppMenu/HandleEvent.rs must relay menu clicks through {Marker}"
 		);
 	}
@@ -118,12 +149,16 @@ fn Fn() {
 
 	for Marker in [
 		"MenuInvocationRow::Command",
+
 		"MenuInvocationRow::Recent",
+
 		"CheckMenuItem::with_id",
+
 		"MenuItem::with_id",
 	] {
 		assert!(
 			Build.contains(Marker),
+
 			"AppMenu/Build.rs must record template invocations and build items ({Marker})"
 		);
 	}
@@ -138,19 +173,23 @@ fn Fn() {
 	for Label in ["\"Show Land\"", "\"Hide Land\"", "\"Quit Land\""] {
 		assert!(
 			Tray.contains(Label),
+
 			"tray menu must only carry Show/Hide/Quit; missing {Label}"
 		);
 	}
 
 	for Config_File in [
 		"tauri.conf.json",
+
 		"tauri.conf.prod.json",
+
 		"tauri.microsoftstore.conf.json",
 	] {
 		assert!(
 			!std::fs::read_to_string(Root.join(Config_File))
 				.expect("read Tauri config")
 				.contains("\"menu\""),
+
 			"{Config_File} must not configure a native menu; VS Code owns the menubar"
 		);
 	}

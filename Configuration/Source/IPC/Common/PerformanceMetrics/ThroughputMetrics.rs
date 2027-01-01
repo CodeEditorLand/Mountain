@@ -38,6 +38,7 @@ mod Test;
 /// Per-direction message and byte counters with a fixed start time.
 #[derive(Clone)]
 pub struct PerformanceMetricsThroughputMetrics {
+
 	/// Messages counted as received.
 	pub MessagesReceived:u64,
 
@@ -58,6 +59,7 @@ pub struct PerformanceMetricsThroughputMetrics {
 }
 
 impl std::fmt::Debug for PerformanceMetricsThroughputMetrics {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")

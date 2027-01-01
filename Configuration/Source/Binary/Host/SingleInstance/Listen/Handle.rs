@@ -17,6 +17,7 @@
 
 /// Handles one forwarded connection.
 pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
+
 	let _ = Stream.set_read_timeout(Some(Duration::from_millis(2_000)));
 
 	let _ = Stream.set_write_timeout(Some(Duration::from_millis(1_000)));
@@ -35,6 +36,7 @@ pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 
 	let Parsed = Hosted::Boundary::Decode::Fn(
 		Line.trim(),
+
 		&Hosted::Boundary::Limit::Default(),
 	);
 
@@ -82,6 +84,7 @@ pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 			.get("waitMarker")
 			.and_then(serde_json::Value::as_str)
 			.filter(|Each| !Each.is_empty())
+
 		{
 			crate::Binary::Host::SingleInstance::Wait::Track_Forwarded(
 				std::path::PathBuf::from(Marker),
@@ -99,7 +102,9 @@ pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 
 	dev_log!(
 		"lifecycle",
+
 		"[SingleInstance] Forwarded {} target(s) to the primary",
+
 		Count
 	);
 }

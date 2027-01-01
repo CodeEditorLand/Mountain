@@ -32,9 +32,13 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use once_cell::sync::OnceCell as SharedOnceCell;
+
 use serde_json::Value;
+
 use tauri::AppHandle;
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -57,6 +61,7 @@ pub type Emitter = Arc<dyn Fn(&str, Value) + Send + Sync>;
 
 /// Monotonic milliseconds since the first call in this process.
 fn NowMillis() -> u64 {
+
 	static Origin:OnceLock<Hosted::Time::System_Clock> = OnceLock::new();
 
 	u64::try_from(
@@ -71,6 +76,7 @@ fn NowMillis() -> u64 {
 /// Cheaply cloneable handle to the lazily started notification/progress actor.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable status snapshot.
 	Status:Latest<Arc<Status>>,
 
@@ -88,13 +94,16 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle bound to `ApplicationHandle`, emitting through
 	/// `IPC::SkyEmit::LogSkyEmit`.
 	pub fn For_App(ApplicationHandle:AppHandle) -> Self {
 		let Emitter:Emitter = Arc::new(move |Channel:&str, Payload:Value| {
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&ApplicationHandle,
+
 				Channel,
+
 				Payload,
 			);
 		});
@@ -205,6 +214,7 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"notification",
+
 				"warn: [NotificationProgressActor] actor is not accepting \
 				 commands; write skipped"
 			);
@@ -230,7 +240,9 @@ impl Handle {
 				async move {
 					let (Actor, _Task) = spawn(
 						NotificationProgressActor::new(Configuration, Status),
+
 						Configuration.CommandCapacity,
+
 						move |Event:Event| {
 							match Event {
 								Event::Emit { Channel, Payload, .. } => {

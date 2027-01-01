@@ -29,6 +29,7 @@ Common::Notice::Define_Closed_Module!(NodeKind, Invocation, Operation, Binding, 
 Common::Notice::Define_Closed_Module!(EdgeKind, Uses, Binds, Requires, Guards);
 
 impl NodeKind::Enum {
+
 	/// Atlas `GraphKind` attribute label of one node kind.
 	pub const fn Label(self) -> &'static str {
 		match self {
@@ -48,6 +49,7 @@ impl NodeKind::Enum {
 /// Typed body of one wiring graph node row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NodeFields {
+
 	/// Atlas node id segment (`Mountain.Wiring.Node.<ID>`).
 	pub ID:&'static str,
 
@@ -67,6 +69,7 @@ pub type NodeRow = Row<WiringNodeKind>;
 /// Typed body of one wiring graph edge row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EdgeFields {
+
 	/// Source graph node name.
 	pub From:&'static str,
 
@@ -167,13 +170,16 @@ pub const EDGES:&[EdgeFields] = &[
 
 /// Builds one canonical node row from its typed body.
 pub fn Node_Row(Fields:&NodeFields) -> NodeRow {
+
 	NodeRow::From_Body(format!("WiringNode:{}", Fields.ID), *Fields)
 }
 
 /// Builds one canonical edge row from its typed body and position.
 pub fn Edge_Row(Position:usize, Fields:&EdgeFields) -> EdgeRow {
+
 	EdgeRow::From_Body(
 		format!("WiringEdge:{:02}:{}:{}", Position + 1, Fields.From, Fields.To),
+
 		*Fields,
 	)
 }
@@ -183,16 +189,19 @@ pub fn Nodes() -> Vec<NodeRow> { NODES.iter().map(Node_Row).collect() }
 
 /// Every canonical wiring edge row, in declaration order.
 pub fn Edges() -> Vec<EdgeRow> {
+
 	EDGES.iter().enumerate().map(|(Position, Fields)| Edge_Row(Position, Fields)).collect()
 }
 
 /// The canonical node row named `Name`, when declared.
 pub fn Node_Of(Name:&str) -> Option<NodeRow> {
+
 	NODES.iter().find(|Fields| Fields.Name == Name).map(Node_Row)
 }
 
 /// Projects one canonical node row to the shared Compositional graph node vocabulary.
 pub fn Vocabulary_Node(Row:&NodeRow) -> Compositional::Graph::Vocabulary::Node::Struct {
+
 	let Kind = match Row.Body.Kind {
 		NodeKind::Enum::Invocation => "invocation",
 
@@ -211,6 +220,7 @@ pub fn Vocabulary_Node(Row:&NodeRow) -> Compositional::Graph::Vocabulary::Node::
 
 /// Projects every canonical node row to the shared Compositional graph vocabulary.
 pub fn Vocabulary_Nodes() -> Vec<Compositional::Graph::Vocabulary::Node::Struct> {
+
 	Nodes().iter().map(Vocabulary_Node).collect()
 }
 
@@ -218,6 +228,7 @@ pub fn Vocabulary_Nodes() -> Vec<Compositional::Graph::Vocabulary::Node::Struct>
 pub fn Vocabulary_Connection(
 	Row:&EdgeRow,
 ) -> Option<Compositional::Graph::Structure::Connection::Struct> {
+
 	use Compositional::Graph::Vocabulary::Edge::VocabularyEdge as Edge;
 
 	let From = Node_Of(Row.Body.From)?;
@@ -236,18 +247,22 @@ pub fn Vocabulary_Connection(
 
 	Some(Compositional::Graph::Structure::Connection::New::Fn(
 		Vocabulary_Node(&From),
+
 		Kind,
+
 		Vocabulary_Node(&To),
 	))
 }
 
 /// Projects every canonical edge row to the shared Compositional graph vocabulary.
 pub fn Vocabulary_Connections() -> Vec<Compositional::Graph::Structure::Connection::Struct> {
+
 	Edges().iter().filter_map(Vocabulary_Connection).collect()
 }
 
 /// Renders the Atlas node declaration (`AtlasNodes::NODES`) from the canonical rows.
 pub fn Atlas_Text() -> String {
+
 	let mut Out = String::from(
 		"Mountain.Wiring|Wiring|Land/Element/Mountain/Configuration/Source/Wiring.rs|nodes=Land/Element/Mountain/Configuration/Source/AtlasNodes.rs,owner=Mountain,version=0.1\n",
 	);
@@ -255,8 +270,11 @@ pub fn Atlas_Text() -> String {
 	for Row in Nodes() {
 		Out.push_str(&format!(
 			"Mountain.Wiring.Node.{}|GraphNode|Mountain.Wiring|GraphKind={},Name={}\n",
+
 			Row.Body.ID,
+
 			Row.Body.Kind.Label(),
+
 			Row.Body.Name,
 		));
 	}
@@ -264,9 +282,13 @@ pub fn Atlas_Text() -> String {
 	for (Position, Row) in Edges().iter().enumerate() {
 		Out.push_str(&format!(
 			"Mountain.Wiring.Edge.{:02}|GraphEdge|Mountain.Wiring|From={},Kind={},To={}\n",
+
 			Position + 1,
+
 			Row.Body.From,
+
 			Row.Body.Kind.As_Str(),
+
 			Row.Body.To,
 		));
 	}

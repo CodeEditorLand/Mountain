@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl DiagnosticsDiagnostics {
+
 	/// Clears all diagnostics for a specific owner.
 	pub fn ClearByOwner(&self, owner:&str) {
 		self.DiagnosticsMap.remove(owner);
@@ -10,7 +11,9 @@ impl DiagnosticsDiagnostics {
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticsState] Diagnostics cleared for owner: {}",
+
 			owner
 		);
 	}
@@ -18,6 +21,7 @@ impl DiagnosticsDiagnostics {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl DiagnosticsDiagnostics {
+
 	/// Clears all diagnostics for a specific owner.
 	///
 	/// # Reactor mode
@@ -31,7 +35,9 @@ impl DiagnosticsDiagnostics {
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticsState] Diagnostics cleared for owner: {}",
+
 			owner
 		);
 	}

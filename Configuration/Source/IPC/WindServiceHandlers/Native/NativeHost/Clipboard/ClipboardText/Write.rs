@@ -6,6 +6,7 @@ pub async fn Fn(
 
 	Reason:&'static str,
 ) -> Result<Value, String> {
+
 	let Text = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	let _ = crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Write_Text(&Text);

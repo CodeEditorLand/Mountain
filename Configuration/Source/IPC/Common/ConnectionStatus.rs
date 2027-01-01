@@ -45,6 +45,7 @@ mod Test;
 /// Comprehensive connection status tracking
 #[derive(Clone, Serialize)]
 pub struct CommonConnectionStatus {
+
 	/// Current connection state
 	pub state:ConnectionState::ConnectionStatusConnectionState,
 
@@ -77,6 +78,7 @@ pub struct CommonConnectionStatus {
 }
 
 impl std::fmt::Debug for CommonConnectionStatus {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")

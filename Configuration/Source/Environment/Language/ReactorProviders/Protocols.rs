@@ -128,7 +128,9 @@
 use std::{sync::Arc, time::Duration};
 
 use Common::Error::Common as Error_Common;
+
 use serde_json::Value;
+
 use tokio::sync::watch;
 
 use super::Proactor::{
@@ -136,6 +138,7 @@ use super::Proactor::{
 	Outcome::{Outcome, ProviderError},
 	Runtime::Runtime,
 };
+
 use crate::{
 	Environment::{
 		Language::ReactorProviders::Providers::Catalog::Catalog,
@@ -148,6 +151,7 @@ use crate::{
 /// Whether `wire` is a `<protocol>$<method>` pair listed by the derived
 /// protocol catalog.
 pub fn Is_Protocol_Wire(wire:&str) -> bool {
+
 	let Some((protocol, method)) = wire.split_once('$') else {
 		return false;
 	};
@@ -168,6 +172,7 @@ pub fn Is_Protocol_Wire(wire:&str) -> bool {
 /// only by the generated RPC table that has no manifest request route and
 /// therefore `request == false`).
 pub fn Is_Protocol_Notification(wire:&str) -> bool {
+
 	let Some((protocol, method)) = wire.split_once('$') else {
 		return false;
 	};
@@ -188,6 +193,7 @@ pub fn Is_Protocol_Notification(wire:&str) -> bool {
 /// onto the catalogued protocol. `ExtHostDebug$*` reverse rows are proxied by
 /// `ExtHostDebugService`; senders use both prefixes.
 fn Resolve_Protocol(Protocol:&str) -> &str {
+
 	if Catalog::Current().protocol(Protocol).is_some() {
 		Protocol
 	} else if Protocol == "ExtHostDebug" {
@@ -205,6 +211,7 @@ fn Resolve_Protocol(Protocol:&str) -> &str {
 /// `CancelOperation` on its own timeout path. `0` means the Vine default
 /// client limit, so the proactor's configured backstop is used.
 fn Transport_Backstop(Timeout:u64) -> Duration {
+
 	if Timeout == 0 {
 		Runtime::Shared().Config().timeout
 	} else {
@@ -214,6 +221,7 @@ fn Transport_Backstop(Timeout:u64) -> Duration {
 
 /// Text of a non-delivered outcome for string-error callers.
 fn Error_Text(outcome:&Outcome) -> String {
+
 	match outcome {
 		Outcome::Delivered(_) => String::new(),
 
@@ -236,6 +244,7 @@ fn Invocation(
 
 	arguments:Value,
 ) -> ProtocolInvocation {
+
 	Protocol_Invocation_On("cocoon-main", protocol, method, arguments)
 }
 
@@ -250,6 +259,7 @@ fn Protocol_Invocation_On(
 
 	arguments:Value,
 ) -> ProtocolInvocation {
+
 	let method = if method.starts_with('$') {
 		method.to_string()
 	} else {
@@ -279,6 +289,7 @@ fn Protocol_Invocation_On(
 /// request (notification, unknown or ambiguous), so the caller keeps the
 /// direct path.
 fn Protocol_Target(Wire:&str) -> Option<(String, String)> {
+
 	if let Some((Protocol, Method)) = Wire.split_once('$') {
 		if !Protocol.is_empty() && !Method.is_empty() {
 			let Method = format!("${Method}");
@@ -332,6 +343,7 @@ pub async fn Authentication_Request(
 
 	Arguments:Value,
 ) -> Result<Value, String> {
+
 	let Invocation = Invocation("ExtHostAuthentication", Method, Arguments);
 
 	let OwnedEnvironment = Environment.clone();
@@ -359,9 +371,13 @@ pub async fn Authentication_Request(
 			Box::pin(async move {
 				ForwardCancellable(
 					SideCar,
+
 					Wire,
+
 					Arguments,
+
 					Cancellations,
+
 					RequestID,
 				)
 				.await
@@ -408,10 +424,15 @@ mod Test {
 
 		for wire in [
 			"ExtHostComments$provideCommentingRanges",
+
 			"ExtHostComments$createCommentThreadTemplate",
+
 			"ExtHostComments$updateCommentThreadTemplate",
+
 			"ExtHostComments$updateCommentThread",
+
 			"ExtHostComments$setActiveComment",
+
 			"ExtHostComments$toggleReaction",
 		] {
 			let (_, method) = wire.split_once('$').expect("protocol wire");
@@ -437,6 +458,7 @@ mod Test {
 
 		assert!(
 			!delete.request,
+
 			"deleteCommentThread is a manifest notification"
 		);
 	}
@@ -454,13 +476,21 @@ mod Test {
 
 		for wire in [
 			"ExtHostAuthentication$getSession",
+
 			"ExtHostAuthentication$getAccounts",
+
 			"ExtHostAuthentication$getSessions",
+
 			"ExtHostAuthentication$createSession",
+
 			"ExtHostAuthentication$removeSession",
+
 			"ExtHostAuthentication$getSessionsFromChallenges",
+
 			"ExtHostAuthentication$createSessionFromChallenges",
+
 			"ExtHostAuthentication$registerDynamicAuthProvider",
+
 			"ExtHostAuthentication$registerXaaAuthProvider",
 		] {
 			let (_, method) = wire.split_once('$').expect("protocol wire");
@@ -480,6 +510,7 @@ mod Test {
 
 		for wire in [
 			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens",
+
 			"ExtHostAuthentication$onDidUnregisterAuthenticationProvider",
 		] {
 			let (_, method) = wire.split_once('$').expect("protocol wire");
@@ -489,6 +520,7 @@ mod Test {
 					.method(&format!("${method}"))
 					.unwrap_or_else(|| panic!("missing notification {wire}"))
 					.request,
+
 				"{wire} must stay a notification"
 			);
 		}
@@ -506,13 +538,21 @@ mod Test {
 
 		for wire in [
 			"ExtHostChatProvider$provideLanguageModelChatInfo",
+
 			"ExtHostChatProvider$isFileIgnored",
+
 			"ExtHostChatProvider$startChatRequest",
+
 			"ExtHostChatProvider$provideTokenLength",
+
 			"ExtHostLanguageModelTools$invokeTool",
+
 			"ExtHostLanguageModelTools$countTokensForInvocation",
+
 			"ExtHostEmbeddings$provideEmbeddings",
+
 			"ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
+
 			"ExtHostAiRelatedInformation$provideAiRelatedInformation",
 		] {
 			let (protocol, method) =
@@ -561,6 +601,7 @@ mod Test {
 
 			assert!(
 				!Is_Protocol_Notification(wire),
+
 				"{wire} must not classify as a notification"
 			);
 		}
@@ -590,14 +631,23 @@ mod Test {
 
 		for wire in [
 			"ExtHostComments$deleteCommentThread",
+
 			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens",
+
 			"ExtHostAuthentication$onDidUnregisterAuthenticationProvider",
+
 			"ExtHostChatProvider$onChatModelsChange",
+
 			"ExtHostChatProvider$updateModelAccesslist",
+
 			"ExtHostChatProvider$cancelLanguageModelChatRequest",
+
 			"ExtHostChatProvider$acceptResponsePart",
+
 			"ExtHostChatProvider$acceptResponseDone",
+
 			"ExtHostEmbeddings$acceptEmbeddingModels",
+
 			"ExtHostLanguageModelTools$onDidChangeTools",
 		] {
 			let (protocol, method) =
@@ -617,6 +667,7 @@ mod Test {
 
 			assert!(
 				Is_Protocol_Notification(wire),
+
 				"{wire} must classify as a notification"
 			);
 
@@ -644,33 +695,41 @@ mod Test {
 		assert_eq!(
 			super::Language_Model_Error_Text(
 				wire,
+
 				format!("{wire} failed: RequestCanceled"),
 			),
+
 			format!("{wire}: RequestCanceled")
 		);
 
 		assert_eq!(
 			super::Language_Model_Error_Text(
 				"ExtHostLanguageModelTools$invokeTool",
+
 				"ExtHostLanguageModelTools$invokeTool failed: Timeout"
 					.to_string(),
 			),
+
 			"ExtHostLanguageModelTools$invokeTool: Timeout"
 		);
 
 		assert_eq!(
 			super::Language_Model_Error_Text(
 				wire,
+
 				"provider operation timed out".to_string(),
 			),
+
 			"provider operation timed out"
 		);
 
 		assert_eq!(
 			super::Language_Model_Error_Text(
 				wire,
+
 				"provider proactor overloaded (max_in_flight=8)".to_string(),
 			),
+
 			"provider proactor overloaded (max_in_flight=8)"
 		);
 	}
@@ -683,18 +742,24 @@ mod Test {
 	fn bare_notification_wires_stay_outside_the_protocol_catalog() {
 		for wire in [
 			"$acceptLanguageIds",
+
 			"$releaseCompletionItems",
+
 			"$handleInlineCompletionDidShow",
+
 			"$freeInlineCompletionsList",
+
 			"$handleInlineCompletionSetProviderOption",
 		] {
 			assert!(
 				!Is_Protocol_Wire(wire),
+
 				"{wire} must not be admitted as a protocol request"
 			);
 
 			assert!(
 				!Is_Protocol_Notification(wire),
+
 				"{wire} is a bare manifest notification, not a catalog method"
 			);
 		}
@@ -715,6 +780,7 @@ mod Test {
 
 		let failed = super::Notify_Detail(&BestEffortOutcome::<()>::failed(
 			"transport down",
+
 			2,
 		))
 		.expect("failed detail");
@@ -740,16 +806,19 @@ mod Test {
 	fn transport_backstop_is_above_the_transport_deadline() {
 		assert_eq!(
 			super::Transport_Backstop(15000),
+
 			std::time::Duration::from_millis(16000)
 		);
 
 		assert_eq!(
 			super::Transport_Backstop(5000),
+
 			std::time::Duration::from_millis(6000)
 		);
 
 		assert_eq!(
 			super::Transport_Backstop(0),
+
 			super::Runtime::Shared().Config().timeout
 		);
 	}
@@ -773,6 +842,7 @@ mod Test {
 
 		assert_eq!(
 			Invocation("ExtHostComments", "$toggleReaction", json!([1, 2, 3])),
+
 			bare
 		);
 	}
@@ -785,69 +855,107 @@ mod Test {
 		for (wire, protocol, method) in [
 			(
 				"$startExtensionTerminal",
+
 				"ExtHostTerminalService",
+
 				"$startExtensionTerminal",
 			),
+
 			("$provideLinks", "ExtHostTerminalService", "$provideLinks"),
+
 			(
 				"$provideTerminalCompletions",
+
 				"ExtHostTerminalService",
+
 				"$provideTerminalCompletions",
 			),
+
 			(
 				"$provideTerminalQuickFixes",
+
 				"ExtHostTerminalService",
+
 				"$provideTerminalQuickFixes",
 			),
+
 			(
 				"$createContributedProfileTerminal",
+
 				"ExtHostTerminalService",
+
 				"$createContributedProfileTerminal",
 			),
+
 			(
 				"ExtHostDebugService$resolveDebugConfiguration",
+
 				"ExtHostDebugService",
+
 				"$resolveDebugConfiguration",
 			),
+
 			(
 				"ExtHostDebugService$substituteVariables",
+
 				"ExtHostDebugService",
+
 				"$substituteVariables",
 			),
+
 			(
 				"ExtHostDebugService$resolveDebugConfigurationWithSubstitutedVariables",
+
 				"ExtHostDebugService",
+
 				"$resolveDebugConfigurationWithSubstitutedVariables",
 			),
+
 			(
 				"ExtHostDebugService$provideDebugAdapter",
+
 				"ExtHostDebugService",
+
 				"$provideDebugAdapter",
 			),
+
 			(
 				"ExtHostDebugService$startDASession",
+
 				"ExtHostDebugService",
+
 				"$startDASession",
 			),
+
 			(
 				"ExtHostDebugService$stopDASession",
+
 				"ExtHostDebugService",
+
 				"$stopDASession",
 			),
+
 			(
 				"ExtHostDebugService$provideDebugConfigurations",
+
 				"ExtHostDebugService",
+
 				"$provideDebugConfigurations",
 			),
+
 			(
 				"ExtHostDebug$sendDAPRequest",
+
 				"ExtHostDebugService",
+
 				"$sendDAPRequest",
 			),
 		] {
 			assert_eq!(
 				super::Protocol_Target(wire),
+
 				Some((protocol.to_string(), method.to_string())),
+
 				"{wire} must resolve to {protocol}::{method}"
 			);
 
@@ -858,6 +966,7 @@ mod Test {
 					.method(method)
 					.unwrap_or_else(|| panic!("missing method {method}"))
 					.request,
+
 				"{wire} must be a manifest request"
 			);
 		}
@@ -870,23 +979,38 @@ mod Test {
 	fn sidecar_request_rejects_notifications_and_unknown_wires() {
 		for wire in [
 			"$acceptTerminalClosed",
+
 			"$acceptTerminalProcessData",
+
 			"$acceptTerminalProcessExit",
+
 			"$acceptDefaultProfile",
+
 			"$activateLink",
+
 			"$onDidChangeBreakpoints",
+
 			"ExtHostDebugService$acceptDebugSessionActiveChanged",
+
 			"ExtHostDebugService$acceptDebugSessionCustomEvent",
+
 			"ExtHostDebugService$acceptDebugSessionTerminated",
+
 			"ExtHostComments$deleteCommentThread",
+
 			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens",
+
 			"ExtHostAuthentication$onDidChangeAuthenticationSessions",
+
 			"not-a-wire",
+
 			"",
 		] {
 			assert_eq!(
 				super::Protocol_Target(wire),
+
 				None,
+
 				"{wire} must not enter the request proactor"
 			);
 		}
@@ -898,8 +1022,11 @@ mod Test {
 	fn protocol_invocation_on_keeps_sidecar_and_arguments() {
 		let invocation = super::Protocol_Invocation_On(
 			"worker-2",
+
 			"ExtHostTerminalService",
+
 			"provideLinks",
+
 			json!([7, "line"]),
 		);
 
@@ -927,6 +1054,7 @@ pub async fn Reverse_Request(
 
 	Timeout:u64,
 ) -> Result<Value, Error_Common::ErrorCommon> {
+
 	let Some((protocol, method)) = Wire.split_once('$') else {
 		return Direct_Reverse(Wire, Parameters, Timeout).await;
 	};
@@ -944,8 +1072,11 @@ pub async fn Reverse_Request(
 			Box::pin(async move {
 				Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
+
 					Wire.clone(),
+
 					Arguments,
+
 					Timeout,
 				)
 				.await
@@ -960,7 +1091,9 @@ pub async fn Reverse_Request(
 	match Runtime::Shared()
 		.Invoke_Protocol_Within(
 			Invocation,
+
 			Invoker,
+
 			Transport_Backstop(Timeout),
 		)
 		.await
@@ -984,9 +1117,11 @@ pub async fn Reverse_Request(
 /// cancellation, overload or gap) is not a transport failure and keeps its
 /// bounded description unchanged.
 fn Language_Model_Error_Text(Wire:&str, Description:String) -> String {
+
 	if let Some(Rest) = Description
 		.strip_prefix(Wire)
 		.and_then(|Rest| Rest.strip_prefix(" failed: "))
+
 	{
 		format!("{}: {}", Wire, Rest)
 	} else {
@@ -1015,6 +1150,7 @@ pub async fn Sidecar_Request(
 
 	Timeout:u64,
 ) -> Result<Value, Error_Common::ErrorCommon> {
+
 	let Some((Protocol, Method)) = Protocol_Target(Wire) else {
 		return Direct_Sidecar_Request(Sidecar, Wire, Parameters, Timeout)
 			.await;
@@ -1049,7 +1185,9 @@ pub async fn Sidecar_Request(
 	match Runtime::Shared()
 		.Invoke_Protocol_Within(
 			Invocation,
+
 			Invoker,
+
 			Transport_Backstop(Timeout),
 		)
 		.await
@@ -1077,10 +1215,14 @@ async fn Direct_Sidecar_Request(
 
 	Timeout:u64,
 ) -> Result<Value, Error_Common::ErrorCommon> {
+
 	Vine::Client::Dispatch::SendRequest::Fn(
 		Sidecar,
+
 		Wire.to_string(),
+
 		Parameters,
+
 		Timeout,
 	)
 	.await
@@ -1113,6 +1255,7 @@ pub async fn Language_Model_Request(
 
 	Timeout:u64,
 ) -> Result<Value, String> {
+
 	match Reverse_Request(&run_time.Environment, Wire, Parameters, Timeout)
 		.await
 	{
@@ -1134,10 +1277,14 @@ async fn Direct_Reverse(
 
 	Timeout:u64,
 ) -> Result<Value, Error_Common::ErrorCommon> {
+
 	Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
+
 		Wire.to_string(),
+
 		Parameters,
+
 		Timeout,
 	)
 	.await
@@ -1159,11 +1306,15 @@ pub async fn Comments_Request(
 
 	Timeout:u64,
 ) -> Result<Value, String> {
+
 	let Some((protocol, method)) = Wire.split_once('$') else {
 		return Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
+
 			Wire.to_string(),
+
 			Parameters,
+
 			Timeout,
 		)
 		.await
@@ -1183,8 +1334,11 @@ pub async fn Comments_Request(
 			Box::pin(async move {
 				Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
+
 					Wire.clone(),
+
 					Arguments,
+
 					Timeout,
 				)
 				.await
@@ -1199,7 +1353,9 @@ pub async fn Comments_Request(
 	match Runtime::Shared()
 		.Invoke_Protocol_Within(
 			Invocation,
+
 			Invoker,
+
 			Transport_Backstop(Timeout),
 		)
 		.await
@@ -1236,14 +1392,19 @@ pub async fn Settings_Search_Request(
 
 	CancelSignal:Option<watch::Receiver<bool>>,
 ) -> Result<Value, String> {
+
 	let Some((protocol, method)) = Wire.split_once('$') else {
 		return match CancelSignal {
 			Some(Signal) => {
 				Vine::Client::Dispatch::SendRequest::Cancellable::Fn(
 					"cocoon-main",
+
 					Wire.to_string(),
+
 					Parameters,
+
 					Timeout,
+
 					Signal,
 				)
 				.await
@@ -1252,8 +1413,11 @@ pub async fn Settings_Search_Request(
 			None => {
 				Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
+
 					Wire.to_string(),
+
 					Parameters,
+
 					Timeout,
 				)
 				.await
@@ -1279,9 +1443,13 @@ pub async fn Settings_Search_Request(
 					Some(Signal) => {
 						Vine::Client::Dispatch::SendRequest::Cancellable::Fn(
 							"cocoon-main",
+
 							Wire.clone(),
+
 							Arguments,
+
 							Timeout,
+
 							Signal,
 						)
 						.await
@@ -1290,8 +1458,11 @@ pub async fn Settings_Search_Request(
 					None => {
 						Vine::Client::Dispatch::SendRequest::Fn(
 							"cocoon-main",
+
 							Wire.clone(),
+
 							Arguments,
+
 							Timeout,
 						)
 						.await
@@ -1308,7 +1479,9 @@ pub async fn Settings_Search_Request(
 	match Runtime::Shared()
 		.Invoke_Protocol_Within(
 			Invocation,
+
 			Invoker,
+
 			Transport_Backstop(Timeout),
 		)
 		.await
@@ -1338,9 +1511,12 @@ pub fn Notify_Best_Effort(
 
 	Parameters:Value,
 ) -> Hosted::Execution::BestEffort::Outcome<()> {
+
 	crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 		"cocoon-main".to_string(),
+
 		Wire.to_string(),
+
 		Parameters,
 	)
 }
@@ -1351,5 +1527,6 @@ pub fn Notify_Best_Effort(
 pub fn Notify_Detail(
 	Submitted:&Hosted::Execution::BestEffort::Outcome<()>,
 ) -> Option<String> {
+
 	Hosted::Execution::Recovery::Outcome::Describe_Bounded(Submitted, 160)
 }

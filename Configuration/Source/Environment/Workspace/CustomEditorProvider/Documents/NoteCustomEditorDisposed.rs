@@ -8,6 +8,7 @@ pub fn Fn(
 
 	Resource:&str,
 ) -> Option<CustomEditorDocumentState> {
+
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
 	let mut State = WithDocuments(|Documents| Documents.remove(&Key))?;
@@ -21,14 +22,18 @@ pub fn Fn(
 	if let Some(Handle) = &State.Handle {
 		EmitSky(
 			ApplicationHandle,
+
 			"sky://webview/dispose",
+
 			json!({ "handle": Handle }),
 		);
 	}
 
 	EmitSky(
 		ApplicationHandle,
+
 		"sky://editor/apply-text-edits",
+
 		json!({
 			"dirty": false,
 			"disposed": true,
@@ -52,9 +57,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::{
@@ -69,6 +78,7 @@ use super::super::{
 		CustomEditorPhase::TypesCustomEditorPhase as CustomEditorPhase,
 	},
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

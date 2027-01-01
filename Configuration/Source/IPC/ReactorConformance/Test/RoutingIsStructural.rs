@@ -8,6 +8,7 @@ use Reactor::{
 
 #[test]
 fn Fn() {
+
 	let Routing:Suite = crate::IPC::ReactorConformance::Routing::Fn();
 
 	assert_eq!(Routing.name, "Routing::Policy");
@@ -37,6 +38,7 @@ fn Fn() {
 
 		assert!(
 			Failures.is_empty(),
+
 			"routing structural failures: {Failures:#?}"
 		);
 
@@ -61,7 +63,9 @@ fn Fn() {
 
 		assert_eq!(
 			Names.len(),
+
 			Routing.len(),
+
 			"routing check names must be unique"
 		);
 
@@ -80,7 +84,9 @@ fn Fn() {
 
 			for Suffix in [
 				"strict-parity-native-exact",
+
 				"removed-capability-strict-gap",
+
 				"removed-capability-compatible-legacy",
 			] {
 				let Check = Find(&format!("{Wire}/{Suffix}"));
@@ -113,6 +119,7 @@ fn Fn() {
 
 			assert!(
 				Check.is_passed(),
+
 				"{Endpoint} explicit-gap check must pass"
 			);
 
@@ -136,7 +143,9 @@ fn Fn() {
 
 		assert_eq!(
 			Certificates.len(),
+
 			Folded_Endpoints.len(),
+
 			"one canonical certificate per ASCII case-insensitive (endpoint, family) group"
 		);
 
@@ -145,6 +154,7 @@ fn Fn() {
 			.map(|Certificate| {
 				(
 					Certificate.endpoint.to_ascii_lowercase(),
+
 					Certificate.family.to_ascii_lowercase(),
 				)
 			})
@@ -173,8 +183,11 @@ fn Fn() {
 
 			assert_eq!(
 				Structural_Only.fidelity_for(&Certificate.endpoint),
+
 				Fidelity::Unverified,
+
 				"structural-only endpoint {} must stay Unverified",
+
 				Certificate.endpoint
 			);
 		}
@@ -196,13 +209,17 @@ fn Fn() {
 				if Descriptor_Endpoints.contains(Certificate.endpoint.as_str()) {
 					assert_eq!(
 						Behavioural_Only.fidelity_for(&Certificate.endpoint),
+
 						Fidelity::Exact
 					);
 				} else {
 					assert_eq!(
 						Behavioural_Only.fidelity_for(&Certificate.endpoint),
+
 						Fidelity::Unverified,
+
 						"non-descriptor endpoint {} must stay Unverified without a behavioural suite",
+
 						Certificate.endpoint
 					);
 				}

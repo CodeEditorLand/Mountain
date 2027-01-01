@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -36,6 +37,7 @@ fn Fn() {
 
 		assert_eq!(
 			Merged,
+
 			json!({"pinned": true, "preRelease": true, "uuid": "u-1"})
 		);
 
@@ -51,6 +53,7 @@ fn Fn() {
 
 		assert_eq!(
 			Merged,
+
 			json!({"pinned": true, "preRelease": true, "uuid": "u-1"})
 		);
 
@@ -101,6 +104,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("acme.alpha"),
+
 			Some(json!({"pinned": true, "preRelease": true, "uuid": "u-1"}))
 		);
 
@@ -132,14 +136,22 @@ fn Fn() {
 
 		assert_eq!(
 			Keys,
+
 			vec![
 				"Acme.Case".to_string(),
+
 				"acme.alpha".to_string(),
+
 				"acme.beta".to_string(),
+
 				"acme.detached".to_string(),
+
 				"acme.empty".to_string(),
+
 				"acme.middle".to_string(),
+
 				"acme.nested".to_string(),
+
 				"acme.zeta".to_string(),
 			]
 		);
@@ -185,6 +197,7 @@ fn Fn() {
 
 #[test]
 fn NonObjectEntryReplaced() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -202,7 +215,9 @@ fn NonObjectEntryReplaced() {
 
 		let (Actor, _Task) = spawn(
 			ExtensionMetadataReactor::new(Arc::new(Initial), Published.clone()),
+
 			CommandCapacity,
+
 			|_Event:()| {},
 		);
 
@@ -221,6 +236,7 @@ fn NonObjectEntryReplaced() {
 
 		assert_eq!(
 			Applied.await.expect("merge reply"),
+
 			json!({"pinned": true})
 		);
 
@@ -228,6 +244,7 @@ fn NonObjectEntryReplaced() {
 			Published
 				.borrow()
 				.read("publisher.odd", |_, Stored| Stored.clone()),
+
 			Some(json!({"pinned": true}))
 		);
 	});
@@ -236,10 +253,12 @@ fn NonObjectEntryReplaced() {
 /// Mirrors the default `OnceLock<Mutex<BBTreeMap<...>>>` implementation so the
 /// reactor can be compared against it step by step.
 struct Reference {
+
 	Map:Mutex<BBTreeMap<String, Value>>,
 }
 
 impl Reference {
+
 	fn new() -> Self { Self { Map:Mutex::new(BBTreeMap::new()) } }
 
 	fn Merge(&self, ID:&str, Metadata:&Map<String, Value>) -> Value {
@@ -316,6 +335,7 @@ impl Reference {
 }
 
 fn AssertParity(State:&Handle, Reference:&Reference) {
+
 	let All = State.GetAll();
 
 	let AllEntries = Entries(&All);
@@ -329,7 +349,9 @@ fn AssertParity(State:&Handle, Reference:&Reference) {
 	for (Key, Stored) in &AllEntries {
 		assert_eq!(
 			State.Get(Key),
+
 			Some(Stored.clone()),
+
 			"value differs for {Key}"
 		);
 
@@ -342,9 +364,13 @@ fn AssertParity(State:&Handle, Reference:&Reference) {
 use std::{ops::ControlFlow, sync::Arc};
 
 use ::Reactor::{Actor::spawn, Latest};
+
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
+
 use serde_json::{Map, Value, json};
+
 use tokio::sync::oneshot;
 
 use super::{

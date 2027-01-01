@@ -22,6 +22,7 @@
 /// Returns an error string prefixed `extensions:getAll failed` when the
 /// extension registry cannot be read.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	let Extensions = M!(RunTime
 		.Environment
 		.GetExtensions()
@@ -30,7 +31,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	dev_log!(
 		"extensions",
+
 		"extensions:getAll returning {} extensions",
+
 		Extensions.len()
 	);
 
@@ -38,7 +41,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		Some(First) => {
 			dev_log!(
 				"extensions",
+
 				"extensions:getAll sample: {}",
+
 				M!(serde_json::to_string(First) |> Default)
 					.chars()
 					.take(300)
@@ -55,6 +60,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 use std::sync::Arc;
 
 use Common::{ExtensionManagement, ExtensionManagement::ContractExtensionManagement as _};
+
 use serde_json::{Value, json};
 
 use crate::{

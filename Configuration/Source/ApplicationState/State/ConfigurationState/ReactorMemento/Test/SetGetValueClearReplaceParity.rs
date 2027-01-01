@@ -3,10 +3,12 @@
 /// Mirrors the default `BBTreeMap` map semantics with a `BBTreeMap` so every
 /// reactor operation can be compared against the default implementation.
 struct Reference {
+
 	Map:BBTreeMap<String, Value>,
 }
 
 impl Reference {
+
 	fn new() -> Self { Self { Map:BBTreeMap::new() } }
 
 	fn Set(&mut self, Key:&str, Value:Value) {
@@ -23,6 +25,7 @@ impl Reference {
 }
 
 fn AssertParity(Handle:&Handle, Reference:&Reference) {
+
 	let All = Handle.GetAll();
 
 	let Actual:Vec<(String, Value)> = {
@@ -50,7 +53,9 @@ fn AssertParity(Handle:&Handle, Reference:&Reference) {
 	for (Key, Value) in &Expected {
 		assert_eq!(
 			Handle.GetValue(Key),
+
 			Some(Value.clone()),
+
 			"value differs for {Key}"
 		);
 	}
@@ -60,6 +65,7 @@ fn AssertParity(Handle:&Handle, Reference:&Reference) {
 
 #[test]
 fn Fn() {
+
 	let Handle = Handle::new();
 
 	let mut Reference = Reference::new();
@@ -110,8 +116,11 @@ fn Fn() {
 		// that are absent from the replacement) and installs every new entry.
 		let Replacement = BBTreeMap::from([
 			("gamma".to_string(), json!(true)),
+
 			("delta".to_string(), Value::Null),
+
 			("alpha".to_string(), json!({"replaced": true})),
+
 			("beta".to_string(), json!([9, 8, 7])),
 		]);
 
@@ -135,7 +144,9 @@ fn Fn() {
 
 		assert_eq!(
 			Published.read("gamma", |_, Value| Value.clone()),
+
 			Some(json!(true)),
+
 			"working copy must not mutate the published snapshot"
 		);
 

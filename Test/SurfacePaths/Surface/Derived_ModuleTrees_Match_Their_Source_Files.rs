@@ -2,20 +2,24 @@
 
 #[test]
 fn Fn() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	for Surface in LibraryMountain::VSCodeAPI::Implemented
 		.iter()
 		.chain(LibraryMountain::ExtHostRPC::Implemented.iter())
 		.chain(LibraryMountain::VSCode::Implemented.iter())
+
 	{
 		assert!(
 			Root.join(&SourceFile::Fn(Surface)).is_file(),
+
 			"derived module `{Surface}` has no source file"
 		);
 
 		assert!(
 			Check(Surface).is_ok(),
+
 			"derived module `{Surface}` is not a valid surface id"
 		);
 	}
@@ -23,15 +27,18 @@ fn Fn() {
 	for Surface in LibraryMountain::VSCodeAPI::Missing
 		.iter()
 		.chain(LibraryMountain::ExtHostRPC::Missing.iter())
+
 	{
 		assert!(
 			!Root.join(&SourceFile::Fn(Surface)).is_file(),
+
 			"surface `{Surface}` is in Missing but has a source file"
 		);
 	}
 
 	assert!(
 		LibraryMountain::VSCode::Missing.is_empty(),
+
 		"VSCode has no surface table; its Missing list must be empty"
 	);
 }

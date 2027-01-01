@@ -12,6 +12,7 @@
 /// Why the lockfile could not be read as a record.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LockReadFailure {
+
 	/// No lockfile exists at the path.
 	Missing,
 

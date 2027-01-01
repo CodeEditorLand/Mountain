@@ -39,6 +39,7 @@
 /// One declared CLI capability this build does not own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Capability {
+
 	/// `--NewWindow` / `--ReuseWindow`: one main window per instance; start
 	/// another instance with its own `--user-data-dir` instead.
 	NewWindow,
@@ -64,6 +65,7 @@ pub enum Capability {
 /// The stable facts of one disabled capability.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Definition {
+
 	/// The capability this row describes.
 	pub Capability:Capability,
 
@@ -80,6 +82,7 @@ pub struct Definition {
 /// Every disabled capability row, in declaration order.
 pub const Definitions:&[Definition] = &[
 	Definition {
+
 		Capability:Capability::NewWindow,
 
 		Flag:"--NewWindow",
@@ -90,6 +93,7 @@ pub const Definitions:&[Definition] = &[
 	},
 
 	Definition {
+
 		Capability:Capability::Remote,
 
 		Flag:"--Remote",
@@ -100,6 +104,7 @@ pub const Definitions:&[Definition] = &[
 	},
 
 	Definition {
+
 		Capability:Capability::Status,
 
 		Flag:"--Status",
@@ -110,6 +115,7 @@ pub const Definitions:&[Definition] = &[
 	},
 
 	Definition {
+
 		Capability:Capability::Profile,
 
 		Flag:"--Profile",
@@ -120,6 +126,7 @@ pub const Definitions:&[Definition] = &[
 	},
 
 	Definition {
+
 		Capability:Capability::Tunnel,
 
 		Flag:"Tunnel",
@@ -132,6 +139,7 @@ pub const Definitions:&[Definition] = &[
 
 /// Returns the row for one disabled capability.
 pub fn Definition_Of(Capability:Capability) -> &'static Definition {
+
 	&Definitions
 		.iter()
 		.find(|Row| Row.Capability == Capability)
@@ -140,6 +148,7 @@ pub fn Definition_Of(Capability:Capability) -> &'static Definition {
 
 /// Builds the refusal message one disabled capability produces.
 pub fn Refusal(Capability:Capability) -> String {
+
 	let Row = Definition_Of(Capability);
 
 	format!("{} is not supported: {}; {}", Row.Flag, Row.Reason, Row.Owner)
@@ -149,10 +158,14 @@ pub fn Refusal(Capability:Capability) -> String {
 /// capability, or `None` when the verb is supported.
 pub fn Open(
 	NewWindow:bool,
+
 	Remote:Option<&str>,
+
 	Status:bool,
+
 	Profile:Option<&str>,
 ) -> Option<String> {
+
 	if NewWindow {
 		return Some(Refusal(Capability::NewWindow));
 	}
@@ -176,6 +189,7 @@ pub fn Open(
 /// primary cannot wait for the files it opened to close.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Unsupported {
+
 	/// The flag whose forwarded form is not implemented.
 	pub Flag:&'static str,
 
@@ -186,6 +200,7 @@ pub struct Unsupported {
 /// The forwarded `--Wait` close-tracking variation, or `None` for any other
 /// combination.
 pub fn Wait_Forwarded(Wait:bool, Forwarded:bool) -> Option<Unsupported> {
+
 	if Wait && Forwarded {
 		return Some(Unsupported {
 			Flag:"--Wait",
@@ -205,9 +220,13 @@ mod tests {
 	fn every_capability_has_one_definition_row() {
 		for Each in [
 			Capability::NewWindow,
+
 			Capability::Remote,
+
 			Capability::Status,
+
 			Capability::Profile,
+
 			Capability::Tunnel,
 		] {
 			let Count = Definitions

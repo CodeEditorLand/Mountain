@@ -5,6 +5,7 @@
 /// absent key becomes `[]` so the extension host never sees `undefined`.
 #[test]
 fn enabled_api_proposals_round_trip() {
+
 	let Declared:ExtensionDescriptionStateDTO = serde_json::from_value(json!({
 		"enabledApiProposals": ["workspaceFolderLocations", "extensionsAny"],
 		"name": "git",
@@ -15,8 +16,10 @@ fn enabled_api_proposals_round_trip() {
 
 	assert_eq!(
 		Declared.EnabledAPIProposals,
+
 		vec![
 			"workspaceFolderLocations".to_string(),
+
 			"extensionsAny".to_string()
 		]
 	);
@@ -25,6 +28,7 @@ fn enabled_api_proposals_round_trip() {
 		serde_json::to_value(&Declared)
 			.expect("serialise DTO")
 			.get("enabledApiProposals"),
+
 		Some(&json!(["workspaceFolderLocations", "extensionsAny"]))
 	);
 
@@ -42,6 +46,7 @@ fn enabled_api_proposals_round_trip() {
 		serde_json::to_value(&Empty)
 			.expect("serialise DTO")
 			.get("enabledApiProposals"),
+
 		Some(&json!([]))
 	);
 
@@ -58,11 +63,13 @@ fn enabled_api_proposals_round_trip() {
 		serde_json::to_value(&Absent)
 			.expect("serialise DTO")
 			.get("enabledApiProposals"),
+
 		Some(&json!([]))
 	);
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO;

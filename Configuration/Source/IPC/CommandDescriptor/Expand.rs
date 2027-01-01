@@ -41,6 +41,7 @@ use super::{
 /// Expand one authored row into the typed descriptor, deriving every field that follows from
 /// the canonical channel table, the slice gate or this owner's fixed policy.
 pub const fn Row_Of(Source:&Row::CommandDescriptorRow, Feature_Gate:&'static str) -> CommandDescriptor::CommandDescriptor {
+
 	CommandDescriptor::CommandDescriptor {
 		wire:Source.channel.AsStr(),
 
@@ -74,6 +75,7 @@ pub const fn Row_Of(Source:&Row::CommandDescriptorRow, Feature_Gate:&'static str
 /// canonical id per channel, the dotted wire with `file:cloneFile` -> `file.clone`,
 /// `file:readFile` -> `file.read` and `file:writeFile` -> `file.write`.
 pub const fn Capability_Valid_File(Channel:Common::IPC::Channel::Enum, Capability:&str) -> bool {
+
 	match Channel {
 		Common::IPC::Channel::Enum::FileCloneFile => Validate::Bytes_Equal(Capability, "file.clone"),
 
@@ -87,6 +89,7 @@ pub const fn Capability_Valid_File(Channel:Common::IPC::Channel::Enum, Capabilit
 
 /// Whether `Capability` follows the domain capability naming policy for `Channel`.
 pub const fn Capability_Valid_Domain(Channel:Common::IPC::Channel::Enum, Capability:&str) -> bool {
+
 	Validate::Capability_Valid(Channel, Capability)
 }
 
@@ -100,6 +103,7 @@ pub const fn Capability_Valid_Domain(Channel:Common::IPC::Channel::Enum, Capabil
 /// - Every row names a non-empty target and result layout, declares the capability its channel
 ///   wire implies, and carries structurally valid argument specs.
 pub const fn Valid(Rows:&[Row::CommandDescriptorRow], File_Slice:bool) -> bool {
+
 	if Rows.len() == 0 {
 		return false;
 	}
@@ -110,8 +114,11 @@ pub const fn Valid(Rows:&[Row::CommandDescriptorRow], File_Slice:bool) -> bool {
 		let Source = &Rows[Index];
 
 		if !Validate::Non_Empty(Source.target)
+
 			|| !Validate::Non_Empty(Source.capability)
+
 			|| !Validate::Non_Empty(Source.result_layout)
+
 		{
 			return false;
 		}
@@ -132,6 +139,7 @@ pub const fn Valid(Rows:&[Row::CommandDescriptorRow], File_Slice:bool) -> bool {
 
 		if Index > 0
 			&& !Validate::Bytes_Less(Rows[Index - 1].channel.AsStr(), Source.channel.AsStr())
+
 		{
 			return false;
 		}
@@ -149,6 +157,7 @@ pub const FILE_ROW_COUNT:usize = super::FileRows::ROWS.len();
 /// Expand every authored file row, in declaration order.
 #[cfg(feature = "ReactorCommands")]
 pub const fn File_All() -> [CommandDescriptor::CommandDescriptor; FILE_ROW_COUNT] {
+
 	let mut Out = [Row_Of(&super::FileRows::ROWS[0], super::All::File::FEATURE_GATE); FILE_ROW_COUNT];
 
 	let mut Index = 1;
@@ -169,6 +178,7 @@ pub const DOMAIN_ROW_COUNT:usize = super::DomainRows::ROWS.len();
 /// Expand every authored domain row, in declaration order.
 #[cfg(feature = "ReactorDomainCommands")]
 pub const fn Domain_All() -> [CommandDescriptor::CommandDescriptor; DOMAIN_ROW_COUNT] {
+
 	let mut Out = [Row_Of(&super::DomainRows::ROWS[0], super::All::Domain::FEATURE_GATE); DOMAIN_ROW_COUNT];
 
 	let mut Index = 1;

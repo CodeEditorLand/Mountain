@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideStructuralDiff: leaf
 
 impl MountainEnvironment {
+
 	/// Provides a structural diff between two documents through the matching
 	/// `StructuralDiff` provider.
 	///
@@ -25,10 +26,15 @@ impl MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideStructuralDiff::Fn(
 			self,
+
 			OriginalURI,
+
 			OriginalVersionDTO,
+
 			ModifiedURI,
+
 			ModifiedVersionDTO,
+
 			ContextDTO,
 		)
 		.await
@@ -54,10 +60,15 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
 use super::super::super::Support::FeatureMethods;

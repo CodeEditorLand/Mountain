@@ -4,6 +4,7 @@
 /// array, numeric-key map (JSON.stringify of a `Uint8Array`) or an envelope
 /// (`buffer`/`valueBytes`/`bytes`/`base64`/`data`/`value`).
 pub(in super::super) fn Fn(Raw:&Value) -> Option<Vec<u8>> {
+
 	match Raw {
 		Value::String(Text) => {
 			let Compact:String = Text
@@ -12,9 +13,11 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Vec<u8>> {
 				.collect();
 
 			if !Compact.is_empty()
+
 				&& Compact.len() % 4 == 0
 				&& Compact.chars().all(|Character| {
 					Character.is_ascii_alphanumeric()
+
 						|| Character == '+'
 						|| Character == '/'
 						|| Character == '='
@@ -44,6 +47,7 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Vec<u8>> {
 
 		Value::Object(Object) => {
 			let NumericKeys = !Object.is_empty()
+
 				&& Object.keys().all(|Key| {
 					Key.chars().all(|Character| Character.is_ascii_digit())
 				});
@@ -71,12 +75,19 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Vec<u8>> {
 
 			for Field in [
 				"buffer",
+
 				"valueBytes",
+
 				"ValueBytes",
+
 				"bytes",
+
 				"base64",
+
 				"data",
+
 				"value",
+
 				"Value",
 			] {
 				if let Some(Inner) = Object.get(Field) {
@@ -94,4 +105,5 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Vec<u8>> {
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use serde_json::Value;

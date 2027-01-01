@@ -28,6 +28,7 @@
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct SurfaceOutputChannelStateDTO {
+
 	/// Channel display name
 	#[serde(skip_serializing_if = "String::is_empty")]
 	pub Name:String,

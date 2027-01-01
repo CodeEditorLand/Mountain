@@ -7,6 +7,7 @@ pub(crate) async fn Fn(
 
 	Resource:Option<&Value>,
 ) -> Result<Value, Error_Common::ErrorCommon> {
+
 	let mut Layer = Map::new();
 
 	for Path in FolderSettingsPathsForRead(Environment, Resource) {
@@ -14,6 +15,7 @@ pub(crate) async fn Fn(
 			ReadAndParseConfigurationFile(Environment, &Some(Path))
 				.await?
 				.as_object()
+
 		{
 			MergeSettingsTrees(&mut Layer, Object);
 		}
@@ -29,7 +31,9 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -41,6 +45,7 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
+
 use super::{
 	super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees,
 	FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead,

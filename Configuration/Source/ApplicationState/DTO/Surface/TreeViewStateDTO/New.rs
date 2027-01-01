@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::New: New
 
 impl SurfaceTreeViewStateDTO {
+
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -24,6 +25,7 @@ impl SurfaceTreeViewStateDTO {
 		if ViewIdentifier.len() > MaxViewIdentifierLength {
 			return Err(format!(
 				"View identifier exceeds maximum length of {} bytes",
+
 				MaxViewIdentifierLength
 			));
 		}
@@ -34,6 +36,7 @@ impl SurfaceTreeViewStateDTO {
 				if SideCarID.len() > MaxSidecarIdentifierLength {
 					return Err(format!(
 						"SideCar identifier exceeds maximum length of {} bytes",
+
 						MaxSidecarIdentifierLength
 					));
 				}
@@ -65,6 +68,7 @@ impl SurfaceTreeViewStateDTO {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};
 
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{

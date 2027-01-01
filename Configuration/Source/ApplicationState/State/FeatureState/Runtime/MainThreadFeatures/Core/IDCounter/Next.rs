@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Next: Next
 
 impl Legacy {
+
 	/// Returns the current value and increments the counter.
 	pub fn Next(&self) -> u64 {
 		self.Value.fetch_add(1, AtomicOrdering::Relaxed)

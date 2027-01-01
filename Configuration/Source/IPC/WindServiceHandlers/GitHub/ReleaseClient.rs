@@ -2,6 +2,7 @@
 
 /// Drops one GitHub client lease.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	super::Service::ReleaseClient(Arguments)
 }
 

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
+
 	/// Sets the window state.
 	pub fn SetWindowState(&self, state:WindowStateDTO) {
 		self.Inner.lock().WindowState = state;
@@ -12,6 +13,7 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
+
 	/// Sets the window state.
 	///
 	/// # Reactor mode

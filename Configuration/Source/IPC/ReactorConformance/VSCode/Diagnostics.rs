@@ -31,6 +31,7 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::Diagnostics` behavioural suite.
 pub fn Fn() -> Suite {
+
 	let Family = "VSCode::Diagnostics";
 
 	#[cfg(feature = "ReactorDiagnostics")]
@@ -45,6 +46,7 @@ pub fn Fn() -> Suite {
 			ApplicationState::State::FeatureState::Diagnostics::Diagnostics::DiagnosticsDiagnostics as DiagnosticsState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Markers = "VSCode::Diagnostics::Markers";
@@ -74,7 +76,9 @@ pub fn Fn() -> Suite {
 
 		let Total_Count = |Owners:&BBTreeMap<
 			String,
+
 			BBTreeMap<String, Vec<MarkerDataDTO>>,
+
 		>|
 		 -> usize {
 			Owners.values().map(Owner_Count).sum()
@@ -89,8 +93,11 @@ pub fn Fn() -> Suite {
 		// markers.ts:62-67 (Error = 8, Warning = 4).
 		Checks.push(Verify(
 			"query-by-owner-and-resource",
+
 			Markers,
+
 			Family,
+
 			|| {
 				let State = DiagnosticsState::default();
 
@@ -100,8 +107,10 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"far".to_string(),
+
 							BBTreeMap::from([(
 								Resource.to_string(),
+
 								vec![Marker(8, "far-error")],
 							)]),
 						)
@@ -113,14 +122,17 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetByOwnerAndResource("far", Resource).len(),
+
 						1
 					);
 
 					State
 						.SetByOwner(
 							"boo".to_string(),
+
 							BBTreeMap::from([(
 								Resource.to_string(),
+
 								vec![Marker(4, "boo-warning")],
 							)]),
 						)
@@ -135,14 +147,18 @@ pub fn Fn() -> Suite {
 					assert_eq!(
 						State.GetByOwnerAndResource("far", Resource)[0]
 							.Severity,
+
 						8,
+
 						"MarkerSeverity.Error is 8 (markers.ts:62-67)"
 					);
 
 					assert_eq!(
 						State.GetByOwnerAndResource("boo", Resource)[0]
 							.Severity,
+
 						4,
+
 						"MarkerSeverity.Warning is 4 (markers.ts:62-67)"
 					);
 
@@ -163,8 +179,11 @@ pub fn Fn() -> Suite {
 		// list).
 		Checks.push(Verify(
 			"change-one-replaces-owner-resource",
+
 			Markers,
+
 			Family,
+
 			|| {
 				let State = DiagnosticsState::default();
 
@@ -174,7 +193,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"far".to_string(),
+
 							Resource.to_string(),
+
 							vec![Marker(8, "far-one")],
 						)
 						.await;
@@ -186,7 +207,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"boo".to_string(),
+
 							Resource.to_string(),
+
 							vec![Marker(8, "boo-one")],
 						)
 						.await;
@@ -200,7 +223,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"far".to_string(),
+
 							Resource.to_string(),
+
 							vec![Marker(8, "far-two"), Marker(8, "far-three")],
 						)
 						.await;
@@ -213,6 +238,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetByOwnerAndResource("far", Resource).len(),
+
 						2
 					);
 				});
@@ -224,8 +250,11 @@ pub fn Fn() -> Suite {
 		// another owner's markers on the same resource remain readable).
 		Checks.push(Verify(
 			"change-one-empty-clears-only-owner-resource",
+
 			Markers,
+
 			Family,
+
 			|| {
 				let State = DiagnosticsState::default();
 
@@ -235,7 +264,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"far".to_string(),
+
 							Resource.to_string(),
+
 							vec![Marker(8, "far")],
 						)
 						.await;
@@ -243,7 +274,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"boo".to_string(),
+
 							Resource.to_string(),
+
 							vec![Marker(8, "boo")],
 						)
 						.await;
@@ -274,8 +307,11 @@ pub fn Fn() -> Suite {
 		// owner's markers readable; clearing the last owner empties the read).
 		Checks.push(Verify(
 			"change-all-empty-clears-only-owner",
+
 			Markers,
+
 			Family,
+
 			|| {
 				let State = DiagnosticsState::default();
 
@@ -285,7 +321,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"far".to_string(),
+
 							Resource.to_string(),
+
 							vec![Marker(8, "far")],
 						)
 						.await;
@@ -293,7 +331,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"boo".to_string(),
+
 							Resource.to_string(),
+
 							vec![Marker(8, "boo")],
 						)
 						.await;
@@ -322,8 +362,11 @@ pub fn Fn() -> Suite {
 		// associations).
 		Checks.push(Verify(
 			"clearing-prunes-only-target-associations",
+
 			Markers,
+
 			Family,
+
 			|| {
 				let State = DiagnosticsState::default();
 
@@ -333,7 +376,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"first".to_string(),
+
 							Shared.to_string(),
+
 							vec![Marker(8, "first-shared")],
 						)
 						.await;
@@ -341,7 +386,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"first".to_string(),
+
 							Other.to_string(),
+
 							vec![Marker(8, "first-other")],
 						)
 						.await;
@@ -349,7 +396,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"second".to_string(),
+
 							Shared.to_string(),
+
 							vec![Marker(8, "second-shared")],
 						)
 						.await;
@@ -366,6 +415,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetByOwnerAndResource("first", Shared)[0].Message,
+
 						"first-shared"
 					);
 
@@ -380,6 +430,7 @@ pub fn Fn() -> Suite {
 					assert_eq!(
 						State.GetByOwnerAndResource("second", Shared)[0]
 							.Message,
+
 						"second-shared"
 					);
 
@@ -399,8 +450,11 @@ pub fn Fn() -> Suite {
 		// that one resource entry).
 		Checks.push(Verify(
 			"change-all-merges-markers-for-same-resource",
+
 			Markers,
+
 			Family,
+
 			|| {
 				let State = DiagnosticsState::default();
 
@@ -410,8 +464,10 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"far".to_string(),
+
 							BBTreeMap::from([(
 								Resource.to_string(),
+
 								vec![Marker(8, "one"), Marker(8, "two")],
 							)]),
 						)
@@ -423,6 +479,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetByOwnerAndResource("far", Resource).len(),
+
 						2
 					);
 
@@ -436,8 +493,11 @@ pub fn Fn() -> Suite {
 		// owner's markers on the shared resource).
 		Checks.push(Verify(
 			"overlapping-owners-on-same-resource-survive",
+
 			Markers,
+
 			Family,
+
 			|| {
 				let State = DiagnosticsState::default();
 
@@ -449,8 +509,10 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"far".to_string(),
+
 							BBTreeMap::from([
 								(Path1.to_string(), vec![Marker(8, "far-1")]),
+
 								(Path2.to_string(), vec![Marker(8, "far-2")]),
 							]),
 						)
@@ -459,8 +521,10 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"boo".to_string(),
+
 							BBTreeMap::from([(
 								Path1.to_string(),
+
 								vec![Marker(8, "boo-1")],
 							)]),
 						)
@@ -469,8 +533,10 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwner(
 							"far".to_string(),
+
 							BBTreeMap::from([
 								(Path1.to_string(), vec![Marker(8, "far-1b")]),
+
 								(Path2.to_string(), vec![Marker(8, "far-2b")]),
 							]),
 						)
@@ -482,16 +548,19 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetByOwnerAndResource("far", Path1).len(),
+
 						1
 					);
 
 					assert_eq!(
 						State.GetByOwnerAndResource("boo", Path1).len(),
+
 						1
 					);
 
 					assert_eq!(
 						State.GetByOwnerAndResource("far", Path2).len(),
+
 						1
 					);
 
@@ -505,8 +574,11 @@ pub fn Fn() -> Suite {
 		// round-trip and resolves back to the same severity kind.
 		Checks.push(Verify(
 			"severity-wire-values-roundtrip",
+
 			Markers,
+
 			Family,
+
 			|| {
 				let State = DiagnosticsState::default();
 
@@ -517,10 +589,12 @@ pub fn Fn() -> Suite {
 						(MarkerSeverity::Hint as u32, MarkerSeverity::Hint),
 						(
 							MarkerSeverity::Information as u32,
+
 							MarkerSeverity::Information,
 						),
 						(
 							MarkerSeverity::Warning as u32,
+
 							MarkerSeverity::Warning,
 						),
 						(MarkerSeverity::Error as u32, MarkerSeverity::Error),
@@ -528,7 +602,9 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Expected.map(|(Severity, _)| Severity),
+
 						[1, 2, 4, 8],
+
 						"MarkerSeverity wire values (markers.ts:62-67)"
 					);
 
@@ -540,7 +616,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetByOwnerAndResource(
 							"sev".to_string(),
+
 							Resource.to_string(),
+
 							Stored_Markers,
 						)
 						.await;
@@ -550,6 +628,7 @@ pub fn Fn() -> Suite {
 					assert_eq!(Stored.len(), 4);
 
 					for (Index, (Severity, Kind)) in Expected.iter().enumerate()
+
 					{
 						assert_eq!(Stored[Index].Severity, *Severity);
 
@@ -566,11 +645,16 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::Diagnostics",
+
 			Family,
+
 			vec![Check::Unsupported(
 				"VSCode::Diagnostics::Markers/feature-off",
+
 				"VSCode::Diagnostics::Markers",
+
 				Family,
+
 				"ReactorDiagnostics not compiled: no diagnostics state reactor is available to exercise",
 			)],
 		)

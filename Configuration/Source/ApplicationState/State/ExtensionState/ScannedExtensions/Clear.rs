@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Clear: Clear
 
 impl ExtensionStateScannedExtensionsRow {
+
 	/// Clears all scanned extensions.
 	///
 	/// Default mode only: removes every key from the shared map one at a time.

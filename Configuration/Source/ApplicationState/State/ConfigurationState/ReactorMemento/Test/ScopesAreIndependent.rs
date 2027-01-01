@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let State = ConfigurationState::default();
 
 	assert!(State.GetGlobalMemento().is_empty());
@@ -31,11 +32,13 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalMementoValue("shared"),
+
 			Some(json!("global"))
 		);
 
 		assert_eq!(
 			State.GetWorkSpaceMementoValue("shared"),
+
 			Some(json!("workspace"))
 		);
 
@@ -56,6 +59,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetWorkSpaceMementoValue("shared"),
+
 			Some(json!("workspace"))
 		);
 
@@ -69,6 +73,7 @@ fn Fn() {
 		State
 			.SetWorkSpaceMemento(BBTreeMap::from([
 				("k".to_string(), json!(1)),
+
 				("other".to_string(), json!(2)),
 			]))
 			.await;
@@ -79,6 +84,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalMementoValue("global-again"),
+
 			Some(json!("kept"))
 		);
 
@@ -91,6 +97,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalMementoValue("global-again"),
+
 			Some(json!("kept"))
 		);
 

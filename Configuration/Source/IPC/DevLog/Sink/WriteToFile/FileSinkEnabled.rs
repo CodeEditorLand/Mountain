@@ -1,5 +1,6 @@
 /// Whether the `Record`/`Trace` environment enables the file sink.
 pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
+
 	static Enabled:OnceLock<bool> = OnceLock::new();
 
 	*Enabled.get_or_init(|| {
@@ -9,6 +10,7 @@ pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
 			Some(Value) => Hosted::Text::Truthy::Fn(&Value),
 			None => {
 				cfg!(debug_assertions)
+
 					&& Hosted::Environment::Read::String(
 						Diagnostics::Trace::Variable_Trace::Const,
 					)

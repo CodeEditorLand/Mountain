@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl DiagnosticsDiagnostics {
+
 	/// Sets diagnostics for a specific owner and resource.
 	pub fn SetByOwnerAndResource(
 		&self,
@@ -14,7 +15,9 @@ impl DiagnosticsDiagnostics {
 	) {
 		let _ = self.DiagnosticsMap.update_or_insert(
 			owner,
+
 			bbtree::unsync::BBTreeMap::new(),
+
 			|_, Resources, _| {
 				Resources.insert(resource, markers);
 			},
@@ -22,6 +25,7 @@ impl DiagnosticsDiagnostics {
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticsState] Diagnostics updated for owner and resource"
 		);
 	}
@@ -29,6 +33,7 @@ impl DiagnosticsDiagnostics {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl DiagnosticsDiagnostics {
+
 	/// Sets diagnostics for a specific owner and resource.
 	///
 	/// # Reactor mode
@@ -51,6 +56,7 @@ impl DiagnosticsDiagnostics {
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticsState] Diagnostics updated for owner and resource"
 		);
 	}

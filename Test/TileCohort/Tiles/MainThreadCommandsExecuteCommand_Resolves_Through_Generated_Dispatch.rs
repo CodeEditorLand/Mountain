@@ -2,17 +2,20 @@
 
 #[test]
 fn Fn() {
+
 	let Body = Parsed(&RPC_Tile::Resolve::Fn(r#"[]"#).expect("resolve"));
 
 	assert_eq!(Body["outcome"], json!("Handler"));
 
 	assert_eq!(
 		Body["surface"],
+
 		json!("ExtHostRPC/MainThreadCommandsShape/$executeCommand")
 	);
 
 	assert_eq!(
 		Body["handlerSurface"],
+
 		json!("ExtHostRPC/MainThreadCommandsShape")
 	);
 
@@ -24,6 +27,7 @@ fn Fn() {
 
 	assert_eq!(
 		Body["dispatchSurface"],
+
 		json!("ExtHostRPC/MainThreadCommandsShape/$executeCommand")
 	);
 
@@ -37,11 +41,13 @@ fn Fn() {
 
 	assert_eq!(
 		RPC_Tile::Struct::SURFACE,
+
 		"ExtHostRPC/MainThreadCommandsShape/$executeCommand"
 	);
 
 	assert_eq!(
 		RPC_Tile::Contract::TILE::Const,
+
 		"Mountain/ExtHostRPC/MainThreadCommandsShape/$executeCommand"
 	);
 
@@ -49,6 +55,7 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Surface::Projection::Contract::Surface,

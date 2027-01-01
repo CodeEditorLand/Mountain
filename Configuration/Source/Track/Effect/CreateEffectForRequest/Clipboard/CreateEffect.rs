@@ -27,10 +27,12 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Clipboard.Read" | "readText" => {
 			effect!(_run_time, {
 				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background,
+
 					|| -> Result<String, String> {
 						crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Read_Text()
 					},
@@ -61,6 +63,7 @@ pub fn Fn<R:Runtime>(
 				let text_len = text.len();
 
 				let result = M!(Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background,
+
 					move || -> Result<(), String> {
 						crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Write_Text(&text)
 					},
@@ -72,7 +75,9 @@ pub fn Fn<R:Runtime>(
 				result.map(|()| {
 					dev_log!(
 						"ipc",
+
 						"[Clipboard.Write] wrote {} byte(s)",
+
 						text_len
 					);
 
@@ -86,6 +91,7 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{

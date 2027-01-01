@@ -2,6 +2,7 @@
 
 /// Maps an extHost location or `LocationLink` DTO array to typed locations.
 pub(crate) fn Fn(Value:&Value) -> Option<Vec<LocationDTO::DTOLocation>> {
+
 	Value
 		.as_array()?
 		.iter()
@@ -38,7 +39,9 @@ use Common::LanguageFeature::DTO::{
 	Range as RangeDTO,
 	TextEdit as TextEditDTO,
 };
+
 use serde_json::{Map, Value, json};
+
 use url::Url;
 
 use super::{super::RangeWire::FlatRange::Fn as FlatRange, URLOf::Fn as URLOf};

@@ -5,6 +5,7 @@
 /// clock and the last connection age is measured from it.
 #[test]
 fn connection_durations_follow_the_injected_clock() {
+
 	let Clock = Arc::new(Manual_Clock::New(0));
 
 	let mut Status = CommonConnectionStatus::With_Clock(Clock.clone());
@@ -17,11 +18,13 @@ fn connection_durations_follow_the_injected_clock() {
 
 	assert_eq!(
 		Status.TimeSinceLastConnection(),
+
 		Some(Duration::from_millis(500))
 	);
 
 	Status.UpdateState(
 		ConnectionState::ConnectionStatusConnectionState::Disconnected,
+
 		Some("closed".to_string()),
 	);
 
@@ -35,6 +38,7 @@ fn connection_durations_follow_the_injected_clock() {
 
 	assert_eq!(
 		Status.TimeSinceLastConnection(),
+
 		Some(Duration::from_millis(750))
 	);
 }

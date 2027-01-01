@@ -21,6 +21,7 @@
 pub fn IPCServerRegister(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<TauriIPCServer, String> {
+
 	let ipc_server = TauriIPCServer::new(ApplicationHandle.clone());
 
 	ApplicationHandle.manage(ipc_server.clone());

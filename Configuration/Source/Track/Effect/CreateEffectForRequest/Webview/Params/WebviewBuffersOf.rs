@@ -4,10 +4,12 @@
 /// `arrayBuffers` field or from positional arguments after the handle and
 /// message. Returns an empty array when no buffers are present.
 pub fn Fn(Parameters:&Value) -> Value {
+
 	if let Some(Buffers) = Parameters
 		.get("buffers")
 		.or_else(|| Parameters.get("transfer"))
 		.or_else(|| Parameters.get("arrayBuffers"))
+
 	{
 		return Buffers.clone();
 	}

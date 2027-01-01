@@ -2,12 +2,14 @@
 
 /// The identifiers currently disabled, lowercased and sorted.
 pub fn Fn(Environment:&MountainEnvironment) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Value in [
 		Environment.ApplicationState.Configuration.GetGlobalMementoValue(
 			crate::Constants::DisabledExtensionsStoragePath,
 		),
+
 		Environment.ApplicationState.Configuration.GetWorkSpaceMementoValue(
 			crate::Constants::DisabledExtensionsStoragePath,
 		),
@@ -28,6 +30,7 @@ pub fn Fn(Environment:&MountainEnvironment) -> Vec<String> {
 		Environment.ApplicationState.Configuration.GetGlobalMementoValue(
 			crate::Constants::EnabledExtensionsStoragePath,
 		),
+
 		Environment.ApplicationState.Configuration.GetWorkSpaceMementoValue(
 			crate::Constants::EnabledExtensionsStoragePath,
 		),
@@ -57,6 +60,7 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
+
 use serde_json::{Value, json};
 
 use crate::{

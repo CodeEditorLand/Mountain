@@ -22,7 +22,9 @@
 //!   the notification is not part of this comparison.
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use Reactor::Conformance::Check;
+
 use serde_json::{Value, json};
 
 use super::{super::Runtime::TempDirectory, Compare};
@@ -32,6 +34,7 @@ const Keys:[&str; 4] = ["ctime", "mtime", "size", "type"];
 
 /// Builds every `file:writeFile` differential check.
 pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
+
 	let mut Checks = Vec::new();
 
 	let Sub = Dir.join("writeFile");
@@ -40,12 +43,17 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 	let Shapes:Vec<(&str, Value, Vec<u8>)> = vec![
 		("string-content", json!("hello world"), b"hello world".to_vec()),
+
 		("byte-array-content", json!([0, 1, 255]), vec![0, 1, 255]),
+
 		(
 			"base64-buffer-content",
+
 			json!({ "buffer":B64.encode([0u8, 1, 2, 250, 251]) }),
+
 			vec![0, 1, 2, 250, 251],
 		),
+
 		("empty-string-content", json!(""), Vec::new()),
 	];
 
@@ -66,8 +74,11 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
+
 			"missing-content-argument",
+
 			&[json!(ErrorPath)],
+
 			FileWriteNative,
 		)
 		.await,
@@ -76,8 +87,11 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
+
 			"malformed-path-argument",
+
 			&[json!(42), json!("body")],
+
 			FileWriteNative,
 		)
 		.await,
@@ -90,11 +104,15 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
+
 			"blocked-parent-write",
+
 			&[
 				json!(Blocker.join("child.txt").to_string_lossy().into_owned()),
+
 				json!("data"),
 			],
+
 			FileWriteNative,
 		)
 		.await,
@@ -118,6 +136,7 @@ async fn Write_Case(
 
 	Expected:&[u8],
 ) -> Check {
+
 	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileWriteNative::Fn as FileWriteNative;
 
 	let Check_Name = format!("{Wire}/content-{Name}");
@@ -131,6 +150,7 @@ async fn Write_Case(
 
 	let Direct = FileWriteNative(vec![
 		json!(Direct_Path.to_string_lossy().into_owned()),
+
 		Content.clone(),
 	])
 	.await;
@@ -144,15 +164,21 @@ async fn Write_Case(
 		(Ok(Direct_Metadata), Some(Ok(Fast_Metadata))) => {
 			Metadata_Problems(
 				"native",
+
 				Direct_Metadata,
+
 				Expected,
+
 				&mut Problems,
 			);
 
 			Metadata_Problems(
 				"fast-path",
+
 				Fast_Metadata,
+
 				Expected,
+
 				&mut Problems,
 			);
 
@@ -160,7 +186,9 @@ async fn Write_Case(
 				if Direct_Metadata.get(Key) != Fast_Metadata.get(Key) {
 					Problems.push(format!(
 						"metadata {Key} differs: native {:?}, fast-path {:?}",
+
 						Direct_Metadata.get(Key),
+
 						Fast_Metadata.get(Key)
 					));
 				}
@@ -219,6 +247,7 @@ fn Metadata_Problems(
 
 	Problems:&mut Vec<String>,
 ) {
+
 	let Some(Object) = Metadata.as_object() else {
 		Problems
 			.push(format!("{Label} metadata is not an object: {Metadata:?}"));
@@ -241,10 +270,13 @@ fn Metadata_Problems(
 	}
 
 	if Object.get("size").and_then(Value::as_u64) != Some(Expected.len() as u64)
+
 	{
 		Problems.push(format!(
 			"{Label} size expected {}, got {:?}",
+
 			Expected.len(),
+
 			Object.get("size")
 		));
 	}
@@ -252,6 +284,7 @@ fn Metadata_Problems(
 	if Object.get("type").and_then(Value::as_u64) != Some(1) {
 		Problems.push(format!(
 			"{Label} type expected 1, got {:?}",
+
 			Object.get("type")
 		));
 	}
@@ -260,6 +293,7 @@ fn Metadata_Problems(
 		if Object.get(Key).and_then(Value::as_f64).is_none() {
 			Problems.push(format!(
 				"{Label} {Key} is not a number: {:?}",
+
 				Object.get(Key)
 			));
 		}

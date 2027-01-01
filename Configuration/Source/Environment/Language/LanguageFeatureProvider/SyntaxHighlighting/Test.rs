@@ -15,12 +15,15 @@ use super::{
 /// Asserts the dense-token contract: exact UTF-16 coverage, non-empty tokens,
 /// in-range foreground indices and only defined font-style bits.
 fn Dense(Source:&str, Result:&SyntaxHighlighting::DTOSyntaxHighlighting) {
+
 	let Total:u64 =
 		Result.Tokens.iter().map(|Each| u64::from(Each.Length)).sum();
 
 	assert_eq!(
 		Total,
+
 		Source.encode_utf16().count() as u64,
+
 		"tokens must cover source exactly: {Source:?}"
 	);
 
@@ -31,13 +34,17 @@ fn Dense(Source:&str, Result:&SyntaxHighlighting::DTOSyntaxHighlighting) {
 
 		assert!(
 			(Each.Foreground as usize) < Result.ColorMap.len(),
+
 			"foreground {} out of range for {Source:?}",
+
 			Each.Foreground
 		);
 
 		assert_eq!(
 			Each.FontStyle & !0x0F,
+
 			0,
+
 			"undefined font-style bits in {Source:?}"
 		);
 	}
@@ -52,6 +59,7 @@ fn ColorAt(
 
 	Needle:&str,
 ) -> (u32, u8) {
+
 	let ByteOffset = Source
 		.find(Needle)
 		.unwrap_or_else(|| panic!("missing needle {Needle:?}"));
@@ -83,9 +91,12 @@ fn AssertColor(
 
 	Expected:u32,
 ) {
+
 	assert_eq!(
 		ColorAt(Source, Result, Needle).0,
+
 		Expected,
+
 		"foreground for {Needle:?} in {Source:?}"
 	);
 }
@@ -102,9 +113,12 @@ fn AssertStyle(
 
 	ExpectedFontStyle:u8,
 ) {
+
 	assert_eq!(
 		ColorAt(Source, Result, Needle),
+
 		(ExpectedForeground, ExpectedFontStyle),
+
 		"style for {Needle:?} in {Source:?}"
 	);
 }
@@ -112,18 +126,22 @@ fn AssertStyle(
 /// Scopes resolve to colours by longest registered scope prefix.
 #[test]
 fn theme_resolves_scopes_by_longest_prefix() {
+
 	assert_eq!(
 		Theme::Resolve("keyword.control.rust"),
+
 		Theme::StyleOf(Scope::KeywordControl)
 	);
 
 	assert_eq!(
 		Theme::Resolve("entity.name.function.call.js"),
+
 		Theme::StyleOf(Scope::FunctionCall)
 	);
 
 	assert_eq!(
 		Theme::Resolve("comment.line.double-slash"),
+
 		Theme::StyleOf(Scope::Comment)
 	);
 
@@ -131,11 +149,13 @@ fn theme_resolves_scopes_by_longest_prefix() {
 
 	assert_eq!(
 		Theme::StyleOf(Scope::Comment).Foreground,
+
 		Theme::FOREGROUND_COMMENT
 	);
 
 	assert_eq!(
 		Theme::StyleOf(Scope::Keyword).Foreground,
+
 		Theme::FOREGROUND_KEYWORD
 	);
 
@@ -157,6 +177,7 @@ fn theme_resolves_scopes_by_longest_prefix() {
 /// The token sink merges same-style runs and counts UTF-16 code units.
 #[test]
 fn token_sink_merges_and_counts_utf16() {
+
 	let mut Sink = TokenSink::New();
 
 	Sink.PushScope(Scope::Comment, "ab");
@@ -181,6 +202,7 @@ fn token_sink_merges_and_counts_utf16() {
 /// Language ids are trimmed, case-insensitive and alias-aware.
 #[test]
 fn language_ids_normalize_and_alias() {
+
 	assert_eq!(LanguageOf(" TypeScript "), Some(Language::TypeScript));
 
 	assert_eq!(LanguageOf("js"), Some(Language::JavaScript));
@@ -249,27 +271,48 @@ fn language_ids_normalize_and_alias() {
 /// Every supported language produces at least one non-default token.
 #[test]
 fn every_supported_language_highlights() {
+
 	for (ID, Sample) in [
 		("rust", "fn main() {}"),
+
 		("javascript", "const x = 1;"),
+
 		("typescript", "const x: number = 1;"),
+
 		("json", "{\"a\": 1}"),
+
 		("jsonc", "{ // c\n \"a\": 1 }"),
+
 		("python", "def f(): pass"),
+
 		("c", "int main(void) { return 0; }"),
+
 		("cpp", "class A {};"),
+
 		("csharp", "public class A {}"),
+
 		("java", "class A {}"),
+
 		("go", "func main() {}"),
+
 		("shellscript", "echo hi"),
+
 		("yaml", "a: 1"),
+
 		("toml", "a = 1"),
+
 		("css", "a { color: red; }"),
+
 		("scss", "a { // c\n color: red; }"),
+
 		("less", "a { // c\n color: red; }"),
+
 		("html", "<div class=\"a\">x</div>"),
+
 		("xml", "<?xml version=\"1.0\"?><a/>"),
+
 		("markdown", "# T"),
+
 		("sql", "SELECT 1;"),
 	] {
 		let Result = Engine::Fn(Sample, ID);
@@ -281,6 +324,7 @@ fn every_supported_language_highlights() {
 				Each.Foreground != Theme::FOREGROUND_DEFAULT
 					|| Each.FontStyle != 0
 			}),
+
 			"language {ID} produced only default tokens for {Sample:?}"
 		);
 	}
@@ -290,6 +334,7 @@ fn every_supported_language_highlights() {
 /// strings, escapes, numbers and operators.
 #[test]
 fn rust_highlights_full_surface() {
+
 	let Source = r##"// line comment
 /* block /* nested */ comment */
 fn main() {
@@ -347,6 +392,7 @@ fn main() {
 /// interpolation, escapes and numbers.
 #[test]
 fn javascript_highlights_regex_templates_and_classes() {
+
 	let Source = r#"class Greeter extends Base {
   greet(who) {
     const pattern = /ab+c/gi;
@@ -397,6 +443,7 @@ fn javascript_highlights_regex_templates_and_classes() {
 /// cover the source.
 #[test]
 fn deep_template_nesting_is_bounded_and_covered() {
+
 	let Source = format!("{}x{}", "`${".repeat(60), "`}".repeat(60));
 
 	let Result = Engine::Fn(&Source, "javascript");
@@ -408,6 +455,7 @@ fn deep_template_nesting_is_bounded_and_covered() {
 /// comment as invalid.
 #[test]
 fn json_highlights_keys_values_and_comments() {
+
 	let Source = r#"{ "name": "land", "count": 3, "ok": true, "bad": null }"#;
 
 	let Result = Engine::Fn(Source, "json");
@@ -453,6 +501,7 @@ fn json_highlights_keys_values_and_comments() {
 /// comments.
 #[test]
 fn python_highlights_decorators_docstrings_and_fstrings() {
+
 	let Source = r#"@dataclass
 class Point:
     """Doc string."""
@@ -495,6 +544,7 @@ class Point:
 /// numbers.
 #[test]
 fn shell_highlights_quotes_variables_and_comments() {
+
 	let Source = r#"#!/bin/bash
 name="Land"
 echo "Hello $name ${HOME}" # done
@@ -533,6 +583,7 @@ if [ -f "$name" ]; then exit 0; fi
 /// YAML keys, scalars, constants, anchors and block scalars.
 #[test]
 fn yaml_highlights_keys_block_scalars_and_anchors() {
+
 	let Source = r#"# config
 name: Land
 count: 3
@@ -578,6 +629,7 @@ next: 1
 /// TOML tables, keys, strings, numbers, dates and constants.
 #[test]
 fn toml_highlights_tables_keys_and_dates() {
+
 	let Source = r#"# app
 [server]
 host = "127.0.0.1"
@@ -614,6 +666,7 @@ enabled = true
 /// CSS selectors, properties, values, functions, numbers and hex colours.
 #[test]
 fn css_highlights_selectors_properties_and_colors() {
+
 	let Source = r#"@import url("x.css");
 .card > h2, #main {
   color: #ff8800;
@@ -658,6 +711,7 @@ fn css_highlights_selectors_properties_and_colors() {
 /// HTML tags, attributes, entities and embedded script/style bodies.
 #[test]
 fn html_highlights_tags_entities_and_embedded_languages() {
+
 	let Source = r#"<!DOCTYPE html>
 <div class="card" data-x=1>&amp; text</div>
 <script>const x = /a+/g; // hi</script>
@@ -698,6 +752,7 @@ fn html_highlights_tags_entities_and_embedded_languages() {
 /// Markdown headings, emphasis, code spans, links, fences and list markers.
 #[test]
 fn markdown_highlights_structure_and_inline_marks() {
+
 	let Source = "# Title\n\nSome **bold** and *italic* and `code` and [link](https://example.com) and ~~gone~~.\n\n```rust\nfn main() {}\n```\n\n- item\n";
 
 	let Result = Engine::Fn(Source, "markdown");
@@ -728,6 +783,7 @@ fn markdown_highlights_structure_and_inline_marks() {
 /// SQL is case-insensitive and handles quoted identifiers and doubled quotes.
 #[test]
 fn sql_is_case_insensitive_and_handles_quotes() {
+
 	let Source = r#"SELECT id, "Name" FROM users WHERE name = 'O''Brien' -- note
 AND n = 42;"#;
 
@@ -758,6 +814,7 @@ AND n = 42;"#;
 /// contract; UTF-16 lengths count non-BMP characters as two.
 #[test]
 fn unknown_language_and_empty_source_fall_back() {
+
 	for ID in ["plaintext", "text", "klingon", ""] {
 		let Result = Engine::Fn("hello", ID);
 
@@ -790,6 +847,7 @@ fn unknown_language_and_empty_source_fall_back() {
 /// Sources larger than the byte bound fall back to one default token.
 #[test]
 fn oversized_source_falls_back_to_single_default_token() {
+
 	let Source = "a".repeat(MAX_SOURCE_BYTES + 1);
 
 	let Result = Engine::Fn(&Source, "rust");
@@ -809,6 +867,7 @@ fn oversized_source_falls_back_to_single_default_token() {
 /// default-foreground token while keeping exact coverage.
 #[test]
 fn token_budget_folds_tail_into_default_foreground() {
+
 	let Source = "a+".repeat(MAX_TOKENS + 100);
 
 	let Result = Engine::Fn(&Source, "rust");
@@ -828,56 +887,103 @@ fn token_budget_folds_tail_into_default_foreground() {
 /// exact coverage for every supported language.
 #[test]
 fn incomplete_and_unicode_inputs_are_covered() {
+
 	for ID in [
 		"rust",
+
 		"javascript",
+
 		"typescript",
+
 		"json",
+
 		"jsonc",
+
 		"python",
+
 		"c",
+
 		"cpp",
+
 		"csharp",
+
 		"java",
+
 		"go",
+
 		"shellscript",
+
 		"yaml",
+
 		"toml",
+
 		"css",
+
 		"scss",
+
 		"less",
+
 		"html",
+
 		"xml",
+
 		"markdown",
+
 		"sql",
 	] {
 		for Snippet in [
 			"\"unterminated",
+
 			"'unterminated",
+
 			"/* open",
+
 			"```",
+
 			"`${",
+
 			"\\",
+
 			"é😀中文",
+
 			"fn \u{0}\u{1}",
+
 			"'''",
+
 			"\"\"\"",
+
 			"<!--",
+
 			"<div",
+
 			"{\"a\":",
+
 			"|",
+
 			"a: &",
+
 			"SELECT 'x",
+
 			"#!/bin",
+
 			"r#\"",
+
 			"'a",
+
 			"0x",
+
 			"1e",
+
 			"\\u{1F600}",
+
 			"~~",
+
 			"**",
+
 			"[",
+
 			"<https://",
+
 			"---",
 		] {
 			let Result = Engine::Fn(Snippet, ID);
@@ -887,6 +993,7 @@ fn incomplete_and_unicode_inputs_are_covered() {
 			if !Snippet.is_empty() {
 				assert!(
 					!Result.Tokens.is_empty(),
+
 					"language {ID} produced no tokens for {Snippet:?}"
 				);
 			}
@@ -901,6 +1008,7 @@ fn incomplete_and_unicode_inputs_are_covered() {
 /// (the upstream `MainThreadLanguages` original serves them).
 #[test]
 fn RetiredGrammarAndNativeHighlightingStayUpstreamOwned() {
+
 	let Manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Syntax = Manifest.join(
@@ -940,63 +1048,110 @@ fn RetiredGrammarAndNativeHighlightingStayUpstreamOwned() {
 	// longer mapped by this module.
 	for ID in [
 		"rust",
+
 		"javascript",
+
 		"typescript",
+
 		"json",
+
 		"jsonc",
+
 		"python",
+
 		"c",
+
 		"cpp",
+
 		"csharp",
+
 		"java",
+
 		"go",
+
 		"shellscript",
+
 		"yaml",
+
 		"toml",
+
 		"css",
+
 		"scss",
+
 		"less",
+
 		"html",
+
 		"xml",
+
 		"markdown",
+
 		"sql",
 	] {
 		assert!(
 			LanguageOf(ID).is_some(),
+
 			"pre-existing lexer language {ID} must remain mapped"
 		);
 	}
 
 	for ID in [
 		"lua",
+
 		"ruby",
+
 		"php",
+
 		"perl",
+
 		"powershell",
+
 		"dart",
+
 		"swift",
+
 		"groovy",
+
 		"clojure",
+
 		"fsharp",
+
 		"vb",
+
 		"r",
+
 		"julia",
+
 		"latex",
+
 		"diff",
+
 		"dockerfile",
+
 		"makefile",
+
 		"ini",
+
 		"properties",
+
 		"bat",
+
 		"hlsl",
+
 		"shaderlab",
+
 		"handlebars",
+
 		"pug",
+
 		"coffeescript",
+
 		"objective-c",
 	] {
 		assert!(
 			LanguageOf(ID).is_none(),
+
 			"retired grammar language {ID} must not be mapped"
 		);
 	}

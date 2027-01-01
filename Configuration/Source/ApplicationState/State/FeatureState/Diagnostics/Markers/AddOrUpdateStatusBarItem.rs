@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
+
 	/// Adds or updates a status bar item.
 	pub fn AddOrUpdateStatusBarItem(&self, id:String, item:StatusBarDTORow) {
 		let _ = self.ActiveStatusBarItems.insert(id, item);
@@ -12,6 +13,7 @@ impl MarkerState {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
+
 	/// Adds or updates a status bar item.
 	///
 	/// # Reactor mode

@@ -3,7 +3,9 @@
 /// How a structured setting's value becomes a canonical JSON string.
 #[derive(Clone, Copy)]
 pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize)
+
 enum ContractEncode {
+
 	/// Carry the value whatever its shape.
 	Pass,
 

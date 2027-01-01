@@ -3,6 +3,7 @@
 /// A bare number array yields its bytes.
 #[test]
 fn Fn() {
+
 	assert_eq!(ExtractBytes(&json!([104, 105])), Some(vec![104, 105]));
 }
 

@@ -25,6 +25,7 @@
 /// Returns `Failed Uninstalling Extensions: ...` when a removal fails, or the
 /// manifest-read error for a `.vsix` path whose identifier cannot be read.
 pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
+
 	let Installed = super::Scan::Fn(Root);
 
 	let mut Lines:Vec<String> = Vec::new();
@@ -65,6 +66,7 @@ pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
 		let Some(Row) = Installed
 			.iter()
 			.find(|Row| Row.ID.eq_ignore_ascii_case(&Identifier))
+
 		else {
 			Lines.push(format!("Extension '{Identifier}' is not installed."));
 
@@ -79,6 +81,7 @@ pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
 
 				Lines.push(format!(
 					"Extension '{}' was successfully uninstalled.",
+
 					Row.ID
 				));
 			},
@@ -86,6 +89,7 @@ pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
 			Err(Error) => {
 				Lines.push(format!(
 					"Failed to uninstall '{}': {}",
+
 					Row.ID, Error
 				));
 
@@ -97,6 +101,7 @@ pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
 	if !Failed.is_empty() {
 		return Err(format!(
 			"Failed Uninstalling Extensions: {}",
+
 			Failed.join(", ")
 		));
 	}
@@ -106,6 +111,7 @@ pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
 
 /// Resolves a relative path against the current working directory.
 fn AbsolutePath(Raw:&str) -> PathBuf {
+
 	let Path = PathBuf::from(Raw);
 
 	if Path.is_absolute() {

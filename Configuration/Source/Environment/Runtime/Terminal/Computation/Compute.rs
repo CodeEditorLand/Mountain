@@ -9,12 +9,15 @@
 /// the shell is unsupported, its script is missing, or the zsh temp directory
 /// or `.zshrc` cannot be written.
 pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
+
 	let Gate = Common::Terminal::Table::EnvironmentOfSymbol(
 		"LandShellIntegrationGate",
 	)?;
 
 	if Hosted::Environment::Read::String(Gate.Key).as_deref()
+
 		== Some(Gate.Value)
+
 	{
 		dev_log!("terminal", "[ShellIntegration] disabled via {}=0", Gate.Key);
 
@@ -25,17 +28,23 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 	dev_log!(
 		"terminal",
+
 		"[ShellIntegration] shell={} path={}",
+
 		Shell,
+
 		ShellPath
 	);
 
 	let Some(Integration) = Common::Terminal::Table::ShellOfID(&Shell)
 		.and_then(|Row| Row.Integration)
+
 	else {
 		dev_log!(
 			"terminal",
+
 			"[ShellIntegration] unsupported shell '{}' - no injection",
+
 			Shell
 		);
 
@@ -60,8 +69,11 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
+
 				"[ShellIntegration] {}: --init-file {}",
+
 				Shell,
+
 				Script.display()
 			);
 
@@ -80,8 +92,11 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
+
 				"[ShellIntegration] {}: --init-command source {}",
+
 				Shell,
+
 				Script.display()
 			);
 
@@ -90,6 +105,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 					"--init-command".into(),
 					format!(
 						"source \"{}\"",
+
 						Script.to_string_lossy().replace('"', "\\\"")
 					),
 				],
@@ -103,8 +119,11 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
+
 				"[ShellIntegration] {}: ZDOTDIR injection script={}",
+
 				Shell,
+
 				Script.display()
 			);
 
@@ -140,6 +159,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 				AppendArgs:Vec::new(),
 				EnvironmentVariables:IntegrationEnvironment(vec![(
 					"ZDOTDIR".into(),
+
 					TmpDir.to_string_lossy().into_owned(),
 				)]),
 				PrependArgs:Vec::new(),
@@ -151,8 +171,11 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
+
 				"[ShellIntegration] {}: -NoExit -Command . \"{}\"",
+
 				Shell,
+
 				Script.display()
 			);
 
@@ -162,6 +185,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 					"-Command".into(),
 					format!(
 						". \"{}\"",
+
 						Script.to_string_lossy().replace('"', "\\\"")
 					),
 				],
@@ -175,9 +199,11 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
+
 use super::super::{
 	Discovery::{ScriptPath::Fn as ScriptPath, ShellName::Fn as ShellName},
 	Types::Injection::TypesInjection as Injection,

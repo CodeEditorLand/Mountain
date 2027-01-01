@@ -1,12 +1,14 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Command: Command
 
 use serde_json::{Map, Value};
+
 use tokio::sync::oneshot;
 
 use super::Snapshot::ReactorSnapshotTypeType as SnapshotMap;
 
 /// Typed commands accepted by the extension metadata reactor.
 pub enum Command {
+
 	/// Shallow-merges `metadata` into the stored object under `id`, creating
 	/// the entry when missing, and replies with the merged object.
 	Merge {

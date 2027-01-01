@@ -25,6 +25,7 @@
 /// Parsed search-text filters.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SearchFiltersRow {
+
 	/// Free text with the filter terms removed.
 	pub Text:String,
 
@@ -40,6 +41,7 @@ pub struct SearchFiltersRow {
 
 /// Parses every `category:`, `tag:` and `featured` filter out of `Text`.
 pub fn Extract(Text:&str) -> SearchFiltersRow {
+
 	let (Text, Categories) = Take_Term(Text, "category:");
 
 	let (Text, Featured) = Take_Featured(&Text);
@@ -51,6 +53,7 @@ pub fn Extract(Text:&str) -> SearchFiltersRow {
 
 /// Parses only `category:` terms, leaving `tag:`/`featured` in the text.
 pub fn Extract_Category(Text:&str) -> (String, Option<String>) {
+
 	let (Text, Categories) = Take_Term(Text, "category:");
 
 	(Text, Categories.into_iter().next())
@@ -58,6 +61,7 @@ pub fn Extract_Category(Text:&str) -> (String, Option<String>) {
 
 /// Removes every occurrence of `Prefix` with its bare or quoted value.
 fn Take_Term(Text:&str, Prefix:&str) -> (String, Vec<String>) {
+
 	let mut Remaining = Text.to_string();
 
 	let mut Values:Vec<String> = Vec::new();
@@ -117,6 +121,7 @@ fn Take_Term(Text:&str, Prefix:&str) -> (String, Vec<String>) {
 
 /// Removes standalone `featured` words and reports whether any was present.
 fn Take_Featured(Text:&str) -> (String, bool) {
+
 	let mut Featured = false;
 
 	let Kept:Vec<&str> = Text

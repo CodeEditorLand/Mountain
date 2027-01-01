@@ -36,8 +36,10 @@
 
 /// Whether the sandbox payload advertises screen-reader accessibility support.
 pub fn Fn() -> bool {
+
 	if let Some(Value) =
 		Hosted::Environment::Read::String("LAND_ACCESSIBILITY_SUPPORT")
+
 	{
 		if let Some(Enabled) = Override(&Value) {
 			return Enabled;
@@ -49,6 +51,7 @@ pub fn Fn() -> bool {
 
 /// The explicit environment override, or `None` when the probe decides.
 pub(crate) fn Override(Value:&str) -> Option<bool> {
+
 	match Value.trim().to_ascii_lowercase().as_str() {
 		"1" | "true" | "on" | "yes" | "enabled" => Some(true),
 
@@ -60,6 +63,7 @@ pub(crate) fn Override(Value:&str) -> Option<bool> {
 
 /// The OS screen-reader probe (Electron's `app.accessibilitySupportEnabled`).
 fn Probe() -> bool {
+
 	#[cfg(target_os = "windows")]
 	{
 		let mut Enabled:i32 = 0;
@@ -191,6 +195,7 @@ const LINUX_ACCESSIBILITY_ENVIRONMENT:[&str; 3] = [
 /// Chromium's exact `"1"`/`"0"` environment override, or `None` for any other value.
 #[cfg(any(target_os = "linux", test))]
 pub(crate) fn EnvironmentOverride(Value:&str) -> Option<bool> {
+
 	match Value {
 		"1" => Some(true),
 
@@ -203,6 +208,7 @@ pub(crate) fn EnvironmentOverride(Value:&str) -> Option<bool> {
 /// Parses the `org.a11y.Status.IsEnabled` GVariant boolean (`(<true>,)`).
 #[cfg(any(target_os = "linux", test))]
 pub(crate) fn ParseDBusBoolean(Text:&str) -> Option<bool> {
+
 	for Token in Text.split(|Character:char| !Character.is_ascii_alphanumeric()) {
 		if Token.eq_ignore_ascii_case("true") {
 			return Some(true);
@@ -219,6 +225,7 @@ pub(crate) fn ParseDBusBoolean(Text:&str) -> Option<bool> {
 /// Parses `gsettings get org.gnome.desktop.interface toolkit-accessibility`.
 #[cfg(any(target_os = "linux", test))]
 pub(crate) fn ParseGSettingsBoolean(Text:&str) -> Option<bool> {
+
 	match Text.trim().to_ascii_lowercase().as_str() {
 		"true" => Some(true),
 
@@ -231,6 +238,7 @@ pub(crate) fn ParseGSettingsBoolean(Text:&str) -> Option<bool> {
 /// Linux probe mirroring Chromium's `AtkUtilAuraLinux::ShouldEnableAccessibility`.
 #[cfg(target_os = "linux")]
 fn ProbeLinux() -> bool {
+
 	for Name in LINUX_ACCESSIBILITY_ENVIRONMENT {
 		if let Some(Value) = Hosted::Environment::Read::String(Name) {
 			if let Some(Enabled) = EnvironmentOverride(&Value) {
@@ -244,14 +252,23 @@ fn ProbeLinux() -> bool {
 
 		&[
 			"call",
+
 			"--session",
+
 			"--dest",
+
 			"org.a11y.Bus",
+
 			"--object-path",
+
 			"/org/a11y/bus",
+
 			"--method",
+
 			"org.freedesktop.DBus.Properties.Get",
+
 			"org.a11y.Status",
+
 			"IsEnabled",
 		],
 
@@ -275,10 +292,12 @@ fn ProbeLinux() -> bool {
 fn RunLinuxProbe<F>(Program:&str, Arguments:&[&str], Parse:F) -> Option<bool>
 where
 	F:FnOnce(&str) -> Option<bool>, {
+
 	let Outcome = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New(Program)
 			.With_Arguments(Arguments.iter().copied())
 			.With_Timeout(std::time::Duration::from_millis(500)),
+
 		&Hosted::Process::Cancellation::New(),
 	)
 	.ok()?;

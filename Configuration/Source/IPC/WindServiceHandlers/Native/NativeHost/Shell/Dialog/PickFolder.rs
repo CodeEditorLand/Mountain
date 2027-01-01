@@ -39,6 +39,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	// Electron passes `(windowID, options)`; `options` is the last element,
 	// so take the last object argument.
 	let Options = Arguments
@@ -58,8 +59,11 @@ pub async fn Fn(
 
 	dev_log!(
 		"folder",
+
 		"pickFolderAndOpen requested (files={}, folders={})",
+
 		CanSelectFiles,
+
 		CanSelectFolders
 	);
 
@@ -67,6 +71,7 @@ pub async fn Fn(
 
 	let _ = Hosted::Execution::Spawn::Tauri_Blocking(
 		Hosted::Execution::Lane::ExecutionLane::Background,
+
 		move || {
 			match if CanSelectFolders {
 				Handle.dialog().file().blocking_pick_folder()
@@ -78,19 +83,20 @@ pub async fn Fn(
 			} {
 				Some(Path) => {
 					let PathStr = Path.to_string();
-	
+
 					dev_log!("folder", "picked: {}", PathStr);
-	
+
 					match Handle.try_state::<Arc<ApplicationState>>() {
 						Some(State) => {
 							let PathBuf = PathBuf::from(&PathStr);
-	
+
 							let Canonical = Hosted::File::Canonical::Fn(&PathBuf);
-	
+
 							match url::Url::from_directory_path(&Canonical) {
 								Ok(URI) => {
 									match WorkSpaceFolderStateDTO::New(
 										URI,
+
 										Canonical
 											.file_name()
 											.and_then(|N| N.to_str())
@@ -98,15 +104,17 @@ pub async fn Fn(
 											.unwrap_or_else(|| {
 												Canonical.display().to_string()
 											}),
+
 										0,
 									) {
 										Ok(DTO) => {
 											dev_log!(
 												"folder",
+
 												"pre-nav workspace-delta: \
 												 broadcasting 1 folder to Cocoon"
 											);
-	
+
 											#[cfg(not(
 												feature = "ReactorWorkspaceState"
 											))]
@@ -116,20 +124,20 @@ pub async fn Fn(
 												vec![DTO],
 												true,
 											);
-	
+
 											#[cfg(
 												feature = "ReactorWorkspaceState"
 											)]
 											{
 												let (Sender, Receiver) =
 													std::sync::mpsc::channel();
-	
+
 												let BroadcastHandle =
 													Handle.clone();
-	
+
 												let ApplicationState =
 													State.inner().clone();
-	
+
 												Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, 
 													async move {
 														UpdateWorkSpaceFoldersAndBroadcast(
@@ -139,7 +147,7 @@ pub async fn Fn(
 															true,
 														)
 														.await;
-	
+
 														// swallow-policy:
 														// justified: Sender.send
 														// failure means the dialog
@@ -148,7 +156,7 @@ pub async fn Fn(
 														let _ = Sender.send(());
 													},
 												);
-	
+
 												// swallow-policy: justified:
 												// Receiver.recv failure means the
 												// sender was dropped; expected
@@ -167,7 +175,7 @@ pub async fn Fn(
 										},
 									}
 								},
-	
+
 								Err(_) => {
 									dev_log!(
 										"folder",
@@ -178,7 +186,7 @@ pub async fn Fn(
 								},
 							}
 						},
-	
+
 						None => {
 							dev_log!(
 								"folder",
@@ -187,7 +195,7 @@ pub async fn Fn(
 							);
 						},
 					}
-	
+
 					match Handle.get_webview_window("main") {
 						Some(Window) => {
 							match Window.url() {
@@ -200,7 +208,7 @@ pub async fn Fn(
 									// instead - same scheme/host/path, query
 									// `folder=<path>`.
 									let mut Target = CurrentURL.clone();
-	
+
 									Target.set_query(Some(
 										&url::form_urlencoded::Serializer::new(
 											String::new(),
@@ -208,13 +216,13 @@ pub async fn Fn(
 										.append_pair("folder", &PathStr)
 										.finish(),
 									));
-	
+
 									Target.set_fragment(None);
-	
+
 									let NewURL = Target.to_string();
-	
+
 									dev_log!("folder", "navigating: {}", NewURL);
-	
+
 									// swallow-policy: justified: navigation is
 									// best-effort after the URL was parsed and
 									// logged
@@ -229,26 +237,26 @@ pub async fn Fn(
 												 URL: {}",
 												Error
 											);
-	
+
 											return;
 										}
 									)));
-	
+
 									dev_log!(
 										"folder",
 										"post-nav Window.navigate() returned; \
 										 webview reloading"
 									);
 								},
-	
+
 								Err(_) => {},
 							}
 						},
-	
+
 						None => {},
 					}
 				},
-	
+
 				None => {
 					dev_log!("folder", "pickFolderAndOpen cancelled by user");
 				},

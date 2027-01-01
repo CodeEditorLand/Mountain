@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Append: Append
 
 impl SurfaceOutputChannelStateDTO {
+
 	/// Appends content to the buffer with size validation.
 	///
 	/// # Errors
@@ -10,6 +11,7 @@ impl SurfaceOutputChannelStateDTO {
 		if (self.Buffer.len() + Content.len()) > MaxBufferSize {
 			return Err(format!(
 				"Buffer would exceed maximum size of {} bytes",
+
 				MaxBufferSize
 			));
 		}

@@ -2,6 +2,7 @@
 
 /// Finds the Cocoon sidecar bootstrap entry (`Main.js`).
 pub fn Fn() -> Vec<std::path::PathBuf> {
+
 	let mut Candidates = Vec::new();
 
 	if let Ok(CWD) = std::env::current_dir() {

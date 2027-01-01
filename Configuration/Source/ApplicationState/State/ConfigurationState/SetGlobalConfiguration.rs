@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl StateConfigurationState {
+
 	/// Sets the global configuration.
 	///
 	/// Default mode only: synchronous locked write. Under
@@ -20,6 +21,7 @@ impl StateConfigurationState {
 
 #[cfg(feature = "ReactorConfiguration")]
 impl StateConfigurationState {
+
 	/// Sets the global configuration.
 	///
 	/// # Reactor mode

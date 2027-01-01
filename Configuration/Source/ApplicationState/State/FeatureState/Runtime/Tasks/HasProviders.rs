@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
+
 	/// Returns whether at least one task provider is registered.
 	pub fn HasProviders(&self) -> bool {
 		self.TaskProviders.range_cloned::<u64, _>(..).next().is_some()
@@ -10,6 +11,7 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
+
 	/// Returns whether at least one task provider is registered.
 	///
 	/// # Reactor mode

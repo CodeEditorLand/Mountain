@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -14,6 +15,7 @@ fn Fn() {
 		Handle
 			.InsertController(
 				"alpha".to_string(),
+
 				Controller("alpha", "Alpha", Some("cocoon-main")),
 			)
 			.await;
@@ -21,6 +23,7 @@ fn Fn() {
 		Handle
 			.InsertController(
 				"beta".to_string(),
+
 				Controller("beta", "Beta", Some("cocoon-main")),
 			)
 			.await;
@@ -30,13 +33,16 @@ fn Fn() {
 		Handle
 			.InsertController(
 				"alpha".to_string(),
+
 				Controller("alpha", "Alpha Reloaded", Some("cocoon-two")),
 			)
 			.await;
 
 		assert_eq!(
 			Handle.Controllers().len(),
+
 			2,
+
 			"replacing an existing controller must not add a second entry"
 		);
 
@@ -44,13 +50,18 @@ fn Fn() {
 			Handle.Controller("alpha").map(|Controller| {
 				(
 					Controller.Label,
+
 					Controller.SideCarIdentifier,
+
 					Controller.IsActive,
 				)
 			}),
+
 			Some((
 				"Alpha Reloaded".to_string(),
+
 				Some("cocoon-two".to_string()),
+
 				true
 			))
 		);
@@ -74,7 +85,9 @@ fn Fn() {
 
 		assert_eq!(
 			Handle.ActiveRuns().len(),
+
 			3,
+
 			"removing a controller alone leaves its runs intact"
 		);
 
@@ -105,6 +118,7 @@ fn Fn() {
 			!Handle
 				.StoreTestResults(
 					"missing",
+
 					vec![ResultRecord("test-x", TestRunStatus::TestProviderTestRunStatusEnumType::Passed)],
 				)
 				.await
@@ -121,6 +135,7 @@ fn Fn() {
 
 		assert_eq!(
 			Handle.Run("run-b1").map(|Run| Run.Status),
+
 			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Running)
 		);
 
@@ -128,8 +143,10 @@ fn Fn() {
 			Handle
 				.StoreTestResults(
 					"run-b1",
+
 					vec![
 						ResultRecord("test-1", TestRunStatus::TestProviderTestRunStatusEnumType::Passed),
+
 						ResultRecord("test-2", TestRunStatus::TestProviderTestRunStatusEnumType::Failed),
 					],
 				)
@@ -142,11 +159,13 @@ fn Fn() {
 
 		assert_eq!(
 			Stored.Results.get("test-1").map(|Result| Result.Status),
+
 			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Passed)
 		);
 
 		assert_eq!(
 			Stored.Results.get("test-2").map(|Result| Result.Status),
+
 			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Failed)
 		);
 
@@ -156,6 +175,7 @@ fn Fn() {
 			Handle
 				.StoreTestResults(
 					"run-b1",
+
 					vec![ResultRecord("test-1", TestRunStatus::TestProviderTestRunStatusEnumType::Errored)],
 				)
 				.await
@@ -167,11 +187,13 @@ fn Fn() {
 
 		assert_eq!(
 			Replaced.Results.get("test-1").map(|Result| Result.Status),
+
 			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Errored)
 		);
 
 		assert_eq!(
 			Replaced.Results.get("test-2").map(|Result| Result.Status),
+
 			Some(TestRunStatus::TestProviderTestRunStatusEnumType::Failed)
 		);
 
@@ -194,6 +216,7 @@ fn Fn() {
 				StartedAt:Hosted::Time::Now_Millis::Fn(),
 				Results:BBTreeMap::new(),
 			}),
+
 			TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 		);
 
@@ -205,9 +228,11 @@ fn Fn() {
 				StartedAt:Hosted::Time::Now_Millis::Fn(),
 				Results:BBTreeMap::from([(
 					"test-ok".to_string(),
+
 					ResultRecord("test-ok", TestRunStatus::TestProviderTestRunStatusEnumType::Passed),
 				)]),
 			}),
+
 			TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 		);
 
@@ -229,6 +254,7 @@ fn Fn() {
 }
 
 fn DeriveRunStatus(Run:&TestRun::TestProviderTestRun) -> TestRunStatus::TestProviderTestRunStatusEnumType {
+
 	if Run.Results.is_empty() {
 		TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 	} else {
@@ -241,6 +267,7 @@ fn DeriveRunStatus(Run:&TestRun::TestProviderTestRun) -> TestRunStatus::TestProv
 			.Results
 			.values()
 			.any(|R| R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Errored)
+
 		{
 			TestRunStatus::TestProviderTestRunStatusEnumType::Errored
 		} else if HasFailed {

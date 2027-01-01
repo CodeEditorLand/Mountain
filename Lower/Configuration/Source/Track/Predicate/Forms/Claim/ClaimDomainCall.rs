@@ -4,6 +4,7 @@
 /// (every claim kind) or `EffectClaims::Claimed_Exact("Domain", MethodName)`
 /// (exact claims only) call, when `Call` is one.
 pub(crate) fn Fn(Call:&syn::ExprCall) -> Option<(String, bool)> {
+
 	let syn::Expr::Path(Func) = &*Call.func else {
 		return None;
 	};

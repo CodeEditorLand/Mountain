@@ -14,6 +14,7 @@
 /// Service metric snapshot: captures a named metric with count and sum.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TelemetryServiceMetricsRow {
+
 	/// Metric name.
 	pub name:String,
 

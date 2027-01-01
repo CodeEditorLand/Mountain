@@ -10,6 +10,7 @@
 //! - Convenience wrapper only.
 
 impl CertificateManagerCertificateManager {
+
 	/// Build a ServerConfig for a specific hostname
 	///
 	/// This is a convenience wrapper around GetServerCert().
@@ -46,6 +47,7 @@ impl CertificateManagerCertificateManager {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use rustls::ServerConfig;
 
 use super::super::CertificateManagerCertificateManager;

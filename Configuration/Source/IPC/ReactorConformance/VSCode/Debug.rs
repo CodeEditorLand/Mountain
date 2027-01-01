@@ -40,6 +40,7 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::Debug` behavioural suite.
 pub fn Fn() -> Suite {
+
 	let Family = "VSCode::Debug";
 
 	#[cfg(feature = "ReactorDebug")]
@@ -54,6 +55,7 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Breakpoints = "VSCode::Debug::Breakpoints";
@@ -91,8 +93,11 @@ pub fn Fn() -> Suite {
 		// breakpoints and keep their updated name).
 		Checks.push(Verify(
 			"add-and-list-breakpoints",
+
 			Breakpoints,
+
 			Family,
+
 			|| {
 				let State = DebugState::default();
 
@@ -115,6 +120,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddBreakpoints(vec![
 							SourceBreakpoint("bp-1", 5, true, Source.clone()),
+
 							BreakpointEntry {
 								id:"bp-2".to_string(),
 								kind:"function".to_string(),
@@ -145,8 +151,11 @@ pub fn Fn() -> Suite {
 		// leaves none).
 		Checks.push(Verify(
 			"remove-one-breakpoint-by-id",
+
 			Breakpoints,
+
 			Family,
+
 			|| {
 				let State = DebugState::default();
 
@@ -174,11 +183,16 @@ pub fn Fn() -> Suite {
 					State
 						.AddBreakpoints(vec![
 							SourceBreakpoint("bp-1", 5, true, First.clone()),
+
 							SourceBreakpoint("bp-2", 10, false, Second.clone()),
+
 							SourceBreakpoint(
 								"bp-3",
+
 								12,
+
 								true,
+
 								Conditional.clone(),
 							),
 						])
@@ -213,8 +227,11 @@ pub fn Fn() -> Suite {
 		// the model still reports one changed breakpoint, not an added one).
 		Checks.push(Verify(
 			"replacing-breakpoint-id-updates-payload",
+
 			Breakpoints,
+
 			Family,
+
 			|| {
 				let State = DebugState::default();
 
@@ -240,8 +257,11 @@ pub fn Fn() -> Suite {
 					State
 						.AddBreakpoints(vec![SourceBreakpoint(
 							"bp-1",
+
 							100,
+
 							true,
+
 							After.clone(),
 						)])
 						.await;
@@ -260,8 +280,11 @@ pub fn Fn() -> Suite {
 		// `getBreakpoints().length` is 0).
 		Checks.push(Verify(
 			"remove-all-breakpoints",
+
 			Breakpoints,
+
 			Family,
+
 			|| {
 				let State = DebugState::default();
 
@@ -270,14 +293,21 @@ pub fn Fn() -> Suite {
 						.AddBreakpoints(vec![
 							SourceBreakpoint(
 								"bp-1",
+
 								5,
+
 								true,
+
 								json!({ "id":"bp-1" }),
 							),
+
 							SourceBreakpoint(
 								"bp-2",
+
 								10,
+
 								true,
+
 								json!({ "id":"bp-2" }),
 							),
 						])
@@ -288,6 +318,7 @@ pub fn Fn() -> Suite {
 					State
 						.RemoveBreakpoints(&[
 							"bp-1".to_string(),
+
 							"bp-2".to_string(),
 						])
 						.await;
@@ -305,8 +336,11 @@ pub fn Fn() -> Suite {
 		// exactly the replacement in `getSessions(true)`).
 		Checks.push(Verify(
 			"sessions-register-lookup-and-dedupe",
+
 			"VSCode::Debug::Sessions",
+
 			Family,
+
 			|| {
 				let State = DebugState::default();
 
@@ -342,6 +376,7 @@ pub fn Fn() -> Suite {
 							.expect("session b")
 							.Body
 							.DebugType,
+
 						"chrome"
 					);
 
@@ -368,6 +403,7 @@ pub fn Fn() -> Suite {
 							.expect("session b")
 							.Body
 							.DebugType,
+
 						"chrome"
 					);
 				});
@@ -381,11 +417,16 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::Debug",
+
 			Family,
+
 			vec![Check::Unsupported(
 				"VSCode::Debug::Breakpoints/feature-off",
+
 				"VSCode::Debug::Breakpoints",
+
 				Family,
+
 				"ReactorDebug not compiled: no debug state reactor is available to exercise",
 			)],
 		)

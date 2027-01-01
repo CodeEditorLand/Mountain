@@ -25,6 +25,7 @@ const TRANSPILER:&str = include_str!("../Transpile.rs");
 /// The content digest of one script unit: format version, extension (`.ts`
 /// and `.cts` compile differently), transpiler source and source bytes.
 pub(super) fn Unit(Extension:&str, Source:&[u8]) -> String {
+
 	let mut Input = Vec::with_capacity(Source.len() + 128);
 
 	Input.extend_from_slice(FORMAT.as_bytes());

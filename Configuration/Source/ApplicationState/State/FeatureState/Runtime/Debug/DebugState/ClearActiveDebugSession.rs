@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Clears the focused session when it matches `SessionID` and returns the
 	/// remaining focused session id.
 	pub fn ClearActiveDebugSession(&self, SessionID:&str) -> Option<String> {
@@ -17,6 +18,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Clears the focused session when it matches `SessionID` and returns the
 	/// remaining focused session id.
 	pub async fn ClearActiveDebugSession(

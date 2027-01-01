@@ -17,23 +17,32 @@ pub fn Fn(
 
 	SideCarIdentifier:&str,
 ) -> Result<Registration, String> {
+
 	RegisterWithExtension(
 		Scheme,
+
 		Handle,
+
 		Capabilities,
+
 		ReadOnlyMessage,
+
 		SideCarIdentifier,
+
 		None,
 	)
 }
 
 
 use once_cell::sync::Lazy;
+
 use parking_lot::RwLock;
+
 use serde_json::{Value, json};
 
 use crate::{
 	Environment::Workspace::FileSystemProvider::Registry::Types::Registration::TypesRegistration as Registration,
 	dev_log,
 };
+
 use super::RegisterWithExtension::Fn as RegisterWithExtension;

@@ -19,6 +19,7 @@
 ///
 /// Returns `Err` when the first argument is missing or not a string.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())

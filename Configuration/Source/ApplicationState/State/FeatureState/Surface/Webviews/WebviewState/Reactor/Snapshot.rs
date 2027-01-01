@@ -32,6 +32,7 @@ use crate::ApplicationState::{
 /// Immutable webviews snapshot holding all four tables.
 #[derive(Clone, Default)]
 pub struct ReactorSnapshotRowType {
+
 	/// Active webviews organized by id.
 	pub ActiveWebviews:BBTreeMap<String, Arc<WebviewStateDTO>>,
 
@@ -46,6 +47,7 @@ pub struct ReactorSnapshotRowType {
 }
 
 impl ReactorSnapshotRowType {
+
 	/// Creates an empty snapshot with all four tables empty.
 	pub fn new() -> Self { Self::default() }
 }

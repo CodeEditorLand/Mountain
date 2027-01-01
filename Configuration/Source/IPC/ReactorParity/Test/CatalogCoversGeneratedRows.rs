@@ -11,6 +11,7 @@ use super::{
 
 #[test]
 fn Fn() {
+
 	let Catalog = Catalog::Current();
 
 	// Every raw generated row is a case carrying its own provenance bit.
@@ -25,14 +26,19 @@ fn Fn() {
 
 		assert!(
 			Entry.sources.contains(Case.sources),
+
 			"endpoint {} missing provenance {:?}",
+
 			Case.endpoint,
+
 			Case.sources
 		);
 
 		assert!(
 			!Entry.owner.is_empty(),
+
 			"endpoint {} has an empty owner",
+
 			Case.endpoint
 		);
 
@@ -48,7 +54,9 @@ fn Fn() {
 	for Entry in Catalog.entries() {
 		assert!(
 			Expected_Endpoints.contains(Entry.endpoint),
+
 			"catalog endpoint {} is not produced by any generated table",
+
 			Entry.endpoint
 		);
 	}
@@ -90,8 +98,11 @@ fn Fn() {
 		if let Some(Previous) = Previous {
 			assert!(
 				Previous < Entry.endpoint,
+
 				"entries out of order: {} >= {}",
+
 				Previous,
+
 				Entry.endpoint
 			);
 		}
@@ -112,13 +123,17 @@ fn Fn() {
 
 		assert!(
 			Support::Candidates_Unique(&Entry.candidates),
+
 			"duplicate candidates on {}",
+
 			Entry.endpoint
 		);
 
 		assert!(
 			!Entry.sources.is_empty(),
+
 			"endpoint {} has no provenance",
+
 			Entry.endpoint
 		);
 
@@ -129,8 +144,11 @@ fn Fn() {
 		} else {
 			assert_eq!(
 				Entry.contract.kind,
+
 				Kind::Unknown,
+
 				"non-descriptor endpoint {} must stay conservative",
+
 				Entry.endpoint
 			);
 		}
@@ -138,7 +156,9 @@ fn Fn() {
 		if Entry.sources.contains(Source::RPCGap) {
 			assert!(
 				Entry.candidates.is_empty(),
+
 				"gap endpoint {} must not keep candidates",
+
 				Entry.endpoint
 			);
 		}
@@ -169,7 +189,9 @@ fn Fn() {
 					&& Candidate.fidelity == Fidelity::Unverified
 					&& Candidate.capability.is_none()
 			}),
+
 			"effect claim candidate missing for {}",
+
 			Method
 		);
 	}
@@ -204,13 +226,17 @@ fn Fn() {
 						&& Candidate.fidelity == Fidelity::Unverified
 						&& Candidate.capability.is_none()
 				}),
+
 				"side candidate {} missing for {}",
+
 				Implementation,
+
 				Method.Surface
 			);
 
 			let Has_Dispatch =
 				RPC::Dispatch_Method(Method.Shape, Method.Method).is_some()
+
 					|| RPC::Find_Dispatch(Method.Surface).is_some();
 
 			assert_eq!(
@@ -220,21 +246,28 @@ fn Fn() {
 						&& Candidate.fidelity == Fidelity::Unverified
 						&& Candidate.capability.is_none()
 				}),
+
 				Has_Dispatch,
+
 				"dispatch candidate mismatch for {}",
+
 				Method.Surface
 			);
 
 			if Has_Dispatch {
 				assert_eq!(
 					Entry.candidates[0].implementation, "generated:dispatch",
+
 					"dispatch candidate must lead for {}",
+
 					Method.Surface
 				);
 			} else {
 				assert_eq!(
 					Entry.candidates[0].implementation, Implementation,
+
 					"side candidate must lead for {}",
+
 					Method.Surface
 				);
 			}
@@ -281,8 +314,11 @@ fn Fn() {
 						&& Candidate.implementation == Implementation
 						&& Candidate.fidelity == Fidelity::Unverified
 				}),
+
 				"handler candidate {} missing for {}",
+
 				Implementation,
+
 				Handler.Surface
 			);
 		}
@@ -296,7 +332,9 @@ fn Fn() {
 
 			assert!(
 				Entry.candidates.is_empty(),
+
 				"gap {} must have no candidates",
+
 				Gap.Surface
 			);
 
@@ -326,6 +364,7 @@ fn Fn() {
 
 			assert_eq!(
 				Entry.contract,
+
 				if ["read", "stat", "exists", "realpath"]
 					.iter()
 					.any(|Prefix| Verb.starts_with(*Prefix))
@@ -334,14 +373,19 @@ fn Fn() {
 				} else {
 					Contract::Request()
 				},
+
 				"descriptor contract for {}",
+
 				Descriptor.wire
 			);
 
 			assert_eq!(
 				Entry.candidates.len(),
+
 				2,
+
 				"descriptor {} candidates",
+
 				Descriptor.wire
 			);
 
@@ -349,6 +393,7 @@ fn Fn() {
 
 			assert_eq!(
 				Entry.candidates[0].implementation,
+
 				"reactor-commands:native"
 			);
 
@@ -356,6 +401,7 @@ fn Fn() {
 
 			assert_eq!(
 				Entry.candidates[0].capability,
+
 				Some(Descriptor.capability)
 			);
 

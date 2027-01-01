@@ -1,4 +1,5 @@
 impl ServerTauriIPCServer {
+
 	/// Gzips `messages` at level 6 and sends them as a base64
 	/// `compressed_batch` message on `channel`.
 	///
@@ -34,6 +35,7 @@ impl ServerTauriIPCServer {
 
 		self.send(
 			channel,
+
 			M!(serde_json::to_value(batch_message)
 			|> Context("Failed to serialize batch"))?,
 		)

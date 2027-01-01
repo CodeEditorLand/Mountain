@@ -26,6 +26,7 @@ pub async fn Fn<C:Command::Trait>(
 
 	Context:ExecutionContext::Struct,
 ) -> Result<Value, String> {
+
 	let Wire = Decoded.Wire_Of();
 
 	let Handle = Handle::Fn();
@@ -53,6 +54,7 @@ pub async fn Fn<C:Command::Trait>(
 }
 
 use serde_json::Value;
+
 use tokio::sync::oneshot;
 
 use super::{

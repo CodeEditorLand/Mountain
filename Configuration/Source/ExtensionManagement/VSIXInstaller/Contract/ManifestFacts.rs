@@ -2,6 +2,7 @@
 
 /// Manifest facts we need before we start writing files.
 pub(in crate::ExtensionManagement::VSIXInstaller) struct ContractManifestFacts {
+
 	/// Publisher name from the manifest.
 	pub(in crate::ExtensionManagement::VSIXInstaller) Publisher:String,
 
@@ -21,7 +22,9 @@ use std::{
 };
 
 use serde_json::Value;
+
 use zip::ZipArchive;
+
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

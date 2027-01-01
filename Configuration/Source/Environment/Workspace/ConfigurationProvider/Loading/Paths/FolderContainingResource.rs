@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Resource:Option<&Value>,
 ) -> Option<WorkSpaceFolderStateDTO> {
+
 	let Resource = ResourceURLOf(Resource)?;
 
 	Folders
@@ -18,7 +19,9 @@ pub(crate) fn Fn(
 			}
 
 			if Folder.URI.scheme() != Resource.scheme()
+
 				|| Folder.URI.authority() != Resource.authority()
+
 			{
 				return false;
 			}
@@ -43,7 +46,9 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -55,4 +60,5 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
+
 use super::ResourceURLOf::Fn as ResourceURLOf;

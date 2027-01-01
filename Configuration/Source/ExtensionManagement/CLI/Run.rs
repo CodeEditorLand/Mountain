@@ -22,6 +22,7 @@
 pub async fn Fn(
 	Request:&crate::CLI::Run::Outcome::CLIExtensionOutcomeRow,
 ) -> Result<(), String> {
+
 	let Root =
 		crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::UserExtensionDirectory::Fn();
 
@@ -30,8 +31,11 @@ pub async fn Fn(
 	} else if !Request.InstallExtension.is_empty() {
 		super::Install::Fn(
 			&Request.InstallExtension,
+
 			&Root,
+
 			Request.PreRelease,
+
 			Request.Force,
 		)
 		.await?

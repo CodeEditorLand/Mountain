@@ -33,6 +33,7 @@
 
 /// Answers the `availability` / `capabilities` form.
 pub fn Fn() -> String {
+
 	let Report = crate::FeatureAvailability::Current::Fn();
 
 	let Observed = crate::FeatureAvailability::Fallback::Ledger();
@@ -108,6 +109,7 @@ pub fn Fn() -> String {
 
 /// Renders one fallback/degradation notice as JSON.
 fn Notice(Each:&crate::FeatureAvailability::Fallback::Notice) -> Value {
+
 	let Body = &Each.Body;
 
 	json!({

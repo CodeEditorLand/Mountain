@@ -16,6 +16,7 @@
 /// configuration change.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigurationConfigurationUpdateRowType {
+
 	/// Configuration setting key.
 	pub key:String,
 

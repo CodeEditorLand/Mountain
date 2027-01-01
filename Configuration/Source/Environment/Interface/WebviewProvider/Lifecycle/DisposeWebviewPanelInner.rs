@@ -6,9 +6,12 @@ pub(crate) async fn Fn(
 
 	handle:String,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"extensions",
+
 		"[WebviewProvider] Disposing WebviewPanel: {}",
+
 		handle
 	);
 
@@ -31,6 +34,7 @@ pub(crate) async fn Fn(
 				Err(error) => {
 					dev_log!(
 						"extensions",
+
 						"warn: [WebviewProvider] Failed to close Webview \
 						 window: {}",
 						error
@@ -55,12 +59,14 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit::<Value>(
 			SkyEvent::Enum::WebviewDisposed.AsStr(),
+
 			json!({ "Handle": handle }),
 		)
 		.map_err(|error| {
 			Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"Failed to emit Webview disposal event: {}",
+
 					error
 				),
 			}
@@ -70,13 +76,16 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
+
 use crate::{
 	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,

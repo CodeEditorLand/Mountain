@@ -8,6 +8,7 @@
 /// Proves `ForwardAllowList` JSON round-trip is lossless.
 #[test]
 fn Fn() {
+
 	let allowlist =
 		ForwardAllowList { domains:vec!["update.editor.land.".to_string()] };
 

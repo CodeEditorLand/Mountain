@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Rows = OverrideSurfaces::Rows();
 
 	assert!(!Rows.is_empty(), "override rows must not be empty");
@@ -11,7 +12,9 @@ fn Fn() {
 	for &Row in Rows {
 		assert!(
 			Previous.map_or(true, |Prev| Prev < Row.Body.Member.as_str()),
+
 			"override rows sorted at {}",
+
 			Row.Body.Member.as_str()
 		);
 
@@ -21,8 +24,11 @@ fn Fn() {
 
 		assert_eq!(
 			Row.Body.Tile.as_str(),
+
 			format!("Mountain/{}", Row.Body.Member.as_str()),
+
 			"tile for {}",
+
 			Row.Body.Member.as_str()
 		);
 
@@ -31,21 +37,31 @@ fn Fn() {
 		assert!(
 			matches!(
 				Row.Body.Provider.as_str(),
+
 				"Discard" | "Native" | "Relay" | "Passthrough"
 			),
+
 			"provider for {} is {}",
+
 			Row.Body.Member.as_str(),
+
 			Row.Body.Provider.as_str()
 		);
 	}
 
 	for Surface in [
 		"VSCodeAPI/authentication/onDidChangeSessions",
+
 		"VSCodeAPI/commands/registerCommand",
+
 		"VSCodeAPI/languages/registerDefinitionProvider",
+
 		"VSCodeAPI/languages/registerHoverProvider",
+
 		"VSCodeAPI/tasks/onDidStartTask",
+
 		"VSCodeAPI/window/onDidChangeActiveTextEditor",
+
 		"VSCodeAPI/workspace/onWillSaveTextDocument",
 	] {
 		assert_eq!(
@@ -55,17 +71,24 @@ fn Fn() {
 				.Body
 				.Provider
 				.as_str(),
+
 			"Discard",
+
 			"provider for {Surface}"
 		);
 	}
 
 	for Surface in [
 		"VSCodeAPI/commands/executeCommand",
+
 		"VSCodeAPI/commands/getCommands",
+
 		"VSCodeAPI/env/isNewAppInstall",
+
 		"VSCodeAPI/window/showErrorMessage",
+
 		"VSCodeAPI/window/showInformationMessage",
+
 		"VSCodeAPI/window/showWarningMessage",
 	] {
 		assert_eq!(
@@ -75,19 +98,24 @@ fn Fn() {
 				.Body
 				.Provider
 				.as_str(),
+
 			"Native",
+
 			"provider for {Surface}"
 		);
 
 		assert!(
 			LibraryMountain::Tile::Registry::Known::Fn(Surface),
+
 			"manual tile for {Surface}"
 		);
 	}
 
 	for Surface in [
 		"VSCodeAPI/workspace/applyEdit",
+
 		"VSCodeAPI/workspace/openTextDocument",
+
 		"VSCodeAPI/workspace/saveAll",
 	] {
 		assert_eq!(
@@ -97,12 +125,15 @@ fn Fn() {
 				.Body
 				.Provider
 				.as_str(),
+
 			"Relay",
+
 			"provider for {Surface}"
 		);
 
 		assert!(
 			LibraryMountain::Tile::Registry::Known::Fn(Surface),
+
 			"manual tile for {Surface}"
 		);
 	}
@@ -157,6 +188,7 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Surface::Projection::Contract::Surface,

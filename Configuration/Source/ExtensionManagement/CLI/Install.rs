@@ -46,6 +46,7 @@ pub async fn Fn(
 
 	Force:bool,
 ) -> Result<Vec<String>, String> {
+
 	let Installed = super::Scan::Fn(Root);
 
 	let mut Lines:Vec<String> = Vec::new();
@@ -69,10 +70,15 @@ pub async fn Fn(
 
 			InstallGallery(
 				&Identifier,
+
 				&Version,
+
 				WantsPreRelease,
+
 				Root,
+
 				&Installed,
+
 				Force,
 			)
 			.await
@@ -92,6 +98,7 @@ pub async fn Fn(
 	if !Failed.is_empty() {
 		return Err(format!(
 			"Failed Installing Extensions: {}",
+
 			Failed.join(", ")
 		));
 	}
@@ -109,6 +116,7 @@ fn InstallLocal(
 
 	Force:bool,
 ) -> Result<String, String> {
+
 	let Manifest =
 		crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadFullManifest::Fn(VSIXPath)
 			.map_err(|Error| format!("Failed to read {}: {}", VSIXPath.display(), Error))?;
@@ -128,11 +136,14 @@ fn InstallLocal(
 		&& let Some(Existing) = Installed
 			.iter()
 			.find(|Row| Row.ID.eq_ignore_ascii_case(&Identifier))
+
 		&& Hosted::ExtensionCompatibility::Compare_Version(Version, &Existing.Version)
+
 			== Ordering::Less
 	{
 		return Ok(format!(
 			"A newer version of extension '{Identifier}' v{} is already installed. Use --Force to downgrade to older version.",
+
 			Existing.Version
 		));
 	}
@@ -153,6 +164,7 @@ fn InstallLocal(
 
 	Ok(format!(
 		"Extension '{}' v{} was successfully installed.",
+
 		Outcome.Identifier, Outcome.Version
 	))
 }
@@ -171,21 +183,25 @@ async fn InstallGallery(
 
 	Force:bool,
 ) -> Result<String, String> {
+
 	if !Force
 		&& let Some(Existing) = Installed
 			.iter()
 			.find(|Row| Row.ID.eq_ignore_ascii_case(Identifier))
+
 	{
 		if Version.is_empty() || Version.eq_ignore_ascii_case("prerelease") {
 			if Version.eq_ignore_ascii_case("prerelease") && Existing.PreRelease {
 				return Ok(format!(
 					"Extension '{Identifier}' pre-release v{} is already installed.",
+
 					Existing.Version
 				));
 			}
 
 			return Ok(format!(
 				"Extension '{Identifier}' v{} is already installed. Use '--Force' to update to latest or provide '@<version>'.",
+
 				Existing.Version
 			));
 		}
@@ -240,6 +256,7 @@ async fn InstallGallery(
 
 	Ok(format!(
 		"Extension '{}' v{} was successfully installed.",
+
 		Outcome.Identifier, Outcome.Version
 	))
 }
@@ -247,6 +264,7 @@ async fn InstallGallery(
 /// Splits `publisher.name[@version]` into its identifier, version and
 /// pre-release channel flag.
 fn SplitGallerySpec(Spec:&str, PreRelease:bool) -> (String, String, bool) {
+
 	match Spec.split_once('@') {
 		Some((Identifier, "prerelease")) => {
 			(Identifier.to_string(), String::new(), true)
@@ -262,6 +280,7 @@ fn SplitGallerySpec(Spec:&str, PreRelease:bool) -> (String, String, bool) {
 
 /// Persists the install metadata the CLI owns; untouched fields survive.
 fn PersistMetadata(Identifier:&str, IsGallery:bool, PreRelease:bool) {
+
 	let mut Fields = Map::new();
 
 	Fields.insert(
@@ -304,12 +323,14 @@ fn PersistMetadata(Identifier:&str, IsGallery:bool, PreRelease:bool) {
 ///
 /// Returns a refusal naming the archive and cause when verification fails.
 fn VerifySiblingSignatureArchive(VSIXPath:&Path) -> Result<(), String> {
+
 	let Candidates:Vec<PathBuf> = {
 		let mut List:Vec<PathBuf> = Vec::new();
 
 		if let Some(Name) = VSIXPath.file_name() {
 			List.push(VSIXPath.with_file_name(format!(
 				"{}.signature.zip",
+
 				Name.to_string_lossy()
 			)));
 		}
@@ -317,6 +338,7 @@ fn VerifySiblingSignatureArchive(VSIXPath:&Path) -> Result<(), String> {
 		if let Some(Stem) = VSIXPath.file_stem() {
 			List.push(VSIXPath.with_file_name(format!(
 				"{}.signature.zip",
+
 				Stem.to_string_lossy()
 			)));
 		}
@@ -330,22 +352,30 @@ fn VerifySiblingSignatureArchive(VSIXPath:&Path) -> Result<(), String> {
 
 	let Report = crate::ExtensionManagement::VSIXInstaller::Verify::Verify_Signature_Archive::Fn(
 		VSIXPath,
+
 		&Archive,
 	)
 	.map_err(|Error| {
 		format!(
 			"Signature archive {} failed verification for {}: {}",
+
 			Archive.display(),
+
 			VSIXPath.display(),
+
 			Error
 		)
 	})?;
 
 	dev_log!(
 		"extensions",
+
 		"[ExtensionCLI] verified signature integrity for {}: entries={} trust={:?}",
+
 		VSIXPath.display(),
+
 		Report.VerifiedEntries,
+
 		Report.Trust
 	);
 
@@ -356,6 +386,7 @@ fn VerifySiblingSignatureArchive(VSIXPath:&Path) -> Result<(), String> {
 /// new install directory `Keep` is in place. Best effort: a removal failure is
 /// logged, never propagated, so a successful install still reports success.
 fn CleanupOlderVersions(Root:&Path, Identifier:&str, Keep:&Path) {
+
 	let KeepName = Keep.file_name().map(|Name| Name.to_string_lossy().into_owned());
 
 	for Row in super::Scan::Fn(Root) {
@@ -373,8 +404,11 @@ fn CleanupOlderVersions(Root:&Path, Identifier:&str, Keep:&Path) {
 			Ok(()) => {
 				dev_log!(
 					"extensions",
+
 					"[ExtensionCLI] removed older version {} of {}",
+
 					Row.Version,
+
 					Row.ID
 				);
 			},
@@ -382,9 +416,13 @@ fn CleanupOlderVersions(Root:&Path, Identifier:&str, Keep:&Path) {
 			Err(Error) => {
 				dev_log!(
 					"extensions",
+
 					"warn: [ExtensionCLI] could not remove older version {} of {}: {}",
+
 					Row.Version,
+
 					Row.ID,
+
 					Error
 				);
 			},
@@ -394,6 +432,7 @@ fn CleanupOlderVersions(Root:&Path, Identifier:&str, Keep:&Path) {
 
 /// Resolves a relative path against the current working directory.
 fn AbsolutePath(Raw:&str) -> PathBuf {
+
 	let Path = PathBuf::from(Raw);
 
 	if Path.is_absolute() {

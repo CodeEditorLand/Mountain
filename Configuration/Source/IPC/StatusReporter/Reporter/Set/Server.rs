@@ -20,6 +20,7 @@ pub(crate) fn Fn(
 
 	Server:Arc<crate::IPC::TauriIPCServer::Server::TauriIPCServer::ServerTauriIPCServer>,
 ) {
+
 	Reporter.ipc_server = Some(Server);
 }
 

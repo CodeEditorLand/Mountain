@@ -32,6 +32,7 @@
 
 /// Whether `command` is an event/notification rather than a request.
 pub fn Fn(command:&str) -> bool {
+
 	let (namespace, method) = Split(command);
 
 	if Is_Telemetry_Namespace(namespace) {
@@ -43,17 +44,25 @@ pub fn Fn(command:&str) -> bool {
 	}
 
 	method.starts_with("onDid")
+
 		|| method.starts_with("$on")
+
 		|| method.starts_with("notify")
+
 		|| method.starts_with("emit")
+
 		|| method.starts_with("fire")
+
 		|| method.ends_with("Changed")
+
 		|| method.ends_with("Event")
+
 		|| method.ends_with("Notification")
 }
 
 /// Split `command` into its leading namespace and trailing method segment.
 pub fn Split(command:&str) -> (&str, &str) {
+
 	let namespace = match command.find(|character| character == ':' || character == '.') {
 		Some(index) => &command[..index],
 
@@ -62,6 +71,7 @@ pub fn Split(command:&str) -> (&str, &str) {
 
 	(
 		namespace,
+
 		match command.rfind(|character| character == ':' || character == '.') {
 			Some(index) => &command[index + 1..],
 
@@ -73,23 +83,35 @@ pub fn Split(command:&str) -> (&str, &str) {
 /// Whether `namespace` is a telemetry namespace (any generated namespace whose
 /// name contains `telemetry`).
 pub fn Is_Telemetry_Namespace(namespace:&str) -> bool {
+
 	namespace.to_ascii_lowercase().contains("telemetry")
 }
 
 /// Whether a `logger`/`log` method emits an event rather than answering a
 /// control/query call.
 pub fn Is_Logger_Event_Method(method:&str) -> bool {
+
 	const CONTROL_PREFIXES:&[&str] = &[
 		"get",
+
 		"set",
+
 		"register",
+
 		"deregister",
+
 		"create",
+
 		"dispose",
+
 		"update",
+
 		"remove",
+
 		"add",
+
 		"delete",
+
 		"clear",
 	];
 

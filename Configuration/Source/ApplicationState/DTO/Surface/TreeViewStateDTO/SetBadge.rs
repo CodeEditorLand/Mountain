@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetBadge: SetBadge
 
 impl SurfaceTreeViewStateDTO {
+
 	/// Sets the badge with validation.
 	///
 	/// # Errors
@@ -10,6 +11,7 @@ impl SurfaceTreeViewStateDTO {
 		if Badge.len() > MaxBadgeLength {
 			return Err(format!(
 				"Badge exceeds maximum length of {} bytes",
+
 				MaxBadgeLength
 			));
 		}

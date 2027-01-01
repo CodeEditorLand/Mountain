@@ -21,6 +21,7 @@
 /// The runtime handles a descriptor's native implementation requires.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CommandDescriptorContext {
+
 	/// Runs without a runtime or application handle.
 	Detached,
 

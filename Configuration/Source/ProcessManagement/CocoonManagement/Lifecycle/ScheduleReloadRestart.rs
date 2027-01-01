@@ -18,8 +18,10 @@
 
 /// Queues a reload respawn after a timeout hard-kill.
 pub async fn Fn() {
+
 	Hosted::Platform::Process::Supervisor::Schedule_Reload_Restart(
 		"cocoon",
+
 		std::time::Duration::from_secs(1),
 	);
 }

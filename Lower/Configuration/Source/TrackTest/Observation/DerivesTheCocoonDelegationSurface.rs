@@ -19,6 +19,7 @@
 /// of delegates.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	assert!(!Model.Delegate.is_empty());
@@ -40,7 +41,9 @@ fn Fn() {
 
 		assert!(
 			matches!(Each.Kind.as_str(), "Uniform" | "Dispatcher" | "Special"),
+
 			"unknown delegation shape: {}",
+
 			Each.Kind
 		);
 

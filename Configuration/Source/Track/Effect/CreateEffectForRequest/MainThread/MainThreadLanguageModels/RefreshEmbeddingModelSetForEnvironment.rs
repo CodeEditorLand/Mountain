@@ -6,10 +6,12 @@
 pub async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) {
+
 	if let Some(RunTime) = Environment
 		.ApplicationHandle
 		.try_state::<Arc<ApplicationRunTime>>()
 		.map(|State| State.inner().clone())
+
 	{
 		super::Models::Embeddings::RefreshEmbeddingModelSet::Fn(&RunTime).await;
 	}

@@ -67,6 +67,7 @@
 #[cfg(not(feature = "ReactorExtensionState"))]
 #[derive(Clone)]
 pub struct ExtensionStateProviderRegistrationRow {
+
 	/// Registered language providers by handle (handles are `u32`; the map
 	/// key is `u64` because a thread-shared `BBTreeMap` needs a key with an
 	/// inline key and only 64- and 128-bit integers have one).
@@ -85,6 +86,7 @@ pub struct ExtensionStateProviderRegistrationRow {
 #[cfg(feature = "ReactorExtensionState")]
 #[derive(Clone)]
 pub struct ExtensionStateProviderRegistrationRow {
+
 	/// Handle to the provider registration reactor; reads mirror `BBTreeMap`
 	/// over the latest immutable snapshot and writes are typed commands.
 	pub LanguageProviders:Reactor::Handle::Handle,

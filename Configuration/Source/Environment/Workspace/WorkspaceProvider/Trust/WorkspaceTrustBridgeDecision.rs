@@ -11,6 +11,7 @@
 /// Returns `None` when no workspace URI is registered, so an empty workspace
 /// never overrides the provider's own default.
 pub(crate) fn Fn(Environment:&MountainEnvironment, Text:&str) -> Option<bool> {
+
 	let Uris = WorkspaceTrustWorkspaceUris(Environment);
 
 	if Uris.is_empty() {
@@ -111,4 +112,5 @@ use crate::{
 use super::ReadWorkspaceTrustBridge::Fn as ReadWorkspaceTrustBridge;
 
 use super::WorkspaceTrustEntryUri::Fn as WorkspaceTrustEntryUri;
+
 use super::WorkspaceTrustWorkspaceUris::Fn as WorkspaceTrustWorkspaceUris;

@@ -8,6 +8,7 @@ use Reactor::Capability::Fallback;
 /// runtime.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Configuration {
+
 	/// Maximum live provider operations admitted at once (clamped to at least
 	/// one by `Operations`).
 	pub max_in_flight:usize,
@@ -40,6 +41,7 @@ pub struct Configuration {
 }
 
 impl Default for Configuration {
+
 	fn default() -> Self {
 		Self {
 			max_in_flight:16,
@@ -66,6 +68,7 @@ impl Default for Configuration {
 }
 
 impl Configuration {
+
 	/// Return a copy with a different in-flight bound.
 	pub fn With_Max_In_Flight(mut self, max_in_flight:usize) -> Self {
 		self.max_in_flight = max_in_flight.max(1);

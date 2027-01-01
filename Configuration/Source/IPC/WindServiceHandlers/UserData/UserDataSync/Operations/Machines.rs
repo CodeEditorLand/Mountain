@@ -2,5 +2,6 @@
 
 /// `userDataSyncMachines:getMachines`.
 pub fn Fn() -> serde_json::Value {
+
 	super::super::State::MachinesOf::Fn()
 }

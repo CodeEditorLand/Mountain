@@ -27,8 +27,10 @@ pub async fn Fn(
 
     Environment: &std::sync::Arc<crate::Environment::MountainEnvironment::MountainEnvironment>,
 ) -> Result<(), crate::Environment::Common::Error::Common::ErrorCommon> {
+
     crate::dev_log!(
         "grove",
+
         "[GroveManagement] Initializing Grove sidecar manager..."
     );
 
@@ -37,6 +39,7 @@ pub async fn Fn(
     // extension activation.
     if matches!(
         crate::Hosted::Environment::Read::String("Spawn").as_deref(),
+
         Some("0") | Some("false")
     ) {
         crate::dev_log!("grove", "[GroveManagement] Skipping spawn (Spawn=false)");
@@ -53,6 +56,7 @@ pub async fn Fn(
 
         super::super::Launch::LaunchAndManageGroveSideCar::Fn(
             ApplicationHandle.clone(),
+
             Environment.clone(),
         )
         .await
@@ -62,6 +66,7 @@ pub async fn Fn(
     {
         crate::dev_log!(
             "grove",
+
             "[GroveManagement] Grove spawn gated off (feature=ExtensionHostGrove disabled)."
         );
 

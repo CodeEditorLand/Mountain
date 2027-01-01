@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::ZoomOut: ZoomOut
 
 impl SurfaceWindowStateDTORowType {
+
 	/// Decreases the zoom level by a step.
 	///
 	/// # Errors

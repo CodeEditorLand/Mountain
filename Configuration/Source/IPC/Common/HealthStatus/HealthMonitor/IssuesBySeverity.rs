@@ -1,4 +1,5 @@
 impl HealthStatusHealthMonitor {
+
 	/// Return the recorded issues whose severity equals `Severity`, in
 	/// insertion order.
 	pub fn IssuesBySeverity(

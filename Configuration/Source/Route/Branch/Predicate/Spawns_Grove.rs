@@ -2,8 +2,10 @@
 
 /// Whether the route spawns the Grove WASM extension-host sidecar.
 pub fn Fn(Route:&RouteRecordRow) -> bool {
+
     matches!(
         Route.ExtensionHost,
+
         ExtensionHost::Enum::DimensionExtensionHost::GroveWASM
     )
 }

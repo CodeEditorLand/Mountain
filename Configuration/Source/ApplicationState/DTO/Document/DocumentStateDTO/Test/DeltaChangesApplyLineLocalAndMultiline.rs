@@ -4,9 +4,12 @@
 /// join/re-split path; both must produce the same expected lines.
 #[test]
 fn delta_changes_apply_line_local_and_multiline() {
+
 	let mut Document = DocumentStateDTO::Create(
 		Url::parse("file:///test/delta.txt").unwrap(),
+
 		None,
+
 		"alpha\nbeta\ngamma".to_string(),
 	)
 	.unwrap();
@@ -15,6 +18,7 @@ fn delta_changes_apply_line_local_and_multiline() {
 		Document
 			.ApplyChanges(
 				2,
+
 				&json!([{
 					"range": {
 						"endColumn": 4,
@@ -24,9 +28,11 @@ fn delta_changes_apply_line_local_and_multiline() {
 					},
 					"text": "BETA"
 				}]),
+
 				true
 			)
 			.unwrap(),
+
 		ApplyOutcome::Applied
 	);
 
@@ -36,6 +42,7 @@ fn delta_changes_apply_line_local_and_multiline() {
 		Document
 			.ApplyChanges(
 				3,
+
 				&json!([{
 					"range": {
 						"endColumn": 4,
@@ -45,9 +52,11 @@ fn delta_changes_apply_line_local_and_multiline() {
 					},
 					"text": "\nX"
 				}]),
+
 				true
 			)
 			.unwrap(),
+
 		ApplyOutcome::Applied
 	);
 
@@ -55,8 +64,11 @@ fn delta_changes_apply_line_local_and_multiline() {
 }
 
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::{

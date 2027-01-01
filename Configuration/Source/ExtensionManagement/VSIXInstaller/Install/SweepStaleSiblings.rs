@@ -24,6 +24,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 	MaxAge:Duration,
 ) {
+
 	let Ok(Entries) = fs::read_dir(InstallRoot) else {
 		return;
 	};
@@ -40,6 +41,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		};
 
 		if !Name.starts_with(&BackupPrefix) && !Name.starts_with(&StagingPrefix)
+
 		{
 			continue;
 		}
@@ -54,6 +56,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 		let Ok(Age) = Hosted::Time::System_Clock::System_Time_Now()
 			.duration_since(Modified)
+
 		else {
 			continue;
 		};
@@ -71,8 +74,11 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		} {
 			dev_log!(
 				"extensions",
+
 				"warn: [VSIXInstaller] could not remove stale sibling {}: {}",
+
 				Path.display(),
+
 				Error
 			);
 		}

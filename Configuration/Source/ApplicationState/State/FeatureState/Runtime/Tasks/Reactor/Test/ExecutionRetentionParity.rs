@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -52,10 +53,12 @@ fn Fn() {
 					.range_cloned::<u64, _>(..)
 					.filter(|(_, Entry)| {
 						Entry.get("state").and_then(Value::as_str)
+
 							== Some("ended")
 					})
 					.count()
 			}),
+
 			MaxRetainedExecutions
 		);
 

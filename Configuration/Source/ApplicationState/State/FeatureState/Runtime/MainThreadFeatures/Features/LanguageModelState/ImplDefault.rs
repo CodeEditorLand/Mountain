@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::ImplDefault: ImplDefault
 
 impl Default for FeaturesLanguageModelState {
+
 	fn default() -> Self {
 		Self {
 			AIEmbeddingVectorProviders:Registry::new(),

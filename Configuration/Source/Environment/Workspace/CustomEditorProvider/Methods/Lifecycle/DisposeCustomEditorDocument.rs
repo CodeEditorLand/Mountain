@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::DisposeCustomEditorDocument: leaf
 
 impl MountainEnvironment {
+
 	/// Disposes a custom document and its live webview panel.
 	pub async fn DisposeCustomEditorDocument(
 		&self,
@@ -34,17 +35,22 @@ impl MountainEnvironment {
 		}
 		.SendNotificationToSideCar(
 			Sidecar,
+
 			format!(
 				"{}$disposeCustomDocument",
+
 				Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
 			),
+
 			json!([json!({ "external": Resource }), ViewType.clone()]),
 		)
 		.await?;
 
 		if let Some(State) = NoteCustomEditorDisposed(
 			&self.ApplicationHandle,
+
 			&ViewType,
+
 			&Resource,
 		) {
 			#[cfg(not(feature = "ReactorDiagnostics"))]
@@ -70,9 +76,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::super::{
@@ -80,6 +90,7 @@ use super::super::super::super::{
 	Documents::NoteCustomEditorDisposed::Fn as NoteCustomEditorDisposed,
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

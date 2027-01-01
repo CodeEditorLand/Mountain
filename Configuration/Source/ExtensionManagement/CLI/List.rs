@@ -19,6 +19,7 @@
 
 /// Lists the installed user extension lines.
 pub fn Fn(Root:&Path, ShowVersions:bool, Category:Option<&str>) -> Result<Vec<String>, String> {
+
 	let Rows = super::Scan::Fn(Root);
 
 	if let Some(Category) = Category {
@@ -56,6 +57,7 @@ pub fn Fn(Root:&Path, ShowVersions:bool, Category:Option<&str>) -> Result<Vec<St
 				.Categories
 				.iter()
 				.any(|Name| Name.eq_ignore_ascii_case(Wanted))
+
 			{
 				continue;
 			}

@@ -38,6 +38,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"cancelExtensionTestRun" => {
 			effect!(run_time, {
@@ -79,11 +80,13 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.SendTestingNotification(
 						"cancelExtensionTestRun",
+
 						json!([
 							RunOption
 								.clone()
 								.map(Value::String)
 								.unwrap_or(Value::Null),
+
 							TaskOption
 								.clone()
 								.map(Value::String)
@@ -111,8 +114,10 @@ pub fn Fn<R:Runtime>(
 											.unwrap_or("");
 
 										Run.get("finishedAt").is_none()
+
 											&& !matches!(
 												Status,
+
 												"passed"
 													| "failed"
 													| "skipped"
@@ -148,25 +153,30 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Runs,
+
 						Update(&RunKey, move |Entry| {
 							if let Some(Object) = Entry.as_object_mut() {
 								Object.insert(
 									"cancelledAt".to_string(),
+
 									json!(CancelledAt),
 								);
 
 								Object.insert(
 									"finishedAt".to_string(),
+
 									json!(CancelledAt),
 								);
 
 								Object.insert(
 									"phase".to_string(),
+
 									json!("Cancelled"),
 								);
 
 								Object.insert(
 									"status".to_string(),
+
 									json!("cancelled"),
 								);
 							}
@@ -175,7 +185,9 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
+
 						"sky://tests/run-ended",
+
 						json!({
 							"controllerID": ControllerID,
 							"results": Results,
@@ -234,6 +246,7 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect;

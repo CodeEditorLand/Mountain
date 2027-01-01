@@ -2,6 +2,7 @@
 
 /// The largest set of channel patterns one dispatch table declares.
 pub(crate) struct DispatchCollectorRow<'a> {
+
 	/// Channel-shaped literal and vocabulary-constant patterns from the
 	/// largest table seen.
 	pub(crate) Names:BBTreeSet<String>,

@@ -3,6 +3,7 @@
 /// Cache key for one find-files walk.
 #[derive(Hash, Eq, PartialEq, PartialOrd, Ord, Clone)]
 pub(crate) struct CacheFindFilesCacheKey {
+
 	/// Resolved walk roots.
 	pub(crate) Folders:Vec<PathBuf>,
 

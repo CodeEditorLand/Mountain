@@ -13,5 +13,6 @@
 
 /// Returns whether `MethodName` belongs to the testing family.
 pub fn Fn(MethodName:&str) -> bool {
+
 	matches!(MethodName, "cancelExtensionTestRun")
 }

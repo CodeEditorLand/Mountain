@@ -3,6 +3,7 @@
 /// Outcome of one main-window focus event.
 #[derive(Clone, Debug)]
 pub struct WorkspaceStateWindowFocusTransition {
+
 	/// Updated main-window state.
 	pub State:WindowStateDTO,
 

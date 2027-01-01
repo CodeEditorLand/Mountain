@@ -3,6 +3,7 @@
 use super::CommandsCommandValidation;
 
 impl CommandsCommandValidation {
+
 	/// Validates the argument shape of a native command before execution.
 	///
 	/// Delegates to the canonical execution-time validator
@@ -21,6 +22,7 @@ impl CommandsCommandValidation {
 	) -> Result<(), String> {
 		crate::Command::Bootstrap::Validation::ValidateCommandParameters::Fn(
 			CommandName,
+
 			Argument,
 		)
 	}
@@ -37,6 +39,7 @@ mod Test {
 			Handle
 				.Validate(
 					crate::Command::Registry::ID::vscode_open,
+
 					&json!("/tmp/readme.md"),
 				)
 				.is_ok()

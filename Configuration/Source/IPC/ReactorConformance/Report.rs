@@ -46,6 +46,7 @@ pub mod Export;
 /// Builds a fresh conformance report from the filesystem, routing,
 /// state-reactor, VS Code oracle, domain-command, provider and RPC suites.
 pub fn Fn() -> Conformance_Report {
+
 	let mut Suites = vec![super::Filesystem::Fn(), super::Routing::Fn()];
 
 	Suites.extend(super::State::Suites());
@@ -64,6 +65,7 @@ pub fn Fn() -> Conformance_Report {
 /// Builds the conformance report once per process and returns the shared
 /// reference.
 pub fn Current() -> &'static Conformance_Report {
+
 	static CURRENT:OnceLock<Conformance_Report> = OnceLock::new();
 
 	CURRENT.get_or_init(Fn)

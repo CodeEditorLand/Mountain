@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Gets every configuration provider registered for `debug_type`, in
 	/// registration order.
 	pub fn GetDebugConfigurationProviders(
@@ -17,6 +18,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Gets every configuration provider registered for `debug_type`, in
 	/// registration order.
 	pub fn GetDebugConfigurationProviders(

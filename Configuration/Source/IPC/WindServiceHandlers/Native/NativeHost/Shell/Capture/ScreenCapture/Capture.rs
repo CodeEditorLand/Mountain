@@ -2,6 +2,7 @@
 
 /// Run `screencapture` with `Args` plus a temporary target and read the PNG.
 pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		let Target = std::env::temp_dir()
@@ -12,6 +13,7 @@ pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 		let Status = Hosted::Process::Run::Await(
 			&Hosted::Process::Specification::New("screencapture")
 				.With_Arguments(Args),
+
 			&Hosted::Process::Cancellation::New(),
 		)
 		.await;

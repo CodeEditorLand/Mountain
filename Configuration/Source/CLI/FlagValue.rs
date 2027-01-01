@@ -30,6 +30,7 @@
 /// How many following argv tokens one flag token consumes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CLIFlagValueEnum {
+
 	/// The flag takes no value (boolean, unknown or inline `=` form).
 	None,
 
@@ -43,6 +44,7 @@ pub enum CLIFlagValueEnum {
 /// What kind of value a flag's following tokens carry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CLIFlagPathEnum {
+
 	/// Leave the value text unchanged (IDs, JSON arguments, ports, names).
 	Leave,
 
@@ -58,6 +60,7 @@ pub enum CLIFlagPathEnum {
 
 /// Classifies one flag token by how many following tokens it consumes.
 pub fn Kind(Token:&str) -> CLIFlagValueEnum {
+
 	if !Token.starts_with('-') || Token.contains('=') {
 		return CLIFlagValueEnum::None;
 	}
@@ -89,6 +92,7 @@ pub fn Kind(Token:&str) -> CLIFlagValueEnum {
 
 /// Classifies what kind of value one flag's following tokens carry.
 pub fn PathMode(Token:&str) -> CLIFlagPathEnum {
+
 	if !Token.starts_with('-') {
 		return CLIFlagPathEnum::Leave;
 	}
@@ -111,6 +115,7 @@ pub fn Name(Token:&str) -> String { Normalize(Token) }
 
 /// Lowercases a flag token and drops its leading dashes and `-`/`_` separators.
 fn Normalize(Token:&str) -> String {
+
 	let Trimmed = Token.trim_start_matches('-');
 
 	let mut Normalized = String::with_capacity(Trimmed.len());

@@ -1,5 +1,6 @@
 #[test]
 fn Error_Responses_Carry_The_JSONRPC_Code() {
+
 	let Response_ = ErrorResponse::Fn(7, -32602, "bad".to_string(), None);
 
 	assert_eq!(Response_.request_identifier, 7);

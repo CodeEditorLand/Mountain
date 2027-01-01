@@ -41,15 +41,22 @@ pub(crate) async fn Fn(
 
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
+
 	let Some(response) =
 		super::super::super::super::Forward::Request_Method::Fn(
 			Environment,
+
 			ProviderType::DTOProviderType::DocumentRangeFormatting,
+
 			&document_uri,
+
 			"$provideDocumentRangesFormattingEdits",
+
 			vec![
 				json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 				super::super::super::super::Wire::Ranges::Fn(&ranges_dto),
+
 				options_dto,
 			],
 		)
@@ -73,5 +80,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{ProviderType, TextEdit},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;

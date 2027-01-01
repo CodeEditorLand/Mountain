@@ -31,6 +31,7 @@ pub(crate) fn Fn(
 
 	Folders:&[(Value, Value)],
 ) -> Value {
+
 	ConfigurationData(Merged, User, Workspace, Folders, &[])
 }
 
@@ -47,6 +48,7 @@ pub(crate) fn ConfigurationData(
 
 	Configuration_Scopes:&[(String, String)],
 ) -> Value {
+
 	let Empty = || json!({ "contents": {}, "keys": [], "overrides": [] });
 
 	let FoldersWire:Vec<Value> = Folders
@@ -54,6 +56,7 @@ pub(crate) fn ConfigurationData(
 		.map(|(URI, Settings)| {
 			json!([
 				URI,
+
 				crate::Environment::ConfigurationProvider::Runtime::ModelOf::Fn(
 					Settings
 				)

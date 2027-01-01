@@ -13,6 +13,7 @@
 ///
 /// Returns `Debug` in debug builds and `Info` in release builds.
 pub fn Fn() -> LevelFilter {
+
 	if cfg!(debug_assertions) { LevelFilter::Debug } else { LevelFilter::Info }
 }
 

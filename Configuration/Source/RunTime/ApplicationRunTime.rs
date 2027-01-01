@@ -28,6 +28,7 @@ pub mod ImplHas;
 /// Echo-backed runtime that drives `Action::EffectActionRow` pipelines through the
 /// work-stealing scheduler.
 pub struct RunTimeApplicationRunTime {
+
 	/// Shared handle to the application's central Echo scheduler.
 	pub Scheduler:Arc<Scheduler>,
 

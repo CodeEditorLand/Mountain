@@ -25,6 +25,7 @@
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct DocumentCustomDocumentStateDTO {
+
 	/// The URI of the document resource being edited.
 	#[serde(rename = "uri", alias = "uRI", with = "URLSerializationHelper")]
 	pub URI:Url,
@@ -70,7 +71,9 @@ mod Test;
 
 
 use serde::{Deserialize, Serialize};
+
 use url::Url;
+
 use Common::Utility::URLSerializationHelper;
 
 use bbtree::unsync::BBTreeMap;

@@ -7,6 +7,7 @@ pub(crate) fn Fn(
 
 	Scheme:&str,
 ) -> Option<(u32, String)> {
+
 	let Entry = Registry.Get(Scheme)?;
 
 	let SideCar = Entry
@@ -18,6 +19,7 @@ pub(crate) fn Fn(
 
 	Some((
 		Entry.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32,
+
 		SideCar,
 	))
 }

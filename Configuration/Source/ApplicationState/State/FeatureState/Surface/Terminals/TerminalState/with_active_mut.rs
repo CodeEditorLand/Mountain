@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::with_active_mut: with_active_mut
 
 impl TerminalsTerminalState {
+
 	/// Runs `f` with the active-terminals map for mutation while `Inner` is
 	/// locked.
 	pub fn with_active_mut<R>(
@@ -17,6 +18,7 @@ impl TerminalsTerminalState {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

@@ -40,11 +40,13 @@ type PendingEntry = (String, Value);
 static Pending:OnceLock<Mutex<BBTreeMap<u64, PendingEntry>>> = OnceLock::new();
 
 fn Table() -> &'static Mutex<BBTreeMap<u64, PendingEntry>> {
+
 	Pending.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
 /// Records the previous user settings text for an open descriptor.
 pub fn Record(Fd:u64, PreviousText:String, TargetArgument:Value) {
+
 	if Fd == 0 {
 		return;
 	}
@@ -57,6 +59,7 @@ pub fn Record(Fd:u64, PreviousText:String, TargetArgument:Value) {
 
 /// Removes and returns the pending save for `Fd`.
 pub fn Take(Fd:u64) -> Option<PendingEntry> {
+
 	if Fd == 0 {
 		return None;
 	}
@@ -69,6 +72,7 @@ pub fn Take(Fd:u64) -> Option<PendingEntry> {
 
 /// Drops a pending save without notifying (failed open/close cleanup).
 pub fn Discard(Fd:u64) {
+
 	if Fd == 0 {
 		return;
 	}

@@ -20,6 +20,7 @@
 /// Master "disable Land customisations" gate. Returns `true` when the
 /// `Disable` env var is truthy (`Hosted::Text::Truthy`).
 pub fn IsLandDisabled() -> bool {
+
 	Hosted::Environment::Read::String(
 		Common::Probe::Diagnostics::Disable::Variable_Disable::Const,
 	)

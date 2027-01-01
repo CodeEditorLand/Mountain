@@ -11,6 +11,7 @@
 /// list without a second emit here. A missing workspace or a storage failure
 /// is logged and never fails the caller.
 pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
+
 	let Uris = WorkspaceTrustWorkspaceUris(Environment);
 
 	if Uris.is_empty() {
@@ -79,15 +80,20 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
 	if let Err(Error) = Environment
 		.UpdateStorageValue(
 			true,
+
 			WorkspaceTrustMementoKey.to_string(),
+
 			Some(Value::String(Text)),
 		)
 		.await
 	{
 		dev_log!(
 			"workspaces",
+
 			"warn: [WorkspaceProvider] Failed to publish bridge trust for '{}': {}",
+
 			WorkspaceTrustMementoKey,
+
 			Error
 		);
 	}
@@ -138,6 +144,9 @@ use crate::{
 use super::ReadWorkspaceTrustBridge::Fn as ReadWorkspaceTrustBridge;
 
 use super::WorkspaceTrustEntryUri::Fn as WorkspaceTrustEntryUri;
+
 use super::WorkspaceTrustMementoKey::Const as WorkspaceTrustMementoKey;
+
 use super::WorkspaceTrustUriComponents::Fn as WorkspaceTrustUriComponents;
+
 use super::WorkspaceTrustWorkspaceUris::Fn as WorkspaceTrustWorkspaceUris;

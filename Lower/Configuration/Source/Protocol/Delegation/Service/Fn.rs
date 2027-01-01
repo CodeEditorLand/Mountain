@@ -2,6 +2,7 @@
 
 /// Derive the delegation surface from one Mountain root.
 pub fn Fn(Root:&Path) -> Result<Vec<Delegate::DelegationDelegate>, Vec<String>> {
+
 	let Parsed = crate::Track::Syntax::Read::Fn(&Root.join(SOURCE))?;
 
 	let Impl = Impl(&Parsed)?;
@@ -44,4 +45,5 @@ use super::{
 	Source::Const as SOURCE,
 	Trait::Const as TRAIT,
 };
+
 use crate::Protocol::Delegation::Delegate;

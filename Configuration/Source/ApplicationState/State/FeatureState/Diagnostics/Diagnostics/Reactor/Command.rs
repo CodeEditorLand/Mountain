@@ -2,10 +2,12 @@
 
 
 use tokio::sync::oneshot;
+
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 /// Typed commands accepted by the diagnostics reactor.
 pub enum Command {
+
 	/// Replaces every resource entry for one owner.
 	SetByOwner {
 		/// Owner whose resource map is replaced.

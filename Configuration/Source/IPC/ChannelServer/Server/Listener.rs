@@ -1,6 +1,7 @@
 /// One subscribed listener.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ServerListener {
+
 	/// Channel name.
 	pub Channel:String,
 
@@ -9,6 +10,7 @@ pub struct ServerListener {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::Value;
 
 use crate::IPC::ChannelServer::{

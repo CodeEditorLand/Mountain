@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl KeybindingsKeybindingStateRow {
+
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
 	pub fn AddKeybinding(
@@ -28,7 +29,9 @@ impl KeybindingsKeybindingStateRow {
 
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Keybinding added for: {}",
+
 			CommandID
 		);
 	}
@@ -36,6 +39,7 @@ impl KeybindingsKeybindingStateRow {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl KeybindingsKeybindingStateRow {
+
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
 	///
@@ -58,7 +62,9 @@ impl KeybindingsKeybindingStateRow {
 
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Keybinding added for: {}",
+
 			CommandID
 		);
 	}

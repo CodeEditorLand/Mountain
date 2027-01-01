@@ -5,6 +5,7 @@
 /// versions (which have no semver `-pre` suffix).
 #[test]
 fn carries_pre_release_flags() {
+
 	let Entry = serde_json::json!({
 		"averageRating": 4.5,
 		"downloadCount": 1,
@@ -14,15 +15,24 @@ fn carries_pre_release_flags() {
 
 	let Shape = Extension_Shape::Fn(
 		"rust-lang",
+
 		"rust-analyzer",
+
 		&Entry,
+
 		vec![Version_Row::Fn(
 			"0.4.3168",
+
 			"win32-x64",
+
 			true,
+
 			"https://example.invalid/rust-analyzer.vsix",
+
 			"^1.144.0",
+
 			"",
+
 			&[],
 		)],
 	);
@@ -35,11 +45,13 @@ fn carries_pre_release_flags() {
 
 	assert_eq!(
 		Shape["versions"][0]["isPreReleaseVersion"],
+
 		serde_json::json!(true)
 	);
 
 	assert_eq!(
 		Shape["versions"][0]["targetPlatform"],
+
 		serde_json::json!("win32-x64")
 	);
 
@@ -50,15 +62,24 @@ fn carries_pre_release_flags() {
 
 	let Stable_Shape = Extension_Shape::Fn(
 		"rust-lang",
+
 		"rust-analyzer",
+
 		&Stable,
+
 		vec![Version_Row::Fn(
 			"0.3.3162",
+
 			"win32-x64",
+
 			false,
+
 			"https://example.invalid/rust-analyzer-stable.vsix",
+
 			"^1.93.0",
+
 			"",
+
 			&[],
 		)],
 	);

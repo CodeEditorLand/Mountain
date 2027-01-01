@@ -2,10 +2,12 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(Constants::RestConstants::NAME, "Constants");
 
 	assert_eq!(
 		Constants::RestConstants::rows().len(),
+
 		Generated_Const_Count("Constants.rs")
 	);
 
@@ -15,6 +17,7 @@ fn Fn() {
 		})
 		.expect("managed settings file name")
 		.Value,
+
 		LibraryMountain::Tables::Constants::ManagedSettingsFileName
 	);
 
@@ -22,6 +25,7 @@ fn Fn() {
 
 	assert_eq!(
 		TauriConfig::TauriConfiguration::rows().len(),
+
 		Generated_Const_Count("TauriConfig.rs")
 	);
 
@@ -29,6 +33,7 @@ fn Fn() {
 		Find::Fn::<TauriConfig::TauriConfiguration>("ProductName", |Row| Row.Name)
 			.expect("product name")
 			.Value,
+
 		LibraryMountain::Tables::TauriConfig::ProductName
 	);
 
@@ -36,6 +41,7 @@ fn Fn() {
 
 	assert_eq!(
 		Lifecycle::RestLifecycle::rows().len(),
+
 		Generated_Const_Count("Lifecycle.rs")
 	);
 

@@ -3,6 +3,7 @@
 /// One registered provider entry.
 #[derive(Clone, Debug)]
 pub(crate) struct TypesProvider {
+
 	/// Provider kind.
 	pub(crate) Kind:Kind,
 
@@ -16,8 +17,10 @@ pub(crate) struct TypesProvider {
 use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::{Kind::TypesKindEnum as Kind, Phase::TypesPhaseEnum as Phase};
 

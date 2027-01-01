@@ -35,6 +35,7 @@
 /// One parsed Air update-check answer.
 #[cfg(feature = "AirIntegration")]
 pub(crate) struct Check_Answer {
+
 	/// Whether the daemon offers an update.
 	pub(crate) Available:bool,
 
@@ -59,6 +60,7 @@ pub(crate) struct Check_Answer {
 pub(crate) async fn Client(
 	RunTime:&Arc<ApplicationRunTime>,
 ) -> Option<AirServiceClient<tonic::transport::Channel>> {
+
 	let Client = RunTime.Environment.AirClient.clone()?;
 
 	match RunTime.Environment.IsAirAvailable().await {
@@ -75,6 +77,7 @@ pub(crate) async fn Check(
 
 	Current_Version:&str,
 ) -> Result<Check_Answer, String> {
+
 	let Request = AirUpdateCheckRequest {
 		channel:String::from("stable"),
 
@@ -85,6 +88,7 @@ pub(crate) async fn Check(
 
 	let Response = tokio::time::timeout(
 		Duration::from_secs(15),
+
 		Client.check_for_updates(Request),
 	)
 	.await
@@ -118,6 +122,7 @@ pub(crate) async fn Download(
 
 	Checksum:&str,
 ) -> Result<String, String> {
+
 	let Request = AirDownloadRequest {
 		checksum:Checksum.to_string(),
 
@@ -132,6 +137,7 @@ pub(crate) async fn Download(
 
 	let Response = tokio::time::timeout(
 		Duration::from_secs(600),
+
 		Client.download_update(Request),
 	)
 	.await
@@ -163,6 +169,7 @@ pub(crate) async fn Apply(
 
 	Update_Path:&Path,
 ) -> Result<(), String> {
+
 	let Request = AirApplyUpdateRequest {
 		request_id:Hosted::Identity::UUID::Mint(),
 
@@ -173,6 +180,7 @@ pub(crate) async fn Apply(
 
 	let Response = tokio::time::timeout(
 		Duration::from_secs(120),
+
 		Client.apply_update(Request),
 	)
 	.await

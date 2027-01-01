@@ -37,12 +37,14 @@ use std::borrow::Cow;
 
 /// Opens the platform clipboard or reports why it is unavailable.
 fn Open() -> Result<arboard::Clipboard, String> {
+
 	arboard::Clipboard::new()
 		.map_err(|Error| format!("Clipboard unavailable: {}", Error))
 }
 
 /// Reads the clipboard text, reporting open or read failures.
 pub fn Read_Text() -> Result<String, String> {
+
 	let mut Clipboard = Open()?;
 
 	Clipboard
@@ -53,11 +55,13 @@ pub fn Read_Text() -> Result<String, String> {
 /// Returns the clipboard text, or `""` when the clipboard is unavailable or
 /// holds no text.
 pub fn Read_Text_Or_Empty() -> String {
+
 	Read_Text().unwrap_or_default()
 }
 
 /// Writes text to the clipboard, reporting open or write failures.
 pub fn Write_Text(Text:&str) -> Result<(), String> {
+
 	let mut Clipboard = Open()?;
 
 	Clipboard
@@ -67,6 +71,7 @@ pub fn Write_Text(Text:&str) -> Result<(), String> {
 
 /// Reads the clipboard image as `(width, height, rgba8)`.
 pub fn Read_Image() -> Result<(usize, usize, Vec<u8>), String> {
+
 	let mut Clipboard = Open()?;
 
 	let Image = Clipboard
@@ -84,6 +89,7 @@ pub fn Write_Image(
 
 	Bytes:Vec<u8>,
 ) -> Result<(), String> {
+
 	let mut Clipboard = Open()?;
 
 	Clipboard
@@ -99,6 +105,7 @@ pub fn Write_Image(
 
 /// Reports whether the clipboard holds text or an image.
 pub fn Has_Content() -> bool {
+
 	#[cfg(target_os = "windows")]
 	{
 		#[link(name = "user32")]

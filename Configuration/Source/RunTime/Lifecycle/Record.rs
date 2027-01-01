@@ -14,6 +14,7 @@
 /// One accepted lifecycle transition.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
+
 	/// Monotonic sequence across every run of one machine.
 	pub Sequence:u64,
 

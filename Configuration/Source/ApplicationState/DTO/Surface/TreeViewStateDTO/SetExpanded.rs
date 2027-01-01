@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetExpanded: SetExpanded
 
 impl SurfaceTreeViewStateDTO {
+
 	/// Records whether the tree item under `Handle` is expanded.
 	///
 	/// Matches upstream `ExtHostTreeView.setExpanded`

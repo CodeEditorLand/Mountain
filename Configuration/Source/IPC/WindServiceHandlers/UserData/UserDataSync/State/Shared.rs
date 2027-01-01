@@ -6,8 +6,10 @@ static Shared: LazyLock<parking_lot::Mutex<State>> =
 
 /// Accesses the one shared sync state.
 pub fn Fn() -> &'static LazyLock<parking_lot::Mutex<State>> {
+
 	&Shared
 }
 
 use super::State;
+
 use std::sync::LazyLock;

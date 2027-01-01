@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
+
 	/// Returns the id remembered for a canonical task signature.
 	pub fn TaskIDForSignature(&self, signature:&str) -> Option<u64> {
 		self.TaskSignatures.read(signature, |_, ID| *ID)
@@ -10,6 +11,7 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
+
 	/// Returns the id remembered for a canonical task signature.
 	///
 	/// # Reactor mode

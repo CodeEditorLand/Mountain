@@ -4,6 +4,7 @@
 #[derive(Deserialize)]
 #[serde(tag = "Kind")]
 pub(crate) enum ExpressionExpression {
+
 	/// `target.name`
 	Member {
 		/// The value the field is read from.

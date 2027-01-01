@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl NavigationHistoryNavigationHistoryStateRow {
+
 	/// Clear the entire navigation stack.
 	pub fn Clear(&self) {
 		{
@@ -18,6 +19,7 @@ impl NavigationHistoryNavigationHistoryStateRow {
 
 #[cfg(feature = "ReactorNavigation")]
 impl NavigationHistoryNavigationHistoryStateRow {
+
 	/// Clear the entire navigation stack.
 	///
 	/// # Reactor mode

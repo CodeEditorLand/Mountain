@@ -18,12 +18,14 @@ use super::Unsupported;
 
 /// Builds the `WorkingCopy` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorDocuments")]
 	{
 		use crate::{
 			ApplicationState::State::FeatureState::Editor::WorkingCopy::EditorWorkingCopy as WorkingCopy,
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Family = "WorkingCopy";
@@ -34,7 +36,9 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::WorkingCopy",
+
 			Family,
+
 			vec![
 				Verify("mark-clean-and-idempotence", SetDirty, Family, || {
 					let State = WorkingCopy::default();
@@ -77,14 +81,19 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetAllDirty(),
+
 							vec!["file:///b.rs".to_string()]
 						);
 					});
 				}),
+
 				Verify(
 					"listing-reflects-dirty-set",
+
 					GetAllDirty,
+
 					Family,
+
 					|| {
 						let State = WorkingCopy::default();
 
@@ -99,8 +108,10 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Dirty,
+
 								vec![
 									"file:///a.rs".to_string(),
+
 									"file:///b.rs".to_string()
 								]
 							);
@@ -109,6 +120,7 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify("clones-share-dirty-set", SetDirty, Family, || {
 					let State = WorkingCopy::default();
 
@@ -128,10 +140,14 @@ pub fn Fn() -> Suite {
 						assert!(!Clone.IsDirty("file:///c.rs"));
 					});
 				}),
+
 				Verify(
 					"fresh-instances-are-isolated",
+
 					SetDirty,
+
 					Family,
+
 					|| {
 						let First = WorkingCopy::default();
 

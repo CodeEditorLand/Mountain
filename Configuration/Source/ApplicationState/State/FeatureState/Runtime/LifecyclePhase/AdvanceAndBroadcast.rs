@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorLifecycle"))]
 impl RuntimeLifecyclePhaseRow {
+
 	/// Advance the phase and emit a `sky://lifecycle/phaseChanged` Tauri
 	/// event so the workbench (subscribed via
 	/// `TauriChannel("lifecycle").listen("onDidChangePhase")`) can gate
@@ -28,7 +29,9 @@ impl RuntimeLifecyclePhaseRow {
 
 		match LogSkyEmit(
 			ApplicationHandle,
+
 			SkyEvent::Enum::LifecyclePhaseChanged.AsStr(),
+
 			serde_json::json!({
 				"label": Label,
 				"phase": NewPhase,
@@ -40,6 +43,7 @@ impl RuntimeLifecyclePhaseRow {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [LifecyclePhaseState] sky://lifecycle/phaseChanged \
 					 emit failed: {}",
 					Error
@@ -51,6 +55,7 @@ impl RuntimeLifecyclePhaseRow {
 
 #[cfg(feature = "ReactorLifecycle")]
 impl RuntimeLifecyclePhaseRow {
+
 	/// Advance the phase and emit a `sky://lifecycle/phaseChanged` Tauri
 	/// event so the workbench (subscribed via
 	/// `TauriChannel("lifecycle").listen("onDidChangePhase")`) can gate
@@ -82,7 +87,9 @@ impl RuntimeLifecyclePhaseRow {
 
 		match LogSkyEmit(
 			ApplicationHandle,
+
 			SkyEvent::Enum::LifecyclePhaseChanged.AsStr(),
+
 			serde_json::json!({
 				"label": Label,
 				"phase": NewPhase,
@@ -94,6 +101,7 @@ impl RuntimeLifecyclePhaseRow {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [LifecyclePhaseState] sky://lifecycle/phaseChanged \
 					 emit failed: {}",
 					Error
@@ -106,7 +114,9 @@ impl RuntimeLifecyclePhaseRow {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
+
 use tokio::sync::Notify;
+
 use Common::IPC::SkyEvent;
 
 use crate::{

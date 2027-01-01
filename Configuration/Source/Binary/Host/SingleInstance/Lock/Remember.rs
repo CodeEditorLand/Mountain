@@ -11,6 +11,7 @@
 
 /// Records the lockfile this process owns so `Release` can remove it later.
 pub fn Fn(LockPath:PathBuf, Token:String) {
+
 	*OwnedSlot::Fn().lock() = Some(Owned { Path:LockPath, Token });
 }
 

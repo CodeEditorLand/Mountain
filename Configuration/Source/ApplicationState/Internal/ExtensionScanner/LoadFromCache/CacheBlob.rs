@@ -3,6 +3,7 @@
 /// Top-level cache blob.
 #[derive(Debug, Deserialize)]
 pub(crate) struct LoadFromCacheCacheBlob {
+
 	/// Cache format version; only `1` is accepted.
 	pub(crate) version:u32,
 
@@ -16,7 +17,9 @@ pub(crate) struct LoadFromCacheCacheBlob {
 use std::{path::PathBuf, time::Duration};
 
 use Common::Error::Common as Error_Common;
+
 use serde::Deserialize;
+
 use serde_json::Value;
 
 use crate::{

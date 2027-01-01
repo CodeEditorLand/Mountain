@@ -2,6 +2,7 @@
 
 /// `userDataSyncMachines:removeCurrentMachine`.
 pub fn Fn() -> Result<serde_json::Value, String> {
+
 	let _Store = super::super::State::RequireStore::Fn("removeCurrentMachine")?;
 
 	let mut Guard = super::super::State::Shared::Fn().lock();

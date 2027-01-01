@@ -3,19 +3,29 @@
 /// Canonical semantic-token modifiers shared with Sky's `getLegend()`.
 pub(crate) const Const:&[&str] = &[
 	"declaration",
+
 	"definition",
+
 	"readonly",
+
 	"static",
+
 	"deprecated",
+
 	"abstract",
+
 	"async",
+
 	"modification",
+
 	"documentation",
+
 	"defaultLibrary",
 ];
 
 
 use serde_json::{Value, json};
+
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{

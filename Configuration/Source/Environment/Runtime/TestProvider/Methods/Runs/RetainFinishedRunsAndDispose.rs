@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::RetainFinishedRunsAndDispose: leaf
 
 impl MountainEnvironment {
+
 	/// Retains the most recent finished runs and tells the extension host to
 	/// dispose every pruned run (`ExtHostTesting.$disposeRun`).
 	pub(crate) async fn RetainFinishedRunsAndDispose(&self) {
@@ -33,14 +34,18 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::super::super::MountainEnvironment::{
 	MountainEnvironment,
 	SubscriptionProvider,
 };
+
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

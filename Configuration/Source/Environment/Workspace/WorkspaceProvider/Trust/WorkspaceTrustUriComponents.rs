@@ -4,6 +4,7 @@
 /// fragment }`, the shape `URI.toJSON()` writes) from a URL string, for
 /// `uriTrustInfo` entries `PublishWorkspaceTrustBridge` writes.
 pub(crate) fn Fn(URI:&str) -> Option<Value> {
+
 	let Parsed = url::Url::parse(URI).ok()?;
 
 	let mut Components = serde_json::Map::new();
@@ -12,6 +13,7 @@ pub(crate) fn Fn(URI:&str) -> Option<Value> {
 
 	Components.insert(
 		"authority".to_string(),
+
 		Value::String(match Parsed.host_str() {
 			Some(Host) => match Parsed.port() {
 				Some(Port) => format!("{Host}:{Port}"),

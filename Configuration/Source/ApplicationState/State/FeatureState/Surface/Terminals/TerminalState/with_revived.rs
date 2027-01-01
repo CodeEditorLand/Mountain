@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::with_revived: with_revived
 
 impl TerminalsTerminalState {
+
 	/// Runs `f` with the revived-id map for mutation while `Inner` is locked.
 	pub fn with_revived<R>(
 		&self,
@@ -16,6 +17,7 @@ impl TerminalsTerminalState {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

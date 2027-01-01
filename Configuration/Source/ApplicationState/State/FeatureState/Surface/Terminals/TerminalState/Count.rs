@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Count: Count
 
 impl TerminalsTerminalState {
+
 	/// Gets the count of active terminals.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Count(&self) -> usize {

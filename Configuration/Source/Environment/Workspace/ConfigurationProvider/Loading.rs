@@ -98,34 +98,61 @@ pub mod State;
 mod Test;
 
 pub(crate) use Language::{
+
 	IsLanguageOverrideKey::Fn as IsLanguageOverrideKey,
+
 	LanguageIdentifiersFor::Fn as LanguageIdentifiersFor,
+
 	LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey,
+
 	LanguageLayerFor::Fn as LanguageLayerFor,
+
 	LanguageValueFor::Fn as LanguageValueFor,
+
 	MatchingLanguageBlocks::Fn as MatchingLanguageBlocks,
 };
+
 pub(crate) use Load::Fn::Fn;
+
 pub(crate) use Merge::{
+
 	InsertDottedEntry::Fn as InsertDottedEntry,
+
 	MergeSettingsTrees::Fn as MergeSettingsTrees,
+
 	MergeValues::Fn as MergeValues,
+
 	NormalizeSettingsTree::Fn as NormalizeSettingsTree,
+
 	RemoveDottedRecursive::Fn as RemoveDottedRecursive,
+
 	RemoveDottedValue::Fn as RemoveDottedValue,
+
 	SetDottedValue::Fn as SetDottedValue,
 };
+
 pub(crate) use Paths::{
+
 	EffectiveConfigurationForRead::Fn as EffectiveConfigurationForRead,
+
 	FolderContainingResource::Fn as FolderContainingResource,
+
 	FolderSettingsPath::Fn as FolderSettingsPath,
+
 	FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead,
+
 	LoadFolderLayerForRead::Fn as LoadFolderLayerForRead,
+
 	ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile,
+
 	ResourceURLOf::Fn as ResourceURLOf,
 };
+
 pub(crate) use State::{
+
 	ClearSettingsFileCache::Fn as ClearSettingsFileCache,
+
 	SettingsFileCache::Fn as SettingsFileCache,
+
 	SettingsFileCacheTTLMilliseconds::Const as SettingsFileCacheTTLMilliseconds,
 };

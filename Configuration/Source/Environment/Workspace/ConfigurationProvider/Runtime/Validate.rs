@@ -19,6 +19,7 @@
 /// One validation finding for a configuration value or generated model row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Issue {
+
 	/// The value's JSON type does not match the generated property `Type`.
 	Type {
 		/// Configuration key.
@@ -60,11 +61,13 @@ pub(crate) enum Issue {
 }
 
 impl std::fmt::Display for Issue {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Issue::Type { Key, Expected, Actual } => {
 				write!(
 					Formatter,
+
 					"configuration key '{Key}' expects {Expected}, got {Actual}"
 				)
 			},
@@ -72,6 +75,7 @@ impl std::fmt::Display for Issue {
 			Issue::Enum { Key, Allowed, Actual } => {
 				write!(
 					Formatter,
+
 					"configuration key '{Key}' value {Actual} is not one of \
 				 {Allowed:?}"
 				)
@@ -80,6 +84,7 @@ impl std::fmt::Display for Issue {
 			Issue::Default { Key, Description } => {
 				write!(
 					Formatter,
+
 					"generated configuration default for {Key} is invalid: \
 				 {Description}"
 				)
@@ -88,6 +93,7 @@ impl std::fmt::Display for Issue {
 			Issue::Order { Key } => {
 				write!(
 					Formatter,
+
 					"generated configuration model is not sorted at {Key}"
 				)
 			},
@@ -100,6 +106,7 @@ impl std::fmt::Display for Issue {
 /// Null values and keys absent from the built-in model pass: null removes a
 /// setting and user settings may carry extension-defined keys.
 pub(crate) fn Value(Key:&str, Value_:&Value) -> Result<(), Issue> {
+
 	if Value_.is_null() {
 		return Ok(());
 	}
@@ -126,6 +133,7 @@ pub(crate) fn ValueFor(
 
 	Value_:&Value,
 ) -> Result<(), Issue> {
+
 	if Value_.is_null() {
 		return Ok(());
 	}
@@ -151,6 +159,7 @@ fn Check(
 
 	Enum:&[String],
 ) -> Result<(), Issue> {
+
 	if !TypeMatches(Type, Value_) {
 		return Err(Issue::Type {
 			Key:Key.to_string(),
@@ -176,6 +185,7 @@ fn Check(
 
 /// Whether one declared enum entry (compact JSON text) allows `Value_`.
 fn is_allowed(Entry:&str, Value_:&Value) -> bool {
+
 	serde_json::from_str::<Value>(Entry)
 		.map(|Allowed| Allowed == *Value_)
 		.unwrap_or(false)
@@ -186,6 +196,7 @@ fn is_allowed(Entry:&str, Value_:&Value) -> bool {
 /// closed JSON type names, and an unknown or absent name maps to `""`, which
 /// `TypeMatches` accepts without narrowing the value.
 fn Static_Type(Declared:&str) -> &'static str {
+
 	match Declared {
 		"" => "",
 
@@ -210,6 +221,7 @@ fn Static_Type(Declared:&str) -> &'static str {
 /// Validates the generated model rows: strictly sorted keys, decodable
 /// defaults, and each property default matches its own type and enum.
 pub(crate) fn Model() -> Result<(), Issue> {
+
 	let Properties = crate::Generated_ConfigurationModel::PROPERTIES;
 
 	for Pair in Properties.windows(2) {
@@ -237,6 +249,7 @@ pub(crate) fn Model() -> Result<(), Issue> {
 /// Returns whether `Value_` matches the generated `Type` name. Unknown and
 /// empty type names are accepted.
 fn TypeMatches(Expected:&str, Value_:&Value) -> bool {
+
 	match Expected {
 		"" => true,
 
@@ -260,6 +273,7 @@ fn TypeMatches(Expected:&str, Value_:&Value) -> bool {
 
 /// Returns the JSON type name of `Value_`.
 fn ActualType(Value_:&Value) -> &'static str {
+
 	match Value_ {
 		Value::Null => "null",
 

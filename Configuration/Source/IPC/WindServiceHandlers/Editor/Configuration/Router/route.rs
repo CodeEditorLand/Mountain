@@ -12,6 +12,7 @@ pub(crate) async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
+
 	match command {
 		// --- configuration:get family ---
 		Store::Foundation::Vocabulary::IPC::Configuration_Get
@@ -50,7 +51,9 @@ pub(crate) async fn Fn(
 		Store::Foundation::Vocabulary::IPC::Configuration_Inspect => {
 			dev_log!(
 				"config",
+
 				"{}",
+
 				Store::Foundation::Vocabulary::IPC::Configuration_Inspect
 			);
 
@@ -81,6 +84,7 @@ pub(crate) async fn Fn(
 						// Settings UI still gets a scope object.
 						let Fallback = ConfigurationGet(
 							RunTime.clone(),
+
 							Arguments.clone(),
 						)
 						.await
@@ -99,8 +103,11 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"config",
+
 							"warn: configuration:inspect error for '{}': {}",
+
 							Key,
+
 							Error
 						);
 
@@ -134,6 +141,7 @@ use Common::{
 	},
 	Environment::Requires::EnvironmentRequires as _,
 };
+
 use serde_json::{Value, json};
 
 use crate::{

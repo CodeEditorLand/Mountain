@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::MementoEntries: detached memento map copy
 
 impl StateConfigurationState {
+
 	/// Returns a detached copy of `Scope`'s current memento map in both modes.
 	pub(crate) fn MementoEntries(
 		&self,

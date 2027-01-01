@@ -11,6 +11,7 @@
 //! - Replaces any token already stored under `RequestID`.
 
 impl ServiceRendererService {
+
 	/// Registers one in-flight operation on `Connection` and returns its
 	/// cancellation token.
 	pub(in super::super) fn Register_Operation(

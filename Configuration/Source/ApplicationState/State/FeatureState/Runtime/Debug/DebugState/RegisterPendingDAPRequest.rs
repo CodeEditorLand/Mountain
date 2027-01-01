@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Registers a pending DAP request for `seq` and returns its response
 	/// receiver.
 	pub fn RegisterPendingDAPRequest(
@@ -19,6 +20,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Registers a pending DAP request for `seq` and returns its response
 	/// receiver.
 	pub async fn RegisterPendingDAPRequest(

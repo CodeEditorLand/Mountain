@@ -8,6 +8,7 @@ const UMBRELLA:&str = "ReactorBackend";
 
 #[test]
 fn Fn() {
+
 	let Table = Reactor_Table();
 
 	let Counts = Cfg_Features();
@@ -42,6 +43,7 @@ fn Fn() {
 	assert!(
 		Reactor_Dependency.contains("workspace = true")
 			&& !Reactor_Dependency.contains("optional = true"),
+
 		"the Reactor crate must be an unconditional dependency so shared \
 		 owners such as `Reactor::Ring` compile in default builds: {Reactor_Dependency}"
 	);
@@ -74,6 +76,7 @@ fn Fn() {
 
 	assert!(
 		Unwired.is_empty(),
+
 		"Reactor* features declared in Cargo.toml but gating no \
 		 `cfg(feature = ...)` site in Configuration/Source: {:?}. Wire the \
 		 feature behind its gate or remove it from Cargo.toml and \
@@ -83,18 +86,23 @@ fn Fn() {
 
 	assert!(
 		Build_Only_Missing.is_empty(),
+
 		"build-only Reactor features with no cfg site in Configuration/Build: {:?}",
+
 		Build_Only_Missing
 	);
 
 	assert!(
 		Now_Runtime.is_empty(),
+
 		"build-only allowlist entries that now gate runtime code (remove them from BUILD_ONLY): {:?}",
+
 		Now_Runtime
 	);
 
 	assert!(
 		Dep_Token.is_empty(),
+
 		"Reactor* features that still name `dep:Reactor` after the dependency \
 		 became unconditional: {:?}",
 		Dep_Token

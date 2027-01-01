@@ -7,6 +7,7 @@
 pub(crate) struct HostProbe;
 
 impl Common::Terminal::Resolve::Probe for HostProbe {
+
 	fn FindExecutable(&self, Name:&str) -> Option<String> {
 		super::FindExecutable::Fn(Name)
 	}

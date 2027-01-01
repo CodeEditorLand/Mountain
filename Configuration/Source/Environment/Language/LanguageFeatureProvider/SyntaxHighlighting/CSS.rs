@@ -22,6 +22,7 @@ use super::{Scan, Sink::Sink, Theme::Scope};
 
 /// Tokenizes `Source` as CSS (or SCSS/LESS with `LineComments`).
 pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
+
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -75,13 +76,21 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 		if Byte == b'"' || Byte == b'\'' {
 			Pos = Scan::DelimitedEnd(
 				Source,
+
 				Pos,
+
 				1,
+
 				if Byte == b'"' { "\"" } else { "'" },
+
 				false,
+
 				true,
+
 				false,
+
 				Scope::String,
+
 				Sink,
 			);
 
@@ -93,6 +102,7 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 			&& Bytes
 				.get(Pos + 1)
 				.is_some_and(|Next| Next.is_ascii_alphabetic() || *Next == b'-')
+
 		{
 			let End = IdentEnd(Source, Pos + 1);
 
@@ -106,6 +116,7 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 		// Custom properties / SCSS-style variables (`--name`).
 		if Byte == b'-'
 			&& Bytes.get(Pos + 1) == Some(&b'-')
+
 			&& Bytes.get(Pos + 2).is_some_and(|Next| {
 				Next.is_ascii_alphabetic() || *Next == b'_' || *Next == b'-'
 			}) {
@@ -143,10 +154,13 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 
 		// Numbers with optional sign, fraction and unit/percent suffix.
 		if Byte.is_ascii_digit()
+
 			|| ((Byte == b'-' || Byte == b'+')
 				&& Bytes.get(Pos + 1).is_some_and(|Next| Next.is_ascii_digit()))
+
 			|| (Byte == b'.'
 				&& Bytes.get(Pos + 1).is_some_and(|Next| Next.is_ascii_digit()))
+
 		{
 			let End = NumberEnd(Source, Pos);
 
@@ -159,11 +173,13 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 
 		// Identifiers: selectors, properties, values and functions.
 		if Byte.is_ascii_alphabetic()
+
 			|| Byte == b'_'
 			|| (Byte == b'-'
 				&& Bytes.get(Pos + 1).is_some_and(|Next| {
 					Next.is_ascii_alphabetic() || *Next == b'_'
 				}))
+
 			|| Byte >= 0x80
 		{
 			let End = IdentEnd(Source, Pos);
@@ -176,73 +192,132 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 				if Next == Some(b'(') {
 					Scope::FunctionCall
 				} else if Next == Some(b':')
+
 					&& Bytes.get(
 						Scan::NextNonWhitespaceIndex(Source, End)
 							.unwrap_or(End)
 							+ 1,
 					) != Some(&b':')
+
 				{
 					Scope::Property
 				} else if Scan::ContainsWord(
 					{
 						let Eliminated:&[&str] = &[
 							"absolute",
+
 							"alternate",
+
 							"auto",
+
 							"block",
+
 							"bold",
+
 							"border-box",
+
 							"both",
+
 							"bottom",
+
 							"capitalize",
+
 							"center",
+
 							"column",
+
 							"contain",
+
 							"content-box",
+
 							"cover",
+
 							"currentColor",
+
 							"dashed",
+
 							"dotted",
+
 							"ease",
+
 							"fixed",
+
 							"flex",
+
 							"forwards",
+
 							"grid",
+
 							"hidden",
+
 							"inherit",
+
 							"initial",
+
 							"inline",
+
 							"inline-block",
+
 							"italic",
+
 							"left",
+
 							"linear",
+
 							"line-through",
+
 							"local",
+
 							"lowercase",
+
 							"monospace",
+
 							"none",
+
 							"normal",
+
 							"no-repeat",
+
 							"nowrap",
+
 							"pointer",
+
 							"relative",
+
 							"repeat",
+
 							"revert",
+
 							"right",
+
 							"row",
+
 							"scroll",
+
 							"sans-serif",
+
 							"serif",
+
 							"solid",
+
 							"space-around",
+
 							"space-between",
+
 							"sticky",
+
 							"top",
+
 							"transparent",
+
 							"underline",
+
 							"unset",
+
 							"uppercase",
+
 							"visible",
+
 							"wrap",
 						];
 						Eliminated
@@ -299,6 +374,7 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 		// Punctuation and operators.
 		if matches!(
 			Byte,
+
 			b'(' | b')'
 				| b'['
 				| b']'
@@ -337,6 +413,7 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 
 /// End index of a CSS identifier starting at `Start`.
 fn IdentEnd(Source:&str, Start:usize) -> usize {
+
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -361,6 +438,7 @@ fn IdentEnd(Source:&str, Start:usize) -> usize {
 /// End index of a CSS number (sign, digits, fraction, unit or `%`) starting at
 /// `Start`.
 fn NumberEnd(Source:&str, Start:usize) -> usize {
+
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -376,11 +454,13 @@ fn NumberEnd(Source:&str, Start:usize) -> usize {
 	}
 
 	if Pos + 1 < Length && Bytes[Pos] == b'.' && Bytes[Pos + 1].is_ascii_digit()
+
 	{
 		Pos += 1;
 
 		while Pos < Length
 			&& (Bytes[Pos].is_ascii_digit() || Bytes[Pos] == b'_')
+
 		{
 			Pos += 1;
 		}
@@ -388,6 +468,7 @@ fn NumberEnd(Source:&str, Start:usize) -> usize {
 
 	while Pos < Length
 		&& (Bytes[Pos].is_ascii_alphabetic() || Bytes[Pos] == b'%')
+
 	{
 		Pos += 1;
 	}
@@ -397,6 +478,7 @@ fn NumberEnd(Source:&str, Start:usize) -> usize {
 
 /// Last non-whitespace byte before `Index`, if any.
 fn PrevNonWhitespaceByte(Source:&str, Index:usize) -> Option<u8> {
+
 	let Bytes = Source.as_bytes();
 
 	let mut Cursor = Index.min(Bytes.len());

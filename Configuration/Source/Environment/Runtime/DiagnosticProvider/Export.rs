@@ -38,6 +38,7 @@
 /// Supported export formats.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Format {
+
 	/// Full JSON envelope with every marker.
 	JSON,
 
@@ -49,6 +50,7 @@ pub(crate) enum Format {
 }
 
 impl Format {
+
 	/// Wire name of the format.
 	pub(crate) fn AsStr(&self) -> &'static str {
 		match self {
@@ -65,6 +67,7 @@ impl Format {
 pub(crate) fn FormatOf(
 	Raw:&Value,
 ) -> Result<Option<Format>, Error_Common::ErrorCommon> {
+
 	match Raw {
 		Value::Null => Ok(None),
 
@@ -86,6 +89,7 @@ pub(crate) fn FormatOf(
 
 						Reason:format!(
 							"Unknown export format '{}': expected json, summary or sarif",
+
 							Other
 						),
 					})
@@ -121,6 +125,7 @@ pub(crate) fn Fn(
 
 	Format:&Format,
 ) -> Value {
+
 	let mut Sorted:Vec<&(String, Vec<MarkerDataDTO>)> =
 		Resources.iter().collect();
 
@@ -181,6 +186,7 @@ pub(crate) fn Fn(
 
 /// Counts resources, markers and markers per severity.
 pub(crate) fn SummaryOf(Resources:&[(String, Vec<MarkerDataDTO>)]) -> Value {
+
 	let mut Markers = 0u64;
 
 	let mut Error = 0u64;
@@ -225,6 +231,7 @@ pub(crate) fn SummaryOf(Resources:&[(String, Vec<MarkerDataDTO>)]) -> Value {
 }
 
 fn SarifResult(URI:&str, Marker:&MarkerDataDTO) -> Value {
+
 	let StartLine = Marker.StartLineNumber.max(1);
 
 	let EndLine = Marker.EndLineNumber.max(StartLine);
@@ -253,6 +260,7 @@ fn SarifResult(URI:&str, Marker:&MarkerDataDTO) -> Value {
 
 	Result.insert(
 		"locations".to_string(),
+
 		json!([{
 			"physicalLocation": {
 				"artifactLocation": { "uri": URI },
@@ -268,6 +276,7 @@ fn SarifResult(URI:&str, Marker:&MarkerDataDTO) -> Value {
 
 	if let Some(Code) =
 		Marker.Code.as_ref().and_then(super::Suppression::CodeOf)
+
 	{
 		if !Code.is_empty() {
 			Result.insert("ruleId".to_string(), json!(Code));
@@ -296,6 +305,7 @@ fn SarifResult(URI:&str, Marker:&MarkerDataDTO) -> Value {
 }
 
 use serde_json::{Value, json};
+
 use Common::{
 	Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO,
 	Error::Common as Error_Common,

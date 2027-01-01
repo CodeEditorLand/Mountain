@@ -18,6 +18,7 @@ use super::Unsupported;
 
 /// Builds the `Decorations` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorDecorations")]
 	{
 		use serde_json::json;
@@ -43,7 +44,9 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::Decorations",
+
 			Family,
+
 			vec![
 				Verify("set-and-replace-entry", SetDecoration, Family, || {
 					let State = DecorationsState::default();
@@ -54,6 +57,7 @@ pub fn Fn() -> Suite {
 						State
 							.SetDecoration(
 								"file:///build.rs",
+
 								json!({ "badge": "1" }),
 							)
 							.await;
@@ -62,12 +66,14 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetDecoration("file:///build.rs"),
+
 							Some(json!({ "badge": "1" }))
 						);
 
 						State
 							.SetDecoration(
 								"file:///build.rs",
+
 								json!({ "badge": "2" }),
 							)
 							.await;
@@ -76,14 +82,19 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetDecoration("file:///build.rs"),
+
 							Some(json!({ "badge": "2" }))
 						);
 					});
 				}),
+
 				Verify(
 					"clear-drops-only-target",
+
 					ClearDecoration,
+
 					Family,
+
 					|| {
 						let State = DecorationsState::default();
 
@@ -91,6 +102,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetDecoration(
 									"file:///a.rs",
+
 									json!({ "badge": "A" }),
 								)
 								.await;
@@ -98,6 +110,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetDecoration(
 									"file:///b.rs",
+
 									json!({ "badge": "B" }),
 								)
 								.await;
@@ -108,11 +121,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetDecoration("file:///a.rs"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetDecoration("file:///b.rs"),
+
 								Some(json!({ "badge": "B" }))
 							);
 
@@ -122,10 +137,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"first-registration-is-new-then-known",
+
 					RegisterTypeKey,
+
 					Family,
+
 					|| {
 						let State = DecorationsState::default();
 
@@ -150,10 +169,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"type-keys-are-independent-from-entries",
+
 					IsTypeKeyKnown,
+
 					Family,
+
 					|| {
 						let State = DecorationsState::default();
 
@@ -165,6 +188,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetDecoration(
 									"file:///a.rs",
+
 									json!({ "badge": "M" }),
 								)
 								.await;
@@ -185,10 +209,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"reads-hand-out-detached-values",
+
 					GetAll,
+
 					Family,
+
 					|| {
 						let State = DecorationsState::default();
 
@@ -196,6 +224,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetDecoration(
 									"file:///a.rs",
+
 									json!({ "badge": "M" }),
 								)
 								.await;
@@ -204,6 +233,7 @@ pub fn Fn() -> Suite {
 
 							Detached.insert(
 								"file:///mutated.rs".to_string(),
+
 								json!({ "badge": "X" }),
 							);
 

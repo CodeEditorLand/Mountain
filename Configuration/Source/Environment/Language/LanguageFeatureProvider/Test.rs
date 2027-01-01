@@ -4,6 +4,7 @@
 /// leak to a sibling task.
 #[tokio::test]
 async fn request_identifier_is_task_local() {
+
 	assert_eq!(
 		ForwardRequestIdentifier
 			.scope(Some("request-1".to_string()), async {
@@ -14,6 +15,7 @@ async fn request_identifier_is_task_local() {
 			})
 			.await
 			.as_deref(),
+
 		Some("request-1")
 	);
 
@@ -26,6 +28,7 @@ async fn request_identifier_is_task_local() {
 		})
 		.await
 		.expect("task"),
+
 		None
 	);
 }
@@ -49,10 +52,15 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
 use super::super::State::TaskLocal::ForwardRequestIdentifier;

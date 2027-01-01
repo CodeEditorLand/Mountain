@@ -24,6 +24,7 @@
 
 /// Describe the path named by the request.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+
 	let Raw = super::super::ProviderForward::Text::Fn(&Params, false);
 
 	if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(&Raw) {
@@ -39,6 +40,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 		return match Bridge::Stat::Fn(
 			&Registration,
+
 			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
 		)
 		.await
@@ -75,6 +77,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 			super::super::Ok::Fn(
 				RequestID,
+
 				&json!({
 					"is_directory": Meta.is_dir(),
 					"is_file": Meta.is_file(),
@@ -88,7 +91,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Err(Error) => {
 			super::super::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("fs.stat: {}", Error),
 			)
 		},
@@ -96,7 +101,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 }
 
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::FileSystemProvider::{Bridge, Registry};

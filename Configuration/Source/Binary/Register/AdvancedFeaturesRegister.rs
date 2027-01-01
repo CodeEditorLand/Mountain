@@ -24,10 +24,12 @@ pub fn AdvancedFeaturesRegister(
 
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
+
 	match InitializeAdvancedFeatures(ApplicationHandle, RunTime) {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",
+
 				"[IPC] [AdvancedFeatures] Advanced features initialized \
 				 successfully."
 			);
@@ -38,7 +40,9 @@ pub fn AdvancedFeaturesRegister(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [IPC] [AdvancedFeatures] Failed to initialize: {}",
+
 				e
 			);
 

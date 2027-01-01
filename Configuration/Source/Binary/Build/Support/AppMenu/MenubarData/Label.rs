@@ -27,6 +27,7 @@
 
 /// Applies upstream `mnemonicMenuLabel` for the running platform.
 pub fn Mnemonic(Label:&str) -> String {
+
 	#[cfg(target_os = "macos")]
 	{
 		Strip_Mnemonics(Label)
@@ -40,6 +41,7 @@ pub fn Mnemonic(Label:&str) -> String {
 
 /// Applies upstream `mnemonicMenuLabel` in one mnemonic mode.
 pub fn Mnemonic_Mode(Mode:MnemonicMode, Label:&str) -> String {
+
 	match Mode {
 		MnemonicMode::Escape => Escape_Mnemonics(Label),
 
@@ -53,6 +55,7 @@ pub fn Mnemonic_Mode(Mode:MnemonicMode, Label:&str) -> String {
 /// literal (the upstream native item labels without a mnemonic marker).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MnemonicMode {
+
 	/// Remove macOS mnemonics.
 	Strip,
 
@@ -65,6 +68,7 @@ pub enum MnemonicMode {
 
 /// Formats one menu item label and its native accelerator.
 pub fn Menu(Label:&str, Binding:Option<&MenubarKeybinding>) -> (String, Option<String>) {
+
 	let Base = Mnemonic(Label);
 
 	let Some(Binding) = Binding else {
@@ -92,6 +96,7 @@ pub fn Menu(Label:&str, Binding:Option<&MenubarKeybinding>) -> (String, Option<S
 
 /// macOS: drops `(&&X)` and `&&`, keeps `&`.
 fn Strip_Mnemonics(Label:&str) -> String {
+
 	let Chars:Vec<char> = Label.chars().collect();
 
 	let mut Out = String::with_capacity(Label.len());
@@ -103,9 +108,11 @@ fn Strip_Mnemonics(Label:&str) -> String {
 
 		let Marker = Current == '('
 			&& Index + 4 < Chars.len()
+
 			&& Chars[Index + 1] == '&'
 			&& Chars[Index + 2] == '&'
 			&& (Chars[Index + 3].is_ascii_alphanumeric() || Chars[Index + 3] == '_')
+
 			&& Chars[Index + 4] == ')';
 
 		if Marker {
@@ -130,6 +137,7 @@ fn Strip_Mnemonics(Label:&str) -> String {
 
 /// Windows/Linux: `&&` becomes `&`, a single `&` becomes `&&`.
 fn Escape_Mnemonics(Label:&str) -> String {
+
 	let mut Out = String::with_capacity(Label.len());
 
 	let mut Iter = Label.chars().peekable();

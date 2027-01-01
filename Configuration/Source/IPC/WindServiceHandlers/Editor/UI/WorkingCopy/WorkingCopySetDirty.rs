@@ -26,6 +26,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let URI = M!(
 		Arguments
 			|> First

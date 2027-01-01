@@ -35,7 +35,9 @@ pub(in crate::Command::LanguageFeature) async fn InvokeProvider<F, T>(
 ) -> Result<Value, String>
 where
 	F: FnOnce(Arc<dyn Registry::ContractRegistryTrait>) -> T,
+
 	T: std::future::Future<Output = Result<Value, Error_Common::ErrorCommon>>, {
+
 	serde_json::to_value(
 		handler({
 			let Eliminated:Arc<dyn Registry::ContractRegistryTrait> = application_handle
@@ -60,7 +62,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::Registry,
 };
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::Command::LanguageFeature::Support::Validation::ValidateLanguageFeatureRequest;

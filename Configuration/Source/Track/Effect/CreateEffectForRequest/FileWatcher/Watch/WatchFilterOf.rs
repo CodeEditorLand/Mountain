@@ -7,6 +7,7 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
 	Options:&Value,
 ) -> WatchFilter {
+
 	let mut Filter = WatchFilter::default();
 
 	let Some(Map) = Options.as_object() else {

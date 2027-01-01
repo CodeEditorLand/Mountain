@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let State = KeybindingState::default();
 
 	assert_eq!(State.GetRevision(), 0);
@@ -12,6 +13,7 @@ fn Fn() {
 
 	assert_eq!(
 		State.GetResolvedCache(&ResolvedKeybindingStamp::New(0, None, 0)),
+
 		None
 	);
 
@@ -24,7 +26,9 @@ fn Fn() {
 	// A second command appends in insertion order.
 	State.AddKeybinding(
 		"cmd.b".to_string(),
+
 		"ctrl+b".to_string(),
+
 		Some("editorFocus".to_string()),
 	);
 
@@ -46,8 +50,11 @@ fn Fn() {
 	// source, so the earlier user entry still wins lookup.
 	State.AddKeybindingFromSource(
 		"cmd.a".to_string(),
+
 		"ctrl+shift+a".to_string(),
+
 		None,
+
 		"ext.one".to_string(),
 	);
 
@@ -67,8 +74,11 @@ fn Fn() {
 	// entry and appends the replacement at the end.
 	State.AddKeybindingFromSource(
 		"cmd.a".to_string(),
+
 		"ctrl+shift+b".to_string(),
+
 		None,
+
 		"ext.one".to_string(),
 	);
 
@@ -128,16 +138,19 @@ fn Fn() {
 
 	assert_eq!(
 		State.GetResolvedCache(&ResolvedKeybindingStamp::New(Stamp.Body.Revision + 1, Stamp.Body.Modified.clone(), Stamp.Body.Length)),
+
 		None
 	);
 
 	assert_eq!(
 		State.GetResolvedCache(&ResolvedKeybindingStamp::New(Stamp.Body.Revision, Stamp.Body.Modified.clone(), Stamp.Body.Length + 1)),
+
 		None
 	);
 
 	assert_eq!(
 		State.GetResolvedCache(&ResolvedKeybindingStamp::New(Stamp.Body.Revision, Some(std::time::SystemTime::UNIX_EPOCH), Stamp.Body.Length)),
+
 		None
 	);
 

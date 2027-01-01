@@ -5,7 +5,7 @@ it implements the abstract service traits from [`Common`][Common] 🧑🏻‍�
 [`Vine`][Vine] 🌿 gRPC server, manages application state, dispatches `Tauri`
 commands and orchestrates the [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁
 sidecars. This document details the concrete modules behind the
-[Architecture](Architecture.md) overview.
+[Architecture][Architecture] overview.
 
 ---
 
@@ -292,7 +292,7 @@ subscribes to notifications.
 | Build init data   | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | Writes `CocoonInitData.json` under the application data directory                                                                       |
 | Build environment | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs`                            | Builds the child environment map                                                                                                        |
 | Spawn Node        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs`                      | `tokio::process::Command` with the resolved Node binary and piped IO                                                                    |
-| Forward IO        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ForwardCocoonLogs.rs`                                  | Classifies and forwards correlated Cocoon stdout/stderr records into the dev log                                                        |
+| Forward IO        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ForwardCocoonLogs.rs`                                 | Classifies and forwards correlated Cocoon stdout/stderr records into the dev log                                                        |
 | Connect           | `Configuration/Source/Vine/Client/Connection/ConnectToSideCar.rs`                                                     | Connects as `cocoon-main` to `http://127.0.0.1:50052`                                                                                   |
 | Monitor           | `Configuration/Source/ProcessManagement/CocoonManagement/Health/MonitorCocoonHealthTask`                              | Polls health and schedules restarts                                                                                                     |
 | Restart           | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnRestartHandler.rs`                               | Sleeps the backoff delay then respawns                                                                                                  |
@@ -381,7 +381,7 @@ payloads:
 
 | Builder                               | Module                                                                                                                | Consumer                                  |
 | :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------- | :---------------------------------------- |
-| `ISandboxConfiguration`               | `Configuration/Source/ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs`                  | [Sky][Sky] 🌌 workbench frontend          |
+| `ISandboxConfiguration`               | `Configuration/Source/ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs`                  | [`Sky`][Sky] 🌌 workbench frontend          |
 | `IExtensionHostInitData`              | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | [Cocoon][Cocoon] 🦋 extension host        |
 | `IConfigurationInitData`              | `Configuration/Source/ProcessManagement/InitializationData/Configuration/ConstructConfigurationInitializationData.rs` | [Cocoon][Cocoon] 🦋 configuration service |
 | Session, machine and install identity | `Configuration/Source/ProcessManagement/InitializationData/Identity`                                                  | Both payloads                             |
@@ -469,7 +469,7 @@ Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.r
 
 | Directory                                                           | Responsibility                                                                                                                                                                                                                                     |
 | :------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Configuration/Source/IPC/WindServiceHandlers/Dispatch/`            | Shared argument, checksum, command and [Sky][Sky] 🌌 dispatch helpers                                                                                                                                                                              |
+| `Configuration/Source/IPC/WindServiceHandlers/Dispatch/`            | Shared argument, checksum, command and [`Sky`][Sky] 🌌 dispatch helpers                                                                                                                                                                              |
 | `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/`       | Invoke, model, tab, test and tier dispatch matching                                                                                                                                                                                                |
 | `Configuration/Source/IPC/WindServiceHandlers/Editor/`              | Configuration, model, output, search, storage, tree view, UI, webview, workbench and workspace handlers                                                                                                                                            |
 | `Configuration/Source/IPC/WindServiceHandlers/Entry/`               | `MountainIPCInvoke`, `MountainIPCInvokeCorrelated` and `RegisterWindIPCHandlers`                                                                                                                                                                   |
@@ -495,7 +495,7 @@ Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.r
 - `Configuration/Source/IPC/Cancellation` provides correlation-id cooperative
   cancellation shared by the invoke and envelope paths
 - `Configuration/Source/IPC/WindServiceAdapters` and
-  `Configuration/Source/IPC/WindAdvancedSync` bridge [Wind][Wind] 🍃 sync and
+  `Configuration/Source/IPC/WindAdvancedSync` bridge [`Wind`][Wind] 🍃 sync and
   advanced feature commands
 - `Configuration/Source/IPC/StatusReporter` records IPC status history and
   health snapshots
@@ -749,9 +749,9 @@ derived tables and hands the configuration to `tauri_build::build()`.
 
 ### Naming and Layout 📝
 
-Follow the rules in [Naming Conventions](NamingConventions.md): PascalCase for
-Rust types, modules, functions, fields and locals; `Struct` for the primary type
-of a one-item module; camelCase wire fields through
+Follow the rules in [Naming Conventions][NamingConventions]: PascalCase for Rust
+types, modules, functions, fields and locals; `Struct` for the primary type of a
+one-item module; camelCase wire fields through
 `serde(rename_all = "camelCase")`; one module per item in a hierarchy with
 nameless leaves; and the provider, DTO and handler naming patterns described
 there.
@@ -760,20 +760,14 @@ there.
 
 ## Related Documentation 📚
 
-- [README](README.md) - [Mountain][Mountain] ⛰️ documentation index and source
-  map
-- [Architecture](Architecture.md) - System architecture and lifecycle
-- [Naming Conventions](NamingConventions.md) - Naming rules and source layout
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
-  Abstract trait definitions
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
-  `gRPC` protocol definitions
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋 -
-  Node.js extension host
-- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) 🪁 -
-  Background daemon
-- [Echo](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) 📣 -
-  Work-stealing scheduler
+- [README][README] - [Mountain][Mountain] ⛰️ documentation index and source map
+- [Architecture][Architecture] - System architecture and lifecycle
+- [Naming Conventions][NamingConventions] - Naming rules and source layout
+- [Common][CommonArchitecture] 🧑🏻‍🏭 - Abstract trait definitions
+- [Vine][VineArchitecture] 🌿 - `gRPC` protocol definitions
+- [Cocoon][CocoonArchitecture] 🦋 - Node.js extension host
+- [Air][AirArchitecture] 🪁 - Background daemon
+- [Echo][EchoArchitecture] 📣 - Work-stealing scheduler
 
 ---
 
@@ -786,22 +780,42 @@ there.
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
-[Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
-[Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[AirArchitecture]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[NamingConventions]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/NamingConventions.md
+[README]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[CommonArchitecture]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[VineArchitecture]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/Architecture.md
+[CocoonArchitecture]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/Architecture.md
+[EchoArchitecture]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/Architecture.md

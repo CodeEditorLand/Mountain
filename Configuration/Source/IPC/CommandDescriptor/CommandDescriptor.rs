@@ -13,6 +13,7 @@
 /// Static metadata describing one runtime-dispatchable IPC command.
 #[derive(Clone, Copy, Debug)]
 pub struct CommandDescriptor {
+
 	/// Wire method string, e.g. `file:readFile` or `environment:get`.
 	pub wire:&'static str,
 

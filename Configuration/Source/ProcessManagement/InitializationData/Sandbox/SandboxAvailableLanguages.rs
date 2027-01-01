@@ -17,6 +17,7 @@
 /// language when it is not English, and every locale a registered bundle
 /// advertises.
 pub(crate) fn Fn(State:&ApplicationState) -> Value {
+
 	let Language = super::SandboxLanguage::Fn(State);
 
 	let mut Languages = serde_json::Map::new();
@@ -38,6 +39,7 @@ pub(crate) fn Fn(State:&ApplicationState) -> Value {
 
 		Languages.insert(
 			ID.clone(),
+
 			json!(Common::Localization::Resolver::Locale_Label(&ID)),
 		);
 	}

@@ -2,6 +2,7 @@
 
 /// `userDataSyncStoreManagement:switch`.
 pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
+
 	let Store = super::super::State::RequireStore::Fn("switch")?;
 
 	let Kind = Arguments

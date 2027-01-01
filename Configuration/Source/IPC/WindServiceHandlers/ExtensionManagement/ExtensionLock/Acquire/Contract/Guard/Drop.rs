@@ -1,6 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire::Contract::Guard::Drop: release a dropped waiter
 
 impl Drop for super::ContractGuardRow {
+
 	fn drop(&mut self) {
 		if !self.Armed {
 			return;
@@ -37,6 +38,7 @@ impl Drop for super::ContractGuardRow {
 			// command when the bounded mailbox is full.
 			SendSync(
 				&self.Actor,
+
 				LockCommand::DropWaiterOrRelease {
 					extension:self.ExtensionID.clone(),
 					request:self.RequestID.clone(),

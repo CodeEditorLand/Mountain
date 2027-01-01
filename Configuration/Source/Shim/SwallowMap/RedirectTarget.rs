@@ -12,6 +12,7 @@
 /// Where to route a swallowed method.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SwallowMapRedirectTarget {
+
 	/// Route to the Wind frontend.
 	Wind,
 

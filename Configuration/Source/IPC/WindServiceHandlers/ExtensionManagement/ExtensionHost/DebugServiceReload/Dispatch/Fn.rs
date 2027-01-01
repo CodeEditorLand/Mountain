@@ -15,6 +15,7 @@ pub async fn Fn(
 
 	SessionID:String,
 ) -> Result<Value, String> {
+
 	let SessionLabel =
 		if SessionID.is_empty() { "-" } else { SessionID.as_str() };
 
@@ -53,6 +54,7 @@ pub async fn Fn(
 
 	super::super::Lifecycle::EmitReloadPhase::Fn(
 		&ApplicationHandle,
+
 		json!({
 			"phase": "Reloading",
 			"sessionId": SessionID.as_str(),
@@ -90,7 +92,9 @@ pub async fn Fn(
 
 	if let Err(Error) = Vine::Client::Dispatch::SendNotification::Fn(
 		SideCar.clone(),
+
 		"extensionHost.reload".to_string(),
+
 		Parameters,
 	)
 	.await
@@ -99,6 +103,7 @@ pub async fn Fn(
 		// phase was not current; the error is reported by the caller
 		let _ = Lifecycle.Fail(
 			crate::RunTime::Lifecycle::Phase::Stop_Process_Supervisor,
+
 			Error.to_string(),
 		);
 
@@ -106,12 +111,15 @@ pub async fn Fn(
 
 		dev_log!(
 			"exthost",
+
 			"warn: extensionhostdebugservice:reload notify failed: {}",
+
 			Error
 		);
 
 		super::super::Lifecycle::EmitReloadPhase::Fn(
 			&ApplicationHandle,
+
 			json!({
 				"error": Error.to_string(),
 				"phase": "Failed",
@@ -137,6 +145,7 @@ pub async fn Fn(
 
 	let mut NewPID = super::super::Lifecycle::WaitForNewPID::Fn(
 		OldPID,
+
 		super::super::Contract::ReattachBudgetMilliseconds::Const,
 	)
 	.await;
@@ -150,9 +159,11 @@ pub async fn Fn(
 	if NewPID.is_none() {
 		dev_log!(
 			"exthost",
+
 			"warn: extensionhostdebugservice:reload: no reattached Cocoon \
 			 within {} ms; hard-killing the old host (session '{}')",
 			super::super::Contract::ReattachBudgetMilliseconds::Const,
+
 			SessionLabel
 		);
 
@@ -165,6 +176,7 @@ pub async fn Fn(
 
 		NewPID = super::super::Lifecycle::WaitForNewPID::Fn(
 			OldPID,
+
 			super::super::Contract::RecoveryBudgetMilliseconds::Const,
 		)
 		.await;
@@ -182,6 +194,7 @@ pub async fn Fn(
 
 			super::super::Lifecycle::EmitReloadPhase::Fn(
 				&ApplicationHandle,
+
 				json!({
 					"phase": "Reattached",
 					"pid": PID,
@@ -192,9 +205,11 @@ pub async fn Fn(
 
 			dev_log!(
 				"exthost",
+
 				"extensionhostdebugservice:reload: reattached new Cocoon PID \
 				 {} (session '{}')",
 				PID,
+
 				SessionLabel
 			);
 
@@ -218,6 +233,7 @@ pub async fn Fn(
 			// phase was not current; the error is reported by the caller
 			let _ = Lifecycle.Fail(
 				crate::RunTime::Lifecycle::Phase::Readiness,
+
 				String::from(
 					"no new Cocoon PID within reattach and recovery budgets",
 				),
@@ -225,6 +241,7 @@ pub async fn Fn(
 
 			super::super::Lifecycle::EmitReloadPhase::Fn(
 				&ApplicationHandle,
+
 				json!({
 					"phase": "Failed",
 					"sessionId": SessionID.as_str(),
@@ -237,8 +254,11 @@ pub async fn Fn(
 				 reattach within {} ms + {} ms recovery (session '{}', \
 				 sidecar '{}')",
 				super::super::Contract::ReattachBudgetMilliseconds::Const,
+
 				super::super::Contract::RecoveryBudgetMilliseconds::Const,
+
 				SessionLabel,
+
 				SideCar
 			))
 		},
@@ -248,6 +268,7 @@ pub async fn Fn(
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
+
 use tauri::AppHandle;
 
 use crate::{

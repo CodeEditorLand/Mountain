@@ -34,6 +34,7 @@ pub type CoreRegistryRowType =
 /// callers that deliberately stay synchronous.
 #[derive(Default)]
 pub struct Legacy {
+
 	/// Entries keyed by a string identifier; values are opaque JSON.
 	Entries:Mutex<BBTreeMap<String, Value>>,
 }
@@ -77,6 +78,7 @@ pub mod Clear;
 use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use parking_lot::Mutex;
+
 use serde_json::{Value, json};
 
 use bbtree::unsync::BBTreeMap;

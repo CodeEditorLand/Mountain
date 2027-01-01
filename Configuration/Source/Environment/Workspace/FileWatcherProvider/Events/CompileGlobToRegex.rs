@@ -7,6 +7,7 @@
 /// the other ship-time extensions rely on. Compilation goes through the shared
 /// bounded `Hosted::Regex::Compile::Fn`.
 pub(crate) fn Fn(Pattern:&str) -> Option<regex::Regex> {
+
 	let mut Regex = Hosted::Text::Builder::TextBuilderRow::New();
 
 	// Case-insensitive on macOS + Windows where the OS is typically
@@ -101,10 +102,15 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
+
 use async_trait::async_trait;
+
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+
 use serde_json::json;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::dev_log;

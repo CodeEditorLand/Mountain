@@ -11,6 +11,7 @@ pub(crate) fn Fn<F>(
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	match {
 		let Eliminated:Option<Value> =
 			Channels.update(ChannelIdentifier, |_, ChannelState| {
@@ -44,7 +45,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for close.",
+
 		ChannelIdentifier
 	);
 
@@ -63,6 +66,7 @@ pub(crate) async fn Fn<F>(
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	match {
 		let Eliminated:Option<Value> =
 			Channels.SetVisibility(ChannelIdentifier, false).await.map(|()| {
@@ -94,7 +98,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for close.",
+
 		ChannelIdentifier
 	);
 
@@ -109,7 +115,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -117,4 +125,5 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
 use super::super::Types::ChannelsState::TypesChannelsStateTypeType as ChannelsState;

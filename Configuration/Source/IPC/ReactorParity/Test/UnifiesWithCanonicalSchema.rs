@@ -27,18 +27,25 @@ use crate::IPC::ReactorSchema::{
 	Canonical::Canonical,
 	Provenance::Sources as SchemaSources,
 };
+
 use super::super::{Catalog::Catalog, Source::Source};
 
 /// Independently map schema provenance flags to parity provenance flags.
 fn Expected_Sources(Sources:SchemaSources) -> Source {
+
 	let mut Out = Source::None();
 
 	for (Schema, Parity) in [
 		(SchemaSources::EffectClaim, Source::EffectClaim),
+
 		(SchemaSources::RPCMethod, Source::RPCMethod),
+
 		(SchemaSources::RPCDispatch, Source::RPCDispatch),
+
 		(SchemaSources::RPCHandler, Source::RPCHandler),
+
 		(SchemaSources::RPCGap, Source::RPCGap),
+
 		(SchemaSources::Descriptor, Source::Descriptor),
 	] {
 		if Sources.contains(Schema) {
@@ -51,6 +58,7 @@ fn Expected_Sources(Sources:SchemaSources) -> Source {
 
 #[test]
 fn Fn() {
+
 	let Catalog = Catalog::Current();
 
 	let Schema = Canonical::Current();
@@ -76,6 +84,7 @@ fn Fn() {
 		let Descriptor = Schema.find(Entry.endpoint).unwrap_or_else(|| {
 			panic!(
 				"canonical schema is missing catalog endpoint {}",
+
 				Entry.endpoint
 			)
 		});
@@ -85,6 +94,7 @@ fn Fn() {
 		let Record = Provenance.get(Entry.endpoint).unwrap_or_else(|| {
 			panic!(
 				"canonical provenance is missing catalog endpoint {}",
+
 				Entry.endpoint
 			)
 		});
@@ -120,6 +130,7 @@ fn Fn() {
 	for (ID, Record) in Provenance.iter() {
 		assert!(
 			Schema.find(ID).is_some(),
+
 			"provenance id {ID} is missing from the canonical schema"
 		);
 
@@ -142,6 +153,7 @@ fn Fn() {
 	for &Row in crate::EffectClaims::All() {
 		Fact_Rows.insert((
 			crate::EffectClaims::Method_Of(Row).0,
+
 			Source::EffectClaim,
 		));
 	}
@@ -190,6 +202,7 @@ fn Fn() {
 				})
 				.id
 				.as_str(),
+
 			Endpoint
 		);
 
@@ -203,6 +216,7 @@ fn Fn() {
 				})
 				.sources
 				.contains(*Source_Flag),
+
 			"endpoint {Endpoint} missing provenance {Source_Flag:?}"
 		);
 	}

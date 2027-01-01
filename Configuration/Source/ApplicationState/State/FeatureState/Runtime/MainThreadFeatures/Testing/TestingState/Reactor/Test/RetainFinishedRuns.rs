@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(2)
 		.enable_all()
@@ -19,6 +20,7 @@ fn Fn() {
 				.Runs
 				.Insert(
 					Key.clone(),
+
 					json!({ "finishedAt": Index, "status": "passed" }),
 				)
 				.await;
@@ -53,6 +55,7 @@ fn Fn() {
 				.Runs
 				.Insert(
 					Key.clone(),
+
 					json!({ "finishedAt": Index, "status": Status }),
 				)
 				.await;
@@ -119,16 +122,19 @@ fn Fn() {
 
 			assert!(
 				State.Outputs.Get(Kept).is_some(),
+
 				"{Kept} outputs must remain"
 			);
 
 			assert!(
 				State.Coverage.Get(Kept).is_some(),
+
 				"{Kept} coverage must remain"
 			);
 
 			assert!(
 				State.Messages.Get(Kept).is_some(),
+
 				"{Kept} messages must remain"
 			);
 		}
@@ -138,6 +144,7 @@ fn Fn() {
 				.Runs
 				.Get("test-run-999")
 				.and_then(|Run| Run.get("status").cloned()),
+
 			Some(json!("running"))
 		);
 	});

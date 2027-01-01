@@ -3,6 +3,7 @@
 /// Lock state for one extension id.
 #[derive(Default)]
 pub struct ContractExtensionState {
+
 	/// The request currently holding the lock, if any.
 	pub Held:Option<String>,
 

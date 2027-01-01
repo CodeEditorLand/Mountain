@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::RestoreCustomTextEditorViewState: leaf
 
 impl MountainEnvironment {
+
 	/// Restores the navigation view state through
 	/// `$restoreCustomTextEditorViewState`.
 	pub async fn RestoreCustomTextEditorViewState(
@@ -19,9 +20,13 @@ impl MountainEnvironment {
 
 		ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
+
 			&LookupSidecarForHandle(&Handle),
+
 			"restoreCustomTextEditorViewState",
+
 			json!([Handle, StateID, 0]),
+
 			30_000,
 		)
 		.await
@@ -30,6 +35,7 @@ impl MountainEnvironment {
 
 		let _ = NoteCustomEditorNavigation(
 			&Handle,
+
 			CustomEditorNavigationChange::ViewStateRestored(StateID),
 		);
 
@@ -47,9 +53,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::super::{
@@ -59,6 +69,7 @@ use super::super::super::super::{
 	State::LookupSidecarForHandle::Fn as LookupSidecarForHandle,
 	Types::CustomEditorNavigationState::Change as CustomEditorNavigationChange,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

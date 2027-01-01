@@ -9,6 +9,7 @@ mod Reactor;
 #[cfg(not(feature = "ReactorSearch"))]
 #[async_trait]
 impl Search::WorkbenchSearch for MountainEnvironment {
+
 	/// Runs a text search over the open workspace folders and returns the
 	/// engine-emitted page `{ files: FileMatch[], limitHit, messages }`.
 	///
@@ -62,7 +63,9 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		dev_log!(
 			"search",
+
 			"[SearchProvider] Performing text search for: {:?}",
+
 			Query
 		);
 
@@ -147,6 +150,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		if Folders.is_empty() {
 			dev_log!(
 				"search",
+
 				"warn: [SearchProvider] No workspace folders to search in."
 			);
 
@@ -228,7 +232,9 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 						if !Batch.is_empty() {
 							let _ = crate::IPC::SkyEmit::LogSkyEmit(
 								&Handle,
+
 								"sky://search/progress",
+
 								json!({ "clientID": ClientID, "files": Batch }),
 							);
 						}
@@ -254,7 +260,9 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 					if !Batch.is_empty() {
 						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&Handle,
+
 							"sky://search/progress",
+
 							json!({ "clientID": ClientID, "files": Batch }),
 						);
 					}
@@ -340,6 +348,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 								if CancelFlag
 									.as_ref()
 									.is_some_and(|F| F.Is_Cancelled())
+
 								{
 									return ignore::WalkState::Quit;
 								}
@@ -356,6 +365,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 										if Entry
 											.file_type()
 											.map_or(false, |ft| ft.is_file())
+
 										{
 											let EntryPath = Entry.path();
 
@@ -374,6 +384,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 											// include.
 
 											if !ExcludePatterns.is_empty()
+
 												&& ExcludePatterns.iter().any(
 													|P| P.is_match(&*RelPath),
 												) {
@@ -392,6 +403,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 											if let Some(Cap) = MaxFileSize {
 												if let Ok(Meta) =
 													Entry.metadata()
+
 												{
 													if Meta.len() > Cap {
 														return ignore::WalkState::Continue;
@@ -416,9 +428,11 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 												Err(Error) => {
 													dev_log!(
 														"search",
+
 														"warn: [SearchProvider] Error \
 														 searching path {}: {}",
 														EntryPath.display(),
+
 														Error
 													);
 												},
@@ -443,7 +457,9 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"search",
+
 					"warn: [SearchProvider] search walk task failed: {}",
+
 					Error
 				);
 			},
@@ -472,6 +488,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		// a user-visible message. The boundary only marshals these fields.
 		let DeadlineReached = TimeoutMs.is_some_and(|Ms| {
 			Clock.Uptime().saturating_sub(SearchStarted)
+
 				>= std::time::Duration::from_millis(Ms)
 		});
 
@@ -480,7 +497,9 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		let Messages:Vec<String> = if DeadlineReached {
 			vec![format!(
 				"search stopped at timeout_ms={:?} after returning {} file(s)",
+
 				TimeoutMs,
+
 				FinalMatches.len()
 			)]
 		} else {
@@ -495,10 +514,13 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		dev_log!(
 			"search",
+
 			"[SearchProvider] returned {} files / {} line-matches for \
 			 pattern={:?}",
 			FinalMatches.len(),
+
 			TotalLineMatches,
+
 			Query.pattern
 		);
 
@@ -513,11 +535,17 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
+
 use Hosted::Time::Cancellation;
+
 use async_trait::async_trait;
+
 use globset::{Glob, GlobMatcher};
+
 use grep_matcher::{Captures as _, Matcher};
+
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
+
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -526,9 +554,13 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
+
 use ignore::WalkBuilder;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use super::super::{
@@ -543,4 +575,5 @@ use super::super::{
 		TextSearchQuery::TypesTextSearchQueryRowType as TextSearchQuery,
 	},
 };
+
 use crate::dev_log;

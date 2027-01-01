@@ -29,6 +29,7 @@ pub async fn Fn(
 
 	Frame:&[u8],
 ) -> Result<Option<Vec<u8>>, String> {
+
 	let Outcome = {
 		let mut Guard = Shared.lock().await;
 
@@ -51,6 +52,7 @@ pub async fn Fn(
 					Ok(Reply) => {
 						(
 							Guard.Finish_Promise(ID, Ok(Reply.Value)),
+
 							Reply.Events,
 						)
 					},
@@ -64,8 +66,11 @@ pub async fn Fn(
 			for Published in Events {
 				Publish(
 					Transport,
+
 					&Published.Channel,
+
 					&Published.Event,
+
 					&Published.Data,
 				)
 				.await;

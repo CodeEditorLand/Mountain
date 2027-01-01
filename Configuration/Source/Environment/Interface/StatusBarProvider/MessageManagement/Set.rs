@@ -25,16 +25,22 @@ pub(crate) async fn Fn(
 
 	text:String,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"lifecycle",
+
 		"[StatusBarProvider] Setting status message '{}': {}",
+
 		message_identifier,
+
 		text
 	);
 
 	LogSkyEmit(
 		&env.ApplicationHandle,
+
 		SkyEvent::Enum::StatusBarSetMessage.AsStr(),
+
 		json!({ "id": message_identifier, "text": text }),
 	)
 	.map_err(|error| {
@@ -43,6 +49,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::json;
 
 use crate::{

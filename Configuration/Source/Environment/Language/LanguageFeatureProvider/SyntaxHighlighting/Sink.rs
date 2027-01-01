@@ -22,6 +22,7 @@ use super::{
 
 /// Accumulates dense same-style tokens and tracks UTF-16 coverage.
 pub struct Sink {
+
 	Tokens:Vec<Token::SyntaxHighlightingToken>,
 
 	Covered:u64,
@@ -30,6 +31,7 @@ pub struct Sink {
 }
 
 impl Sink {
+
 	/// Creates an empty sink.
 	pub fn New() -> Self {
 		Self { Tokens:Vec::new(), Covered:0, Saturated:false }

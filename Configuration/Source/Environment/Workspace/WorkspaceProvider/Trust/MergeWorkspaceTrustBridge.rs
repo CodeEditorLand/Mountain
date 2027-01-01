@@ -5,6 +5,7 @@
 /// `workspace.trust.<workspaceIdentifier>` decision. `None` when neither store
 /// holds one.
 pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
+
 	if let Some(Trusted) = ReadWorkspaceTrustBridge(Environment).await {
 		return Some(Trusted);
 	}
@@ -56,4 +57,5 @@ use crate::{
 
 
 use super::LoadPersistedWorkspaceTrust::Fn as LoadPersistedWorkspaceTrust;
+
 use super::ReadWorkspaceTrustBridge::Fn as ReadWorkspaceTrustBridge;

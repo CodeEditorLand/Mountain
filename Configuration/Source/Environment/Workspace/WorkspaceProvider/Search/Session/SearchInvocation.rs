@@ -4,6 +4,7 @@
 /// are collected from Mountain's `handleFileMatch`/`handleTextMatch` relay
 /// effects.
 pub(crate) struct SessionSearchInvocation {
+
 	/// Provider handle the extension host registered for the scheme.
 	pub(crate) Handle:u64,
 

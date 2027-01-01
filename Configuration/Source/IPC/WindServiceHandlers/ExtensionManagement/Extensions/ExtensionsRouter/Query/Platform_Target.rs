@@ -3,13 +3,16 @@
 /// The current platform in VS Code's `TargetPlatform` spelling
 /// (`darwin-arm64`, `win32-x64`, `linux-x64`, ...).
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn()
+
 -> String {
+
 	Hosted::ExtensionCompatibility::Current_Target_Platform()
 }
 
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
+
 use serde_json::{Value, json};
 
 use crate::{

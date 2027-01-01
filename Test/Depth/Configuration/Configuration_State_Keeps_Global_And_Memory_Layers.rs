@@ -3,12 +3,14 @@
 #[cfg(not(feature = "ReactorConfiguration"))]
 #[test]
 fn Fn() {
+
 	let State = ConfigurationState::default();
 
 	State.SetGlobalValue("editor.fontSize", json!(16));
 
 	assert_eq!(
 		State.GetGlobalConfiguration(),
+
 		json!({ "editor": { "fontSize": 16 } })
 	);
 
@@ -16,17 +18,21 @@ fn Fn() {
 
 	assert_eq!(
 		State.GetMemoryConfiguration(),
+
 		json!({ "editor.fontSize": 20 })
 	);
 
 	State.SetGlobalValue(
 		&(0..52).map(|Index| format!("k{Index}")).collect::<Vec<_>>().join("."),
+
 		json!(1),
 	);
 
 	assert_eq!(
 		State.GetGlobalConfiguration(),
+
 		json!({ "editor": { "fontSize": 16 } }),
+
 		"a refused path must leave the global tree unchanged"
 	);
 }
@@ -34,12 +40,14 @@ fn Fn() {
 #[cfg(feature = "ReactorConfiguration")]
 #[tokio::test]
 async fn Fn() {
+
 	let State = ConfigurationState::default();
 
 	State.SetGlobalValue("editor.fontSize", json!(16)).await;
 
 	assert_eq!(
 		State.GetGlobalConfiguration(),
+
 		json!({ "editor": { "fontSize": 16 } })
 	);
 
@@ -47,6 +55,7 @@ async fn Fn() {
 
 	assert_eq!(
 		State.GetMemoryConfiguration(),
+
 		json!({ "editor.fontSize": 20 })
 	);
 
@@ -56,13 +65,16 @@ async fn Fn() {
 				.map(|Index| format!("k{Index}"))
 				.collect::<Vec<_>>()
 				.join("."),
+
 			json!(1),
 		)
 		.await;
 
 	assert_eq!(
 		State.GetGlobalConfiguration(),
+
 		json!({ "editor": { "fontSize": 16 } }),
+
 		"a refused path must leave the global tree unchanged"
 	);
 }
@@ -70,6 +82,7 @@ async fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
+
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

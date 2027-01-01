@@ -11,6 +11,7 @@
 
 #[test]
 fn Sanitize_Removes_Line_Breaks() {
+
 	for Input in ["a\r\nb", "\r", "\n", "\r\n\r\n", "ok\nvalue\r"] {
 		let Clean = Sanitize::Fn(Input.to_string());
 
@@ -22,6 +23,7 @@ fn Sanitize_Removes_Line_Breaks() {
 
 		assert_eq!(
 			Clean.chars().filter(|Each| *Each != ' ').collect::<String>(),
+
 			Input.chars().filter(|Each| *Each != '\r' && *Each != '\n').collect::<String>(),
 		);
 	}

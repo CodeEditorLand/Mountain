@@ -10,5 +10,6 @@
 
 /// Returns `true` when `MethodName` is `NativeHost.OpenExternal`.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claimed_Exact("NativeHost", MethodName)
 }

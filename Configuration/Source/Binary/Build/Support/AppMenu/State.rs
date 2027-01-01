@@ -58,6 +58,7 @@
 
 /// The shared native menu state.
 pub struct MenuState {
+
 	Inner:Mutex<MenuSnapshot>,
 
 	/// The managed application state used by the cache hooks, when present.
@@ -66,17 +67,26 @@ pub struct MenuState {
 
 /// The guarded state rows.
 struct MenuSnapshot {
+
 	Data:MenubarData,
+
 	Invocations:BBTreeMap<String, MenuInvocationRow>,
+
 	Generation:u64,
+
 	Scheduled:bool,
+
 	Window_ID:Option<i64>,
+
 	Timer:Hosted::Debounce::Timer,
+
 	Cache:Cache,
+
 	Native_Tabs:bool,
 }
 
 impl MenuState {
+
 	/// Creates the empty state: no template, no invocation table, idle installer.
 	pub fn New() -> Self {
 		Self {
@@ -90,6 +100,7 @@ impl MenuState {
 				Cache:Cache::None,
 				Native_Tabs:false,
 			}),
+
 			ApplicationState:None,
 		}
 	}
@@ -162,8 +173,11 @@ impl MenuState {
 		let Stored = super::MenubarData::Value::Fn(&Data);
 
 		let Cache = Inner.Cache;
+
 		drop(Inner);
+
 		Cache.Store(self.ApplicationState.as_ref(), Stored);
+
 		let mut Inner = self.Inner.lock().unwrap_or_else(PoisonError::into_inner);
 
 		Inner.Data = Data;
@@ -187,8 +201,11 @@ impl MenuState {
 
 		(
 			Inner.Generation,
+
 			Inner.Window_ID,
+
 			Inner.Data.clone(),
+
 			Inner.Native_Tabs && cfg!(target_os = "macos"),
 		)
 	}
@@ -221,6 +238,7 @@ impl MenuState {
 	pub fn Arm<Wake>(&self, Delay:std::time::Duration, Wake:Wake) -> bool
 	where
 		Wake: FnOnce(u64) + Send + 'static,
+
 	{
 		let mut Inner = self.Inner.lock().unwrap_or_else(PoisonError::into_inner);
 
@@ -245,6 +263,7 @@ impl MenuState {
 }
 
 impl Default for MenuState {
+
 	fn default() -> Self {
 		Self::New()
 	}
@@ -252,6 +271,7 @@ impl Default for MenuState {
 
 /// Returns the managed menu state, or `None` when no native menu owner exists.
 pub fn Of(ApplicationHandle:&AppHandle) -> Option<Arc<MenuState>> {
+
 	ApplicationHandle
 		.try_state::<Arc<MenuState>>()
 		.map(|Managed| Managed.inner().clone())
@@ -263,6 +283,7 @@ pub mod Invocation;
 /// Template persistence hooks over the global memento.
 #[derive(Clone, Copy)]
 pub enum Cache {
+
 	/// No persistence: the template lives for this process only.
 	None,
 
@@ -277,6 +298,7 @@ pub enum Cache {
 }
 
 impl Cache {
+
 	/// Reads the stored template JSON.
 	fn Load(&self, ApplicationState:Option<&Arc<ApplicationState>>) -> Option<Value> {
 		match self {
@@ -305,11 +327,13 @@ impl Cache {
 use std::sync::{Arc, Mutex, PoisonError};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;
 
 use tauri::{AppHandle, Manager};
 
 use super::MenubarData::MenubarData;
+
 use Invocation::MenuInvocationRow;
 
 use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;

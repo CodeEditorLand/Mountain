@@ -18,6 +18,7 @@
 /// snapshot and assembly timestamp.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReportComprehensiveStatusReport {
+
 	/// Basic IPC status slice (`IPCStatusReport::ReportIPCStatusReport`).
 	pub basic_status:IPCStatusReport::ReportIPCStatusReport,
 

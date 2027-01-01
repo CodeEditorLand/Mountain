@@ -1,4 +1,5 @@
 impl UIWindAdvancedSync {
+
 	/// Subscribe to real-time updates
 	pub async fn SubscribeToUpdates(
 		&self,

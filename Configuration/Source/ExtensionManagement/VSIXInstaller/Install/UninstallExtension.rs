@@ -7,10 +7,13 @@
 ///
 /// Returns `InstallError::ContractInstallError::FilesystemIO` when removal fails.
 pub fn Fn(InstallDir:&Path) -> Result<(), InstallError::ContractInstallError> {
+
 	if !InstallDir.exists() {
 		dev_log!(
 			"extensions",
+
 			"[VSIXInstaller] Uninstall skipped - {} already absent",
+
 			InstallDir.display()
 		);
 
@@ -32,7 +35,9 @@ pub fn Fn(InstallDir:&Path) -> Result<(), InstallError::ContractInstallError> {
 
 	dev_log!(
 		"extensions",
+
 		"[VSIXInstaller] Uninstalled {}",
+
 		InstallDir.display()
 	);
 
@@ -48,7 +53,9 @@ use std::{
 };
 
 use serde_json::Value;
+
 use zip::ZipArchive;
+
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

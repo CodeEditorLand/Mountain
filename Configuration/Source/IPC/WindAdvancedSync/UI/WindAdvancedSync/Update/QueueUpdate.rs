@@ -1,4 +1,5 @@
 impl UIWindAdvancedSync {
+
 	/// Queue real-time update
 	pub async fn QueueUpdate(
 		&self,

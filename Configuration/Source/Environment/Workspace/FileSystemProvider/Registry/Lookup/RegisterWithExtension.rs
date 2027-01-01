@@ -20,6 +20,7 @@ pub fn Fn(
 
 	ExtensionIdentifier:Option<Value>,
 ) -> Result<Registration, String> {
+
 	let Normalized = Scheme.trim().to_ascii_lowercase();
 
 	if Normalized.is_empty() {
@@ -31,6 +32,7 @@ pub fn Fn(
 	if !ValidScheme(&Normalized) {
 		return Err(format!(
 			"registerFileSystemProvider: invalid scheme '{}'",
+
 			Scheme
 		));
 	}
@@ -94,9 +96,13 @@ pub fn Fn(
 
 	dev_log!(
 		"provider-register",
+
 		"[FileSystemProvider] registered scheme='{}' handle={} capabilities={}",
+
 		Entry.Scheme,
+
 		Entry.Handle,
+
 		Entry.Capabilities
 	);
 
@@ -105,7 +111,9 @@ pub fn Fn(
 
 
 use once_cell::sync::Lazy;
+
 use parking_lot::RwLock;
+
 use serde_json::{Value, json};
 
 use crate::{
@@ -120,4 +128,5 @@ use crate::{
 	},
 	dev_log,
 };
+
 use super::ValidScheme::Fn as ValidScheme;

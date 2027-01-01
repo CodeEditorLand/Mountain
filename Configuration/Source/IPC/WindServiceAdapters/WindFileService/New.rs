@@ -1,4 +1,5 @@
 impl WindServiceAdaptersWindFileService {
+
 	/// Creates a file service over `reader` and `writer`.
 	pub fn new(
 		reader:Arc<dyn Reader::ContractReader>,

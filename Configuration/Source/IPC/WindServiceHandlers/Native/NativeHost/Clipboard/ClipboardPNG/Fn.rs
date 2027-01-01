@@ -2,6 +2,7 @@
 
 /// Encode `Width x Height` RGBA8 pixels as PNG bytes.
 pub fn Fn(Width:usize, Height:usize, RGBA:&[u8]) -> Vec<u8> {
+
 	if Width == 0 || Height == 0 {
 		return Vec::new();
 	}
@@ -30,6 +31,7 @@ pub fn Fn(Width:usize, Height:usize, RGBA:&[u8]) -> Vec<u8> {
 
 	let mut Encoder = flate2::write::ZlibEncoder::new(
 		Vec::new(),
+
 		flate2::Compression::default(),
 	);
 

@@ -1,5 +1,6 @@
 /// One decoded `MountainChannelFrame` invoke request.
 pub enum Request {
+
 	/// Legacy single-frame `{ frame: number[] }` wire.
 	Single(Vec<u8>),
 
@@ -17,6 +18,7 @@ pub fn Resolve(
 
 	Batch:Option<String>,
 ) -> Result<Request, String> {
+
 	match (Frame, Batch) {
 		(Some(Frame), None) => Ok(Request::Single(Frame)),
 
@@ -52,6 +54,7 @@ pub async fn MountainChannelFrame(
 
 	batch:Option<String>,
 ) -> Result<ChannelReply, String> {
+
 	let Shared = App
 		.try_state::<Shared>()
 		.ok_or_else(|| "Channel server not initialized".to_string())?

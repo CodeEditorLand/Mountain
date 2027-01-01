@@ -21,6 +21,7 @@ use Reactor::Routing::Fidelity;
 
 /// Sorted unique endpoints whose current report fidelity is `Exact`.
 pub fn Fn() -> Vec<String> {
+
 	let Report = super::Current();
 
 	{

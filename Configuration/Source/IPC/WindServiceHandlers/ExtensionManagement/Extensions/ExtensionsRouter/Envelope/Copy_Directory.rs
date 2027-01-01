@@ -6,6 +6,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 	To:&std::path::Path,
 ) -> Result<(), String> {
+
 	std::fs::create_dir_all(To).map_err(|Error| {
 		format!("extensions:copyExtensions: create {}: {Error}", To.display())
 	})?;
@@ -26,6 +27,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 				std::fs::copy(&Source, &Target).map_err(|Error| {
 					format!(
 						"extensions:copyExtensions: copy {}: {Error}",
+
 						Source.display()
 					)
 				})?;
@@ -34,6 +36,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 			Err(Error) => {
 				return Err(format!(
 					"extensions:copyExtensions: stat {}: {Error}",
+
 					Source.display()
 				));
 			},
@@ -46,6 +49,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
+
 use serde_json::{Value, json};
 
 use crate::{

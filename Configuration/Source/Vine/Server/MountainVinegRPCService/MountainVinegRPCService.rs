@@ -26,6 +26,7 @@ pub mod Response;
 /// in the expected gRPC format.
 #[derive(Clone)]
 pub struct MountainVinegRPCServiceMountainVinegRPCService {
+
 	/// Tauri application handle for VS Code integration
 	ApplicationHandle:AppHandle,
 
@@ -43,6 +44,7 @@ pub struct MountainVinegRPCServiceMountainVinegRPCService {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use tauri::AppHandle;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

@@ -1,4 +1,5 @@
 impl UIWindAdvancedSync {
+
 	/// Broadcast updates to subscribers
 	pub(in crate::IPC::WindAdvancedSync) async fn BroadcastUpdates(
 		&self,

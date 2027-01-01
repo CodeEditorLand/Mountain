@@ -34,6 +34,7 @@
 
 /// Maps a consent-store `Value` to a media access status.
 pub(super) fn Status_From_Consent(Value:Option<&str>) -> &'static str {
+
 	match Value.map(str::trim) {
 		None => "granted",
 
@@ -52,6 +53,7 @@ pub(super) fn Status_From_App_Consent(
 
 	App:Option<&str>,
 ) -> &'static str {
+
 	match App {
 		Some(Value) => Status_From_Consent(Some(Value)),
 
@@ -61,6 +63,7 @@ pub(super) fn Status_From_App_Consent(
 
 /// Encodes an executable path into the `NonPackaged` registry key name.
 pub(super) fn NonPackaged_Key(Exe:&str) -> Option<String> {
+
 	let Exe = Exe.trim().trim_matches('"');
 
 	if Exe.is_empty() {
@@ -72,6 +75,7 @@ pub(super) fn NonPackaged_Key(Exe:&str) -> Option<String> {
 
 /// Extracts the string `Value` from `reg query ... /v Value` output.
 pub(super) fn Consent_Value(Text:&str) -> Option<String> {
+
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
 
@@ -99,6 +103,7 @@ pub(super) fn Consent_Value(Text:&str) -> Option<String> {
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	MediaType:&str,
 ) -> &'static str {
+
 	let Store = match MediaType {
 		"microphone" => "microphone",
 
@@ -151,9 +156,11 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 /// or value is absent, `Err(())` when `reg.exe` cannot be spawned.
 #[cfg(target_os = "windows")]
 fn Query_Consent_Value(Key:&str) -> Result<Option<String>, ()> {
+
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("reg")
 			.With_Arguments(["query", Key, "/v", "Value"]),
+
 		&Hosted::Process::Cancellation::New(),
 	)
 	.map_err(|_| ())?;
@@ -201,11 +208,13 @@ HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAcces
 	fn NonPackaged_Key_Encodes_Backslashes_And_Trims_Quotes() {
 		assert_eq!(
 			NonPackaged_Key("C:\\Program Files\\Land\\Mountain.exe").as_deref(),
+
 			Some("C:#Program Files#Land#Mountain.exe")
 		);
 
 		assert_eq!(
 			NonPackaged_Key("  \"C:\\Land\\Mountain.exe\"  ").as_deref(),
+
 			Some("C:#Land#Mountain.exe")
 		);
 
@@ -218,11 +227,13 @@ HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAcces
 	fn Per_App_Consent_Overrides_Global_Consent() {
 		assert_eq!(
 			Status_From_App_Consent(Some("Allow"), Some("Deny")),
+
 			"denied"
 		);
 
 		assert_eq!(
 			Status_From_App_Consent(Some("Deny"), Some("Allow")),
+
 			"granted"
 		);
 
@@ -230,6 +241,7 @@ HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAcces
 
 		assert_eq!(
 			Status_From_App_Consent(Some("Allow"), Some("Prompt")),
+
 			"unknown"
 		);
 

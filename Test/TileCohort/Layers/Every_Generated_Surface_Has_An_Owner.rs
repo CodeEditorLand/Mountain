@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let mut Count = 0usize;
 
 	for &Row in LibraryMountain::Surface::Projection::Surfaces::Rows() {
@@ -14,10 +15,14 @@ fn Fn() {
 			"Native" | "Relay" => {
 				assert!(
 					LibraryMountain::Tile::Registry::Known::Fn(Surface),
+
 					"{} ({}) has a manual tile owner",
+
 					Surface,
+
 					Row.Body.Provider
 				);
+
 				true
 			},
 
@@ -25,8 +30,10 @@ fn Fn() {
 
 			_ => {
 				LibraryMountain::Tile::Registry::Known::Fn(Surface)
+
 					|| Surface
 						.starts_with(LibraryMountain::RPC::Family::PREFIX::Const)
+
 					|| LibraryMountain::Relay::Handle::Fn(Surface, "[]")
 						.is_some()
 			},
@@ -55,12 +62,15 @@ fn Fn() {
 
 	assert_eq!(
 		Count,
+
 		LibraryMountain::Surface::Projection::Surfaces::Rows().len(),
+
 		"every generated surface row must be visited"
 	);
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Surface::Projection::Contract::Surface,

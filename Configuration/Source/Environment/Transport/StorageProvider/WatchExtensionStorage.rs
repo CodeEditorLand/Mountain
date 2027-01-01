@@ -35,6 +35,7 @@ static WatchedExtensions:Hosted::SessionScope<String> =
 
 /// Records one shared extension storage id as watched for a sidecar.
 pub(crate) fn Watch(SideCarIdentifier:&str, ExtensionID:&str) {
+
 	if ExtensionID.is_empty() {
 		return;
 	}
@@ -48,6 +49,7 @@ pub(crate) fn Watch(SideCarIdentifier:&str, ExtensionID:&str) {
 /// Reports whether a sidecar registered the extension id for shared storage
 /// notifications.
 pub(crate) fn Contains(SideCarIdentifier:&str, ExtensionID:&str) -> bool {
+
 	if ExtensionID.is_empty() {
 		return false;
 	}
@@ -63,6 +65,7 @@ pub(crate) fn Contains(SideCarIdentifier:&str, ExtensionID:&str) -> bool {
 pub(crate) fn Clear() { let _ = WatchedExtensions.Clear(); }
 
 fn ComposeWatchKey(SideCarIdentifier:&str, ExtensionID:&str) -> String {
+
 	format!("{SideCarIdentifier}\u{1f}{ExtensionID}")
 }
 
@@ -137,9 +140,13 @@ mod Test {
 
 		for Key in [
 			"workbench.activityBar.location",
+
 			"workbench.panel.alignment",
+
 			"releaseNotes/lastVersion",
+
 			"storage.serviceMachineId",
+
 			"branchProtection:file:///d%3A/example",
 		] {
 			assert!(!Contains(SideCar, Key), "{Key}");

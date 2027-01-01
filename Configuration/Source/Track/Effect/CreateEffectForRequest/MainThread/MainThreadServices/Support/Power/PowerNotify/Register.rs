@@ -3,6 +3,7 @@
 /// Registers the process-wide suspend/resume callback once.
 #[cfg(target_os = "windows")]
 pub(crate) fn Fn() {
+
 	#[link(name = "powrprof")]
 	unsafe extern "system" {
 		fn PowerRegisterSuspendResumeNotification(
@@ -31,8 +32,10 @@ pub(crate) fn Fn() {
 		let _ = unsafe {
 			PowerRegisterSuspendResumeNotification(
 				2,
+
 				Parameters as *mut super::SubscribeParameters::PowerNotifySubscribeParameters
 					as *mut std::ffi::c_void,
+
 				&mut Handle,
 			)
 		};

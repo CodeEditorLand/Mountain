@@ -27,6 +27,7 @@
 /// One native menu item's recorded invocation.
 #[derive(Clone, Debug)]
 pub enum MenuInvocationRow {
+
 	/// Run a workbench command with no arguments.
 	Command {
 		/// The workbench command id.
@@ -56,6 +57,7 @@ pub enum MenuInvocationRow {
 /// (`vs/platform/menubar/electron-main/menubar.ts` `createRoleMenuItem`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Native_Tabs_Role {
+
 	/// `selectPreviousTab`: show the previous native tab.
 	Select_Previous_Tab,
 
@@ -70,6 +72,7 @@ pub enum Native_Tabs_Role {
 }
 
 impl Native_Tabs_Role {
+
 	/// The upstream role name used in logs and diagnostics.
 	pub fn AsStr(&self) -> &'static str {
 		match self {

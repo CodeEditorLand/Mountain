@@ -13,11 +13,13 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Options:&Query_Options::OptionsQuery_Options,
 ) -> Result<Vec<Value>, String> {
+
 	let mut Out:Vec<Value> = Vec::new();
 
 	let Requested_Version = Version.trim();
 
 	if !Requested_Version.is_empty()
+
 		&& !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(
 			Requested_Version,
 		) {
@@ -29,8 +31,11 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"gallery: query {} identifier(s) source='{}'",
+
 		IDs.len(),
+
 		Options.Source
 	);
 
@@ -50,7 +55,9 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		};
 
 		if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Publisher)
+
 			|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name)
+
 		{
 			continue;
 		}
@@ -59,6 +66,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			true => {
 				format!(
 					"{}/{Publisher}/{Name}",
+
 					Common::Probe::Gallery::Service()
 				)
 			},
@@ -66,6 +74,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			false => {
 				format!(
 					"{}/{Publisher}/{Name}/{Requested_Version}",
+
 					Common::Probe::Gallery::Service()
 				)
 			},
@@ -77,8 +86,11 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"extensions",
+
 					"gallery: query '{}' failed: {}",
+
 					Trimmed,
+
 					Error
 				);
 
@@ -91,6 +103,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				true => {
 					format!(
 						"{}/{Publisher}/{Name}/{Preferred}/latest",
+
 						Common::Probe::Gallery::Service()
 					)
 				},
@@ -98,6 +111,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				false => {
 					format!(
 						"{}/{Publisher}/{Name}/{Preferred}/{Requested_Version}",
+
 						Common::Probe::Gallery::Service()
 					)
 				},
@@ -113,9 +127,13 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		if !Response.status().is_success() {
 			dev_log!(
 				"extensions",
+
 				"gallery: query '{}' answered {} at {}",
+
 				Trimmed,
+
 				Response.status(),
+
 				Endpoint
 			);
 
@@ -141,6 +159,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		};
 
 		let (Download, Platform) = match Select_Download::Fn(&Body, &Preferred)
+
 		{
 			Ok(Pair) => Pair,
 
@@ -151,10 +170,15 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 		if let Some(Extension) = Detail_Extension::Fn(
 			&Body,
+
 			&Preferred,
+
 			&Download,
+
 			&Platform,
+
 			Include_All_Versions,
+
 			Options,
 		) {
 			Out.push(Extension);

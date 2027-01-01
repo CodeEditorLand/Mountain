@@ -38,6 +38,7 @@ use super::{
 	Runtime::Runtime,
 	Work::{Box_Future, Prepare_Handler, Reply, Work},
 };
+
 use crate::ExtensionManagement::Gallery::{
 	API::Download::Download_With_Options,
 	Options::Query_Options,
@@ -50,6 +51,7 @@ pub fn Enabled() -> bool { Runtime::Enabled() }
 /// Submit `work` to the process-wide proactor and await its settled outcome
 /// mapped to the legacy `Result<Value, String>` shape.
 pub async fn Execute(work:Work) -> Result<Value, String> {
+
 	let runtime = Runtime::Shared();
 
 	let outcome = match runtime.Submit(work) {
@@ -71,11 +73,16 @@ pub fn Download_Work(
 
 	options:&Query_Options::OptionsQuery_Options,
 ) -> Work {
+
 	let key = FlightKey::Gallery(
 		Kind::Download,
+
 		identifier,
+
 		version,
+
 		target_platform,
+
 		&Options_Fingerprint(options),
 	);
 
@@ -101,8 +108,11 @@ pub fn Download_Work(
 				Box::pin(async move {
 					match Download_With_Options::Fn(
 						&identifier,
+
 						&version,
+
 						&target_platform,
+
 						&options,
 					)
 					.await
@@ -132,5 +142,6 @@ pub async fn Download(
 
 	options:&Query_Options::OptionsQuery_Options,
 ) -> Result<Value, String> {
+
 	Execute(Download_Work(identifier, version, target_platform, options)).await
 }

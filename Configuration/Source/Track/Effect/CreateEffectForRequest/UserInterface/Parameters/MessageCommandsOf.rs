@@ -12,6 +12,7 @@
 /// Reads the optional actions list from a message payload: the named Relay
 /// `commands` array or the positional index 3.
 pub(crate) fn Fn(Parameters:&Value) -> Vec<Value> {
+
 	match Parameters {
 		Value::Object(Object) => {
 			Object

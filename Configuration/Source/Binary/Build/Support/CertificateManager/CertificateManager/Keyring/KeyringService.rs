@@ -9,6 +9,7 @@
 //! - Constant only.
 
 impl CertificateManagerCertificateManager {
+
 	/// Keyring service name for certificate storage
 	pub(crate) const KeyringService:&'static str = "CodeEditorLand-TLS";
 }

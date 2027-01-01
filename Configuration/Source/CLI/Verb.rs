@@ -53,6 +53,7 @@
 /// The Mountain verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum CLIVerbEnum {
+
 	/// Launch the editor with the given folders, workspace and launch flags
 	#[command(name = "Open")]
 	Open {

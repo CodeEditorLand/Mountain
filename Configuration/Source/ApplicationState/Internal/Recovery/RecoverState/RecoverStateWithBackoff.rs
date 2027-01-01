@@ -33,6 +33,7 @@ pub async fn Fn<F, T>(
 ) -> Result<T, Error_Common::ErrorCommon>
 where
 	F: Fn() -> Result<T, Error_Common::ErrorCommon> + Send, {
+
 	let mut Attempt = 0;
 
 	let mut DelayMs:u64 = 100;
@@ -50,11 +51,15 @@ where
 
 				dev_log!(
 					"lifecycle",
+
 					"warn: [RecoverState] Attempt {} failed for '{}': {}. \
 					 Retrying in {}ms...",
 					Attempt,
+
 					OperationName,
+
 					Error,
+
 					DelayMs
 				);
 
@@ -69,6 +74,7 @@ where
 	Err(Error_Common::ErrorCommon::Unknown {
 		Description:format!(
 			"Failed to recover state for '{}' after {} attempts",
+
 			OperationName, MaxAttempts
 		),
 	})

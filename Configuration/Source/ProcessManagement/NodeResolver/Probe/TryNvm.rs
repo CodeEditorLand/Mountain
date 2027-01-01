@@ -29,8 +29,10 @@
 /// Returns nvm's active Node binary, the installed version selected by
 /// `alias/default`, or the highest installed version.
 pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
+
 	if let Some(ActiveBin) =
 		ToolInstall::Query::FirstDir::Fn(ToolInstall::Environment::Nvm::Const)
+
 	{
 		let Candidate = ActiveBin.join(NodeExecutableName::Fn());
 
@@ -94,12 +96,17 @@ pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 /// Refuses empty names, backslashes, `..` segments and absolute paths so an
 /// alias value cannot read outside `<NVM_DIR>/alias/`.
 fn ReadAlias(NvmDirectory:&Path, Name:&str) -> Option<String> {
+
 	let Trimmed = Name.trim();
 
 	if Trimmed.is_empty()
+
 		|| Trimmed.starts_with('/')
+
 		|| Trimmed.contains('\\')
+
 		|| Trimmed.contains("..")
+
 	{
 		return None;
 	}
@@ -115,6 +122,7 @@ fn ReadAlias(NvmDirectory:&Path, Name:&str) -> Option<String> {
 /// Follows nvm's `alias/default` chain and resolves the final target against
 /// the installed version directory names.
 fn DefaultAlias(NvmDirectory:&Path, Installed:&[String]) -> Option<String> {
+
 	let mut Current = ReadAlias(NvmDirectory, "default")?;
 
 	for _ in 0..8 {
@@ -139,6 +147,7 @@ fn DefaultAlias(NvmDirectory:&Path, Installed:&[String]) -> Option<String> {
 /// Accepts an exact directory name or a numeric prefix (`20`, `v20.11`) and
 /// picks the highest matching version.
 fn MatchInstalled(Alias:&str, Installed:&[String]) -> Option<String> {
+
 	let Trimmed = Alias.trim();
 
 	if Trimmed.is_empty() {
@@ -146,6 +155,7 @@ fn MatchInstalled(Alias:&str, Installed:&[String]) -> Option<String> {
 	}
 
 	if let Some(Exact) = Installed.iter().find(|Name| Name.as_str() == Trimmed)
+
 	{
 		return Some(Exact.clone());
 	}
@@ -171,6 +181,7 @@ fn MatchInstalled(Alias:&str, Installed:&[String]) -> Option<String> {
 
 /// Numeric `major.minor.patch` components of a version directory name.
 fn VersionParts(Version:&str) -> Vec<u64> {
+
 	Version
 		.trim()
 		.trim_start_matches('v')
@@ -192,6 +203,7 @@ fn VersionParts(Version:&str) -> Vec<u64> {
 
 /// Compares two version directory names numerically, then lexicographically.
 fn CompareVersions(A:&str, B:&str) -> std::cmp::Ordering {
+
 	let PartsA = VersionParts(A);
 
 	let PartsB = VersionParts(B);
@@ -231,13 +243,17 @@ mod Tests {
 	};
 
 	use super::{CompareVersions, DefaultAlias, MatchInstalled};
+
 	fn TempNvmDirectory(Tag:&str) -> PathBuf {
 		let Unique = Hosted::Time::Now_Nanos::Fn();
 
 		let Directory = std::env::temp_dir().join(format!(
 			"mountain-trynvm-{}-{}-{}",
+
 			std::process::id(),
+
 			Tag,
+
 			Unique
 		));
 		));
@@ -277,21 +293,25 @@ mod Tests {
 
 		assert_eq!(
 			MatchInstalled("v20.9.0", &Installed),
+
 			Some("v20.9.0".to_string())
 		);
 
 		assert_eq!(
 			MatchInstalled("20", &Installed),
+
 			Some("v20.11.0".to_string())
 		);
 
 		assert_eq!(
 			MatchInstalled("v20.11", &Installed),
+
 			Some("v20.11.0".to_string())
 		);
 
 		assert_eq!(
 			MatchInstalled("18", &Installed),
+
 			Some("v18.19.0".to_string())
 		);
 
@@ -315,6 +335,7 @@ mod Tests {
 
 		assert_eq!(
 			DefaultAlias(&Root, &Installed),
+
 			Some("v18.19.0".to_string())
 		);
 
@@ -324,6 +345,7 @@ mod Tests {
 
 		assert_eq!(
 			DefaultAlias(&Root, &Installed),
+
 			Some("v20.11.0".to_string())
 		);
 

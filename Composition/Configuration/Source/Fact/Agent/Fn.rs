@@ -25,6 +25,7 @@
 ///
 /// Returns a message naming the store when the rows cannot be read.
 pub(crate) fn Fn(At:&Path) -> Result<String, String> {
+
 	let Typed = Store::Upstream::PromptLocation::Read(At).map_err(|Each| {
 		let mut Message = String::new();
 
@@ -57,6 +58,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 	for Each in &Parsed {
 		let (Create, Toggle) = Common::Agent::Directory::Policy::Create::Fn(
 			&Each.Family,
+
 			&Each.Source,
 		);
 
@@ -141,9 +143,13 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		#[derive(Clone, Copy, Debug)]
 		pub struct Row {
 			pub Path: &'static str,
+
 			pub Create: bool,
+
 			pub Benign: &'static str,
+
 			pub Toggle: &'static str,
+
 			pub Origin: &'static str,
 		}
 
@@ -189,9 +195,13 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		const fn Build_Rows() -> [Row; #Count] {
 			let mut Built: [Row; #Count] = [Row {
 				Path: "",
+
 				Create: false,
+
 				Benign: "",
+
 				Toggle: "",
+
 				Origin: "",
 			}; #Count];
 
@@ -200,9 +210,13 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 			while Index < #Count {
 				Built[Index] = Row {
 					Path: Text(STRINGS, ROW_PATH, Index),
+
 					Create: ROW_CREATE[Index],
+
 					Benign: Text(STRINGS, ROW_BENIGN, Index),
+
 					Toggle: Text(STRINGS, ROW_TOGGLE, Index),
+
 					Origin: Text(STRINGS, ROW_ORIGIN, Index),
 				};
 
@@ -215,6 +229,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		Tokens,
+
 		"// Agent and prompt directories derived by Maintain Build Mountain from \
 		 Rest's\n// promptLocations fact and Common::Agent::Directory policy.\n",
 	))
@@ -222,6 +237,7 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 
 /// Intern one string into the shared pool and return its `u16` index.
 fn Intern(Pool:&mut Vec<String>, Text:&str) -> u16 {
+
 	if let Some(Index) = Pool.iter().position(|Each| Each == Text) {
 		return Index as u16;
 	}

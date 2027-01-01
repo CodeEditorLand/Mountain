@@ -3,12 +3,16 @@
 /// Asserts the 3 explicit gap shapes report `Gap` and have no rows.
 #[test]
 fn Fn() {
+
 	let Expected = [
 		("ExtHostRPC/MainThreadInteractiveShape", "MainThreadInteractiveShape"),
+
 		(
 			"ExtHostRPC/MainThreadMeteredConnectionShape",
+
 			"MainThreadMeteredConnectionShape",
 		),
+
 		("ExtHostRPC/MainThreadThemingShape", "MainThreadThemingShape"),
 	];
 
@@ -28,12 +32,15 @@ fn Fn() {
 
 		assert!(
 			Generated::RPC::Find_Gap(Surface).is_some(),
+
 			"find gap {Surface}"
 		);
 
 		assert_eq!(
 			Generated::RPC::Gap_Shape(Shape).map(|Row| Row.Surface),
+
 			Some(Surface),
+
 			"gap shape lookup for {Shape}"
 		);
 
@@ -45,6 +52,7 @@ fn Fn() {
 
 				assert_eq!(
 					Gap.Reason, "EmptyShapeMethods",
+
 					"resolved gap reason"
 				);
 			},
@@ -66,11 +74,13 @@ fn Fn() {
 
 		assert!(
 			Generated::RPC::DISPATCH.iter().all(|Row| Row.Shape != Shape),
+
 			"gap shape has no dispatch rows: {Shape}"
 		);
 
 		assert!(
 			Generated::RPC::METHODS.iter().all(|Row| Row.Shape != Shape),
+
 			"gap shape has no method rows: {Shape}"
 		);
 	}

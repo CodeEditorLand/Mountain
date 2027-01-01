@@ -3,6 +3,7 @@
 /// Queue plus its single-flusher flag for one sidecar.
 #[derive(Default)]
 pub(crate) struct StateEntryRowType {
+
 	/// Pending `(method, parameters)` notifications in FIFO order.
 	pub(crate) Queue:VecDeque<(String, Value)>,
 
@@ -13,6 +14,7 @@ pub(crate) struct StateEntryRowType {
 use std::{collections::VecDeque, sync::{Mutex, OnceLock}};
 
 use serde_json::Value;
+
 use Vine::Client;
 
 use crate::dev_log;

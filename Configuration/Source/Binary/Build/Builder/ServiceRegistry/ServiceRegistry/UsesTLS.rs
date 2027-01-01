@@ -10,6 +10,7 @@
 //! - Reads the stored flag only; does not verify the certificate.
 
 impl ServiceRegistryServiceRegistry {
+
 	/// Check if a service uses TLS
 	///
 	/// # Parameters

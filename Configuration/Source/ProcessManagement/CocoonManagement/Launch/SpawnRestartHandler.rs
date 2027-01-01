@@ -38,6 +38,7 @@ pub(crate) async fn Fn(
 
 	Environment:&Arc<MountainEnvironment>,
 ) -> tokio::sync::mpsc::Sender<u64> {
+
 	let (RestartTx, mut RestartRx) = tokio::sync::mpsc::channel::<u64>(1);
 
 	let RestartAppHandle = ApplicationHandle.clone();
@@ -59,6 +60,7 @@ pub(crate) async fn Fn(
 			let Ok(rt) = Hosted::Execution::Runtime::Current_Thread() else {
 				dev_log!(
 					"cocoon",
+
 					"error: [CocoonRestart] runtime build failed"
 				);
 
@@ -74,6 +76,7 @@ pub(crate) async fn Fn(
 
 					dev_log!(
 						"cocoon",
+
 						"[CocoonRestart] Restarting Cocoon after {}s \
 						 backoff...",
 						BackoffSecs
@@ -126,6 +129,7 @@ pub(crate) async fn Fn(
 
 					match super::LaunchAndManageCocoonSideCar::Fn(
 						RestartAppHandle.clone(),
+
 						RestartEnvironment.clone(),
 					)
 					.await
@@ -133,6 +137,7 @@ pub(crate) async fn Fn(
 						Ok(()) => {
 							dev_log!(
 								"cocoon",
+
 								"[CocoonRestart] Cocoon restarted successfully"
 							);
 
@@ -144,7 +149,9 @@ pub(crate) async fn Fn(
 						Err(Error) => {
 							dev_log!(
 								"cocoon",
+
 								"error: [CocoonRestart] Restart failed: {}",
+
 								Error
 							);
 
@@ -160,7 +167,9 @@ pub(crate) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"error: [CocoonRestart] thread spawn failed: {}",
+
 				Error
 			);
 		},

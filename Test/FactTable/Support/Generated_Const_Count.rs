@@ -2,6 +2,7 @@
 
 /// Counts `pub const` declarations in a generated Rest file.
 pub fn Fn(File:&str) -> usize {
+
 	let Text = std::fs::read_to_string(
 		Path::new(env!("CARGO_MANIFEST_DIR"))
 			.join("Configuration")

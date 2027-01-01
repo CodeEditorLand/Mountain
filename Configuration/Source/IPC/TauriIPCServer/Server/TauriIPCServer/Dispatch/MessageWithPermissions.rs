@@ -1,4 +1,5 @@
 impl ServerTauriIPCServer {
+
 	/// Validates permissions for the message's channel, then dispatches it.
 	///
 	/// # Errors
@@ -16,6 +17,7 @@ impl ServerTauriIPCServer {
 		self.permission_manager
 			.ValidatePermission(
 				&Message.channel.replace("mountain_", ""),
+
 				&context,
 			)
 			.await?;

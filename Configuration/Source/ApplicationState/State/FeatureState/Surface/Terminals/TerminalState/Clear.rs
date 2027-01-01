@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Clear: Clear
 
 impl TerminalsTerminalState {
+
 	/// Clears all active terminals.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Clear(&self) {

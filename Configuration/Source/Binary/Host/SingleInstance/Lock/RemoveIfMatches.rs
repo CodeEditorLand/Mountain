@@ -14,8 +14,10 @@
 /// is left for `Startup::Claim::Fn`'s retry/removal path so a concurrent
 /// fallback publish is never deleted here.
 pub fn Fn(LockPath:&FSPath, Expected:&Record) {
+
 	match Read::Fn(LockPath) {
 		Ok(Current)
+
 			if Current.pid == Expected.pid
 				&& Current.port == Expected.port
 				&& Current.token == Expected.token =>

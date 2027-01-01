@@ -5,6 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
 	Value:&Value,
 ) -> String {
+
 	match Value {
 		Value::String(Text) => Text.clone(),
 
@@ -25,6 +26,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
+
 use serde_json::{Value, json};
 
 use crate::{

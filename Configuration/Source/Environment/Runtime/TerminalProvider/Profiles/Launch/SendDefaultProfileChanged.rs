@@ -6,6 +6,7 @@
 /// The ext host's `$acceptDefaultProfile` fires `env.onDidChangeShell` for a
 /// changed default profile path. Returns whether a notification was sent.
 pub(crate) async fn Fn(Environment:&MountainEnvironment) -> bool {
+
 	let (DefaultProfile, AutomationProfile) =
 		super::super::super::super::super::MountainEnvironment::EnvironmentProvider::Identity::ResolveTerminalProfiles::Fn(
 			Environment,
@@ -14,8 +15,11 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> bool {
 
 	AnnounceDefaultProfile(
 		Environment,
+
 		&DefaultProfile,
+
 		&AutomationProfile,
+
 		true,
 	)
 	.await
@@ -34,8 +38,11 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -43,8 +50,11 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -54,6 +64,7 @@ use super::{
 	},
 	AnnounceDefaultProfile::Fn as AnnounceDefaultProfile,
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

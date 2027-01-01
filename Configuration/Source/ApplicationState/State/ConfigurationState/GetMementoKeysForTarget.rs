@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetMementoKeysForTarget: GetMementoKeysForTarget
 
 impl StateConfigurationState {
+
 	/// Returns the keys present in `Scope` whose recorded storage target is
 	/// `Target`, ascending. Mirrors VS Code `keys(scope, target)`: records
 	/// whose target metadata has not propagated (untargeted legacy writes or

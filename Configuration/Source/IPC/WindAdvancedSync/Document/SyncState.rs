@@ -1,6 +1,7 @@
 /// Document synchronization state
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum DocumentSyncState {
+
 	/// Changed locally and not yet synchronized.
 	Modified,
 
@@ -17,7 +18,9 @@ pub enum DocumentSyncState {
 use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

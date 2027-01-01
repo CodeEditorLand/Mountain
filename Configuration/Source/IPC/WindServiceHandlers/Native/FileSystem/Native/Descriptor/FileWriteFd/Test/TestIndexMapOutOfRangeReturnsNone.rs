@@ -3,6 +3,7 @@
 /// An index map with an index past its length is refused.
 #[test]
 fn Fn() {
+
 	assert_eq!(ExtractBytes(&json!({ "0": 104, "5": 105 })), None);
 }
 

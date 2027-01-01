@@ -60,6 +60,7 @@ pub mod CommandBody {
 pub struct CommandDescriptorSubject;
 
 impl Common::Notice::Kind for CommandDescriptorSubject {
+
 	type Body = CommandBody::Struct;
 
 	type Status = Common::Notice::NoticeStatus::Enum;
@@ -103,6 +104,7 @@ pub const Provenance:&str = "Mountain.CommandDescriptor";
 
 /// The Context label of one authored context.
 pub fn Context_Label(Context:super::Context::CommandDescriptorContext) -> &'static str {
+
 	match Context {
 		super::Context::CommandDescriptorContext::Detached => "Detached",
 
@@ -116,20 +118,29 @@ pub fn Context_Label(Context:super::Context::CommandDescriptorContext) -> &'stat
 
 /// The Contract label of one authored routing contract.
 pub fn Contract_Label(Contract:&Reactor::Routing::Contract) -> String {
+
 	format!(
 		"kind={:?};ordered={};cancellable={};mutating={};idempotent={}",
+
 		Contract.kind,
+
 		Contract.ordered,
+
 		Contract.cancellable,
+
 		Contract.mutating,
+
 		Contract.idempotent
 	)
 }
 
 fn Arg_Text(Arg:&super::ArgSpec::ArgumentSpec) -> String {
+
 	format!(
 		"{}:{}",
+
 		Arg.name,
+
 		if Arg.required { "required" } else { "optional" }
 	)
 }
@@ -139,6 +150,7 @@ fn Row_Notice(
 
 	Feature_Gate:&'static str,
 ) -> CommandDescriptorNotice {
+
 	let Wire = Source.channel.AsStr().to_string();
 
 	let NoticeID = format!("CommandDescriptor:{Wire}");
@@ -183,6 +195,7 @@ fn Row_Notice(
 
 			Weight:1,
 		},
+
 		Common::Notice::FacetRow::Struct {
 			ID:format!("{NoticeID}/Session"),
 
@@ -200,6 +213,7 @@ fn Row_Notice(
 
 			Weight:1,
 		},
+
 		Common::Notice::FacetRow::Struct {
 			ID:format!("{NoticeID}/Feature"),
 
@@ -241,7 +255,9 @@ fn Row_Notice(
 
 			Source:String::from("Element/Mountain/Configuration/Source/IPC/CommandDescriptor"),
 		},
+
 		Common::Notice::ContainerMeasure::default(),
+
 		Common::Notice::ContextFields {
 			Session:String::new(),
 
@@ -253,20 +269,30 @@ fn Row_Notice(
 
 			Scope:Context.to_string(),
 		},
+
 		Common::Notice::LinkFields::default(),
+
 		Common::Notice::AbilityFields::default(),
+
 		Common::Notice::ViewFields::default(),
+
 		Common::Notice::StoreFields::default(),
+
 		Common::Notice::LayoutFields::default(),
+
 		Common::Notice::WireFields::default(),
+
 		Common::Notice::ShapeFields::default(),
+
 		Common::Notice::Channel::default(),
+
 		Facets,
 	)
 }
 
 /// Every authored command descriptor as one canonical Container row.
 pub fn Rows() -> Vec<CommandDescriptorNotice> {
+
 	let mut Out:Vec<CommandDescriptorNotice> = Vec::new();
 
 	for Source in super::FileRows::ROWS {
@@ -282,6 +308,7 @@ pub fn Rows() -> Vec<CommandDescriptorNotice> {
 
 /// Every `Provides` Link from a command row to its capability identity.
 pub fn Provides_Links() -> Vec<Common::Notice::Link<Common::Notice::Provides>> {
+
 	Rows()
 		.iter()
 		.map(|Row| {
@@ -298,6 +325,7 @@ pub fn Provides_Links() -> Vec<Common::Notice::Link<Common::Notice::Provides>> {
 
 /// Every `Implements` Link from a command row to its handler target identity.
 pub fn Implements_Links() -> Vec<Common::Notice::Link<Common::Notice::Implements>> {
+
 	Rows()
 		.iter()
 		.map(|Row| {
@@ -314,6 +342,7 @@ pub fn Implements_Links() -> Vec<Common::Notice::Link<Common::Notice::Implements
 
 /// Every `Routes` Link from a command row to its channel wire identity.
 pub fn Routes_Links() -> Vec<Common::Notice::Link<Common::Notice::Routes>> {
+
 	Rows()
 		.iter()
 		.map(|Row| {
@@ -330,6 +359,7 @@ pub fn Routes_Links() -> Vec<Common::Notice::Link<Common::Notice::Routes>> {
 
 /// The canonical Container graph over the authored command descriptors.
 pub fn ContainerGraph() -> Common::Notice::ContainerGraph {
+
 	let mut Containers:Vec<Common::Notice::ContainerRef> = Vec::new();
 
 	let mut Links:Vec<Common::Notice::LinkRow> = Vec::new();
@@ -397,6 +427,7 @@ pub fn ContainerGraph() -> Common::Notice::ContainerGraph {
 
 /// The canonical TypeRegistry view over the CommandDescriptor kind and its Links.
 pub fn TypeRegistry() -> Common::Notice::TypeRegistry {
+
 	let Type_ID = String::from("TypeDescriptor:CommandDescriptor");
 
 	let Field = |Name:&str, Type:&str| Common::Notice::TypeField {

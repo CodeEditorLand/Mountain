@@ -18,8 +18,10 @@
 
 /// Whether a token is a local-only CLI command or flag that must not be forwarded.
 pub(super) fn Fn(Token:&str) -> bool {
+
 	matches!(
 		Token,
+
 		"--help"
 			| "-h"
 			| "--version"

@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl Terminal::ShellIntegration::TerminalShellIntegrationTrait for MountainEnvironment {
+
 	/// Registers a shell-integration provider for an existing terminal.
 	async fn RegisterShellIntegration(
 		&self,
@@ -16,6 +17,7 @@ impl Terminal::ShellIntegration::TerminalShellIntegrationTrait for MountainEnvir
 			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 				FeatureName:format!(
 					"Terminal::ShellIntegration::RegisterShellIntegration({})",
+
 					TerminalID
 				),
 			});
@@ -23,8 +25,10 @@ impl Terminal::ShellIntegration::TerminalShellIntegrationTrait for MountainEnvir
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.ShellIntegrations,
+
 			Insert(
 				TerminalID.to_string(),
+
 				json!({
 					"providerHandle": ProviderHandle,
 					"sideCarIdentifier": SideCarIdentifier,
@@ -49,12 +53,14 @@ impl Terminal::ShellIntegration::TerminalShellIntegrationTrait for MountainEnvir
 			.Services
 			.ShellIntegrations
 			.Contains(&TerminalID.to_string())
+
 		{
 			return Ok(None);
 		}
 
 		let Some(Terminal) =
 			self.ApplicationState.Feature.Terminals.Get(TerminalID)
+
 		else {
 			return Ok(None);
 		};
@@ -87,10 +93,12 @@ impl Terminal::ShellIntegration::TerminalShellIntegrationTrait for MountainEnvir
 			.Services
 			.ShellIntegrations
 			.Contains(&TerminalID.to_string())
+
 		{
 			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 				FeatureName:format!(
 					"Terminal::ShellIntegration::ExecuteCommand({}):not-registered",
+
 					TerminalID
 				),
 			});
@@ -98,10 +106,12 @@ impl Terminal::ShellIntegration::TerminalShellIntegrationTrait for MountainEnvir
 
 		let Some(Terminal) =
 			self.ApplicationState.Feature.Terminals.Get(TerminalID)
+
 		else {
 			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 				FeatureName:format!(
 					"Terminal::ShellIntegration::ExecuteCommand({})",
+
 					TerminalID
 				),
 			});
@@ -111,6 +121,7 @@ impl Terminal::ShellIntegration::TerminalShellIntegrationTrait for MountainEnvir
 			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 				FeatureName:format!(
 					"Terminal::ShellIntegration::ExecuteCommand({}):no-input-channel",
+
 					TerminalID
 				),
 			});
@@ -134,10 +145,13 @@ impl Terminal::ShellIntegration::TerminalShellIntegrationTrait for MountainEnvir
 		TerminalID:u64,
 	) -> Result<
 		Option<Terminal::ShellIntegration::DTO::TerminalShellType::DTOTerminalShellType>,
+
 		Error_Common::ErrorCommon,
+
 	> {
 		let Some(Terminal) =
 			self.ApplicationState.Feature.Terminals.Get(TerminalID)
+
 		else {
 			return Ok(None);
 		};
@@ -151,9 +165,13 @@ impl Terminal::ShellIntegration::TerminalShellIntegrationTrait for MountainEnvir
 }
 
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
+
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,
@@ -167,4 +185,5 @@ use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
+
 use super::super::Reconnect::ShellTypeOf::Fn as ShellTypeOf;

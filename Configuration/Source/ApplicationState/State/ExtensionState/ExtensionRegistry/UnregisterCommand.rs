@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Unregisters a command.
 	///
 	/// Default mode only: synchronous in-place removal. Under `ReactorRegistry`
@@ -12,7 +13,9 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Command unregistered: {}",
+
 			name
 		);
 	}
@@ -20,6 +23,7 @@ impl ExtensionStateExtensionRegistryRow {
 
 #[cfg(feature = "ReactorRegistry")]
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Unregisters a command.
 	///
 	/// # Reactor mode
@@ -34,7 +38,9 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Command unregistered: {}",
+
 			name
 		);
 	}
@@ -49,6 +55,7 @@ use std::{path::PathBuf, sync::{
 #[cfg(not(feature = "ReactorRegistry"))]
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -56,5 +63,6 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

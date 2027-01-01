@@ -9,6 +9,7 @@
 /// drop it.
 #[Rail::when("Capability/CommandRelay")]
 pub(crate) fn Fn(Argument:Value) -> Value {
+
 	if Argument.is_null() {
 		json!([])
 	} else if Argument.is_array() {
@@ -25,15 +26,21 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::DTO::Target,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
+
 use Vine::Client;
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
+
 #[Rail::when("Capability/CommandRelay")]
 use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;

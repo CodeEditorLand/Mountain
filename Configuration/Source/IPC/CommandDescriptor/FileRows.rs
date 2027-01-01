@@ -25,6 +25,7 @@ use super::{ArgKind, ArgSource, ArgSpec, Context, Row};
 /// The authored rows, in strict ascending wire order.
 pub const ROWS:&[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileCloneFile,
 
 		args:&[
@@ -37,6 +38,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"target path",
 
@@ -58,7 +60,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileCopy,
 
 		args:&[
@@ -71,6 +75,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"target path",
 
@@ -92,7 +97,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileDelete,
 
 		args:&[
@@ -105,6 +112,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"recursive",
 
@@ -126,7 +134,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileExists,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -149,7 +159,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileMkdir,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -172,7 +184,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileMove,
 
 		args:&[
@@ -185,6 +199,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"target path",
 
@@ -206,7 +221,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileReadFile,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -229,7 +246,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileReaddir,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -252,7 +271,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileRealpath,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -275,7 +296,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileRename,
 
 		args:&[
@@ -288,6 +311,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"target path",
 
@@ -309,7 +333,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::Request(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileStat,
 
 		args:&[ArgSpec::ArgumentSpec {
@@ -332,7 +358,9 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 		contract:Contract::ReadOnlyRequest(),
 	},
+
 	Row::CommandDescriptorRow {
+
 		channel:Common::IPC::Channel::Enum::FileWriteFile,
 
 		args:&[
@@ -345,6 +373,7 @@ pub const ROWS:&[Row::CommandDescriptorRow] = &[
 
 				required:true,
 			},
+
 			ArgSpec::ArgumentSpec {
 				name:"file content",
 

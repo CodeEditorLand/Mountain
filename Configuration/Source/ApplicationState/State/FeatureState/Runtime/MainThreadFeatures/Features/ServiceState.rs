@@ -3,6 +3,7 @@
 /// Power, tunnel, MCP, speech, timeline, localization, logging, sockets,
 /// comments, automation, progress and shell-integration registries.
 pub struct FeaturesServiceState {
+
 	/// Power-save-blocker id -> `{ id, type }`.
 	pub PowerSaveBlockers:Registry,
 

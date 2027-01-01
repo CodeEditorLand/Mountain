@@ -3,6 +3,7 @@
 /// Builds the generated `StatusBarItemDTO` shape the ext host's static-entry
 /// map stores (`entryId`, `alignLeft`, ...).
 pub(crate) fn Fn(entry:&StatusBarDTORow) -> Value {
+
 	let mut StatusBarItem = json!({
 		"accessibilityInformation": entry.AccessibilityInformation.clone(),
 		"alignLeft": entry.IsAlignedLeft,
@@ -30,7 +31,9 @@ use Common::{
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	StatusBar::DTO::StatusBarDTORow,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use super::{
@@ -38,4 +41,5 @@ use super::{
 	CommandIDOf,
 	TooltipTextOf,
 };
+
 use crate::dev_log;

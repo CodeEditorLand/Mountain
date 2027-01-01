@@ -11,6 +11,7 @@
 //! - Single PEM block only.
 
 impl CertificateManagerCertificateManager {
+
 	/// Convert PEM to DER
 	pub(crate) fn PEMToDER(pem:&[u8], label:&str) -> Result<Vec<u8>> {
 		let pem_str = String::from_utf8(pem.to_vec())
@@ -22,7 +23,9 @@ impl CertificateManagerCertificateManager {
 		if pem.tag() != label {
 			return Err(anyhow::anyhow!(
 				"Expected PEM label '{}', found '{}'",
+
 				label,
+
 				pem.tag()
 			));
 		}

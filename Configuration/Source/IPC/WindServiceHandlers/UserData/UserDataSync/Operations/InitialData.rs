@@ -2,6 +2,7 @@
 
 /// `userDataSync:_getInitialData`.
 pub fn Fn() -> serde_json::Value {
+
 	let Guard = super::super::State::Shared::Fn().lock();
 
 	let Status = match super::super::State::UsableStore::Fn() {

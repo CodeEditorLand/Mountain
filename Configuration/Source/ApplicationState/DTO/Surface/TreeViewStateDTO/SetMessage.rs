@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetMessage: SetMessage
 
 impl SurfaceTreeViewStateDTO {
+
 	/// Sets the UI message with validation.
 	///
 	/// # Errors
@@ -10,6 +11,7 @@ impl SurfaceTreeViewStateDTO {
 		if Message.len() > MaxMessageLength {
 			return Err(format!(
 				"Message exceeds maximum length of {} bytes",
+
 				MaxMessageLength
 			));
 		}

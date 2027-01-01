@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Some(Out_Vs) = Rest_Vs_Out() else {
 		panic!(
 			"Rest compiled out/vs not found (build the Rest tree before running \
@@ -17,6 +18,7 @@ fn Fn() {
 
 	assert!(
 		Requested.len() >= 15,
+
 		"expected the workbench to request its main-process channels, found \
 		 {:?}",
 		Requested
@@ -33,6 +35,7 @@ fn Fn() {
 
 	assert!(
 		Mut_Gaps.is_empty(),
+
 		"undocumented workbench channels requested but not in Channels::Const, \
 		 RendererChannels::Const() or KnownUnserved::Const(): {:?}",
 		Mut_Gaps
@@ -41,7 +44,9 @@ fn Fn() {
 	for (Name, _) in &Unserved {
 		assert!(
 			!HasChannel::Fn(Name),
+
 			"KNOWN_UNSERVED channel {} must not be registered",
+
 			Name
 		);
 	}
@@ -49,13 +54,16 @@ fn Fn() {
 	for (Name, _) in &Renderer_Owned {
 		assert!(
 			!HasChannel::Fn(Name),
+
 			"renderer-owned channel {} must not be served by Mountain",
+
 			Name
 		);
 	}
 
 	assert!(
 		Requested_Classify("landUnclassifiedRequestedChannel").is_none(),
+
 		"an unclassified requested channel must not be classified"
 	);
 }
@@ -69,6 +77,7 @@ use std::{
 };
 
 use serde_json::json;
+
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

@@ -32,6 +32,7 @@ pub mod RefreshPerformance;
 /// Spawns the 10 s performance-monitor task for `Sync`.
 #[cfg(not(feature = "ReactorWindSync"))]
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
+
 	let performance_stats = Sync.performance_stats.clone();
 
 	let runtime = Sync.runtime.clone();
@@ -47,6 +48,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 			// shared channel bandwidth. Set `LAND_PERF_EMIT=1` to opt in.
 			RefreshPerformance::Fn(&performance_stats, |Event, Payload| {
 				if Hosted::Environment::Read::String("LAND_PERF_EMIT").is_some()
+
 				{
 					runtime
 						.Environment
@@ -67,6 +69,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 /// and the Tauri emit runs after the actor reply.
 #[cfg(feature = "ReactorWindSync")]
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
+
 	let performance_stats = Sync.performance_stats.clone();
 
 	let runtime = Sync.runtime.clone();
@@ -153,6 +156,7 @@ mod Test {
 
 		assert_eq!(
 			Observer.lock().expect("performance stats").connection_uptime,
+
 			10
 		);
 	}
@@ -165,6 +169,7 @@ mod Test {
 	use serde_json::Value;
 
 	use super::RefreshPerformance::Fn as RefreshPerformance;
+
 	use crate::IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats;
 }
 
@@ -174,7 +179,9 @@ use std::{
 };
 
 use serde_json::Value;
+
 use tauri::Emitter;
+
 use tokio::time::interval;
 
 use crate::IPC::{

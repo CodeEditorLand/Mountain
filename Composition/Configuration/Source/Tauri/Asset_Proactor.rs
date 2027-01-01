@@ -100,6 +100,7 @@
 use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{Arc, Mutex}, time::Duration};
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Reactor::{
 	Actor::{
 		Outbox,
@@ -117,14 +118,17 @@ use ::Reactor::{
 	SubmitError,
 	spawn_operations,
 };
+
 use tokio::sync::oneshot;
 
 pub use super::Asset_Plan::{File as Planned_File, Plan, Skip as Skip_Reason};
+
 use super::Asset_Plan::Copy_Outcome;
 
 /// Which stages of the materialization one job runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Mode {
+
 	/// Copy every planned file only; no prune, validation or manifest.
 	Copy,
 
@@ -135,6 +139,7 @@ pub enum Mode {
 }
 
 impl Mode {
+
 	/// The spelling used in ledger rows and messages.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -148,6 +153,7 @@ impl Mode {
 /// The bounded worker lane one operation runs on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Lane {
+
 	/// One per-file copy (`Options::Copy_Workers` concurrent operations).
 	Copy,
 
@@ -157,6 +163,7 @@ pub enum Lane {
 }
 
 impl Lane {
+
 	/// The spelling used in capacity messages.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -170,6 +177,7 @@ impl Lane {
 /// The job phase published in `Job_View`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Phase {
+
 	/// The plan walk is in flight.
 	Planning,
 
@@ -187,6 +195,7 @@ pub enum Phase {
 /// `Failure::Kind`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Record_Kind {
+
 	/// The job returned `Ok(Report)` / the stage succeeded.
 	Completed,
 
@@ -214,6 +223,7 @@ pub enum Record_Kind {
 /// Closed per-file outcome vocabulary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum File_Outcome_Kind {
+
 	/// The file was written from its source.
 	Copied,
 
@@ -243,6 +253,7 @@ pub enum File_Outcome_Kind {
 /// Per-file outcome of one settled copy operation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct File_Record {
+
 	/// Index of the file in the plan's sorted `Files` list.
 	pub Index:usize,
 
@@ -265,6 +276,7 @@ pub struct File_Record {
 /// Typed result of one materialization job.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Report {
+
 	/// `Base` the job ran for.
 	pub Base:PathBuf,
 
@@ -306,6 +318,7 @@ pub struct Report {
 }
 
 impl Report {
+
 	/// An empty report with zero counters (used for refusals before a job
 	/// exists).
 	pub fn Empty() -> Self {
@@ -342,6 +355,7 @@ impl Report {
 /// Typed refusal or failure of one plan or materialization request.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Failure {
+
 	/// Closed failure class (also used by the job ledger).
 	pub Kind:Record_Kind,
 
@@ -353,6 +367,7 @@ pub struct Failure {
 }
 
 impl Failure {
+
 	/// A refusal that happened before any job state existed.
 	fn Refused(Kind:Record_Kind, Message:String) -> Self {
 		Failure { Kind, Message, Report:Report::Empty() }
@@ -360,6 +375,7 @@ impl Failure {
 }
 
 impl std::fmt::Display for Failure {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter.write_str(&self.Message)
 	}
@@ -370,6 +386,7 @@ impl std::error::Error for Failure {}
 /// One bounded per-file outcome-ledger row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
+
 	/// Job the file belonged to (`0` for a stale completion of no live job).
 	pub Job:u64,
 
@@ -398,6 +415,7 @@ pub struct Record {
 /// One bounded job outcome-ledger row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Job_Record {
+
 	/// Monotonic job id.
 	pub Job:u64,
 
@@ -435,6 +453,7 @@ pub struct Job_Record {
 /// Bounds, lanes and deadline of one asset materialization session.
 #[derive(Clone, Debug)]
 pub struct Options {
+
 	/// Bounded command mailbox of the session actor (clamped `1..=4096`).
 	pub Capacity:usize,
 
@@ -469,6 +488,7 @@ pub struct Options {
 }
 
 impl Default for Options {
+
 	fn default() -> Self {
 		Options {
 			Capacity:64,
@@ -493,6 +513,7 @@ impl Default for Options {
 }
 
 impl Options {
+
 	/// Clamp every bound into its documented range.
 	fn Normalized(mut self) -> Self {
 		self.Capacity = self.Capacity.clamp(1, 4096);
@@ -527,6 +548,7 @@ impl Options {
 
 		Options.Copy_Workers = Hosted::Execution::Worker::Resolve_Environment(
 			Hosted::Execution::Worker::Workload::Asset,
+
 			Hosted::Environment::Typed::ReadLandAssetWorkers(),
 		);
 
@@ -537,6 +559,7 @@ impl Options {
 /// Lifecycle counters of one session, read into an immutable `Snapshot`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counters {
+
 	/// Jobs admitted (including coalesced starts onto an existing live job).
 	pub Jobs_Submitted:u64,
 
@@ -612,6 +635,7 @@ pub struct Counters {
 /// One live job as seen through `Handle::Snapshot()` / `Handle::Subscribe()`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Job_View {
+
 	pub Job:u64,
 
 	pub Base:PathBuf,
@@ -645,6 +669,7 @@ pub struct Job_View {
 /// Immutable point-in-time view published through `Latest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
+
 	pub Generation:u64,
 
 	pub Closed:bool,
@@ -684,6 +709,7 @@ pub struct Snapshot {
 /// Typed transition event emitted through the actor outbox.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
+
 	/// The plan walk finished; `Files` copy operations will be dispatched.
 	Planned { Job:u64, Op:RequestKey, Files:usize, Bytes:u64 },
 
@@ -745,6 +771,7 @@ pub enum Event {
 
 /// Typed commands accepted by the session actor.
 pub enum Command {
+
 	/// Compute the pure plan for `Base` and reply with it.
 	Plan { Base:PathBuf, Reply:oneshot::Sender<Result<Plan, Failure>> },
 
@@ -782,6 +809,7 @@ pub enum Command {
 /// What one admitted `Operations` entry produced.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Task_Result {
+
 	Planned(Plan),
 
 	Copied(File_Record),
@@ -791,6 +819,7 @@ enum Task_Result {
 
 /// One in-flight operation's owner metadata.
 enum Flight_Kind {
+
 	Plan_Only {
 		Reply:oneshot::Sender<Result<Plan, Failure>>,
 	},
@@ -817,6 +846,7 @@ enum Flight_Kind {
 }
 
 struct Flight {
+
 	Kind:Flight_Kind,
 
 	Generation:u64,
@@ -825,12 +855,15 @@ struct Flight {
 }
 
 impl Flight {
+
 	fn Job(&self) -> Option<u64> {
 		match self.Kind {
 			Flight_Kind::Plan_Only { .. } => None,
 
 			Flight_Kind::Job_Plan { Job }
+
 			| Flight_Kind::Job_File { Job, .. }
+
 			| Flight_Kind::Job_Embed { Job } => Some(Job),
 		}
 	}
@@ -838,6 +871,7 @@ impl Flight {
 
 /// One admitted materialization job owned by the session.
 struct Job {
+
 	ID:u64,
 
 	Generation:u64,
@@ -889,12 +923,14 @@ struct Job {
 
 /// The reply shape of one admission request.
 enum Start_Reply {
+
 	Wait(oneshot::Sender<Result<Report, Failure>>),
 
 	Detached(oneshot::Sender<Result<u64, Failure>>),
 }
 
 impl Start_Reply {
+
 	fn Refuse(self, Failure:Failure) {
 		match self {
 			Start_Reply::Wait(Tx) => {
@@ -913,6 +949,7 @@ type Actor_Slot = Arc<Mutex<Option<ReactorHandle<Command>>>>;
 fn Slot_Lock(
 	Slot:&Mutex<Option<ReactorHandle<Command>>>,
 ) -> std::sync::MutexGuard<'_, Option<ReactorHandle<Command>>> {
+
 	Slot.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
@@ -920,6 +957,7 @@ fn Slot_Lock(
 struct Forward;
 
 impl ProactorTrait for Forward {
+
 	type Completion = Completion<Task_Result, String>;
 
 	type Event = Completion<Task_Result, String>;
@@ -937,6 +975,7 @@ impl ProactorTrait for Forward {
 
 /// Assemble the immutable report of one job (files in destination order).
 fn Report_Of(Job:&Job) -> Report {
+
 	let mut Files = Job.Files.clone();
 
 	Files.sort_by(|Left, Right| Left.Destination.cmp(&Right.Destination));
@@ -984,6 +1023,7 @@ fn File_Record_From(
 
 	Timeout:Duration,
 ) -> File_Record {
+
 	let (Kind, Actual_Bytes, Message) = match Outcome {
 		Operation_Outcome::Completed(Task_Result::Copied(Record)) => {
 			(Record.Outcome, Record.Bytes, Record.Message)
@@ -992,7 +1032,9 @@ fn File_Record_From(
 		Operation_Outcome::Completed(_) => {
 			(
 				File_Outcome_Kind::Failed,
+
 				Bytes,
+
 				Some(String::from("asset copy returned an unexpected result")),
 			)
 		},
@@ -1004,7 +1046,9 @@ fn File_Record_From(
 		Operation_Outcome::Cancelled => {
 			(
 				File_Outcome_Kind::Cancelled,
+
 				Bytes,
+
 				Some(String::from("asset copy was cancelled")),
 			)
 		},
@@ -1012,7 +1056,9 @@ fn File_Record_From(
 		Operation_Outcome::TimedOut => {
 			(
 				File_Outcome_Kind::Timed_Out,
+
 				Bytes,
+
 				Some(format!("asset copy exceeded the {Timeout:?} deadline")),
 			)
 		},
@@ -1035,6 +1081,7 @@ fn File_Record_From(
 
 /// The single owner of asset materialization session state.
 struct Owner {
+
 	Options:Options,
 
 	Operations:Option<Operations<Task_Result, String>>,
@@ -1066,6 +1113,7 @@ struct Owner {
 }
 
 impl Owner {
+
 	/// Publish a fresh immutable view after every state transition.
 	fn Publish(&self) {
 		let mut Progress:Vec<Job_View> = self
@@ -1210,6 +1258,7 @@ impl Owner {
 
 					(
 						Kind,
+
 						Err(Failure {
 							Kind,
 
@@ -1342,8 +1391,11 @@ impl Owner {
 				Some(Job) => {
 					(
 						Job.Mode,
+
 						Job.First_Failure.is_some(),
+
 						Job.In_Flight_Files,
+
 						Job.Pending.len(),
 					)
 				},
@@ -1384,6 +1436,7 @@ impl Owner {
 				.values()
 				.filter(|Each| Each.Lane == Lane::Copy)
 				.count()
+
 				>= self.Options.Copy_Workers
 			{
 				break;
@@ -1396,6 +1449,7 @@ impl Owner {
 			let Next = match self.Jobs.get_mut(&Job_ID) {
 				Some(Job) => {
 					if Job.First_Failure.is_some()
+
 						|| Job.Phase != Phase::Copying
 					{
 						None
@@ -1414,6 +1468,7 @@ impl Owner {
 			};
 
 			if self.Jobs.get(&Job_ID).is_some_and(|Job| !Job.Pending.is_empty())
+
 			{
 				self.Job_Order.push_back(Job_ID);
 			}
@@ -1425,8 +1480,11 @@ impl Owner {
 
 				self.Abort_Job(
 					Job_ID,
+
 					Record_Kind::Failed,
+
 					String::from("asset proactor is shut down"),
+
 					out,
 				);
 
@@ -1447,10 +1505,13 @@ impl Owner {
 
 			let Future = async move {
 				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, 
+
 					move || -> Result<Task_Result, String> {
 						match super::Asset_Plan::Copy_File(
 							&Task_Source,
+
 							&Task_Target.join(&Task_Destination),
+
 							&Task_Target,
 						) {
 							Ok(Copy_Outcome::Copied { Bytes }) => {
@@ -1489,7 +1550,9 @@ impl Owner {
 							Err(Error) => {
 								Err(format!(
 									"copy {} -> {}: {Error}",
+
 									Task_Source.display(),
+
 									Task_Destination
 								))
 							},
@@ -1508,6 +1571,7 @@ impl Owner {
 
 					self.Flights.insert(
 						Op,
+
 						Flight {
 							Kind:Flight_Kind::Job_File {
 								Job:Job_ID,
@@ -1541,8 +1605,11 @@ impl Owner {
 
 					self.Abort_Job(
 						Job_ID,
+
 						Record_Kind::Failed,
+
 						String::from("asset proactor is at capacity"),
+
 						out,
 					);
 
@@ -1575,6 +1642,7 @@ impl Owner {
 				if Job.Phase != Phase::Embedding
 					|| Job.Stage_Submitted
 					|| Job.First_Failure.is_some()
+
 					|| Job.Cancelling
 				{
 					continue;
@@ -1592,8 +1660,11 @@ impl Owner {
 			let Some(Operations) = self.Operations.clone() else {
 				self.Abort_Job(
 					Job_ID,
+
 					Record_Kind::Failed,
+
 					String::from("asset proactor is shut down"),
+
 					out,
 				);
 
@@ -1602,6 +1673,7 @@ impl Owner {
 
 			let Future = async move {
 				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, 
+
 					move || -> Result<Task_Result, String> {
 						match super::Embedded_Assets::Run(&Base) {
 							Ok(Summary) => Ok(Task_Result::Embedded(Summary)),
@@ -1622,6 +1694,7 @@ impl Owner {
 
 					self.Flights.insert(
 						Op,
+
 						Flight {
 							Kind:Flight_Kind::Job_Embed { Job:Job_ID },
 
@@ -1653,8 +1726,11 @@ impl Owner {
 
 					self.Abort_Job(
 						Job_ID,
+
 						Record_Kind::Failed,
+
 						String::from("asset proactor is at capacity"),
+
 						out,
 					);
 
@@ -1689,6 +1765,7 @@ impl Owner {
 		if self.Closed {
 			let _ = Reply.send(Err(Failure::Refused(
 				Record_Kind::Rejected,
+
 				String::from("asset proactor is shut down"),
 			)));
 
@@ -1710,10 +1787,12 @@ impl Owner {
 
 			let _ = Reply.send(Err(Failure::Refused(
 				Record_Kind::Rejected,
+
 				format!(
 					"asset proactor lane {} is at capacity ({} in flight); \
 					 retry later",
 					Lane::Stage.As_Str(),
+
 					self.Options.Stage_Workers
 				),
 			)));
@@ -1730,6 +1809,7 @@ impl Owner {
 
 			let _ = Reply.send(Err(Failure::Refused(
 				Record_Kind::Rejected,
+
 				String::from("asset proactor is shut down"),
 			)));
 
@@ -1740,6 +1820,7 @@ impl Owner {
 
 		let Future = async move {
 			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, 
+
 				move || -> Result<Task_Result, String> {
 					Plan::Of(&Task_Base).map(Task_Result::Planned)
 				},
@@ -1758,6 +1839,7 @@ impl Owner {
 
 				self.Flights.insert(
 					Op,
+
 					Flight {
 						Kind:Flight_Kind::Plan_Only { Reply },
 
@@ -1781,6 +1863,7 @@ impl Owner {
 
 				let _ = Reply.send(Err(Failure::Refused(
 					Record_Kind::Rejected,
+
 					String::from("asset proactor is at capacity; retry later"),
 				)));
 			},
@@ -1803,6 +1886,7 @@ impl Owner {
 		if self.Closed {
 			Reply.Refuse(Failure::Refused(
 				Record_Kind::Rejected,
+
 				String::from("asset proactor is shut down"),
 			));
 
@@ -1845,6 +1929,7 @@ impl Owner {
 
 			Reply.Refuse(Failure::Refused(
 				Record_Kind::Rejected,
+
 				format!(
 					"asset proactor is at capacity ({} jobs in flight); retry \
 					 later",
@@ -1870,10 +1955,12 @@ impl Owner {
 
 			Reply.Refuse(Failure::Refused(
 				Record_Kind::Rejected,
+
 				format!(
 					"asset proactor lane {} is at capacity ({} in flight); \
 					 retry later",
 					Lane::Stage.As_Str(),
+
 					self.Options.Stage_Workers
 				),
 			));
@@ -1890,6 +1977,7 @@ impl Owner {
 
 			Reply.Refuse(Failure::Refused(
 				Record_Kind::Rejected,
+
 				String::from("asset proactor is shut down"),
 			));
 
@@ -1900,6 +1988,7 @@ impl Owner {
 
 		let Future = async move {
 			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, 
+
 				move || -> Result<Task_Result, String> {
 					Plan::Of(&Task_Base).map(Task_Result::Planned)
 				},
@@ -1928,6 +2017,7 @@ impl Owner {
 
 				self.Jobs.insert(
 					Job_ID,
+
 					Job {
 						ID:Job_ID,
 
@@ -1981,6 +2071,7 @@ impl Owner {
 
 				self.Flights.insert(
 					Op,
+
 					Flight {
 						Kind:Flight_Kind::Job_Plan { Job:Job_ID },
 
@@ -2010,6 +2101,7 @@ impl Owner {
 
 				Reply.Refuse(Failure::Refused(
 					Record_Kind::Rejected,
+
 					String::from("asset proactor is at capacity; retry later"),
 				));
 			},
@@ -2044,6 +2136,7 @@ impl Owner {
 		if Job.First_Failure.is_none() {
 			Job.First_Failure = Some((
 				Record_Kind::Cancelled,
+
 				String::from("asset job was cancelled"),
 			));
 		}
@@ -2080,6 +2173,7 @@ impl Owner {
 			if let Some(Operations) = self.Operations.clone() {
 				let _ = Hosted::Execution::Spawn::Owned(
 					Hosted::Execution::Lane::ExecutionLane::Background,
+
 					async move {
 						for Key in Keys {
 							let _ = Operations.cancel(Key).await;
@@ -2201,6 +2295,7 @@ impl Owner {
 				},
 
 				Flight_Kind::Job_Plan { .. }
+
 				| Flight_Kind::Job_Embed { .. } => {
 					self.Counters.Stages_Failed += 1;
 				},
@@ -2209,6 +2304,7 @@ impl Owner {
 			if let Some(Operations) = self.Operations.clone() {
 				let _ = Hosted::Execution::Spawn::Owned(
 					Hosted::Execution::Lane::ExecutionLane::Background,
+
 					async move {
 						let _ = Operations.cancel(Key).await;
 					},
@@ -2257,6 +2353,7 @@ impl Owner {
 
 						let _ = Reply.send(Err(Failure::Refused(
 							Record_Kind::Failed,
+
 							String::from(
 								"asset plan returned an unexpected result",
 							),
@@ -2264,11 +2361,13 @@ impl Owner {
 					},
 
 					Operation_Outcome::Failed(Message)
+
 					| Operation_Outcome::Degraded(Message) => {
 						self.Counters.Stages_Failed += 1;
 
 						let _ = Reply.send(Err(Failure::Refused(
 							Record_Kind::Failed,
+
 							Message,
 						)));
 					},
@@ -2278,6 +2377,7 @@ impl Owner {
 
 						let _ = Reply.send(Err(Failure::Refused(
 							Record_Kind::Cancelled,
+
 							String::from("asset plan was cancelled"),
 						)));
 					},
@@ -2287,8 +2387,10 @@ impl Owner {
 
 						let _ = Reply.send(Err(Failure::Refused(
 							Record_Kind::Timed_Out,
+
 							format!(
 								"asset plan exceeded the {:?} deadline",
+
 								self.Options.Timeout
 							),
 						)));
@@ -2315,12 +2417,19 @@ impl Owner {
 			} => {
 				self.On_File_Settled(
 					Job,
+
 					Op,
+
 					Index,
+
 					Destination,
+
 					Source,
+
 					Bytes,
+
 					Outcome,
+
 					out,
 				);
 			},
@@ -2360,6 +2469,7 @@ impl Owner {
 			// discard the plan and settle once no copy remains in flight.
 			let (Kind, Message) = Job.First_Failure.clone().unwrap_or((
 				Record_Kind::Cancelled,
+
 				String::from("asset job was cancelled"),
 			));
 
@@ -2397,12 +2507,17 @@ impl Owner {
 				if Ready.Files.len() > self.Options.Max_Files {
 					self.Abort_Job(
 						Job_ID,
+
 						Record_Kind::Failed,
+
 						format!(
 							"asset plan has {} files, above the {} file bound",
+
 							Ready.Files.len(),
+
 							self.Options.Max_Files
 						),
+
 						out,
 					);
 
@@ -2429,6 +2544,7 @@ impl Owner {
 					.Jobs
 					.get(&Job_ID)
 					.map(|Job| (Job.Base.clone(), Job.Mode))
+
 				else {
 					return;
 				};
@@ -2459,13 +2575,17 @@ impl Owner {
 
 				self.Abort_Job(
 					Job_ID,
+
 					Record_Kind::Failed,
+
 					String::from("asset plan returned an unexpected result"),
+
 					out,
 				);
 			},
 
 			Operation_Outcome::Failed(Message)
+
 			| Operation_Outcome::Degraded(Message) => {
 				self.Counters.Stages_Failed += 1;
 
@@ -2477,8 +2597,11 @@ impl Owner {
 
 				self.Abort_Job(
 					Job_ID,
+
 					Record_Kind::Cancelled,
+
 					String::from("asset plan was cancelled"),
+
 					out,
 				);
 			},
@@ -2488,11 +2611,15 @@ impl Owner {
 
 				self.Abort_Job(
 					Job_ID,
+
 					Record_Kind::Timed_Out,
+
 					format!(
 						"asset plan exceeded the {:?} deadline",
+
 						self.Options.Timeout
 					),
+
 					out,
 				);
 			},
@@ -2521,10 +2648,15 @@ impl Owner {
 	) {
 		let Record = File_Record_From(
 			Index,
+
 			Destination.clone(),
+
 			Source.clone(),
+
 			Bytes,
+
 			Outcome,
+
 			self.Options.Timeout,
 		);
 
@@ -2617,6 +2749,7 @@ impl Owner {
 				if Job.First_Failure.is_none() {
 					Job.First_Failure = Some((
 						Record_Kind::Failed,
+
 						Record.Message.clone().unwrap_or_else(|| {
 							String::from("asset copy failed")
 						}),
@@ -2634,6 +2767,7 @@ impl Owner {
 				if Job.First_Failure.is_none() {
 					Job.First_Failure = Some((
 						Record_Kind::Timed_Out,
+
 						Record.Message.clone().unwrap_or_else(|| {
 							String::from("asset copy exceeded its deadline")
 						}),
@@ -2695,15 +2829,19 @@ impl Owner {
 
 				self.Abort_Job(
 					Job_ID,
+
 					Record_Kind::Failed,
+
 					String::from(
 						"embedded asset stage returned an unexpected result",
 					),
+
 					out,
 				);
 			},
 
 			Operation_Outcome::Failed(Message)
+
 			| Operation_Outcome::Degraded(Message) => {
 				self.Counters.Stages_Failed += 1;
 
@@ -2715,8 +2853,11 @@ impl Owner {
 
 				self.Abort_Job(
 					Job_ID,
+
 					Record_Kind::Cancelled,
+
 					String::from("embedded asset stage was cancelled"),
+
 					out,
 				);
 			},
@@ -2726,11 +2867,15 @@ impl Owner {
 
 				self.Abort_Job(
 					Job_ID,
+
 					Record_Kind::Timed_Out,
+
 					format!(
 						"embedded asset stage exceeded the {:?} deadline",
+
 						self.Options.Timeout
 					),
+
 					out,
 				);
 			},
@@ -2739,6 +2884,7 @@ impl Owner {
 }
 
 impl ReactorTrait for Owner {
+
 	type Command = Command;
 
 	type Event = Event;
@@ -2766,7 +2912,9 @@ impl ReactorTrait for Owner {
 
 				let Superseded = self.Supersede(
 					"asset job superseded by invalidation",
+
 					Record_Kind::Invalidated,
+
 					out,
 				);
 
@@ -2796,7 +2944,9 @@ impl ReactorTrait for Owner {
 
 				let Cancelled = self.Supersede(
 					"asset proactor is shutting down",
+
 					Record_Kind::Invalidated,
+
 					out,
 				);
 
@@ -2825,16 +2975,19 @@ impl ReactorTrait for Owner {
 /// Cheap cloneable handle to one running asset materialization session.
 #[derive(Clone)]
 pub struct Handle {
+
 	Inner:Arc<Handle_Inner>,
 }
 
 struct Handle_Inner {
+
 	Actor:ReactorHandle<Command>,
 
 	View:Latest<Arc<Snapshot>>,
 }
 
 impl Drop for Handle_Inner {
+
 	fn drop(&mut self) {
 		if self.Actor.is_closed() {
 			return;
@@ -2845,6 +2998,7 @@ impl Drop for Handle_Inner {
 
 			let _ = Hosted::Execution::Spawn::Owned(
 				Hosted::Execution::Lane::ExecutionLane::Background,
+
 				async move {
 					let _ = Actor.send(Command::Shutdown).await;
 				},
@@ -2856,6 +3010,7 @@ impl Drop for Handle_Inner {
 }
 
 impl Handle {
+
 	/// The newest published session snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot {
 		let View = self.Inner.View.borrow();
@@ -2886,6 +3041,7 @@ impl Handle {
 			|_| {
 				Failure::Refused(
 					Record_Kind::Rejected,
+
 					String::from("asset proactor is closed"),
 				)
 			},
@@ -2894,6 +3050,7 @@ impl Handle {
 		Response.await.map_err(|_| {
 			Failure::Refused(
 				Record_Kind::Stale,
+
 				String::from("asset proactor dropped the request"),
 			)
 		})?
@@ -2929,6 +3086,7 @@ impl Handle {
 				.map_err(|_| {
 				Failure::Refused(
 					Record_Kind::Rejected,
+
 					String::from("asset proactor is closed"),
 				)
 			})?;
@@ -2936,6 +3094,7 @@ impl Handle {
 			Response.await.map_err(|_| {
 				Failure::Refused(
 					Record_Kind::Stale,
+
 					String::from("asset proactor dropped the request"),
 				)
 			})
@@ -2946,6 +3105,7 @@ impl Handle {
 			Ok(Report) => {
 				Hosted::Stage::Detail::New(
 					Hosted::Stage::Cache_Status::Uncached,
+
 					Hosted::Stage::Why_Rebuilt::Always_Run,
 				)
 				.With_Changed(Report.Copied > 0)
@@ -2954,6 +3114,7 @@ impl Handle {
 			Err(_) => {
 				Hosted::Stage::Detail::New(
 					Hosted::Stage::Cache_Status::Uncached,
+
 					Hosted::Stage::Why_Rebuilt::Unknown,
 				)
 				.With_Success(false)
@@ -2962,8 +3123,11 @@ impl Handle {
 
 		let _ = ::Generator::Stage::Record(
 			"Maintain.Asset.Proactor",
+
 			"Element/Mountain/Composition/Configuration/Source/Tauri/Asset_Proactor.rs",
+
 			Measured,
+
 			Detail,
 		);
 
@@ -3009,6 +3173,7 @@ impl Handle {
 			.map_err(|_| {
 				Failure::Refused(
 					Record_Kind::Rejected,
+
 					String::from("asset proactor is closed"),
 				)
 			})?;
@@ -3016,6 +3181,7 @@ impl Handle {
 		Response.await.map_err(|_| {
 			Failure::Refused(
 				Record_Kind::Stale,
+
 				String::from("asset proactor dropped the request"),
 			)
 		})?
@@ -3070,6 +3236,7 @@ pub fn Start(
 
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
+
 	let Options = Options.Normalized();
 
 	let View:Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
@@ -3108,13 +3275,20 @@ pub fn Start(
 
 	let (Operations, Forward_Task) = spawn_operations::<
 		Task_Result,
+
 		String,
+
 		Forward,
+
 		_,
+
 	>(
 		Forward,
+
 		Options.Completion_Capacity,
+
 		Options.Copy_Workers + Options.Stage_Workers,
+
 		move |Completion| {
 			let Target = Slot_Lock(&Slot_For_Sink).clone();
 
@@ -3133,6 +3307,7 @@ pub fn Start(
 					// operation settles exactly once.
 					let _ = Hosted::Execution::Spawn::Owned(
 						Hosted::Execution::Lane::ExecutionLane::Background,
+
 						async move {
 							let _ = Retry.send(Pending).await;
 						},
@@ -3174,7 +3349,9 @@ pub fn Start(
 
 			Closed:false,
 		},
+
 		Options.Capacity,
+
 		Sink,
 	);
 
@@ -3190,6 +3367,7 @@ pub const Gate_Env:&str = "LAND_REACTOR_ASSETS";
 /// truthy: `1`, `true`, `on`, `yes` or `enabled`). Off by default, so the
 /// synchronous loop stays the default path.
 pub fn Requested() -> bool {
+
 	Hosted::Environment::Read::String(Gate_Env)
 		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }
@@ -3205,6 +3383,7 @@ pub fn Requested() -> bool {
 pub fn Materialize_Sync(
 	Base:&Path,
 ) -> Option<Result<(), Box<dyn std::error::Error>>> {
+
 	if Hosted::Execution::Runtime::Available() {
 		return None;
 	}
@@ -3279,6 +3458,7 @@ mod Tests {
 
 		std::fs::write(
 			Rest.join("out/vs/workbench/nested.js"),
+
 			"export const nested = 1;",
 		)
 		.expect("nested");
@@ -3291,12 +3471,14 @@ mod Tests {
 
 		std::fs::write(
 			Rest.join("extensions/builtin/package.json"),
+
 			"{\"name\":\"builtin\"}",
 		)
 		.expect("package");
 
 		std::fs::write(
 			Rest.join("node_modules/xterm/index.js"),
+
 			"module.exports = {};",
 		)
 		.expect("xterm");
@@ -3344,6 +3526,7 @@ mod Tests {
 
 					Out.push((
 						Relative,
+
 						std::fs::read(&Path).expect("read tree file"),
 					));
 				}
@@ -3357,6 +3540,7 @@ mod Tests {
 
 	#[tokio::test]
 	async fn materialize_matches_synchronous_tree_and_second_run_skips_everything()
+
 	 {
 		let (Root, Base) = Fixture("parity");
 
@@ -3378,6 +3562,7 @@ mod Tests {
 			Sync_Tree
 				.iter()
 				.all(|(Path, _)| !Path.starts_with("Static/ignored")),
+
 			"Sky/Target/Static is excluded from the plan"
 		);
 
@@ -3398,7 +3583,9 @@ mod Tests {
 
 		assert_eq!(
 			Report.Copied,
+
 			Sync_Tree.len(),
+
 			"first proactor run copies every planned file"
 		);
 
@@ -3412,14 +3599,18 @@ mod Tests {
 
 		assert_eq!(
 			Tree(&Base.join("Target/frontend")),
+
 			Sync_Tree,
+
 			"byte-identical materialized tree"
 		);
 
 		assert_eq!(
 			std::fs::read(Base.join("Target/asset-manifest.json"))
 				.expect("proactor manifest"),
+
 			Sync_Manifest,
+
 			"byte-identical asset manifest"
 		);
 
@@ -3445,6 +3636,7 @@ mod Tests {
 		assert!(Observed.iter().any(|Each| {
 			matches!(
 				Each,
+
 				Event::Settled { Outcome:Record_Kind::Completed, .. }
 			)
 		}));
@@ -3474,7 +3666,9 @@ mod Tests {
 				.expect("meta")
 				.modified()
 				.expect("mtime"),
+
 			Before,
+
 			"unchanged file keeps its mtime"
 		);
 
@@ -3507,6 +3701,7 @@ mod Tests {
 
 	#[tokio::test]
 	async fn plan_command_expands_sources_deterministically_and_skips_without_sky()
+
 	 {
 		let (Root, Base) = Fixture("plan");
 
@@ -3522,6 +3717,7 @@ mod Tests {
 
 		assert_eq!(
 			Ready.Total_Bytes,
+
 			Ready.Files.iter().map(|Each| Each.Bytes).sum::<u64>()
 		);
 
@@ -3530,6 +3726,7 @@ mod Tests {
 				.Files
 				.windows(2)
 				.all(|Pair| Pair[0].Destination < Pair[1].Destination),
+
 			"files are sorted by destination"
 		);
 
@@ -3545,6 +3742,7 @@ mod Tests {
 			Ready.Files.iter().any(|Each| {
 				Each.Destination == "Static/node_modules.asar/xterm/index.js"
 			}),
+
 			"node_modules is materialized under both names"
 		);
 
@@ -3560,6 +3758,7 @@ mod Tests {
 
 		assert_eq!(
 			Handle.Plan(&Base).await.expect("skip plan"),
+
 			Plan::Skipped(Skip_Reason::No_Sky_Target)
 		);
 
@@ -3582,12 +3781,15 @@ mod Tests {
 
 		assert!(
 			Failure.Message.contains("above the 2 file bound"),
+
 			"{}",
+
 			Failure.Message
 		);
 
 		assert!(
 			!Base.join("Target/frontend/index.html").exists(),
+
 			"nothing copied"
 		);
 
@@ -3782,6 +3984,7 @@ mod Tests {
 
 		assert!(
 			Cancel_Rx.await.expect("cancel reply"),
+
 			"the live job is cancellable"
 		);
 
@@ -3805,6 +4008,7 @@ mod Tests {
 
 		assert!(
 			!Base.join("Target/frontend/index.html").exists(),
+
 			"cancelled before any copy was dispatched"
 		);
 
@@ -3820,6 +4024,7 @@ mod Tests {
 
 		let Handle = Start(
 			Options { Timeout:Duration::ZERO, ..Options::default() },
+
 			|_| {},
 		);
 
@@ -3862,6 +4067,7 @@ mod Tests {
 
 		assert!(
 			Report.Embedded.is_none(),
+
 			"Copy mode never runs the embed stage"
 		);
 
@@ -3871,6 +4077,7 @@ mod Tests {
 
 		assert!(
 			!Base.join("Target/asset-manifest.json").exists(),
+
 			"Copy mode does not write the manifest"
 		);
 

@@ -27,6 +27,7 @@
 /// Sends one OpenAI-compatible chat-completions request to the configured
 /// endpoint and answers the parsed response JSON.
 pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	let Some(Endpoint) = super::Endpoint::Configured() else {
 		return Err(super::Endpoint::Reason());
 	};
@@ -65,6 +66,7 @@ pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 		return Err(format!(
 			"model endpoint answered {}: {Clipped}",
+
 			Status.as_u16()
 		));
 	}

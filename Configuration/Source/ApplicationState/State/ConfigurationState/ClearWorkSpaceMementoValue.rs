@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ClearWorkSpaceMementoValue: ClearWorkSpaceMementoValue
 
 impl StateConfigurationState {
+
 	/// Clears a value from workspace memento storage.
 	///
 	/// Default mode removes from the shared concurrent map. `ReactorMementos`
@@ -14,7 +15,9 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Workspace memento value removed for key: {}",
+
 			key
 		);
 	}
@@ -27,7 +30,9 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Workspace memento value removed for key: {}",
+
 			key
 		);
 	}

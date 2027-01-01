@@ -35,6 +35,7 @@
 /// Returns an error string when slot 0 is missing or unreadable, when it is
 /// not a file, or when the cache directory or copy fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let PackagePath = Arguments
 		.first()
 		.and_then(|Argument| {
@@ -55,13 +56,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		.map_err(|Error| {
 			format!(
 				"update:_applySpecificUpdate: {} is not readable: {Error}",
+
 				Package.display()
 			)
 		})?
 		.is_file()
+
 	{
 		return Err(format!(
 			"update:_applySpecificUpdate: {} is not a file",
+
 			Package.display()
 		));
 	}
@@ -74,6 +78,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		tokio::fs::create_dir_all(&Directory).await.map_err(|Error| {
 			format!(
 				"update: cache directory {} unavailable: {Error}",
+
 				Directory.display()
 			)
 		})?;
@@ -81,6 +86,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		let Target = Directory.join(Package.file_name().ok_or_else(|| {
 			format!(
 				"update:_applySpecificUpdate: {} has no file name",
+
 				Package.display()
 			)
 		})?);
@@ -88,6 +94,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		tokio::fs::copy(&Package, &Target).await.map_err(|Error| {
 			format!(
 				"update:_applySpecificUpdate: staging {} failed: {Error}",
+
 				Package.display()
 			)
 		})?;

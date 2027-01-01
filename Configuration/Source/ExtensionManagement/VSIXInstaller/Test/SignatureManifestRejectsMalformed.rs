@@ -5,6 +5,7 @@
 /// shapes are refused with `SignatureManifestInvalid`.
 #[test]
 fn signature_manifest_parses_real_shape_and_rejects_malformed() {
+
 	let Parsed =
 		Signature_Manifest::Fn(&Valid_Bytes()).expect("valid manifest parses");
 
@@ -26,22 +27,26 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 	assert_eq!(
 		Parsed.Entries[1].SHA256,
+
 		Hosted::Digest::Bytes::Fn(b"{\"publisher\":\"land-test\"}")
 	);
 
 	// Empty and non-JSON input.
 	assert!(matches!(
 		Signature_Manifest::Fn(&[]),
+
 		Err(InstallError::ContractInstallError::SignatureManifestInvalid(_))
 	));
 
 	assert!(matches!(
 		Signature_Manifest::Fn(b"not json"),
+
 		Err(InstallError::ContractInstallError::SignatureManifestInvalid(_))
 	));
 
 	assert!(matches!(
 		Signature_Manifest::Fn(b"[]"),
+
 		Err(InstallError::ContractInstallError::SignatureManifestInvalid(_))
 	));
 
@@ -54,6 +59,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("package.size", {
 			let mut Bad = Base_Manifest();
 
@@ -61,6 +67,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("package.digests.sha256", {
 			let mut Bad = Base_Manifest();
 
@@ -68,6 +75,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("package.digests.sha256 length", {
 			let mut Bad = Base_Manifest();
 
@@ -76,6 +84,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("package.digests", {
 			let mut Bad = Base_Manifest();
 
@@ -83,6 +92,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("entries", {
 			let mut Bad = Base_Manifest();
 
@@ -90,6 +100,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("entry key base64", {
 			let mut Bad = Base_Manifest();
 
@@ -100,6 +111,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("entry key UTF-8", {
 			let mut Bad = Base_Manifest();
 
@@ -110,6 +122,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("entry size", {
 			let mut Bad = Base_Manifest();
 
@@ -117,6 +130,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("entry digest", {
 			let mut Bad = Base_Manifest();
 
@@ -125,6 +139,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("entry shape", {
 			let mut Bad = Base_Manifest();
 
@@ -132,6 +147,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 			Bad
 		}),
+
 		("empty entries", {
 			let mut Bad = Base_Manifest();
 
@@ -148,8 +164,10 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 					&serde_json::to_vec(&Bad)
 						.expect("serialise malformed manifest")
 				),
+
 				Err(InstallError::ContractInstallError::SignatureManifestInvalid(_))
 			),
+
 			"expected SignatureManifestInvalid for {Label}"
 		);
 	}
@@ -165,6 +183,7 @@ fn Digest(Text:&str) -> String { Digest_Base64(Text.as_bytes()) }
 
 /// Standard base64 of the SHA-256 of `Bytes`, through the Hosted digest owner.
 fn Digest_Base64(Bytes:&[u8]) -> String {
+
 	STANDARD.encode(
 		Hosted::Hex::Decode::Fn(&Hosted::Digest::Bytes::Fn(Bytes))
 			.expect("digest hex decodes"),
@@ -172,6 +191,7 @@ fn Digest_Base64(Bytes:&[u8]) -> String {
 }
 
 fn Base_Manifest() -> serde_json::Value {
+
 	json!({
 		"entries": {
 			// base64("extension/main.js")
@@ -190,10 +210,12 @@ fn Base_Manifest() -> serde_json::Value {
 }
 
 fn Valid_Bytes() -> Vec<u8> {
+
 	serde_json::to_vec(&Base_Manifest()).expect("serialise valid manifest")
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde_json::json;
 
 use crate::ExtensionManagement::VSIXInstaller::{

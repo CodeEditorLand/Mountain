@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Create: Create
 
 impl SurfaceOutputChannelStateDTO {
+
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -15,6 +16,7 @@ impl SurfaceOutputChannelStateDTO {
 		if Name.len() > MaxChannelNameLength {
 			return Err(format!(
 				"Channel name exceeds maximum length of {} bytes",
+
 				MaxChannelNameLength
 			));
 		}

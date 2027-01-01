@@ -11,6 +11,7 @@
 
 /// The lockfile currently owned by this process.
 pub(crate) struct StateOwned {
+
 	pub(crate) Path:PathBuf,
 
 	pub(crate) Token:String,

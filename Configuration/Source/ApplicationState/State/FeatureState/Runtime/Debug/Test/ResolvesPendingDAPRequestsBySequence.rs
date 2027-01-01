@@ -4,6 +4,7 @@
 /// no waiter.
 #[tokio::test]
 async fn resolves_pending_dap_requests_by_sequence() {
+
 	let State = DebugState::default();
 
 	#[cfg(not(feature = "ReactorDebug"))]

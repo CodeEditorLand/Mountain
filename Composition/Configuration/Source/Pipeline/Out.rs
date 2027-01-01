@@ -10,9 +10,12 @@ pub(crate) fn Fn(
 
 	Text:&str,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Eliminate::Stage::Emit::Write(
 		&Generated().join(File),
+
 		Text,
+
 		"Mountain Build",
 	)
 	.map(|_| ())

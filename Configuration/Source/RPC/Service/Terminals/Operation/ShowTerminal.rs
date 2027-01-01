@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Terminals::ShowTerminal: show a terminal
 
 impl ServiceTerminalsRow {
+
 	/// Shows a terminal through the attached provider.
 	///
 	/// # Errors

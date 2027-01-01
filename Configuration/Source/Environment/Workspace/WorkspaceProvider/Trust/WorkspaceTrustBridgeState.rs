@@ -10,6 +10,7 @@ static Const:OnceLock<Mutex<Option<(String, bool)>>> = OnceLock::new();
 
 /// The bridge state slot, initialized on first use.
 pub(crate) fn Fn() -> &'static Mutex<Option<(String, bool)>> {
+
 	Const.get_or_init(|| Mutex::new(None))
 }
 

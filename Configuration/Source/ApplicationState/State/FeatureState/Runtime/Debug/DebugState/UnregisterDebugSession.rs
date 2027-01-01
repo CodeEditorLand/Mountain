@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Removes a session from the registry. Dropping the returned entry's
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
 	/// (their `recv()` returns `None`) which closes the adapter stdin and
@@ -45,7 +46,9 @@ impl DebugDebugStateRow {
 					.and_then(serde_json::Value::as_str)
 					.map(str::to_string)
 					.as_deref()
+
 					== Some(SessionID)
+
 				{
 					*Stack = None;
 				}
@@ -58,6 +61,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Removes a session from the registry. Dropping the returned entry's
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
 	/// (their `recv()` returns `None`) which closes the adapter stdin and

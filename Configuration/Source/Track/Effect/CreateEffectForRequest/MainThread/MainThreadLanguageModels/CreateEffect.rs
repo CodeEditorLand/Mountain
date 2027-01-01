@@ -36,6 +36,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"startAISettingsSearch" => {
 			effect!(run_time, {
@@ -124,8 +125,11 @@ pub fn Fn<R:Runtime>(
 
 				let Started = super::SettingsSearch::StartAISettingsSearch::Fn(
 					&run_time,
+
 					Query.clone(),
+
 					Option,
+
 					if SearchID.is_empty() {
 						None
 					} else {
@@ -137,7 +141,9 @@ pub fn Fn<R:Runtime>(
 				if let Err(Error) =
 					run_time.Environment.ApplicationHandle.emit_to(
 						"main",
+
 						"sky://aiSettingsSearch/started",
+
 						json!({
 							"providers": Started.clone(),
 							"query": Query.clone(),
@@ -146,7 +152,9 @@ pub fn Fn<R:Runtime>(
 					) {
 					crate::dev_log!(
 						"ipc",
+
 						"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+
 						Error
 					);
 				}
@@ -158,11 +166,13 @@ pub fn Fn<R:Runtime>(
 				}))
 			})
 		},
+
 		_ => None,
 	}
 }
 
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Runtime};
 
 use crate::Track::Effect::{

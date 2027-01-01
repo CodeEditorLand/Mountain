@@ -25,8 +25,11 @@ const MaxBody:usize = 8 * 1024 * 1024;
 
 /// True when the first line is an HTTP callback request, not a REPL form.
 pub fn Is(Line:&str) -> bool {
+
 	Line.starts_with("POST ")
+
 		|| Line.starts_with("OPTIONS ")
+
 		|| Line.starts_with("GET ")
 }
 
@@ -38,6 +41,7 @@ pub fn Handle(
 
 	FirstLine:&str,
 ) -> std::io::Result<()> {
+
 	let mut Parts = FirstLine.split_whitespace();
 
 	let Method = Parts.next().unwrap_or("");
@@ -85,6 +89,7 @@ pub fn Handle(
 	let ID = match Path
 		.strip_prefix("/__repl__/result/")
 		.and_then(|Rest| Rest.parse::<u64>().ok())
+
 	{
 		Some(ID) => ID,
 
@@ -101,6 +106,7 @@ pub fn Handle(
 
 	super::Callbacks::Complete(
 		ID,
+
 		match serde_json::from_slice::<Value>(&Body) {
 			Ok(Parsed) => super::Outcome::Decode(&Parsed),
 
@@ -113,6 +119,7 @@ pub fn Handle(
 
 /// Writes one CORS-enabled, bodyless HTTP response and flushes it.
 fn Respond(Stream:&mut TcpStream, Status:&str) -> std::io::Result<()> {
+
 	Stream.write_all(
 		format!(
 			"HTTP/1.1 {Status}\r\n\

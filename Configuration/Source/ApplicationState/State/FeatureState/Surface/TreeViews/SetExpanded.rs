@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::SetExpanded: SetExpanded
 
 impl SurfaceTreeViews {
+
 	/// Records whether the tree item under `handle` is expanded for the view
 	/// under `id`.
 	///

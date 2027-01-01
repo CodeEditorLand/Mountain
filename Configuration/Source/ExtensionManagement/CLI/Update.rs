@@ -25,6 +25,7 @@
 ///
 /// Returns the gallery query error or the install error for a newer version.
 pub async fn Fn(Root:&Path) -> Result<Vec<String>, String> {
+
 	let Installed = super::Scan::Fn(Root);
 
 	if Installed.is_empty() {
@@ -57,6 +58,7 @@ pub async fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 			.get("identifier")
 			.and_then(|Identifier| Identifier.get("id"))
 			.and_then(Value::as_str)
+
 		else {
 			continue;
 		};
@@ -67,6 +69,7 @@ pub async fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 			.and_then(|Versions| Versions.first())
 			.and_then(|Version| Version.get("version"))
 			.and_then(Value::as_str)
+
 		else {
 			continue;
 		};
@@ -74,11 +77,13 @@ pub async fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 		let Some(Existing) = Installed
 			.iter()
 			.find(|Row| Row.ID.eq_ignore_ascii_case(Identifier))
+
 		else {
 			continue;
 		};
 
 		if Hosted::ExtensionCompatibility::Compare_Version(NewVersion, &Existing.Version)
+
 			!= Ordering::Greater
 		{
 			continue;

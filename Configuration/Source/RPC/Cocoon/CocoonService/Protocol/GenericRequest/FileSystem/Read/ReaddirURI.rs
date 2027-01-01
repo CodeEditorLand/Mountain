@@ -27,6 +27,7 @@
 
 /// List a directory by URI as bare entry names.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+
 	let Raw = super::super::ProviderForward::Text::Fn(&Params, true);
 
 	if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(&Raw) {
@@ -42,6 +43,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 		return match Bridge::ReadDirectory::Fn(
 			&Registration,
+
 			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
 		)
 		.await
@@ -85,7 +87,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Err(Error) => {
 			super::super::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("readdir: {}", Error),
 			)
 		},
@@ -93,7 +97,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 }
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::FileSystemProvider::{Bridge, Registry};

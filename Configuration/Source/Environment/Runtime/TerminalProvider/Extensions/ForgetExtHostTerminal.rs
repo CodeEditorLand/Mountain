@@ -2,6 +2,7 @@
 
 /// Drops the ext-host-id ownership mapping for one terminal.
 pub(crate) fn Fn(ExtHostTerminalID:Option<&str>) {
+
 	if let Some(ExtHostTerminalID) = ExtHostTerminalID {
 		if !ExtHostTerminalID.is_empty() {
 			let _ = ExtHostTerminalOwnerMap()
@@ -23,8 +24,11 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -32,14 +36,18 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	Owners::ExtHostTerminalOwnerMap::Fn as ExtHostTerminalOwnerMap,
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

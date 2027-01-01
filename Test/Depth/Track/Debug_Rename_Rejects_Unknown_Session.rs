@@ -2,15 +2,21 @@
 
 #[test]
 fn Fn() {
+
 	Contains_All(
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/Debug",
 		),
+
 		"Debug.rs",
+
 		&[
 			"\"setDebugSessionName\"",
+
 			"GetDebugSession(&SessionID)",
+
 			"Unknown debug session",
+
 			"$acceptDebugSessionNameChanged",
 		],
 	);
@@ -19,6 +25,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
+
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

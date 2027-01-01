@@ -3,6 +3,7 @@
 /// Provider capability flags relevant to custom-editor navigation resolution.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct RegistryProviderCapabilitiesOf {
+
 	/// Provider advertises `capabilities.supportsOutline`.
 	pub SupportsOutline:bool,
 
@@ -12,6 +13,7 @@ pub struct RegistryProviderCapabilitiesOf {
 
 /// Reads the capability flags from stored provider options.
 fn Flags(Options:&Value) -> RegistryProviderCapabilitiesOf {
+
 	let Capabilities = match Options.get("capabilities") {
 		Some(Nested) if Nested.is_object() => Nested,
 
@@ -31,6 +33,7 @@ fn Flags(Options:&Value) -> RegistryProviderCapabilitiesOf {
 
 /// Returns the capability flags stored for a registered provider.
 pub fn Fn(ViewType:&str) -> RegistryProviderCapabilitiesOf {
+
 	let Options =
 		GetCustomEditorProviderOptions(ViewType).unwrap_or(Value::Null);
 
@@ -84,6 +87,7 @@ use super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Registry::GetCustomEditorProviderOptions::Fn as GetCustomEditorProviderOptions,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

@@ -5,6 +5,7 @@
 /// `URI.toJSON()`), while older or hand-written lists may hold a plain URL
 /// string. Builds `<scheme>://<authority><path>` for the component shape.
 pub(crate) fn Fn(Entry:&Value) -> Option<String> {
+
 	match Entry.get("uri")? {
 		Value::String(URI) => Some(URI.clone()),
 

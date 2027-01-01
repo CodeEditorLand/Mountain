@@ -14,6 +14,7 @@ fn Marker(
 
 	Tags:Option<Vec<u32>>,
 ) -> MarkerDataDTO {
+
 	MarkerDataDTO {
 		Severity,
 
@@ -39,13 +40,17 @@ fn Marker(
 
 #[test]
 fn suppression_rules_match_configured_fields() {
+
 	let Eslint =
 		Marker(4, Some("eslint"), Some(json!("no-unused-vars")), Some(vec![1]));
 
 	let Rustc = Marker(
 		8,
+
 		Some("rustc"),
+
 		Some(json!({ "value":"E0308" })),
+
 		Some(vec![2]),
 	);
 
@@ -124,7 +129,9 @@ fn suppression_rules_match_configured_fields() {
 	// An empty rule never suppresses.
 	assert!(!Suppression::Rule::SuppressionRuleRow::default().Matches(
 		"owner-a",
+
 		"file:///a.ts",
+
 		&Eslint
 	));
 
@@ -132,6 +139,7 @@ fn suppression_rules_match_configured_fields() {
 
 	assert_eq!(
 		Suppression::CodeOf(&json!({ "value":"E0308", "target":"x" })),
+
 		Some("E0308".to_string())
 	);
 
@@ -140,6 +148,7 @@ fn suppression_rules_match_configured_fields() {
 
 #[test]
 fn suppression_rules_resolve_inline_and_registered() {
+
 	assert!(
 		Suppression::RulesOf(&json!(false))
 			.unwrap_or_else(|_| panic!("false"))
@@ -163,6 +172,7 @@ fn suppression_rules_resolve_inline_and_registered() {
 		Suppression::RulesOf(&json!([{ "source":"eslint" }, { "severity":1 }]))
 			.unwrap_or_else(|_| panic!("array"))
 			.len(),
+
 		2
 	);
 
@@ -178,6 +188,7 @@ fn suppression_rules_resolve_inline_and_registered() {
 
 			..Default::default()
 		}]),
+
 		1
 	);
 
@@ -191,6 +202,7 @@ fn suppression_rules_resolve_inline_and_registered() {
 
 			..Default::default()
 		}),
+
 		2
 	);
 
@@ -202,6 +214,7 @@ fn suppression_rules_resolve_inline_and_registered() {
 		Suppression::RulesOf(&json!(true))
 			.unwrap_or_else(|_| panic!("true"))
 			.len(),
+
 		2
 	);
 
@@ -214,6 +227,7 @@ fn suppression_rules_resolve_inline_and_registered() {
 
 #[test]
 fn filter_parses_legacy_and_extended_keys() {
+
 	let Default = Filter::Spec::Parse(None).unwrap_or_else(|_| panic!("none"));
 
 	assert!(Default.URIKey.is_none());
@@ -227,6 +241,7 @@ fn filter_parses_legacy_and_extended_keys() {
 			.unwrap_or_else(|_| panic!("legacy"))
 			.URIKey
 			.as_deref(),
+
 		Some("file:///a.rs")
 	);
 
@@ -253,6 +268,7 @@ fn filter_parses_legacy_and_extended_keys() {
 
 	assert_eq!(
 		Extended.Sources,
+
 		Some(vec!["rustc".to_string(), "clippy".to_string()])
 	);
 
@@ -264,6 +280,7 @@ fn filter_parses_legacy_and_extended_keys() {
 
 	assert_eq!(
 		Extended.WorkspaceFolders,
+
 		Some(vec!["file:///work".to_string()])
 	);
 
@@ -275,11 +292,13 @@ fn filter_parses_legacy_and_extended_keys() {
 
 	assert_eq!(
 		Extended.History.as_ref().and_then(|Query| Query.Limit),
+
 		Some(5)
 	);
 
 	assert_eq!(
 		Extended.History.as_ref().and_then(|Query| Query.SinceSequence),
+
 		Some(2)
 	);
 
@@ -296,6 +315,7 @@ fn filter_parses_legacy_and_extended_keys() {
 
 #[test]
 fn filter_matches_markers_by_severity_source_code_tag_and_suppression() {
+
 	let Error = Marker(8, Some("rustc"), Some(json!("E0308")), Some(vec![1]));
 
 	let Warning =
@@ -356,6 +376,7 @@ fn filter_matches_markers_by_severity_source_code_tag_and_suppression() {
 
 #[test]
 fn filter_scopes_uri_by_owner_scheme_authority_and_workspace_folder() {
+
 	let Remote = "vscode-remote://ssh-remote+host/work/a.rs";
 
 	let Local = "file:///work/a.rs";
@@ -407,6 +428,7 @@ fn filter_scopes_uri_by_owner_scheme_authority_and_workspace_folder() {
 
 #[test]
 fn history_is_bounded_and_queries_newest_first() {
+
 	let mut HistoryState = History::State::default();
 
 	assert_eq!(HistoryState.Capacity, 256);
@@ -421,39 +443,60 @@ fn history_is_bounded_and_queries_newest_first() {
 	assert_eq!(
 		History::Record(
 			&mut HistoryState,
+
 			"owner-a",
+
 			"file:///a1.rs",
+
 			vec![Marker(4, Some("eslint"), None, None)],
+
 			false,
+
 			"set",
+
 			10,
 		),
+
 		1
 	);
 
 	assert_eq!(
 		History::Record(
 			&mut HistoryState,
+
 			"owner-a",
+
 			"file:///a2.rs",
+
 			vec![],
+
 			true,
+
 			"clear",
+
 			20,
 		),
+
 		2
 	);
 
 	assert_eq!(
 		History::Record(
 			&mut HistoryState,
+
 			"owner-a",
+
 			"file:///a3.rs",
+
 			vec![Marker(8, Some("rustc"), None, None)],
+
 			false,
+
 			"set",
+
 			30,
 		),
+
 		3
 	);
 
@@ -469,26 +512,40 @@ fn history_is_bounded_and_queries_newest_first() {
 	assert_eq!(
 		History::Record(
 			&mut HistoryState,
+
 			"owner-b",
+
 			"file:///b1.rs",
+
 			vec![],
+
 			false,
+
 			"clear",
+
 			40,
 		),
+
 		4
 	);
 
 	assert_eq!(
 		History::Record(
 			&mut HistoryState,
+
 			"owner-b",
+
 			"file:///b2.rs",
+
 			vec![Marker(2, Some("ts"), None, None)],
+
 			false,
+
 			"set",
+
 			50,
 		),
+
 		5
 	);
 
@@ -520,9 +577,13 @@ fn history_is_bounded_and_queries_newest_first() {
 
 	let Owned = History::Query(
 		&HistoryState,
+
 		Some(&["owner-a".to_string()][..]),
+
 		None,
+
 		None,
+
 		10,
 	);
 
@@ -550,6 +611,7 @@ fn history_is_bounded_and_queries_newest_first() {
 
 #[test]
 fn history_entry_serializes_camel_case() {
+
 	let Entry = History::Entry::HistoryEntryRowType {
 		Sequence:7,
 
@@ -561,8 +623,11 @@ fn history_entry_serializes_camel_case() {
 
 		Markers:vec![Marker(
 			4,
+
 			Some("eslint"),
+
 			Some(json!("no-unused-vars")),
+
 			None,
 		)],
 
@@ -577,6 +642,7 @@ fn history_entry_serializes_camel_case() {
 
 	assert_eq!(
 		Serialized.get("timestampMillis").and_then(Value::as_u64),
+
 		Some(1234)
 	);
 
@@ -584,6 +650,7 @@ fn history_entry_serializes_camel_case() {
 
 	assert_eq!(
 		Serialized.get("uri").and_then(Value::as_str),
+
 		Some("file:///a.ts")
 	);
 
@@ -591,33 +658,45 @@ fn history_entry_serializes_camel_case() {
 
 	assert_eq!(
 		Serialized.get("truncated").and_then(Value::as_bool),
+
 		Some(false)
 	);
 
 	assert_eq!(
 		Serialized.pointer("/markers/0/severity").and_then(Value::as_u64),
+
 		Some(4)
 	);
 }
 
 #[test]
 fn export_builds_json_summary_and_sarif() {
+
 	let Resources = vec![
 		(
 			"file:///b.ts".to_string(),
+
 			vec![Marker(
 				4,
+
 				Some("eslint"),
+
 				Some(json!("no-unused-vars")),
+
 				Some(vec![1]),
 			)],
 		),
+
 		(
 			"file:///a.rs".to_string(),
+
 			vec![Marker(
 				8,
+
 				Some("rustc"),
+
 				Some(json!({ "value":"E0308" })),
+
 				None,
 			)],
 		),
@@ -631,16 +710,19 @@ fn export_builds_json_summary_and_sarif() {
 
 	assert_eq!(
 		JSONExport.pointer("/summary/resources").and_then(Value::as_u64),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		JSONExport.pointer("/summary/markers").and_then(Value::as_u64),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		JSONExport.pointer("/summary/bySeverity/error").and_then(Value::as_u64),
+
 		Some(1)
 	);
 
@@ -648,16 +730,19 @@ fn export_builds_json_summary_and_sarif() {
 		JSONExport
 			.pointer("/summary/bySeverity/warning")
 			.and_then(Value::as_u64),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		JSONExport.pointer("/diagnostics/0/uri").and_then(Value::as_str),
+
 		Some("file:///a.rs")
 	);
 
 	assert_eq!(
 		JSONExport.pointer("/diagnostics/1/uri").and_then(Value::as_str),
+
 		Some("file:///b.ts")
 	);
 
@@ -665,6 +750,7 @@ fn export_builds_json_summary_and_sarif() {
 		JSONExport
 			.pointer("/diagnostics/0/markers/0/severity")
 			.and_then(Value::as_u64),
+
 		Some(8)
 	);
 
@@ -676,6 +762,7 @@ fn export_builds_json_summary_and_sarif() {
 
 	assert_eq!(
 		Summary.pointer("/summary/markers").and_then(Value::as_u64),
+
 		Some(2)
 	);
 
@@ -685,6 +772,7 @@ fn export_builds_json_summary_and_sarif() {
 
 	assert_eq!(
 		Sarif.pointer("/runs/0/tool/driver/name").and_then(Value::as_str),
+
 		Some("Land")
 	);
 
@@ -701,6 +789,7 @@ fn export_builds_json_summary_and_sarif() {
 
 	assert_eq!(
 		Results[0].pointer("/message/text").and_then(Value::as_str),
+
 		Some("message-8")
 	);
 
@@ -708,6 +797,7 @@ fn export_builds_json_summary_and_sarif() {
 		Results[0]
 			.pointer("/locations/0/physicalLocation/artifactLocation/uri")
 			.and_then(Value::as_str),
+
 		Some("file:///a.rs")
 	);
 
@@ -715,43 +805,51 @@ fn export_builds_json_summary_and_sarif() {
 		Results[0]
 			.pointer("/locations/0/physicalLocation/region/startLine")
 			.and_then(Value::as_u64),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Results[0].pointer("/properties/source").and_then(Value::as_str),
+
 		Some("rustc")
 	);
 
 	assert_eq!(
 		Results[1].get("level").and_then(Value::as_str),
+
 		Some("warning")
 	);
 
 	assert_eq!(
 		Results[1].get("ruleId").and_then(Value::as_str),
+
 		Some("no-unused-vars")
 	);
 
 	assert_eq!(
 		Export::FormatOf(&json!(false)).unwrap_or_else(|_| panic!("false")),
+
 		None
 	);
 
 	assert_eq!(
 		Export::FormatOf(&json!(true)).unwrap_or_else(|_| panic!("true")),
+
 		Some(Export::Format::JSON)
 	);
 
 	assert_eq!(
 		Export::FormatOf(&json!("summary"))
 			.unwrap_or_else(|_| panic!("summary")),
+
 		Some(Export::Format::Summary)
 	);
 
 	assert_eq!(
 		Export::FormatOf(&json!({ "format":"sarif" }))
 			.unwrap_or_else(|_| panic!("object")),
+
 		Some(Export::Format::Sarif)
 	);
 
@@ -762,21 +860,29 @@ fn export_builds_json_summary_and_sarif() {
 
 #[test]
 fn cache_keys_are_deterministic_and_content_sensitive() {
+
 	let Snapshot = || -> Vec<(String, BBTreeMap<String, Vec<MarkerDataDTO>>)> {
 		vec![(
 			"eslint".to_string(),
+
 			BBTreeMap::from([
 				(
 					"file:///b.ts".to_string(),
+
 					vec![Marker(
 						4,
+
 						Some("eslint"),
+
 						Some(json!("no-unused-vars")),
+
 						None,
 					)],
 				),
+
 				(
 					"file:///a.ts".to_string(),
+
 					vec![Marker(2, Some("eslint"), None, Some(vec![1]))],
 				),
 			]),
@@ -797,6 +903,7 @@ fn cache_keys_are_deterministic_and_content_sensitive() {
 	// Different filter, registry revision or generation yields a different key.
 	assert_ne!(
 		Base,
+
 		Cache::KeyOf(&Snapshot(), Some(&json!({ "severity":8 })), 0, 0)
 	);
 
@@ -809,8 +916,11 @@ fn cache_keys_are_deterministic_and_content_sensitive() {
 
 	Changed[0].1.get_mut("file:///a.ts").expect("resource").push(Marker(
 		8,
+
 		Some("rustc"),
+
 		None,
+
 		None,
 	));
 
@@ -826,6 +936,7 @@ fn cache_keys_are_deterministic_and_content_sensitive() {
 
 #[test]
 fn cache_stores_gets_and_invalidates() {
+
 	let Key = 0xDEAD_BEEF_u64;
 
 	assert!(Cache::Get(Key).is_none());
@@ -845,6 +956,7 @@ fn cache_stores_gets_and_invalidates() {
 
 
 use serde_json::{Value, json};
+
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use super::{Cache, Export, Filter, History, Suppression};

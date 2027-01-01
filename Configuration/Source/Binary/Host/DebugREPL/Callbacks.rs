@@ -19,6 +19,7 @@
 
 /// One pending eval slot: waiting, or holding the page's outcome.
 enum Slot {
+
 	Waiting,
 
 	Done(Result<(Value, bool), String>),
@@ -26,6 +27,7 @@ enum Slot {
 
 /// Reserves a pending slot and returns its id.
 pub fn Register() -> u64 {
+
 	static Next:AtomicU64 = AtomicU64::new(1);
 
 	let ID = Next.fetch_add(1, Ordering::Relaxed);
@@ -41,6 +43,7 @@ pub fn Register() -> u64 {
 
 /// Fills pending slot `ID` with the page's outcome and wakes the waiter.
 pub fn Complete(ID:u64, Outcome:Result<(Value, bool), String>) {
+
 	let (Lock, Signal) = Store();
 
 	let mut Guard = M!(Locked(Lock));
@@ -56,6 +59,7 @@ pub fn Complete(ID:u64, Outcome:Result<(Value, bool), String>) {
 
 /// Removes slot `ID` without waiting (dispatch failed).
 pub fn Cancel(ID:u64) {
+
 	let (Lock, _) = Store();
 
 	M!(Locked(Lock)).remove(&ID);
@@ -63,6 +67,7 @@ pub fn Cancel(ID:u64) {
 
 /// Waits for slot `ID` to complete, removing it either way.
 pub fn Wait(ID:u64, Millis:u64) -> Option<Result<(Value, bool), String>> {
+
 	let (Lock, Signal) = Store();
 
 	let Clock = Hosted::Time::System_Clock::New();
@@ -105,6 +110,7 @@ pub fn Wait(ID:u64, Millis:u64) -> Option<Result<(Value, bool), String>> {
 
 /// The pending-slot map and its completion signal.
 fn Store() -> &'static (Mutex<BBTreeMap<u64, Slot>>, Condvar) {
+
 	static Store:OnceLock<(Mutex<BBTreeMap<u64, Slot>>, Condvar)> =
 		OnceLock::new();
 

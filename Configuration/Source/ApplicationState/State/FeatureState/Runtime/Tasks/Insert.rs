@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
+
 	/// Inserts or replaces the stored definition for a run-ID.
 	pub fn Insert(&self, id:u64, definition:Value) {
 		let _ = self.ActiveExecutions.insert(id, definition);
@@ -12,6 +13,7 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
+
 	/// Inserts or replaces the stored definition for a run-ID.
 	///
 	/// # Reactor mode

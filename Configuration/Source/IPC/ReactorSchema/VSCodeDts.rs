@@ -29,8 +29,10 @@ use super::{
 
 /// Register every canonical d.ts surface row into `Into` (first id wins).
 pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
+
 	for Row in
 		crate::Generated_Transport_SurfaceDescriptor::By_Family("VSCodeAPI")
+
 	{
 		if let Some(Descriptor) = From_SurfaceDescriptor(&Row) {
 			Merge(Into, Descriptor);

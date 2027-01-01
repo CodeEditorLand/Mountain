@@ -6,5 +6,6 @@
 /// or an external crate root is a facade; local barrel re-exports are allowed.
 #[cfg(feature = "Surface_Generated")]
 pub fn Fn(Text:&str) -> Vec<(usize, String)> {
+
 	Common::Boundary::Scan::Facades_Of::Fn(Text)
 }

@@ -12,6 +12,7 @@
 /// Typed body of one memento value-change event row.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EventFields {
+
 	/// Scope whose map changed.
 	pub Scope:Scope,
 
@@ -59,6 +60,7 @@ pub fn New(
 
 	Kind:Kind,
 ) -> MementoChangeEventRow {
+
 	let Sequence = Next_Identity.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
 	MementoChangeEventRow::From_Body(

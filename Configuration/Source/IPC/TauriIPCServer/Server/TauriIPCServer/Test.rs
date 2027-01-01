@@ -16,6 +16,7 @@
 
 mod queue {
 	use super::super::{MaxQueuedMessages, MessageQueue};
+
 	use crate::IPC::TauriIPCServer::Server::TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage;
 
 	fn message(index:usize) -> TauriIPCMessage {
@@ -41,6 +42,7 @@ mod queue {
 
 		assert_eq!(
 			capacity,
+
 			Common::Generated::TransportPolicy::TAURI_OUTBOUND_QUEUE_CAPACITY
 		);
 
@@ -73,6 +75,7 @@ mod queue {
 		for index in 1..=capacity {
 			assert_eq!(
 				queue.pop_front().expect("queued message").channel,
+
 				format!("channel-{index}")
 			);
 		}
@@ -101,6 +104,7 @@ mod queue {
 			} else {
 				assert_eq!(
 					evicted.expect("oldest evicted").channel,
+
 					format!("channel-{}", index - capacity)
 				);
 			}
@@ -115,6 +119,7 @@ mod queue {
 		for index in overflow..capacity + overflow {
 			assert_eq!(
 				queue.pop_front().expect("retained message").channel,
+
 				format!("channel-{index}")
 			);
 		}
@@ -149,11 +154,13 @@ mod queue {
 
 		assert_eq!(
 			queue.pop_front().expect("restored message").channel,
+
 			"channel-0"
 		);
 
 		assert_eq!(
 			queue.pop_front().expect("next message").channel,
+
 			"channel-1"
 		);
 	}
@@ -184,6 +191,7 @@ mod queue {
 
 		assert_eq!(
 			queue.pop_front().expect("queued after clear").channel,
+
 			"channel-2"
 		);
 	}

@@ -13,6 +13,7 @@ pub(crate) fn Fn(
 
 	Language:Option<&str>,
 ) -> Option<InspectResult::DTOInspectResult> {
+
 	let Layers = Layers.Normalized();
 
 	let mut result_dto = InspectResult::DTOInspectResult::default();
@@ -33,38 +34,49 @@ pub(crate) fn Fn(
 
 	if let Some(identifier) =
 		Language.filter(|Identifier| !Identifier.is_empty())
+
 	{
 		result_dto.DefaultLanguageValue =
 			super::super::Loading::LanguageValueFor(
 				&Layers.Default,
+
 				identifier,
+
 				Key,
 			);
 
 		result_dto.UserLanguageValue = super::super::Loading::LanguageValueFor(
 			&Layers.User,
+
 			identifier,
+
 			Key,
 		);
 
 		result_dto.WorkSpaceLanguageValue =
 			super::super::Loading::LanguageValueFor(
 				&Layers.Workspace,
+
 				identifier,
+
 				Key,
 			);
 
 		result_dto.WorkSpaceFolderLanguageValue =
 			super::super::Loading::LanguageValueFor(
 				&Layers.WorkspaceFolder,
+
 				identifier,
+
 				Key,
 			);
 
 		result_dto.MemoryLanguageValue =
 			super::super::Loading::LanguageValueFor(
 				&Layers.Memory,
+
 				identifier,
+
 				Key,
 			);
 	}
@@ -73,13 +85,18 @@ pub(crate) fn Fn(
 
 	for layer in [
 		&Layers.Default,
+
 		&Layers.User,
+
 		&Layers.Workspace,
+
 		&Layers.WorkspaceFolder,
+
 		&Layers.Memory,
 	] {
 		for identifier in
 			super::super::Loading::LanguageIdentifiersFor(layer, Key)
+
 		{
 			if !language_identifiers.contains(&identifier) {
 				language_identifiers.push(identifier);

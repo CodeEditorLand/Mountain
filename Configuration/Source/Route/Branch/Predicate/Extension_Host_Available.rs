@@ -7,8 +7,10 @@
 /// `WebWorker`, `ServerNode`, `None`) has a runtime path. `GroveWASM` now
 /// launches the Grove WASM extension host via the `ExtensionHostGrove` feature.
 pub fn Fn(Route:&RouteRecordRow) -> bool {
+
     matches!(
         Route.ExtensionHost,
+
         ExtensionHost::Enum::DimensionExtensionHost::CocoonNode
             | ExtensionHost::Enum::DimensionExtensionHost::CocoonInProcess
             | ExtensionHost::Enum::DimensionExtensionHost::GroveWASM

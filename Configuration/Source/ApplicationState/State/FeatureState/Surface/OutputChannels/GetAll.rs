@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::GetAll: GetAll
 
 impl SurfaceOutputChannels {
+
 	/// Gets all output channels.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn GetAll(&self) -> BBTreeMap<String, OutputChannelStateDTO> {

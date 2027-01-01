@@ -1,6 +1,7 @@
 /// Single synchronized document
 #[derive(Clone, Debug)]
 pub struct DocumentSynchronizedDocument {
+
 	/// Stable document identifier and map key.
 	pub document_id:String,
 
@@ -23,7 +24,9 @@ pub struct DocumentSynchronizedDocument {
 use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

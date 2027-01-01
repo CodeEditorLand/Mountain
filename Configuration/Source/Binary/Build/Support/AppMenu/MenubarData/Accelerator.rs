@@ -27,6 +27,7 @@
 
 /// Translates one keybinding row into a Tauri accelerator string.
 pub fn Fn(Binding:&MenubarKeybinding) -> Option<String> {
+
 	if !Binding.Is_Native {
 		return None;
 	}
@@ -56,6 +57,7 @@ pub fn Fn(Binding:&MenubarKeybinding) -> Option<String> {
 
 /// Splits an accelerator into the modifier text and the key text.
 fn Split(Text:&str) -> (&str, &str) {
+
 	match Text.rfind('+') {
 		Some(Position) => {
 			let Key = &Text[Position + 1..];
@@ -73,6 +75,7 @@ fn Split(Text:&str) -> (&str, &str) {
 
 /// Maps one Electron modifier token to the `muda` spelling.
 fn Normalize_Modifier(Token:&str) -> Option<String> {
+
 	match Token.to_uppercase().as_str() {
 		"CTRL" | "CONTROL" => Some(String::from("Ctrl")),
 
@@ -92,6 +95,7 @@ fn Normalize_Modifier(Token:&str) -> Option<String> {
 
 /// Accepts the Electron key names `muda` parses; returns the `muda` spelling.
 fn Normalize_Key(Token:&str) -> Option<String> {
+
 	let Token = Token.trim();
 
 	if Token.is_empty() {
@@ -102,47 +106,89 @@ fn Normalize_Key(Token:&str) -> Option<String> {
 
 	const NAMED:&[&str] = &[
 		"BACKQUOTE",
+
 		"BACKSLASH",
+
 		"BRACKETLEFT",
+
 		"BRACKETRIGHT",
+
 		"COMMA",
+
 		"EQUAL",
+
 		"MINUS",
+
 		"PERIOD",
+
 		"QUOTE",
+
 		"SEMICOLON",
+
 		"SLASH",
+
 		"BACKSPACE",
+
 		"CAPSLOCK",
+
 		"ENTER",
+
 		"SPACE",
+
 		"TAB",
+
 		"DELETE",
+
 		"END",
+
 		"HELP",
+
 		"HOME",
+
 		"INSERT",
+
 		"PAGEDOWN",
+
 		"PAGEUP",
+
 		"ARROWDOWN",
+
 		"ARROWLEFT",
+
 		"ARROWRIGHT",
+
 		"ARROWUP",
+
 		"UP",
+
 		"DOWN",
+
 		"LEFT",
+
 		"RIGHT",
+
 		"ESCAPE",
+
 		"ESC",
+
 		"PAUSE",
+
 		"PRINTSCREEN",
+
 		"SCROLLLOCK",
+
 		"NUMLOCK",
+
 		"NUMPADENTER",
+
 		"NUMPADADD",
+
 		"NUMPADSUBTRACT",
+
 		"NUMPADMULTIPLY",
+
 		"NUMPADDIVIDE",
+
 		"NUMPADDECIMAL",
 	];
 

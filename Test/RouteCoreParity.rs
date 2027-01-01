@@ -138,19 +138,25 @@ fn FeatureCore_Is_Default_And_Implies_Route_Capabilities() {
 	] {
 		assert!(
 			Core.iter().any(|Each| Each == Gate),
+
 			"FeatureCore must imply {Gate}"
 		);
 	}
 
 	for Gate in [
 		"RouteServer",
+
 		"RouteWindow",
+
 		"RouteEmbedded",
+
 		"RouteIPC",
+
 		"RouteCocoon",
 	] {
 		assert!(
 			Feature_List(Features_Block, Gate).is_some(),
+
 			"route capability {Gate} must stay a declared feature"
 		);
 	}
@@ -160,6 +166,7 @@ fn FeatureCore_Is_Default_And_Implies_Route_Capabilities() {
 /// `[features]` block text. Dependency-free so this test needs no
 /// dev-dependency.
 fn Feature_List(Block: &str, Name: &str) -> Option<Vec<String>> {
+
 	let mut Lines = Block.lines();
 
 	while let Some(Line) = Lines.next() {
@@ -219,6 +226,7 @@ fn Feature_List(Block: &str, Name: &str) -> Option<Vec<String>> {
 
 #[test]
 fn Runtime_Predicates_Match_Former_Compile_Gates() {
+
 	for Row in Presets::Const {
 		let Route = Preset::Fn(Row.0).expect("preset exists");
 
@@ -226,50 +234,71 @@ fn Runtime_Predicates_Match_Former_Compile_Gates() {
 
 		assert_eq!(
 			Actual,
+
 			former_gates(&Route),
+
 			"preset {}: Required_Features must equal the former compile-time gate selection",
+
 			Row.0
 		);
 
 		assert_eq!(
 			Server_Branch::Fn(&Route),
+
 			former_gate_selected(&Route, "RouteServer"),
+
 			"preset {}: Server_Branch",
+
 			Row.0
 		);
 
 		assert_eq!(
 			Opens_Window::Fn(&Route),
+
 			former_gate_selected(&Route, "RouteWindow"),
+
 			"preset {}: Opens_Window",
+
 			Row.0
 		);
 
 		assert_eq!(
 			Embedded_Branch::Fn(&Route),
+
 			former_gate_selected(&Route, "RouteEmbedded"),
+
 			"preset {}: Embedded_Branch",
+
 			Row.0
 		);
 
 		assert_eq!(
 			Uses_Channel_Server::Fn(&Route),
+
 			former_gate_selected(&Route, "RouteIPC"),
+
 			"preset {}: Uses_Channel_Server",
+
 			Row.0
 		);
 
 		assert_eq!(
 			Uses_Vine_Server::Fn(&Route),
+
 			former_gate_selected(&Route, "RouteCocoon"),
+
 			"preset {}: Uses_Vine_Server",
+
 			Row.0
 		);
 
 		assert_eq!(
 			Uses_Vine_Server::Fn(&Route),
+
 			Spawns_Cocoon::Fn(&Route) || Uses_gRPC_Renderer::Fn(&Route),
+
 			"preset {}: Vine server predicate is the Cocoon/Vine gRPC union",
+
 			Row.0
 		);
 	}
@@ -277,26 +306,39 @@ fn Runtime_Predicates_Match_Former_Compile_Gates() {
 
 #[test]
 fn Vine_Predicate_Excludes_Non_Vine_Flavors() {
+
 	// Formerly compiled without RouteCocoon: Vine was never started and output
 	// was never coalesced through Vine for these flavors.
 	for Name in [
 		"Electron",
+
 		"Minimal",
+
 		"Static",
+
 		"Worker",
+
 		"Server",
+
 		"Remote",
+
 		"ServerNode",
+
 		"ServerBrowser",
+
 		"HeadlessWorker",
+
 		"WorkerBrowser",
+
 		"GroveWeb",
+
 		"Grove",
 	] {
 		let Route = Preset::Fn(Name).expect("preset exists");
 
 		assert!(
 			!Uses_Vine_Server::Fn(&Route),
+
 			"{Name} must not start Vine or coalesce output through it"
 		);
 	}
@@ -304,21 +346,32 @@ fn Vine_Predicate_Excludes_Non_Vine_Flavors() {
 	// Formerly compiled with RouteCocoon: Vine started and coalescing applied.
 	for Name in [
 		"Sidecar",
+
 		"Bundled",
+
 		"Embedded",
+
 		"IPC",
+
 		"Sky",
+
 		"VinegRPC",
+
 		"VinegRPCWeb",
+
 		"WorkerVinegRPCWeb",
+
 		"BundledVinegRPCWeb",
+
 		"SkyVinegRPCWeb",
+
 		"Headless",
 	] {
 		let Route = Preset::Fn(Name).expect("preset exists");
 
 		assert!(
 			Uses_Vine_Server::Fn(&Route),
+
 			"{Name} uses the Vine server (Cocoon or Vine transport)"
 		);
 	}

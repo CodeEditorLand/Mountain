@@ -19,6 +19,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 
 	AllOwners:&BBTreeMap<String, BBTreeMap<String, Vec<MarkerDataDTO>>>,
 ) -> Vec<Value> {
+
 	URIs.iter()
 		.map(|URIKey| {
 			let mut Markers:Vec<MarkerDataDTO> = Vec::new();
@@ -33,6 +34,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 						.iter()
 						.filter(|Marker| {
 							Marker.Origin.as_deref()
+
 								!= Some(ExtHostOrigin::Const)
 						})
 						.cloned(),
@@ -46,6 +48,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 
 
 use serde_json::{Value, json};
+
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use super::super::{Origin::ExtHostOrigin, URI::URIComponentsOf};

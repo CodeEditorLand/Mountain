@@ -21,34 +21,51 @@ use crate::IPC::ReactorCoverage::{Plan, Shape};
 
 #[test]
 fn Fn() {
+
 	for command in [
 		"logger:log",
+
 		"logger:info",
+
 		"logger:debug",
+
 		"logger:trace",
+
 		"logger:warn",
+
 		"logger:error",
+
 		"logger:critical",
+
 		"logger:flush",
 	] {
 		assert!(
 			Shape::IsNotification::Fn(command),
+
 			"{} must be a notification",
+
 			command
 		);
 	}
 
 	for command in [
 		"logger:getLevel",
+
 		"logger:setLevel",
+
 		"logger:registerLogger",
+
 		"logger:deregisterLogger",
+
 		"logger:getRegisteredLoggers",
+
 		"logger:setVisibility",
 	] {
 		assert!(
 			!Shape::IsNotification::Fn(command),
+
 			"{} must be a request",
+
 			command
 		);
 	}
@@ -115,11 +132,13 @@ fn Fn() {
 	// Split semantics.
 	assert_eq!(
 		Shape::Split::Fn("sky:editor:selectionChanged"),
+
 		("sky", "selectionChanged")
 	);
 
 	assert_eq!(
 		Shape::Split::Fn("localFilesystem.stat"),
+
 		("localFilesystem", "stat")
 	);
 
@@ -133,6 +152,7 @@ fn Fn() {
 
 	assert_eq!(
 		plan.classify(event, Shape::Flags::Fn(event)).decision(),
+
 		Decision::Delegate
 	);
 
@@ -142,6 +162,7 @@ fn Fn() {
 
 	assert_eq!(
 		plan.classify(call, Shape::Flags::Fn(call)).decision(),
+
 		Decision::Delegate
 	);
 

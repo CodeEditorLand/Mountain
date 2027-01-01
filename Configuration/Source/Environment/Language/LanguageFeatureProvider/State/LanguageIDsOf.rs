@@ -7,6 +7,7 @@
 pub(crate) fn Fn(
 	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow,
 ) -> Vec<String> {
+
 	let mut Languages:Vec<String> =
 		BuiltinLanguageIDs.iter().map(|Text| (*Text).to_string()).collect();
 
@@ -16,6 +17,7 @@ pub(crate) fn Fn(
 			.as_ref()
 			.and_then(|Contributes| Contributes.get("languages"))
 			.and_then(Value::as_array)
+
 		{
 			for Entry in Contributed {
 				if let Some(ID) = Entry.get("id").and_then(Value::as_str) {

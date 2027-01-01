@@ -16,6 +16,7 @@
 /// The ext host serialises the item text as `label` and sends the VS Code
 /// `Severity` discriminant (1 Information, 2 Warning, 3 Error).
 pub(crate) fn Fn(Status:&Value) -> LanguageStatusItem::DTOLanguageStatusItem {
+
 	let Severity = match Status.get("severity").and_then(Value::as_u64) {
 		Some(3) => LanguageStatusItem::LanguageStatusSeverity::LanguageStatusItemLanguageStatusSeverity::Error,
 
@@ -58,4 +59,5 @@ pub(crate) fn Fn(Status:&Value) -> LanguageStatusItem::DTOLanguageStatusItem {
 }
 
 use Common::LanguageFeature::DTO::LanguageStatusItem;
+
 use serde_json::Value;

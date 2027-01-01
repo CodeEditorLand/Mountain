@@ -28,12 +28,14 @@ pub const Key:&str = "lastKnownMenubarData";
 
 /// Reads the cached native menubar template JSON.
 pub fn Value(State:&StateConfigurationState) -> Option<serde_json::Value> {
+
 	State.GetGlobalMementoValue(Key)
 }
 
 /// Writes the cached native menubar template JSON.
 #[cfg(not(feature = "ReactorMementos"))]
 pub fn Store(State:&StateConfigurationState, Stored:serde_json::Value) {
+
 	State.SetGlobalMementoValue(String::from(Key), Stored);
 }
 
@@ -41,6 +43,7 @@ pub fn Store(State:&StateConfigurationState, Stored:serde_json::Value) {
 /// reactor (awaited by the caller).
 #[cfg(feature = "ReactorMementos")]
 pub async fn Store(State:&StateConfigurationState, Stored:serde_json::Value) {
+
 	State.SetGlobalMementoValue(String::from(Key), Stored).await;
 }
 

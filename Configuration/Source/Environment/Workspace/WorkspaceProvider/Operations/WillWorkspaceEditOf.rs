@@ -8,6 +8,7 @@
 /// (`oldResource`/`newResource`) are dropped because the applier accepts text
 /// edits only.
 pub(crate) fn Fn(Reply:&Value) -> Option<RuntimeDTO> {
+
 	let RawEdits = Reply
 		.get("edit")
 		.and_then(|Edit| Edit.get("edits"))
@@ -34,6 +35,7 @@ pub(crate) fn Fn(Reply:&Value) -> Option<RuntimeDTO> {
 		match Grouped
 			.iter_mut()
 			.find(|(Existing, _)| Existing.as_str() == Some(URI.as_str()))
+
 		{
 			Some((_, TextEdits)) => TextEdits.push(Converted),
 

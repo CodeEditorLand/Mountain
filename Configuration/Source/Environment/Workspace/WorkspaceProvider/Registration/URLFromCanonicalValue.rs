@@ -3,6 +3,7 @@
 /// Reads a canonical-URI reply (URI components, `{ external }`/`{ value }` or
 /// a URL string) into a URL.
 pub(crate) fn Fn(Value:&Value) -> Option<Url> {
+
 	match Value {
 		Value::String(Text) => Url::parse(Text).ok(),
 

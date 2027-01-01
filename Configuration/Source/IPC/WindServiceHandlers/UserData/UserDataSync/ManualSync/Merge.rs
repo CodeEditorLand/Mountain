@@ -2,6 +2,7 @@
 
 /// `manualSync/merge`.
 pub fn Fn(Id:&str) -> Result<serde_json::Value, String> {
+
 	let mut Guard = super::super::State::Shared::Fn().lock();
 
 	let Operation = Guard

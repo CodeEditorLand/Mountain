@@ -18,6 +18,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Options:&Query_Options::OptionsQuery_Options,
 ) -> Vec<Value> {
+
 	let Primary = M!(Texted(Meta, "version", ""));
 
 	let mut Rows:Vec<Value> = Vec::new();
@@ -42,19 +43,27 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		};
 
 	if !Primary.is_empty()
+
 		&& Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Primary)
+
 		&& Primary_Accepted
 	{
 		Rows.push(Version_Row::Fn(
 			Primary,
+
 			Platform,
+
 			Primary_Candidate_Value
 				.as_ref()
 				.map(|Each| Each.PreRelease)
 				.unwrap_or(false),
+
 			Download,
+
 			&Primary_Engine,
+
 			&Primary_Signature,
+
 			&Primary_Translations,
 		));
 	}
@@ -63,17 +72,24 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		for Candidate in Version_Candidates::Fn(Meta) {
 			if Candidate.Version == Primary
 				|| !Candidate_Accepted::Fn(&Candidate, Options)
+
 			{
 				continue;
 			}
 
 			Rows.push(Version_Row::Fn(
 				&Candidate.Version,
+
 				&Candidate.TargetPlatform,
+
 				Candidate.PreRelease,
+
 				&Candidate.Download,
+
 				&Engine_String::Fn(&Candidate.Engines),
+
 				&Candidate.Signature,
+
 				&Candidate.Translations,
 			));
 		}
@@ -86,6 +102,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	if !Primary.is_empty() {
 		if let Some(Index) = Rows.iter().position(|Row| {
 			M!(Row |> Key("version") |> Texted) == Some(Primary)
+
 				&& M!(Row |> Key("targetPlatform") |> Texted) == Some(Platform)
 		}) {
 			let Primary_Row = Rows.remove(Index);

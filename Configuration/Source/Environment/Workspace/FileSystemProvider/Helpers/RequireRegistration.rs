@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	ArgumentName:&str,
 ) -> Result<Registry::Types::Registration::TypesRegistration, Error_Common::ErrorCommon> {
+
 	Registry::Lookup::Lookup::Fn(Scheme).ok_or_else(|| {
 		Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:ArgumentName.to_string(),
@@ -26,8 +27,11 @@ use Common::{
 		Writer,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::Environment::{

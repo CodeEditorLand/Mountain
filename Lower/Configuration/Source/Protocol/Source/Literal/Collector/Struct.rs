@@ -2,6 +2,7 @@
 
 /// The literals a walk collects.
 pub(crate) struct LiteralCollectorRow {
+
 	pub(crate) Source:String,
 
 	pub(crate) Owner:String,

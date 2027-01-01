@@ -1,4 +1,5 @@
 impl ConnectionConnectionPool {
+
 	/// Removes handles unused for more than 300 seconds or not healthy and
 	/// returns the number removed.
 	pub async fn CleanUpStaleConnections(&self) -> usize {
@@ -12,6 +13,7 @@ impl ConnectionConnectionPool {
 		let _ = self.ActiveConnection.scan::<String, ()>(.., |ID, Handle| {
 			if now.saturating_sub(Handle.last_used) > stale_threshold
 				|| !Handle.IsHealthy()
+
 			{
 				stale_ids.push(ID.clone());
 			}

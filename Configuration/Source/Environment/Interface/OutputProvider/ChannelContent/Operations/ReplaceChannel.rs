@@ -13,6 +13,7 @@ pub(crate) fn Fn<F>(
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	match {
 		let Eliminated:Option<Value> =
 			Channels.update(ChannelIdentifier, |_, ChannelState| {
@@ -37,7 +38,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for replace.",
+
 		ChannelIdentifier
 	);
 
@@ -58,6 +61,7 @@ pub(crate) async fn Fn<F>(
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	match {
 		let Eliminated:Option<Value> =
 			Channels.ReplaceContent(ChannelIdentifier, Value).await.map(
@@ -80,7 +84,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for replace.",
+
 		ChannelIdentifier
 	);
 
@@ -90,7 +96,9 @@ where
 use std::sync::Arc;
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -98,4 +106,5 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
 use super::super::Types::ChannelsState::TypesChannelsStateTypeType as ChannelsState;

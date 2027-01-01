@@ -77,11 +77,14 @@ pub async fn Fn(
 
 	request:Request<GenericNotificationMsg>,
 ) -> Result<Response<Empty>, Status> {
+
 	let notification = request.into_inner();
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Notification router: method='{}'",
+
 		notification.method
 	);
 
@@ -132,7 +135,9 @@ pub async fn Fn(
 		if !Handled {
 			dev_log!(
 				"cocoon",
+
 				"[CocoonService] Unknown notification method: '{}'",
+
 				notification.method
 			);
 
@@ -180,7 +185,9 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorOutput")]
 	if SkyEmitHandlers::DispatchOutputAsync(
 		Method,
+
 		&Params,
+
 		&Service.Environment,
 	)
 	.await
@@ -261,14 +268,18 @@ pub async fn Fn(
 			let FullKey =
 				crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
 					&ExtensionID,
+
 					&Key,
 				);
 
 			let Outcome = crate::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run(
 				&*Service.Environment,
+
 				vec![
 					serde_json::json!("set"),
+
 					serde_json::json!(FullKey),
+
 					serde_json::json!(SecretValue),
 				],
 			)
@@ -286,8 +297,11 @@ pub async fn Fn(
 			if let Err(Error) = Outcome {
 				dev_log!(
 					"cocoon",
+
 					"warn: [CocoonService] notification '{}' failed: {}",
+
 					Method,
+
 					Error
 				);
 			}
@@ -302,11 +316,13 @@ pub async fn Fn(
 			let FullKey =
 				crate::IPC::WindServiceHandlers::Editor::Secrets::Key::Extension(
 					&ExtensionID,
+
 					&Key,
 				);
 
 			let Outcome = crate::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run(
 				&*Service.Environment,
+
 				vec![serde_json::json!("delete"), serde_json::json!(FullKey)],
 			)
 			.await
@@ -323,8 +339,11 @@ pub async fn Fn(
 			if let Err(Error) = Outcome {
 				dev_log!(
 					"cocoon",
+
 					"warn: [CocoonService] notification '{}' failed: {}",
+
 					Method,
+
 					Error
 				);
 			}
@@ -365,12 +384,15 @@ pub async fn Fn(
 				.Environment
 				.WriteFile(
 					&Path,
+
 					{
 						let Eliminated:Vec<u8> = M!(Bytes(Params, "content"));
 
 						Eliminated
 					},
+
 					Create,
+
 					Overwrite,
 				)
 				.await;
@@ -386,8 +408,11 @@ pub async fn Fn(
 			if let Err(Error) = Outcome {
 				dev_log!(
 					"cocoon",
+
 					"warn: [CocoonService] notification '{}' failed: {}",
+
 					Method,
+
 					Error
 				);
 			}
@@ -396,7 +421,9 @@ pub async fn Fn(
 		_ => {
 			dev_log!(
 				"cocoon",
+
 				"[CocoonService] Unknown notification method: '{}'",
+
 				notification.method
 			);
 
@@ -411,9 +438,13 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
+
 use tonic::{Request, Response, Status};
+
 use Common::FileSystem::Writer::ContractWriter as _;
+
 use Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
 
 use super::{Commands, LanguageProviders, SkyEmit, TerminalResize};
+
 use crate::{RPC::CocoonService::CocoonCocoonService, dev_log};

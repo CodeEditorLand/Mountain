@@ -2,6 +2,7 @@
 
 /// `userDataSync:accept`.
 pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
+
 	let _Store = super::super::State::RequireStore::Fn("accept")?;
 
 	let SyncResource = Arguments.first().ok_or_else(|| {
@@ -24,6 +25,7 @@ pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
 		.ok_or_else(|| String::from("accept expects the apply flag at index 3"))?;
 
 	let ApplyValid = Apply.is_boolean()
+
 		|| Apply
 			.as_object()
 			.map(|Value| Value.contains_key("force"))

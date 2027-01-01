@@ -35,6 +35,7 @@ pub const DefaultTimeout:u64 =
 
 /// Dispatches one renderer IPC method and returns its JSON result.
 pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
+
 	let (Method, Params, Timeout, Correlation) = match &Request.JSON {
 		Some(JSON) => {
 			let Params =
@@ -59,13 +60,17 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 					_ => {
 						return Reply::Err(Failure::New(
 							"usage",
+
 							"usage: {\"form\":\"call\",\"method\":\"<ipc-method>\",\
 					 \"params\":<json>}",
 						));
 					},
 				},
+
 				Params,
+
 				Timeout,
+
 				Correlation,
 			)
 		},
@@ -74,6 +79,7 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 			let (Method, Remainder) = match Request
 				.Rest
 				.split_once(char::is_whitespace)
+
 			{
 				Some((Method, Remainder)) => (Method.trim(), Remainder.trim()),
 
@@ -83,12 +89,14 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 			if Method.is_empty() {
 				return Reply::Err(Failure::New(
 					"usage",
+
 					"usage: call <method> [params-json]",
 				));
 			}
 
 			(
 				Method.to_string(),
+
 				if Remainder.is_empty() {
 					json!([])
 				} else {
@@ -98,12 +106,15 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 						Err(Error) => {
 							return Reply::Err(Failure::New(
 								"parse",
+
 								format!("invalid params JSON: {Error}"),
 							));
 						},
 					}
 				},
+
 				DefaultTimeout,
+
 				None,
 			)
 		},
@@ -115,6 +126,7 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 		None => {
 			return Reply::Err(Failure::New(
 				"not_ready",
+
 				"not ready: AppHandle has not been attached yet (the REPL starts \
 			 in the setup preamble; retry once the main window is built)",
 			));
@@ -127,6 +139,7 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 		if Handle.try_state::<Arc<ApplicationRunTime>>().is_none() {
 			return Reply::Err(Failure::New(
 				"not_ready",
+
 				"not ready: ApplicationRunTime is not managed yet \
 				 (Services::Fn runs right after the window is built; retry \
 				 shortly)",
@@ -144,8 +157,11 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 		let _ = Sender.send(
 			DispatchRendererMethod::Fn(
 				&Transport,
+
 				TaskMethod,
+
 				Params,
+
 				Correlation,
 			)
 			.await,
@@ -160,8 +176,11 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 		Ok(Err(Error)) => {
 			Reply::Err(Failure::With(
 				"dispatch",
+
 				Error,
+
 				"method",
+
 				json!(Method),
 			))
 		},
@@ -169,10 +188,13 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 		Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
 			Reply::Err(Failure::With(
 				"timeout",
+
 				format!(
 					"timeout after {Timeout}ms waiting for `{Method}` to return"
 				),
+
 				"method",
+
 				json!(Method),
 			))
 		},
@@ -180,11 +202,14 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 		Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
 			Reply::Err(Failure::With(
 				"dispatch",
+
 				format!(
 					"`{Method}` terminated without a reply (handler panicked or \
 					 the runtime shut down)"
 				),
+
 				"method",
+
 				json!(Method),
 			))
 		},
@@ -202,4 +227,5 @@ use crate::{
 		Transport::TauriRendererTransport,
 	},
 };
+
 use super::super::{Reply, Reply::Failure, Request};

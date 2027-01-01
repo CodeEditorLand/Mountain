@@ -15,6 +15,7 @@
 /// Result envelope from a manual DNS resolution test (`dns_resolve`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DTODNSResolutionResult {
+
 	/// Queried domain name.
 	pub domain:String,
 

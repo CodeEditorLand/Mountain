@@ -3,6 +3,7 @@
 /// Trust classification of the signer of a VSIX whose integrity checks passed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Trust {
+
 	/// The CMS/PKCS#7 signature over `.signature.manifest` verified against an
 	/// embedded signer certificate and every manifest digest matched the
 	/// package, but the certificate chain was not anchored in a trust store
@@ -24,6 +25,7 @@ pub enum Trust {
 /// evaluated by this build.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TrustGap {
+
 	/// No trust store or trusted-root data is modelled by this build, so a
 	/// certificate chain cannot be anchored to a root.
 	#[default]
@@ -41,6 +43,7 @@ pub enum TrustGap {
 /// evaluated.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TrustCheck {
+
 	/// The check was evaluated and the signer passed it.
 	Passed,
 
@@ -52,6 +55,7 @@ pub enum TrustCheck {
 /// What the signature-trust evaluation could determine beyond integrity.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct TrustEvaluation {
+
 	/// Whether the signer certificate's chain was anchored to a trusted root.
 	pub Chain:TrustCheck,
 
@@ -63,6 +67,7 @@ pub struct TrustEvaluation {
 }
 
 impl TrustEvaluation {
+
 	/// Nothing beyond integrity was evaluated: the chain has no root data,
 	/// revocation and timestamp are not modelled. This is the state of every
 	/// report `Verify_Signature_Archive::Fn` produces.
@@ -80,7 +85,9 @@ impl TrustEvaluation {
 	/// passed. Always `false` for a report this build produces.
 	pub fn Is_Fully_Anchored(&self) -> bool {
 		matches!(self.Chain, TrustCheck::Passed)
+
 			&& matches!(self.Revocation, TrustCheck::Passed)
+
 			&& matches!(self.Timestamp, TrustCheck::Passed)
 	}
 
@@ -91,7 +98,9 @@ impl TrustEvaluation {
 
 		for (Name, Check) in [
 			("certificate chain", self.Chain),
+
 			("revocation", self.Revocation),
+
 			("timestamp", self.Timestamp),
 		] {
 			if let TrustCheck::NotEvaluated(Reason) = Check {
@@ -104,6 +113,7 @@ impl TrustEvaluation {
 }
 
 impl TrustGap {
+
 	/// Stable word for one gap reason, used in refusal messages and logs.
 	pub fn As_Str(&self) -> &'static str {
 		match self {
@@ -120,6 +130,7 @@ impl TrustGap {
 /// integrity checks all passed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ContractSignatureReport {
+
 	/// Subject distinguished name of the embedded signer certificate.
 	pub SignerSubject:String,
 

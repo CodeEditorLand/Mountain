@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::SetVisible: SetVisible
 
 impl WebviewsWebviewState {
+
 	/// Sets the visibility flag of the active webview `id` through the owning
 	/// reactor.
 	///

@@ -2,6 +2,7 @@
 
 /// Fixture lookup with switchable failure modes.
 pub struct SupportFixtureLookup {
+
 	pub Resolve_Dispatch:bool,
 
 	pub Resolve_Gap:bool,

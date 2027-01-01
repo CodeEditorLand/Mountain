@@ -37,6 +37,7 @@ pub async fn Fn(
 
 	mut Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	// The workbench inserts the `LocalPTY` into `_ptys` only after this RPC
 	// resolves, so PTY output emitted before `localPty:start` would be dropped
 	// by its `onProcessData` handler (`_ptys.get(id)?.handleData(...)`). Ask
@@ -59,6 +60,7 @@ pub async fn Fn(
 					// loudly.
 					dev_log!(
 						"terminal",
+
 						"error: [localPty:createProcess] CreateTerminal \
 						 returned no usable id; response={:?}",
 						Response
@@ -88,6 +90,7 @@ pub async fn Fn(
 /// arguments. This handler folds them into the options object so task
 /// terminals get their working directory and environment.
 fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
+
 	let CWDArgument = Arguments
 		.get(1)
 		.and_then(Value::as_str)
@@ -154,23 +157,28 @@ fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
 		.as_ref()
 		.and_then(|Workbench| Workbench.get("shellIntegration"))
 		.and_then(Value::as_object)
+
 	{
 		if let Some(Nonce) = ShellIntegration
 			.get("nonce")
 			.and_then(Value::as_str)
 			.filter(|Text| !Text.is_empty())
+
 		{
 			Options.insert(
 				"shellIntegrationNonce".to_string(),
+
 				Value::String(Nonce.to_string()),
 			);
 		}
 
 		if let Some(Enabled) =
 			ShellIntegration.get("enabled").and_then(Value::as_bool)
+
 		{
 			Options.insert(
 				"shellIntegrationEnabled".to_string(),
+
 				Value::Bool(Enabled),
 			);
 		}
@@ -191,12 +199,14 @@ fn InsertEnvironmentEntry(
 
 	Raw:Value,
 ) {
+
 	if Hosted::Platform::Is_Windows::Const {
 		Environment.retain(|Existing, _| !Existing.eq_ignore_ascii_case(&Key));
 	}
 
 	Environment.insert(
 		Key,
+
 		match Raw {
 			Value::String(Text) => Value::String(Text),
 
@@ -233,10 +243,15 @@ mod NormalizeCreateArgumentsTests {
 	fn NormalizeCreateArgumentsCollapsesCaseVariantEnvironmentKeysOnWindows() {
 		let mut Arguments = vec![
 			json!({ "shellPath": "powershell.exe" }),
+
 			json!(""),
+
 			json!(80),
+
 			json!(24),
+
 			json!(1),
+
 			json!({
 				"PATH": "C:\\Windows\\System32;C:\\Windows;C:\\Windows\\System32\\Wbem",
 				"Path": "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0;C:\\Windows\\System32",
@@ -258,6 +273,7 @@ mod NormalizeCreateArgumentsTests {
 
 			assert_eq!(
 				Environment.get("TERM_PROGRAM").and_then(Value::as_str),
+
 				Some("vscode")
 			);
 		} else {
@@ -269,16 +285,22 @@ mod NormalizeCreateArgumentsTests {
 
 	#[test]
 	fn NormalizeCreateArgumentsAppliesLaunchEnvironmentCaseInsensitivelyOnWindows()
+
 	 {
 		let mut Arguments = vec![
 			json!({
 				"shellPath": "powershell.exe",
 				"env": { "PATH": "C:\\override" }
 			}),
+
 			json!(""),
+
 			json!(80),
+
 			json!(24),
+
 			json!(1),
+
 			json!({ "Path": "C:\\inherited" }),
 		];
 
@@ -294,6 +316,7 @@ mod NormalizeCreateArgumentsTests {
 
 			assert_eq!(
 				Environment.get("PATH").and_then(Value::as_str),
+
 				Some("C:\\override")
 			);
 
@@ -307,12 +330,19 @@ mod NormalizeCreateArgumentsTests {
 	fn NormalizeCreateArgumentsPropagatesWorkbenchShellIntegrationOptions() {
 		let mut Arguments = vec![
 			json!({ "shellPath": "powershell.exe" }),
+
 			json!(""),
+
 			json!(80),
+
 			json!(24),
+
 			json!(1),
+
 			json!({}),
+
 			json!({}),
+
 			json!({
 				"shellIntegration": {
 					"enabled": false,
@@ -329,6 +359,7 @@ mod NormalizeCreateArgumentsTests {
 
 		assert_eq!(
 			Options.get("shellIntegrationNonce").and_then(Value::as_str),
+
 			Some("nonce-from-workbench")
 		);
 
@@ -336,11 +367,13 @@ mod NormalizeCreateArgumentsTests {
 			Options
 				.get("shellIntegrationEnabled")
 				.and_then(Value::as_bool),
+
 			Some(false)
 		);
 
 		assert_eq!(
 			Options.get("waitForStart").and_then(Value::as_bool),
+
 			Some(true)
 		);
 	}
@@ -349,12 +382,19 @@ mod NormalizeCreateArgumentsTests {
 	fn NormalizeCreateArgumentsSkipsEmptyWorkbenchNonce() {
 		let mut Arguments = vec![
 			json!({ "shellPath": "bash" }),
+
 			json!(""),
+
 			json!(80),
+
 			json!(24),
+
 			json!(1),
+
 			json!({}),
+
 			json!({}),
+
 			json!({ "shellIntegration": { "nonce": "" } }),
 		];
 

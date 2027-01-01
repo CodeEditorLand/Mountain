@@ -4,5 +4,6 @@ use crate::Hosted::Platform::Process::Supervisor;
 
 /// Stops the Grove process supervisor.
 pub async fn Fn() {
+
     Supervisor::Stop("grove").await;
 }

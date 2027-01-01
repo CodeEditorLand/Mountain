@@ -21,14 +21,22 @@
 /// Walking up to the nearest project root gives extensions a workspace folder
 /// they can actually scan.
 pub(super) fn Fn(Start:&Path) -> PathBuf {
+
 	const Markers:&[&str] = &[
 		"Cargo.toml",
+
 		"package.json",
+
 		".git",
+
 		"pyproject.toml",
+
 		"go.mod",
+
 		"pnpm-workspace.yaml",
+
 		"deno.json",
+
 		"deno.jsonc",
 	];
 

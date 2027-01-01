@@ -8,6 +8,7 @@
 /// `Append` 2, `Prepend` 3). Empty collections are omitted so the extension
 /// host is not seeded with no-op entries.
 pub fn Fn() -> Value {
+
 	let Snapshot:Vec<(String, ExtensionCollection)> =
 		Get().range_cloned::<String, _>(..).collect();
 

@@ -3,6 +3,7 @@
 /// One named value in a record literal.
 #[derive(Deserialize)]
 pub(crate) struct ExpressionRecordField {
+
 	/// The key, in upstream spelling.
 	pub(crate) Name:String,
 

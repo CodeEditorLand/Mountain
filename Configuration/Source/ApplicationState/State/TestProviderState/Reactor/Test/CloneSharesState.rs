@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -16,12 +17,14 @@ fn Fn() {
 
 		assert!(
 			Arc::ptr_eq(&Original.Snapshot(), &Clone.Snapshot()),
+
 			"clones must observe the same latest snapshot"
 		);
 
 		Original
 			.InsertController(
 				"c1".to_string(),
+
 				Controller("c1", "Controller One", Some("cocoon-main")),
 			)
 			.await;

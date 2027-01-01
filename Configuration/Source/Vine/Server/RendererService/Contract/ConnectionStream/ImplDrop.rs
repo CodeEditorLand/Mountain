@@ -10,6 +10,7 @@
 //! - Runs synchronously on drop; closing is idempotent.
 
 impl Drop for ContractConnectionStream {
+
 	fn drop(&mut self) { self.Service.Close_Connection(self.ChannelID); }
 }
 

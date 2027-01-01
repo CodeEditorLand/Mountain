@@ -9,6 +9,7 @@ pub(crate) fn Fn(
 
 	RPCChange:&[RPCModelContentChangeDTO],
 ) -> Vec<String> {
+
 	let mut Result = Lines.to_vec();
 
 	let mut ByLine:BBTreeMap<usize, Vec<&RPCModelContentChangeDTO>> =
@@ -31,11 +32,15 @@ pub(crate) fn Fn(
 			if Start > End || End > Line.len() {
 				dev_log!(
 					"model",
+
 					"error: invalid line-local range on line {}: start ({}) > \
 					 end ({}) or beyond line length {}",
 					LineNumber,
+
 					Start,
+
 					End,
+
 					Line.len()
 				);
 
@@ -50,9 +55,13 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use url::Url;
 
 use crate::{

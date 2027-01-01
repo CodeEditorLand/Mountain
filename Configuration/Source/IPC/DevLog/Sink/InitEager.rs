@@ -18,6 +18,7 @@
 
 /// Initialise the dev-log file sink eagerly; errors are ignored.
 pub fn Fn() {
+
 	let _ = WriteToFile::InitFileSink::Fn();
 
 	::Hosted::Diagnostic::Log::Set_Sink(Some(Legacy_Sink));
@@ -25,6 +26,7 @@ pub fn Fn() {
 
 /// Forward a structured diagnostic record to the legacy `dev_log!` output.
 fn Legacy_Sink(Record:&::Hosted::Diagnostic::Record) {
+
 	let Some(Tag) = ::Hosted::Diagnostic::Log::Legacy_Tag(Record.Code) else {
 		return;
 	};

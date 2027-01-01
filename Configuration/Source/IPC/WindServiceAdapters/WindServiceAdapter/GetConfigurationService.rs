@@ -1,4 +1,5 @@
 impl WindServiceAdaptersWindServiceAdapter {
+
 	/// Builds the Wind configuration service from the runtime's configuration
 	/// provider.
 	///
@@ -8,6 +9,7 @@ impl WindServiceAdaptersWindServiceAdapter {
 	) -> Result<WindConfigurationService, String> {
 		dev_log!(
 			"ipc",
+
 			"[WindServiceAdapters] Getting Wind configuration service"
 		);
 

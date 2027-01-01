@@ -24,6 +24,7 @@
 /// Typed body of one fallback or degradation notice.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NoticeFields {
+
 	/// Feature or capability id that fell back or degraded.
 	pub Feature:&'static str,
 
@@ -58,10 +59,12 @@ pub fn New(
 
 	Reason:&'static str,
 ) -> Notice {
+
 	let Sequence = Next_Identity.fetch_add(1, Ordering::Relaxed);
 
 	Notice::From_Body(
 		format!("FallbackNotice:{Feature}:{Sequence}"),
+
 		NoticeFields { Feature, Declared, Runtime, Reason },
 	)
 }
@@ -72,6 +75,7 @@ static Ledger_State:LazyLock<Mutex<VecDeque<Notice>>> =
 /// Records one fallback/degradation notice in the bounded ledger and emits
 /// the structured OTel counter and span.
 pub fn Record(Notice:&Notice) {
+
 	{
 		let mut Guard =
 			Ledger_State.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
@@ -96,11 +100,13 @@ pub fn Observe(
 
 	Reason:&'static str,
 ) {
+
 	Record(&New(Feature, Declared, Runtime, Reason));
 }
 
 /// Returns the bounded ledger, oldest first.
 pub fn Ledger() -> Vec<Notice> {
+
 	Ledger_State
 		.lock()
 		.unwrap_or_else(Hosted::Poison::Recover::Fn)
@@ -112,24 +118,32 @@ pub fn Ledger() -> Vec<Notice> {
 /// Emits the structured OTel counter and span for one notice.
 #[cfg(all(feature = "Telemetry", debug_assertions))]
 fn Emit(Notice:&Notice) {
+
 	let Body = &Notice.Body;
 
 	let Attributes = [
 		("feature", Body.Feature),
+
 		("declared", Body.Declared.Key()),
+
 		("runtime", Body.Runtime.Key()),
+
 		("reason", Body.Reason),
 	];
 
 	crate::Diagnostics::Emit::EmitMetric::Fn(
 		"mountain.feature.fallback",
+
 		1,
+
 		1.0,
+
 		&Attributes,
 	);
 
 	crate::Diagnostics::Emit::EmitEvent::Fn(
 		"mountain:feature:fallback",
+
 		&Attributes,
 	);
 }

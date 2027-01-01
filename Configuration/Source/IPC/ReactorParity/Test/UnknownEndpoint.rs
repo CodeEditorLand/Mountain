@@ -6,6 +6,7 @@ use super::super::{Cases, Catalog::Catalog};
 
 #[test]
 fn Fn() {
+
 	let Catalog = Catalog::Current();
 
 	let Available = Catalog::available();

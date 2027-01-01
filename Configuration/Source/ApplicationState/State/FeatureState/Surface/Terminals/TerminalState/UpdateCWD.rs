@@ -2,6 +2,7 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
+
 	/// Sets an existing terminal's current working directory through the
 	/// registry reactor.
 	///

@@ -3,9 +3,12 @@
 /// Proves a missing expected gap shape fails and is named.
 #[test]
 fn Fn() {
+
 	let Dispatch = [Dispatch_Fn(
 		"ExtHostRPC/MainThreadAlphaShape/$a",
+
 		"MainThreadAlphaShape",
+
 		"$a",
 	)];
 
@@ -22,6 +25,7 @@ fn Fn() {
 
 	let Summary = Evaluate(
 		&Input,
+
 		&Fixture_Lookup {
 			Resolve_Dispatch:true,
 			Resolve_Gap:true,
@@ -39,6 +43,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	Generated::{
 		RPC::{Dispatch as Dispatch_Row, Gap},

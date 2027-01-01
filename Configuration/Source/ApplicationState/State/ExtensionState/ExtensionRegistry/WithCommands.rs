@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::WithCommands: WithCommands
 
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Executes a closure with access to the command registry.
 	///
 	/// Synchronous in both modes. Default mode passes the shared map; reactor
@@ -27,7 +28,9 @@ use std::{path::PathBuf, sync::{
 	}};
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
+
 use tauri::Wry;
 
 use crate::{

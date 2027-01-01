@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Get: Get
 
 impl TerminalsTerminalState {
+
 	/// Gets a terminal by its ID.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Get(&self, id:u64) -> Option<TerminalStateDTO> {

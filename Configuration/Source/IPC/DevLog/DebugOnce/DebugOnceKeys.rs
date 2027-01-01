@@ -1,6 +1,8 @@
 /// Lazily initialise and borrow the emitted-key set.
 pub(in crate::IPC::DevLog::Support::DebugOnce) fn Fn()
+
 -> &'static Mutex<BBTreeSet<String>> {
+
 	DebugOnceCache.get_or_init(|| Mutex::new(BBTreeSet::new()))
 }
 

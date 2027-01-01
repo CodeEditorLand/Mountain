@@ -1,6 +1,7 @@
 /// What `Begin` wants the caller to do next.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ServerBegin {
+
 	/// Reply to the renderer with these exact frame bytes.
 	Reply(Vec<u8>),
 
@@ -28,6 +29,7 @@ pub enum ServerBegin {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::Value;
 
 use crate::IPC::ChannelServer::{

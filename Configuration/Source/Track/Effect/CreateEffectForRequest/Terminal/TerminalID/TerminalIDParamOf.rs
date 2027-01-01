@@ -12,10 +12,12 @@
 /// Reads the terminal id from a named `terminalId`/`id`/`handle` field or
 /// positional index `0`.
 pub(crate) fn Fn(Parameters:&Value) -> u64 {
+
 	if let Some(Raw) = Parameters
 		.get("terminalId")
 		.or_else(|| Parameters.get("id"))
 		.or_else(|| Parameters.get("handle"))
+
 	{
 		if let Some(ID) = TerminalIDOf(Raw) {
 			return ID;

@@ -3,6 +3,7 @@
 /// Heartbeat age, state timer and uptime follow the injected clock.
 #[test]
 fn heartbeat_and_uptime_follow_the_injected_clock() {
+
 	let Clock = Arc::new(Manual_Clock::New(0));
 
 	let mut Service = ServiceInfoServiceInfo::With_Clock("svc", "1.0", Clock.clone());
@@ -29,4 +30,5 @@ use std::{sync::Arc, time::Duration};
 use Hosted::Time::Manual_Clock;
 
 use super::ServiceInfoServiceInfo;
+
 use crate::IPC::Common::ServiceInfo::ServiceState;

@@ -17,6 +17,7 @@
 /// optional description.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CommandsCommandRow {
+
 	/// Command identifier.
 	pub id:String,
 

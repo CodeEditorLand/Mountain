@@ -19,6 +19,7 @@
 /// Does not currently return `Err`.
 #[tauri::command]
 pub async fn process_get_platform() -> Result<String, String> {
+
 	Ok(match Hosted::Platform::OS::Const {
 		"macos" => "darwin",
 		"windows" => "win32",

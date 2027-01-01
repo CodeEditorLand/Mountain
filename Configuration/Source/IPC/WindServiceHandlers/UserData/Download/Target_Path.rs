@@ -3,6 +3,7 @@
 /// Returns the destination path from a string, `file:` URI or `{ path }`
 /// object.
 pub(super) fn Fn(Value:&Value) -> Option<std::path::PathBuf> {
+
 	let Raw = match Value {
 		Value::String(Text) => Text.clone(),
 

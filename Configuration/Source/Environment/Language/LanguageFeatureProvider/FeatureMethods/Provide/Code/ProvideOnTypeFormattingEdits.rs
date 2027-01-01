@@ -42,14 +42,21 @@ pub(crate) async fn Fn(
 
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
+
 	let Some(response) = super::super::super::Forward::Request::Fn(
 		Environment,
+
 		ProviderType::DTOProviderType::OnTypeFormatting,
+
 		&document_uri,
+
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 			super::super::super::Wire::Position::Fn(&position_dto),
+
 			json!(character),
+
 			options_dto,
 		],
 	)
@@ -73,5 +80,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType, TextEdit},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;

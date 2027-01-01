@@ -3,17 +3,20 @@
 /// `ParsePayload` extracts the three wire fields and defaults missing ones.
 #[test]
 fn parses_environment_collection_payload() {
+
 	assert_eq!(
 		ParsePayload(&json!({
 			"extensionId": "pub.ext",
 			"variable": "PATH",
 			"value": "/bin"
 		})),
+
 		("pub.ext".to_string(), "PATH".to_string(), "/bin".to_string())
 	);
 
 	assert_eq!(
 		ParsePayload(&json!({})),
+
 		(String::new(), String::new(), String::new())
 	);
 }
@@ -22,6 +25,7 @@ fn parses_environment_collection_payload() {
 /// keeps the numeric mutator kinds.
 #[test]
 fn applies_mutations_and_serializes_numeric_kinds() {
+
 	let Ext = "landtest.envcollection.mutations";
 
 	Replace(Ext, "REPLACED".to_string(), "new".to_string());
@@ -42,11 +46,13 @@ fn applies_mutations_and_serializes_numeric_kinds() {
 
 	assert_eq!(
 		Environment.get("APPENDED").map(String::as_str),
+
 		Some("base-tail")
 	);
 
 	assert_eq!(
 		Environment.get("PREPENDED").map(String::as_str),
+
 		Some("head-base")
 	);
 
@@ -86,6 +92,7 @@ fn applies_mutations_and_serializes_numeric_kinds() {
 use std::sync::OnceLock;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Value, json};
 
 use super::{

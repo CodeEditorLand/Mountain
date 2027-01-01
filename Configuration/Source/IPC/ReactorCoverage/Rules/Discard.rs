@@ -26,6 +26,7 @@ use Reactor::Coverage::{Decision, Flags, Rule};
 
 /// Build the explicit discard rules.
 pub fn Fn() -> Vec<Rule> {
+
 	let mut rules = Vec::new();
 
 	let mut seen:Vec<&'static str> = Vec::new();
@@ -47,7 +48,9 @@ pub fn Fn() -> Vec<Rule> {
 			true => {
 				rules.push(Rule::prefix(
 					prefix,
+
 					Decision::DiscardAck,
+
 					"Common Route::Swallow Discard row",
 				));
 			},
@@ -55,7 +58,9 @@ pub fn Fn() -> Vec<Rule> {
 			false => {
 				rules.push(Rule::exact(
 					channel,
+
 					Decision::DiscardAck,
+
 					"Common Route::Swallow Discard row",
 				));
 			},
@@ -85,7 +90,9 @@ pub fn Fn() -> Vec<Rule> {
 		rules.push(
 			Rule::namespace(
 				namespace,
+
 				Decision::DiscardAck,
+
 				"Generated telemetry namespace: fire-and-forget notification events",
 			)
 			.requiring(Flags::NOTIFICATION),
@@ -97,7 +104,9 @@ pub fn Fn() -> Vec<Rule> {
 	rules.push(
 		Rule::namespace(
 			"logger",
+
 			Decision::DiscardAck,
+
 			"Logger event methods are fire-and-forget notifications",
 		)
 		.requiring(Flags::NOTIFICATION),

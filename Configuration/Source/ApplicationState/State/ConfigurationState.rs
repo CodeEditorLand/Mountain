@@ -149,6 +149,7 @@
 /// Configuration and storage state.
 #[derive(Clone)]
 pub struct StateConfigurationState {
+
 	/// Merged global configuration from all sources.
 	///
 	/// Default mode: shared locked tree. `ReactorConfiguration`: handle to
@@ -343,6 +344,7 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorMementos"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

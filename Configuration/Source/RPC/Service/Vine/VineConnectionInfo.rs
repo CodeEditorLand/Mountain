@@ -15,6 +15,7 @@
 /// endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VineVineConnectionInfo {
+
 	/// Name of the remote gRPC service.
 	pub service_name:String,
 

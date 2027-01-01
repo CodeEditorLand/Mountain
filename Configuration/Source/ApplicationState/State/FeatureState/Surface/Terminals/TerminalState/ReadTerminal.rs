@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ReadTerminal: ReadTerminal
 
 impl TerminalsTerminalState {
+
 	/// Runs `Access` with the stored terminal for `id`, returning `None` when
 	/// the id is absent.
 	///

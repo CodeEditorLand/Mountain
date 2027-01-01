@@ -17,6 +17,7 @@
 pub struct SessionChannel(pub Option<tokio::sync::mpsc::UnboundedSender<Vec<u8>>>);
 
 impl SessionChannel {
+
 	/// Wraps an optional adapter stdin sender.
 	pub fn From_Option(Sender:Option<tokio::sync::mpsc::UnboundedSender<Vec<u8>>>) -> Self {
 		Self(Sender)
@@ -32,6 +33,7 @@ impl SessionChannel {
 }
 
 impl std::fmt::Debug for SessionChannel {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter.write_str(match self.0.is_some() {
 			true => "SessionChannel(open)",
@@ -42,6 +44,7 @@ impl std::fmt::Debug for SessionChannel {
 }
 
 impl PartialEq for SessionChannel {
+
 	fn eq(&self, Other:&Self) -> bool {
 		match (&self.0, &Other.0) {
 			(None, None) => true,
@@ -58,6 +61,7 @@ impl Eq for SessionChannel {}
 /// Typed body of one active debug session row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SessionEntryFields {
+
 	/// Session ID assigned at `StartDebugging` time.
 	pub SessionID:String,
 
@@ -100,6 +104,7 @@ pub fn New(
 
 	ChildPID:Option<u32>,
 ) -> DebugDebugSessionEntry {
+
 	DebugDebugSessionEntry::From_Body(
 		format!("DebugSessionEntry:{SessionID}"),
 

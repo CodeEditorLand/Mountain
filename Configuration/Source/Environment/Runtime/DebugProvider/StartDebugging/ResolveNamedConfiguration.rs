@@ -9,6 +9,7 @@ pub(crate) fn Fn(
 
 	Configuration:Value,
 ) -> Value {
+
 	if Configuration.get("type").and_then(Value::as_str).is_some() {
 		return Configuration;
 	}
@@ -29,6 +30,7 @@ pub(crate) fn Fn(
 	{
 		for (_, Cached) in
 			Debug.ProvidedConfigurations.range_cloned::<String, _>(..)
+
 		{
 			match Cached {
 				Value::Array(Items) => Candidates.extend(Items),
@@ -41,6 +43,7 @@ pub(crate) fn Fn(
 
 		for (_, Cached) in
 			Debug.ResolvedConfigurations.range_cloned::<String, _>(..)
+
 		{
 			if let Value::Object(_) = Cached {
 				Candidates.push(Cached);
@@ -69,6 +72,7 @@ pub(crate) fn Fn(
 
 	if let Some(Found) = Candidates.into_iter().find(|Candidate| {
 		Candidate.get("name").and_then(Value::as_str) == Some(Name)
+
 			&& Candidate.get("type").and_then(Value::as_str).is_some()
 	}) {
 		return Found;
@@ -82,17 +86,21 @@ pub(crate) fn Fn(
 				) {
 					if let Ok(Parsed) =
 						serde_json::from_str::<Value>(&StripJSONC::Fn(&Text))
+
 					{
 						if let Some(Items) = Parsed
 							.get("configurations")
 							.and_then(Value::as_array)
+
 						{
 							if let Some(Found) =
 								Items.iter().find(|Candidate| {
 									Candidate
 										.get("name")
 										.and_then(Value::as_str)
+
 										== Some(Name)
+
 										&& Candidate
 											.get("type")
 											.and_then(Value::as_str)
@@ -118,9 +126,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
 use super::StripJSONC;

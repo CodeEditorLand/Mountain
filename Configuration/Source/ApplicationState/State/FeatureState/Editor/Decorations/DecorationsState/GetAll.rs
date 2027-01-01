@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::GetAll: GetAll
 
 impl DecorationsDecorationsState {
+
 	/// Return all stored decorations as a cloned map.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn GetAll(&self) -> BBTreeMap<String, Value> {

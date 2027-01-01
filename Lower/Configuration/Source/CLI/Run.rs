@@ -28,11 +28,14 @@
 ///
 /// Returns a message when the verb is absent or the observation fails.
 pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<(), String> {
+
 	match Verb {
 		Some(CLIVerbEnum::Observe { MountainRoot, Out, EditorRoot }) => {
 			crate::CLI::RunObserve::Fn(
 				&MountainRoot,
+
 				&Out,
+
 				EditorRoot.as_deref(),
 			)
 		},

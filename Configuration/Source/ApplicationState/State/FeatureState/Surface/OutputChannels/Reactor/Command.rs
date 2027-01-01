@@ -6,6 +6,7 @@ use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputC
 
 /// Typed commands accepted by the output channels reactor.
 pub enum Command {
+
 	/// Inserts or replaces a channel row and publishes a new snapshot.
 	AddOrUpdate {
 		/// Channel id.

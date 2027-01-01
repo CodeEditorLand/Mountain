@@ -7,6 +7,7 @@
 /// emission, so an unknown event is refused.
 #[macro_export]
 macro_rules! otel_event {
+
 	($Name:expr, $Attrs:expr) => {{
 		#[cfg(all(feature = "Telemetry", debug_assertions))]
 		{

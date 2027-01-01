@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let (Declared, Default) = Features();
 
 	let Counts = Cfg_Features();
@@ -9,19 +10,25 @@ fn Fn() {
 	for Feature in ROUTE_FEATURES {
 		assert!(
 			Declared.contains(*Feature),
+
 			"route feature {} is not declared",
+
 			Feature
 		);
 
 		assert!(
 			!Default.contains(*Feature),
+
 			"route feature {} is emitted by the build script, not `default`",
+
 			Feature
 		);
 
 		assert!(
 			Counts.get(*Feature).copied().unwrap_or(0) > 0,
+
 			"route feature {} gates no cfg site",
+
 			Feature
 		);
 	}
@@ -34,6 +41,7 @@ fn Fn() {
 
 	assert!(
 		Build.contains("Common::Domain::Route::Gate::Features_Of_Preset"),
+
 		"the build script must emit the Route* cfg features through the one route gate owner"
 	);
 
@@ -46,6 +54,7 @@ fn Fn() {
 	for Feature in ROUTE_FEATURES {
 		assert!(
 			Gate.contains(&format!("\"{Feature}\"")),
+
 			"the route gate owner must know the route feature {Feature}"
 		);
 	}

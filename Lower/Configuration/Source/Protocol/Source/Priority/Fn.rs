@@ -2,11 +2,14 @@
 
 /// The explicit lane assignments, in source order.
 pub fn Fn(Root:&Path) -> Result<Vec<SourcePriorityRow>, Vec<String>> {
+
 	let Parsed = crate::Track::Syntax::Read::Fn(&Root.join(SOURCE))?;
 
 	let Function = M!(Take_Some_Or(
 		crate::Track::Syntax::Function::Fn(&Parsed, "Fn"),
+
 		Each,
+
 		{
 			return Err(vec![format!("`{SOURCE}` has no `Fn`")]);
 		}
@@ -82,4 +85,5 @@ pub fn Fn(Root:&Path) -> Result<Vec<SourcePriorityRow>, Vec<String>> {
 use std::path::Path;
 
 use super::{Source::Const as SOURCE, Struct::SourcePriorityRow};
+
 use crate::Track::Syntax::Patterns;

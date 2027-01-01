@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::ZoomIn: ZoomIn
 
 impl SurfaceWindowStateDTORowType {
+
 	/// Increases the zoom level by a step.
 	///
 	/// # Errors

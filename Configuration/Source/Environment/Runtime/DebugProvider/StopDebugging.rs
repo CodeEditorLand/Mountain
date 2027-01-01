@@ -27,9 +27,12 @@ pub(crate) async fn Fn(
 
 	SessionID:String,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] StopDebugging request for session '{}'",
+
 		SessionID
 	);
 
@@ -55,6 +58,7 @@ pub(crate) async fn Fn(
 						Ok(Body) => {
 							let Header = format!(
 								"Content-Length: {}\r\n\r\n",
+
 								Body.len()
 							);
 
@@ -88,6 +92,7 @@ pub(crate) async fn Fn(
 		.Feature
 		.Debug
 		.GetDebugAdapterHandle(&SessionID)
+
 	{
 		let TargetSidecar = SessionEntry
 			.as_ref()
@@ -96,6 +101,7 @@ pub(crate) async fn Fn(
 
 		let StopMethod = format!(
 			"{}$stopDASession",
+
 			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		);
 
@@ -106,9 +112,13 @@ pub(crate) async fn Fn(
 
 				Eliminated
 			},
+
 			&TargetSidecar,
+
 			&StopMethod,
+
 			json!([AdapterHandle]),
+
 			5000,
 		)
 		.await
@@ -118,9 +128,11 @@ pub(crate) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"exthost",
+
 					"warn: [DebugProvider] $stopDASession failed for session \
 					 '{}': {:?}",
 					SessionID,
+
 					Error
 				);
 			},
@@ -180,10 +192,13 @@ pub(crate) async fn Fn(
 	}
 	.SendNotificationToSideCar(
 		TerminationSidecar,
+
 		format!(
 			"{}$acceptDebugSessionTerminated",
+
 			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		),
+
 		json!([TerminationDTO]),
 	)
 	.await
@@ -191,9 +206,11 @@ pub(crate) async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"exthost",
+
 				"warn: [DebugProvider] StopDebugging notification failed for \
 				 '{}': {:?}",
 				SessionID,
+
 				error
 			);
 		},
@@ -205,13 +222,16 @@ pub(crate) async fn Fn(
 	// `emit` path and a failed emit is logged rather than silently discarded.
 	if let Err(Error) = Environment.ApplicationHandle.emit(
 		"sky://debug/sessionEnd",
+
 		json!({ "sessionId": SessionID.clone() }),
 	) {
 		dev_log!(
 			"exthost",
+
 			"warn: [DebugProvider] sky://debug/sessionEnd emit failed for \
 			 '{}': {}",
 			SessionID,
+
 			Error
 		);
 	}
@@ -227,7 +247,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use serde_json::json;
+
 use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

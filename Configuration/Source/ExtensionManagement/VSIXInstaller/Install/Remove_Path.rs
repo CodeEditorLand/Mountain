@@ -8,6 +8,7 @@
 /// must not assume `remove_dir_all` applies. Best effort: a missing path is a
 /// no-op and a removal failure is logged, never propagated to the caller.
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(Path:&Path) {
+
 	if !Path.exists() {
 		return;
 	}
@@ -19,8 +20,11 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(Path:&Path) {
 	} {
 		dev_log!(
 			"extensions",
+
 			"warn: [VSIXInstaller] could not remove {}: {}",
+
 			Path.display(),
+
 			Error
 		);
 	}

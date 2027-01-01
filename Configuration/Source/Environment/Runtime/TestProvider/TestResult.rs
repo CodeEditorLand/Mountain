@@ -16,6 +16,7 @@
 /// optional duration, and optional error details populated on failure.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TestProviderTestResultRowType {
+
 	/// Unique identifier for this test within its controller.
 	pub TestIdentifier:String,
 

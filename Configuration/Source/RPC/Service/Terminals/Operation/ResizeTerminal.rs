@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Terminals::ResizeTerminal: resize a terminal
 
 impl ServiceTerminalsRow {
+
 	/// Resizes a terminal through the attached provider.
 	///
 	/// # Errors

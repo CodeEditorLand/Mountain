@@ -31,7 +31,9 @@ pub fn Fn<T, F>(
 ) -> Result<T, Error_Common::ErrorCommon>
 where
 	F: FnOnce() -> Result<T, Error_Common::ErrorCommon> + Send + 'static,
+
 	T: Send + 'static, {
+
 	let (Sender, Receiver) = std::sync::mpsc::channel();
 
 	Hosted::Execution::Spawn::Thread("land-thread", 0, move || {
@@ -40,13 +42,19 @@ where
 
 	M!(Take_Ok_Or(
 		Receiver.recv_timeout(std::time::Duration::from_millis(TimeoutMs)),
+
 		Result,
+
 		_,
+
 		{
 			dev_log!(
 				"lifecycle",
+
 				"error: [RecoverState] Operation '{}' timed out after {}ms",
+
 				OperationName,
+
 				TimeoutMs
 			);
 

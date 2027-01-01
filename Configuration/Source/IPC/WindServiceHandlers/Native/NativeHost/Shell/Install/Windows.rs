@@ -23,6 +23,7 @@ use std::path::{Path, PathBuf};
 
 /// Per-user directory that holds the `land.cmd` shim.
 pub(super) fn Target_Dir() -> PathBuf {
+
 	if let Some(Base) = Hosted::Environment::Read::OS("LOCALAPPDATA") {
 		return PathBuf::from(Base).join("Programs").join("Land").join("bin");
 	}
@@ -41,32 +42,41 @@ pub(super) fn Target_Dir() -> PathBuf {
 
 /// Batch shim text that forwards every argument to the executable.
 pub(super) fn Cmd_Wrapper(ExePath:&str) -> String {
+
 	format!("@echo off\r\n\"{}\" %*\r\n", ExePath.replace('%', "%%"))
 }
 
 /// Appends `Directory` to the user `Path` when it is not already present.
 pub(super) fn Ensure_On_User_Path(Directory:&Path) -> Result<(), String> {
+
 	Run_PowerShell(include_str!("EnsureUserPath.ps1").trim(), Directory)
 }
 
 /// Removes `Directory` from the user `Path` when present.
 pub(super) fn Remove_From_User_Path(Directory:&Path) -> Result<(), String> {
+
 	Run_PowerShell(include_str!("RemoveUserPath.ps1").trim(), Directory)
 }
 
 fn Run_PowerShell(Script:&str, Directory:&Path) -> Result<(), String> {
+
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("powershell")
 			.With_Arguments([
 				"-NoProfile",
+
 				"-NonInteractive",
+
 				"-Command",
+
 				Script,
 			])
 			.With_Environment([(
 				"LAND_BIN",
+
 				Directory.to_string_lossy().to_string(),
 			)]),
+
 		&Hosted::Process::Cancellation::New(),
 	)
 	.map_err(|Error| {
@@ -78,7 +88,9 @@ fn Run_PowerShell(Script:&str, Directory:&Path) -> Result<(), String> {
 	} else {
 		Err(format!(
 			"installShellCommand: powershell exited {:?}: {}",
+
 			Output.ExitCode,
+
 			Output.Stderr.Text().trim()
 		))
 	}

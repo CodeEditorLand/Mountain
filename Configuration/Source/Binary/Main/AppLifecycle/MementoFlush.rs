@@ -25,6 +25,7 @@
 
 /// Registers the memento persistence hook and keeps its guard alive.
 pub fn Fn(app_state:&Arc<ApplicationState>) {
+
 	let Guard = Register(app_state);
 
 	let mut Slot = M!(Locked(Registration));
@@ -33,6 +34,7 @@ pub fn Fn(app_state:&Arc<ApplicationState>) {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Lifecycle] [MementoFlush] Registered memento persistence flush hook"
 	);
 }
@@ -40,6 +42,7 @@ pub fn Fn(app_state:&Arc<ApplicationState>) {
 /// Registers a persistence flush hook for `app_state` and returns its
 /// unregister guard. The hook holds only a `Weak<ApplicationState>`.
 pub fn Register(app_state:&Arc<ApplicationState>) -> Subscription {
+
 	let WeakState = Arc::downgrade(app_state);
 
 	app_state.Configuration.RegisterMementoFlushHook(

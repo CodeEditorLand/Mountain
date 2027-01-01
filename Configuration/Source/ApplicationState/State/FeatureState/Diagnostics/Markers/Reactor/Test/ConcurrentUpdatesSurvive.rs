@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -22,6 +23,7 @@ fn Fn() {
 				State
 					.AddOrUpdateCustomDocument(
 						format!("doc{Index}"),
+
 						CustomDocumentStateDTO {
 							URI:Url::parse(&format!("file:///doc{Index}.md"))
 								.expect("url"),
@@ -37,6 +39,7 @@ fn Fn() {
 				State
 					.AddOrUpdateStatusBarItem(
 						format!("bar{Index}"),
+
 						StatusBarDTO {
 							EntryIdentifier:format!("bar{Index}"),
 							ItemIdentifier:format!("item{Index}"),
@@ -63,13 +66,17 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetCustomDocuments().len(),
+
 			32,
+
 			"every concurrent custom document must survive"
 		);
 
 		assert_eq!(
 			State.GetStatusBarItems().len(),
+
 			32,
+
 			"every concurrent status bar item must survive"
 		);
 
@@ -79,6 +86,7 @@ fn Fn() {
 					.GetCustomDocuments()
 					.get(&format!("doc{Index}"))
 					.map(|Document| Document.ViewType.clone()),
+
 				Some(format!("view{Index}"))
 			);
 
@@ -87,6 +95,7 @@ fn Fn() {
 					.GetStatusBarItems()
 					.get(&format!("bar{Index}"))
 					.map(|Item| Item.Text.clone()),
+
 				Some(format!("text{Index}"))
 			);
 		}
@@ -95,6 +104,7 @@ fn Fn() {
 
 
 use url::Url;
+
 use Common::StatusBar::DTO::StatusBarDTORow as StatusBarDTO;
 
 use crate::ApplicationState::{

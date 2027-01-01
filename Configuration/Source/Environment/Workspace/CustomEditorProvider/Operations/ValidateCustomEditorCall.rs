@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Handle:Option<&str>,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	if ViewType.is_empty() {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
 			ArgumentName:"ViewType".to_string(),
@@ -50,15 +51,20 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Registry::IsCustomEditorProviderRegistered::Fn as IsCustomEditorProviderRegistered,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

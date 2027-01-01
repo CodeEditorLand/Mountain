@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ActiveIdentities: ActiveIdentities
 
 impl TerminalsTerminalState {
+
 	/// Returns `(id, name, pid)` for every active terminal in ascending id
 	/// order.
 	///
@@ -20,6 +21,7 @@ impl TerminalsTerminalState {
 			Rows.push((
 				*ID,
 				State.Name.clone(),
+
 				State.OSProcessIdentifier.unwrap_or(0),
 			));
 
@@ -41,6 +43,7 @@ impl TerminalsTerminalState {
 					(
 						*ID,
 						Terminal.Name.clone(),
+
 						Terminal.OSProcessIdentifier.unwrap_or(0),
 					)
 				})

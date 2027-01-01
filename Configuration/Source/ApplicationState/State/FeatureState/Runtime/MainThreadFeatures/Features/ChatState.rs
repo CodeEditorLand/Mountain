@@ -3,6 +3,7 @@
 /// Chat registries: agents, session controllers, context providers and debug
 /// plumbing.
 pub struct FeaturesChatState {
+
 	/// Agent handle -> `{ handle, extensionId, id, metadata }`.
 	pub Agents:Registry,
 

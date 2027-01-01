@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Expected = json!({
 		"args":{"path":"a.ts"},
 		"command":"workbench.action.files.save",
@@ -21,6 +22,7 @@ fn Fn() {
 			)
 			.expect("object command")
 		),
+
 		Expected
 	);
 
@@ -31,6 +33,7 @@ fn Fn() {
 			)
 			.expect("object commandID")
 		),
+
 		Expected
 	);
 
@@ -41,6 +44,7 @@ fn Fn() {
 			)
 			.expect("array")
 		),
+
 		Expected
 	);
 
@@ -52,6 +56,7 @@ fn Fn() {
 
 	assert_eq!(
 		Command_Tile::Struct::SURFACE,
+
 		"VSCodeAPI/commands/executeCommand"
 	);
 
@@ -59,6 +64,7 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Surface::Projection::Contract::Surface,

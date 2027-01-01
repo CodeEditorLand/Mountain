@@ -29,10 +29,14 @@ pub async fn Fn<S:Slice::Trait>(
 
 	Plan:&Reactor::Capability::Plan,
 ) -> Option<Result<Value, String>> {
+
 	super::TryWithContext::Fn::<S>(
 		Wire,
+
 		Arguments,
+
 		Plan,
+
 		&super::super::ExecutionContext::Struct::Detached(),
 	)
 	.await

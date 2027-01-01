@@ -10,6 +10,7 @@
 pub async fn Fn(
 	ApplicationHandle:tauri::AppHandle<Wry>,
 ) -> Result<Value, String> {
+
 	super::super::super::OpenAuxiliaryWindow::Fn::Fn(ApplicationHandle).await
 }
 

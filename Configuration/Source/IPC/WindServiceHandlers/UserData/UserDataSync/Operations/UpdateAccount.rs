@@ -2,6 +2,7 @@
 
 /// `userDataSyncAccount:updateAccount`.
 pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
+
 	let _Store = super::super::State::RequireStore::Fn("updateAccount")?;
 
 	let Account = Arguments.first().unwrap_or(&serde_json::Value::Null);

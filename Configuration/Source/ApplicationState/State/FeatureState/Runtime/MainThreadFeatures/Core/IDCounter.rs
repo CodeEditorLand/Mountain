@@ -30,6 +30,7 @@ pub type CoreIDCounterRow =
 /// callers that deliberately stay synchronous.
 #[derive(Default)]
 pub struct Legacy {
+
 	/// Current counter value.
 	Value:AtomicU64,
 }
@@ -43,4 +44,5 @@ pub mod Peek;
 use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use parking_lot::Mutex;
+
 use serde_json::{Value, json};

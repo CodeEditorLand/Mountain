@@ -79,6 +79,7 @@
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 #[derive(Clone)]
 pub struct WorkspaceStateWorkspaceStateRow {
+
 	/// Workspace record behind one mutex.
 	Inner:Arc<Mutex<Workspace::WorkspaceStateWorkspace>>,
 
@@ -93,6 +94,7 @@ pub struct WorkspaceStateWorkspaceStateRow {
 #[cfg(feature = "ReactorWorkspaceState")]
 #[derive(Clone)]
 pub struct WorkspaceStateWorkspaceStateRow {
+
 	/// Handle to the workspace-state reactor.
 	Handle:Reactor::Handle::Handle,
 }

@@ -15,6 +15,7 @@
 /// Returns `Error_Common::Enum::Unknown` when a generated default value is not
 /// valid JSON (the generated artifact should never contain one).
 pub(crate) fn Fn() -> Result<Value, Error_Common::ErrorCommon> {
+
 	static Tree:OnceLock<Result<Value, Error_Common::ErrorCommon>> = OnceLock::new();
 
 	Tree.get_or_init(Build).clone()
@@ -28,6 +29,7 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::ErrorCommon> {
 /// applied: a `[<language>]` row seeds its language block, while any other
 /// key seeds that setting's default value.
 fn Build() -> Result<Value, Error_Common::ErrorCommon> {
+
 	let mut Default_Configuration = Map::new();
 
 	for Property in crate::Generated_ConfigurationModel::PROPERTIES {
@@ -39,7 +41,9 @@ fn Build() -> Result<Value, Error_Common::ErrorCommon> {
 
 		super::super::Loading::SetDottedValue(
 			&mut Default_Configuration,
+
 			Property.Key,
+
 			Default_Value,
 		);
 	}
@@ -50,7 +54,9 @@ fn Build() -> Result<Value, Error_Common::ErrorCommon> {
 		if !super::super::Loading::IsLanguageOverrideKey(Row.Key) {
 			super::super::Loading::SetDottedValue(
 				&mut Default_Configuration,
+
 				Row.Key,
+
 				Row_Value,
 			);
 
@@ -79,7 +85,9 @@ fn Build() -> Result<Value, Error_Common::ErrorCommon> {
 			for (Dotted_Key, Entry_Value) in Row_Object {
 				super::super::Loading::SetDottedValue(
 					Block_Map,
+
 					Dotted_Key,
+
 					Entry_Value.clone(),
 				);
 			}
@@ -94,6 +102,7 @@ fn Build() -> Result<Value, Error_Common::ErrorCommon> {
 pub(crate) fn ResolveProperty(
 	Key:&str,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
+
 	let Some(Row) = super::Property::Find(Key) else {
 		return Ok(None);
 	};
@@ -107,6 +116,7 @@ pub(crate) fn ResolveProperty(
 
 /// Decodes one canonical JSON text carried by the generated model.
 pub(crate) fn Decode(Key:&str, Text:&str) -> Result<Value, Error_Common::ErrorCommon> {
+
 	serde_json::from_str(Text).map_err(|Why| {
 		Error_Common::ErrorCommon::Unknown {
 			Description:format!(
@@ -119,4 +129,5 @@ pub(crate) fn Decode(Key:&str, Text:&str) -> Result<Value, Error_Common::ErrorCo
 use std::sync::OnceLock;
 
 use Common::Error::Common as Error_Common;
+
 use serde_json::{Map, Value};

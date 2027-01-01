@@ -52,6 +52,7 @@
 #[cfg(not(feature = "ReactorLifecycle"))]
 #[derive(Clone)]
 pub struct RuntimeLifecyclePhaseRow {
+
 	/// Current lifecycle phase, starting at `Starting`.
 	CurrentPhase:Arc<Mutex<Phase::LifecyclePhasePhaseType>>,
 
@@ -66,6 +67,7 @@ pub struct RuntimeLifecyclePhaseRow {
 #[cfg(feature = "ReactorLifecycle")]
 #[derive(Clone)]
 pub struct RuntimeLifecyclePhaseRow {
+
 	/// Handle to the typed lifecycle reactor; reads borrow the latest
 	/// immutable snapshot and writes are typed commands.
 	Handle:Reactor::Handle::Handle,
@@ -92,7 +94,9 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorLifecycle"))]
 use parking_lot::Mutex;
+
 use tokio::sync::Notify;
+
 use Common::IPC::SkyEvent;
 
 use crate::{

@@ -27,6 +27,7 @@
 
 #[test]
 fn Canonical_Surface_Rows_Project_To_The_Routed_Descriptors() {
+
 	let Current = Canonical::Current();
 
 	let Canonical_IDs:BBTreeSet<String> = Generated_Transport_SurfaceDescriptor
@@ -42,6 +43,7 @@ fn Canonical_Surface_Rows_Project_To_The_Routed_Descriptors() {
 	for Key in Support::API_Keys() {
 		assert!(
 			Canonical_IDs.contains(&Key),
+
 			"typed VSCodeAPI key {Key} has no canonical VSCodeAPI SurfaceDescriptor row"
 		);
 	}
@@ -73,7 +75,9 @@ fn Canonical_Surface_Rows_Project_To_The_Routed_Descriptors() {
 		if Descriptor.signature.is_none() {
 			assert_eq!(
 				Descriptor, &Base,
+
 				"dts-only endpoint {} must be the pure canonical projection",
+
 				Base.id
 			);
 		}
@@ -82,7 +86,9 @@ fn Canonical_Surface_Rows_Project_To_The_Routed_Descriptors() {
 	for Descriptor in Current.by_mechanism(Mechanism::VSCodeAPI) {
 		assert!(
 			Canonical_IDs.contains(&Descriptor.id),
+
 			"VSCodeAPI descriptor {} has no canonical VSCodeAPI SurfaceDescriptor row",
+
 			Descriptor.id
 		);
 	}
@@ -130,6 +136,7 @@ fn Canonical_Surface_Rows_Project_To_The_Routed_Descriptors() {
 
 #[test]
 fn Enrich_Refuses_A_Typed_Key_Without_A_Canonical_Row() {
+
 	let mut Into = BBTreeMap::new();
 
 	super::super::VSCodeDts::Collect(&mut Into);
@@ -149,17 +156,20 @@ fn Enrich_Refuses_A_Typed_Key_Without_A_Canonical_Row() {
 
 	assert!(
 		Why.contains(Victim.as_str()),
+
 		"error `{Why}` must name uncovered typed key `{Victim}`"
 	);
 
 	assert!(
 		Into.get(Victim.as_str()).is_none(),
+
 		"enrichment must not insert an API-only descriptor for {Victim}"
 	);
 }
 
 #[test]
 fn Projection_Refuses_Families_Outside_The_Routing_Plane() {
+
 	let Unrelated = Generated_Transport_SurfaceDescriptor::By_Family("MainThreadProtocol");
 
 	assert!(!Unrelated.is_empty());
@@ -167,7 +177,9 @@ fn Projection_Refuses_Families_Outside_The_Routing_Plane() {
 	for Row in Unrelated {
 		assert!(
 			From_SurfaceDescriptor(&Row).is_none(),
+
 			"family {} must not enter the routing schema projection",
+
 			Row.Body.Family
 		);
 	}

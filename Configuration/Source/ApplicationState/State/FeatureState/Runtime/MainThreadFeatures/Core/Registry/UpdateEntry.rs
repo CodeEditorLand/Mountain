@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::UpdateEntry: UpdateEntry
 
 impl Legacy {
+
 	/// Applies `Change` to the object stored under `Key`, coercing a missing
 	/// or non-object entry to an empty object first; `false` when absent.
 	pub fn UpdateEntry<F>(&self, Key:&str, Change:F) -> bool

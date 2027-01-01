@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetDescription: SetDescription
 
 impl SurfaceTreeViewStateDTO {
+
 	/// Sets the description with validation.
 	///
 	/// # Errors
@@ -10,6 +11,7 @@ impl SurfaceTreeViewStateDTO {
 		if Description.len() > MaxDescriptionLength {
 			return Err(format!(
 				"Description exceeds maximum length of {} bytes",
+
 				MaxDescriptionLength
 			));
 		}

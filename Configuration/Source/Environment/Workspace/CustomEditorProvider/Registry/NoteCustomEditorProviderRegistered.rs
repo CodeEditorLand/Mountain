@@ -2,6 +2,7 @@
 
 /// Records provider registration and its options.
 pub fn Fn(ViewType:&str, Options:Value) {
+
 	WithProviderOptions(|Providers| {
 		let _ = Providers.insert(ViewType.to_string(), Options);
 	});
@@ -17,15 +18,20 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	State::WithProviderOptions::Fn as WithProviderOptions,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

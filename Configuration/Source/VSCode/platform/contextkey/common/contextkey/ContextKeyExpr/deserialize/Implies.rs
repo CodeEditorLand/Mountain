@@ -21,6 +21,7 @@
 
 /// Returns true if it is provable that `P` implies `Q`.
 pub(crate) fn Fn(P:&WhenExpression, Q:&WhenExpression) -> bool {
+
 	if matches!(P, WhenExpression::False) || matches!(Q, WhenExpression::True) {
 		return true;
 	}
@@ -63,6 +64,7 @@ pub(crate) fn Fn(P:&WhenExpression, Q:&WhenExpression) -> bool {
 /// Returns true if every element of the sorted `P` is also present in the
 /// sorted `Q`.
 fn AllElementsIncluded(P:&[WhenExpression], Q:&[WhenExpression]) -> bool {
+
 	let mut PIndex = 0usize;
 
 	let mut QIndex = 0usize;

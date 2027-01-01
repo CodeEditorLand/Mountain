@@ -12,6 +12,7 @@ use crate::ApplicationState::{
 
 /// Typed commands accepted by the webviews reactor.
 pub enum Command {
+
 	/// Inserts or replaces an active webview and publishes a new snapshot.
 	AddOrUpdate {
 		/// Panel id.

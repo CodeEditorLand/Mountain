@@ -57,20 +57,25 @@ pub const Poll_Interval:std::time::Duration = std::time::Duration::from_millis(2
 
 /// Whether one argv carries the `--Wait` spelling (`-w`/`--Wait`/`--wait`).
 pub fn Requests_Wait(Args:&[String]) -> bool {
+
 	Args.iter().any(|Arg| {
 		let Trimmed = Arg.trim();
 
 		Trimmed == "-w"
 			|| Trimmed.eq_ignore_ascii_case("--Wait")
+
 			|| Trimmed.eq_ignore_ascii_case("--wait")
+
 			|| Trimmed.eq_ignore_ascii_case("--wait=true")
 	})
 }
 
 /// Creates a random hidden marker file under the session temp directory.
 pub fn Create_Marker() -> Option<std::path::PathBuf> {
+
 	let Path = std::env::temp_dir().join(format!(
 		"land-wait-{}.marker",
+
 		Hosted::Identity::UUID::Mint()
 	));
 
@@ -80,7 +85,9 @@ pub fn Create_Marker() -> Option<std::path::PathBuf> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [SingleInstance] --Wait marker creation failed: {}",
+
 				Error
 			);
 
@@ -91,6 +98,7 @@ pub fn Create_Marker() -> Option<std::path::PathBuf> {
 
 /// Removes one marker file, best effort.
 pub fn Delete_Marker(Marker:&std::path::Path) {
+
 	match std::fs::remove_file(Marker) {
 		Ok(()) => {},
 
@@ -99,8 +107,11 @@ pub fn Delete_Marker(Marker:&std::path::Path) {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [SingleInstance] --Wait marker removal failed for {}: {}",
+
 				Marker.display(),
+
 				Error
 			);
 		},
@@ -110,6 +121,7 @@ pub fn Delete_Marker(Marker:&std::path::Path) {
 /// Blocks the launcher until `Marker` disappears or `PrimaryPort` stops
 /// listening, then returns so the launcher boots on (the caller exits 0).
 pub fn Wait(Marker:&std::path::Path, PrimaryPort:Option<u16>) {
+
 	loop {
 		if !Marker.exists() {
 			return;
@@ -120,9 +132,11 @@ pub fn Wait(Marker:&std::path::Path, PrimaryPort:Option<u16>) {
 
 			if std::net::TcpStream::connect_timeout(
 				&Addr,
+
 				std::time::Duration::from_millis(250),
 			)
 			.is_err()
+
 			{
 				// The primary is gone; stop waiting so the launcher returns.
 				return;
@@ -137,6 +151,7 @@ pub fn Wait(Marker:&std::path::Path, PrimaryPort:Option<u16>) {
 /// once the primary's main window is restored (the `whenClosedOrLoaded`
 /// equivalent).
 pub fn Track_Forwarded(Marker:std::path::PathBuf) {
+
 	match Pending.lock() {
 		Ok(mut Guard) => Guard.push(Marker),
 
@@ -149,6 +164,7 @@ pub fn Track_Forwarded(Marker:std::path::PathBuf) {
 /// Marks the primary's workbench as restored: deletes every recorded marker so
 /// the waiting launcher returns. Idempotent.
 pub fn Track_Restored() {
+
 	let Restored = crate::Binary::Host::DebugREPL::Handles::State::Fn()
 		.is_ok_and(|State| State.Feature.Lifecycle.GetPhase() >= 3);
 
@@ -169,6 +185,7 @@ pub fn Track_Restored() {
 
 /// Spawns the detached primary-side poller once.
 fn Start_Restore_Watcher() {
+
 	static Started:std::sync::atomic::AtomicBool =
 		std::sync::atomic::AtomicBool::new(false);
 

@@ -2,6 +2,7 @@
 
 /// Derive the two realisations from one Mountain root.
 pub fn Fn(Root:&Path) -> Result<Vec<Realization::DelegationRealization>, Vec<String>> {
+
 	let mut Out:Vec<Realization::DelegationRealization> = Vec::new();
 
 	for (Name, Relative) in SOURCES {
@@ -15,7 +16,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::DelegationRealization>, Vec<Str
 
 		let Link = match (
 			Names.contains("symlink_metadata"),
+
 			Names.contains("metadata"),
+
 			Names.contains("StatFile"),
 		) {
 			(true, true, _) => "FollowAndIdentifyLink",
@@ -76,4 +79,5 @@ use super::{
 	Sources::Const as SOURCES,
 	Subject::Const as SUBJECT,
 };
+
 use crate::Protocol::Delegation::Realization;

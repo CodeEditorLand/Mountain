@@ -39,10 +39,14 @@ pub fn SwitchTrayIcon(
 
 	PreserveColors:Option<bool>,
 ) {
+
 	dev_log!(
 		"window",
+
 		"[UI] [Tray] Switching icon. IsDarkMode: {}, PreserveColors: {}",
+
 		IsDarkMode,
+
 		PreserveColors.unwrap_or(false)
 	);
 
@@ -52,6 +56,7 @@ pub fn SwitchTrayIcon(
 		None => {
 			dev_log!(
 				"window",
+
 				"warn: [UI] [Tray] No embedded app icon to restore"
 			);
 
@@ -61,7 +66,9 @@ pub fn SwitchTrayIcon(
 
 	let Tinted = Tint::Optional(
 		Icon.rgba(),
+
 		IsDarkMode,
+
 		PreserveColors.unwrap_or(false),
 	);
 
@@ -78,7 +85,9 @@ pub fn SwitchTrayIcon(
 				Err(e) => {
 					dev_log!(
 						"window",
+
 						"error: [UI] [Tray] Failed to set icon: {}",
+
 						e
 					)
 				},
@@ -88,6 +97,7 @@ pub fn SwitchTrayIcon(
 		None => {
 			dev_log!(
 				"window",
+
 				"warn: [UI] [Tray] Tray with ID 'tray' not found."
 			)
 		},
@@ -99,6 +109,7 @@ pub fn SwitchTrayIcon(
 fn Source_Icon(
 	App:&AppHandle,
 ) -> Option<&'static tauri::image::Image<'static>> {
+
 	static Source:std::sync::OnceLock<tauri::image::Image<'static>> =
 		std::sync::OnceLock::new();
 
@@ -110,7 +121,9 @@ fn Source_Icon(
 
 	let _ = Source.set(tauri::image::Image::new_owned(
 		Borrowed.rgba().to_vec(),
+
 		Borrowed.width(),
+
 		Borrowed.height(),
 	));
 

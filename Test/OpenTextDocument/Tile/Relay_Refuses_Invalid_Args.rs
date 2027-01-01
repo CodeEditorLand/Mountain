@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Error = Relay("not json").expect_err("invalid args must refuse");
 
 	assert!(Error.starts_with("Invalid_Args:"), "{Error}");

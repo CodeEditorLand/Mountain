@@ -13,6 +13,7 @@ pub fn Fn<T, F:FnOnce(&mut serde_json::Map<String, Value>) -> Result<T, String>>
 
 	Apply:F,
 ) -> Result<T, String> {
+
 	let _Store = super::RequireStore::Fn(Method)?;
 
 	let Opened = super::super::StoreRecord::Open::Fn()?;
@@ -30,6 +31,7 @@ pub fn Fn<T, F:FnOnce(&mut serde_json::Map<String, Value>) -> Result<T, String>>
 		if !Parsed.contains_key("session") {
 			Parsed.insert(
 				"session".into(),
+
 				json!(super::super::StoreRoot::Fn::NewSession()),
 			);
 		}

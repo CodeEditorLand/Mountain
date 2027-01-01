@@ -18,6 +18,7 @@ use super::Unsupported;
 
 /// Builds the `UIState` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorUIState")]
 	{
 		use tokio::sync::oneshot;
@@ -26,6 +27,7 @@ pub fn Fn() -> Suite {
 			ApplicationState::State::UIState::StateUIState as UIState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		type Pending = Result<serde_json::Value, Common::Error::Common::ErrorCommon>;
@@ -38,7 +40,9 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::UIState",
+
 			Family,
+
 			vec![
 				Verify("registers-ids-and-counts", AddPending, Family, || {
 					let State = UIState::default();
@@ -69,14 +73,18 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							IDs,
+
 							vec![
 								"a".to_string(),
+
 								"b".to_string(),
+
 								"c".to_string()
 							]
 						);
 					});
 				}),
+
 				Verify("replace-drops-old-sender", AddPending, Family, || {
 					let State = UIState::default();
 
@@ -102,6 +110,7 @@ pub fn Fn() -> Suite {
 
 						assert!(
 							ReceiverB.await.is_err(),
+
 							"replaced sender must be dropped"
 						);
 
@@ -112,10 +121,14 @@ pub fn Fn() -> Suite {
 						assert_eq!(IDs, vec!["a".to_string(), "b".to_string()]);
 					});
 				}),
+
 				Verify(
 					"removes-present-and-absent",
+
 					"UIState::RemovePendingRequest",
+
 					Family,
+
 					|| {
 						let State = UIState::default();
 
@@ -155,15 +168,20 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetPendingRequests(),
+
 								vec!["b".to_string()]
 							);
 						});
 					},
 				),
+
 				Verify(
 					"clear-all-drops-every-request",
+
 					ClearAll,
+
 					Family,
+
 					|| {
 						let State = UIState::default();
 
@@ -194,10 +212,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"listing-matches-count",
+
 					"UIState::GetPendingRequests",
+
 					Family,
+
 					|| {
 						let State = UIState::default();
 
@@ -213,6 +235,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetPendingRequests().len(),
+
 								State.Count()
 							);
 

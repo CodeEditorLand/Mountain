@@ -20,6 +20,7 @@ pub fn Controller(
 
 	SideCar:Option<&str>,
 ) -> TestControllerState::TestProviderTestControllerState {
+
 	TestControllerState::TestProviderTestControllerState {
 		ControllerIdentifier:ControllerID.to_string(),
 
@@ -35,6 +36,7 @@ pub fn Controller(
 
 /// Builds a queued active-run record with no results.
 pub fn Run(RunID:&str, ControllerID:&str) -> TestRun::TestProviderTestRun {
+
 	TestRun::TestProviderTestRun {
 		RunIdentifier:RunID.to_string(),
 
@@ -54,6 +56,7 @@ pub fn ResultRecord(
 
 	Status:TestRunStatus::TestProviderTestRunStatusEnumType,
 ) -> TestResult::TestProviderTestResultRowType {
+
 	TestResult::TestProviderTestResultRowType {
 		TestIdentifier:TestID.to_string(),
 

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
+
 	/// Atomically replace the workspace folders and return the (added, removed)
 	/// delta. `added` contains every folder present in the new list but not the
 	/// old one; `removed` contains every folder present in the old list but not
@@ -41,9 +42,13 @@ impl WorkspaceStateWorkspaceStateRow {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Workspace folders updated ({} folders, +{} -{})",
+
 			guard.WorkSpaceFolders.len(),
+
 			Added.len(),
+
 			Removed.len()
 		);
 
@@ -53,6 +58,7 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
+
 	/// Atomically replace the workspace folders and return the (added, removed)
 	/// delta. `added` contains every folder present in the new list but not the
 	/// old one; `removed` contains every folder present in the old list but not
@@ -77,9 +83,13 @@ impl WorkspaceStateWorkspaceStateRow {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Workspace folders updated ({} folders, +{} -{})",
+
 			Count,
+
 			Added.len(),
+
 			Removed.len()
 		);
 

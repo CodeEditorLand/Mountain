@@ -28,10 +28,14 @@ pub async fn MountainProvideHover(
 
 	position:Value,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"[Language Feature] Providing hover for: {} at {:?}",
+
 		uri,
+
 		position
 	);
 
@@ -39,6 +43,7 @@ pub async fn MountainProvideHover(
 }
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Wry, command};
 
 use crate::{Command::LanguageFeature::Providers::Hover, dev_log};

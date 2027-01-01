@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::DisposeCustomTextEditorNavigation: leaf
 
 impl MountainEnvironment {
+
 	/// Disposes a custom text editor's navigation controller through
 	/// `$disposeCustomTextEditorNavigation`.
 	pub async fn DisposeCustomTextEditorNavigation(
@@ -22,16 +23,20 @@ impl MountainEnvironment {
 		}
 		.SendNotificationToSideCar(
 			LookupSidecarForHandle(&Handle),
+
 			format!(
 				"{}$disposeCustomTextEditorNavigation",
+
 				Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
 			),
+
 			json!([Handle]),
 		)
 		.await?;
 
 		let _ = NoteCustomEditorNavigation(
 			&Handle,
+
 			CustomEditorNavigationChange::NavigationDisposed,
 		);
 
@@ -49,9 +54,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::super::{
@@ -60,6 +69,7 @@ use super::super::super::super::{
 	State::LookupSidecarForHandle::Fn as LookupSidecarForHandle,
 	Types::CustomEditorNavigationState::Change as CustomEditorNavigationChange,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

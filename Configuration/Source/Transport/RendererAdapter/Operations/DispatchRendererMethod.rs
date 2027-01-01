@@ -28,6 +28,7 @@ pub async fn Fn(
 
 	CorrelationID:Option<String>,
 ) -> Result<Value, String> {
+
 	let Arguments:Vec<Value> = if Params.is_array() {
 		M!(serde_json::from_value(Params) |> Context("Invalid params array"))?
 	} else {

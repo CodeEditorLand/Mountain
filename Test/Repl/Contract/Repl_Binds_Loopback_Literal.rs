@@ -19,6 +19,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration/Source/Binary/Host");
 
@@ -34,23 +35,28 @@ fn Fn() {
 
 	assert!(
 		!Tree.is_empty(),
+
 		"no DebugREPL source found under {}",
+
 		Root.display()
 	);
 
 	assert!(
 		Tree.contains("127.0.0.1"),
+
 		"the DebugREPL tree must bind the loopback literal `127.0.0.1`"
 	);
 
 	assert!(
 		Tree.contains("TcpListener::bind"),
+
 		"the DebugREPL tree must contain the `TcpListener::bind` listener"
 	);
 }
 
 /// Appends every `.rs` file under `Dir` to `Out`, recursively.
 fn Collect(Dir:&std::path::Path, Out:&mut String) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};

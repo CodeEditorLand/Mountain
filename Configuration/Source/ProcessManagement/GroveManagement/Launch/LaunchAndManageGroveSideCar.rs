@@ -81,6 +81,7 @@ pub(crate) async fn Fn(
 
     Environment: std::sync::Arc<crate::Environment::MountainEnvironment::MountainEnvironment>,
 ) -> Result<(), crate::Environment::Common::Error::Common::ErrorCommon> {
+
     crate::Hosted::Platform::Process::Install_Exit_Hook();
 
     let GroveBinary = super::ResolveGroveBinary::Fn(&ApplicationHandle);
@@ -114,11 +115,13 @@ pub(crate) async fn Fn(
 
     crate::dev_log!(
         "grove",
+
         "[GroveManagement] Cleared extension file-system provider registry for fresh Grove"
     );
 
     crate::dev_log!(
         "grove",
+
         "[GroveManagement] Cleared reserved subscription registry for fresh Grove"
     );
 
@@ -130,6 +133,7 @@ pub(crate) async fn Fn(
     // Add the Grove binary path to environment
     GroveEnvironment.insert(
         "LAND_GROVE_BINARY".to_string(),
+
         GroveBinary.Path.to_string_lossy().to_string(),
     );
 
@@ -138,19 +142,31 @@ pub(crate) async fn Fn(
 
     Command.Arguments = vec![
         crate::ProcessManagement::GroveManagement::Contract::GroveHostVerb.to_string(),
+
         "--ListenAddress".to_string(),
+
         crate::ProcessManagement::GroveManagement::Contract::GroveListenAddress.to_string(),
+
         "--gRPCAddress".to_string(),
+
         format!(
             "http://127.0.0.1:{}",
+
             crate::ProcessManagement::GroveManagement::Contract::MountainGRPCPort
         ),
+
         "--Transport".to_string(),
+
         "grpc".to_string(),
+
         "--Wasi".to_string(),
+
         "--MemoryLimitMb".to_string(),
+
         "512".to_string(),
+
         "--MaxExecutionTimeMs".to_string(),
+
         "30000".to_string(),
     ];
 
@@ -166,7 +182,9 @@ pub(crate) async fn Fn(
     // Sweep stale Grove processes holding the gRPC port before spawning
     super::SweepStaleGrove::Fn(
         crate::ProcessManagement::GroveManagement::Contract::GrovegRPCPort,
+
         &GroveBinary.Path,
+
         &GroveBinary.Path,
     );
 
@@ -198,7 +216,9 @@ pub(crate) async fn Fn(
                     if Lease_Attached {
                         crate::dev_log!(
                             "grove",
+
                             "[GroveManagement] Grove PID {} is owned by the shared process lease",
+
                             PID
                         );
                     }
@@ -207,7 +227,9 @@ pub(crate) async fn Fn(
 
                     crate::dev_log!(
                         "grove",
+
                         "[GroveManagement] Grove process spawned [PID: {}]",
+
                         PID
                     );
 
@@ -217,8 +239,11 @@ pub(crate) async fn Fn(
                 Supervisor_Event::Lease_Failed { PID, Message, .. } => {
                     crate::dev_log!(
                         "grove",
+
                         "warn: [GroveManagement] failed to attach a kill-on-close lease to Grove PID {}: {}; hard kill falls back to tree termination",
+
                         PID,
+
                         Message
                     );
                 },
@@ -247,9 +272,13 @@ pub(crate) async fn Fn(
 
                     crate::dev_log!(
                         "grove",
+
                         "warn: [GroveHealth] Grove process crashed [PID: {}] [Exit Code: {}] [Uptime: {}s]",
+
                         PID,
+
                         Exit_Code,
+
                         Elapsed.as_secs()
                     );
 
@@ -261,12 +290,15 @@ pub(crate) async fn Fn(
 
                     Health.AddIssue(HealthIssue::Custom(format!(
                         "ProcessCrashed (Exit code: {})",
+
                         Exit_Code
                     )));
 
                     crate::dev_log!(
                         "grove",
+
                         "warn: [GroveHealth] Health score: {}",
+
                         Health.HealthScore
                     );
                 },
@@ -279,15 +311,20 @@ pub(crate) async fn Fn(
                     if let Err(Error) = Restart_Tx.try_send(BackoffSecs) {
                         crate::dev_log!(
                             "grove",
+
                             "warn: [GroveHealth] Failed to schedule restart: {:?}",
+
                             Error
                         );
                     }
 
                     crate::dev_log!(
                         "grove",
+
                         "[GroveHealth] Scheduling restart attempt {} in {}s",
+
                         Attempt,
+
                         BackoffSecs
                     );
                 },
@@ -299,6 +336,7 @@ pub(crate) async fn Fn(
                         Restart_Refusal::Suppressed => {
                             crate::dev_log!(
                                 "grove",
+
                                 "[GroveHealth] Restart suppressed for deliberate shutdown/close"
                             );
                         },
@@ -306,7 +344,9 @@ pub(crate) async fn Fn(
                         Restart_Refusal::Exhausted => {
                             crate::dev_log!(
                                 "grove",
+
                                 "error: [GroveHealth] Max restarts ({}) reached; not restarting",
+
                                 crate::Hosted::Platform::Process::Supervisor::Snapshot("grove")
                                     .map(|Snapshot| Snapshot.Restart_Attempts)
                                     .unwrap_or(0)
@@ -324,7 +364,9 @@ pub(crate) async fn Fn(
                 Supervisor_Event::Failed { Message, .. } => {
                     crate::dev_log!(
                         "grove",
+
                         "warn: [GroveHealth] Error checking process status: {}",
+
                         Message
                     );
 
@@ -334,6 +376,7 @@ pub(crate) async fn Fn(
 
                     Health.AddIssue(HealthIssue::Custom(format!(
                         "ProcessCheckError: {}",
+
                         Message
                     )));
                 },
@@ -373,8 +416,11 @@ pub(crate) async fn Fn(
             return Err(crate::Environment::Common::Error::Common::ErrorCommon::IPCError {
                 Description: format!(
                     "Failed to spawn Grove with binary={} (source={}): {}. Override with PICK=/absolute/path or build Grove.",
+
                     GroveBinary.Path.display(),
+
                     GroveBinary.Source.AsLabel(),
+
                     Error
                 ),
             });
@@ -387,7 +433,9 @@ pub(crate) async fn Fn(
     // gRPC handshake; the client connect runs in a detached task below.
     crate::dev_log!(
         "grove",
+
         "[GroveManagement] Grove WASM extension host shim spawned for {}; self-handshaking over gRPC",
+
         crate::Relay::Target::Const.to_string()
     );
 
@@ -401,6 +449,7 @@ pub(crate) async fn Fn(
 
         crate::dev_log!(
             "grove",
+
             "[GroveManagement] Health monitor reset to active state"
         );
     }
@@ -410,11 +459,13 @@ pub(crate) async fn Fn(
     // installed above.
     crate::Hosted::Execution::Spawn::Owned(
         crate::Hosted::Execution::Lane::ExecutionLane::Background,
+
         super::super::Health::MonitorGroveHealthTask::Fn::Fn(),
     ).expect("Hosted::Execution spawn requires a Tokio runtime");
 
     crate::dev_log!(
         "grove",
+
         "[GroveManagement] Background health monitoring started"
     );
 
@@ -422,6 +473,7 @@ pub(crate) async fn Fn(
     // This runs in a detached task so the caller and UI are non-blocking.
     let GroveAddress = format!(
         "http://127.0.0.1:{}",
+
         crate::ProcessManagement::GroveManagement::Contract::GrovegRPCPort
     );
 
@@ -432,21 +484,28 @@ pub(crate) async fn Fn(
 
     crate::Hosted::Execution::Spawn::Owned(
         crate::Hosted::Execution::Lane::ExecutionLane::Background,
+
         async move {
             match crate::Vine::Client::Connection::ConnectToSideCar::Fn(
                 "grove-main".to_string(),
+
                 GroveAddress.clone(),
             ).await {
                 Ok(()) => {
                     crate::dev_log!("grove", "[GroveManagement] Grove gRPC connection established at {}", GroveAddress);
+
                     // Push language IDs and telemetry like Cocoon does
                     LanguageEnvironment.NotifyLanguageIDs().await;
+
                     let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
                         "grove-main".to_string(),
+
                         "ExtHostTelemetry$initializeTelemetryLevel".to_string(),
+
                         TelemetryInit,
                     ).await;
                 }
+
                 Err(Error) => {
                     crate::dev_log!("grove", "warn: [GroveManagement] Grove spawned but gRPC connect failed ({}); workbench continues in degraded mode", Error);
                 }

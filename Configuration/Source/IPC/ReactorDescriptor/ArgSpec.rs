@@ -3,6 +3,7 @@
 /// One argument declared by a `CommandDescriptor`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ArgumentSpec {
+
 	/// Human-facing argument name used in missing/invalid errors.
 	pub name:&'static str,
 

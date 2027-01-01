@@ -28,6 +28,7 @@ pub(crate) async fn Fn(
 
 	SideCarIdentifier:String,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	// Validate debug type is non-empty
 	if DebugType.is_empty() {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
@@ -38,10 +39,13 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] Registering DebugConfigurationProvider for type '{}' \
 		 (handle: {}, sidecar: {})",
 		DebugType,
+
 		ProviderHandle,
+
 		SideCarIdentifier
 	);
 
@@ -53,7 +57,9 @@ pub(crate) async fn Fn(
 		.Debug
 		.RegisterDebugConfigurationProvider(
 			DebugType,
+
 			ProviderHandle,
+
 			SideCarIdentifier,
 		);
 
@@ -64,7 +70,9 @@ pub(crate) async fn Fn(
 		.Debug
 		.RegisterDebugConfigurationProvider(
 			DebugType,
+
 			ProviderHandle,
+
 			SideCarIdentifier,
 		)
 		.await;

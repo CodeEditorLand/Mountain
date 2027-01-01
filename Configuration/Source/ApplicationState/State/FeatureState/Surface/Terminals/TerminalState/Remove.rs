@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Remove: Remove
 
 impl TerminalsTerminalState {
+
 	/// Removes a terminal by its ID.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Remove(&self, id:u64) {
@@ -12,7 +13,9 @@ impl TerminalsTerminalState {
 
 		dev_log!(
 			"terminal",
+
 			"[TerminalState] Terminal removed with ID: {}",
+
 			id
 		);
 	}
@@ -30,7 +33,9 @@ impl TerminalsTerminalState {
 	pub async fn Remove(&self, id:u64) -> Option<Arc<TerminalStateDTO>> {
 		dev_log!(
 			"terminal",
+
 			"[TerminalState] Terminal removed with ID: {}",
+
 			id
 		);
 

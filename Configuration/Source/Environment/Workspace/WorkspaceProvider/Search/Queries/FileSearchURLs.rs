@@ -3,6 +3,7 @@
 /// Flattens the streamed `$handleFileMatch` batches into deduplicated file
 /// URIs.
 pub(crate) fn Fn(Batches:&[Value]) -> Vec<Url> {
+
 	let mut Seen = BBTreeSet::new();
 
 	let mut URLs = Vec::new();

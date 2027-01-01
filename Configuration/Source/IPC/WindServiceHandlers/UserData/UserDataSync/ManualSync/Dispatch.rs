@@ -6,6 +6,7 @@ pub fn Fn(
 
 	Arguments:&[serde_json::Value],
 ) -> Result<serde_json::Value, String> {
+
 	let Name = Command.trim_start_matches("userDataSync:manualSync/");
 
 	let Id = Arguments

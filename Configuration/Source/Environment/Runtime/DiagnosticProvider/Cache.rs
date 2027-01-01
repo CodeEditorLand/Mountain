@@ -33,12 +33,14 @@
 const Capacity:usize = 64;
 
 struct State {
+
 	Entries:Vec<(u64, Value)>,
 
 	Generation:u64,
 }
 
 fn Shared() -> &'static Mutex<State> {
+
 	static SharedCache:OnceLock<Mutex<State>> = OnceLock::new();
 
 	SharedCache
@@ -50,6 +52,7 @@ pub(crate) fn Generation() -> u64 { M!(Locked(Shared())).Generation }
 
 /// Returns the cached value for `Key`, if present.
 pub(crate) fn Get(Key:u64) -> Option<Value> {
+
 	M!(Locked(Shared()))
 		.Entries
 		.iter()
@@ -60,10 +63,12 @@ pub(crate) fn Get(Key:u64) -> Option<Value> {
 /// Stores `Cached` under `Key`, replacing an existing entry or evicting the
 /// oldest entry when the cache is full.
 pub(crate) fn Put(Key:u64, Cached:Value) {
+
 	let mut Guard = M!(Locked(Shared()));
 
 	if let Some(Existing) =
 		Guard.Entries.iter_mut().find(|(Stored, _)| *Stored == Key)
+
 	{
 		Existing.1 = Cached;
 
@@ -79,6 +84,7 @@ pub(crate) fn Put(Key:u64, Cached:Value) {
 
 /// Drops every cached entry and bumps the generation.
 pub(crate) fn Invalidate() {
+
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Entries.clear();
@@ -87,20 +93,24 @@ pub(crate) fn Invalidate() {
 }
 
 fn Push_U64(Material:&mut Vec<u8>, Value:u64) {
+
 	Material.extend_from_slice(&Value.to_be_bytes());
 }
 
 fn Push_Length(Material:&mut Vec<u8>, Length:usize) {
+
 	Push_U64(Material, Length as u64);
 }
 
 fn Push_Text(Material:&mut Vec<u8>, Text:&str) {
+
 	Push_Length(Material, Text.len());
 
 	Material.extend_from_slice(Text.as_bytes());
 }
 
 fn HashOptionalText(Material:&mut Vec<u8>, Raw:&Option<String>) {
+
 	match Raw {
 		Some(Text) => {
 			Material.push(1);
@@ -113,6 +123,7 @@ fn HashOptionalText(Material:&mut Vec<u8>, Raw:&Option<String>) {
 }
 
 fn HashOptionalValue(Material:&mut Vec<u8>, Raw:&Option<Value>) {
+
 	match Raw {
 		Some(Value) => {
 			Material.push(1);
@@ -125,6 +136,7 @@ fn HashOptionalValue(Material:&mut Vec<u8>, Raw:&Option<Value>) {
 }
 
 fn HashValue(Material:&mut Vec<u8>, Raw:&Value) {
+
 	match Raw {
 		Value::Null => Material.push(0),
 
@@ -177,6 +189,7 @@ fn HashValue(Material:&mut Vec<u8>, Raw:&Value) {
 }
 
 fn HashMarker(Material:&mut Vec<u8>, Marker:&MarkerDataDTO) {
+
 	Push_U64(Material, u64::from(Marker.Severity));
 
 	Push_Text(Material, &Marker.Message);
@@ -232,6 +245,7 @@ pub(crate) fn KeyOf(
 
 	Generation:u64,
 ) -> u64 {
+
 	let mut Material:Vec<u8> = Vec::new();
 
 	Push_U64(&mut Material, Generation);
@@ -272,6 +286,7 @@ pub(crate) fn KeyOf(
 use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;
+
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use bbtree::unsync::BBTreeMap;

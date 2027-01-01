@@ -14,6 +14,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let ViewID = Payload
@@ -33,23 +34,29 @@ pub async fn Fn(
 		.Feature
 		.TreeViews
 		.Contains(&ViewID)
+
 	{
 		return Err(format!(
 			"TreeView provider not found for view ID '{}'",
+
 			ViewID
 		));
 	}
 
 	let _ = Vine::Client::Connection::WaitForClientConnection::Fn(
 		"cocoon-main",
+
 		5000,
 	)
 	.await;
 
 	let Answer = Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
+
 		"ExtHostTreeViews$hasResolve".to_string(),
+
 		json!([ViewID]),
+
 		5000,
 	)
 	.await
@@ -95,6 +102,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::AppHandle;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

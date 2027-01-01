@@ -2,6 +2,7 @@
 
 /// Builds the sorted ext-host tool DTO list for the current registry.
 pub(crate) fn Fn(State:&LanguageModelState) -> Vec<Value> {
+
 	let mut Tools:Vec<Value> = State
 		.Tools
 		.Values()

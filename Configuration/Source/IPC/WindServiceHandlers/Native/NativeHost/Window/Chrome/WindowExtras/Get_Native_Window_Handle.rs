@@ -3,6 +3,7 @@
 /// `nativeHost:getNativeWindowHandle`: always returns `null`; no platform
 /// handle is exposed.
 pub fn Fn() -> Result<Value, String> {
+
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 			"NativeHost:WindowExtras",

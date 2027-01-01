@@ -2,6 +2,7 @@
 
 /// The keys a walk collects.
 pub(crate) struct EncodingFoundRow<'a> {
+
 	/// Keys collected in source order.
 	pub(crate) Keys:&'a mut Vec<String>,
 }

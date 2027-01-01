@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Caches the configurations provided for `DebugType`.
 	pub fn SetProvidedConfigurations(
 		&self,
@@ -12,6 +13,7 @@ impl DebugDebugStateRow {
 	) {
 		let _ = self.ProvidedConfigurations.insert(
 			DebugType.to_string(),
+
 			serde_json::Value::Array(Configurations),
 		);
 	}
@@ -19,6 +21,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Caches the configurations provided for `DebugType`.
 	pub async fn SetProvidedConfigurations(
 		&self,

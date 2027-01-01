@@ -4,6 +4,7 @@
 /// refused.
 #[test]
 fn Fn() {
+
 	assert!(
 		TableError(
 			"pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[(\"a\", \

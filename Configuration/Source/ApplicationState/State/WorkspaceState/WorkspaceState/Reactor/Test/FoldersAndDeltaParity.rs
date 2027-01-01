@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let State = WorkspaceState::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -36,6 +37,7 @@ fn Fn() {
 		let (Added, Removed) = State
 			.SetWorkSpaceFoldersReturnDelta(vec![
 				BReindexed.clone(),
+
 				CReindexed.clone(),
 			])
 			.await;
@@ -46,6 +48,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetWorkSpaceFolders(),
+
 			vec![BReindexed.clone(), CReindexed.clone()]
 		);
 
@@ -53,7 +56,9 @@ fn Fn() {
 		// comparison is by URI, not by name or index.
 		let BRenamed = WorkSpaceFolderStateDTO::New(
 			Url::parse("file:///work/b").expect("folder URI"),
+
 			"renamed".to_string(),
+
 			0,
 		)
 		.expect("folder DTO");
@@ -93,9 +98,12 @@ use crate::ApplicationState::{
 };
 
 fn Folder(Name:&str, Index:usize) -> WorkSpaceFolderStateDTO {
+
 	WorkSpaceFolderStateDTO::New(
 		Url::parse(&format!("file:///work/{Name}")).expect("folder URI"),
+
 		Name.to_string(),
+
 		Index,
 	)
 	.expect("folder DTO")

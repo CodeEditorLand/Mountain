@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetGlobalMementoValueWithTarget: SetGlobalMementoValueWithTarget
 
 impl StateConfigurationState {
+
 	/// Writes a global memento value and records `Target` metadata, emitting
 	/// the scoped change events with `External: false`.
 	pub async fn SetGlobalMementoValueWithTarget(
@@ -14,9 +15,13 @@ impl StateConfigurationState {
 	) {
 		self.SetMementoValue(
 			MementoScope::Global,
+
 			key,
+
 			value,
+
 			Some(target),
+
 			false,
 		)
 		.await;

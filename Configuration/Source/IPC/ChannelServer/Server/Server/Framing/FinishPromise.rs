@@ -1,4 +1,5 @@
 impl ServerServer {
+
 	/// Encodes the reply frame for a finished `Promise` request.
 	pub fn Finish_Promise(
 		&mut self,
@@ -15,11 +16,13 @@ impl ServerServer {
 			Err(Message) => {
 				Protocol::Encode::EncodePromiseError::Fn(
 					ID,
+
 					match Message.starts_with("Unknown channel") {
 						true => "Unknown channel",
 
 						false => "Error",
 					},
+
 					&Message,
 				)
 			},

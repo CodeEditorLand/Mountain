@@ -20,6 +20,7 @@ use super::{
 
 #[tokio::test]
 async fn Gap_Ring_Retains_Only_Newest_Failures() {
+
 	let transport = Arc::new(FakeTransport::new());
 
 	transport.fail_next((0..5).map(|_| FakeError::Transient("down")));
@@ -59,17 +60,20 @@ async fn Gap_Ring_Retains_Only_Newest_Failures() {
 			.iter()
 			.map(|gap| gap.method.as_str())
 			.collect::<Vec<_>>(),
+
 		vec!["fail-3", "fail-4"]
 	);
 
 	assert_eq!(
 		snapshot.last_gaps.iter().map(|gap| gap.sequence).collect::<Vec<_>>(),
+
 		vec![4, 5]
 	);
 }
 
 #[tokio::test]
 async fn Gap_Ring_Is_Shared_By_Drops_And_Failures() {
+
 	let transport = Arc::new(FakeTransport::new());
 
 	transport.fail_next([FakeError::Transient("down")]);

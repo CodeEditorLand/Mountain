@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -43,6 +44,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetDecoration("file:///alpha.rs"),
+
 			Some(Mutations[0].1.clone())
 		);
 
@@ -56,6 +58,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetDecoration("file:///beta.rs"),
+
 			Some(Mutations[1].1.clone())
 		);
 

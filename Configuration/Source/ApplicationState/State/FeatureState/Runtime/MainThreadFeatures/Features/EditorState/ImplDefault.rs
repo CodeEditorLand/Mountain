@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::ImplDefault: ImplDefault
 
 impl Default for FeaturesEditorState {
+
 	fn default() -> Self {
 		Self {
 			DecorationTypes:Registry::new(),

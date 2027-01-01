@@ -11,6 +11,7 @@
 //! `AppendOutput`).
 
 impl TerminalsTerminalState {
+
 	/// Gets a terminal's Arc<Mutex<>> by its ID for direct manipulation.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn GetArc(&self, id:u64) -> Option<Arc<Mutex<TerminalStateDTO>>> {

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Resolves the session id that owns an ext-host debug adapter handle.
 	pub fn GetDebugSessionIDByAdapterHandle(
 		&self,
@@ -12,6 +13,7 @@ impl DebugDebugStateRow {
 
 		let _ = self.DebugAdapterHandles.scan::<String, ()>(
 			..,
+
 			|SessionID, StoredHandle| {
 				if *StoredHandle == Handle {
 					Found = Some(SessionID.clone());
@@ -27,6 +29,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Resolves the session id that owns an ext-host debug adapter handle.
 	pub fn GetDebugSessionIDByAdapterHandle(
 		&self,

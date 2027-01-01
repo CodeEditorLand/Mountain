@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::json;
 
@@ -37,18 +38,23 @@ use crate::IPC::CommandDescriptor::Find;
 		] {
 			assert!(
 				Find::Fn(Unsupported).is_none(),
+
 				"{Unsupported} is not in the descriptor table"
 			);
 
 			assert_eq!(
 				Decode::Fn::Fn::<Slice::Domain>(Unsupported, &[json!("x")]),
+
 				Ok(None),
+
 				"{Unsupported} does not decode"
 			);
 
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::Domain>(Unsupported, &[json!("x")]).await,
+
 				None,
+
 				"{Unsupported} must fall through to the default dispatcher"
 			);
 		}

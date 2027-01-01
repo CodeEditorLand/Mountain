@@ -47,6 +47,7 @@
 /// the event loop with startup timing, deferred diagnostics and graceful
 /// shutdown.
 pub fn Fn() {
+
 	// Record the wall-clock start time (ms since UNIX epoch) for boot
 	// duration tracking. Stored before any other work so the measurement
 	// covers the full startup path including env loading.
@@ -92,6 +93,7 @@ pub fn Fn() {
 
 		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::StartupClaimOutcome::Secondary_Wait(
 			Port,
+
 			Markers,
 		) => {
 			for Marker in &Markers {
@@ -120,7 +122,9 @@ pub fn Fn() {
 	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
 		let Some(Prepared) = super::State::Prepare::Fn(
 			Boot.InitialFolders,
+
 			Boot.WorkSpaceConfigurationPath,
+
 			Boot.Route,
 		)
 		.await

@@ -3,6 +3,7 @@
 /// Removes a provider from a legacy notification payload object, by `handle`
 /// when present or by `scheme` otherwise.
 pub fn Fn(Params:&Value) -> Option<Registration> {
+
 	if let Some(Handle) = NumberAt(Params, "handle", 0) {
 		return UnregisterByHandle(Handle);
 	}
@@ -18,10 +19,13 @@ pub fn Fn(Params:&Value) -> Option<Registration> {
 
 
 use once_cell::sync::Lazy;
+
 use parking_lot::RwLock;
+
 use serde_json::{Value, json};
 
 use crate::dev_log;
+
 use super::{
 	super::{
 		Lookup::{

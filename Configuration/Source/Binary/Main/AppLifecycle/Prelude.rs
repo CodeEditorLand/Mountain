@@ -16,6 +16,7 @@
 
 /// Runs the setup preamble and registers the localhost URL.
 pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::RouteRecordRow) {
+
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
 

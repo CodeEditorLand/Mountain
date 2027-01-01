@@ -14,5 +14,6 @@
 
 /// Marks the current exit as deliberate so the supervisor does not respawn.
 pub async fn Fn() {
+
 	Hosted::Platform::Process::Supervisor::Suppress_Restart("cocoon");
 }

@@ -25,6 +25,7 @@
 /// The admission lane of a bounded execution task.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum ReactorLanesLaneEnum {
+
 	/// Direct user-facing work; bounded by `Capacity::Interactive` (64).
 	Interactive,
 
@@ -36,6 +37,7 @@ pub enum ReactorLanesLaneEnum {
 }
 
 impl ReactorLanesLaneEnum {
+
 	/// Fixed slot index of this lane in the registry.
 	pub const fn Index(self) -> usize {
 		match self {
@@ -63,6 +65,7 @@ impl ReactorLanesLaneEnum {
 }
 
 impl From<Echo::Task::Priority::TaskPriorityEnum> for ReactorLanesLaneEnum {
+
 	fn from(Priority:Echo::Task::Priority::TaskPriorityEnum) -> Self {
 		match Priority {
 			Echo::Task::Priority::TaskPriorityEnum::High => Self::Interactive,
@@ -75,6 +78,7 @@ impl From<Echo::Task::Priority::TaskPriorityEnum> for ReactorLanesLaneEnum {
 }
 
 impl From<Common::IPC::Channel::Priority::ChannelPriorityEnum> for ReactorLanesLaneEnum {
+
 	fn from(Priority:Common::IPC::Channel::Priority::ChannelPriorityEnum) -> Self {
 		match Priority {
 			Common::IPC::Channel::Priority::ChannelPriorityEnum::High => Self::Interactive,

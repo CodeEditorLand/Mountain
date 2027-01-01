@@ -4,12 +4,17 @@
 /// `Common::URI::Scheme::Capability::OpenExternal` policy; refuses empty,
 /// scheme-less and disallowed URIs.
 pub(super) fn Fn(URI:&str) -> Result<bool, String> {
+
 	let Scheme = URI.splitn(2, ':').next().unwrap_or("").to_lowercase();
 
 	if URI.is_empty()
+
 		|| Scheme.is_empty()
+
 		|| !URI.contains(':')
+
 		|| !Common::URI::Scheme::Capability::OpenExternal(&Scheme)
+
 	{
 		return Ok(false);
 	}

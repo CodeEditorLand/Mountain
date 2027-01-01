@@ -43,6 +43,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let HostID = ArgString(&Arguments, 0);
 
 	let mut Launched = false;
@@ -65,13 +66,17 @@ pub async fn Fn(
 
 	dev_log!(
 		"exthost",
+
 		"extensionHostStarter:start host={} launched={} pid={:?}",
+
 		match HostID.is_empty() {
 			true => "-",
 
 			false => HostID.as_str(),
 		},
+
 		Launched,
+
 		PID
 	);
 

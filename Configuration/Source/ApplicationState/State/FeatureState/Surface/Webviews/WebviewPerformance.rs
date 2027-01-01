@@ -3,6 +3,7 @@
 /// Performance and activity counters for one webview panel.
 #[derive(Clone, Debug, Default)]
 pub struct WebviewsWebviewPerformance {
+
 	/// Creation time in unix milliseconds.
 	pub CreatedAtMs:u64,
 

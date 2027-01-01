@@ -1,4 +1,5 @@
 impl WindServiceAdaptersWindConfigurationService {
+
 	/// Writes `value` for `key` to user settings with default overrides.
 	///
 	/// # Errors

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
+
 	/// Gets the workspace configuration path.
 	pub fn GetConfigurationPath(&self) -> Option<std::path::PathBuf> {
 		self.Inner.lock().WorkSpaceConfigurationPath.clone()
@@ -10,6 +11,7 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
+
 	/// Gets the workspace configuration path from the latest immutable
 	/// workspace snapshot.
 	pub fn GetConfigurationPath(&self) -> Option<std::path::PathBuf> {

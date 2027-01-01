@@ -6,6 +6,7 @@
 /// avoid relying on cross-extension ordering for the same variable
 /// (matches VS Code's documented behavior).
 pub fn Fn(Environment:&mut BBTreeMap<String, String>) {
+
 	let Snapshot:Vec<(String, ExtensionCollection)> =
 		Get().range_cloned::<String, _>(..).collect();
 
@@ -30,6 +31,7 @@ pub fn Fn(Environment:&mut BBTreeMap<String, String>) {
 use std::sync::OnceLock;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Value, json};
 
 use super::super::{

@@ -28,6 +28,7 @@ pub mod WithPriority;
 /// A standard IPC message envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MessageTypeIPCMessage {
+
 	/// Message identifier, serialized as `ID`.
 	#[serde(rename = "ID")]
 	pub ID:String,

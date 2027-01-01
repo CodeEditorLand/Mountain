@@ -25,6 +25,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Resolved:&str,
 ) -> Result<(), String> {
+
 	let Parsed = url::Url::parse(Signature_URL).map_err(|Error| {
 		format!(
 			"gallery: invalid signature archive URL for `{Identifier}`: \
@@ -65,6 +66,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	if !(Bytes.starts_with(b"PK\x03\x04")
 		|| Bytes.starts_with(b"PK\x05\x06")
 		|| Bytes.starts_with(b"PK\x07\x08"))
+
 	{
 		return Err(format!(
 			"gallery: signature archive for `{Identifier}` v{Resolved} is \
@@ -80,6 +82,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 		return Err(format!(
 			"gallery: writing signature archive {} failed: {Error}",
+
 			Archive.display()
 		));
 	}
@@ -87,6 +90,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	let Outcome =
 		crate::ExtensionManagement::VSIXInstaller::Verify::Verify_Signature_Archive::Fn(
 			VSIXPath,
+
 			&Archive,
 		);
 
@@ -101,11 +105,15 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"gallery: verified signature integrity for `{Identifier}` v{Resolved}: \
 		 signer='{}' certificateValid={} entries={} trust={:?}",
 		Report.SignerSubject,
+
 		Report.SignerCertificateValid,
+
 		Report.VerifiedEntries,
+
 		Report.Trust
 	);
 

@@ -4,6 +4,7 @@
 /// kind, mirroring the generated generated `Provide_Methods` table so the
 /// fallback stays vanilla even when the generated table is not compiled in.
 pub(crate) fn Fn(ProviderKind:ProviderType::DTOProviderType) -> Option<&'static str> {
+
 	Some(match ProviderKind {
 		ProviderType::DTOProviderType::Completion => "$provideCompletionItems",
 		ProviderType::DTOProviderType::Hover => "$provideHover",
@@ -58,8 +59,11 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use tokio::sync::watch;
+
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
 	Error::VineError::ErrorVineError as VineError,

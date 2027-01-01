@@ -70,6 +70,7 @@ pub(super) const Family:&str = "DomainCommands";
 
 /// Builds the `DomainCommands` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorDomainCommands")]
 	{
 		Active::Fn()
@@ -79,7 +80,9 @@ pub fn Fn() -> Suite {
 	{
 		super::State::Unsupported(
 			"DomainCommands::DescriptorsAndProactor",
+
 			Family,
+
 			"ReactorDomainCommands",
 		)
 	}
@@ -90,6 +93,7 @@ mod Active {
 	use std::str::FromStr;
 
 	use Common::IPC::Channel::Enum as Channel;
+
 	use Reactor::{
 		Actor::{Outbox, Proactor, ProactorHandle, spawn_proactor},
 		Capability::{
@@ -101,7 +105,9 @@ mod Active {
 		Conformance::{Check as Conformance_Check, Suite},
 		Routing::Contract,
 	};
+
 	use serde_json::{Map, Value, json};
+
 	use tokio::sync::{mpsc, oneshot};
 
 	use crate::IPC::{
@@ -227,6 +233,7 @@ mod Active {
 	) -> Option<(Vec<Value>, &'static str)> {
 		if let Some(Required) =
 			Descriptor.args.iter().find(|Spec| Spec.required)
+
 		{
 			return Some((Vec::new(), Required.name));
 		}
@@ -271,7 +278,9 @@ mod Active {
 
 		Suite::new(
 			"DomainCommands::DescriptorsAndProactor",
+
 			super::Family,
+
 			Checks,
 		)
 	}
@@ -281,13 +290,17 @@ mod Active {
 		vec![
 			Verify(
 				"metadata-complete",
+
 				Descriptors_Endpoint,
+
 				super::Family,
+
 				|| {
 					let Descriptors = All::Fn();
 
 					assert!(
 						!Descriptors.is_empty(),
+
 						"descriptor table must not be empty"
 					);
 
@@ -296,39 +309,49 @@ mod Active {
 
 						assert!(
 							!Wire.is_empty(),
+
 							"descriptor wire must not be empty"
 						);
 
 						assert!(
 							!Descriptor.capability.as_str().is_empty(),
+
 							"{Wire}: capability id must not be empty"
 						);
 
 						assert!(
 							!Descriptor.target.is_empty(),
+
 							"{Wire}: target must not be empty"
 						);
 
 						assert!(
 							!Descriptor.result_layout.is_empty(),
+
 							"{Wire}: result_layout must not be empty"
 						);
 
 						assert_eq!(
 							Descriptor.feature_gate,
+
 							Some("ReactorDomainCommands"),
+
 							"{Wire}: feature gate must name ReactorDomainCommands"
 						);
 
 						assert_eq!(
 							Descriptor.fallback,
+
 							FallbackPolicy::Legacy,
+
 							"{Wire}: fallback must be Legacy"
 						);
 
 						assert_eq!(
 							Descriptor.result,
+
 							ResultKind::ReactorDescriptorResultKind::JSON,
+
 							"{Wire}: result encoding must be JSON"
 						);
 
@@ -339,30 +362,39 @@ mod Active {
 								|| Declared == Contract::Request()
 								|| Declared == Contract::Event()
 								|| Declared == Contract::Notification(),
+
 							"{Wire}: contract {Declared:?} is not a documented routing contract"
 						);
 
 						for Spec in Descriptor.args {
 							assert!(
 								!Spec.name.is_empty(),
+
 								"{Wire}: declared argument name must not be empty"
 							);
 						}
 					}
 				},
 			),
+
 			Verify(
 				"wire-order-and-channel-lane",
+
 				Descriptors_Endpoint,
+
 				super::Family,
+
 				|| {
 					let Descriptors = All::Fn();
 
 					for Pair in Descriptors.windows(2) {
 						assert!(
 							Pair[0].wire < Pair[1].wire,
+
 							"descriptor table is not strictly ascending by wire: {} then {}",
+
 							Pair[0].wire,
+
 							Pair[1].wire
 						);
 					}
@@ -372,20 +404,26 @@ mod Active {
 
 						assert_eq!(
 							Descriptor.channel.AsStr(),
+
 							Wire,
+
 							"{Wire}: channel text must equal the wire"
 						);
 
 						assert_eq!(
 							Channel::from_str(Wire)
 								.expect("wire parses as a Common channel"),
+
 							Descriptor.channel,
+
 							"{Wire}: wire must parse to the descriptor channel"
 						);
 
 						assert_eq!(
 							Descriptor.lane,
+
 							Lane::ReactorDescriptorLaneEnum::from(Descriptor.channel.Priority()),
+
 							"{Wire}: lane must derive from the channel priority"
 						);
 
@@ -395,6 +433,7 @@ mod Active {
 
 						assert!(
 							std::ptr::eq(Found, Descriptor),
+
 							"{Wire}: Find::Fn must return the table row"
 						);
 					}
@@ -408,8 +447,11 @@ mod Active {
 		vec![
 			Verify(
 				"available-covers-descriptors",
+
 				Plan_Endpoint,
+
 				super::Family,
+
 				|| {
 					let Descriptors = All::Fn();
 
@@ -420,8 +462,11 @@ mod Active {
 					for Descriptor in Descriptors {
 						assert!(
 							Available.contains(Descriptor.capability),
+
 							"{}: Available must contain capability {}",
+
 							Descriptor.wire,
+
 							Descriptor.capability.as_str()
 						);
 
@@ -430,7 +475,9 @@ mod Active {
 
 					assert_eq!(
 						Available.len(),
+
 						Distinct.len(),
+
 						"Available must hold exactly the distinct descriptor capabilities"
 					);
 
@@ -439,15 +486,20 @@ mod Active {
 					for Pair in IDs.windows(2) {
 						assert!(
 							Pair[0] < Pair[1],
+
 							"Available capabilities must be sorted and unique"
 						);
 					}
 				},
 			),
+
 			Verify(
 				"requirements-match-descriptors",
+
 				Plan_Endpoint,
+
 				super::Family,
+
 				|| {
 					let Descriptors = All::Fn();
 
@@ -455,31 +507,42 @@ mod Active {
 
 					assert_eq!(
 						Requirements.len(),
+
 						Descriptors.len(),
+
 						"Requirements must hold one entry per descriptor row"
 					);
 
 					for (Entry, Descriptor) in
 						Requirements.iter().zip(Descriptors.iter())
+
 					{
 						assert_eq!(
 							Entry.capability, Descriptor.capability,
+
 							"{}: requirement capability",
+
 							Descriptor.wire
 						);
 
 						assert_eq!(
 							Entry.fallback, Descriptor.fallback,
+
 							"{}: requirement fallback",
+
 							Descriptor.wire
 						);
 					}
 				},
 			),
+
 			Verify(
 				"current-stable-and-native",
+
 				Plan_Endpoint,
+
 				super::Family,
+
 				|| {
 					let Descriptors = All::Fn();
 
@@ -489,11 +552,13 @@ mod Active {
 
 					assert!(
 						std::ptr::eq(First, Second),
+
 						"Plan::Current::Fn must return the same cached plan"
 					);
 
 					let Assembled = CapabilityPlan::assemble(
 						&CommandPlan::Requirements::Fn::<Slice::Domain>(),
+
 						&CommandPlan::Available::Fn::<Slice::Domain>(),
 					);
 
@@ -505,13 +570,17 @@ mod Active {
 					for Descriptor in Descriptors {
 						assert_eq!(
 							First.resolve(Descriptor.capability),
+
 							Some(Route::Native),
+
 							"{}: default plan must route natively",
+
 							Descriptor.wire
 						);
 					}
 				},
 			),
+
 			Verify("coverage-consistent", Plan_Endpoint, super::Family, || {
 				let Current = CommandPlan::Current::Fn::<Slice::Domain>();
 
@@ -521,13 +590,17 @@ mod Active {
 
 				assert_eq!(
 					Coverage.total.Value(),
+
 					Resolutions.len() as u64,
+
 					"coverage total must equal the planned resolutions"
 				);
 
 				assert_eq!(
 					Coverage.total.Value(),
+
 					Current.len() as u64,
+
 					"plan len must equal the planned resolutions"
 				);
 
@@ -553,6 +626,7 @@ mod Active {
 
 				assert_eq!(
 					Coverage.available.Value(), Native as u64,
+
 					"coverage available count"
 				);
 
@@ -560,23 +634,29 @@ mod Active {
 
 				assert_eq!(
 					Coverage.degraded.Value(), Degraded as u64,
+
 					"coverage degraded count"
 				);
 
 				assert_eq!(
 					Coverage.unavailable.Value(), Unavailable as u64,
+
 					"coverage unavailable count"
 				);
 
 				assert_eq!(
 					Coverage.missing.Value(),
+
 					Coverage.total.Value() - Coverage.available.Value(),
+
 					"coverage missing count"
 				);
 
 				assert_eq!(
 					Coverage.fallback.Value(),
+
 					Coverage.legacy.Value() + Coverage.degraded.Value(),
+
 					"coverage fallback count"
 				);
 
@@ -585,12 +665,15 @@ mod Active {
 						.missing_capabilities
 						.windows(2)
 						.all(|Pair| Pair[0] < Pair[1]),
+
 					"missing capabilities must be sorted and unique"
 				);
 
 				assert_eq!(
 					Coverage.missing.Value(), 0,
+
 					"default plan must miss no descriptor capability: {:?}",
+
 					Coverage.missing_capabilities
 				);
 
@@ -602,6 +685,7 @@ mod Active {
 
 				assert!(
 					Coverage.is_complete(),
+
 					"default plan must be complete"
 				);
 			}),
@@ -631,19 +715,24 @@ mod Active {
 
 					assert_eq!(
 						Decoded.wire(),
+
 						Wire,
+
 						"{Wire}: decoded command wire"
 					);
 
 					assert_eq!(
 						Decoded.descriptor().wire,
+
 						Wire,
+
 						"{Wire}: decoded command descriptor"
 					);
 
 					if Descriptor.args.is_empty() {
 						let Extra = Decode::Fn::Fn::<Slice::Domain>(
 							Wire,
+
 							&[json!({ "ignored":true }), json!(7)],
 						)
 						.unwrap_or_else(|Error| {
@@ -659,16 +748,22 @@ mod Active {
 
 						assert_eq!(
 							Extra.wire(),
+
 							Wire,
+
 							"{Wire}: no-argument row wire with extras"
 						);
 					}
 				}
 			}),
+
 			Verify(
 				"malformed-args-structured",
+
 				Decode_Endpoint,
+
 				super::Family,
+
 				|| {
 					for Descriptor in All::Fn() {
 						let Wire = Descriptor.wire;
@@ -681,11 +776,13 @@ mod Active {
 							Err(Error) => {
 								assert!(
 									!Error.is_empty(),
+
 									"{Wire}: decode error must not be empty"
 								);
 
 								assert!(
 									Error.contains(Name),
+
 									"{Wire}: decode error {Error:?} must name argument {Name:?}"
 								);
 							},
@@ -699,6 +796,7 @@ mod Active {
 					}
 				},
 			),
+
 			Verify("unknown-wire-none", Decode_Endpoint, super::Family, || {
 				for Wire in [
 					"file:readFile",
@@ -707,12 +805,15 @@ mod Active {
 				] {
 					assert!(
 						Find::Fn(Wire).is_none(),
+
 						"{Wire}: unknown wire must not have a descriptor"
 					);
 
 					assert_eq!(
 						Decode::Fn::Fn::<Slice::Domain>(Wire, &[json!("x")]),
+
 						Ok(None),
+
 						"{Wire}: unknown wire must decode to Ok(None)"
 					);
 				}
@@ -733,7 +834,9 @@ mod Active {
 						.map(|Descriptor| {
 							(
 								Descriptor.wire,
+
 								Valid_Args(Descriptor),
+
 								Descriptor.result_layout,
 							)
 						})
@@ -741,6 +844,7 @@ mod Active {
 
 				assert!(
 					!Cases.is_empty(),
+
 					"at least one Detached descriptor row must exist"
 				);
 
@@ -790,6 +894,7 @@ mod Active {
 									assert!(
 										Map.get(Key)
 											.is_some_and(Value::is_number),
+
 										"{Wire}: {Label} missing numeric {Key}"
 									);
 								}
@@ -797,11 +902,13 @@ mod Active {
 						} else {
 							assert_eq!(
 								Direct, WithPlan,
+
 								"{Wire}: Try must agree with TryWithPlan"
 							);
 
 							assert_eq!(
 								Direct, WithContext,
+
 								"{Wire}: TryWithContext(detached) must agree with Try"
 							);
 						}
@@ -812,6 +919,7 @@ mod Active {
 							Some(Err(Error)) => {
 								assert!(
 									!Error.is_empty(),
+
 									"{Wire}: structured error must not be empty"
 								)
 							},
@@ -826,17 +934,23 @@ mod Active {
 						if *Layout == "null" {
 							assert_eq!(
 								Direct,
+
 								Some(Ok(Value::Null)),
+
 								"{Wire}: null-layout detached row must acknowledge null"
 							);
 						}
 					}
 				});
 			}),
+
 			Verify(
 				"malformed-args-structured-error",
+
 				Detached_Endpoint,
+
 				super::Family,
+
 				|| {
 					let Cases:Vec<(&'static str, Vec<Value>, String)> =
 						All::Fn()
@@ -861,6 +975,7 @@ mod Active {
 
 									assert!(
 										Error.contains(Name),
+
 										"{Wire}: decode error {Error:?} must name argument {Name:?}"
 									);
 
@@ -881,7 +996,9 @@ mod Active {
 
 							assert_eq!(
 								Command_Dispatch::Try::Fn::<Slice::Domain>(Wire, Args).await,
+
 								Expected,
+
 								"{Wire}: malformed arguments must answer the decode error from Try"
 							);
 
@@ -890,7 +1007,9 @@ mod Active {
 									Wire, Args, Plan
 								)
 								.await,
+
 								Expected,
+
 								"{Wire}: malformed arguments must answer the decode error from TryWithPlan"
 							);
 
@@ -899,7 +1018,9 @@ mod Active {
 									Wire, Args, Plan, &Detached
 								)
 								.await,
+
 								Expected,
+
 								"{Wire}: malformed arguments must answer the decode error via TryWithContext"
 							);
 						}
@@ -914,45 +1035,59 @@ mod Active {
 		vec![
 			Verify(
 				"detached-satisfaction-matrix",
+
 				Context_Endpoint,
+
 				super::Family,
+
 				|| {
 					let Detached = ExecutionContext::Struct::Detached();
 
 					assert!(
 						Detached.RunTime().is_none(),
+
 						"detached context carries no runtime"
 					);
 
 					assert!(
 						Detached.ApplicationHandle().is_none(),
+
 						"detached context carries no application handle"
 					);
 
 					assert!(
 						Detached.Satisfies(Context::CommandDescriptorContext::Detached),
+
 						"detached satisfies detached rows"
 					);
 
 					assert!(
 						!Detached.Satisfies(Context::CommandDescriptorContext::Runtime),
+
 						"detached does not satisfy runtime rows"
 					);
 
 					assert!(
 						!Detached.Satisfies(Context::CommandDescriptorContext::RuntimeAndHandle),
+
 						"detached does not satisfy runtime-and-handle rows"
 					);
 				},
 			),
+
 			Verify(
 				"runtime-rows-fall-through",
+
 				Context_Endpoint,
+
 				super::Family,
+
 				|| {
 					let Cases:Vec<(
 						&'static str,
+
 						Vec<Value>,
+
 						Option<(Vec<Value>, &'static str)>,
 					)> = All::Fn()
 						.iter()
@@ -962,7 +1097,9 @@ mod Active {
 						.map(|Descriptor| {
 							(
 								Descriptor.wire,
+
 								Valid_Args(Descriptor),
+
 								Malformed(Descriptor),
 							)
 						})
@@ -994,7 +1131,9 @@ mod Active {
 
 							assert_eq!(
 								Command_Dispatch::Try::Fn::<Slice::Domain>(Wire, Args).await,
+
 								None,
+
 								"{Wire}: Try must fall through for a runtime row"
 							);
 
@@ -1003,7 +1142,9 @@ mod Active {
 									Wire, Args, Plan
 								)
 								.await,
+
 								None,
+
 								"{Wire}: TryWithPlan must fall through for a runtime row"
 							);
 
@@ -1012,25 +1153,34 @@ mod Active {
 									Wire, Args, Plan, &Detached
 								)
 								.await,
+
 								None,
+
 								"{Wire}: detached TryWithContext must fall through for a runtime row"
 							);
 
 							assert_eq!(
 								Command_Dispatch::Try::Fn::<Slice::Domain>(Wire, &[]).await,
+
 								None,
+
 								"{Wire}: empty arguments must also fall through before decode"
 							);
 
 							assert_eq!(
 								Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 									Wire,
+
 									&[],
+
 									Plan,
+
 									&Detached
 								)
 								.await,
+
 								None,
+
 								"{Wire}: detached context must gate before decoding"
 							);
 
@@ -1047,6 +1197,7 @@ mod Active {
 
 								assert!(
 									Error.contains(*Name),
+
 									"{Wire}: decode error {Error:?} must name argument {Name:?}"
 								);
 
@@ -1055,7 +1206,9 @@ mod Active {
 										Wire, Bad, Plan
 									)
 									.await,
+
 									None,
+
 									"{Wire}: the context gate must run before decode"
 								);
 
@@ -1064,7 +1217,9 @@ mod Active {
 										Wire, Bad, Plan, &Detached
 									)
 									.await,
+
 									None,
+
 									"{Wire}: detached context must gate before decoding malformed arguments"
 								);
 							}
@@ -1080,8 +1235,11 @@ mod Active {
 		vec![
 			Verify(
 				"legacy-fallthrough",
+
 				Routing_Endpoint,
+
 				super::Family,
+
 				|| {
 					Shared_Run(async {
 						let Descriptors = All::Fn();
@@ -1101,18 +1259,23 @@ mod Active {
 
 							assert!(
 								Available.remove(Capability),
+
 								"{Wire}: capability {} must be present in Available",
+
 								Capability.as_str()
 							);
 
 							let Adjusted = CapabilityPlan::assemble(
 								&Requirements,
+
 								&Available,
 							);
 
 							assert_eq!(
 								Adjusted.resolve(Capability),
+
 								Some(Route::Legacy),
+
 								"{Wire}: missing capability with Legacy fallback must resolve to Legacy"
 							);
 
@@ -1126,9 +1289,13 @@ mod Active {
 
 								assert_eq!(
 									Adjusted.resolve(Other.capability),
+
 									Expected,
+
 									"{}: route under a plan missing {}",
+
 									Other.wire,
+
 									Capability.as_str()
 								);
 							}
@@ -1139,6 +1306,7 @@ mod Active {
 
 							assert_eq!(
 								Coverage.missing.Value(), 1,
+
 								"{Wire}: exactly one distinct capability is missing"
 							);
 
@@ -1152,17 +1320,22 @@ mod Active {
 
 							assert_eq!(
 								Coverage.missing_capabilities,
+
 								vec![Capability]
 							);
 
 							assert_eq!(
 								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire,
+
 									&[],
+
 									&Adjusted
 								)
 								.await,
+
 								None,
+
 								"{Wire}: Legacy fallback must return None before decoding empty arguments"
 							);
 
@@ -1171,7 +1344,9 @@ mod Active {
 									Wire, &Args, &Adjusted
 								)
 								.await,
+
 								None,
+
 								"{Wire}: Legacy fallback must return None with valid arguments"
 							);
 
@@ -1180,17 +1355,23 @@ mod Active {
 									Wire, &Args, &Adjusted, &Detached
 								)
 								.await,
+
 								None,
+
 								"{Wire}: Legacy fallback must return None through the context entry"
 							);
 						}
 					});
 				},
 			),
+
 			Verify(
 				"unavailable-structured-error",
+
 				Routing_Endpoint,
+
 				super::Family,
+
 				|| {
 					Shared_Run(async {
 						let Descriptors = All::Fn();
@@ -1210,6 +1391,7 @@ mod Active {
 
 							assert!(
 								Available.remove(Capability),
+
 								"{Wire}: capability must be available before removal"
 							);
 
@@ -1229,23 +1411,29 @@ mod Active {
 
 							assert!(
 								Found,
+
 								"{Wire}: requirements must contain the descriptor capability"
 							);
 
 							let Plan = CapabilityPlan::assemble(
 								&Adjusted_Requirements,
+
 								&Available,
 							);
 
 							assert_eq!(
 								Plan.resolve(Capability),
+
 								Some(Route::Unavailable),
+
 								"{Wire}: missing Unavailable requirement must resolve to Unavailable"
 							);
 
 							let Expected = Some(Err(format!(
 								"{}: capability {} unavailable in the current reactor plan",
+
 								Wire,
+
 								Capability.as_str()
 							)));
 
@@ -1254,18 +1442,24 @@ mod Active {
 									Wire, &Args, &Plan
 								)
 								.await,
+
 								Expected,
+
 								"{Wire}: unavailable error with valid arguments"
 							);
 
 							assert_eq!(
 								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire,
+
 									&[],
+
 									&Plan
 								)
 								.await,
+
 								Expected,
+
 								"{Wire}: unavailable error before decode"
 							);
 
@@ -1274,7 +1468,9 @@ mod Active {
 									Wire, &Args, &Plan, &Detached
 								)
 								.await,
+
 								Expected,
+
 								"{Wire}: unavailable error via the context entry"
 							);
 
@@ -1282,9 +1478,13 @@ mod Active {
 								if Other.capability != Capability {
 									assert_eq!(
 										Plan.resolve(Other.capability),
+
 										Some(Route::Native),
+
 										"{}: unaffected capability under a plan unavailable for {}",
+
 										Other.wire,
+
 										Capability.as_str()
 									);
 								}
@@ -1293,10 +1493,14 @@ mod Active {
 					});
 				},
 			),
+
 			Verify(
 				"degraded-structured-error",
+
 				Routing_Endpoint,
+
 				super::Family,
+
 				|| {
 					Shared_Run(async {
 						let Descriptors = All::Fn();
@@ -1316,6 +1520,7 @@ mod Active {
 
 							assert!(
 								Available.remove(Capability),
+
 								"{Wire}: capability must be available before removal"
 							);
 
@@ -1334,23 +1539,29 @@ mod Active {
 
 							assert!(
 								Found,
+
 								"{Wire}: requirements must contain the descriptor capability"
 							);
 
 							let Plan = CapabilityPlan::assemble(
 								&Adjusted_Requirements,
+
 								&Available,
 							);
 
 							assert_eq!(
 								Plan.resolve(Capability),
+
 								Some(Route::Degraded),
+
 								"{Wire}: missing Degraded requirement must resolve to Degraded"
 							);
 
 							let Expected = Some(Err(format!(
 								"{}: degraded fallback for capability {} is not registered",
+
 								Wire,
+
 								Capability.as_str()
 							)));
 
@@ -1359,18 +1570,24 @@ mod Active {
 									Wire, &Args, &Plan
 								)
 								.await,
+
 								Expected,
+
 								"{Wire}: degraded error with valid arguments"
 							);
 
 							assert_eq!(
 								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire,
+
 									&[],
+
 									&Plan
 								)
 								.await,
+
 								Expected,
+
 								"{Wire}: degraded error before decode"
 							);
 
@@ -1379,7 +1596,9 @@ mod Active {
 									Wire, &Args, &Plan, &Detached
 								)
 								.await,
+
 								Expected,
+
 								"{Wire}: degraded error via the context entry"
 							);
 
@@ -1387,9 +1606,13 @@ mod Active {
 								if Other.capability != Capability {
 									assert_eq!(
 										Plan.resolve(Other.capability),
+
 										Some(Route::Native),
+
 										"{}: unaffected capability under a plan degraded for {}",
+
 										Other.wire,
+
 										Capability.as_str()
 									);
 								}
@@ -1398,10 +1621,14 @@ mod Active {
 					});
 				},
 			),
+
 			Verify(
 				"unknown-wire-falls-through",
+
 				Routing_Endpoint,
+
 				super::Family,
+
 				|| {
 					let Detached = ExecutionContext::Struct::Detached();
 
@@ -1415,36 +1642,48 @@ mod Active {
 						] {
 							assert!(
 								Find::Fn(Wire).is_none(),
+
 								"{Wire}: unknown wire must not have a descriptor"
 							);
 
 							assert_eq!(
 								Command_Dispatch::Try::Fn::<Slice::Domain>(Wire, &[json!("x")])
 									.await,
+
 								None,
+
 								"{Wire}: unknown wire must fall through Try"
 							);
 
 							assert_eq!(
 								Command_Dispatch::TryWithPlan::Fn::<Slice::Domain>(
 									Wire,
+
 									&[json!("x")],
+
 									Plan
 								)
 								.await,
+
 								None,
+
 								"{Wire}: unknown wire must fall through TryWithPlan"
 							);
 
 							assert_eq!(
 								Command_Dispatch::TryWithContext::Fn::<Slice::Domain>(
 									Wire,
+
 									&[json!("x")],
+
 									Plan,
+
 									&Detached
 								)
 								.await,
+
 								None,
+
 								"{Wire}: unknown wire must fall through TryWithContext"
 							);
 						}
@@ -1459,8 +1698,11 @@ mod Active {
 		vec![
 			Verify(
 				"completion-reply-and-event",
+
 				Proactor_Endpoint,
+
 				super::Family,
+
 				|| {
 					Shared_Run(async {
 						let Wire = All::Fn()
@@ -1489,6 +1731,7 @@ mod Active {
 									outcome:Outcome.clone(),
 									reply:Reply,
 								},
+
 								&mut Out,
 							);
 
@@ -1498,6 +1741,7 @@ mod Active {
 
 							assert_eq!(
 								Received, Outcome,
+
 								"reply must carry the exact outcome"
 							);
 
@@ -1506,7 +1750,9 @@ mod Active {
 
 							assert_eq!(
 								Events.len(),
+
 								1,
+
 								"one completion emits one event"
 							);
 
@@ -1521,10 +1767,14 @@ mod Active {
 					});
 				},
 			),
+
 			Verify(
 				"fifo-completion-order",
+
 				Proactor_Endpoint,
+
 				super::Family,
+
 				|| {
 					Shared_Run(async {
 						let Wires:Vec<&'static str> = All::Fn()
@@ -1534,6 +1784,7 @@ mod Active {
 
 						assert!(
 							!Wires.is_empty(),
+
 							"at least one descriptor wire for proactor ordering"
 						);
 
@@ -1542,6 +1793,7 @@ mod Active {
 
 						let (Handle, Task):(
 							ProactorHandle<Completion::Struct>,
+
 							_,
 						) = spawn_proactor(Proactor_Struct, 16, move |Event| {
 							let _ = EventSender.send(Event);
@@ -1583,6 +1835,7 @@ mod Active {
 
 							assert_eq!(
 								Received, Outcome,
+
 								"reply {Index} for {Wire}"
 							);
 						}
@@ -1600,7 +1853,9 @@ mod Active {
 
 						assert_eq!(
 							Events.len(),
+
 							Count,
+
 							"one event per completion"
 						);
 
@@ -1610,12 +1865,14 @@ mod Active {
 									assert_eq!(
 										*wire,
 										Wires[Index % Wires.len()],
+
 										"event {Index} wire order"
 									);
 
 									assert_eq!(
 										*ok,
 										Index % 3 != 1,
+
 										"event {Index} ok flag"
 									);
 								},
@@ -1624,10 +1881,14 @@ mod Active {
 					});
 				},
 			),
+
 			Verify(
 				"concurrent-reply-isolation",
+
 				Proactor_Endpoint,
+
 				super::Family,
+
 				|| {
 					Shared_Run(async {
 						let Wires:Vec<&'static str> = All::Fn()
@@ -1637,6 +1898,7 @@ mod Active {
 
 						assert!(
 							!Wires.is_empty(),
+
 							"at least one descriptor wire for concurrent completions"
 						);
 
@@ -1645,6 +1907,7 @@ mod Active {
 
 						let (Handle, Task):(
 							ProactorHandle<Completion::Struct>,
+
 							_,
 						) = spawn_proactor(Proactor_Struct, 32, move |Event| {
 							let _ = EventSender.send(Event);
@@ -1687,6 +1950,7 @@ mod Active {
 
 								assert_eq!(
 									Received, Expected,
+
 									"completion {Index} for {Wire}"
 								);
 
@@ -1715,7 +1979,9 @@ mod Active {
 
 						assert_eq!(
 							Events.len(),
+
 							Count,
+
 							"one event per concurrent completion"
 						);
 
@@ -1736,15 +2002,20 @@ mod Active {
 
 						assert_eq!(
 							Actual, Expected_Events,
+
 							"each concurrent completion emits its own event"
 						);
 					});
 				},
 			),
+
 			Verify(
 				"detached-dispatch-completion-parity",
+
 				Proactor_Endpoint,
+
 				super::Family,
+
 				|| {
 					Shared_Run(async {
 						let Acks:Vec<&'static str> = All::Fn()
@@ -1758,6 +2029,7 @@ mod Active {
 
 						assert!(
 							!Acks.is_empty(),
+
 							"at least one detached acknowledgement row"
 						);
 
@@ -1781,7 +2053,9 @@ mod Active {
 
 							assert_eq!(
 								Outcome,
+
 								Some(Ok(Value::Null)),
+
 								"concurrent detached ack {Index} for {Wire}"
 							);
 						}

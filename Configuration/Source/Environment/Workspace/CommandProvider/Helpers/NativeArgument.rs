@@ -8,6 +8,7 @@
 /// they already accept (e.g. `vscode.open(uri)` and
 /// `workbench.action.files.save(uri)`).
 pub(crate) fn Fn(Argument:Value) -> Value {
+
 	match Argument {
 		Value::Array(mut Items) if Items.len() == 1 => Items.remove(0),
 
@@ -22,15 +23,21 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::DTO::Target,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
+
 use Vine::Client;
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
+
 #[Rail::when("Capability/CommandRelay")]
 use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;

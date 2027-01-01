@@ -3,6 +3,7 @@
 /// Reads the ext-host cache key from the opaque `Session` option (a bare
 /// string or an object with `cacheKey`).
 pub(crate) fn Fn(Session:&Option<Value>) -> Option<String> {
+
 	match Session {
 		Some(Value::String(Text)) if !Text.is_empty() => Some(Text.clone()),
 

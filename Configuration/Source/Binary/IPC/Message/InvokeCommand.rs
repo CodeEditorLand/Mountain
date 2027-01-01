@@ -39,6 +39,7 @@ pub async fn MountainIPCInvoke(
 
 	correlation_id:Option<String>,
 ) -> Result<Value, String> {
+
 	// The correlation id is a sibling of `method`/`params` on the wire, never
 	// an element of `params` - it must not reach the handler's positional
 	// array.
@@ -54,7 +55,9 @@ pub async fn MountainIPCInvoke(
 	#[cfg(feature = "ReactorObservation")]
 	crate::IPC::ReactorObservation::Record::Invoke(
 		&ObservedMethod,
+
 		Outcome.is_ok(),
+
 		Outcome.as_ref().err().map(String::as_str),
 	);
 
@@ -62,6 +65,7 @@ pub async fn MountainIPCInvoke(
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 use crate::Transport::RendererAdapter::{

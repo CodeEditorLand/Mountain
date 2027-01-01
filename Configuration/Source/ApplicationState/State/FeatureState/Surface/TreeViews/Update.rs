@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Update: Update
 
 impl SurfaceTreeViews {
+
 	/// Applies `Update` to the tree view under `<id>` through the owning
 	/// reactor; answers whether the view existed.
 	///

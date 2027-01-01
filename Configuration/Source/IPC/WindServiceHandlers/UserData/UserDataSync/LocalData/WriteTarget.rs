@@ -2,6 +2,7 @@
 
 /// Writes a JSON document at the URI path through `Hosted::File::WriteAtomic`.
 pub fn Fn(Uri:&str, Document:&Value) -> Result<(), String> {
+
 	let Path = super::LocalPath::Fn(Uri)?;
 
 	if let Some(Parent) = Path.parent() {

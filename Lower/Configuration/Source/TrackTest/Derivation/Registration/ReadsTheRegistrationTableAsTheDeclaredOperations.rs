@@ -16,6 +16,7 @@
 /// no unclaimed handler.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	let LanguageFeatures = Model
@@ -33,6 +34,7 @@ fn Fn() {
 
 		assert!(
 			Operations.insert(Operation.as_str()),
+
 			"duplicate operation {Operation}"
 		);
 	}

@@ -7,10 +7,12 @@ pub(crate) fn Fn(
 
 	ProviderHandle:u32,
 ) -> Option<String> {
+
 	for Scheme in Registry.Keys() {
 		let Matches = Registry
 			.Get(&Scheme)
 			.and_then(|Entry| Entry.get("handle").and_then(Value::as_u64))
+
 			== Some(u64::from(ProviderHandle));
 
 		if Matches {

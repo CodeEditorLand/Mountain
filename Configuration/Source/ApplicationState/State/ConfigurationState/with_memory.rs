@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::with_memory: with_memory
 
 impl StateConfigurationState {
+
 	/// Runs `Access` with the current in-memory configuration layer (no
 	/// clone).
 	///

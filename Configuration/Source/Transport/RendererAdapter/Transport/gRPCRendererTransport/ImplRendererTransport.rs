@@ -13,6 +13,7 @@
 
 #[cfg(feature = "RouteCocoon")]
 impl ContractRendererTransport for TransportgRPCRendererTransport {
+
 	fn Application_Handle(&self) -> Option<AppHandle> {
 		Some(self.Handle.clone())
 	}
@@ -21,6 +22,7 @@ impl ContractRendererTransport for TransportgRPCRendererTransport {
 		let Some(Emitter) = self.Attached.read().clone() else {
 			return Err(format!(
 				"gRPCRendererTransport: renderer stream is not attached; cannot emit '{}'",
+
 				Channel
 			));
 		};
@@ -30,7 +32,9 @@ impl ContractRendererTransport for TransportgRPCRendererTransport {
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 use super::TransportgRPCRendererTransport;
+
 use crate::Transport::RendererAdapter::Contract::RendererTransport::ContractRendererTransport;

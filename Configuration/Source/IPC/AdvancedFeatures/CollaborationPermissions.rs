@@ -12,6 +12,7 @@
 /// Per-session capability flags for realtime collaboration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AdvancedFeaturesCollaborationPermissions {
+
 	/// Whether the session may edit documents.
 	pub can_edit:bool,
 

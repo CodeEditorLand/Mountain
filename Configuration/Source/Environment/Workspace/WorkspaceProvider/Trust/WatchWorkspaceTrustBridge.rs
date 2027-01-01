@@ -6,6 +6,7 @@
 /// provider-initiated transition does. Registered during `Mountain` setup
 /// (after the `AppHandle` exists); the listener lives for the app lifetime.
 pub(crate) fn Fn(Environment:Arc<MountainEnvironment>) {
+
 	let Handle = Environment.ApplicationHandle.clone();
 
 	let Watch = Environment.clone();
@@ -141,7 +142,11 @@ use crate::{
 use tauri::Listener as _;
 
 use super::IsWorkspaceTrustMemento::Fn as IsWorkspaceTrustMemento;
+
 use super::NotifyWorkspaceTrustTransition::Fn as NotifyWorkspaceTrustTransition;
+
 use super::PersistWorkspaceTrust::Fn as PersistWorkspaceTrust;
+
 use super::WorkspaceTrustBridgeDecision::Fn as WorkspaceTrustBridgeDecision;
+
 use super::WorkspaceTrustBridgeState::Fn as WorkspaceTrustBridgeState;

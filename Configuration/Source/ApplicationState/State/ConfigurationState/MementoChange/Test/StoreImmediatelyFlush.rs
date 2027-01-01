@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -35,7 +36,9 @@ fn Fn() {
 				State
 					.StoreImmediatelyGlobalMementoValue(
 						Key.to_string(),
+
 						Some(json!(42)),
+
 						Target::Machine,
 					)
 					.await;
@@ -43,7 +46,9 @@ fn Fn() {
 				State
 					.StoreImmediatelyWorkSpaceMementoValue(
 						Key.to_string(),
+
 						Some(json!(42)),
+
 						Target::Machine,
 					)
 					.await;
@@ -57,6 +62,7 @@ fn Fn() {
 
 			Results.push((
 				Stored,
+
 				State.GetMementoKeysForTarget(CurrentScope, Target::Machine),
 			));
 
@@ -64,7 +70,9 @@ fn Fn() {
 				State
 					.StoreImmediatelyGlobalMementoValue(
 						Key.to_string(),
+
 						None,
+
 						Target::Machine,
 					)
 					.await;
@@ -72,7 +80,9 @@ fn Fn() {
 				State
 					.StoreImmediatelyWorkSpaceMementoValue(
 						Key.to_string(),
+
 						None,
+
 						Target::Machine,
 					)
 					.await;
@@ -86,16 +96,21 @@ fn Fn() {
 
 			Results.push((
 				Removed,
+
 				State.GetMementoKeysForTarget(CurrentScope, Target::Machine),
 			));
 		}
 
 		assert_eq!(
 			Results,
+
 			vec![
 				(Some(json!(42)), vec![Key.to_string()]),
+
 				(None, Vec::new()),
+
 				(Some(json!(42)), vec![Key.to_string()]),
+
 				(None, Vec::new()),
 			]
 		);
@@ -109,8 +124,11 @@ fn Fn() {
 		State
 			.StoreImmediatelyMementoValue(
 				Scope::Global,
+
 				Key.to_string(),
+
 				Some(json!(7)),
+
 				Target::User,
 			)
 			.await;
@@ -121,6 +139,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalMementoKeysForTarget(Target::User),
+
 			vec![Key.to_string()]
 		);
 

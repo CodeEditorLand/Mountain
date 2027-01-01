@@ -30,6 +30,7 @@
 
 /// Resolves the configured endpoint, or the typed reason it is unavailable.
 pub fn Resolved() -> Result<ModelEndpoint, String> {
+
 	let Where = Hosted::Environment::Read::String("LandModelEndpointURL")
 		.map(|Each| Each.trim().to_string())
 		.filter(|Each| !Each.is_empty())
@@ -60,11 +61,17 @@ pub fn Resolved() -> Result<ModelEndpoint, String> {
 
 	ModelEndpoint::Resolve(
 		&Where,
+
 		&Model,
+
 		APIKey.as_deref(),
+
 		Family.as_deref(),
+
 		Version.as_deref(),
+
 		MaxInputTokens,
+
 		MaxOutputTokens,
 	)
 }
@@ -77,21 +84,22 @@ pub fn Reason() -> String { Resolved().err().unwrap_or_default() }
 
 /// The `languageModelEndpoint:describe` answer.
 pub fn Describe() -> Value {
+
 	match Resolved() {
 		Ok(Endpoint) => {
 			json!({
 				"configured": true,
-				"vendor": Vendor,
 				"models": [Endpoint.Information()],
+				"vendor": Vendor,
 			})
 		},
 
 		Err(Reason) => {
 			json!({
 				"configured": false,
-				"vendor": Vendor,
 				"models": [],
 				"reason": Reason,
+				"vendor": Vendor,
 			})
 		},
 	}
@@ -99,6 +107,7 @@ pub fn Describe() -> Value {
 
 /// One optional positive token bound read from the host environment.
 fn TokenBound(Name:&str, Default:u32) -> Result<u32, String> {
+
 	match Hosted::Environment::Read::String(Name) {
 		None => Ok(Default),
 

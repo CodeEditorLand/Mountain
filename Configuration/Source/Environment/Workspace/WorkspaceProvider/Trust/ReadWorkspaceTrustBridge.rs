@@ -4,6 +4,7 @@
 /// storage and decides whether it trusts the current workspace. Storage
 /// failures are logged and treated as "no bridge decision".
 pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
+
 	let Stored = match Environment.GetStorageValue(true, WorkspaceTrustMementoKey).await {
 		Ok(Some(Stored)) => Stored,
 
@@ -12,8 +13,11 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
+
 				"warn: [WorkspaceProvider] Failed to read bridge trust for '{}': {}",
+
 				WorkspaceTrustMementoKey,
+
 				Error
 			);
 
@@ -74,4 +78,5 @@ use crate::{
 
 
 use super::WorkspaceTrustMementoKey::Const as WorkspaceTrustMementoKey;
+
 use super::WorkspaceTrustBridgeDecision::Fn as WorkspaceTrustBridgeDecision;

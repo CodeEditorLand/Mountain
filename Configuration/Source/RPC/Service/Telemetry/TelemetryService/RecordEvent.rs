@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Telemetry::TelemetryService::RecordEvent: record an event
 
 impl TelemetryTelemetryService {
+
 	/// Records one telemetry event: off-device through `Common::Telemetry::Delivery`
 	/// when the handle consent allows it, and locally when the dev gate is open.
 	///
@@ -17,8 +18,11 @@ impl TelemetryTelemetryService {
 
 		Common::Telemetry::Delivery::Event(
 			Common::Telemetry::Consent::TelemetryKindEnum::Usage,
+
 			Name,
+
 			&Attributes,
+
 			&self.Consent,
 		);
 
@@ -28,8 +32,11 @@ impl TelemetryTelemetryService {
 
 		dev_log!(
 			"telemetry",
+
 			"[TelemetryService] event={} properties={}",
+
 			Name,
+
 			Properties
 		);
 
@@ -37,9 +44,12 @@ impl TelemetryTelemetryService {
 		{
 			crate::Diagnostics::Emit::EmitEvent::Fn(
 				Name,
+
 				&[
 					("telemetry.kind", "event"),
+
 					("telemetry.name", Name),
+
 					("telemetry.properties", Properties.to_string().as_str()),
 				],
 			);
@@ -50,4 +60,5 @@ impl TelemetryTelemetryService {
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::TelemetryTelemetryService;

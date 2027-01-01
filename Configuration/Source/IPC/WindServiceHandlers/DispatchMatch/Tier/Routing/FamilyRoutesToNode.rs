@@ -5,9 +5,11 @@
 /// descriptor-driven `ResolveRouteTier`. Unknown prefixes never route to Node.
 #[inline]
 pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Prefix:&str) -> bool {
+
 	let Some((_, Capability)) = Common::IPC::Channel::Route::Tier
 		.iter()
 		.find(|(Name, _)| *Name == Prefix)
+
 	else {
 		return false;
 	};

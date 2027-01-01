@@ -2,10 +2,12 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		Parsed(
 			&GetCommands_Tile::Effect::Resolve::Fn("[]").expect("get commands")
 		),
+
 		json!({ "provider":GetCommands_Tile::Contract::PROVIDER::Const })
 	);
 
@@ -14,6 +16,7 @@ fn Fn() {
 			&GetCommands_Tile::Effect::Resolve::Fn(r#"["ignored"]"#)
 				.expect("get commands ignores args")
 		),
+
 		json!({ "provider":GetCommands_Tile::Contract::PROVIDER::Const })
 	);
 
@@ -25,6 +28,7 @@ fn Fn() {
 
 	assert_eq!(
 		GetCommands_Tile::Struct::SURFACE,
+
 		"VSCodeAPI/commands/getCommands"
 	);
 
@@ -32,6 +36,7 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Surface::Projection::Contract::Surface,

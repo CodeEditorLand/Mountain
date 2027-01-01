@@ -28,6 +28,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let ID = ArgString(&Arguments, 0);
 
 	let Increment = ArgF64(&Arguments, 1);
@@ -42,15 +43,20 @@ pub async fn Fn(
 	{
 		if !crate::IPC::NotificationProgress::Update(
 			&ApplicationHandle,
+
 			ID.clone(),
+
 			Message.clone(),
+
 			Increment,
 		)
 		.await
 		{
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&ApplicationHandle,
+
 				SkyEvent::Enum::NotificationProgressUpdate.AsStr(),
+
 				json!({
 					"id": ID,
 					"increment": Increment,
@@ -63,7 +69,9 @@ pub async fn Fn(
 	#[cfg(not(feature = "ReactorNotificationProgress"))]
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
+
 		SkyEvent::Enum::NotificationProgressUpdate.AsStr(),
+
 		json!({
 			"id": ID,
 			"increment": Increment,

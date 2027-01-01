@@ -9,8 +9,10 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Constructive::Emit::Cfg::Emit_Cfg_Flags::Fn(
 		Directives,
+
 		std::path::Path::new("../../Target/Knowledge.redb"),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })

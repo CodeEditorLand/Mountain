@@ -13,6 +13,7 @@
 /// One realtime collaboration session.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AdvancedFeaturesCollaborationSession {
+
 	/// Identifier the session is registered under.
 	pub session_id:String,
 

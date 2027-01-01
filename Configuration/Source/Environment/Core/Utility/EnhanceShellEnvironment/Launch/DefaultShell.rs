@@ -7,6 +7,7 @@
 /// of the candidates exists (for example on Windows), so the caller skips the
 /// probe instead of attempting to spawn a missing binary.
 pub(crate) fn Fn() -> Option<String> {
+
 	["/bin/zsh", "/bin/bash", "/bin/sh"]
 		.into_iter()
 		.find(|Candidate| std::path::Path::new(Candidate).is_file())

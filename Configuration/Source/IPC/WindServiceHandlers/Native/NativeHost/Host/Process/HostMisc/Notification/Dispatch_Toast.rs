@@ -7,12 +7,14 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 
 	Body:&str,
 ) -> bool {
+
 	#[cfg(target_os = "macos")]
 	{
 		let Script = match Body.is_empty() {
 			true => {
 				format!(
 					"display notification \"\" with title \"{}\"",
+
 					super::super::Platform::AppleScript_Escape::Fn(Title)
 				)
 			},
@@ -20,7 +22,9 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			false => {
 				format!(
 					"display notification \"{}\" with title \"{}\"",
+
 					super::super::Platform::AppleScript_Escape::Fn(Body),
+
 					super::super::Platform::AppleScript_Escape::Fn(Title)
 				)
 			},
@@ -29,6 +33,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("osascript")
 				.With_Arguments(["-e", Script.as_str()]),
+
 			&Hosted::Process::Cancellation::New(),
 		)
 		.is_ok()

@@ -11,6 +11,7 @@
 
 /// Returns the listener slot, initializing it on first use.
 pub(super) fn Fn() -> &'static Mutex<Option<TcpListener>> {
+
 	Listener.get_or_init(|| Mutex::new(None))
 }
 

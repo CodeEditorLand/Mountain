@@ -32,6 +32,7 @@
 ///   do not compete with Monaco's undo stack; the startup menu and the
 ///   renderer-driven template menu are installed by `AppMenu`.
 pub fn TauriBuild() -> tauri::Builder<Wry> {
+
 	// Initialize the builder with default configuration
 	let Builder = tauri::Builder::default();
 

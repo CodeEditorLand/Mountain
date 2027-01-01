@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl DiagnosticsDiagnostics {
+
 	/// Gets all diagnostics for a specific owner.
 	pub fn GetByOwner(
 		&self,
@@ -23,6 +24,7 @@ impl DiagnosticsDiagnostics {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl DiagnosticsDiagnostics {
+
 	/// Gets all diagnostics for a specific owner.
 	pub fn GetByOwner(
 		&self,
@@ -48,6 +50,7 @@ impl DiagnosticsDiagnostics {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::{

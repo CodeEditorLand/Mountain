@@ -3,6 +3,7 @@
 /// Everything an IPC handler needs after a successful install.
 #[derive(Debug)]
 pub struct ContractInstallOutcome {
+
 	/// `<publisher>.<name>` - the canonical identifier string.
 	pub Identifier:String,
 
@@ -25,7 +26,9 @@ use std::{
 };
 
 use serde_json::Value;
+
 use zip::ZipArchive;
+
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

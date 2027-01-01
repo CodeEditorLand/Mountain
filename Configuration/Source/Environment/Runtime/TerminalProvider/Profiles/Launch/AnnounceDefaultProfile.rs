@@ -14,13 +14,16 @@ pub(crate) async fn Fn(
 
 	OnlyWhenChanged:bool,
 ) -> bool {
+
 	MarkDefaultProfilePhase("ShellResolved");
 
 	MarkDefaultProfilePhase("ProfileSelected");
 
 	if OnlyWhenChanged {
 		if LastNotifiedShellSlot().lock().as_deref()
+
 			== Some(DefaultProfile.Path.as_str())
+
 		{
 			return false;
 		}
@@ -54,8 +57,11 @@ use Common::{
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 	Terminal,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -63,8 +69,11 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -80,6 +89,7 @@ use super::{
 	},
 	LastNotifiedShellSlot::Fn as LastNotifiedShellSlot,
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

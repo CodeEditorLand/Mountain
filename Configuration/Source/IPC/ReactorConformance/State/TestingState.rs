@@ -26,6 +26,7 @@ use super::Unsupported;
 
 /// Builds the `TestingState` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorMainThread")]
 	{
 		use std::sync::Arc;
@@ -46,28 +47,38 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::TestingState",
+
 			Family,
+
 			vec![
 				Verify(
 					"controllers-full-crud-vocabulary",
+
 					"TestingState::Controllers",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.Controllers,
+
 								"TestingState.Controllers",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"items-full-crud-vocabulary",
+
 					"TestingState::Items",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
@@ -77,10 +88,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"runs-full-crud-vocabulary",
+
 					"TestingState::Runs",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
@@ -89,42 +104,56 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"profiles-full-crud-vocabulary",
+
 					"TestingState::Profiles",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.Profiles,
+
 								"TestingState.Profiles",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"run-configs-full-crud-vocabulary",
+
 					"TestingState::RunConfigs",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.RunConfigs,
+
 								"TestingState.RunConfigs",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"outputs-full-crud-vocabulary",
+
 					"TestingState::Outputs",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
@@ -134,42 +163,56 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"coverage-full-crud-vocabulary",
+
 					"TestingState::Coverage",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.Coverage,
+
 								"TestingState.Coverage",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"messages-full-crud-vocabulary",
+
 					"TestingState::Messages",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.Messages,
+
 								"TestingState.Messages",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"diffs-full-crud-vocabulary",
+
 					"TestingState::Diffs",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
@@ -179,10 +222,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"retired-full-crud-vocabulary",
+
 					"TestingState::Retired",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
@@ -192,26 +239,35 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"diff-subscribers-full-crud-vocabulary",
+
 					"TestingState::DiffSubscribers",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.DiffSubscribers,
+
 								"TestingState.DiffSubscribers",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"next-run-id-mints-contiguously-from-one",
+
 					"TestingState::NextRunID",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
@@ -221,10 +277,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"cloned-handles-share-actor-and-registries-stay-independent",
+
 					"TestingState::Runs",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
@@ -234,20 +294,25 @@ pub fn Fn() -> Suite {
 							assert!(
 								Arc::ptr_eq(
 									&Runs.Snapshot(),
+
 									&State.Runs.Snapshot()
 								),
+
 								"TestingState.Runs: clones must share the latest snapshot"
 							);
 
 							Runs.Insert(
 								"run-shared",
+
 								json!({ "runId":"run-shared" }),
 							)
 							.await;
 
 							assert_eq!(
 								State.Runs.Get("run-shared"),
+
 								Some(json!({ "runId":"run-shared" })),
+
 								"TestingState.Runs: clone write must be visible through the original handle"
 							);
 
@@ -255,7 +320,9 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Controllers.Len(),
+
 								0,
+
 								"TestingState.Controllers: registries must be independent actors"
 							);
 
@@ -265,10 +332,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"concurrent-writers-retain-every-update",
+
 					"TestingState::Runs",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
@@ -277,16 +348,21 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"concurrent-counter-mints-are-unique-and-contiguous",
+
 					"TestingState::NextRunID",
+
 					Family,
+
 					|| {
 						let State = TestingState::default();
 
 						Run(async move {
 							ConcurrentCounter(
 								&State.NextRunID,
+
 								"TestingState.NextRunID",
 							)
 							.await;

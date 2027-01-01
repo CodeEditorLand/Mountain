@@ -21,6 +21,7 @@
 /// One Land-internal projection approximation of the workbench text search.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct TypesApproximationRow {
+
 	/// Kebab-case row name surfaced to gates and parity reports.
 	pub(crate) name:&'static str,
 
@@ -34,6 +35,7 @@ pub(crate) struct TypesApproximationRow {
 /// Every approximation row, in stable order.
 pub(crate) const APPROXIMATIONS:[TypesApproximationRow; 3] = [
 	TypesApproximationRow {
+
 		name:"preview-byte-cap",
 
 		limit:"512 bytes per matched line preview",
@@ -43,6 +45,7 @@ pub(crate) const APPROXIMATIONS:[TypesApproximationRow; 3] = [
 	},
 
 	TypesApproximationRow {
+
 		name:"max-columns-per-line",
 
 		limit:"100 column ranges per matched line",
@@ -52,6 +55,7 @@ pub(crate) const APPROXIMATIONS:[TypesApproximationRow; 3] = [
 	},
 
 	TypesApproximationRow {
+
 		name:"utf16-column-projection",
 
 		limit:"0-based UTF-16 code units of the serialized preview string",
@@ -67,6 +71,7 @@ pub(crate) fn Approximations() -> &'static [TypesApproximationRow] { &APPROXIMAT
 
 /// Kebab-case names of every approximation row, in stable order.
 pub(crate) fn ApproximationNames() -> Vec<&'static str> {
+
 	APPROXIMATIONS.iter().map(|Each| Each.name).collect()
 }
 

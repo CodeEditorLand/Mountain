@@ -2,30 +2,46 @@
 
 #[test]
 fn Fn() {
+
 	Contains_All(
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
 		),
+
 		"MainThreadServices.rs",
+
 		&[
 			"pub mod StartPowerMonitor;",
+
 			"EnsurePowerMonitor::Fn",
+
 			"ExtHostPower$onDidChangeOnBatteryPower",
+
 			"ExtHostPower$onDidChangeThermalState",
+
 			"ExtHostPower$onDidLockScreen",
+
 			"ExtHostPower$onDidUnlockScreen",
+
 			"ExtHostPower$onDidSuspend",
+
 			"ExtHostPower$onDidResume",
+
 			"ExtHostPower$onWillShutdown",
+
 			"ExtHostPower$onDidChangeSpeedLimit",
+
 			"pub mod NotifyWillShutdown;",
+
 			"pub mod NotifySpeedLimit;",
 		],
 	);
 
 	Contains_All(
 		&Read("Configuration/Source/Binary/Main/Entry/Run.rs"),
+
 		"Run.rs",
+
 		&["StartPowerMonitor"],
 	);
 }
@@ -33,6 +49,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
+
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

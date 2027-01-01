@@ -21,6 +21,7 @@ pub fn InitializeAdvancedFeatures(
 
 	runtime:Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
+
 	dev_log!("lifecycle", "Initializing advanced IPC features");
 
 	let features = Features::new(runtime);
@@ -34,7 +35,9 @@ pub fn InitializeAdvancedFeatures(
 			Err(e) => {
 				dev_log!(
 					"ipc",
+
 					"error: [AdvancedFeatures] Failed to start monitoring: {}",
+
 					e
 				);
 			},

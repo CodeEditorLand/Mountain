@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Stored:&Value,
 ) -> Result<Comments::DTO::Thread::CommentThread::ThreadCommentThread, Error_Common::ErrorCommon> {
+
 	let URI = Stored.get("uri").map(URIText).unwrap_or_default();
 
 	let Range = Stored.get("range").cloned().unwrap_or(Value::Null);
@@ -16,6 +17,7 @@ pub(crate) fn Fn(
 			Error_Common::ErrorCommon::SerializationError {
 				Description:format!(
 					"CommentThreads['{}'].comments: {}",
+
 					Key, Error
 				),
 			}
@@ -32,6 +34,7 @@ pub(crate) fn Fn(
 					Error_Common::ErrorCommon::SerializationError {
 						Description:format!(
 							"CommentThreads['{}'].collapsibleState: {}",
+
 							Key, Error
 						),
 					}
@@ -49,6 +52,7 @@ pub(crate) fn Fn(
 					Error_Common::ErrorCommon::SerializationError {
 						Description:format!(
 							"CommentThreads['{}'].state: {}",
+
 							Key, Error
 						),
 					}
@@ -78,6 +82,7 @@ pub(crate) fn Fn(
 						Error_Common::ErrorCommon::SerializationError {
 							Description:format!(
 								"CommentThreads['{}'].applicability: {}",
+
 								Key, Error
 							),
 						}

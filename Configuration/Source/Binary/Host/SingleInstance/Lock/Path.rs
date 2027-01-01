@@ -18,6 +18,7 @@
 /// Returns the per-user lockfile path, or `None` when no home directory is
 /// known.
 pub fn Fn() -> Option<PathBuf> {
+
 	let Home = dirs::home_dir()?;
 
 	Some(
@@ -29,6 +30,7 @@ pub fn Fn() -> Option<PathBuf> {
 		.join("run")
 		.join(format!(
 			"{}.single-instance.json",
+
 			crate::TauriConfig::Identifier
 		)),
 	)

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl StateConfigurationState {
+
 	/// Sets the in-memory configuration layer.
 	///
 	/// Default mode only: synchronous locked write. Under
@@ -16,6 +17,7 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] In-memory configuration updated"
 		);
 	}
@@ -23,6 +25,7 @@ impl StateConfigurationState {
 
 #[cfg(feature = "ReactorConfiguration")]
 impl StateConfigurationState {
+
 	/// Sets the in-memory configuration layer.
 	///
 	/// # Reactor mode
@@ -36,6 +39,7 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] In-memory configuration updated"
 		);
 	}

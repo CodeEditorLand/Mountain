@@ -2,6 +2,7 @@
 
 /// `userDataSyncMachines:renameMachine`.
 pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
+
 	let _Store = super::super::State::RequireStore::Fn("renameMachine")?;
 
 	let Id = Arguments

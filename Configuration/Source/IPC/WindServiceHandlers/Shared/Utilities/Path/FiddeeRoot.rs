@@ -34,6 +34,7 @@ pub mod Name {
 /// Returns `$HOME/.fiddee` (or `$USERPROFILE/.fiddee`), falling back to a
 /// relative `.fiddee` when no home variable resolves.
 pub fn Fn() -> PathBuf {
+
 	match dirs::home_dir() {
 		Some(Home) => {
 			return Home.join(Name::Const);
@@ -44,6 +45,7 @@ pub fn Fn() -> PathBuf {
 
 	match Hosted::Environment::Read::String("HOME")
 		.or_else(|| Hosted::Environment::Read::String("USERPROFILE"))
+
 	{
 		Some(Home) => {
 			return PathBuf::from(Home).join(Name::Const);

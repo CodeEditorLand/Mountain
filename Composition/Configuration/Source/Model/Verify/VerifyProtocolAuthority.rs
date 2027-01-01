@@ -22,9 +22,12 @@
 pub(crate) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Constructive::Emit::Verify::Verify_Protocol_Authority::Fn(
 		Directives,
+
 		std::path::Path::new("Proto/Vine.proto"),
+
 		std::path::Path::new("../Vine/Proto/Vine.proto"),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })

@@ -40,6 +40,7 @@ pub(crate) fn Fn(
 
 	Clock:&dyn Hosted::Time::Clock,
 ) -> (Vec<Value>, bool) {
+
 	let Regions = Hunks::Fn(Pairs, Original.len(), Modified.len());
 
 	let mut Candidates:Vec<Candidate> = Vec::new();
@@ -74,6 +75,7 @@ pub(crate) fn Fn(
 				if Row % 64 == 0
 					&& Deadline
 						.is_some_and(|Deadline| Clock.Uptime() >= Deadline)
+
 				{
 					return (Build::Fn(Candidates), true);
 				}
@@ -127,6 +129,7 @@ pub(crate) fn Fn(
 
 /// One replacement or insert/delete hunk between matched line pairs.
 struct Hunk {
+
 	OriginalStart:usize,
 
 	OriginalEnd:usize,
@@ -138,6 +141,7 @@ struct Hunk {
 
 /// One exact moved block candidate.
 struct Candidate {
+
 	Length:usize,
 
 	OriginalStart:usize,
@@ -149,6 +153,7 @@ struct Candidate {
 struct Hunks;
 
 impl Hunks {
+
 	fn Fn(
 		Pairs:&[(usize, usize)],
 
@@ -194,6 +199,7 @@ impl Hunks {
 struct Build;
 
 impl Build {
+
 	fn Fn(mut Candidates:Vec<Candidate>) -> Vec<Value> {
 		Candidates.sort_by(|Left, Right| {
 			Right
@@ -213,13 +219,19 @@ impl Build {
 			let Overlaps = Selected.iter().any(|Existing| {
 				RangesOverlap(
 					Candidate.OriginalStart,
+
 					OriginalEnd,
+
 					Existing.OriginalStart,
+
 					Existing.OriginalStart + Existing.Length,
 				) || RangesOverlap(
 					Candidate.ModifiedStart,
+
 					ModifiedEnd,
+
 					Existing.ModifiedStart,
+
 					Existing.ModifiedStart + Existing.Length,
 				)
 			});
@@ -258,6 +270,7 @@ impl Build {
 
 /// Half-open `[Start, End)` line range in the reply's 1-based DTO shape.
 fn LineRange(Start:usize, End:usize) -> Value {
+
 	json!({
 		"endColumn": 1,
 		"endLineNumber": End + 1,
@@ -276,6 +289,7 @@ fn RangesOverlap(
 
 	RightEnd:usize,
 ) -> bool {
+
 	LeftStart < RightEnd && RightStart < LeftEnd
 }
 
@@ -298,19 +312,28 @@ mod Test {
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
 			&Original,
+
 			&Modified,
+
 			4_000_000,
+
 			None,
+
 			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) = super::Fn(
 			&Original,
+
 			&Modified,
+
 			&Pairs,
+
 			4_000_000,
+
 			None,
+
 			&Hosted::Time::System_Clock::New(),
 		);
 
@@ -340,19 +363,28 @@ mod Test {
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
 			&Original,
+
 			&Modified,
+
 			4_000_000,
+
 			None,
+
 			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) = super::Fn(
 			&Original,
+
 			&Modified,
+
 			&Pairs,
+
 			4_000_000,
+
 			None,
+
 			&Hosted::Time::System_Clock::New(),
 		);
 
@@ -372,19 +404,28 @@ mod Test {
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
 			&Original,
+
 			&Modified,
+
 			4_000_000,
+
 			None,
+
 			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) = super::Fn(
 			&Original,
+
 			&Modified,
+
 			&Pairs,
+
 			4_000_000,
+
 			None,
+
 			&Hosted::Time::System_Clock::New(),
 		);
 
@@ -404,19 +445,28 @@ mod Test {
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
 			&Original,
+
 			&Modified,
+
 			4_000_000,
+
 			None,
+
 			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) = super::Fn(
 			&Original,
+
 			&Modified,
+
 			&Pairs,
+
 			0,
+
 			None,
+
 			&Hosted::Time::System_Clock::New(),
 		);
 
@@ -429,4 +479,5 @@ mod Test {
 }
 
 use serde_json::{Value, json};
+
 use Hosted::Time::Clock as _;

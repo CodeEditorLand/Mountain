@@ -2,6 +2,7 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
+
 	/// Pops the revived mapping for `OldID` through the registry reactor.
 	///
 	/// Each entry is removed on its first successful lookup, preserving the

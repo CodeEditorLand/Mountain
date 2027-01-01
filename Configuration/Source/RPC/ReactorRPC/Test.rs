@@ -44,7 +44,9 @@
 //!   tests cover the same hook functions the dispatchers call.
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use Vine::Generated::{GenericResponse, RPCError};
 
 use super::{
@@ -62,6 +64,7 @@ fn Stats(
 
 	method:&str,
 	) -> Reactor::Routing::EndpointStats {
+
 		report
 			.endpoints
 			.iter()
@@ -72,6 +75,7 @@ fn Stats(
 
 /// A successful generic response whose JSON result is `null`.
 fn NullResponse(request_id:u64) -> Response<GenericResponse> {
+
 	Response::new(GenericResponse {
 		error:None,
 
@@ -89,6 +93,7 @@ fn ErrorResponse(
 
 	message:&str,
 ) -> Response<GenericResponse> {
+
 	Response::new(GenericResponse {
 		error:Some(RPCError {
 			code,
@@ -106,6 +111,7 @@ fn ErrorResponse(
 
 #[test]
 fn ExplicitDispatchClassifiesAsDispatched() {
+
 	let request = Classify::Request("fs.readFile", true);
 
 	assert_eq!(request.kind, Kind::Dispatched);
@@ -121,6 +127,7 @@ fn ExplicitDispatchClassifiesAsDispatched() {
 
 #[test]
 fn EffectClaimsDomainClassifiesAsHandler() {
+
 	let classification = Classify::Fact("FileSystem.ReadFile");
 
 	assert_eq!(classification.kind, Kind::Handler);
@@ -130,6 +137,7 @@ fn EffectClaimsDomainClassifiesAsHandler() {
 
 #[test]
 fn UnknownMethodClassifiesAsUnknown() {
+
 	let classification =
 		Classify::Fact("reactor-rpc-test.definitely-unknown.method");
 
@@ -143,6 +151,7 @@ fn UnknownMethodClassifiesAsUnknown() {
 #[cfg(feature = "Surface_Generated")]
 #[test]
 fn GeneratedRPCRowsClassify() {
+
 	use crate::Generated::RPC;
 
 	let dispatch = RPC::DISPATCH.first().expect("generated dispatch rows");
@@ -197,6 +206,7 @@ fn GeneratedRPCRowsClassify() {
 			"ExtHostRPC/MainThreadCommandsShape/$reactorRPCTestMissing",
 		)
 		.kind,
+
 		Kind::Unknown
 	);
 }
@@ -204,6 +214,7 @@ fn GeneratedRPCRowsClassify() {
 #[cfg(feature = "ReactorSchema")]
 #[test]
 fn CanonicalSchemaClassifiesAsKnown() {
+
 	let descriptor = crate::IPC::ReactorSchema::Canonical::Canonical::Current()
 		.iter()
 		.find(|descriptor| {
@@ -223,6 +234,7 @@ fn CanonicalSchemaClassifiesAsKnown() {
 
 #[test]
 fn UnknownRequestNullBecomesStructuredError() {
+
 	let method = "reactor-rpc-test.unknown.request.null";
 
 	let response = Request::Finish(method, false, NullResponse(77));
@@ -254,11 +266,14 @@ fn UnknownRequestNullBecomesStructuredError() {
 
 #[test]
 fn UnknownRequestEmptyResultBecomesStructuredError() {
+
 	let method = "reactor-rpc-test.unknown.request.empty";
 
 	let response = Request::Finish(
 		method,
+
 		false,
+
 		Response::new(GenericResponse {
 			error:None,
 
@@ -289,14 +304,19 @@ fn UnknownRequestEmptyResultBecomesStructuredError() {
 
 #[test]
 fn ExistingStructuredErrorsArePreserved() {
+
 	let unknown_method = "reactor-rpc-test.unknown.request.existing";
 
 	let unknown_response = Request::Finish(
 		unknown_method,
+
 		false,
+
 		ErrorResponse(
 			11,
+
 			-32601,
+
 			&format!("Method '{}' not found", unknown_method),
 		),
 	);
@@ -309,6 +329,7 @@ fn ExistingStructuredErrorsArePreserved() {
 
 	assert_eq!(
 		unknown_error.message,
+
 		format!("Method '{}' not found", unknown_method)
 	);
 
@@ -318,7 +339,9 @@ fn ExistingStructuredErrorsArePreserved() {
 
 	let failed_response = Request::Finish(
 		failed_method,
+
 		true,
+
 		ErrorResponse(12, -32000, "downstream failure"),
 	);
 
@@ -349,6 +372,7 @@ fn ExistingStructuredErrorsArePreserved() {
 
 #[test]
 fn NullSuccessForDispatchedOrKnownMethodIsPreserved() {
+
 	let dispatched_method = "reactor-rpc-test.dispatched.null";
 
 	let response = Request::Finish(dispatched_method, true, NullResponse(21));
@@ -361,6 +385,7 @@ fn NullSuccessForDispatchedOrKnownMethodIsPreserved() {
 
 	assert_eq!(
 		serde_json::from_slice::<Value>(&inner.result).expect("json result"),
+
 		Value::Null
 	);
 
@@ -382,6 +407,7 @@ fn NullSuccessForDispatchedOrKnownMethodIsPreserved() {
 
 #[test]
 fn UnknownNotificationIsDegradedAndCounted() {
+
 	let method = "reactor-rpc-test.unknown.notification";
 
 	let response = Notification::Unknown(method).expect("acknowledged");
@@ -414,6 +440,7 @@ fn UnknownNotificationIsDegradedAndCounted() {
 
 #[test]
 fn StateChangingNotificationFailurePropagates() {
+
 	let method = "reactor-rpc-test.state-changing.notification";
 
 	let error =
@@ -455,6 +482,7 @@ fn StateChangingNotificationFailurePropagates() {
 
 #[test]
 fn DegradedNotificationIsRecordedWithoutGap() {
+
 	let method = "reactor-rpc-test.degraded.notification";
 
 	Notification::Degraded(method);
@@ -484,13 +512,16 @@ fn DegradedNotificationIsRecordedWithoutGap() {
 	for Read_Only in ["getPassword", "secrets.get", "getKeys", "readFile", ""] {
 		assert!(
 			!Notification::IsStateChanging(Read_Only),
+
 			"{Read_Only} must not be state-changing"
 		);
 	}
 
 	assert_eq!(
 		Notification::STATE_CHANGING,
+
 		crate::IPC::Generated::HandlerRegistry::STATE_CHANGING_NOTIFICATIONS,
+
 		"state-changing set must be the generated table"
 	);
 }
@@ -498,6 +529,7 @@ fn DegradedNotificationIsRecordedWithoutGap() {
 #[cfg(feature = "Surface_Generated")]
 #[test]
 fn GeneratedGapNotificationIsAcknowledgedAsGap() {
+
 	let gap = crate::Generated::RPC::GAPS.first().expect("generated gap rows");
 
 	let response = Notification::Unknown(gap.Surface).expect("gap ack");
@@ -528,6 +560,7 @@ fn GeneratedGapNotificationIsAcknowledgedAsGap() {
 
 #[test]
 fn BoundedRegistryKeepsCapsAndCountsEvictions() {
+
 	let registry = Registry::New(4, 3);
 
 	let request_classification = Classify::Fact("reactor-rpc-test.bounded");
@@ -535,7 +568,9 @@ fn BoundedRegistryKeepsCapsAndCountsEvictions() {
 	for index in 0..10 {
 		registry.RecordRequest(
 			&format!("reactor-rpc-test.bounded.request.{}", index),
+
 			request_classification,
+
 			Outcome::Unknown,
 		);
 	}
@@ -574,7 +609,9 @@ fn BoundedRegistryKeepsCapsAndCountsEvictions() {
 
 		registry.RecordNotification(
 			&method,
+
 			notification_classification,
+
 			Outcome::Unknown,
 		);
 	}
@@ -600,6 +637,7 @@ fn BoundedRegistryKeepsCapsAndCountsEvictions() {
 
 #[test]
 fn DefaultCapacitiesAreBounded() {
+
 	assert_eq!(Capacity::GAP, 128);
 
 	assert_eq!(Capacity::LEDGER, 256);

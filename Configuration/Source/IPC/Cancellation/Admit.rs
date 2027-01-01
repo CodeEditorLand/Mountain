@@ -33,6 +33,7 @@ pub fn Fn(
 
 	Command:&str,
 ) -> Admission::StateAdmission {
+
 	let ID =
 		M!(Let_Some(CorrelationID.filter(|ID| !ID.trim().is_empty()), ID, {
 			return Admission::StateAdmission {
@@ -50,7 +51,9 @@ pub fn Fn(
 
 	let Server = M!(Let_Some(
 		ApplicationHandle.try_state::<TauriIPCServer>(),
+
 		Server,
+
 		{
 			// The server is registered before the first invoke in a live
 			// app; a miss here means the command ran outside that path.
@@ -77,9 +80,11 @@ pub fn Fn(
 			if Guard.contains(&(Channel.clone(), ID.to_string())) {
 				dev_log!(
 					"ipc",
+
 					"[Cancellation] refused {} - correlation id {} was \
 					 cancelled before dispatch",
 					Command,
+
 					ID
 				);
 
@@ -100,9 +105,11 @@ pub fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"ipc",
+
 				"warn: [Cancellation] cancel registry poisoned ({}) - \
 				 admitting {} without a cancel-before-start check",
 				Error,
+
 				Command
 			);
 		},
@@ -125,8 +132,11 @@ pub fn Fn(
 		{
 			let Report = super::State::Eviction::Evict(
 				&Registry,
+
 				&Server.inflight_count,
+
 				InflightLimit::Const,
+
 				AdmittedAt,
 			);
 
@@ -136,11 +146,14 @@ pub fn Fn(
 
 				dev_log!(
 					"ipc",
+
 					"warn: [Cancellation] in-flight registry reached {} entries \
 					 - evicted {} stale and {} oldest live entries (new request \
 					 keeps its token)",
 					InflightLimit::Const,
+
 					Report.StaleEvicted.len(),
+
 					Report.LiveEvicted.len()
 				);
 			}
@@ -150,6 +163,7 @@ pub fn Fn(
 		{
 			dev_log!(
 				"ipc",
+
 				"warn: [Cancellation] in-flight registry reached {} entries - \
 			 clearing to stay bounded",
 				InflightLimit::Const
@@ -209,8 +223,11 @@ pub fn Fn(
 				// the replaced request's lost cancel binding is recorded.
 				Diagnostics.RecordReplaced(
 					ID,
+
 					Command,
+
 					&DiagnosticChannel,
+
 					&Replaced.Command,
 				);
 
@@ -220,8 +237,11 @@ pub fn Fn(
 			Err(_) => {
 				Diagnostics.RecordDegraded(
 					ID,
+
 					Command,
+
 					&DiagnosticChannel,
+
 					"in-flight table insert failed; request admitted without \
 					 cancel binding",
 				);
@@ -276,9 +296,11 @@ use std::sync::{
 };
 
 use Hosted::Time::Cancellation;
+
 use tauri::{AppHandle, Manager};
 
 use super::State::{Admission, ChannelOf, InFlight, InflightLimit, Target};
+
 use crate::{
 	IPC::TauriIPCServer::Server::TauriIPCServer::ServerTauriIPCServer as TauriIPCServer,
 	dev_log,

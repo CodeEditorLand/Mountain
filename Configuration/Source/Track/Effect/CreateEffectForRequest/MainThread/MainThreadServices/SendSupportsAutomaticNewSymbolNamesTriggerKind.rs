@@ -11,13 +11,17 @@ pub async fn Fn(
 
 	Handle:u32,
 ) -> Result<Value, String> {
+
 	let _ = Environment;
 
 	Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
+
 		"ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind"
 			.to_string(),
+
 		json!([Handle]),
+
 		5000,
 	)
 	.await

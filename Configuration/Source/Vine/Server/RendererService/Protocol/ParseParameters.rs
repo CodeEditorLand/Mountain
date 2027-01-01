@@ -15,6 +15,7 @@
 /// `MountainService`: `""` and `"null"` are `Value::Null`, `"{}"` is an empty
 /// object, everything else is JSON.
 pub(in super::super) fn Fn(Parameter:&[u8]) -> Result<Value, String> {
+
 	match Parameter {
 		b"" | b"null" => {
 			Store::Foundation::Discard::Ack::Fn(
@@ -30,6 +31,7 @@ pub(in super::super) fn Fn(Parameter:&[u8]) -> Result<Value, String> {
 			Hosted::Boundary::Decode::Fn(
 				std::str::from_utf8(Parameter)
 					.map_err(|Error| Error.to_string())?,
+
 				&Hosted::Boundary::Limit::Default(),
 			)
 			.map_err(|Error| Error.to_string())

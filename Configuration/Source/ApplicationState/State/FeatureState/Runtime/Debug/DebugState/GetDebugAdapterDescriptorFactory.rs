@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Gets a debug adapter descriptor factory registration by debug type.
 	pub fn GetDebugAdapterDescriptorFactory(
 		&self,
@@ -15,6 +16,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Gets a debug adapter descriptor factory registration by debug type.
 	pub fn GetDebugAdapterDescriptorFactory(
 		&self,

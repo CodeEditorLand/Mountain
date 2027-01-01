@@ -3,6 +3,7 @@
 /// Asserts `!=` is `Unsupported` and claims no exact name.
 #[test]
 fn Fn() {
+
 	// `MethodName != "excluded"` has no accepted exact claim for `excluded`.
 	// The form is not read, so nothing is claimed.
 	let Expression = Expression(r#"MethodName != "excluded""#);

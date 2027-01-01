@@ -4,6 +4,7 @@
 /// strings.
 #[test]
 fn scalar_leaves_flatten_and_structured_keys_encode() {
+
 	// `vscode.allowedHarnesses` is nested upstream (`readNestedManagedKey`
 	// splits on `.`); a flat literal key with a dot is not a structured
 	// key.
@@ -27,8 +28,10 @@ fn scalar_leaves_flatten_and_structured_keys_encode() {
 /// An object-shaped whole block with no leaves keeps a `{}` anchor.
 #[test]
 fn empty_whole_block_keeps_an_anchor() {
+
 	assert_eq!(
 		Managed::Fn(&json!({ "communication": {} }))["communication"],
+
 		"{}"
 	);
 }
@@ -36,6 +39,7 @@ fn empty_whole_block_keeps_an_anchor() {
 /// A non-object document normalizes to an empty bag.
 #[test]
 fn non_object_document_is_empty() {
+
 	assert_eq!(Managed::Fn(&json!([1, 2, 3])), json!({}));
 
 	assert_eq!(Raw::Fn(&json!("text")), json!({}));

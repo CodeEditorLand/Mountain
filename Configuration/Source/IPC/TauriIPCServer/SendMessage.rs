@@ -36,6 +36,7 @@ pub(crate) async fn Fn(
 
 	data:serde_json::Value,
 ) -> Result<(), String> {
+
 	let Message = TauriIPCMessage {
 		channel:channel.to_string(),
 
@@ -54,18 +55,24 @@ pub(crate) async fn Fn(
 		if let Some(Evicted) = queue.push(Message) {
 			dev_log!(
 				"ipc",
+
 				"warn: [TauriIPCServer] Message queue full (capacity: {}), \
 				 dropped oldest queued Message (channel: {}, dropped total: {})",
 				queue.capacity(),
+
 				Evicted.channel,
+
 				queue.dropped()
 			);
 		}
 
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Message queued (channel: {}, queue size: {})",
+
 			channel,
+
 			queue.len()
 		);
 
@@ -82,4 +89,5 @@ use super::super::Server::{
 	TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage,
 	TauriIPCServer::ServerTauriIPCServer as TauriIPCServer,
 };
+
 use crate::dev_log;

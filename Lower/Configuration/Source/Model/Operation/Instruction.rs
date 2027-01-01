@@ -4,6 +4,7 @@
 #[derive(Deserialize)]
 #[serde(tag = "Kind")]
 pub(crate) enum OperationInstruction {
+
 	/// Return one expression.
 	Return {
 		/// The returned expression.

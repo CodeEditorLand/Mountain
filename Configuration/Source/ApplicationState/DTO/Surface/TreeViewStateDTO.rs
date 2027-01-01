@@ -31,6 +31,7 @@
 /// provider. Not serialisable because `Provider` holds `Arc<dyn Trait>`.
 #[derive(Clone)]
 pub struct SurfaceTreeViewStateDTO {
+
 	/// The unique identifier for this tree view.
 	pub ViewIdentifier:String,
 
@@ -102,4 +103,5 @@ pub mod IsProxy;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};

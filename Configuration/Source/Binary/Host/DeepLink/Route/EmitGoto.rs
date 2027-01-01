@@ -19,6 +19,7 @@ pub(super) fn Fn(
 
 	Target:&crate::CLI::GotoTarget::CLIGotoTargetRow,
 ) -> Result<(), String> {
+
 	let URI = crate::VSCode::base::common::uri::URI::file::Fn(
 		Target.Path.to_string_lossy(),
 	);
@@ -28,9 +29,9 @@ pub(super) fn Fn(
 			"preserveFocus": false,
 
 			"selection": {
-				"startLineNumber": Line,
-
 				"startColumn": Target.Character.unwrap_or(1),
+
+				"startLineNumber": Line,
 			},
 		}),
 

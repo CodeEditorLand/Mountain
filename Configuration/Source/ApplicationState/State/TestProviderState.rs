@@ -23,6 +23,7 @@
 /// Stored inside `ApplicationState` behind a `tokio::sync::RwLock`.
 #[derive(Debug)]
 pub struct StateTestProviderState {
+
 	/// Registered test controllers, keyed by `ControllerIdentifier`.
 	#[cfg(not(feature = "ReactorTestProvider"))]
 	pub Controllers:

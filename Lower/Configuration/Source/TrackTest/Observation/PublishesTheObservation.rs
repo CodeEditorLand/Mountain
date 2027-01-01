@@ -20,6 +20,7 @@
 /// digests and a typed representation.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	let Text =

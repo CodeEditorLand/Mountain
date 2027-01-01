@@ -20,6 +20,7 @@
 /// `ExtHostFileSystemEventService` matches it. Uncategorized/unknown change
 /// types are reported as changes.
 pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
+
 	let Some(Items) = Changes.as_array() else {
 		return;
 	};
@@ -107,7 +108,9 @@ pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
 		{
 			match Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
+
 				"$onFileEvent".to_string(),
+
 				json!({
 				"changed": Changed,
 				"created": Created,
@@ -122,7 +125,9 @@ pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
 				Err(Error) => {
 					crate::dev_log!(
 						"ipc",
+
 						"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 						Error
 					);
 				},

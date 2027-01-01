@@ -2,6 +2,7 @@
 
 /// URL spelling normalisation for store URL comparisons.
 pub fn Fn(Url:&str) -> String {
+
 	let Trimmed = Url.trim().trim_end_matches('/');
 
 	match Trimmed.split_once("://") {

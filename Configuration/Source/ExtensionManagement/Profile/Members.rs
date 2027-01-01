@@ -45,6 +45,7 @@
 pub fn Scan(
 	Path:&std::path::Path,
 ) -> Vec<Value> {
+
 	let Ok(Text) = std::fs::read_to_string(Path) else {
 		return Vec::new();
 	};
@@ -66,6 +67,7 @@ pub fn Scan(
 
 /// Lowercased extension ids listed in the profile's manifest.
 pub fn Identifiers(Path:&std::path::Path) -> Vec<String> {
+
 	let mut Identifiers:Vec<String> = Scan(Path)
 		.into_iter()
 		.filter_map(|Entry| {
@@ -85,6 +87,7 @@ pub fn Identifiers(Path:&std::path::Path) -> Vec<String> {
 
 /// Whether the manifest lists an identifier (case-insensitive).
 pub fn Contains(Path:&std::path::Path, ID:&str) -> bool {
+
 	Identifiers(Path)
 		.iter()
 		.any(|Each| Each.eq_ignore_ascii_case(ID))
@@ -103,6 +106,7 @@ pub fn Add(
 
 	Metadata:Option<&Map<String, Value>>,
 ) -> Vec<Value> {
+
 	let Key = ID.to_lowercase();
 
 	let mut Entries:Vec<Value> = Scan(Path)
@@ -146,6 +150,7 @@ pub fn Add(
 
 /// Drops every entry for the given identifiers and writes the manifest.
 pub fn Remove(Path:&std::path::Path, IDs:&[String]) {
+
 	let Existing = Scan(Path);
 
 	let Resolved:Vec<String> =
@@ -173,6 +178,7 @@ pub fn Update_Metadata(
 
 	Fields:&Map<String, Value>,
 ) {
+
 	let Key = ID.to_lowercase();
 
 	let mut Entries = Scan(Path);
@@ -211,6 +217,7 @@ pub fn Update_Metadata(
 /// Writes the manifest entries atomically, logging a failure instead of
 /// returning it.
 fn Write(Path:&std::path::Path, Entries:&[Value]) {
+
 	let Text = serde_json::to_string(Entries).unwrap_or_else(|_| "[]".to_string());
 
 	if let Some(Parent) = Path.parent() {
@@ -220,8 +227,11 @@ fn Write(Path:&std::path::Path, Entries:&[Value]) {
 	if let Err(Error) = Hosted::File::WriteAtomic::Fn(Path, &Text) {
 		dev_log!(
 			"extensions",
+
 			"warn: [ProfileMembers] failed to write {}: {}",
+
 			Path.display(),
+
 			Error
 		);
 	}
@@ -230,6 +240,7 @@ fn Write(Path:&std::path::Path, Entries:&[Value]) {
 /// The upstream `relativeLocation` for an entry whose location is directly
 /// under the shared user extension root.
 fn Relative_Location(Location:&Value) -> Option<String> {
+
 	let Path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(
 		Location,
 	)
@@ -247,6 +258,7 @@ fn Relative_Location(Location:&Value) -> Option<String> {
 }
 
 fn entry_id(Entry:&Value) -> Option<&str> {
+
 	Entry.get("identifier")
 		.and_then(|Identifier| Identifier.get("id"))
 		.and_then(Value::as_str)

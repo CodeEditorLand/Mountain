@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
+
 	/// Gets all active custom documents.
 	pub fn GetCustomDocuments(
 		&self,
@@ -12,6 +13,7 @@ impl MarkerState {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
+
 	/// Gets all active custom documents.
 	pub fn GetCustomDocuments(
 		&self,

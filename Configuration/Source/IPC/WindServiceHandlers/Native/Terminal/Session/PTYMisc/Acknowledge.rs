@@ -4,6 +4,7 @@
 /// requestDetachInstance,acceptDetachInstanceReply,getWslPath}`: no detached
 /// pty host and no Windows WSL, so these acknowledge with `null`.
 pub fn Fn() -> Result<Value, String> {
+
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Terminal:PTYMisc"),
 	)

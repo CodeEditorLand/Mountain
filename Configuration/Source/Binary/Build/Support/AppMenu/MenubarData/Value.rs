@@ -26,6 +26,7 @@
 
 /// Renders one typed template as upstream `IMenubarData` wire JSON.
 pub fn Fn(Data:&MenubarData) -> JsonValue {
+
 	let mut Menus:BBTreeMap<String, JsonValue> = BBTreeMap::new();
 
 	for (ID, Menu) in Data.Menus.iter() {
@@ -46,6 +47,7 @@ pub fn Fn(Data:&MenubarData) -> JsonValue {
 
 /// Renders one `{ items }` menu row.
 fn Menu_Value(Menu:&MenubarMenu) -> JsonValue {
+
 	let Items:Vec<JsonValue> = Menu.Items.iter().map(Item_Value).collect();
 
 	json!({ "items": Items })
@@ -53,6 +55,7 @@ fn Menu_Value(Menu:&MenubarMenu) -> JsonValue {
 
 /// Renders one item in the shape `Parse::Fn` discriminates.
 fn Item_Value(Row:&MenubarItem) -> JsonValue {
+
 	match Row {
 		MenubarItem::Separator => json!({ "id": super::Separator_ID }),
 
@@ -104,6 +107,7 @@ fn Item_Value(Row:&MenubarItem) -> JsonValue {
 
 /// Renders one keybinding row.
 fn Keybinding_Value(Binding:&MenubarKeybinding) -> JsonValue {
+
 	let mut Object = serde_json::Map::new();
 
 	Object.insert(String::from("label"), json!(Binding.Label));
@@ -118,6 +122,7 @@ fn Keybinding_Value(Binding:&MenubarKeybinding) -> JsonValue {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Value as JsonValue, json};
 
 use super::{MenubarData, MenubarItem, MenubarKeybinding, MenubarMenu};

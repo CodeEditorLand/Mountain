@@ -35,6 +35,7 @@
 //! - Alias collisions are omitted exactly like the superseded ownership emitter.
 
 use std::collections::BTreeSet;
+
 use std::sync::LazyLock;
 
 use Common::Notice::SurfaceDescriptor;
@@ -43,6 +44,7 @@ use Common::Surface::Kind;
 
 /// Every generated canonical `Row<SurfaceKind>` row, materialized once per process.
 pub fn All_Rows() -> &'static [SurfaceDescriptor] {
+
 	static ROWS:LazyLock<Vec<SurfaceDescriptor>> =
 		LazyLock::new(crate::Generated_Transport_SurfaceDescriptor::Rows);
 
@@ -51,11 +53,13 @@ pub fn All_Rows() -> &'static [SurfaceDescriptor] {
 
 /// Every canonical row of one surface kind, in generated order.
 pub fn Rows_Of_Kind(Kind:Kind::Enum) -> impl Iterator<Item = &'static SurfaceDescriptor> {
+
 	All_Rows().iter().filter(move |Row| Row.Body.Kind == Kind)
 }
 
 /// Every canonical row of one measurement family, in generated order.
 pub fn Rows_Of_Family(Family:&'static str) -> impl Iterator<Item = &'static SurfaceDescriptor> {
+
 	All_Rows().iter().filter(move |Row| Row.Body.Family == Family)
 }
 
@@ -134,8 +138,11 @@ pub mod MainThreadOwnership {
 	fn Contract_Of(Row:&SurfaceDescriptor) -> (&str, bool, bool, &str) {
 		(
 			Owner_Of(Row),
+
 			Raw_Relay(Row),
+
 			Mountain_Forward(Row),
+
 			Side_Effect(Row),
 		)
 	}
@@ -396,6 +403,7 @@ pub mod Capability {
 	pub fn Matches(Capability:&str, Row:&SurfaceDescriptor) -> bool {
 		if Row.Body.Capability == Capability
 			|| Row.Body.Capability == format!("Tier{Capability}")
+
 		{
 			return true;
 		}
@@ -473,6 +481,7 @@ pub mod Capability {
 			.map(|Row| {
 				Common::Notice::ContainerRef::Resolved(
 					Row.NoticeID.clone(),
+
 					String::from("SurfaceDescriptor"),
 				)
 			})
@@ -489,6 +498,7 @@ pub mod Capability {
 		for Owner in Owners {
 			Containers.push(Common::Notice::ContainerRef::Resolved(
 				Owner,
+
 				String::from("Owner"),
 			));
 		}
@@ -499,7 +509,9 @@ pub mod Capability {
 			.map(|Row| {
 				Common::Notice::Link::<Common::Notice::Owns>::New(
 					Row.NoticeID.clone(),
+
 					format!("Owner/{}", Row.Body.Owner),
+
 					Row.Body.Owner.clone(),
 				)
 				.Body

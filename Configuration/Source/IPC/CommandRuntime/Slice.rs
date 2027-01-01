@@ -26,6 +26,7 @@
 /// Closed descriptor slice selector: file commands or non-file domain commands.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Enum {
+
 	/// File command descriptor slice (`ReactorCommands`).
 	File,
 
@@ -34,6 +35,7 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// Cargo feature that compiles this slice.
 	pub fn FeatureGate(self) -> &'static str {
 		match self {
@@ -90,6 +92,7 @@ impl Enum {
 
 /// Typed descriptor slice parameter for the command runtime entries.
 pub trait Trait:'static {
+
 	/// Selector value of this slice.
 	const Selector:Enum;
 
@@ -124,6 +127,7 @@ pub struct File;
 
 #[cfg(feature = "ReactorCommands")]
 impl Trait for File {
+
 	const Selector:Enum = Enum::File;
 
 	type Command = super::Command::File::Enum;
@@ -143,6 +147,7 @@ pub struct Domain;
 
 #[cfg(feature = "ReactorDomainCommands")]
 impl Trait for Domain {
+
 	const Selector:Enum = Enum::Domain;
 
 	type Command = super::Command::Domain::Enum;

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::Create: Create
 
 impl SurfaceTerminalStateDTO {
+
 	/// Creates a new `Struct` by parsing terminal options from a
 	/// `serde_json::Value` with validation.
 	///
@@ -22,6 +23,7 @@ impl SurfaceTerminalStateDTO {
 		if Name.len() > MaxTerminalNameLength {
 			return Err(format!(
 				"Terminal name exceeds maximum length of {} bytes",
+
 				MaxTerminalNameLength
 			));
 		}
@@ -36,6 +38,7 @@ impl SurfaceTerminalStateDTO {
 		if ShellPath.len() > MaxShellPathLength {
 			return Err(format!(
 				"Shell path exceeds maximum length of {} bytes",
+
 				MaxShellPathLength
 			));
 		}
@@ -52,6 +55,7 @@ impl SurfaceTerminalStateDTO {
 				if Args.len() > MaxShellArguments {
 					return Err(format!(
 						"Shell arguments exceed maximum count of {}",
+
 						MaxShellArguments
 					));
 				}
@@ -61,6 +65,7 @@ impl SurfaceTerminalStateDTO {
 					if Argument.len() > MaxArgumentLength {
 						return Err(format!(
 							"Shell argument exceeds maximum length of {} bytes",
+
 							MaxArgumentLength
 						));
 					}
@@ -84,6 +89,7 @@ impl SurfaceTerminalStateDTO {
 				for (Key, Raw) in Map {
 					Variables.insert(
 						Key.to_string(),
+
 						match Raw {
 							Value::String(Text) => Some(Text.to_string()),
 
@@ -133,10 +139,15 @@ impl SurfaceTerminalStateDTO {
 use std::{path::PathBuf, sync::Arc};
 
 use bbtree::unsync::BBTreeMap;
+
 use parking_lot::Mutex;
+
 use portable_pty::MasterPty;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use tokio::{
 	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
 	task::JoinHandle,

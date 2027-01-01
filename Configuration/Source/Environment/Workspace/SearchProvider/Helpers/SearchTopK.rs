@@ -34,6 +34,7 @@
 
 /// Bounded selector retaining at most `Capacity` distinct `resource` keys.
 pub(crate) struct HelpersSearchTopK<V> {
+
 	/// Retained values keyed by resource, ordered lexicographically.
 	Entries:BBTreeMap<String, Retained<V>>,
 
@@ -43,6 +44,7 @@ pub(crate) struct HelpersSearchTopK<V> {
 
 /// One retained value and whether a progress tick already claimed it.
 struct Retained<V> {
+
 	/// The retained value (file matches).
 	Value:V,
 
@@ -51,6 +53,7 @@ struct Retained<V> {
 }
 
 impl<V> HelpersSearchTopK<V> {
+
 	/// Create an empty selector bounded to `Capacity` distinct keys.
 	pub(crate) fn WithCapacity(Capacity:usize) -> Self {
 		Self { Capacity, Entries:BBTreeMap::new() }
@@ -148,6 +151,7 @@ impl<V> HelpersSearchTopK<V> {
 /// `usize::MAX` so an overflowing request keeps everything it saw (matching
 /// the default full-collect path's final `skip(offset).take(max_results)`).
 pub(crate) fn PageCapacity(Offset:usize, MaxResults:usize) -> usize {
+
 	if MaxResults == 0 { 0 } else { Offset.saturating_add(MaxResults) }
 }
 

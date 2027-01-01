@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Records the focused stack item (`stackFrame` or `thread` DTO).
 	pub fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
 		*self.ActiveStackItem.lock() = Item;
@@ -10,6 +11,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Records the focused stack item (`stackFrame` or `thread` DTO).
 	pub async fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
 		self.Sessions.SetActiveStackItem(Item).await;

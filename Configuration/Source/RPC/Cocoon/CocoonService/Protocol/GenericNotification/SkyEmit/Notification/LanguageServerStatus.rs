@@ -15,21 +15,28 @@
 
 /// Forward a language-server status update to the renderer.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://language/server-status",
+
 		&Params,
 	) {
 		crate::dev_log!(
 			"sky-emit",
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://language/server-status",
+
 			Error
 		);
 	}
 }
 
 use serde_json::Value;
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

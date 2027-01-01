@@ -2,13 +2,19 @@
 
 #[test]
 fn Fn() {
+
 	Contains_All(
 		&Read_Tree("Configuration/Source/Environment/Workspace/SearchProvider"),
+
 		"SearchProvider.rs",
+
 		&[
 			"pub mod CaptureGroup",
+
 			"captures:Vec<CaptureGroup>",
+
 			"CaptureCount",
+
 			"new_captures()",
 		],
 	);
@@ -17,6 +23,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
+
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	State::ConfigurationState::StateConfigurationState as ConfigurationState,

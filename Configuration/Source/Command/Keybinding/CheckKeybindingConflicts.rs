@@ -32,6 +32,7 @@ pub async fn CheckKeybindingConflicts(
 
 	Keybinding:String,
 ) -> Result<Value, String> {
+
 	dev_log!("keybinding", "checking conflicts for keybinding: {}", Keybinding);
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
@@ -80,7 +81,9 @@ use Common::{
 	Keybinding,
 	Keybinding::WorkbenchKeybinding as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{

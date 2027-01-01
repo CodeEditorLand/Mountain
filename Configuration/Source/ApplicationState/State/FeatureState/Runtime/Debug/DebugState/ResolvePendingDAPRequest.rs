@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Resolves the pending DAP request for `seq` with `Message`; returns
 	/// whether a waiter existed.
 	pub fn ResolvePendingDAPRequest(
@@ -21,6 +22,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Resolves the pending DAP request for `seq` with `Message`; returns
 	/// whether a waiter existed.
 	pub async fn ResolvePendingDAPRequest(

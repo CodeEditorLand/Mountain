@@ -1,6 +1,7 @@
 /// Which request kind produced a `Begin::Call`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ServerCallKind {
+
 	/// `RequestType::Promise::Const` (`channel.call`).
 	Promise,
 
@@ -9,6 +10,7 @@ pub enum ServerCallKind {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::Value;
 
 use crate::IPC::ChannelServer::{

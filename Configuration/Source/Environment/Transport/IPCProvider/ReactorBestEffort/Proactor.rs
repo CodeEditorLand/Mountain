@@ -51,6 +51,7 @@ use super::{
 
 /// A bounded per-sidecar fire-and-forget notification proactor.
 pub struct Proactor<T:Transport> {
+
 	/// The delivery port (Vine in production, an in-memory double in tests).
 	transport:Arc<T>,
 
@@ -62,6 +63,7 @@ pub struct Proactor<T:Transport> {
 }
 
 impl<T:Transport> Proactor<T> {
+
 	/// Build a proactor over `transport` with `config`.
 	pub fn new(transport:Arc<T>, config:Configuration) -> Arc<Self> {
 		Arc::new(Self {
@@ -80,6 +82,7 @@ impl<T:Transport> Proactor<T> {
 
 			return Outcome::degraded(
 				(),
+
 				"no Tokio runtime; notification not scheduled",
 			);
 		}
@@ -112,19 +115,24 @@ impl<T:Transport> Proactor<T> {
 
 			(
 				spawn_worker,
+
 				match evicted {
 					Some(evicted) => {
 						state.dropped = state.dropped.saturating_add(1);
 
 						Some(state.record_gap(
 							GapKind::Dropped,
+
 							&evicted.sidecar,
+
 							&evicted.method,
+
 							format!(
 								"per-sidecar queue capacity {} exceeded; dropped \
 							 oldest notification",
 								capacity
 							),
+
 							0,
 						))
 					},
@@ -187,6 +195,7 @@ impl<T:Transport> Proactor<T> {
 
 		let _Joined = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
+
 			async move {
 				let _guard =
 					WorkerGuard::new(Arc::clone(&proactor), sidecar.clone());
@@ -247,7 +256,9 @@ impl<T:Transport> Proactor<T> {
 
 		let attempted = Attempt::run_with(
 			self.config.policy,
+
 			|error| transport.is_retryable(error),
+
 			|_attempt| {
 				let transport = Arc::clone(&transport);
 
@@ -288,9 +299,13 @@ impl<T:Transport> Proactor<T> {
 
 					state.record_gap(
 						GapKind::Failed,
+
 						&job.sidecar,
+
 						&job.method,
+
 						detail,
+
 						attempts,
 					)
 				};

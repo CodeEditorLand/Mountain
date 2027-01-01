@@ -25,6 +25,7 @@ pub(super) async fn Fn(
 
 	params:&Value,
 ) -> Result<Value, String> {
+
 	match method {
 		"terminal:write" => {
 			let pty_id = M!(params |> Key("id") |> Numbered)
@@ -34,8 +35,11 @@ pub(super) async fn Fn(
 
 			dev_log!(
 				"nativebus",
+
 				"terminal:write id={} len={}",
+
 				pty_id,
+
 				data.len()
 			);
 
@@ -70,9 +74,13 @@ pub(super) async fn Fn(
 
 			dev_log!(
 				"nativebus",
+
 				"terminal:resize id={} {}x{}",
+
 				pty_id,
+
 				cols,
+
 				rows
 			);
 
@@ -92,8 +100,11 @@ pub(super) async fn Fn(
 				Err(e) => {
 					dev_log!(
 						"nativebus",
+
 						"terminal:resize failed for id={}: {}",
+
 						pty_id,
+
 						e
 					);
 				},
@@ -115,7 +126,9 @@ pub(super) async fn Fn(
 use std::sync::Arc;
 
 use Common::Services::Surface::Terminal::Provider::TerminalProviderTrait as _;
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager};
 
 use crate::{

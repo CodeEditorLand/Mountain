@@ -23,6 +23,7 @@ use Reactor::Routing::Candidate;
 /// One merged endpoint row of the parity catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
+
 	/// Canonical `Reactor::Routing::Endpoint::name` method, wire or event name.
 	pub endpoint:&'static str,
 
@@ -41,6 +42,7 @@ pub struct Entry {
 }
 
 impl Entry {
+
 	/// Whether the entry declares no usable route.
 	pub fn is_gap(&self) -> bool {
 		self.candidates.iter().all(|Candidate| Candidate.route.is_unavailable())

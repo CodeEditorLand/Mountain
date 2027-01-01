@@ -83,6 +83,7 @@
 
 /// Refuses a sync operation because no sync store is configured.
 pub(crate) fn Refuse(Method:&str) -> Result<Value, String> {
+
 	Err(format!(
 		"Settings Sync is unavailable in Land: {Method} requires a configured sync store (configurationSync.store) and account; nothing was changed"
 	))
@@ -90,6 +91,7 @@ pub(crate) fn Refuse(Method:&str) -> Result<Value, String> {
 
 /// Dispatches one user-data-sync-family command, or `None` when unknown.
 pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+
 	if Command.starts_with("userDataSync:manualSync/") {
 		return Some(ManualSync::Dispatch::Fn(Command, Arguments));
 	}
@@ -242,6 +244,7 @@ mod Test {
 			Route("userDataSync:_getInitialData", &[])
 				.expect("initial arm")
 				.unwrap(),
+
 			json!(["uninitialized", [], null])
 		);
 
@@ -249,6 +252,7 @@ mod Test {
 			Route("userDataSync:hasPreviouslySynced", &[])
 				.expect("synced arm")
 				.unwrap(),
+
 			json!(false)
 		);
 
@@ -256,6 +260,7 @@ mod Test {
 			Route("userDataSync:hasLocalData", &[])
 				.expect("local data arm")
 				.unwrap(),
+
 			json!(false)
 		);
 
@@ -263,6 +268,7 @@ mod Test {
 			Route("userDataSyncAccount:_getInitialData", &[])
 				.expect("account initial arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -270,6 +276,7 @@ mod Test {
 			Route("userDataSyncStoreManagement:_getInitialData", &[])
 				.expect("store arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -277,6 +284,7 @@ mod Test {
 			Route("userDataSyncMachines:getMachines", &[])
 				.expect("machines arm")
 				.unwrap(),
+
 			json!([])
 		);
 
@@ -297,24 +305,43 @@ mod Test {
 
 		for Command in [
 			"userDataSync:accept",
+
 			"userDataSync:replace",
+
 			"userDataSync:reset",
+
 			"userDataSync:resetRemote",
+
 			"userDataSync:resetLocal",
+
 			"userDataSync:cleanUpRemoteData",
+
 			"userDataSync:getRemoteActivityData",
+
 			"userDataSync:extractActivityData",
+
 			"userDataSync:createManualSyncTask",
+
 			"userDataSync:manualSync/merge",
+
 			"userDataSync:manualSync/apply",
+
 			"userDataSync:manualSync/stop",
+
 			"userDataSync:manualSync/dispose",
+
 			"userDataSyncAccount:updateAccount",
+
 			"userDataSyncStoreManagement:switch",
+
 			"userDataAutoSync:turnOn",
+
 			"userDataSyncMachines:addCurrentMachine",
+
 			"userDataSyncMachines:removeCurrentMachine",
+
 			"userDataSyncMachines:renameMachine",
+
 			"userDataSyncMachines:setEnablements",
 		] {
 			let Outcome = Route(Command, &[json!({})])
@@ -327,6 +354,7 @@ mod Test {
 			assert!(
 				Error.contains("store is not configured")
 					|| Error.contains("requires a configured Land sync store"),
+
 				"{Command} refusal must name the missing store: {Error}"
 			);
 		}
@@ -349,6 +377,7 @@ mod Test {
 			Route("userDataAutoSync:triggerSync", &[json!(["settingsEditor"])])
 				.expect("trigger arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -356,6 +385,7 @@ mod Test {
 			Route("userDataAutoSync:turnOff", &[json!(false)])
 				.expect("turnOff arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -376,11 +406,14 @@ mod Test {
 	fn UserDataSync_Removed_Commands_Are_Unknown() {
 		for Command in [
 			"userDataSync:pull",
+
 			"userDataSync:turnOn",
+
 			"userDataSync:turnOff",
 		] {
 			assert!(
 				Route(Command, &[]).is_none(),
+
 				"{Command} must not be answered by the sync handler"
 			);
 		}

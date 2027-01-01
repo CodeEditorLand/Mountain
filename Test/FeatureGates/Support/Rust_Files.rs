@@ -2,6 +2,7 @@
 
 /// Recursively collects every `.rs` file under `Dir`.
 pub fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
+
 	if let Ok(Entries) = fs::read_dir(Dir) {
 		for Entry in Entries.flatten() {
 			let Path = Entry.path();

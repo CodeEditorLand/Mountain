@@ -27,6 +27,7 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::NavigationHistory` behavioural suite.
 pub fn Fn() -> Suite {
+
 	let Family = "VSCode::NavigationHistory";
 
 	#[cfg(feature = "ReactorNavigation")]
@@ -67,6 +68,7 @@ pub fn Fn() -> Suite {
 
 				assert_eq!(
 					State.GetStack(),
+
 					vec![Bar1.to_string(), Bar2.to_string()]
 				);
 
@@ -86,8 +88,11 @@ pub fn Fn() -> Suite {
 		// each time and two goForward calls return index.txt then other.html).
 		Checks.push(Verify(
 			"group-aware-back-forward-sequence",
+
 			Stack,
+
 			Family,
+
 			|| {
 				let State = NavigationHistoryState::default();
 
@@ -100,9 +105,12 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetStack(),
+
 						vec![
 							Index.to_string(),
+
 							Index.to_string(),
+
 							Other.to_string()
 						]
 					);
@@ -117,11 +125,13 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GoForward().await,
+
 						Some(Index.to_string())
 					);
 
 					assert_eq!(
 						State.GoForward().await,
+
 						Some(Other.to_string())
 					);
 
@@ -231,11 +241,16 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::NavigationHistory",
+
 			Family,
+
 			vec![Check::Unsupported(
 				"VSCode::NavigationHistory::Stack/feature-off",
+
 				"VSCode::NavigationHistory::Stack",
+
 				Family,
+
 				"ReactorNavigation not compiled: no navigation-history state reactor is available to exercise",
 			)],
 		)

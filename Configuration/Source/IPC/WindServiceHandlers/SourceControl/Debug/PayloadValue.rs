@@ -9,6 +9,7 @@ pub(super) fn Fn(
 
 	Position:usize,
 ) -> Option<Value> {
+
 	Arguments
 		.first()
 		.and_then(|First| First.get(Name).cloned())

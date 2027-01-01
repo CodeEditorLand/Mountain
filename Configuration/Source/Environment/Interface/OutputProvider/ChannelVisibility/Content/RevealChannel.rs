@@ -8,9 +8,12 @@ pub(crate) async fn Fn(
 
 	preserve_focus:bool,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"output",
+
 		"[OutputProvider] Revealing channel: '{}'",
+
 		channel_identifier
 	);
 
@@ -23,16 +26,22 @@ pub(crate) async fn Fn(
 	#[cfg(not(feature = "ReactorOutput"))]
 	let Result = RevealChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		preserve_focus,
+
 		Emit,
 	);
 
 	#[cfg(feature = "ReactorOutput")]
 	let Result = RevealChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		preserve_focus,
+
 		Emit,
 	)
 	.await;
@@ -68,7 +77,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -76,6 +87,7 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
 use super::{
 	super::Operations::RevealChannel_With::Fn as RevealChannel_With,
 	NotifyVisibleChannel::Fn as NotifyVisibleChannel,

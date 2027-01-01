@@ -28,6 +28,7 @@ use tokio::sync::oneshot;
 
 /// Admission result for one `git` invocation.
 pub enum BeginOutcome {
+
 	/// Admitted with a unique token, a per-invocation generation and the
 	/// cancellation receiver the worker selects on.
 	Admitted { Token:u64, Generation:u64, Cancel:oneshot::Receiver<()> },
@@ -49,6 +50,7 @@ pub enum BeginOutcome {
 /// Result of registering a spawned PID with the actor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StartedOutcome {
+
 	/// PID recorded; the invocation is running.
 	Recorded,
 
@@ -64,6 +66,7 @@ pub enum StartedOutcome {
 /// Terminal report sent by the worker that ran the subprocess.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorkerOutcome {
+
 	/// The child exited with `ExitCode` (exit codes are reported verbatim;
 	/// non-zero exits are not actor failures).
 	Exited { ExitCode:i32 },
@@ -84,6 +87,7 @@ pub enum WorkerOutcome {
 /// Classification the actor applied to a settled invocation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TerminalOutcome {
+
 	/// The child exited with `ExitCode`.
 	Finished { ExitCode:i32 },
 
@@ -103,6 +107,7 @@ pub enum TerminalOutcome {
 /// Result of reporting one worker completion to the actor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CompleteOutcome {
+
 	/// The completion matched a tracked token and generation and settled it.
 	Applied { Token:u64, Generation:u64, Terminal:TerminalOutcome },
 
@@ -115,6 +120,7 @@ pub enum CompleteOutcome {
 /// id.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CancelOutcome {
+
 	/// Tracked invocations that matched the id (queued, running or already
 	/// cancelling).
 	pub Matched:usize,
@@ -132,6 +138,7 @@ pub struct CancelOutcome {
 /// Result of cancelling one actor token.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CancelTokenOutcome {
+
 	/// The token was settled as cancelling (or removed when it was still
 	/// queued). `PID` is the child to terminate when one was already recorded.
 	Cancelled { Queued:bool, PID:Option<u32> },
@@ -146,6 +153,7 @@ pub enum CancelTokenOutcome {
 /// Result of closing the actor to new invocations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ShutdownOutcome {
+
 	/// The actor signalled `Cancelled` running invocations and closed `Queued`
 	/// queued invocations; further `Begin` commands are refused.
 	Closed { Cancelled:usize, Queued:usize },

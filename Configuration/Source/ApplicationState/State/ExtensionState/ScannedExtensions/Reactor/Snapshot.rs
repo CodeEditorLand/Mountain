@@ -12,7 +12,9 @@
 /// Immutable scanned extensions snapshot keyed by identifier.
 pub type ReactorSnapshotTypeType = BBTreeMap<
 	String,
+
 	std::sync::Arc<ExtensionDescriptionStateDTO>,
+
 >;
 
 use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO;

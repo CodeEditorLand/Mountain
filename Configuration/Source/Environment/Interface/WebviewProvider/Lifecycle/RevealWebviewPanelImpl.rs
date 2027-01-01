@@ -9,6 +9,7 @@ pub(crate) async fn Fn(
 
 	show_options_value:Value,
 ) -> Result<(), Error_Common::ErrorCommon> {
+
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome =
@@ -23,12 +24,16 @@ pub(crate) async fn Fn(
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::WebviewReveal.ID(),
+
 		Start,
+
 		&[
 			(
 				Common::Generated::TelemetrySchema::OTelAttributes::Handle,
+
 				handle.as_str()
 			),
+
 			(Common::Generated::TelemetrySchema::OTelAttributes::Outcome, Kind)
 		]
 	);
@@ -37,7 +42,9 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 
 use super::{
@@ -47,6 +54,7 @@ use super::{
 	},
 	RevealWebviewPanelInner,
 };
+
 use crate::{
 	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,

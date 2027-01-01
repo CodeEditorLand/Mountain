@@ -47,6 +47,7 @@ use super::{InflightLimit, Registry};
 /// One entry removed from the in-flight table by [`Evict`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::IPC::Cancellation) struct Evicted {
+
 	/// Correlation id of the evicted entry.
 	pub CorrelationID:String,
 
@@ -66,6 +67,7 @@ pub(in crate::IPC::Cancellation) struct Evicted {
 /// What one [`Evict`] call scanned and removed.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(in crate::IPC::Cancellation) struct Report {
+
 	/// Entries present in the registry when the scan ran.
 	pub Scanned:usize,
 
@@ -80,6 +82,7 @@ pub(in crate::IPC::Cancellation) struct Report {
 }
 
 impl Report {
+
 	/// Total entries actually removed from the registry.
 	pub(in crate::IPC::Cancellation) fn Removed(&self) -> usize {
 		self.StaleEvicted.len() + self.LiveEvicted.len()
@@ -89,6 +92,7 @@ impl Report {
 /// One scanned in-flight entry, classified for eviction.
 #[derive(Debug, Clone)]
 struct Candidate {
+
 	Key:String,
 
 	Command:String,
@@ -113,6 +117,7 @@ pub(in crate::IPC::Cancellation) fn Evict(
 
 	Now:u64,
 ) -> Report {
+
 	let mut Candidates:Vec<Candidate> = Vec::new();
 
 	let _ = Registry.scan::<String, ()>(.., |Key, Entry| {
@@ -198,6 +203,7 @@ fn RemoveOne(
 
 	Now:u64,
 ) -> Option<Evicted> {
+
 	Registry.remove(&Candidate.Key)?;
 
 	let _ = Count.try_update(Ordering::AcqRel, Ordering::Acquire, |N| {
@@ -225,6 +231,7 @@ pub mod Diagnostics {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
+
 	use ::Reactor::Ring;
 
 	use super::{Evicted, Report};
@@ -426,10 +433,15 @@ pub mod Diagnostics {
 
 				Self::PushGap(
 					&mut State,
+
 					GapKind::StaleEvicted,
+
 					&Each.CorrelationID,
+
 					&Each.Command,
+
 					&Each.Channel,
+
 					&StaleDetail(Each),
 				);
 			}
@@ -444,10 +456,15 @@ pub mod Diagnostics {
 
 				Self::PushGap(
 					&mut State,
+
 					GapKind::LiveEvicted,
+
 					&Each.CorrelationID,
+
 					&Each.Command,
+
 					&Each.Channel,
+
 					&LiveDetail(Each),
 				);
 			}
@@ -476,10 +493,15 @@ pub mod Diagnostics {
 
 			Self::PushGap(
 				&mut State,
+
 				GapKind::AdmissionDegraded,
+
 				CorrelationID,
+
 				Command,
+
 				Channel,
+
 				Detail,
 			);
 		}
@@ -506,10 +528,15 @@ pub mod Diagnostics {
 
 			Self::PushGap(
 				&mut State,
+
 				GapKind::EntryReplaced,
+
 				CorrelationID,
+
 				Command,
+
 				Channel,
+
 				&format!(
 					"duplicate correlation id replaced in-flight command '{}'; \
 					 the prior request lost its cancel binding",
@@ -553,6 +580,7 @@ pub mod Diagnostics {
 	fn StaleDetail(Each:&Evicted) -> String {
 		format!(
 			"stale in-flight entry evicted at capacity (sequence={}, age_ms={})",
+
 			Each.Sequence, Each.AgeMillis
 		)
 	}
@@ -595,6 +623,7 @@ mod Test {
 	};
 
 	use bbtree::BBTreeMap;
+
 	use Hosted::Time::Cancellation;
 
 	use super::{
@@ -656,9 +685,13 @@ mod Test {
 
 		let Entries = [
 			("wind-stale-cancelled", Entry("search", true, Now, 1)),
+
 			("wind-stale-aged", Entry("git", false, Old, 2)),
+
 			("wind-live-1", Entry("file", false, Now, 3)),
+
 			("wind-live-2", Entry("file", false, Now, 4)),
+
 			("wind-live-3", Entry("file", false, Now, 5)),
 		];
 
@@ -681,6 +714,7 @@ mod Test {
 		for Key in ["wind-stale-cancelled", "wind-stale-aged"] {
 			assert!(
 				!Registry.contains_key(Key),
+
 				"stale entry {Key} must be reclaimed"
 			);
 		}
@@ -691,13 +725,16 @@ mod Test {
 					.read(Key, |_, Each| Each.Cancelled.clone())
 					.expect("live entry must stay registered")
 					.Is_Cancelled(),
+
 				"eviction must not cancel live token for {Key}"
 			);
 		}
 
 		assert_eq!(
 			Count.load(Ordering::SeqCst),
+
 			3,
+
 			"count must drop by exactly the two removed entries"
 		);
 
@@ -737,6 +774,7 @@ mod Test {
 			Registry
 				.insert(
 					"wind-oldest".to_string(),
+
 					(|Command:&str, Token:Cancellation, Sequence:u64| {
 						InFlight::StateInFlight {
 							Command:Command.to_string(),
@@ -761,6 +799,7 @@ mod Test {
 				Registry
 					.insert(
 						format!("wind-live-{Sequence}"),
+
 						Entry("file", false, Now, Sequence),
 					)
 					.is_ok()
@@ -826,6 +865,7 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.last_gaps[0].kind,
+
 			DiagnosticsModule::GapKind::LiveEvicted
 		);
 
@@ -844,8 +884,11 @@ mod Test {
 
 		Recorder.RecordDegraded(
 			"wind-degraded",
+
 			"file",
+
 			"wind",
+
 			"in-flight table insert failed",
 		);
 
@@ -854,8 +897,11 @@ mod Test {
 		for Index in 0..(InflightLimit::GapCapacity as u64 + Extra) {
 			Recorder.RecordReplaced(
 				&format!("wind-dup-{Index}"),
+
 				"file",
+
 				"wind",
+
 				"file",
 			);
 		}
@@ -866,6 +912,7 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.metrics.dropped,
+
 			InflightLimit::GapCapacity as u64 + Extra
 		);
 
@@ -875,6 +922,7 @@ mod Test {
 
 		assert_eq!(
 			Recorder.Snapshot().last_gaps.len(),
+
 			Snapshot.last_gaps.len()
 		);
 	}
@@ -901,6 +949,7 @@ mod Test {
 
 		assert_eq!(
 			DiagnosticsModule::Snapshot(),
+
 			DiagnosticsModule::Shared().Snapshot()
 		);
 	}

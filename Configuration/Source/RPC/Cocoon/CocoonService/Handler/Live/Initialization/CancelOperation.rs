@@ -23,19 +23,24 @@ pub async fn Fn(
 
 	Request:CancelOperationRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Cancel operation request: {}",
+
 		Request.request_identifier_to_cancel
 	);
 
 	match Service
 		.ActiveOperations
 		.get_cloned(&Request.request_identifier_to_cancel)
+
 	{
 		Some(Token) => {
 			dev_log!(
 				"cocoon",
+
 				"[CocoonService] Triggering cancellation token for operation \
 				 {}",
 				Request.request_identifier_to_cancel
@@ -47,6 +52,7 @@ pub async fn Fn(
 		None => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] No active operation found for \
 				 cancellation: {}",
 				Request.request_identifier_to_cancel
@@ -58,6 +64,7 @@ pub async fn Fn(
 }
 
 use tonic::{Response, Status};
+
 use Vine::Generated::{CancelOperationRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonCocoonService, dev_log};

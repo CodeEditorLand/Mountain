@@ -38,6 +38,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let IncludePattern = Arguments.first().cloned().ok_or_else(|| {
 		"search:findFiles requires include pattern in slot 0".to_string()
 	})?;
@@ -47,11 +48,13 @@ pub async fn Fn(
 	// nothing, and validate the exclude shape the same way.
 	let IncludeValid = match &IncludePattern {
 		Value::String(Pattern) => !Pattern.trim().is_empty(),
+
 		Value::Object(Object) => Object
 			.get("pattern")
 			.and_then(Value::as_str)
 			.map(|Pattern| !Pattern.trim().is_empty())
 			.unwrap_or(false),
+
 		_ => false,
 	};
 
@@ -65,7 +68,9 @@ pub async fn Fn(
 
 	let ExcludeValid = match Arguments.get(1) {
 		None | Some(Value::Null) => true,
+
 		Some(Value::String(Pattern)) => !Pattern.trim().is_empty(),
+
 		Some(Value::Array(Items)) => Items.iter().all(|Item| match Item {
 			Value::String(Pattern) => !Pattern.trim().is_empty(),
 			Value::Object(Object) => Object
@@ -75,11 +80,13 @@ pub async fn Fn(
 				.unwrap_or(false),
 			_ => false,
 		}),
+
 		Some(Value::Object(Object)) => Object
 			.get("pattern")
 			.and_then(Value::as_str)
 			.map(|Pattern| !Pattern.trim().is_empty())
 			.unwrap_or(false),
+
 		_ => false,
 	};
 

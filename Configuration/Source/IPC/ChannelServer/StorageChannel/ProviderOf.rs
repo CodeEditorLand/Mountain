@@ -2,6 +2,7 @@
 pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(
 	Transport:&dyn RendererTransport,
 ) -> Result<std::sync::Arc<dyn Storage::Provider::StorageProviderTrait>, String> {
+
 	let ApplicationHandle =
 		Transport.Application_Handle().ok_or_else(|| {
 			"ApplicationRunTime not found in app state".to_string()
@@ -21,7 +22,9 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
 
 use crate::{

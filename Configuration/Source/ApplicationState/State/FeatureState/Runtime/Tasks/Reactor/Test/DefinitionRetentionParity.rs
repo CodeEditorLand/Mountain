@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -24,6 +25,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetTask(Last),
+
 			Some(json!({ "name": format!("task-{Last}") }))
 		);
 
@@ -31,6 +33,7 @@ fn Fn() {
 			State.Reactor.Read(|Snapshot| {
 				Snapshot.TaskDefinitions.range_cloned::<u64, _>(..).count()
 			}),
+
 			MaxRetainedDefinitions
 		);
 
@@ -58,6 +61,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetTask(Last),
+
 			Some(json!({ "name": format!("task-{Last}") }))
 		);
 
@@ -65,6 +69,7 @@ fn Fn() {
 			State.Reactor.Read(|Snapshot| {
 				Snapshot.TaskDefinitions.range_cloned::<u64, _>(..).count()
 			}),
+
 			MaxRetainedDefinitions
 		);
 	});

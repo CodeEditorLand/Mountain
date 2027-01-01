@@ -23,8 +23,10 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> bool {
+
 	let IsDecorationRegister = matches!(
 		Method,
+
 		"registerDecorationProvider"
 			| "registerFileDecorationProvider"
 			| "register_file_decoration_provider"
@@ -34,6 +36,7 @@ pub fn Fn(
 
 	let IsDecorationUnregister = matches!(
 		Method,
+
 		"unregisterDecorationProvider"
 			| "unregisterFileDecorationProvider"
 			| "unregister_file_decoration_provider"
@@ -43,6 +46,7 @@ pub fn Fn(
 
 	let IsTextUnregister = matches!(
 		Method,
+
 		"unregisterTextContentProvider"
 			| "unregisterTextDocumentContentProvider"
 			| "unregister_text_document_content_provider"
@@ -54,6 +58,7 @@ pub fn Fn(
 		|| IsDecorationUnregister
 		|| matches!(
 			Method,
+
 			"registerTextContentProvider"
 				| "registerTextDocumentContentProvider"
 				| "register_text_document_content_provider"
@@ -61,6 +66,7 @@ pub fn Fn(
 				| "MainThreadDocumentContentProvidersShape.registerTextContentProvider"
 		)
 		|| IsTextUnregister)
+
 	{
 		return false;
 	}
@@ -68,6 +74,7 @@ pub fn Fn(
 	let Some(Handle) = HandleOf(Params) else {
 		dev_log!(
 			"extensions",
+
 			"[LanguageFeatures] provider boundary '{}' carried no readable \
 			 handle; ignoring",
 			Method
@@ -160,8 +167,11 @@ pub fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"[LanguageFeatures] stored {:?} provider handle={}",
+
 		ProviderKind,
+
 		Handle
 	);
 
@@ -169,6 +179,7 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
@@ -176,6 +187,7 @@ use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
 	dev_log,
 };
+
 use super::{
 	ExtensionOf::Fn as ExtensionOf,
 	HandleOf::Fn as HandleOf,

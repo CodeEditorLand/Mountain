@@ -6,6 +6,7 @@
 /// platform stamping and the persisted metadata overlay.
 #[test]
 fn manifest_projection_matches_raw_deserialization() {
+
 	let Cases = Cases();
 
 	assert!(Cases.len() >= 6);
@@ -23,15 +24,21 @@ fn manifest_projection_matches_raw_deserialization() {
 
 		let mut Projected = Describe(
 			&Case.EntryName,
+
 			Case.ExtensionPath.as_path(),
+
 			&Resolved,
+
 			Case.IsUserPath,
 		);
 
 		let mut Legacy = LegacyDescribe(
 			&Case.EntryName,
+
 			Case.ExtensionPath.as_path(),
+
 			&Resolved,
+
 			Case.IsUserPath,
 		)
 		.expect("legacy fixture deserialises into the DTO");
@@ -42,42 +49,59 @@ fn manifest_projection_matches_raw_deserialization() {
 
 		assert_eq!(
 			serde_json::to_value(&Projected).expect("projected serialises"),
+
 			serde_json::to_value(&Legacy).expect("legacy serialises"),
+
 			"{}: projected description differs from raw deserialisation",
+
 			Case.Label
 		);
 
 		assert_eq!(
 			serde_json::to_string(&Projected).expect("projected serialises"),
+
 			serde_json::to_string(&Legacy).expect("legacy serialises"),
+
 			"{}: serialised description differs from raw deserialisation",
+
 			Case.Label
 		);
 
 		assert_eq!(
 			IsDeniedDirectory::Fn(&Case.EntryName),
+
 			Case.ExpectedDenied,
+
 			"{}: deny-list classification",
+
 			Case.Label
 		);
 
 		assert_eq!(
 			IsTestOnlyExtension::Fn(&Case.EntryName),
+
 			Case.ExpectedTestOnly,
+
 			"{}: test-only classification",
+
 			Case.Label
 		);
 
 		assert_eq!(
 			Projected.TargetPlatform.as_deref(),
+
 			Case.ExpectedPlatform,
+
 			"{}: target platform",
+
 			Case.Label
 		);
 
 		assert_eq!(
 			Projected.IsBuiltin, !Case.IsUserPath,
+
 			"{}: built-in classification",
+
 			Case.Label
 		);
 
@@ -89,6 +113,7 @@ fn manifest_projection_matches_raw_deserialization() {
 
 			assert_eq!(
 				Projected.Description.as_deref(),
+
 				Some("Resolved built-in description")
 			);
 
@@ -100,6 +125,7 @@ fn manifest_projection_matches_raw_deserialization() {
 						Manifest.pointer("/commands/0/title")
 					})
 					.and_then(Value::as_str),
+
 				Some("Demo Command")
 			);
 
@@ -109,6 +135,7 @@ fn manifest_projection_matches_raw_deserialization() {
 					.as_ref()
 					.and_then(|Rows| Rows.pointer("/commands/0"))
 					.and_then(Value::as_str),
+
 				Some("demo.run")
 			);
 
@@ -136,11 +163,13 @@ fn manifest_projection_matches_raw_deserialization() {
 
 			assert_eq!(
 				Projected.PublisherID.as_deref(),
+
 				Some("7c1c19cd-78eb-4dfb-8999-99caf7679002")
 			);
 
 			assert_eq!(
 				Projected.UUID.as_deref(),
+
 				Some("0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9")
 			);
 
@@ -160,6 +189,7 @@ fn manifest_projection_matches_raw_deserialization() {
 /// and neutral defaults instead of dropping the extension.
 #[test]
 fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
+
 	let EntryName = "acme.widget";
 
 	let ExtensionPath =
@@ -186,6 +216,7 @@ fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
 			Malformed.clone()
 		)
 		.is_err(),
+
 		"fixture must be rejected by the raw DTO deserialisation"
 	);
 
@@ -194,7 +225,9 @@ fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
 
 	assert_eq!(
 		Projected.Identifier,
+
 		json!({ "value": "acme.widget" }),
+
 		"directory identity fallback"
 	);
 
@@ -206,6 +239,7 @@ fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
 
 	assert_eq!(
 		Projected.ExtensionLocation,
+
 		json!(crate::VSCode::base::common::uri::URI::file::URL::Fn(
 			ExtensionPath.as_path()
 		))
@@ -217,6 +251,7 @@ fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
 
 	assert!(
 		Projected.ActivationEvents.as_ref().map(Vec::is_empty).unwrap_or(false),
+
 		"declared events with a non-array shape normalize to an empty list"
 	);
 
@@ -226,6 +261,7 @@ fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
 }
 
 struct Case {
+
 	Label:&'static str,
 
 	EntryName:String,
@@ -246,6 +282,7 @@ struct Case {
 }
 
 fn Cases() -> Vec<Case> {
+
 	let Root = std::env::temp_dir().join("land-scan-fixtures");
 
 	let UserPersisted = json!({
@@ -312,6 +349,7 @@ fn Cases() -> Vec<Case> {
 
 			ExpectedTestOnly:false,
 		},
+
 		Case {
 			Label:"user",
 
@@ -363,6 +401,7 @@ fn Cases() -> Vec<Case> {
 
 			ExpectedTestOnly:false,
 		},
+
 		Case {
 			Label:"test-only",
 
@@ -386,6 +425,7 @@ fn Cases() -> Vec<Case> {
 
 			ExpectedTestOnly:true,
 		},
+
 		Case {
 			Label:"denied",
 
@@ -409,6 +449,7 @@ fn Cases() -> Vec<Case> {
 
 			ExpectedTestOnly:false,
 		},
+
 		Case {
 			Label:"platform-metadata",
 
@@ -433,6 +474,7 @@ fn Cases() -> Vec<Case> {
 
 			ExpectedTestOnly:false,
 		},
+
 		Case {
 			Label:"platform-folder",
 
@@ -471,6 +513,7 @@ fn LegacyDescribe(
 
 	IsUserPath:bool,
 ) -> Option<ExtensionDescriptionStateDTO> {
+
 	let Embedded_Platform = Platform_From_Manifest::Fn(ManifestValue);
 
 	let Parsed = Hosted::ExtensionManifest::Parse(EntryName, ManifestValue);

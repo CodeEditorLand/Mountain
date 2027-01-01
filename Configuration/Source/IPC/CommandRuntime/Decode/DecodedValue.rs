@@ -17,6 +17,7 @@
 /// A validated argument value produced by `DecodeArg::Fn`.
 #[derive(Debug)]
 pub enum Enum {
+
 	/// String or path in string form.
 	Text(String),
 

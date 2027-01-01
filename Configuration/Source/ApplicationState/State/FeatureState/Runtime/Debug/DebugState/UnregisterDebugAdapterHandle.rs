@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Removes the ext-host debug adapter handle for `SessionID`.
 	pub fn UnregisterDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
 		self.DebugAdapterHandles.remove(SessionID)
@@ -10,6 +11,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Removes the ext-host debug adapter handle for `SessionID`.
 	pub async fn UnregisterDebugAdapterHandle(
 		&self,

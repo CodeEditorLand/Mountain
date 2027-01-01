@@ -13,6 +13,7 @@
 
 /// Emits `_workbench.diff` for two files.
 pub(super) fn Fn(AppHandle:&AppHandle, Paths:&[PathBuf]) -> Result<(), String> {
+
 	let (Some(Left), Some(Right)) = (Paths.first(), Paths.get(1)) else {
 		return Err(String::from("--Diff expects exactly two paths"));
 	};

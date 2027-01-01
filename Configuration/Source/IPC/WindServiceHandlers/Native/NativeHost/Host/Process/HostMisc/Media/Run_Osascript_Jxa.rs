@@ -6,13 +6,18 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Script:&str,
 ) -> Option<String> {
+
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("osascript").With_Arguments([
 			"-l",
+
 			"JavaScript",
+
 			"-e",
+
 			Script,
 		]),
+
 		&Hosted::Process::Cancellation::New(),
 	)
 	.ok()?;

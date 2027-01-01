@@ -4,6 +4,7 @@
 /// including `compatible`, while a top-level value still wins.
 #[test]
 fn reads_envelope_options() {
+
 	let Options = Query_Options::OptionsQuery_Options::From_Args(&[json!({
 		"properties": {
 			"compatible": true,
@@ -36,6 +37,7 @@ fn reads_envelope_options() {
 
 	assert_eq!(
 		Filtering.Exclude,
+
 		vec!["pub.skip".to_string(), "pub.also-skip".to_string()]
 	);
 

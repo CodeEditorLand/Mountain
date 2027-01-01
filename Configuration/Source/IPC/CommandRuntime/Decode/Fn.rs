@@ -48,6 +48,7 @@ pub fn Fn<S:Slice::Trait>(
 
 	Arguments:&[Value],
 ) -> Result<Option<S::Command>, String> {
+
 	S::Decode(Wire, Arguments)
 }
 
@@ -57,6 +58,7 @@ pub(in crate::IPC::CommandRuntime) fn File(
 
 	Arguments:&[Value],
 ) -> Result<Option<Command::File::Enum>, String> {
+
 	let Some(Descriptor) = Slice::Enum::File.Find(Wire) else {
 		return Ok(None);
 	};
@@ -181,6 +183,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 
 	Arguments:&[Value],
 ) -> Result<Option<Command::Domain::Enum>, String> {
+
 	if let Some(Decoded) = super::Remaining::Decode(Wire, Arguments)? {
 		#[cfg(feature = "ReactorCodecs")]
 		super::Validate::Fn(Wire, Arguments)
@@ -298,6 +301,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 			Some(Command::Domain::LocalPTYDispose {
 				terminal_id:RequiredIDOf(
 					Values.next(),
+
 					"terminal:dispose requires terminal_id as first argument",
 				)?,
 			})
@@ -335,6 +339,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 			Some(Command::Domain::LocalPTYInput {
 				terminal_id:RequiredIDOf(
 					Values.next(),
+
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
 
@@ -354,6 +359,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 			Some(Command::Domain::LocalPTYProcessBinary {
 				terminal_id:RequiredIDOf(
 					Values.next(),
+
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
 
@@ -383,6 +389,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 			Some(Command::Domain::LocalPTYShutdown {
 				terminal_id:RequiredIDOf(
 					Values.next(),
+
 					"terminal:dispose requires terminal_id as first argument",
 				)?,
 			})
@@ -406,6 +413,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 			Some(Command::Domain::LocalPTYWrite {
 				terminal_id:RequiredIDOf(
 					Values.next(),
+
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
 
@@ -637,6 +645,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 			Some(Command::Domain::TerminalDispose {
 				terminal_id:RequiredIDOf(
 					Values.next(),
+
 					"terminal:dispose requires terminal_id as first argument",
 				)?,
 			})
@@ -652,6 +661,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 			Some(Command::Domain::TerminalSendText {
 				terminal_id:RequiredIDOf(
 					Values.next(),
+
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
 
@@ -695,6 +705,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 			Some(Command::Domain::WorkingCopyIsDirty {
 				uri:RequiredTextOf(
 					Values.next(),
+
 					"workingCopy:isDirty requires uri",
 				)?,
 			})
@@ -704,6 +715,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 			Some(Command::Domain::WorkingCopySetDirty {
 				uri:RequiredTextOf(
 					Values.next(),
+
 					"workingCopy:setDirty requires uri",
 				)?,
 
@@ -787,6 +799,7 @@ pub(in crate::IPC::CommandRuntime) fn Domain(
 /// The decoded optional JSON payload, or `Value::Null` when absent.
 #[cfg(feature = "ReactorDomainCommands")]
 fn PayloadOf(Decoded:Option<DecodedValue::Enum>) -> Value {
+
 	match Decoded {
 		Some(DecodedValue::Enum::JSON(Payload)) => Payload,
 
@@ -801,6 +814,7 @@ fn TextOf(Decoded:Option<DecodedValue::Enum>) -> String { TextOr(Decoded, "") }
 /// The decoded text, or `Default` when absent.
 #[cfg(feature = "ReactorDomainCommands")]
 fn TextOr(Decoded:Option<DecodedValue::Enum>, Default:&str) -> String {
+
 	match Decoded {
 		Some(DecodedValue::Enum::Text(Text)) => Text,
 
@@ -811,6 +825,7 @@ fn TextOr(Decoded:Option<DecodedValue::Enum>, Default:&str) -> String {
 /// The decoded unsigned integer, or `0` when absent or not representable.
 #[cfg(feature = "ReactorDomainCommands")]
 fn U64Of(Decoded:Option<DecodedValue::Enum>) -> u64 {
+
 	match Decoded {
 		Some(DecodedValue::Enum::Number(Number)) => {
 			Number.as_u64().unwrap_or(0)
@@ -823,6 +838,7 @@ fn U64Of(Decoded:Option<DecodedValue::Enum>) -> u64 {
 /// The decoded boolean flag, or `false` when absent.
 #[cfg(feature = "ReactorDomainCommands")]
 fn FlagOf(Decoded:Option<DecodedValue::Enum>) -> bool {
+
 	match Decoded {
 		Some(DecodedValue::Enum::Bool(Flag)) => Flag,
 
@@ -833,6 +849,7 @@ fn FlagOf(Decoded:Option<DecodedValue::Enum>) -> bool {
 /// The decoded floating-point number, or `0.0` when absent or not a number.
 #[cfg(feature = "ReactorDomainCommands")]
 fn F64Of(Decoded:Option<DecodedValue::Enum>) -> f64 {
+
 	match Decoded {
 		Some(DecodedValue::Enum::Number(Number)) => {
 			Number.as_f64().unwrap_or(0.0)
@@ -846,6 +863,7 @@ fn F64Of(Decoded:Option<DecodedValue::Enum>) -> f64 {
 /// other JSON value is carried verbatim like the handler's `ArgVal`.
 #[cfg(feature = "ReactorDomainCommands")]
 fn ActionsOf(Decoded:Option<DecodedValue::Enum>) -> Value {
+
 	match Decoded {
 		Some(DecodedValue::Enum::JSON(Payload)) if !Payload.is_null() => {
 			Payload
@@ -859,6 +877,7 @@ fn ActionsOf(Decoded:Option<DecodedValue::Enum>) -> Value {
 /// matching the router's `as_array().cloned().unwrap_or_default()`.
 #[cfg(feature = "ReactorDomainCommands")]
 fn ArrayOf(Decoded:Option<DecodedValue::Enum>) -> Value {
+
 	match Decoded {
 		Some(DecodedValue::Enum::JSON(Payload)) if Payload.is_array() => {
 			Payload
@@ -872,6 +891,7 @@ fn ArrayOf(Decoded:Option<DecodedValue::Enum>) -> Value {
 /// matching the handler's `ArgBoolTrue`.
 #[cfg(feature = "ReactorDomainCommands")]
 fn BoolOrTrueOf(Decoded:Option<DecodedValue::Enum>) -> bool {
+
 	match Decoded {
 		Some(DecodedValue::Enum::JSON(Value::Bool(Flag))) => Flag,
 
@@ -887,6 +907,7 @@ fn RequiredTextOf(
 
 	Error:&'static str,
 ) -> Result<String, String> {
+
 	match Decoded {
 		Some(DecodedValue::Enum::Text(Text)) => Ok(Text),
 
@@ -902,6 +923,7 @@ fn RequiredIDOf(
 
 	Error:&'static str,
 ) -> Result<u64, String> {
+
 	match Decoded {
 		Some(DecodedValue::Enum::Number(Number)) => {
 			Number.as_u64().ok_or_else(|| Error.to_string())
@@ -912,8 +934,11 @@ fn RequiredIDOf(
 }
 
 use serde_json::Value;
+
 use Common::IPC::Channel;
 
 use crate::IPC::CommandDescriptor::ArgKind;
+
 use super::{Argument, DecodeArg, DecodedValue};
+
 use super::super::{Command, Slice};

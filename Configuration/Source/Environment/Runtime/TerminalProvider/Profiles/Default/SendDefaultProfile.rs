@@ -11,10 +11,13 @@ pub(crate) async fn Fn(
 
 	AutomationProfile:&Terminal::Resolve::Resolved,
 ) -> bool {
+
 	match Provider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
+
 			"$acceptDefaultProfile".to_string(),
+
 			json!([
 				{
 					"args": DefaultProfile.Args,
@@ -36,7 +39,9 @@ pub(crate) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"terminal",
+
 				"warn: [TerminalProvider] $acceptDefaultProfile notify failed: {}",
+
 				Error
 			);
 
@@ -59,8 +64,11 @@ use Common::{
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 	Terminal,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -68,14 +76,18 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

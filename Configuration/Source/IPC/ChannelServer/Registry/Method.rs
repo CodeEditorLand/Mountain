@@ -1,5 +1,6 @@
 /// Mountain IPC method for a vanilla channel command.
 pub fn Fn(Channel:&str, Command:&str) -> Option<String> {
+
 	Prefix(Channel).map(|Prefix| format!("{}:{}", Prefix, Command))
 }
 

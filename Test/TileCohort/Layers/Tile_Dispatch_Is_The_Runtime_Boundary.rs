@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		LibraryMountain::Tile::Layer::Dispatch::Fn(
 			"VSCodeAPI/workspace/openTextDocument",
@@ -31,15 +32,18 @@ fn Fn() {
 		Parsed(
 			&LibraryMountain::Tile::Layer::Dispatch::Fn(
 				"VSCodeAPI/workspace/applyEdit",
+
 				r#"[{"uri":"file:///a.ts","edits":[]}]"#,
 			)
 			.expect("manual tile"),
 		)["event"],
+
 		json!("sky://editor/applyEdits")
 	);
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Surface::Projection::Contract::Surface,

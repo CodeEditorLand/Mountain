@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::RevealCustomEditorOutlineSymbol: leaf
 
 impl MountainEnvironment {
+
 	/// Reveals a custom-editor outline symbol through
 	/// `$revealCustomEditorOutlineSymbol`.
 	pub async fn RevealCustomEditorOutlineSymbol(
@@ -23,9 +24,13 @@ impl MountainEnvironment {
 
 		ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
+
 			&LookupSidecarForHandle(&Handle),
+
 			"revealCustomEditorOutlineSymbol",
+
 			json!([Handle, Version, Symbol, PreserveFocus]),
+
 			30_000,
 		)
 		.await
@@ -44,9 +49,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::super::{
@@ -54,6 +63,7 @@ use super::super::super::super::{
 	Operations::ProxyCustomEditor::Fn as ProxyCustomEditor,
 	State::LookupSidecarForHandle::Fn as LookupSidecarForHandle,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

@@ -22,6 +22,7 @@
 
 /// Reads one transform body into its regex, format and options segments.
 pub fn Fn(Chars:&[char], Start:usize) -> (String, String, String, usize) {
+
 	let (Regex, AfterRegex) = ReadRegex(Chars, Start);
 
 	let (Format, AfterFormat) = ReadFormat(Chars, AfterRegex);
@@ -33,6 +34,7 @@ pub fn Fn(Chars:&[char], Start:usize) -> (String, String, String, usize) {
 
 /// Reads the regex segment up to the first unescaped `/`.
 fn ReadRegex(Chars:&[char], Start:usize) -> (String, usize) {
+
 	let mut Out = String::new();
 
 	let mut Index = Start;
@@ -70,6 +72,7 @@ fn ReadRegex(Chars:&[char], Start:usize) -> (String, usize) {
 
 /// Reads the format segment up to the first unescaped `/` outside `${...}`.
 fn ReadFormat(Chars:&[char], Start:usize) -> (String, usize) {
+
 	let mut Out = String::new();
 
 	let mut Index = Start;
@@ -107,6 +110,7 @@ fn ReadFormat(Chars:&[char], Start:usize) -> (String, usize) {
 
 /// Reads the options segment up to the closing `}`.
 fn ReadOptions(Chars:&[char], Start:usize) -> (String, usize) {
+
 	let mut Out = String::new();
 
 	let mut Index = Start;

@@ -10,6 +10,7 @@
 //! - Logs the attempt; no error channel.
 
 impl ServiceRegistryServiceRegistry {
+
 	/// Remove a service from the registry
 	///
 	/// # Parameters
@@ -23,7 +24,9 @@ impl ServiceRegistryServiceRegistry {
 	pub fn unregister(&self, name:&str) -> Option<LocalService> {
 		dev_log!(
 			"lifecycle",
+
 			"[ServiceRegistry] Unregistering service: {}",
+
 			name
 		);
 
@@ -32,6 +35,7 @@ impl ServiceRegistryServiceRegistry {
 }
 
 use super::ServiceRegistryServiceRegistry;
+
 use crate::{
 	Binary::Build::Builder::ServiceRegistry::LocalService::ServiceRegistryLocalService as LocalService,
 	dev_log,

@@ -14,6 +14,7 @@ pub(crate) fn Fn(
 
 	Clock:&dyn Hosted::Time::Clock,
 ) -> Option<Vec<(usize, usize)>> {
+
 	let Rows = Original.len();
 
 	let Columns = Modified.len();
@@ -33,6 +34,7 @@ pub(crate) fn Fn(
 	for Row in (0..Rows).rev() {
 		if Row % 64 == 0
 			&& Deadline.is_some_and(|Deadline| Clock.Uptime() >= Deadline)
+
 		{
 			return None;
 		}
@@ -40,6 +42,7 @@ pub(crate) fn Fn(
 		for Column in (0..Columns).rev() {
 			if Column % 4096 == 0
 				&& Deadline.is_some_and(|Deadline| Clock.Uptime() >= Deadline)
+
 			{
 				return None;
 			}

@@ -1,4 +1,5 @@
 impl ServerTauriIPCServer {
+
 	/// Emits `vscode-ipc-Message` with `Message`.
 	pub(in crate::IPC::TauriIPCServer) async fn EmitMessage(
 		&self,
@@ -10,7 +11,9 @@ impl ServerTauriIPCServer {
 
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Message emitted on channel: {}",
+
 			Message.channel
 		);
 

@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::KnownLanguageIDs: leaf
 
 impl MountainEnvironment {
+
 	/// Returns the known language ids: the builtin baseline merged with every
 	/// scanned extension's `contributes.languages[].id`, sorted and
 	/// deduplicated.
@@ -28,10 +29,15 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
 use super::super::super::State::LanguageIDsOf::Fn as LanguageIDsOf;

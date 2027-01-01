@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::with_auto_replies: with_auto_replies
 
 impl TerminalsTerminalState {
+
 	/// Runs `f` with the auto-reply rules for mutation while `Inner` is
 	/// locked.
 	pub fn with_auto_replies<R>(

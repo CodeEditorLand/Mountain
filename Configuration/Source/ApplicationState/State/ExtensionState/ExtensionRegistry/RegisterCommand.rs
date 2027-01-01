@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Registers a command.
 	///
 	/// Default mode only: synchronous in-place insert. Under `ReactorRegistry`
@@ -14,7 +15,9 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Command registered: {}",
+
 			name_for_log
 		);
 	}
@@ -22,6 +25,7 @@ impl ExtensionStateExtensionRegistryRow {
 
 #[cfg(feature = "ReactorRegistry")]
 impl ExtensionStateExtensionRegistryRow {
+
 	/// Registers a command.
 	///
 	/// # Reactor mode
@@ -43,7 +47,9 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Command registered: {}",
+
 			name_for_log
 		);
 	}
@@ -58,6 +64,7 @@ use std::{path::PathBuf, sync::{
 #[cfg(not(feature = "ReactorRegistry"))]
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 use tauri::Wry;
 
 use crate::{

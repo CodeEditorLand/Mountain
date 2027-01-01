@@ -8,13 +8,17 @@ pub(in super::super) async fn Fn(
 
 	Handle:&str,
 ) -> Vec<Value> {
+
 	let State =
 		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
 	let Answer = ReverseRequest(
 		run_time,
+
 		"ExtHostNotebookKernels$provideKernelSourceActions",
+
 		json!([HandleValue(Handle)]),
+
 		5000,
 	)
 	.await
@@ -28,8 +32,10 @@ pub(in super::super) async fn Fn(
 
 	crate::MainThreadWrite!(
 		State.KernelSourceActions,
+
 		Insert(
 			Handle.to_string(),
+
 			json!({
 				"actions": Actions,
 				"handle": HandleValue(Handle),
@@ -46,6 +52,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
+
 use super::super::super::super::Utilities::{
 	HandleValue::Fn as HandleValue,
 	NowMillis::Fn as NowMillis,

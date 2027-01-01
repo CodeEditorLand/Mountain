@@ -9,6 +9,7 @@
 //! - Release errors are ignored by `Release::Fn`.
 
 impl Drop for LockGuard {
+
 	fn drop(&mut self) { Release::Fn(); }
 }
 

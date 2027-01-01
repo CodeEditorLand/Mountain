@@ -5,6 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
 	Evaluations:&[OpenerEvaluation::ContractOpenerEvaluation],
 ) -> Option<OpenerEvaluation::ContractOpenerEvaluation> {
+
 	let mut Valid:Vec<&OpenerEvaluation::ContractOpenerEvaluation> = Evaluations
 		.iter()
 		.filter(|Evaluation| {

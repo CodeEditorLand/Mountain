@@ -12,6 +12,7 @@
 /// Stores the primary's listener and handshake token before `Start` spawns the
 /// accept thread.
 pub fn Fn(ListenerValue:TcpListener, TokenValue:String) {
+
 	let _ = Token::Static.set(TokenValue);
 
 	*ListenerSlot::Fn().lock() = Some(ListenerValue);

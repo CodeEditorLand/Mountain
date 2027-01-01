@@ -24,6 +24,7 @@ use std::path::{Path, PathBuf};
 
 /// Quotes one `Exec` argument per the Desktop Entry specification.
 fn Exec_Quote(Value:&str) -> String {
+
 	let Escaped = Value
 		.replace('\\', "\\\\")
 		.replace('"', "\\\"")
@@ -36,6 +37,7 @@ fn Exec_Quote(Value:&str) -> String {
 
 /// Builds the `.desktop` file body for `Exe` and `Schemes`.
 pub(super) fn Desktop_Entry(Exe:&Path, Schemes:&[String]) -> String {
+
 	let MIME:Vec<String> = Schemes
 		.iter()
 		.map(|Scheme| format!("x-scheme-handler/{Scheme}"))
@@ -43,13 +45,16 @@ pub(super) fn Desktop_Entry(Exe:&Path, Schemes:&[String]) -> String {
 
 	format!(
 		"[Desktop Entry]\nType=Application\nVersion=1.0\nName=Land\nComment=Land URL handler\nExec={} %u\nTerminal=false\nNoDisplay=true\nStartupNotify=false\nCategories=Utility;\nMimeType={};\n",
+
 		Exec_Quote(&Exe.to_string_lossy()),
+
 		MIME.join(";")
 	)
 }
 
 /// Registers `Schemes` for `Exe` in the per-user XDG application database.
 pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
+
 	const File_Name:&str = "land-url-handler.desktop";
 
 	let Data_Dir = Hosted::Environment::Read::OS("XDG_DATA_HOME")
@@ -70,6 +75,7 @@ pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
 	std::fs::create_dir_all(&Applications).map_err(|Error| {
 		format!(
 			"registerProtocol: cannot create {}: {Error}",
+
 			Applications.display()
 		)
 	})?;
@@ -83,6 +89,7 @@ pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
 	let _ = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("update-desktop-database")
 			.With_Arguments([Applications.to_string_lossy().to_string()]),
+
 		&Hosted::Process::Cancellation::New(),
 	);
 
@@ -94,9 +101,12 @@ pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
 		match Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("xdg-mime").With_Arguments([
 				"default",
+
 				File_Name,
+
 				MIME.as_str(),
 			]),
+
 			&Hosted::Process::Cancellation::New(),
 		) {
 			Ok(Output) if Output.Success => {},
@@ -104,6 +114,7 @@ pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
 			Ok(Output) => {
 				Failures.push(format!(
 					"{Scheme}: xdg-mime exited {:?}",
+
 					Output.ExitCode
 				));
 			},
@@ -137,6 +148,7 @@ mod Test {
 		for Scheme in &Schemes {
 			assert!(
 				Entry.contains(&format!("x-scheme-handler/{Scheme};")),
+
 				"missing handler for {Scheme}"
 			);
 		}

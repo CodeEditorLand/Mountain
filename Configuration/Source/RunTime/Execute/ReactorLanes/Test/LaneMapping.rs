@@ -11,6 +11,7 @@ use super::super::{Capacity, Handle::Handle, Lane::ReactorLanesLaneEnum as Lane}
 
 #[test]
 fn EchoPrioritiesMapToTypedLanes() {
+
 	assert_eq!(Lane::from(Echo::Task::Priority::TaskPriorityEnum::High), Lane::Interactive);
 
 	assert_eq!(Lane::from(Echo::Task::Priority::TaskPriorityEnum::Normal), Lane::Normal);
@@ -20,6 +21,7 @@ fn EchoPrioritiesMapToTypedLanes() {
 
 #[test]
 fn ChannelPrioritiesMapToTypedLanes() {
+
 	use Common::IPC::Channel::Priority::ChannelPriorityEnum as ChannelPriority;
 
 	assert_eq!(Lane::from(ChannelPriority::High), Lane::Interactive);
@@ -31,6 +33,7 @@ fn ChannelPrioritiesMapToTypedLanes() {
 
 #[test]
 fn DefaultCapacitiesAre64_128_32() {
+
 	assert_eq!(Capacity::Base(Lane::Interactive), 64);
 
 	assert_eq!(Capacity::Base(Lane::Normal), 128);

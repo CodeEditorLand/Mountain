@@ -13,6 +13,7 @@ pub(crate) fn Fn(
 
 	Character:usize,
 ) -> usize {
+
 	if Line >= LineOffsets.len() {
 		return Source.len();
 	}
@@ -27,6 +28,7 @@ pub(crate) fn Fn(
 
 		if Newline > LineStart
 			&& Source.as_bytes().get(Newline - 1) == Some(&b'\r')
+
 		{
 			Newline - 1
 		} else {

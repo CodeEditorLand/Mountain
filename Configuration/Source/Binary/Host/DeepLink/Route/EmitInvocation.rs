@@ -18,6 +18,7 @@ pub(super) fn Fn(
 
 	Invocation:&crate::CLI::CommandInvocation::CLICommandInvocationRow,
 ) -> Result<(), String> {
+
 	let Arguments:Vec<Value> = Invocation
 		.Arguments
 		.iter()

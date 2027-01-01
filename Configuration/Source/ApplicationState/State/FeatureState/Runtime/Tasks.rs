@@ -86,6 +86,7 @@
 #[cfg(not(feature = "ReactorTasks"))]
 #[derive(Clone)]
 pub struct RuntimeTasksRow {
+
 	/// Executions: run-ID → full execution state JSON.
 	pub ActiveExecutions:Arc<BBTreeMap<u64, Value>>,
 
@@ -119,6 +120,7 @@ pub struct RuntimeTasksRow {
 #[cfg(feature = "ReactorTasks")]
 #[derive(Clone)]
 pub struct RuntimeTasksRow {
+
 	/// Handle to the task registry reactor; reads borrow the latest immutable
 	/// snapshot and writes are typed commands.
 	pub Reactor:Reactor::TasksHandle::TasksHandle,
@@ -186,6 +188,7 @@ use std::sync::{
 
 #[cfg(not(feature = "ReactorTasks"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorTasks"))]
 use serde_json::Value;
 

@@ -21,6 +21,7 @@ use Reactor::{Coverage::GapEntry, Routing::ObservationReport};
 /// Typed body of one inbound RPC diagnostics snapshot row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DiagnosticsSnapshotFields {
+
 	/// Request outcomes retained by the request ledger and its cumulative
 	/// counters.
 	pub requests:ObservationReport,
@@ -74,6 +75,7 @@ pub fn Of(
 
 	notification_capacity:usize,
 ) -> DiagnosticsSnapshot {
+
 	DiagnosticsSnapshot::From_Body(
 		String::from("RpcDiagnosticsSnapshot"),
 
@@ -94,6 +96,7 @@ pub fn Of(
 
 /// Retained repeat count for one gap method, or zero when not retained.
 pub fn Gap_Count(Snapshot:&DiagnosticsSnapshot, Method:&str) -> u64 {
+
 	Snapshot
 		.Body
 		.gaps
@@ -105,11 +108,13 @@ pub fn Gap_Count(Snapshot:&DiagnosticsSnapshot, Method:&str) -> u64 {
 
 /// Query methods for canonical diagnostics snapshot rows.
 pub trait DiagnosticsSnapshotQuery {
+
 	/// Retained repeat count for one gap method, or zero when not retained.
 	fn gap_count(&self, method:&str) -> u64;
 }
 
 impl DiagnosticsSnapshotQuery for DiagnosticsSnapshot {
+
 	fn gap_count(&self, method:&str) -> u64 { Gap_Count(self, method) }
 }
 

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -15,6 +16,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetRuntime("h1").map(|Runtime| Runtime.Handle),
+
 			Some("h1".to_string())
 		);
 
@@ -107,6 +109,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetRuntime("same").map(|Runtime| Runtime.Handle),
+
 			Some("same".to_string())
 		);
 
@@ -182,6 +185,7 @@ fn Fn() {
 
 		assert_eq!(
 			Clusters.get("ext.one::type.a"),
+
 			Some(&vec!["p1".to_string(), "p2".to_string()])
 		);
 
@@ -189,6 +193,7 @@ fn Fn() {
 
 		assert_eq!(
 			Clusters.get("ext.two::type.b"),
+
 			Some(&vec!["p4".to_string(), "p5".to_string()])
 		);
 
@@ -208,10 +213,14 @@ fn PanelWith(
 
 	ExtensionIdentifier:&str,
 ) -> WebviewStateDTO {
+
 	WebviewStateDTO::New(
 		Handle.to_string(),
+
 		ViewType.to_string(),
+
 		format!("Panel {Handle}"),
+
 		Common::Webview::DTO::WebviewDTORow {
 			EnableCommandURIs:None,
 			EnableScripts:None,
@@ -219,14 +228,18 @@ fn PanelWith(
 			PortMapping:None,
 			LocalResourceRoots:None,
 		},
+
 		serde_json::json!({}),
+
 		"cocoon-main".to_string(),
+
 		ExtensionIdentifier.to_string(),
 	)
 	.expect("webview DTO")
 }
 
 fn RuntimeEntry(Handle:&str) -> WebviewRuntime {
+
 	WebviewRuntime { Handle:Handle.to_string(), ..Default::default() }
 }
 

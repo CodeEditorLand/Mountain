@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let State = Registry::default();
 
 	assert!(State.IsEmpty());
@@ -48,6 +49,7 @@ fn Fn() {
 
 	assert_eq!(
 		State.Merge("a", json!({ "extra":4 })),
+
 		Some(json!({ "n":5, "flag":true, "extra":4 }))
 	);
 
@@ -81,6 +83,7 @@ fn Fn() {
 
 	assert_eq!(
 		State.Remove("a"),
+
 		Some(json!({ "n":5, "flag":true, "extra":4 }))
 	);
 
@@ -140,6 +143,7 @@ fn Fn() {
 
 	assert_eq!(
 		Testing.Runs.Get("test-run-1"),
+
 		Some(json!({ "status":"running" }))
 	);
 }

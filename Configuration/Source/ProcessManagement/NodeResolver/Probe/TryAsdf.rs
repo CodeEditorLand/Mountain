@@ -19,6 +19,7 @@
 
 /// Returns the asdf Node shim when it exists.
 pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
+
 	let ShimCandidate = ToolInstall::Query::FirstDir::Fn(
 		ToolInstall::Environment::Asdf::Const,
 	)?

@@ -12,6 +12,7 @@ pub(in super::super) async fn Fn(
 
 	ViewType:&str,
 ) -> Option<Value> {
+
 	let State =
 		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
@@ -22,8 +23,11 @@ pub(in super::super) async fn Fn(
 
 	let Answer = ReverseRequest(
 		run_time,
+
 		"ExtHostNotebook$dataToNotebook",
+
 		json!([HandleValue(&Handle), { "buffer": B64.encode(&Bytes) }]),
+
 		15000,
 	)
 	.await
@@ -39,6 +43,7 @@ pub(in super::super) async fn Fn(
 
 	crate::MainThreadWrite!(
 		State.Documents,
+
 		UpdateEntry(Key, move |Document| {
 			Document.insert("cells".to_string(), Cells.clone());
 
@@ -63,9 +68,11 @@ pub(in super::super) async fn Fn(
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
+
 use super::super::super::super::Utilities::{
 	HandleValue::Fn as HandleValue,
 	NowMillis::Fn as NowMillis,

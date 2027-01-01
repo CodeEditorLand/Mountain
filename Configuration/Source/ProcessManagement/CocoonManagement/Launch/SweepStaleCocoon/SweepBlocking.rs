@@ -28,10 +28,13 @@
 
 /// Sweeps a verified stale Cocoon listener on `Port` before Cocoon boots.
 pub(crate) fn Fn(Port:u16, NodeBinary:&Path, ScriptPath:&Path) {
+
 	let Some(Created_Before) = Hosted::Platform::Process::Current_Created_At()
+
 	else {
 		dev_log!(
 			"cocoon",
+
 			"warn: [CocoonSweep] creation-time bound is unavailable on this \
 			 platform; refusing to sweep port {} without owner verification.",
 			Port
@@ -44,9 +47,11 @@ pub(crate) fn Fn(Port:u16, NodeBinary:&Path, ScriptPath:&Path) {
 		.file_name()
 		.map(|Name| Name.to_string_lossy().into_owned())
 		.filter(|Name| !Name.is_empty())
+
 	else {
 		dev_log!(
 			"cocoon",
+
 			"warn: [CocoonSweep] resolved Node path {} has no image name; \
 			 skipping sweep.",
 			NodeBinary.display()
@@ -65,14 +70,18 @@ pub(crate) fn Fn(Port:u16, NodeBinary:&Path, ScriptPath:&Path) {
 
 	let Report = Hosted::Platform::Process::Sweep_Listener(
 		Port,
+
 		&Expected,
+
 		Duration::from_millis(500),
 	);
 
 	if Report.Candidates.is_empty() {
 		dev_log!(
 			"cocoon",
+
 			"[CocoonSweep] Port {} has no listener; nothing to sweep.",
+
 			Port
 		);
 
@@ -83,21 +92,29 @@ pub(crate) fn Fn(Port:u16, NodeBinary:&Path, ScriptPath:&Path) {
 		if Candidate.Verdict.Is_Stale() {
 			dev_log!(
 				"cocoon",
+
 				"[CocoonSweep] Port {} stale Cocoon PID {} (image={}) \
 				 terminated={}.",
 				Port,
+
 				Candidate.PID,
+
 				Candidate.Image.as_deref().unwrap_or("<unknown>"),
+
 				Candidate.Terminated
 			);
 		} else {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonSweep] Port {} listener PID {} is not a verified \
 				 stale Cocoon (verdict={}, image={}); leaving it running.",
 				Port,
+
 				Candidate.PID,
+
 				Candidate.Verdict.Label(),
+
 				Candidate.Image.as_deref().unwrap_or("<unknown>")
 			);
 		}

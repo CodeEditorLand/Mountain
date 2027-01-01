@@ -3,6 +3,7 @@
 /// A resolved route record.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RouteRecordRow {
+
 	/// Preset name (e.g. `Sidecar`, `Server`, `Static`, `IPC`).
 	pub Route:String,
 

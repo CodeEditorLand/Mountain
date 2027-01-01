@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::ProvideCanonicalURI: leaf
 
 impl MountainEnvironment {
+
 	/// Sends `ExtHostWorkspace$provideCanonicalUri(uri, targetScheme, token)`
 	/// to the provider sidecar registered for the URI scheme and records the
 	/// `registered -> requested -> replied/failed` state transition.
@@ -25,16 +26,23 @@ impl MountainEnvironment {
 
 		SetProviderState(
 			&State.CanonicalURIProviders,
+
 			Scheme,
+
 			"requested",
+
 			"lastRequest",
+
 			Request.clone(),
 		);
 
 		match Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
+
 			"ExtHostWorkspace$provideCanonicalUri".to_string(),
+
 			Request,
+
 			CanonicalURIRequestTimeoutMilliseconds,
 		)
 		.await
@@ -42,9 +50,13 @@ impl MountainEnvironment {
 			Ok(Reply) if Reply.is_null() => {
 				SetProviderState(
 					&State.CanonicalURIProviders,
+
 					Scheme,
+
 					"replied",
+
 					"canonicalUri",
+
 					Value::Null,
 				);
 
@@ -54,9 +66,13 @@ impl MountainEnvironment {
 			Ok(Reply) => {
 				SetProviderState(
 					&State.CanonicalURIProviders,
+
 					Scheme,
+
 					"replied",
+
 					"canonicalUri",
+
 					Reply.clone(),
 				);
 
@@ -66,17 +82,23 @@ impl MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"workspaces",
+
 					"warn: [WorkspaceProvider] \
 					 ExtHostWorkspace$provideCanonicalUri failed for {}: {}",
 					URI,
+
 					Error
 				);
 
 				SetProviderState(
 					&State.CanonicalURIProviders,
+
 					Scheme,
+
 					"failed",
+
 					"lastError",
+
 					json!(Error.to_string()),
 				);
 

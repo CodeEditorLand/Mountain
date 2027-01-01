@@ -8,6 +8,7 @@
 /// Proves `DNSServerInfo` JSON round-trip is lossless.
 #[test]
 fn Fn() {
+
 	let info = DNSServerInfo {
 		is_running:true,
 

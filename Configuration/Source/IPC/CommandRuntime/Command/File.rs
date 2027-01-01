@@ -26,6 +26,7 @@
 /// A decoded typed file command.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Enum {
+
 	/// `file:readFile` - read a whole file.
 	ReadFile { path:String },
 

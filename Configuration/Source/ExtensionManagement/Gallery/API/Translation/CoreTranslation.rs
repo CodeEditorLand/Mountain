@@ -18,6 +18,7 @@ pub async fn Fn(
 
 	Options:&Query_Options::OptionsQuery_Options,
 ) -> Result<Option<Value>, String> {
+
 	let Locale = Language.trim().to_uppercase();
 
 	if Identifier.trim().is_empty() || Locale.is_empty() {
@@ -26,8 +27,11 @@ pub async fn Fn(
 
 	let Rows = Query_With_Options::Fn(
 		&[Identifier.trim().to_string()],
+
 		Version,
+
 		Target_Platform,
+
 		Options,
 	)
 	.await?;
@@ -52,7 +56,9 @@ pub async fn Fn(
 							if File
 								.get("assetType")
 								.and_then(Value::as_str)
+
 								== Some(Asset_Type.as_str())
+
 							{
 								File
 									.get("source")

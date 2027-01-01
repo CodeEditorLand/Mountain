@@ -50,6 +50,7 @@
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
+
 	#[cfg(feature = "Telemetry")]
 	let Started = crate::Diagnostics::NowNano::Fn();
 
@@ -57,9 +58,12 @@ pub async fn Fn(
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::UpdateApply.ID(),
+
 		Started,
+
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::UpdateStage,
+
 			"apply"
 		)]
 	);
@@ -68,6 +72,7 @@ pub async fn Fn(
 }
 
 async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	#[cfg(feature = "AirIntegration")]
 	{
 		if let Some(mut Client) = super::Shared::Air::Client(&RunTime).await {

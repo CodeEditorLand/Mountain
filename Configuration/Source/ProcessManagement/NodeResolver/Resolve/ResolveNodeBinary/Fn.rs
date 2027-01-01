@@ -18,6 +18,7 @@
 
 /// Returns the cached Node resolution, resolving and caching it on first call.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractResolvedNode {
+
 	if let Some(Cached) = Resolved::Const.get() {
 		if CachedIsUsable::Fn(Cached) {
 			return Cached.clone();
@@ -25,6 +26,7 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractR
 
 		dev_log!(
 			"cocoon",
+
 			"warn: [NodeResolver] Cached Node binary {} no longer exists; \
 			 re-resolving",
 			Cached.Path.display()
@@ -37,9 +39,13 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractR
 		Some(Reported) => {
 			dev_log!(
 				"cocoon",
+
 				"[NodeResolver] Using: {} (source={}, version={})",
+
 				Found.Path.display(),
+
 				Found.Source.AsLabel(),
+
 				Reported
 			);
 
@@ -49,8 +55,11 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractR
 		None => {
 			dev_log!(
 				"cocoon",
+
 				"[NodeResolver] Using: {} (source={}, version=unknown)",
+
 				Found.Path.display(),
+
 				Found.Source.AsLabel()
 			);
 		},
@@ -66,6 +75,7 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractR
 use tauri::{AppHandle, Runtime};
 
 use super::{CachedIsUsable, Resolved};
+
 use crate::{
 	ProcessManagement::NodeResolver::{
 		Contract::ResolvedNode,

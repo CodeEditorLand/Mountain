@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Library =
@@ -11,48 +12,63 @@ fn Fn() {
 	assert!(
 		Library.contains("Generated_Transport")
 			&& Library.contains("Generated/Transport/Manifest.rs"),
+
 		"Library.rs must declare the generated transport manifest module"
 	);
 
 	assert_eq!(
 		Generated_Transport::ENTRY_COLUMNS.ID.len(),
+
 		Generated_Transport::ENTRY_COUNT,
+
 		"packed manifest entry column count"
 	);
 
 	assert_eq!(
 		Generated_Transport::ENTRY_COLUMNS.Kind.len(),
+
 		Generated_Transport::ENTRY_COUNT,
+
 		"packed manifest entry kind column count"
 	);
 
 	assert_eq!(
 		Generated_Transport::ENTRY_COLUMNS.Strings[0],
+
 		"",
+
 		"absent-value string pool slot"
 	);
 
 	assert_eq!(
 		Generated_Transport::Entries().len(),
+
 		Generated_Transport::ENTRY_COUNT,
+
 		"manifest entries count"
 	);
 
 	assert_eq!(
 		Generated_Transport::CHANNEL_COLUMNS.ID.len(),
+
 		Generated_Transport::CHANNEL_COUNT,
+
 		"packed manifest channel column count"
 	);
 
 	assert_eq!(
 		Generated_Transport::CHANNEL_COLUMNS.Kind.len(),
+
 		Generated_Transport::CHANNEL_COUNT,
+
 		"packed manifest channel kind column count"
 	);
 
 	assert_eq!(
 		Generated_Transport::Channels().len(),
+
 		Generated_Transport::CHANNEL_COUNT,
+
 		"manifest channels count"
 	);
 }

@@ -8,11 +8,13 @@ pub fn Fn(
 
 	Args:&str,
 ) -> Option<Result<String, String>> {
+
 	let Row = ResolveFeature(feature_type)?;
 
 	(Row.Body.Provider == "Native").then(|| {
 		crate::Surface::Projection::Contract::Registry::Native(
 			Row.Body.Member.as_str(),
+
 			Args,
 		)
 	})
@@ -23,6 +25,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use url::Url;
 
 use crate::{
@@ -30,6 +33,7 @@ use crate::{
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
+
 use super::{
 	super::Resolution::ResolveFeature::Fn as ResolveFeature,
 	Native::Fn as Native,

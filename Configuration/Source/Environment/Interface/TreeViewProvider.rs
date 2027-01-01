@@ -33,6 +33,7 @@ mod Visibility;
 impl TreeView::Provider::TreeViewProviderTrait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
+
 	/// Registers a tree data provider for a view.
 	async fn RegisterTreeDataProvider(
 		&self,
@@ -43,7 +44,9 @@ impl TreeView::Provider::TreeViewProviderTrait
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Registration::RegisterTreeDataProvider::Fn(
 			self,
+
 			view_identifier,
+
 			options,
 		)
 		.await
@@ -129,8 +132,11 @@ impl TreeView::Provider::TreeViewProviderTrait
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Events::OnTreeNodeExpanded::Fn(
 			self,
+
 			view_identifier,
+
 			element_handle,
+
 			is_expanded,
 		)
 		.await
@@ -146,7 +152,9 @@ impl TreeView::Provider::TreeViewProviderTrait
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Events::OnTreeSelectionChanged::Fn(
 			self,
+
 			view_identifier,
+
 			selected_handles,
 		)
 		.await
@@ -171,7 +179,9 @@ impl TreeView::Provider::TreeViewProviderTrait
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		StatePersistence::RestoreTreeViewState::Fn(
 			self,
+
 			view_identifier,
+
 			state_value,
 		)
 		.await
@@ -189,8 +199,11 @@ impl TreeView::Provider::TreeViewProviderTrait
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Visibility::RevealTreeItem::Fn(
 			self,
+
 			view_identifier,
+
 			item_handle,
+
 			options,
 		)
 		.await
@@ -210,4 +223,5 @@ impl TreeView::Provider::TreeViewProviderTrait
 }
 
 use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};
+
 use async_trait::async_trait;

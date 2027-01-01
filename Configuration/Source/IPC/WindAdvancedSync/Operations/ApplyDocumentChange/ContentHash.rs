@@ -2,6 +2,7 @@
 pub(in crate::IPC::WindAdvancedSync::Operations::Document::ApplyDocumentChange) fn Fn(
 	Content:&str,
 ) -> String {
+
 	let mut Hasher = DefaultHasher::new();
 
 	Content.hash(&mut Hasher);

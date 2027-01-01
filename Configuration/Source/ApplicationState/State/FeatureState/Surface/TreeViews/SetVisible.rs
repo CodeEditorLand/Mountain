@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::SetVisible: SetVisible
 
 impl SurfaceTreeViews {
+
 	/// Updates the visibility state for a tree view by ID.
 	///
 	/// Does nothing when `<id>` is not registered: `BBTreeMap::update` runs the
@@ -13,8 +14,11 @@ impl SurfaceTreeViews {
 
 		dev_log!(
 			"extensions",
+
 			"[TreeViewState] visibility id={} visible={}",
+
 			id,
+
 			visible
 		);
 	}
@@ -31,8 +35,11 @@ impl SurfaceTreeViews {
 
 		dev_log!(
 			"extensions",
+
 			"[TreeViewState] visibility id={} visible={}",
+
 			id,
+
 			visible
 		);
 	}

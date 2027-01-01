@@ -10,10 +10,14 @@ pub async fn Fn(
 
 	Workspace:bool,
 ) {
+
 	SetScoped::Fn(
 		Environment,
+
 		crate::Constants::EnabledExtensionsStoragePath,
+
 		IDs,
+
 		Workspace,
 	)
 	.await;
@@ -26,6 +30,7 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
+
 use serde_json::{Value, json};
 
 use crate::{

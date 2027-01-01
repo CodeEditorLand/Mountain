@@ -13,10 +13,12 @@
 /// Reads `(source, languageId)` from the positional
 /// `[source, languageId]` or object `{ source, languageId | language }` shape.
 pub(crate) fn Fn(Parameters:&Value) -> (String, String) {
+
 	match Parameters {
 		Value::Array(Items) => {
 			(
 				Items.first().and_then(Value::as_str).unwrap_or("").to_string(),
+
 				Items.get(1).and_then(Value::as_str).unwrap_or("").to_string(),
 			)
 		},
@@ -28,6 +30,7 @@ pub(crate) fn Fn(Parameters:&Value) -> (String, String) {
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
+
 				Object
 					.get("languageId")
 					.or_else(|| Object.get("language"))

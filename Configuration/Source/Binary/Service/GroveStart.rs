@@ -23,10 +23,12 @@ pub async fn Fn(
 
     Environment:&std::sync::Arc<MountainEnvironment>,
 ) -> Result<(), String> {
+
     match InitializeGrove(ApplicationHandle, Environment).await {
         Ok(()) => {
             crate::dev_log!(
                 "grove",
+
                 "[Grove] [Start] Grove sidecar started successfully."
             );
 
@@ -36,7 +38,9 @@ pub async fn Fn(
         Err(e) => {
             crate::dev_log!(
                 "grove",
+
                 "warn: [Grove] [Start] Grove unavailable (degraded mode): {}",
+
                 e
             );
 

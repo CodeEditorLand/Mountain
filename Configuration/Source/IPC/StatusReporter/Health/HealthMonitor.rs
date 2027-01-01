@@ -15,6 +15,7 @@
 /// Aggregated health snapshot with score, findings and recovery count.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthHealthMonitorRow {
+
 	/// Health score from 0 to 100 as last written by a health check.
 	pub health_score:f64,
 

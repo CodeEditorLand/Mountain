@@ -31,6 +31,7 @@
 /// placeholder so the surrounding struct remains `Debug`-printable.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct SurfaceTerminalStateDTO {
+
 	// --- Identifiers ---
 	/// Unique terminal identifier
 	pub Identifier:u64,
@@ -163,10 +164,15 @@ pub mod ImplDebug;
 use std::{path::PathBuf, sync::Arc};
 
 use bbtree::unsync::BBTreeMap;
+
 use parking_lot::Mutex;
+
 use portable_pty::MasterPty;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use tokio::{
 	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
 	task::JoinHandle,

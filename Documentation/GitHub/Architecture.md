@@ -424,7 +424,7 @@ Vine::Server::SpawnBindTask::Fn("MountainService".to_string(), MountainAddress, 
 
 All three services are mounted on the same authenticated `tonic` router
 (`Configuration/Source/Vine/Server/Initialize.rs`). `RendererService` is
-selected by the `VinegRPC`/`VinegRPCWeb` routes through [Wind][Wind] 🍃's
+selected by the `VinegRPC`/`VinegRPCWeb` routes through [`Wind`][Wind] 🍃's
 `gRPCChannelClient`, while the Tauri invoke transport stays the default. The
 router accepts HTTP/1.1 and installs `gRPCWebLayer` so the renderer's
 `ConnectWeb` transport can reach the same loopback port; the Tauri window
@@ -469,8 +469,8 @@ lifecycle:
    `Network*` variables and the diagnostics allowlist
 4. **Process spawn**: `tokio::process::Command` spawns the resolved Node binary
    with the [Cocoon][Cocoon] 🦋 entry script, a cleared environment, the built
-   environment map and piped stdin/stdout/stderr; `ForwardCocoonLogs`
-   forwards output to the dev log
+   environment map and piped stdin/stdout/stderr; `ForwardCocoonLogs` forwards
+   output to the dev log
 5. **Handshake**: the sidecar hosts the vanilla VS Code extension host and
    self-handshakes over `RPCProtocol` (`Ready` -> `IExtensionHostInitData` ->
    `Initialized`); [Mountain][Mountain] ⛰️'s [Vine][Vine] 🌿 client connects as
@@ -646,8 +646,7 @@ call pays the scan cost and later calls reuse the cached result.
 > This Element supports the Land deep-shim interception system. The shim
 > intercepts VS Code engine events at both the JavaScript prototype level (🟠
 > orange) and the application service level (🔵 blue). Gated behind `TierShim`
-> env var (default: `None` - zero overhead). See the
-> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+> env var (default: `None` - zero overhead). See the [Shim documentation][Shim].
 
 **Shim Modules:** `Configuration/Source/Shim/` contains `Gate`, `NativeBus` and
 `SwallowMap`. `Gate` reads the compile-time `TierShim` value, `NativeBus`
@@ -658,27 +657,17 @@ decides whether an IPC method is swallowed, passed through or redirected.
 
 ## Related Documentation 📚
 
-- [README](README.md) - [Mountain][Mountain] ⛰️ documentation index and source
-  map
-- [Deep Dive](DeepDive.md) - Module-level implementation details
-- [Naming Conventions](NamingConventions.md) - PascalCase, provider and DTO
-  rules
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
-  Abstract trait definitions
-- [Echo](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) 📣 -
-  Task scheduler integration
-- [Mist](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) 🌫️ -
-  DNS isolation
-- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) 🪁 -
-  Background daemon
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
-  `gRPC` protocol definitions
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋 -
-  Node.js extension host
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
-  Build pipeline
-- [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
-  Protocol specification
+- [README][README] - [Mountain][Mountain] ⛰️ documentation index and source map
+- [Deep Dive][DeepDive] - Module-level implementation details
+- [Naming Conventions][NamingConventions] - PascalCase, provider and DTO rules
+- [Common][CommonArchitecture] 🧑🏻‍🏭 - Abstract trait definitions
+- [Echo][EchoArchitecture] 📣 - Task scheduler integration
+- [Mist][MistArchitecture] 🌫️ - DNS isolation
+- [Air][AirArchitecture] 🪁 - Background daemon
+- [Vine][VineArchitecture] 🌿 - `gRPC` protocol definitions
+- [Cocoon][CocoonArchitecture] 🦋 - Node.js extension host
+- [BuildPipeline][BuildPipeline] - Build pipeline
+- [InterComponentProtocol][InterComponentProtocol] - Protocol specification
 
 ---
 
@@ -691,22 +680,64 @@ decides whether an IPC method is swallowed, passed through or redirected.
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/DeepDive.md
+[README]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[NamingConventions]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/NamingConventions.md
+[CommonArchitecture]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[EchoArchitecture]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/Architecture.md
+[VineArchitecture]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/Architecture.md
+[CocoonArchitecture]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/Architecture.md
+[AirArchitecture]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[MistArchitecture]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/Architecture.md
+[BuildPipeline]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[InterComponentProtocol]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/InterComponentProtocol.md
+[Shim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md

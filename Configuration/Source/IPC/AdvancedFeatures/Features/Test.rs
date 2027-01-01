@@ -12,6 +12,7 @@ mod Test {
 
 		let _ = Sessions.insert(
 			"session-1".to_string(),
+
 			CollaborationSession {
 				active_documents:Vec::new(),
 				last_activity:100,
@@ -33,6 +34,7 @@ mod Test {
 	/// call still returns one active session within `Bound`.
 	#[tokio::test]
 	async fn collaboration_sessions_survive_a_listener_that_reenters_the_guard()
+
 	{
 		let Sessions = Sessions();
 
@@ -45,7 +47,9 @@ mod Test {
 
 			let _ = Sender.send(PublishActiveSessions(
 				&Sessions,
+
 				200,
+
 				|_Event, Active:&[CollaborationSession]| {
 					let _ = ListenerSessions.contains_key("session-1");
 
@@ -65,6 +69,7 @@ mod Test {
 				)
 				.expect("collaboration monitor thread panicked")
 				.expect("collaboration sessions emit failed"),
+
 			1
 		);
 
@@ -76,6 +81,7 @@ mod Test {
 	use bbtree::BBTreeMap;
 
 	use super::PublishActiveSessions;
+
 	use crate::IPC::AdvancedFeatures::{
 		CollaborationPermissions::AdvancedFeaturesCollaborationPermissions as CollaborationPermissions,
 		CollaborationSession::AdvancedFeaturesCollaborationSession as CollaborationSession,
@@ -85,7 +91,9 @@ mod Test {
 use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use bbtree::BBTreeMap;
+
 use tauri::Emitter;
+
 use tokio::time::interval;
 
 use crate::{

@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::BackupCustomEditorDocument: leaf
 
 impl MountainEnvironment {
+
 	/// Backs up a custom document through the vanilla `$backup` and records the
 	/// returned backup id in the document state.
 	pub async fn BackupCustomEditorDocument(
@@ -18,9 +19,13 @@ impl MountainEnvironment {
 
 		let Reply = ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
+
 			&Sidecar,
+
 			"backup",
+
 			json!([json!({ "external": Resource }), ViewType.clone(), 0]),
+
 			30_000,
 		)
 		.await
@@ -62,9 +67,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::super::{
@@ -79,6 +88,7 @@ use super::super::super::super::{
 		WithDocuments::Fn as WithDocuments,
 	},
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

@@ -16,6 +16,7 @@
 /// and `InstallError::ContractInstallError::SignatureArchiveRequired` for any existing path:
 /// the caller must supply the detached signature archive.
 pub fn Fn(Path:&Path) -> Result<(), InstallError::ContractInstallError> {
+
 	if !Path.exists() {
 		return Err(InstallError::ContractInstallError::SourceMissing(Path.to_path_buf()));
 	}

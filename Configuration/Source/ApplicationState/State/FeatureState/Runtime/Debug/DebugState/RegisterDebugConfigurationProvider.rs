@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Registers a debug configuration provider.
 	pub fn RegisterDebugConfigurationProvider(
 		&self,
@@ -14,6 +15,7 @@ impl DebugDebugStateRow {
 	) -> Result<(), String> {
 		if let Err(Refusal) = self.Registrations.Replace_Debug(
 			&format!("configuration:{provider_handle}"),
+
 			&sidecar_identifier,
 		) {
 			return Err(Refusal.Message);
@@ -21,6 +23,7 @@ impl DebugDebugStateRow {
 
 		let Registration = DebugConfigurationProviderRegistration::New(
 			provider_handle,
+
 			sidecar_identifier,
 		);
 
@@ -46,6 +49,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Registers a debug configuration provider.
 	pub async fn RegisterDebugConfigurationProvider(
 		&self,
@@ -58,6 +62,7 @@ impl DebugDebugStateRow {
 	) -> Result<(), String> {
 		if let Err(Refusal) = self.Registrations.Replace_Debug(
 			&format!("configuration:{provider_handle}"),
+
 			&sidecar_identifier,
 		) {
 			return Err(Refusal.Message);
@@ -66,7 +71,9 @@ impl DebugDebugStateRow {
 		self.Registry
 			.RegisterConfigurationProvider(
 				debug_type,
+
 				provider_handle,
+
 				sidecar_identifier,
 			)
 			.await;

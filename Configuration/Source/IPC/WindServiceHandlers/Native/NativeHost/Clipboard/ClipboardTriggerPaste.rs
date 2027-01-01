@@ -24,14 +24,17 @@
 
 /// Sends the native paste shortcut and reports whether it was dispatched.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		match Hosted::Process::Run::Await(
 			&Hosted::Process::Specification::New("osascript").With_Arguments([
 				"-e",
+
 				"tell application \"System Events\" to keystroke \"v\" using \
 				 command down",
 			]),
+
 			&Hosted::Process::Cancellation::New(),
 		)
 		.await

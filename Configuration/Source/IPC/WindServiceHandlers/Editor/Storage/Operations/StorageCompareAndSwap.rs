@@ -26,6 +26,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
 		RunTime.Environment.Require();
 
@@ -50,13 +51,15 @@ pub async fn Fn(
 		.unwrap_or(Value::Null);
 
 	if Current != ExpectedValue {
-		return Ok(serde_json::json!({ "swapped": false, "currentValue": Current }));
+		return Ok(serde_json::json!({ "currentValue": Current, "swapped": false }));
 	}
 
 	provider
 		.UpdateStorageValue(
 			IsGlobalScope,
+
 			Key.to_string(),
+
 			match NewValue.clone() {
 				Value::Null => None,
 				Other => Some(Other),
@@ -67,7 +70,7 @@ pub async fn Fn(
 			format!("Failed to set storage item: {Error}")
 		})?;
 
-	Ok(serde_json::json!({ "swapped": true, "currentValue": NewValue }))
+	Ok(serde_json::json!({ "currentValue": NewValue, "swapped": true }))
 }
 
 use std::sync::Arc;
@@ -77,6 +80,7 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
+
 use serde_json::Value;
 
 use crate::{

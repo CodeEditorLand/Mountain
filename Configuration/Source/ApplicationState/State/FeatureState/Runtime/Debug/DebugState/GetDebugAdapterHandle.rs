@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Returns the ext-host debug adapter handle for `SessionID`.
 	pub fn GetDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
 		self.DebugAdapterHandles.read(SessionID, |_, Handle| *Handle)
@@ -10,6 +11,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Returns the ext-host debug adapter handle for `SessionID`.
 	pub fn GetDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
 		self.Sessions.Read(|Snapshot| {

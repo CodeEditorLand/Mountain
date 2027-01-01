@@ -14,5 +14,6 @@
 
 /// The shared multi-thread Tokio runtime for provider proactors and tests.
 pub fn Get() -> &'static tokio::runtime::Runtime {
+
 	Hosted::Execution::Runtime::Shared()
 }

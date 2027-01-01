@@ -81,6 +81,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	let RawPattern = Params
 		.get("pattern")
 		.or_else(|| Params.get("query"))
@@ -130,6 +131,7 @@ pub async fn Fn(
 				// `limitHit: true` with its message.
 				super::FileSystem::Ok::Fn(
 					RequestID,
+
 					&json!({ "limitHit": Page.get("limitHit").and_then(Value::as_bool).unwrap_or(false) }),
 				)
 			},
@@ -140,6 +142,7 @@ pub async fn Fn(
 				// historical `{ matches: <FileMatch[]> }` shape over that page.
 				super::FileSystem::Ok::Fn(
 					RequestID,
+
 					&json!({ "matches": Page.get("files").cloned().unwrap_or(Value::Null) }),
 				)
 			},
@@ -147,14 +150,18 @@ pub async fn Fn(
 
 		Err(Error) => super::FileSystem::Err::Fn(
 			RequestID,
+
 			-32000,
+
 			format!("findTextInFiles: {}", Error),
 		),
 	}
 }
 
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use Common::{Search, Search::WorkbenchSearch as _};

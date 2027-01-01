@@ -10,6 +10,7 @@
 /// Returns `Err` when `caffeinate`/`systemd-inhibit` cannot be spawned or the
 /// execution-state thread cannot be started.
 pub fn Fn() -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		let Child = Hosted::Process::Spawn::Live(
@@ -18,7 +19,9 @@ pub fn Fn() -> Result<Value, String> {
 				.With_Stdin(Hosted::Process::Stdin::Inherit)
 				.With_Stdout(Hosted::Process::Output::Inherit)
 				.With_Stderr(Hosted::Process::Output::Inherit),
+
 			Hosted::Platform::Process::Policy::Owned,
+
 			None,
 		)
 		.map_err(|Error| {
@@ -50,16 +53,23 @@ pub fn Fn() -> Result<Value, String> {
 			&Hosted::Process::Specification::New("systemd-inhibit")
 				.With_Arguments([
 					"--what=idle:sleep",
+
 					"--who=Land",
+
 					"--why=PowerSaveBlocker",
+
 					"--mode=block",
+
 					"sleep",
+
 					"infinity",
 				])
 				.With_Stdin(Hosted::Process::Stdin::Inherit)
 				.With_Stdout(Hosted::Process::Output::Inherit)
 				.With_Stderr(Hosted::Process::Output::Inherit),
+
 			Hosted::Platform::Process::Policy::Owned,
+
 			None,
 		)
 		.map_err(|Error| {
@@ -121,6 +131,7 @@ pub fn Fn() -> Result<Value, String> {
 				loop {
 					match StopReceiver
 						.recv_timeout(std::time::Duration::from_millis(250))
+
 					{
 						Ok(()) => break,
 

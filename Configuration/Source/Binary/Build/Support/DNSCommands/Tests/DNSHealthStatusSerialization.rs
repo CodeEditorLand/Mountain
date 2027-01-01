@@ -9,6 +9,7 @@
 /// Proves `DNSHealthStatus` JSON round-trip is lossless.
 #[test]
 fn Fn() {
+
 	let health = DNSHealthStatus {
 		forward_status:"active".to_string(),
 

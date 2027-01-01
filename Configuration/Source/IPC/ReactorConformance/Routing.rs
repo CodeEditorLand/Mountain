@@ -41,6 +41,7 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the structural routing conformance suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorParity")]
 	{
 		Suite::new("Routing::Policy", "Routing", Build_Checks()).structural()
@@ -50,11 +51,16 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"Routing::Policy",
+
 			"Routing",
+
 			vec![Check::Unsupported(
 				"routing/policy-oracle",
+
 				"Routing",
+
 				"Routing",
+
 				"ReactorParity not compiled: no catalog is available to resolve",
 			)],
 		)
@@ -91,9 +97,12 @@ fn Build_Checks() -> Vec<Check> {
 		let Strict = Catalog.plan().resolve(Wire, &Available, &Parity);
 
 		if Strict.route == Some(Route::Native)
+
 			&& Strict.implementation == Some("reactor-commands:native")
+
 			&& Strict.fidelity == Fidelity::Exact
 			&& Strict.is_parity()
+
 		{
 			Checks.push(Check::Passed(Strict_Name, Wire, "Routing"));
 		} else {
@@ -132,8 +141,11 @@ fn Build_Checks() -> Vec<Check> {
 
 			Checks.push(Check::Failed(
 				Gap_Name,
+
 				Wire,
+
 				"Routing",
+
 				Detail.clone(),
 			));
 
@@ -165,9 +177,12 @@ fn Build_Checks() -> Vec<Check> {
 		let Fallback = Catalog.plan().resolve(Wire, &Partial, &Compatible);
 
 		if Fallback.route == Some(Route::Legacy)
+
 			&& Fallback.implementation == Some("legacy:ipc")
+
 			&& Fallback.fidelity == Fidelity::Unverified
 			&& !Fallback.is_gap()
+
 		{
 			Checks.push(Check::Passed(Legacy_Name, Wire, "Routing"));
 		} else {
@@ -262,8 +277,11 @@ fn Build_Checks() -> Vec<Check> {
 		} else {
 			Checks.push(Check::Failed(
 				Name,
+
 				Endpoint,
+
 				"Routing",
+
 				Problems.join("; "),
 			));
 		}
@@ -275,8 +293,11 @@ fn Build_Checks() -> Vec<Check> {
 		let Decision = Catalog.resolve(Endpoint, &Compatible);
 
 		if Decision.is_gap()
+
 			&& Decision.route.is_none()
+
 			&& !Decision.reason.is_empty()
+
 		{
 			Checks.push(Check::Passed(Name, Endpoint, "Routing"));
 		} else {

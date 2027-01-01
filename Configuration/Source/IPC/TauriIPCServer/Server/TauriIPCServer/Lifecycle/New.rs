@@ -1,4 +1,5 @@
 impl ServerTauriIPCServer {
+
 	/// Creates a server with empty registries, default permissions and an
 	/// empty bounded drop-oldest `Reactor::Ring` outbound queue of
 	/// `MaxQueuedMessages::Const` slots.

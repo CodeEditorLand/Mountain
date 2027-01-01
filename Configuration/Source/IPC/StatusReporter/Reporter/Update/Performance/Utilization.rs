@@ -2,6 +2,7 @@
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
 	Stats:&ConnectionStats,
 ) -> f64 {
+
 	if Stats.total_connections == 0 {
 		return 0.0;
 	}

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
+
 	/// Returns the stored task DTO for a run-ID.
 	pub fn GetTask(&self, id:u64) -> Option<Value> {
 		self.TaskDefinitions.read(&id, |_, Definition| Definition.clone())
@@ -10,6 +11,7 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
+
 	/// Returns the stored task DTO for a run-ID.
 	///
 	/// # Reactor mode

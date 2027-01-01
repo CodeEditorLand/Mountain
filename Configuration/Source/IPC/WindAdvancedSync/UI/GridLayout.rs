@@ -1,6 +1,7 @@
 /// Grid layout
 #[derive(Clone, Debug)]
 pub struct UIGridLayout {
+
 	/// Grid row count.
 	pub rows:u32,
 
@@ -17,7 +18,9 @@ pub struct UIGridLayout {
 use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

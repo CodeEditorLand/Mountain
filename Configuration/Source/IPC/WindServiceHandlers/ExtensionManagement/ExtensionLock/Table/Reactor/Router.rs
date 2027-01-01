@@ -1,7 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Reactor::Router: extension-actor registry reactor
 
 use bbtree::unsync::BBTreeMap;
+
 use ::Reactor::Actor::{Outbox, Reactor as ReactorActor, ReactorHandle, spawn};
+
 use tokio::sync::oneshot;
 
 use super::{
@@ -18,6 +20,7 @@ pub(crate) const RouterCapacity:usize = 64;
 
 /// Commands accepted by the extension-lock router.
 pub(crate) enum RouterCommand {
+
 	/// Returns the actor owning `extension`, spawning it on first use.
 	Lookup {
 		/// Extension id whose actor handle is requested.
@@ -43,11 +46,13 @@ pub(crate) enum RouterCommand {
 /// Sole owner of the extension-id to actor-handle map.
 #[derive(Default)]
 pub(crate) struct RouterReactor {
+
 	/// One lazily spawned lock reactor per extension id ever seen.
 	Actors:BBTreeMap<String, ReactorHandle<LockCommand>>,
 }
 
 impl RouterReactor {
+
 	/// Applies one router command. Kept separate from `handle` for direct
 	/// synchronous testing; `Lookup` still requires a Tokio runtime because it
 	/// spawns the extension actor.
@@ -58,7 +63,9 @@ impl RouterReactor {
 					self.Actors.entry(extension.clone()).or_insert_with(|| {
 						let (Handle, _Task) = spawn(
 							LockReactor::New(extension),
+
 							ExtensionCapacity,
+
 							|_Event:()| {},
 						);
 
@@ -76,6 +83,7 @@ impl RouterReactor {
 				for Actor in self.Actors.values() {
 					SendSync(
 						Actor,
+
 						LockCommand::ReleaseWindow { window:window.clone() },
 					);
 				}
@@ -85,6 +93,7 @@ impl RouterReactor {
 }
 
 impl ReactorActor for RouterReactor {
+
 	type Command = RouterCommand;
 
 	type Event = ();

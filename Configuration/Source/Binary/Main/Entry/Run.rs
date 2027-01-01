@@ -33,6 +33,7 @@
 
 /// Runs the Tauri event loop for the built application.
 pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
+
 	// Release owned children on panic; idempotent and safe to call after the
 	// Cocoon/Air launch sites have already installed the same hook.
 	Hosted::Platform::Process::Install_Exit_Hook();
@@ -235,6 +236,7 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Lifecycle] [Exit] Mountain application has shut down."
 	);
 }
@@ -245,6 +247,7 @@ use std::sync::{
 };
 
 use Echo::Scheduler::EchoScheduler as Scheduler;
+
 use tauri::{Manager, RunEvent};
 
 use crate::{
@@ -254,4 +257,5 @@ use crate::{
 	},
 	dev_log,
 };
+
 use super::StartupTime::Const as StartupTimeMilliseconds;

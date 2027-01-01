@@ -37,6 +37,7 @@ use Reactor::{
 /// naming every typed key that has no canonical descriptor; no API-only
 /// descriptor is inserted.
 pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
+
 	let mut Missing:Vec<String> = Vec::new();
 
 	for Row in crate::Generated_Fact_VSCodeAPI::Rows {
@@ -52,6 +53,7 @@ pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
 
 		let Contract = if Signature.return_kind == ReturnKind::Event
 			|| Name.starts_with("onDid")
+
 		{
 			Contract::Event()
 		} else {
@@ -60,15 +62,25 @@ pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
 
 		let Descriptor = Descriptor {
 			id:Key.to_string(),
+
 			plane:Plane::From_Label(Row.Plane),
+
 			mechanism:Mechanism::From_Label(Row.Mechanism),
+
 			namespace:Namespace,
+
 			name:Name,
+
 			signature:Some(Signature),
+
 			contract:Contract,
+
 			capability:None,
+
 			fallback:None,
+
 			provider:Row.Provider.to_string(),
+
 			source:Row.Source.to_string(),
 		};
 
@@ -87,7 +99,9 @@ pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
 
 	Err(format!(
 		"VSCodeAPI enrichment: {} typed API key(s) have no canonical SurfaceDescriptor row: {}",
+
 		Missing.len(),
+
 		Missing.join(", ")
 	))
 }
@@ -95,6 +109,7 @@ pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
 /// Split a dotted key at the first `.` for the namespace and the last `.` for
 /// the name.
 pub fn Split_Key(Key:&str) -> (String, String) {
+
 	let Namespace = match Key.find('.') {
 		Some(Dot) => Key[..Dot].to_string(),
 
@@ -103,6 +118,7 @@ pub fn Split_Key(Key:&str) -> (String, String) {
 
 	(
 		Namespace,
+
 		match Key.rfind('.') {
 			Some(Dot) => Key[Dot + 1..].to_string(),
 

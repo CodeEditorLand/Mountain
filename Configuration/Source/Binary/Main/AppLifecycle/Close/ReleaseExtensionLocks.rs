@@ -18,6 +18,7 @@
 /// `main` and `1` covers both shapes and is a cheap no-op for identifiers the
 /// lock table never saw.
 pub(super) fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) {
+
 	let Label = Window.label().to_string();
 
 	let mut Released:Vec<String> = Vec::new();
@@ -36,7 +37,9 @@ pub(super) fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) {
 
 	dev_log!(
 		"window",
+
 		"[UI] [Window] Released extension locks for window '{}'",
+
 		Label
 	);
 }

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::GetDecoration: GetDecoration
 
 impl DecorationsDecorationsState {
+
 	/// Return the JSON decoration value for a URI, or `None` when not set.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn GetDecoration(&self, URI:&str) -> Option<Value> {

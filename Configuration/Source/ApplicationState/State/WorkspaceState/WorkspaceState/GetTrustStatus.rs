@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
+
 	/// Gets the current workspace trust status.
 	pub fn GetTrustStatus(&self) -> bool {
 		self.IsTrusted.load(AtomicOrdering::Relaxed)
@@ -10,6 +11,7 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
+
 	/// Gets the current workspace trust status from the latest immutable
 	/// workspace snapshot.
 	pub fn GetTrustStatus(&self) -> bool {

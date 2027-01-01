@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Peek: Peek
 
 impl Legacy {
+
 	/// Returns the current value without incrementing.
 	pub fn Peek(&self) -> u64 { self.Value.load(AtomicOrdering::Relaxed) }
 }

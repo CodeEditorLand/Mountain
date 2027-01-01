@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::MementoHandle: reactor-mode memento handle selection
 
 impl StateConfigurationState {
+
 	/// Borrows the reactor-mode memento handle for `Scope`.
 	pub(crate) fn MementoHandle(&self, Scope:MementoScope) -> &Handle {
 		match Scope {

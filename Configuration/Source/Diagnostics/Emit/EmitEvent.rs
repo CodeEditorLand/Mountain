@@ -5,6 +5,7 @@
 /// refused before the runtime and build gates run.
 #[cfg(feature = "Telemetry")]
 pub fn Checked(Name:&str, Attributes:&[(&str, &str)]) {
+
 	if Common::Generated::TelemetrySchema::Event::Resolve(Name).is_none() {
 		return;
 	}
@@ -16,8 +17,11 @@ pub fn Checked(Name:&str, Attributes:&[(&str, &str)]) {
 /// host-neutral Console pipe.
 #[cfg(feature = "Telemetry")]
 pub fn Fn(Name:&str, Attributes:&[(&str, &str)]) {
+
 	if !crate::Diagnostics::Gate::TelemetryEnabled::Fn(Name)
+
 		|| !super::EmissionAllowed::Fn()
+
 	{
 		return;
 	}

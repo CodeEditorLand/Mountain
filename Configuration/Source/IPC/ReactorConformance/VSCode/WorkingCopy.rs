@@ -27,6 +27,7 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::WorkingCopy` behavioural suite.
 pub fn Fn() -> Suite {
+
 	let Family = "VSCode::WorkingCopy";
 
 	#[cfg(feature = "ReactorDocuments")]
@@ -35,6 +36,7 @@ pub fn Fn() -> Suite {
 			ApplicationState::State::FeatureState::Editor::WorkingCopy::EditorWorkingCopy as WorkingCopy,
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Dirty = "VSCode::WorkingCopy::Dirty";
@@ -53,8 +55,11 @@ pub fn Fn() -> Suite {
 		// from the dirty working copies).
 		Checks.push(Verify(
 			"clean-registry-reports-no-dirty",
+
 			Dirty,
+
 			Family,
+
 			|| {
 				let State = WorkingCopy::default();
 
@@ -83,8 +88,11 @@ pub fn Fn() -> Suite {
 		// isDirty true, hasDirty true).
 		Checks.push(Verify(
 			"marking-dirty-updates-count-and-listing",
+
 			Dirty,
+
 			Family,
+
 			|| {
 				let State = WorkingCopy::default();
 
@@ -97,6 +105,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetAllDirty(),
+
 						vec![Resource_A.to_string()]
 					);
 				});
@@ -107,8 +116,11 @@ pub fn Fn() -> Suite {
 		// working copy clears dirtyCount, isDirty and hasDirty).
 		Checks.push(Verify(
 			"marking-clean-removes-from-dirty",
+
 			Dirty,
+
 			Family,
+
 			|| {
 				let State = WorkingCopy::default();
 
@@ -135,8 +147,11 @@ pub fn Fn() -> Suite {
 		// on its own).
 		Checks.push(Verify(
 			"multiple-resources-count-independently",
+
 			Dirty,
+
 			Family,
+
 			|| {
 				let State = WorkingCopy::default();
 
@@ -195,8 +210,11 @@ pub fn Fn() -> Suite {
 		// same copy dirty twice leaves dirtyCount at 1).
 		Checks.push(Verify(
 			"repeated-marking-is-idempotent",
+
 			Dirty,
+
 			Family,
+
 			|| {
 				let State = WorkingCopy::default();
 
@@ -209,6 +227,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetAllDirty(),
+
 						vec![Resource_A.to_string()]
 					);
 
@@ -228,8 +247,11 @@ pub fn Fn() -> Suite {
 		// resource stays false and is absent from the dirty listing).
 		Checks.push(Verify(
 			"dirty-state-is-per-resource",
+
 			Dirty,
+
 			Family,
+
 			|| {
 				let State = WorkingCopy::default();
 
@@ -244,6 +266,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetAllDirty(),
+
 						vec![Resource_A.to_string()]
 					);
 				});
@@ -256,8 +279,11 @@ pub fn Fn() -> Suite {
 		// listing).
 		Checks.push(Verify(
 			"cleaning-unknown-resource-is-noop",
+
 			Dirty,
+
 			Family,
+
 			|| {
 				let State = WorkingCopy::default();
 
@@ -278,6 +304,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetAllDirty(),
+
 						vec![Resource_A.to_string()]
 					);
 				});
@@ -291,11 +318,16 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::WorkingCopy",
+
 			Family,
+
 			vec![Check::Unsupported(
 				"VSCode::WorkingCopy::Dirty/feature-off",
+
 				"VSCode::WorkingCopy::Dirty",
+
 				Family,
+
 				"ReactorDocuments not compiled: no working-copy dirty-state reactor is available to exercise",
 			)],
 		)

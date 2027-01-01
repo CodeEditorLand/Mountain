@@ -2,6 +2,7 @@
 
 /// Clears every remote resource and collection in the Land store record.
 pub fn Fn(Method:&str) -> Result<serde_json::Value, String> {
+
 	super::super::State::WithStore::Fn(Method, |Entries| {
 		Entries.insert("resources".into(), json!({}));
 

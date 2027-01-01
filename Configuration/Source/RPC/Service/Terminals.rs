@@ -30,6 +30,7 @@
 #[cfg(feature = "terminals")]
 #[derive(Clone)]
 pub struct ServiceTerminalsRow {
+
 	/// Attached PTY provider, if any.
 	Provider:
 		Option<Arc<dyn Common::Services::Surface::Terminal::Provider::TerminalProviderTrait>>,

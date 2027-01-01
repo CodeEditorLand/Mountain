@@ -20,6 +20,7 @@
 /// Does not currently return `Err`; a failed probe yields zeros.
 #[tauri::command]
 pub async fn process_get_memory_info() -> Result<Value, String> {
+
 	match crate::Environment::Utility::ProcessMetrics::Memory::Fn() {
 		Some((Private, Shared, Resident)) => {
 			Ok(json!({

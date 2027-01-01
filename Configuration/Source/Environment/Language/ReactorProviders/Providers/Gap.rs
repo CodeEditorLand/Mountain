@@ -5,6 +5,7 @@ use std::fmt;
 /// One structural gap found while deriving the provider catalog.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Gap {
+
 	/// A Rest `register*Provider` row matched no provider kind and no derived
 	/// protocol descriptor.
 	APIWithoutProviderKind {
@@ -57,11 +58,13 @@ pub enum Gap {
 }
 
 impl fmt::Display for Gap {
+
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::APIWithoutProviderKind { api } => {
 				write!(
 					formatter,
+
 					"registration API '{api}' has no provider kind"
 				)
 			},
@@ -69,6 +72,7 @@ impl fmt::Display for Gap {
 			Self::ProviderKindWithoutInvocation { kind } => {
 				write!(
 					formatter,
+
 					"provider kind '{kind}' has no invocation surface"
 				)
 			},
@@ -76,6 +80,7 @@ impl fmt::Display for Gap {
 			Self::ProviderKindWithoutFeatureSurface { kind } => {
 				write!(
 					formatter,
+
 					"provider kind '{kind}' has no feature surface"
 				)
 			},
@@ -83,6 +88,7 @@ impl fmt::Display for Gap {
 			Self::FeatureSurfaceNotInSchema { kind, surface } => {
 				write!(
 					formatter,
+
 					"provider kind '{kind}' feature surface '{surface}' is not in \
 					 the canonical schema"
 				)
@@ -91,6 +97,7 @@ impl fmt::Display for Gap {
 			Self::InvocationNotListedInRPC { kind, method } => {
 				write!(
 					formatter,
+
 					"provider kind '{kind}' invocation '{method}' is not listed \
 					 in Generated RPC methods"
 				)
@@ -99,6 +106,7 @@ impl fmt::Display for Gap {
 			Self::RegistrationWireNotListedInRPC { kind, wire } => {
 				write!(
 					formatter,
+
 					"provider kind '{kind}' registration wire '{wire}' is not \
 					 listed in Generated RPC methods"
 				)

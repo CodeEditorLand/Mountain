@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
+
 	/// Inserts or replaces breakpoints from a `debug:addBreakpoints` call.
 	/// The stored `raw` field is returned by `GetBreakpoints` for
 	/// round-tripping the payload shape VS Code expects.
@@ -14,6 +15,7 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
+
 	/// Inserts or replaces breakpoints from a `debug:addBreakpoints` call.
 	/// The stored `raw` field is returned by `GetBreakpoints` for
 	/// round-tripping the payload shape VS Code expects.

@@ -53,6 +53,7 @@ pub const Target_Relative:&str = "Target/frontend";
 /// One source file materialized to one destination under the frontend target.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct File {
+
 	/// Source file path (under the canonicalized source root).
 	pub Source:PathBuf,
 
@@ -66,6 +67,7 @@ pub struct File {
 /// The read-only result of planning one materialization.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Plan {
+
 	/// The host embeds no frontend or `Sky/Target` is absent; the caller
 	/// does nothing.
 	Skipped(Skip),
@@ -77,6 +79,7 @@ pub enum Plan {
 /// Why planning produced no work.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Skip {
+
 	/// The typed host decision is `Tauri-Server`; it embeds nothing.
 	Server_Host,
 
@@ -87,6 +90,7 @@ pub enum Skip {
 /// A ready materialization plan.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ready {
+
 	/// `Element/Mountain`-style base directory the plan was built from.
 	pub Base:PathBuf,
 
@@ -106,6 +110,7 @@ pub struct Ready {
 /// How one file copy settled.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Copy_Outcome {
+
 	/// The destination was written from the source.
 	Copied {
 		/// Source byte length.
@@ -121,6 +126,7 @@ pub enum Copy_Outcome {
 }
 
 impl Plan {
+
 	/// Plan one materialization from `Base` without writing anything.
 	///
 	/// # Errors
@@ -167,6 +173,7 @@ impl Plan {
 				std::fs::canonicalize(&Source).map_err(|Error| {
 					format!(
 						"Static/Application: canonicalize {}: {Error}",
+
 						Source.display()
 					)
 				})?;
@@ -179,6 +186,7 @@ impl Plan {
 			let Meta = std::fs::metadata(&Canonical).map_err(|Error| {
 				format!(
 					"Static/Application: metadata {}: {Error}",
+
 					Canonical.display()
 				)
 			})?;
@@ -226,6 +234,7 @@ impl Plan {
 
 /// Add every leaf file under `Dir` as `Prefix/<relative>`.
 fn Walk(Dir:&Path, Prefix:&str, Files:&mut Vec<File>) -> Result<(), String> {
+
 	let Entries = std::fs::read_dir(Dir).map_err(|Error| {
 		format!("Static/Application: read {}: {Error}", Dir.display())
 	})?;
@@ -264,14 +273,18 @@ fn Walk(Dir:&Path, Prefix:&str, Files:&mut Vec<File>) -> Result<(), String> {
 /// Ensure `Dir` exists as a real directory below `Root`, replacing a stale
 /// non-directory component (file or symlink) strictly below `Root`.
 pub(crate) fn Ensure_Directory(Root:&Path, Dir:&Path) -> io::Result<()> {
+
 	std::fs::create_dir_all(Root)?;
 
 	let Relative = Dir.strip_prefix(Root).map_err(|_| {
 		io::Error::new(
 			io::ErrorKind::InvalidInput,
+
 			format!(
 				"destination {} is not below the materialization root {}",
+
 				Dir.display(),
+
 				Root.display()
 			),
 		)
@@ -335,9 +348,11 @@ pub(crate) fn Copy_File(
 
 	Root:&Path,
 ) -> io::Result<Copy_Outcome> {
+
 	let Source_Meta = std::fs::metadata(Source).map_err(|Error| {
 		io::Error::new(
 			Error.kind(),
+
 			format!("copy {}: metadata: {Error}", Source.display()),
 		)
 	})?;
@@ -351,9 +366,12 @@ pub(crate) fn Copy_File(
 			Ensure_Directory(Root, Parent).map_err(|Error| {
 				io::Error::new(
 					Error.kind(),
+
 					format!(
 						"copy {} to {}: create parent: {Error}",
+
 						Source.display(),
+
 						Dest.display()
 					),
 				)
@@ -374,6 +392,7 @@ pub(crate) fn Copy_File(
 				std::fs::remove_dir_all(Dest)?;
 			} else if Existing.len() == Bytes
 				&& Source_Modified.is_some()
+
 				&& Existing.modified().ok() == Source_Modified
 			{
 				return Ok(Copy_Outcome::Skipped { Bytes });
@@ -406,6 +425,7 @@ pub(crate) fn Copy_File(
 
 		return Err(io::Error::new(
 			Error.kind(),
+
 			format!("copy {} to {}: {Error}", Source.display(), Dest.display()),
 		));
 	}
@@ -426,6 +446,7 @@ pub(crate) fn Copy_File(
 
 					return Err(io::Error::new(
 						Remove.kind(),
+
 						format!(
 							"replace {}: rename failed: {First}; remove existing \
 							 failed: {Remove}",
@@ -443,8 +464,10 @@ pub(crate) fn Copy_File(
 
 					Err(io::Error::new(
 						Second.kind(),
+
 						format!(
 							"replace {}: rename failed: {First}; retry: {Second}",
+
 							Dest.display()
 						),
 					))
@@ -457,6 +480,7 @@ pub(crate) fn Copy_File(
 /// A collision-free temporary sibling beside `At` (the
 /// `Hosted::File::WriteAtomic` scheme), unique across threads and processes.
 fn Temp_Sibling(At:&Path) -> PathBuf {
+
 	static NEXT:AtomicU64 = AtomicU64::new(0);
 
 	let Name = At
@@ -498,6 +522,7 @@ mod Tests {
 
 		assert_eq!(
 			Copy_File(&Source, &Dest, &Target).expect("first copy"),
+
 			Copy_Outcome::Copied { Bytes:3 }
 		);
 
@@ -513,12 +538,15 @@ mod Tests {
 
 		assert_eq!(
 			Copy_File(&Source, &Dest, &Target).expect("second copy"),
+
 			Copy_Outcome::Skipped { Bytes:3 }
 		);
 
 		assert_eq!(
 			std::fs::metadata(&Dest).expect("dst").modified().expect("mtime"),
+
 			Dest_Mtime,
+
 			"unchanged file keeps its mtime"
 		);
 
@@ -538,6 +566,7 @@ mod Tests {
 
 		assert_eq!(
 			Copy_File(&Source, &Dest, &Target).expect("third copy"),
+
 			Copy_Outcome::Copied { Bytes:10 }
 		);
 
@@ -570,6 +599,7 @@ mod Tests {
 
 		assert_eq!(
 			std::fs::read_to_string(&Dir_Dest).expect("file copied"),
+
 			"file"
 		);
 
@@ -584,6 +614,7 @@ mod Tests {
 
 		assert_eq!(
 			std::fs::read_to_string(&Nested).expect("nested copied"),
+
 			"file"
 		);
 

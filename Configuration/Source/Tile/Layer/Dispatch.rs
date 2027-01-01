@@ -8,6 +8,7 @@
 /// replay -> `Relay` `Passthrough` fallback). Without the generated tree it
 /// falls back to `Handle` (manual tiles) and `Relay::Relay`.
 pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
+
 	#[cfg(feature = "Telemetry")]
 	let DispatchStart = crate::Diagnostics::NowNano::Fn();
 
@@ -31,14 +32,19 @@ pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::MountainTileDispatch.ID(),
+
 		DispatchStart,
+
 		&[
 			(
 				Common::Generated::TelemetrySchema::OTelAttributes::TileSurface,
+
 				Surface
 			),
+
 			(
 				Common::Generated::TelemetrySchema::OTelAttributes::TileOutcome,
+
 				if Outcome.is_ok() { "ok" } else { "err" }
 			),
 		]

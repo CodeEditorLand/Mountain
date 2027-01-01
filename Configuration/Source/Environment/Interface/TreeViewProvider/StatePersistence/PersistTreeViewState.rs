@@ -26,9 +26,12 @@ pub(crate) async fn Fn(
 
 	view_identifier:String,
 ) -> Result<serde_json::Value, Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"extensions",
+
 		"[TreeViewProvider] Persisting state for view '{}'",
+
 		view_identifier
 	);
 
@@ -41,6 +44,7 @@ pub(crate) async fn Fn(
 					.map(|(Handle, Flag)| {
 						(
 							Handle.to_string(),
+
 							serde_json::Value::Bool(*Flag),
 						)
 					})
@@ -68,6 +72,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
+
 use serde_json::json;
 
 use crate::dev_log;

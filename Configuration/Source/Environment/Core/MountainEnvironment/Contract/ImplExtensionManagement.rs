@@ -3,6 +3,7 @@
 /// Extension discovery implementation.
 #[async_trait]
 impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
+
 	/// Returns all scanned extensions as a JSON array.
 	///
 	/// Null values in the result indicate extensions that failed to
@@ -29,9 +30,11 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 
 		dev_log!(
 			"lifecycle",
+
 			"[MountainEnvironment] GetExtensions: ScannedExtensions map={} \
 			 entries, serialized={} non-null",
 			GuardLen,
+
 			Extensions.iter().filter(|v| !v.is_null()).count()
 		);
 
@@ -49,6 +52,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		match ResolveScannedExtension(
 			&self.ApplicationState.Extension.ScannedExtensions,
+
 			&id,
 		) {
 			Some((_, extension_dto)) => {
@@ -57,26 +61,31 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 
 				extension_value.insert(
 					"Identifier".to_string(),
+
 					extension_dto.Identifier.clone(),
 				);
 
 				extension_value.insert(
 					"Name".to_string(),
+
 					Value::String(extension_dto.Name.clone()),
 				);
 
 				extension_value.insert(
 					"Version".to_string(),
+
 					Value::String(extension_dto.Version.clone()),
 				);
 
 				extension_value.insert(
 					"Publisher".to_string(),
+
 					Value::String(extension_dto.Publisher.clone()),
 				);
 
 				extension_value.insert(
 					"Engines".to_string(),
+
 					extension_dto.Engines.clone(),
 				);
 
@@ -84,6 +93,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 					Some(main) => {
 						extension_value.insert(
 							"Main".to_string(),
+
 							Value::String(main.clone()),
 						);
 					},
@@ -95,6 +105,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 					Some(browser) => {
 						extension_value.insert(
 							"Browser".to_string(),
+
 							Value::String(browser.clone()),
 						);
 					},
@@ -106,6 +117,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 					Some(module_type) => {
 						extension_value.insert(
 							"ModuleType".to_string(),
+
 							Value::String(module_type.clone()),
 						);
 					},
@@ -115,16 +127,19 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 
 				extension_value.insert(
 					"IsBuiltin".to_string(),
+
 					Value::Bool(extension_dto.IsBuiltin),
 				);
 
 				extension_value.insert(
 					"IsUnderDevelopment".to_string(),
+
 					Value::Bool(extension_dto.IsUnderDevelopment),
 				);
 
 				extension_value.insert(
 					"ExtensionLocation".to_string(),
+
 					extension_dto.ExtensionLocation.clone(),
 				);
 
@@ -132,6 +147,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 					Some(activation_events) => {
 						extension_value.insert(
 							"ActivationEvents".to_string(),
+
 							Value::Array({
 								let Eliminated:Vec<Value> = activation_events
 									.iter()
@@ -150,6 +166,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 					Some(contributes) => {
 						extension_value.insert(
 							"Contributes".to_string(),
+
 							contributes.clone(),
 						);
 					},
@@ -199,6 +216,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 
 			if let Some(Value::Object(Source)) =
 				PersistedMetadata.get(&Key.to_lowercase())
+
 			{
 				if let Some(Target) = ExtensionValue.as_object_mut() {
 					for (Field, Entry) in Source {
@@ -210,6 +228,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 			if let Some(Metadata) = ExtensionMetadata::Get(&Key) {
 				if let (Some(Target), Some(Source)) =
 					(ExtensionValue.as_object_mut(), Metadata.as_object())
+
 				{
 					for (Field, Entry) in Source {
 						Target.insert(Field.clone(), Entry.clone());
@@ -225,6 +244,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 			if IncludeDisabled
 				|| (MetadataEnabled
 					&& !Disabled.iter().any(|ID| ID.eq_ignore_ascii_case(&Key)))
+
 			{
 				Result.push(ExtensionValue);
 			}
@@ -249,6 +269,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let (ResolvedID, Extension) = match ResolveScannedExtension(
 			&self.ApplicationState.Extension.ScannedExtensions,
+
 			&ExtensionID,
 		) {
 			Some(Found) => Found,
@@ -293,6 +314,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 			) {
 			if let (Some(Target), Some(Source)) =
 				(Manifest.as_object_mut(), Metadata.as_object())
+
 			{
 				for (Field, Entry) in Source {
 					Target.insert(Field.clone(), Entry.clone());
@@ -303,6 +325,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 		if let Some(Metadata) = ExtensionMetadata::Get(&ResolvedID) {
 			if let (Some(Target), Some(Source)) =
 				(Manifest.as_object_mut(), Metadata.as_object())
+
 			{
 				for (Field, Entry) in Source {
 					Target.insert(Field.clone(), Entry.clone());
@@ -330,6 +353,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let ExtensionID = match ResolveScannedExtension(
 			&self.ApplicationState.Extension.ScannedExtensions,
+
 			&ExtensionID,
 		) {
 			Some((ResolvedID, _)) => ResolvedID,
@@ -338,6 +362,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 				return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 					FeatureName:format!(
 						"ExtensionManagement::ActivateExtension('{}')",
+
 						ExtensionID
 					),
 				});
@@ -350,8 +375,10 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 		if !Registry.Contains(&ExtensionID) {
 			crate::MainThreadWrite!(
 				Registry,
+
 				Insert(
 					ExtensionID.clone(),
+
 					serde_json::json!({
 						"extensionId": ExtensionID.clone(),
 						"state": "registered",
@@ -376,22 +403,26 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			Registry,
+
 			UpdateEntry(&ExtensionID, move |Extension| {
 				Extension
 					.insert("active".to_string(), serde_json::json!(false));
 
 				Extension.insert(
 					"extensionId".to_string(),
+
 					serde_json::json!(ExtensionIDForUpdate.clone()),
 				);
 
 				Extension.insert(
 					"state".to_string(),
+
 					serde_json::json!("activating"),
 				);
 
 				Extension.insert(
 					"activateRequestedAt".to_string(),
+
 					serde_json::json!(Hosted::Time::Now_Millis::Fn()),
 				);
 
@@ -413,11 +444,14 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 		// ext host ignored an unknown id.
 		let Outcome = Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
+
 			"$activate".to_string(),
+
 			serde_json::json!({
 				"extensionId": ExtensionID.clone(),
 				"reason": Reason,
 			}),
+
 			30_000,
 		)
 		.await;
@@ -439,6 +473,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 											.unwrap_or_else(|| {
 												serde_json::json!(format!(
 													"Extension '{}' failed to activate",
+
 													ExtensionID
 												))
 											}),
@@ -454,19 +489,23 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 					} else {
 						crate::MainThreadWrite!(
 							Registry,
+
 							UpdateEntry(&ExtensionID, |Extension| {
 								Extension.insert(
 									"active".to_string(),
+
 									serde_json::json!(true),
 								);
 
 								Extension.insert(
 									"state".to_string(),
+
 									serde_json::json!("activated"),
 								);
 
 								Extension.insert(
 									"activatedAt".to_string(),
+
 									serde_json::json!(
 										Hosted::Time::Now_Millis::Fn()
 									),
@@ -487,6 +526,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 				Ok(Value::Bool(false)) => {
 					Some(serde_json::json!(format!(
 						"Extension host does not know extension '{}'",
+
 						ExtensionID
 					)))
 				},
@@ -494,6 +534,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 				Ok(Other) => {
 					Some(serde_json::json!(format!(
 						"Extension host returned an unexpected $activate reply: {}",
+
 						Other
 					)))
 				},
@@ -501,6 +542,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 				Err(Error) => {
 					Some(serde_json::json!(format!(
 						"$activate request failed: {}",
+
 						Error
 					)))
 				},
@@ -512,12 +554,14 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 
 			crate::MainThreadWrite!(
 				Registry,
+
 				UpdateEntry(&ExtensionID, move |Extension| {
 					Extension
 						.insert("active".to_string(), serde_json::json!(false));
 
 					Extension.insert(
 						"state".to_string(),
+
 						serde_json::json!("failed"),
 					);
 
@@ -526,6 +570,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 
 					Extension.insert(
 						"failedAt".to_string(),
+
 						serde_json::json!(Hosted::Time::Now_Millis::Fn()),
 					);
 				})
@@ -534,7 +579,9 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 			return Err(Error_Common::ErrorCommon::IPCError {
 				Description:format!(
 					"ExtensionManagement::ActivateExtension('{}'): {}",
+
 					ExtensionID,
+
 					Error.as_str().unwrap_or("activation failed").to_string()
 				),
 			});
@@ -560,6 +607,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let ExtensionID = match ResolveScannedExtension(
 			&self.ApplicationState.Extension.ScannedExtensions,
+
 			&ExtensionID,
 		) {
 			Some((ResolvedID, _)) => ResolvedID,
@@ -568,6 +616,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 				return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 					FeatureName:format!(
 						"ExtensionManagement::DeactivateExtension('{}')",
+
 						ExtensionID
 					),
 				});
@@ -580,8 +629,10 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 		if !Registry.Contains(&ExtensionID) {
 			crate::MainThreadWrite!(
 				Registry,
+
 				Insert(
 					ExtensionID.clone(),
+
 					serde_json::json!({
 						"extensionId": ExtensionID.clone(),
 						"state": "registered",
@@ -599,17 +650,20 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 		// the next spawn or kill.
 		crate::MainThreadWrite!(
 			Registry,
+
 			UpdateEntry(&ExtensionID, |Extension| {
 				Extension
 					.insert("active".to_string(), serde_json::json!(false));
 
 				Extension.insert(
 					"state".to_string(),
+
 					serde_json::json!("deactivated"),
 				);
 
 				Extension.insert(
 					"deactivatedAt".to_string(),
+
 					serde_json::json!(Hosted::Time::Now_Millis::Fn()),
 				);
 			})
@@ -750,6 +804,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let ExtensionID = match ResolveScannedExtension(
 			&self.ApplicationState.Extension.ScannedExtensions,
+
 			&ExtensionID,
 		) {
 			Some((ResolvedID, _)) => ResolvedID,
@@ -758,6 +813,7 @@ impl ExtensionManagement::ContractExtensionManagement for MountainEnvironment {
 				return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
 					FeatureName:format!(
 						"ExtensionManagement::SetExtensionEnabled('{}')",
+
 						ExtensionID
 					),
 				});
@@ -815,9 +871,11 @@ fn ResolveScannedExtension(
 
 	ID:&str,
 ) -> Option<(String, ExtensionDescriptionStateDTO)> {
+
 	match Scanned
 		.ScannedExtensions
 		.read(ID, |Key, Extension| (Key.clone(), Extension.clone()))
+
 	{
 		Some(Found) => Some(Found),
 
@@ -839,6 +897,7 @@ use Air::Vine::Generated::air::{
 	HealthCheckRequest,
 	air_service_client::AirServiceClient,
 };
+
 use Common::{
 	Authentication,
 	Chat,
@@ -892,8 +951,11 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
@@ -906,14 +968,17 @@ use crate::{
 	},
 	dev_log,
 };
+
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
+
 use super::super::Types::MountainEnvironment::TypesMountainEnvironment as MountainEnvironment;
 
 #[cfg(all(test, not(feature = "ReactorExtensionState")))]
 mod Test {
 	use super::ResolveScannedExtension;
+
 	use crate::ApplicationState::{
 		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 		State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
@@ -935,18 +1000,21 @@ mod Test {
 
 		State.AddOrUpdate(
 			"Acme.MixedCase".to_string(),
+
 			Extension("Acme.MixedCase"),
 		);
 
 		assert_eq!(
 			ResolveScannedExtension(&State, "acme.mixedcase")
 				.map(|(Key, _)| Key),
+
 			Some("Acme.MixedCase".to_string())
 		);
 
 		assert_eq!(
 			ResolveScannedExtension(&State, "Acme.MixedCase")
 				.map(|(Key, _)| Key),
+
 			Some("Acme.MixedCase".to_string())
 		);
 

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::UnregisterProvider: UnregisterProvider
 
 impl ExtensionStateProviderRegistrationRow {
+
 	/// Unregisters a language provider.
 	///
 	/// Default mode only: synchronous in-place removal; an absent handle is a
@@ -16,7 +17,9 @@ impl ExtensionStateProviderRegistrationRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ProviderRegistration] Provider unregistered with handle: {}",
+
 			handle
 		);
 
@@ -41,7 +44,9 @@ impl ExtensionStateProviderRegistrationRow {
 
 		dev_log!(
 			"extensions",
+
 			"[ProviderRegistration] Provider unregistered with handle: {}",
+
 			handle
 		);
 

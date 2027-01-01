@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::ImplDefault: ImplDefault
 
 impl Default for FeaturesNotebookState {
+
 	fn default() -> Self {
 		Self {
 			CellStatusBarEvents:Registry::new(),

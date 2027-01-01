@@ -2,6 +2,7 @@
 
 /// `userDataSync:resolveContent` and the resource-provider `resolveContent`.
 pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
+
 	let Uri = match Arguments.first().and_then(super::UriString::Fn) {
 		Some(Uri) => Uri,
 

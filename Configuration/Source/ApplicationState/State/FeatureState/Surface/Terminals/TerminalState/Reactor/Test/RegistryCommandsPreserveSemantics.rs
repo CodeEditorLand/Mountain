@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -12,16 +13,22 @@ fn Fn() {
 
 		let First = TerminalStateDTO::Create(
 			1,
+
 			"pwsh".to_string(),
+
 			&json!({ "cwd": "/work" }),
+
 			"/bin/pwsh".to_string(),
 		)
 		.expect("first terminal DTO");
 
 		let Second = TerminalStateDTO::Create(
 			2,
+
 			"bash".to_string(),
+
 			&json!({ "shellArgs": ["-l"] }),
+
 			"/bin/bash".to_string(),
 		)
 		.expect("second terminal DTO");
@@ -42,11 +49,13 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get(1).map(|Terminal| Terminal.Name),
+
 			Some("pwsh".to_string())
 		);
 
 		assert_eq!(
 			State.ReadTerminal(1, |Terminal| Terminal.Name.clone()),
+
 			Some("pwsh".to_string())
 		);
 
@@ -56,11 +65,13 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get(2).map(|Terminal| Terminal.ShellArguments),
+
 			Some(vec!["-l".to_string()])
 		);
 
 		assert_eq!(
 			State.Get(1).and_then(|Terminal| Terminal.CurrentWorkingDirectory),
+
 			Some(std::path::PathBuf::from("/work"))
 		);
 
@@ -72,6 +83,7 @@ fn Fn() {
 		// `GetArc` returns an immutable shared snapshot under the feature.
 		assert_eq!(
 			State.GetArc(1).map(|Terminal| Terminal.Identifier),
+
 			Some(1)
 		);
 
@@ -81,11 +93,13 @@ fn Fn() {
 
 		assert_eq!(
 			All.get(&1).map(|Terminal| Terminal.Name.clone()),
+
 			Some("pwsh".to_string())
 		);
 
 		assert_eq!(
 			All.get(&2).map(|Terminal| Terminal.Name.clone()),
+
 			Some("bash".to_string())
 		);
 
@@ -93,14 +107,18 @@ fn Fn() {
 
 		assert_eq!(
 			State.ActiveIdentities(),
+
 			vec![(1, "pwsh".to_string(), 0), (2, "bash".to_string(), 0)]
 		);
 
 		// Replacing an existing id swaps the stored DTO in the next snapshot.
 		let Replacement = TerminalStateDTO::Create(
 			1,
+
 			"pwsh-renamed".to_string(),
+
 			&json!({}),
+
 			"/bin/pwsh".to_string(),
 		)
 		.expect("replacement DTO");
@@ -111,6 +129,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get(1).map(|Terminal| Terminal.Name),
+
 			Some("pwsh-renamed".to_string())
 		);
 
@@ -119,6 +138,7 @@ fn Fn() {
 
 		assert_eq!(
 			Removed.map(|Terminal| Terminal.Name.clone()),
+
 			Some("pwsh-renamed".to_string())
 		);
 
@@ -137,8 +157,11 @@ fn Fn() {
 		// Clearing drops every active terminal but keeps the registry usable.
 		let Third = TerminalStateDTO::Create(
 			3,
+
 			"zsh".to_string(),
+
 			&json!({}),
+
 			"/bin/zsh".to_string(),
 		)
 		.expect("third terminal DTO");

@@ -20,6 +20,7 @@ pub mod NewUnix;
 /// One network endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServiceInfoServiceEndpoint {
+
 	/// Protocol name, for example `"tcp"` or `"unix"`.
 	pub Protocol:String,
 

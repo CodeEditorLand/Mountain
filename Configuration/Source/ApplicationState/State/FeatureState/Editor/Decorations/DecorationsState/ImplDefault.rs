@@ -2,9 +2,11 @@
 
 #[cfg(not(feature = "ReactorDecorations"))]
 impl Default for DecorationsDecorationsState {
+
 	fn default() -> Self {
 		dev_log!(
 			"decorations",
+
 			"[DecorationsState] Initializing default decorations state..."
 		);
 
@@ -26,9 +28,11 @@ impl Default for DecorationsDecorationsState {
 /// async write.
 #[cfg(feature = "ReactorDecorations")]
 impl Default for DecorationsDecorationsState {
+
 	fn default() -> Self {
 		dev_log!(
 			"decorations",
+
 			"[DecorationsState] Initializing default decorations state..."
 		);
 

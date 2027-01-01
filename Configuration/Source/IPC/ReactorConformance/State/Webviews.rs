@@ -23,6 +23,7 @@ use super::Unsupported;
 
 /// Builds the `Webviews` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorSurfaceState")]
 	{
 		use std::sync::{
@@ -41,6 +42,7 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Family = "Webviews";
@@ -92,8 +94,11 @@ pub fn Fn() -> Suite {
 		let Panel = |Handle:&str, ViewType:&str, ExtensionIdentifier:&str| {
 			WebviewStateDTO::New(
 				Handle.to_string(),
+
 				ViewType.to_string(),
+
 				format!("Panel {Handle}"),
+
 				Common::Webview::DTO::WebviewDTORow {
 					EnableCommandURIs:None,
 
@@ -105,8 +110,11 @@ pub fn Fn() -> Suite {
 
 					LocalResourceRoots:None,
 				},
+
 				serde_json::json!({}),
+
 				"cocoon-conformance".to_string(),
+
 				ExtensionIdentifier.to_string(),
 			)
 			.expect("webview DTO")
@@ -128,12 +136,17 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::Webviews",
+
 			Family,
+
 			vec![
 				Verify(
 					"adds-replaces-and-detaches-panels",
+
 					AddOrUpdate,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -148,9 +161,12 @@ pub fn Fn() -> Suite {
 								State
 									.AddOrUpdate(
 										Handle.to_string(),
+
 										Panel(
 											Handle,
+
 											"land.panel",
+
 											"publisher.alpha",
 										),
 									)
@@ -174,6 +190,7 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								All.get("wv.add.beta")
 									.map(|Webview| Webview.Title.clone()),
+
 								Some("Panel wv.add.beta".to_string())
 							);
 
@@ -182,6 +199,7 @@ pub fn Fn() -> Suite {
 
 							if let Some(Webview) =
 								Detached.get_mut("wv.add.alpha")
+
 							{
 								Webview.Title = "Mutated".to_string();
 							}
@@ -190,6 +208,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("wv.add.alpha")
 									.map(|Webview| Webview.Title),
+
 								Some("Panel wv.add.alpha".to_string())
 							);
 
@@ -199,9 +218,12 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"wv.add.beta".to_string(),
+
 									Panel(
 										"wv.add.beta",
+
 										"land.other",
+
 										"publisher.beta",
 									),
 								)
@@ -217,6 +239,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Replaced.ExtensionIdentifier,
+
 								"publisher.beta"
 							);
 
@@ -225,11 +248,13 @@ pub fn Fn() -> Suite {
 									.ActiveWebviews
 									.get("wv.add.beta")
 									.map(|Webview| Webview.ViewType.clone()),
+
 								Some("land.panel".to_string())
 							);
 						});
 					},
 				),
+
 				Verify("get-returns-panel-or-none", Get, Family, || {
 					let State = WebviewState::default();
 
@@ -239,9 +264,12 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"wv.get.alpha".to_string(),
+
 								Panel(
 									"wv.get.alpha",
+
 									"land.panel",
+
 									"publisher.alpha",
 								),
 							)
@@ -280,10 +308,14 @@ pub fn Fn() -> Suite {
 						assert!(!Again.Ready);
 					});
 				}),
+
 				Verify(
 					"get-all-count-and-contains-agree",
+
 					GetAll,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -295,9 +327,12 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"wv.all.alpha".to_string(),
+
 									Panel(
 										"wv.all.alpha",
+
 										"land.panel",
+
 										"publisher.alpha",
 									),
 								)
@@ -306,9 +341,12 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"wv.all.beta".to_string(),
+
 									Panel(
 										"wv.all.beta",
+
 										"land.panel",
+
 										"publisher.alpha",
 									),
 								)
@@ -329,6 +367,7 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								All.get("wv.all.alpha")
 									.map(|Webview| Webview.Title.clone()),
+
 								Some("Panel wv.all.alpha".to_string())
 							);
 
@@ -339,6 +378,7 @@ pub fn Fn() -> Suite {
 
 							if let Some(Webview) =
 								Detached.get_mut("wv.all.beta")
+
 							{
 								Webview.Title = "Mutated".to_string();
 							}
@@ -351,15 +391,20 @@ pub fn Fn() -> Suite {
 								State
 									.Get("wv.all.beta")
 									.map(|Webview| Webview.Title),
+
 								Some("Panel wv.all.beta".to_string())
 							);
 						});
 					},
 				),
+
 				Verify(
 					"set-title-renames-existing-only",
+
 					SetTitle,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -367,9 +412,12 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"wv.title.alpha".to_string(),
+
 									Panel(
 										"wv.title.alpha",
+
 										"land.panel",
+
 										"publisher.alpha",
 									),
 								)
@@ -378,6 +426,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetTitle(
 									"wv.title.alpha",
+
 									"Renamed".to_string(),
 								)
 								.await;
@@ -386,6 +435,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("wv.title.alpha")
 									.map(|Webview| Webview.Title),
+
 								Some("Renamed".to_string())
 							);
 
@@ -394,6 +444,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetTitle(
 									"wv.title.missing",
+
 									"Created?".to_string(),
 								)
 								.await;
@@ -406,6 +457,7 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Before,
+
 								&State.Webviews.Snapshot()
 							));
 
@@ -416,6 +468,7 @@ pub fn Fn() -> Suite {
 								State
 									.SetHTML(
 										"wv.title.alpha",
+
 										"<p>title</p>".to_string(),
 									)
 									.await
@@ -424,6 +477,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetTitle(
 									"wv.title.alpha",
+
 									"Renamed Again".to_string(),
 								)
 								.await;
@@ -440,10 +494,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"set-visible-flips-existing-only",
+
 					SetVisible,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -451,9 +509,12 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"wv.visible.alpha".to_string(),
+
 									Panel(
 										"wv.visible.alpha",
+
 										"land.panel",
+
 										"publisher.alpha",
 									),
 								)
@@ -463,6 +524,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("wv.visible.alpha")
 									.map(|Webview| Webview.IsVisible),
+
 								Some(false)
 							);
 
@@ -472,6 +534,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("wv.visible.alpha")
 									.map(|Webview| Webview.IsVisible),
+
 								Some(true)
 							);
 
@@ -481,6 +544,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("wv.visible.alpha")
 									.map(|Webview| Webview.IsVisible),
+
 								Some(false)
 							);
 
@@ -494,6 +558,7 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Before,
+
 								&State.Webviews.Snapshot()
 							));
 
@@ -501,6 +566,7 @@ pub fn Fn() -> Suite {
 
 							assert!(!Arc::ptr_eq(
 								&Before,
+
 								&State.Webviews.Snapshot()
 							));
 
@@ -509,6 +575,7 @@ pub fn Fn() -> Suite {
 									.ActiveWebviews
 									.get("wv.visible.alpha")
 									.map(|Webview| Webview.IsVisible),
+
 								Some(false)
 							);
 
@@ -516,15 +583,20 @@ pub fn Fn() -> Suite {
 								State
 									.Get("wv.visible.alpha")
 									.map(|Webview| Webview.IsVisible),
+
 								Some(true)
 							);
 						});
 					},
 				),
+
 				Verify(
 					"mark-ready-reports-presence",
+
 					MarkReady,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -534,9 +606,12 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"wv.ready.alpha".to_string(),
+
 									Panel(
 										"wv.ready.alpha",
+
 										"land.panel",
+
 										"publisher.alpha",
 									),
 								)
@@ -548,6 +623,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("wv.ready.alpha")
 									.map(|Webview| Webview.Ready),
+
 								Some(false)
 							);
 
@@ -557,6 +633,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("wv.ready.alpha")
 									.map(|Webview| Webview.Ready),
+
 								Some(true)
 							);
 
@@ -565,6 +642,7 @@ pub fn Fn() -> Suite {
 									.ActiveWebviews
 									.get("wv.ready.alpha")
 									.map(|Webview| Webview.Ready),
+
 								Some(false)
 							);
 
@@ -576,6 +654,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get("wv.ready.alpha")
 									.map(|Webview| Webview.Ready),
+
 								Some(true)
 							);
 
@@ -585,6 +664,7 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&BeforeMissing,
+
 								&State.Webviews.Snapshot()
 							));
 
@@ -592,10 +672,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"set-html-updates-existing-only",
+
 					SetHTML,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -604,6 +688,7 @@ pub fn Fn() -> Suite {
 								!State
 									.SetHTML(
 										"wv.sethtml.missing",
+
 										"<p>missing</p>".to_string(),
 									)
 									.await
@@ -614,9 +699,12 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"wv.sethtml.alpha".to_string(),
+
 									Panel(
 										"wv.sethtml.alpha",
+
 										"land.panel",
+
 										"publisher.alpha",
 									),
 								)
@@ -624,6 +712,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetHTML("wv.sethtml.alpha"),
+
 								Some(String::new())
 							);
 
@@ -633,6 +722,7 @@ pub fn Fn() -> Suite {
 								State
 									.SetHTML(
 										"wv.sethtml.alpha",
+
 										"<p>first</p>".to_string(),
 									)
 									.await
@@ -640,6 +730,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetHTML("wv.sethtml.alpha"),
+
 								Some("<p>first</p>".to_string())
 							);
 
@@ -648,6 +739,7 @@ pub fn Fn() -> Suite {
 									.ActiveWebviews
 									.get("wv.sethtml.alpha")
 									.map(|Webview| Webview.HTML.clone()),
+
 								Some(String::new())
 							);
 
@@ -656,6 +748,7 @@ pub fn Fn() -> Suite {
 								State
 									.SetHTML(
 										"wv.sethtml.alpha",
+
 										"<p>second</p>".to_string(),
 									)
 									.await
@@ -663,6 +756,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetHTML("wv.sethtml.alpha"),
+
 								Some("<p>second</p>".to_string())
 							);
 
@@ -672,6 +766,7 @@ pub fn Fn() -> Suite {
 								!State
 									.SetHTML(
 										"wv.sethtml.missing",
+
 										"<p>missing</p>".to_string(),
 									)
 									.await
@@ -679,6 +774,7 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&BeforeMissing,
+
 								&State.Webviews.Snapshot()
 							));
 
@@ -686,25 +782,33 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"get-html-reads-latest-or-none",
+
 					GetHTML,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
 						Run(async {
 							assert_eq!(
 								State.GetHTML("wv.gethtml.missing"),
+
 								None
 							);
 
 							State
 								.AddOrUpdate(
 									"wv.gethtml.alpha".to_string(),
+
 									Panel(
 										"wv.gethtml.alpha",
+
 										"land.panel",
+
 										"publisher.alpha",
 									),
 								)
@@ -712,6 +816,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetHTML("wv.gethtml.alpha"),
+
 								Some(String::new())
 							);
 
@@ -719,6 +824,7 @@ pub fn Fn() -> Suite {
 								State
 									.SetHTML(
 										"wv.gethtml.alpha",
+
 										"<h1>hello</h1>".to_string(),
 									)
 									.await
@@ -726,6 +832,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetHTML("wv.gethtml.alpha"),
+
 								Some("<h1>hello</h1>".to_string())
 							);
 
@@ -733,6 +840,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetHTML("wv.gethtml.alpha"),
+
 								Some("<h1>hello</h1>".to_string())
 							);
 
@@ -742,6 +850,7 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify("remove-drops-only-target", Remove, Family, || {
 					let State = WebviewState::default();
 
@@ -749,9 +858,12 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"wv.remove.alpha".to_string(),
+
 								Panel(
 									"wv.remove.alpha",
+
 									"land.panel",
+
 									"publisher.alpha",
 								),
 							)
@@ -760,9 +872,12 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"wv.remove.beta".to_string(),
+
 								Panel(
 									"wv.remove.beta",
+
 									"land.panel",
+
 									"publisher.alpha",
 								),
 							)
@@ -786,14 +901,19 @@ pub fn Fn() -> Suite {
 							State
 								.Get("wv.remove.beta")
 								.map(|Webview| Webview.Title),
+
 							Some("Panel wv.remove.beta".to_string())
 						);
 					});
 				}),
+
 				Verify(
 					"clear-drops-panels-but-keeps-registrations-and-runtime",
+
 					Clear,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -801,9 +921,12 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"wv.clear.alpha".to_string(),
+
 									Panel(
 										"wv.clear.alpha",
+
 										"land.panel",
+
 										"publisher.alpha",
 									),
 								)
@@ -812,9 +935,12 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"wv.clear.beta".to_string(),
+
 									Panel(
 										"wv.clear.beta",
+
 										"land.panel",
+
 										"publisher.alpha",
 									),
 								)
@@ -823,6 +949,7 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterViewProvider(
 									"view.wv.clear".to_string(),
+
 									Registration(1, None),
 								)
 								.await;
@@ -830,6 +957,7 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterSerializer(
 									"type.wv.clear".to_string(),
+
 									Registration(2, None),
 								)
 								.await;
@@ -837,6 +965,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetRuntime(
 									"wv.clear.alpha".to_string(),
+
 									RuntimeEntry("wv.clear.alpha"),
 								)
 								.await;
@@ -869,6 +998,7 @@ pub fn Fn() -> Suite {
 								State
 									.GetViewProvider("view.wv.clear")
 									.map(|Provider| Provider.Handle),
+
 								Some(1)
 							);
 
@@ -878,6 +1008,7 @@ pub fn Fn() -> Suite {
 								State
 									.GetSerializer("type.wv.clear")
 									.map(|Serializer| Serializer.Handle),
+
 								Some(2)
 							);
 
@@ -889,9 +1020,12 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"wv.clear.gamma".to_string(),
+
 									Panel(
 										"wv.clear.gamma",
+
 										"land.panel",
+
 										"publisher.alpha",
 									),
 								)
@@ -903,10 +1037,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"register-view-provider-replaces-by-view-id",
+
 					RegisterViewProvider,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -924,8 +1062,10 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterViewProvider(
 									"view.wv.provider.alpha".to_string(),
+
 									Registration(
 										7,
+
 										Some(serde_json::json!({
 											"retainContext": true
 										})),
@@ -947,6 +1087,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Stored.Options,
+
 								Some(serde_json::json!({
 									"retainContext": true
 								}))
@@ -957,6 +1098,7 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterViewProvider(
 									"view.wv.provider.alpha".to_string(),
+
 									Registration(9, None),
 								)
 								.await;
@@ -967,6 +1109,7 @@ pub fn Fn() -> Suite {
 								State
 									.GetViewProvider("view.wv.provider.alpha")
 									.map(|Provider| Provider.Handle),
+
 								Some(9)
 							);
 
@@ -974,6 +1117,7 @@ pub fn Fn() -> Suite {
 								State
 									.GetViewProvider("view.wv.provider.alpha")
 									.and_then(|Provider| Provider.Options),
+
 								None
 							);
 
@@ -982,12 +1126,14 @@ pub fn Fn() -> Suite {
 									.ViewProviders
 									.get("view.wv.provider.alpha")
 									.map(|Registration| Registration.Handle),
+
 								Some(7)
 							);
 
 							State
 								.RegisterViewProvider(
 									"view.wv.provider.beta".to_string(),
+
 									Registration(11, None),
 								)
 								.await;
@@ -998,10 +1144,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"get-view-provider-returns-registration-or-none",
+
 					GetViewProvider,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -1017,8 +1167,10 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterViewProvider(
 									"view.wv.getprovider.alpha".to_string(),
+
 									Registration(
 										3,
+
 										Some(serde_json::json!({
 											"priority": 2
 										})),
@@ -1029,6 +1181,7 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterViewProvider(
 									"view.wv.getprovider.beta".to_string(),
+
 									Registration(4, None),
 								)
 								.await;
@@ -1043,6 +1196,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Alpha.Options,
+
 								Some(serde_json::json!({
 									"priority": 2
 								}))
@@ -1066,10 +1220,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"unregister-view-provider-removes-and-returns",
+
 					UnregisterViewProvider,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -1086,8 +1244,10 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterViewProvider(
 									"view.wv.unprovider.alpha".to_string(),
+
 									Registration(
 										5,
+
 										Some(serde_json::json!({
 											"retainContext": false
 										})),
@@ -1098,6 +1258,7 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterViewProvider(
 									"view.wv.unprovider.beta".to_string(),
+
 									Registration(6, None),
 								)
 								.await;
@@ -1115,6 +1276,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Removed.Options,
+
 								Some(serde_json::json!({
 									"retainContext": false
 								}))
@@ -1132,6 +1294,7 @@ pub fn Fn() -> Suite {
 								State
 									.GetViewProvider("view.wv.unprovider.beta")
 									.map(|Provider| Provider.Handle),
+
 								Some(6)
 							);
 
@@ -1168,10 +1331,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"register-serializer-replaces-by-view-type",
+
 					RegisterSerializer,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -1181,8 +1348,10 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterSerializer(
 									"type.wv.serializer.alpha".to_string(),
+
 									Registration(
 										11,
+
 										Some(serde_json::json!({
 											"priority": 1
 										})),
@@ -1204,6 +1373,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Stored.Options,
+
 								Some(serde_json::json!({
 									"priority": 1
 								}))
@@ -1214,6 +1384,7 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterSerializer(
 									"type.wv.serializer.alpha".to_string(),
+
 									Registration(13, None),
 								)
 								.await;
@@ -1224,6 +1395,7 @@ pub fn Fn() -> Suite {
 								State
 									.GetSerializer("type.wv.serializer.alpha")
 									.map(|Serializer| Serializer.Handle),
+
 								Some(13)
 							);
 
@@ -1231,6 +1403,7 @@ pub fn Fn() -> Suite {
 								State
 									.GetSerializer("type.wv.serializer.alpha")
 									.and_then(|Serializer| Serializer.Options),
+
 								None
 							);
 
@@ -1239,12 +1412,14 @@ pub fn Fn() -> Suite {
 									.Serializers
 									.get("type.wv.serializer.alpha")
 									.map(|Registration| Registration.Handle),
+
 								Some(11)
 							);
 
 							State
 								.RegisterSerializer(
 									"type.wv.serializer.beta".to_string(),
+
 									Registration(15, None),
 								)
 								.await;
@@ -1255,10 +1430,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"get-serializer-returns-registration-or-none",
+
 					GetSerializer,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -1274,8 +1453,10 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterSerializer(
 									"type.wv.getserializer.alpha".to_string(),
+
 									Registration(
 										17,
+
 										Some(serde_json::json!({
 											"priority": 3
 										})),
@@ -1291,6 +1472,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Stored.Options,
+
 								Some(serde_json::json!({
 									"priority": 3
 								}))
@@ -1306,10 +1488,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"unregister-serializer-removes-and-returns",
+
 					UnregisterSerializer,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -1326,8 +1512,10 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterSerializer(
 									"type.wv.unserializer.alpha".to_string(),
+
 									Registration(
 										19,
+
 										Some(serde_json::json!({
 											"priority": 4
 										})),
@@ -1338,6 +1526,7 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterSerializer(
 									"type.wv.unserializer.beta".to_string(),
+
 									Registration(21, None),
 								)
 								.await;
@@ -1353,6 +1542,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Removed.Options,
+
 								Some(serde_json::json!({
 									"priority": 4
 								}))
@@ -1370,6 +1560,7 @@ pub fn Fn() -> Suite {
 								State
 									.GetSerializer("type.wv.unserializer.beta")
 									.map(|Serializer| Serializer.Handle),
+
 								Some(21)
 							);
 
@@ -1406,6 +1597,7 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify("set-runtime-stores-entry", SetRuntime, Family, || {
 					let State = WebviewState::default();
 
@@ -1415,6 +1607,7 @@ pub fn Fn() -> Suite {
 						State
 							.SetRuntime(
 								"wv.setruntime.h1".to_string(),
+
 								RuntimeEntry("wv.setruntime.h1"),
 							)
 							.await;
@@ -1452,6 +1645,7 @@ pub fn Fn() -> Suite {
 						State
 							.SetRuntime(
 								"wv.setruntime.h1".to_string(),
+
 								Replaced,
 							)
 							.await;
@@ -1466,11 +1660,13 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							Current.Cluster,
+
 							Some("explicit".to_string())
 						);
 
 						assert_eq!(
 							Current.CustomProtocols,
+
 							vec!["land".to_string()]
 						);
 
@@ -1479,12 +1675,14 @@ pub fn Fn() -> Suite {
 								.Runtime
 								.get("wv.setruntime.h1")
 								.map(|Runtime| Runtime.Paused),
+
 							Some(false)
 						);
 
 						State
 							.SetRuntime(
 								"wv.setruntime.h2".to_string(),
+
 								RuntimeEntry("wv.setruntime.h2"),
 							)
 							.await;
@@ -1494,10 +1692,14 @@ pub fn Fn() -> Suite {
 						assert!(State.GetRuntime("wv.setruntime.h1").is_some());
 					});
 				}),
+
 				Verify(
 					"update-runtime-mutates-existing-only",
+
 					UpdateRuntime,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -1505,6 +1707,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetRuntime(
 									"wv.updateruntime.h1".to_string(),
+
 									RuntimeEntry("wv.updateruntime.h1"),
 								)
 								.await;
@@ -1515,6 +1718,7 @@ pub fn Fn() -> Suite {
 								State
 									.UpdateRuntime(
 										"wv.updateruntime.h1",
+
 										|Runtime| {
 											Runtime.Paused = true;
 
@@ -1543,6 +1747,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Updated.Performance.LastActivityAtMs,
+
 								123
 							);
 
@@ -1551,6 +1756,7 @@ pub fn Fn() -> Suite {
 									.Runtime
 									.get("wv.updateruntime.h1")
 									.map(|Runtime| Runtime.Paused),
+
 								Some(false)
 							);
 
@@ -1564,6 +1770,7 @@ pub fn Fn() -> Suite {
 								!State
 									.UpdateRuntime(
 										"wv.updateruntime.missing",
+
 										move |Runtime| {
 											RanInClosure
 												.store(true, Ordering::SeqCst);
@@ -1584,15 +1791,20 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&BeforeMissing,
+
 								&State.Webviews.Snapshot()
 							));
 						});
 					},
 				),
+
 				Verify(
 					"remove-runtime-returns-and-drops-entry",
+
 					RemoveRuntime,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -1607,6 +1819,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetRuntime(
 									"wv.removeruntime.h1".to_string(),
+
 									RuntimeEntry("wv.removeruntime.h1"),
 								)
 								.await;
@@ -1615,6 +1828,7 @@ pub fn Fn() -> Suite {
 								State
 									.UpdateRuntime(
 										"wv.removeruntime.h1",
+
 										|Runtime| {
 											Runtime.Paused = true;
 										},
@@ -1653,10 +1867,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"migrate-runtime-rewrites-handle-and-keeps-fields",
+
 					MigrateRuntime,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -1665,6 +1883,7 @@ pub fn Fn() -> Suite {
 								!State
 									.MigrateRuntime(
 										"wv.migrate.missing",
+
 										"wv.migrate.target",
 									)
 									.await
@@ -1673,6 +1892,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetRuntime(
 									"wv.migrate.old".to_string(),
+
 									RuntimeEntry("wv.migrate.old"),
 								)
 								.await;
@@ -1681,6 +1901,7 @@ pub fn Fn() -> Suite {
 								State
 									.UpdateRuntime(
 										"wv.migrate.old",
+
 										|Runtime| {
 											Runtime.Cluster =
 												Some("alpha".to_string());
@@ -1697,6 +1918,7 @@ pub fn Fn() -> Suite {
 								State
 									.MigrateRuntime(
 										"wv.migrate.old",
+
 										"wv.migrate.new",
 									)
 									.await
@@ -1714,6 +1936,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Migrated.Cluster,
+
 								Some("alpha".to_string())
 							);
 
@@ -1723,6 +1946,7 @@ pub fn Fn() -> Suite {
 								!State
 									.MigrateRuntime(
 										"wv.migrate.old",
+
 										"wv.migrate.new",
 									)
 									.await
@@ -1733,6 +1957,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetRuntime(
 									"wv.migrate.same".to_string(),
+
 									RuntimeEntry("wv.migrate.same"),
 								)
 								.await;
@@ -1741,6 +1966,7 @@ pub fn Fn() -> Suite {
 								State
 									.MigrateRuntime(
 										"wv.migrate.same",
+
 										"wv.migrate.same",
 									)
 									.await
@@ -1750,6 +1976,7 @@ pub fn Fn() -> Suite {
 								State
 									.GetRuntime("wv.migrate.same")
 									.map(|Runtime| Runtime.Handle),
+
 								Some("wv.migrate.same".to_string())
 							);
 
@@ -1758,6 +1985,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetRuntime(
 									"wv.migrate.src".to_string(),
+
 									RuntimeEntry("wv.migrate.src"),
 								)
 								.await;
@@ -1765,6 +1993,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetRuntime(
 									"wv.migrate.dst".to_string(),
+
 									RuntimeEntry("wv.migrate.dst"),
 								)
 								.await;
@@ -1773,6 +2002,7 @@ pub fn Fn() -> Suite {
 								State
 									.UpdateRuntime(
 										"wv.migrate.src",
+
 										|Runtime| {
 											Runtime.Offline = true;
 										},
@@ -1784,6 +2014,7 @@ pub fn Fn() -> Suite {
 								State
 									.MigrateRuntime(
 										"wv.migrate.src",
+
 										"wv.migrate.dst",
 									)
 									.await
@@ -1803,10 +2034,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"get-runtime-returns-entry-or-none",
+
 					GetRuntime,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -1820,6 +2055,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetRuntime(
 									"wv.getruntime.h1".to_string(),
+
 									RuntimeEntry("wv.getruntime.h1"),
 								)
 								.await;
@@ -1855,10 +2091,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"clusters-group-by-explicit-or-extension-view-type",
+
 					GetClusters,
+
 					Family,
+
 					|| {
 						let State = WebviewState::default();
 
@@ -1869,6 +2109,7 @@ pub fn Fn() -> Suite {
 								State
 									.AddOrUpdate(
 										Handle.to_string(),
+
 										Panel(Handle, "type.a", "ext.one"),
 									)
 									.await;
@@ -1882,6 +2123,7 @@ pub fn Fn() -> Suite {
 								State
 									.AddOrUpdate(
 										Handle.to_string(),
+
 										Panel(Handle, "type.b", "ext.two"),
 									)
 									.await;
@@ -1890,6 +2132,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetRuntime(
 									"wv.clusters.p3".to_string(),
+
 									RuntimeEntry("wv.clusters.p3"),
 								)
 								.await;
@@ -1898,6 +2141,7 @@ pub fn Fn() -> Suite {
 								State
 									.UpdateRuntime(
 										"wv.clusters.p3",
+
 										|Runtime| {
 											Runtime.Cluster =
 												Some("explicit".to_string());
@@ -1909,6 +2153,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetRuntime(
 									"wv.clusters.p4".to_string(),
+
 									RuntimeEntry("wv.clusters.p4"),
 								)
 								.await;
@@ -1917,6 +2162,7 @@ pub fn Fn() -> Suite {
 								State
 									.UpdateRuntime(
 										"wv.clusters.p4",
+
 										|Runtime| {
 											Runtime.Cluster = None;
 										},
@@ -1930,21 +2176,26 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Clusters.get("ext.one::type.a"),
+
 								Some(&vec![
 									"wv.clusters.p1".to_string(),
+
 									"wv.clusters.p2".to_string()
 								])
 							);
 
 							assert_eq!(
 								Clusters.get("explicit"),
+
 								Some(&vec!["wv.clusters.p3".to_string()])
 							);
 
 							assert_eq!(
 								Clusters.get("ext.two::type.b"),
+
 								Some(&vec![
 									"wv.clusters.p4".to_string(),
+
 									"wv.clusters.p5".to_string()
 								])
 							);

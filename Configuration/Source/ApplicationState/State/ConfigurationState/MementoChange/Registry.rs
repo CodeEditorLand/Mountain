@@ -33,7 +33,9 @@ use std::sync::{
 	};
 
 use parking_lot::{Mutex, RwLock};
+
 use serde_json::Value;
+
 use bbtree::unsync::BBTreeMap;
 
 use super::{
@@ -54,6 +56,7 @@ pub type TargetCallback = Arc<dyn Fn(Scope) + Send + Sync>;
 
 /// One value-change listener entry.
 struct ValueListener {
+
 	/// Scope the listener filters on.
 	Scope:Scope,
 
@@ -66,6 +69,7 @@ struct ValueListener {
 
 /// One target-change listener entry.
 struct TargetListener {
+
 	/// Optional scope filter; `None` receives both scopes.
 	Scope:Option<Scope>,
 
@@ -75,6 +79,7 @@ struct TargetListener {
 
 /// Shared per-`ConfigurationState` memento change registry.
 pub struct MementoChangeRegistryRow {
+
 	/// Next identifier handed to a listener, flush hook or subscription.
 	NextID:AtomicU64,
 
@@ -97,6 +102,7 @@ pub struct MementoChangeRegistryRow {
 }
 
 impl MementoChangeRegistryRow {
+
 	/// Creates an empty registry.
 	pub fn new() -> Self {
 		Self {
@@ -364,11 +370,17 @@ impl MementoChangeRegistryRow {
 		if Old.as_ref() != Some(&New) {
 			self.Publish(Event::New(
 				Scope,
+
 				Some(Key.to_string()),
+
 				Target,
+
 				External,
+
 				Old,
+
 				Some(New),
+
 				Kind::Set,
 			));
 		}
@@ -408,11 +420,17 @@ impl MementoChangeRegistryRow {
 		if let Some(OldValue) = Old {
 			self.Publish(Event::New(
 				Scope,
+
 				Some(Key.to_string()),
+
 				None,
+
 				External,
+
 				Some(OldValue),
+
 				None,
+
 				Kind::Clear,
 			));
 		}
@@ -473,11 +491,17 @@ impl MementoChangeRegistryRow {
 					if OldValue.as_ref() != Some(NewValue) {
 						self.Publish(Event::New(
 							Scope,
+
 							Some(Key.clone()),
+
 							NewTargets.get(Key).copied(),
+
 							External,
+
 							OldValue,
+
 							Some(NewValue.clone()),
+
 							Kind::Set,
 						));
 					}
@@ -487,11 +511,17 @@ impl MementoChangeRegistryRow {
 					if OldValue.is_some() {
 						self.Publish(Event::New(
 							Scope,
+
 							Some(Key.clone()),
+
 							None,
+
 							External,
+
 							OldValue,
+
 							None,
+
 							Kind::Clear,
 						));
 					}
@@ -513,11 +543,17 @@ impl MementoChangeRegistryRow {
 		if HadEntries {
 			self.Publish(Event::New(
 				Scope,
+
 				None,
+
 				None,
+
 				External,
+
 				None,
+
 				None,
+
 				Kind::ClearAll,
 			));
 		}
@@ -528,9 +564,11 @@ impl MementoChangeRegistryRow {
 /// JSON value) into key-to-target metadata. Invalid JSON or markers yield an
 /// empty map, matching VS Code's graceful `loadKeyTargets` fallback.
 fn ParseTargetMarkers(Marker:&Value) -> BBTreeMap<String, Target> {
+
 	let Parsed:Option<Value> = match Marker {
 		Value::String(Raw) => Hosted::Boundary::Decode::Fn(
 			Raw,
+
 			&Hosted::Boundary::Limit::Default(),
 		)
 		.ok(),
@@ -549,6 +587,7 @@ fn ParseTargetMarkers(Marker:&Value) -> BBTreeMap<String, Target> {
 			.as_u64()
 			.and_then(|Number| u8::try_from(Number).ok())
 			.and_then(Target::FromMarker)
+
 		{
 			let _ = Targets.insert(Key, Target);
 		}
