@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `Struct`: thin IPC provider that bridges Vine notifications to the gRPC
-//!   client via `Vine::Host::IPCProvider::Trait`.
+//!   client by implementing the shared
+//!   `Common::Workbench::IPC::Provider::IPCProviderTrait` (the only IPC
+//!   provider trait; Vine's former local seam is deleted).
 //!
 //! ## Limits
 //!

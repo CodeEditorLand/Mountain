@@ -2,88 +2,86 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Vine::Host::IPCProvider::Trait`: `SendRequest` forwards
-//!   through `Vine::Client::Dispatch::SendRequest::Fn`; `SendNotification`
-//!   spawns `Vine::Client::Dispatch::SendNotification::Fn` with
-//!   `ReactorBestEffort` off and submits to the bounded notification proactor
+//! - Implements the shared `Common::Workbench::IPC::Provider::IPCProviderTrait`
+//!   (the only IPC provider trait; Vine owns no parallel seam):
+//!   `SendRequestToSideCar` forwards through
+//!   `Vine::Client::Dispatch::SendRequest::Fn` with the caller's method and
+//!   timeout; `SendNotificationToSideCar` spawns
+//!   `Vine::Client::Dispatch::SendNotification::Fn` with `ReactorBestEffort`
+//!   off and submits to the bounded notification proactor
 //!   (`ReactorBestEffort::Submit::Fn`) with the feature on.
+//! - The `Common::Environment::RuntimeEnvironment` marker is implemented for
+//!   the stateless provider struct, satisfying the trait's `Send + Sync +
+//!   'static` environment bound.
 //! - With `ReactorBestEffort` on a non-accepted submission outcome is logged
-//!   with its detail and kind instead of being discarded with `let _ =`.
+//!   with its detail and kind and returned as `Common::ErrorCommon::IPCError`
+//!   instead of being discarded with `let _ =`.
 //!
 //! ## Limits
 //!
-//! - `SendRequest` maps errors to `Vine::Error::VineError::Enum::RPCError`.
+//! - `SendRequestToSideCar` maps Vine errors to
+//!   `Common::ErrorCommon::IPCError` through the shared
+//!   `Requests::MapVineError::Fn`.
 //! - With `ReactorBestEffort` off the spawned direct send is preserved and a
 //!   failed send is logged with its error instead of being silently discarded.
 
-impl Vine::Host::IPCProvider::HostIPCProvider for MountainVinegRPCServiceVineIPCProvider {
-	fn SendRequest(
+impl Common::Environment::RuntimeEnvironment
+	for MountainVinegRPCServiceVineIPCProvider
+{
+}
+
+#[async_trait]
+impl Common::Workbench::IPC::Provider::IPCProviderTrait
+	for MountainVinegRPCServiceVineIPCProvider
+{
+	async fn SendNotificationToSideCar(
 		&self,
 
-		Channel:&str,
+		SideCarIdentifier:String,
 
-		Payload:serde_json::Value,
-	) -> futures::future::BoxFuture<
-		'_,
-		Vine::Error::Result::ErrorResultType<serde_json::Value>,
-	> {
-		let Channel = Channel.to_string();
+		Method:String,
 
-		Box::pin(async move {
-			Vine::Client::Dispatch::SendRequest::Fn(
-				&Channel,
-				Channel.clone(),
-				Payload,
-				10_000,
-			)
-			.await
-			.map_err(|E| {
-				Vine::Error::VineError::ErrorVineError::RPCError(format!("{:?}", E))
-			})
-		})
-	}
-
-	fn SendNotification(
-		&self,
-
-		Channel:&str,
-
-		Method:&str,
-
-		Payload:serde_json::Value,
-	) {
+		Parameters:serde_json::Value,
+	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		#[cfg(feature = "ReactorBestEffort")]
 		{
-			if let Some(Detail) = Hosted::Execution::Recovery::Outcome::Describe(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
-					Channel.to_string(),
+			let Submitted =
+				crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
+					SideCarIdentifier.clone(),
 
-					Method.to_string(),
+					Method.clone(),
 
-					Payload,
-				)) {
-				crate::dev_log!(
-					"ipc",
-
-					"warn: [VineIPCProvider] notification '{}' to sidecar \
-					 '{}' degraded: {}",
-					Method,
-
-					Channel,
-
-					Detail
+					Parameters,
 				);
+
+			match Hosted::Execution::Recovery::Outcome::Describe(&Submitted) {
+				Some(Detail) => {
+					crate::dev_log!(
+						"ipc",
+
+						"warn: [VineIPCProvider] notification '{}' to sidecar \
+						 '{}' degraded: {}",
+						Method,
+
+						SideCarIdentifier,
+
+						Detail
+					);
+
+					Err(Common::Error::Common::ErrorCommon::IPCError {
+						Description: Detail,
+					})
+				},
+
+				None => Ok(()),
 			}
 		}
 
 		#[cfg(not(feature = "ReactorBestEffort"))]
 		{
-			let Channel = Channel.to_string();
-
-			let Method = Method.to_string();
-
 			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 				M!(Vine::Client::Dispatch::SendNotification::Fn(
-					Channel, Method, Payload,
+					SideCarIdentifier, Method, Parameters,
 				)
 				.await |> Best_Effort(|Error| crate::dev_log!(
 					"ipc",
@@ -93,9 +91,36 @@ impl Vine::Host::IPCProvider::HostIPCProvider for MountainVinegRPCServiceVineIPC
 					Error
 				)));
 			});
+
+			Ok(())
 		}
 	}
+
+	async fn SendRequestToSideCar(
+		&self,
+
+		SideCarIdentifier:String,
+
+		Method:String,
+
+		Parameters:serde_json::Value,
+
+		TimeoutMilliseconds:u64,
+	) -> Result<serde_json::Value, Common::Error::Common::ErrorCommon> {
+		Vine::Client::Dispatch::SendRequest::Fn(
+			&SideCarIdentifier,
+			Method,
+			Parameters,
+			TimeoutMilliseconds,
+		)
+		.await
+		.map_err(|Error| {
+			crate::Environment::Transport::IPCProvider::Requests::MapVineError::Fn(Error)
+		})
+	}
 }
+
+use async_trait::async_trait;
 
 use super::MountainVinegRPCServiceVineIPCProvider;
 
@@ -104,7 +129,7 @@ mod Test {
 	use ::Hosted::Execution::BestEffort::Outcome;
 	use Hosted::Execution::Recovery::Outcome::Describe;
 
-	use super::Struct;
+	use super::MountainVinegRPCServiceVineIPCProvider;
 
 	#[test]
 	fn queued_notification_is_accepted_and_degraded_outcome_is_described() {
@@ -128,11 +153,18 @@ mod Test {
 		let Before =
 			crate::Environment::Transport::IPCProvider::ReactorBestEffort::Diagnostics::Snapshot();
 
-		Vine::Host::IPCProvider::HostIPCProvider::SendNotification(
-			&Struct,
-			format!("cocoon-{}", "test").as_str(),
-			"test:notify",
-			serde_json::json!({ "probe": true }),
+		let Submitted = futures::executor::block_on(
+			<MountainVinegRPCServiceVineIPCProvider as Common::Workbench::IPC::Provider::IPCProviderTrait>::SendNotificationToSideCar(
+				&MountainVinegRPCServiceVineIPCProvider,
+				format!("cocoon-{}", "test"),
+				"test:notify".to_string(),
+				serde_json::json!({ "probe": true }),
+			),
+		);
+
+		assert!(
+			Submitted.is_err(),
+			"degraded submission must surface its detail"
 		);
 
 		assert!(crate::Environment::Transport::IPCProvider::ReactorBestEffort::Diagnostics::Snapshot().degraded >= Before.degraded + 1);

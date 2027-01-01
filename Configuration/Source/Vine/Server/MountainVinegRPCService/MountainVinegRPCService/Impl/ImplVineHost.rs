@@ -4,7 +4,8 @@
 //!
 //! - Implements `Vine::Host::VineHost::Trait`: renderer emit, provider
 //!   registration, command registry, terminal creation and language provider
-//!   registration.
+//!   registration. `IPCProvider` returns the shared
+//!   `Common::Workbench::IPC::Provider::IPCProviderTrait` object.
 //! - `MUST` keep `RegisterLanguageProvider` selector/options shapes so
 //!   authentication, task, file-system and language provider registrations
 //!   survive the gRPC path.
@@ -37,7 +38,7 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 		))
 	}
 
-	fn IPCProvider(&self) -> Arc<dyn Vine::Host::IPCProvider::HostIPCProvider> {
+	fn IPCProvider(&self) -> Arc<dyn Common::Workbench::IPC::Provider::IPCProviderTrait> {
 		Arc::new(VineIPCProvider::MountainVinegRPCServiceVineIPCProvider)
 	}
 
