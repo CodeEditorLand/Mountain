@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(AppHandle, Environment, Route, DirsReady)`: spawns the detached async
-//!   post-setup sequence: awaits `DirsReady`, trusts the local workspace, runs
-//!   the single configuration merge in parallel with extension scan, then
+//!   post-setup sequence: awaits `DirsReady`, runs the single configuration
+//!   merge in parallel with extension scan, then
 //!   starts the Vine gRPC server, which hands off the Air sidecar as a detached
 //!   task, then starts the Cocoon or Grove sidecar (skipped when
 //!   `Gate::IsLandDisabled()` or the route forbids them), then advances the
@@ -18,6 +18,10 @@
 //!   merged tree and a post-scan re-merge would only recompute the same layers.
 //!   Settings writes re-merge through their own update paths.
 //! - `Disable=true` skips the Cocoon and Air sidecar spawns.
+//! - `MUST NOT` preset the workspace-trust flag: the stock workbench trust flow
+//!   owns the decision, Mountain's trust state starts untrusted and hydrates
+//!   the persisted decision (`WorkspaceProvider::Trust`) or the user's prompt
+//!   answer on the first trust provider call.
 //!
 //! ## Limits
 //!
@@ -75,15 +79,12 @@ pub fn Fn(
 
 		// [Dirs] Gate on the background userdata-dir task: the first
 		// configuration merge below reads User/settings.json, whose
-		// default content and trust-key injection happen in that task.
+		// default content is written in that task.
 		let _ = DirsReady.await;
 
-		// [Workspace] [Trust] Desktop app - trust local workspace by default
-		#[cfg(not(feature = "ReactorWorkspaceState"))]
-		AppStateForSetup.Workspace.SetTrustStatus(true);
-
-		#[cfg(feature = "ReactorWorkspaceState")]
-		AppStateForSetup.Workspace.SetTrustStatus(true).await;
+		// [Workspace] [Trust] No preset: trust starts untrusted like the stock
+		// workbench and hydrates the persisted decision or prompt answer from
+		// `WorkspaceProvider::Trust`.
 
 		// Stage 1: the single configuration merge ∥ extension scan.
 		// Independent - the merge reads settings.json files while the scan

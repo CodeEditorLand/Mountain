@@ -10,14 +10,16 @@
 //!     plus `?<query>` / `#<fragment>` from a URI string or an options object
 //!     (`scheme`, `authority`, `path`, `query`, `fragment`), returning the
 //!     string;
-//!   - `urlHandler:open(uri)` → opens an `http`/`https`/`mailto`/`vscode` URI
-//!     with the platform opener (`open`, `cmd /c start`, `xdg-open`), returning
-//!     `true` when spawned; empty, non-string or `file://` URIs return `false`;
+//!   - `urlHandler:open(uri)` → opens a URI whose scheme passes the shared
+//!     `Common::URI::Scheme::Capability::OpenExternal` policy with the platform
+//!     opener (`open`, `cmd /c start`, `xdg-open`), returning `true` when
+//!     spawned; empty, non-string or disallowed URIs return `false`;
 //!   - `urlHandler:handleURL(uri, options)` → ack `URLHandler:Handled`;
 //!   - unknown `urlHandler:*` commands return `None`.
 //! - `Create_URI(Options) -> Option<String>`: pure builder used by `Route` and
 //!   the inline test.
-//! - `MUST` refuse `file://` in `open` (mechanism: early
+//! - `MUST` refuse `file://` and every scheme outside the shared
+//!   `Common::URI::Scheme::Capability::OpenExternal` policy (mechanism: early
 //!   `Ok(Value::Bool(false))`).
 //!
 //! ## Limits
@@ -67,6 +69,20 @@ mod Test {
 
 		assert_eq!(
 			Route("urlHandler:open", &[json!("file:///etc/passwd")])
+				.expect("open arm")
+				.expect("open ok"),
+			json!(false)
+		);
+
+		assert_eq!(
+			Route("urlHandler:open", &[json!("sky://event/x")])
+				.expect("open arm")
+				.expect("open ok"),
+			json!(false)
+		);
+
+		assert_eq!(
+			Route("urlHandler:open", &[json!("tauri://localhost")])
 				.expect("open arm")
 				.expect("open ok"),
 			json!(false)

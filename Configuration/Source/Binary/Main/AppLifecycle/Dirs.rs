@@ -7,10 +7,11 @@
 //!   when `LandDevURL` is set, otherwise resource-dir / bundle / monorepo /
 //!   exe-parent fallback), publishes the Wind userdata and application-root
 //!   paths, hands the global memento path to `Memento`, and returns the
-//!   blocking task that creates the userdata directories, writes default files
-//!   and seeds `Common::Profile::Layout::TrustSettingKey` (`false`).
-//! - `MUST` seed the trust key before post-setup's first configuration merge
-//!   reads `User/settings.json` (mechanism: post-setup awaits this handle).
+//!   blocking task that creates the userdata directories and writes the default
+//!   files. It writes no workspace-trust or AI setting policy.
+//! - `MUST` finish the default files before post-setup's first configuration
+//!   merge reads `User/settings.json` (mechanism: post-setup awaits this
+//!   handle).
 //!
 //! ## Limits
 //!

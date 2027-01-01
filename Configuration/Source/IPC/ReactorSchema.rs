@@ -8,19 +8,22 @@
 //!   precedence order (first descriptor per id wins; later duplicates are
 //!   discarded without changing the kept row):
 //!   1. Canonical `SurfaceDescriptor` family `VSCodeAPI` rows (Maintain
-//!      `DeriveTransport`/`CodegenTransport` projection): id = `namespace.name`
-//!      (overload index suffix removed), plane `RendererExtHost`, mechanism
-//!      `VSCodeAPI`, no signature, contract `Event` when the name starts with
-//!      `onDid`, otherwise the conservative unknown contract, source
-//!      `vscode.d.ts`.
+//!      `DeriveTransport`/`CodegenTransport` projection): exported
+//!      `VSCodeDTSSurface` pairs plus canonical rows derived from typed
+//!      `Store::Upstream::VSCodeAPI` keys with no exported dts pair, so every
+//!      typed API key has a canonical row; id = `namespace.name` (overload
+//!      index suffix removed), plane `RendererExtHost`, mechanism `VSCodeAPI`,
+//!      no signature, contract `Event` when the name starts with `onDid`,
+//!      otherwise the conservative unknown contract, source `vscode.d.ts`.
 //!   2. Typed `vscode-api.json` signature rows (embedded Rest fact): enrichment
-//!      of the canonical dts endpoints with id = `Key`, plane and mechanism from
+//!      of the canonical endpoints with id = `Key`, plane and mechanism from
 //!      the row labels, namespace = text before the first `.`, name = text
 //!      after the last `.`, signature = `Signature::Parse` of the row
 //!      `Signature`, contract `Event` when the return kind is `Event` or the
 //!      name starts with `onDid`, otherwise `Request` (cancellable), provider =
-//!      `Provider`, source = `Source`, no capability or fallback; an API key the
-//!      canonical dts rows do not cover is inserted with the same routing fields.
+//!      `Provider`, source = `Source`, no capability or fallback; every typed
+//!      key must resolve to an existing canonical row, otherwise compilation
+//!      fails closed and no API-only routing descriptor is inserted.
 //!   3. `EffectClaims::All()` (projected from the canonical SurfaceDescriptor Effect rows): id = `Method`; absent ids
 //!      become plane `Unknown`, mechanism `EffectClaim`, namespace = `Domain`,
 //!      name = `Method`, conservative unknown contract, source

@@ -1,10 +1,16 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLHandler::Open_URI::Fn: Open_URI
 
-/// Opens `URI` with the platform opener; refuses empty and `file://` URIs.
+/// Opens `URI` with the platform opener when its scheme passes the shared
+/// `Common::URI::Scheme::Capability::OpenExternal` policy; refuses empty,
+/// scheme-less and disallowed URIs.
 pub(super) fn Fn(URI:&str) -> Result<bool, String> {
 	let Scheme = URI.splitn(2, ':').next().unwrap_or("").to_lowercase();
 
-	if URI.is_empty() || Scheme.is_empty() || Scheme == "file" {
+	if URI.is_empty()
+		|| Scheme.is_empty()
+		|| !URI.contains(':')
+		|| !Common::URI::Scheme::Capability::OpenExternal(&Scheme)
+	{
 		return Ok(false);
 	}
 

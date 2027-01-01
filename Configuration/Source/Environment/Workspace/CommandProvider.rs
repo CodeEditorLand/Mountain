@@ -7,8 +7,9 @@
 //!   proxy via Vine (`$ExecuteContributedCommand`, 30 s), or a UI relay where
 //!   `Capability/CommandRelay` is composed.
 //! - `ExecuteCommand(<ID>, <Argument>) -> Result<Value, Error_Common::Enum>`:
-//!   returns the native handler result, the awaited UI result for relay
-//!   commands, or `Value::Null` for recognized no-op commands.
+//!   returns the native handler result, the awaited UI result for relay and
+//!   typed `AwaitedRenderer` rows, the extension-host result for `ExtHostProxy`
+//!   rows, and `Value::Null` only for a typed `Discard` row with a reason.
 //! - Relay commands are dispatched through `CommandRelay::ExecuteAwait`, which
 //!   emits `sky://command/execute` with a `RequestIdentifier` and awaits the
 //!   matching `ResolveUIRequest` reply; arguments are normalized into the

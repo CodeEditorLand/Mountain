@@ -12,9 +12,9 @@
 //! - The `VSCodeDts`, `EffectClaim` and `Reverse` sources are projections of
 //!   the canonical generated `SurfaceDescriptor` rows through the single
 //!   `super::Projection::From_SurfaceDescriptor` owner; `VSCodeAPI` enriches the
-//!   canonical dts endpoints with typed signatures and inserts the typed keys
-//!   the canonical dts projection does not cover. There is no hand-maintained
-//!   descriptor table in this plane.
+//!   canonical endpoints with typed signatures and fails closed when a typed
+//!   API key has no canonical row (no API-only descriptor is inserted). There
+//!   is no hand-maintained descriptor table in this plane.
 //! - The same compilation pass records routing fact provenance for every
 //!   `EffectClaim`, `RPC` and `Descriptors` row, including rows whose id is
 //!   already owned by an earlier schema source. `Reverse` rows record no
@@ -32,6 +32,8 @@
 //!   `Provenance()`.
 //! - Without the optional features the corresponding sources contribute zero
 //!   descriptors and zero provenance records; `Build` still succeeds.
+//! - A typed `VSCodeAPI` key without a canonical `SurfaceDescriptor` row fails
+//!   canonical compilation closed instead of adding a routing-only endpoint.
 
 use std::sync::OnceLock;
 
@@ -62,7 +64,9 @@ impl Canonical {
 
 		super::VSCodeDts::Collect(&mut Entries);
 
-		super::VSCodeAPI::Enrich(&mut Entries);
+		if let Err(Why) = super::VSCodeAPI::Enrich(&mut Entries) {
+			panic!("IPC::ReactorSchema: {Why}");
+		}
 
 		super::EffectClaim::Collect(&mut Entries, &mut Provenance);
 

@@ -4,8 +4,10 @@
 //!
 //! - `Fn(Parsed, Environment) -> Result<URL, String>`: rewrites a loopback URI
 //!   through an existing tunnel entry, refuses a loopback URI that needs a
-//!   tunnel with `TunnelUnavailable:<host>:<port>`, and leaves other URIs
-//!   unchanged.
+//!   tunnel (`Tunnel::NeedsTunnel`: a remote authority from
+//!   `RemoteAuthority::Authority`, a registered tunnel provider, or a recorded
+//!   remote tunnel service) with `TunnelUnavailable:<host>:<port>`, and leaves
+//!   other URIs unchanged.
 //! - Refuses an unusable matching tunnel address with
 //!   `TunnelAddressInvalid:<host>:<port>`.
 

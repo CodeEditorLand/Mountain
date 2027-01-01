@@ -7,12 +7,6 @@
 //!   userdata and application-root paths, hands the global memento path to
 //!   Memento, boots the workspace memento path/hydration for a seeded workspace
 //!   (`MementoWorkSpace::Boot`), and returns the blocking task that creates the
-//!   userdata directories, writes default files and seeds
-//!   `Common::Domain::Profile::Layout::File::TrustSettingKey::Const` and the
-//!   upstream AI-disable setting key resolved through the generated
-//!   `ConfigurationModel` symbol lookup (skipped when the selected upstream
-//!   version lacks or renames the symbol).
-//!   (`MementoWorkSpace::Boot`), and returns the blocking task that creates the
 //!   userdata directories and writes the default files.
 //! - `MUST NOT` write `security.workspace.trust.enabled` into
 //!   User/settings.json: workspace trust is enabled through the stock
@@ -21,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - Directory creation, default-file writes and settings-policy injection run
-//!   on the blocking pool; callers must await the returned handle.
+//! - Directory creation and default-file writes run on the blocking pool;
+//!   callers must await the returned handle.
 
 /// Resolves userdata paths and spawns the blocking directory/trust setup task.
 pub fn Fn(
@@ -50,10 +44,10 @@ pub fn Fn(
 	//
 	// The cheap, order-sensitive pieces stay synchronous (path-root statics
 	// the IPC handlers read, memento hydration the first `storage:getItems`
-	// depends on). The 14 `create_dir_all` calls, default-file writes, and
-	// the settings.json trust-key injection move to the blocking pool;
-	// PostSetup awaits `DirsReady` before its first configuration merge so
-	// the trust key is always present when settings.json is read.
+	// depends on). The 14 `create_dir_all` calls and default-file writes
+	// move to the blocking pool; PostSetup awaits `DirsReady` before its
+	// first configuration merge, so the default files are present when
+	// settings.json is read.
 	// -------------------------------------------------------------------------
 	let PathResolver = app.path();
 
@@ -220,105 +214,13 @@ pub fn Fn(
 			}
 		}
 
-		// Ensure `security.workspace.trust.enabled: false` lives in
-		// User/settings.json.
-		// Without the trust key, opening the Land repo as a
-		// workspace triggers VS Code's workspace-trust gate: built-in
-		// extensions whose `location` is inside the picked folder are
-		// marked `DisabledByTrustRequirement` (see
-		// `extensionEnablementService.ts:549`). Since our built-ins ship
-		// under `Element/Sky/Target/Static/Application/extensions/` -
-		// which IS inside the repo - any user picking the repo as a
-		// workspace hits this filter for every extension. Disabling the
-		// trust system wholesale is the correct Land-level policy; we're
-		// a personal editor, not a multi-user sandbox. Users can opt
-		// back in by flipping this key in their User/settings.json.
-		//
-		// Chat and language models are stock-owned and stay enabled: the
+		// Workspace trust is owned by the stock workbench trust flow and the
+		// upstream `security.workspace.trust.enabled` default (`true`): this
+		// task writes no trust or AI setting policy into User/settings.json.
+		// Chat and language models are stock-owned and stay enabled; the
 		// workbench activates them when an installed extension registers a
-		// default chat participant and model provider, and keeps its own honest
-		// unavailable state otherwise. No `chat.disableAIFeatures` value is
-		// injected here; the upstream default (enabled) applies and a user's
-		// explicit setting is never overwritten.
-		{
-			let SettingsPath = AppDataDir.join(
-				Common::Domain::Profile::Layout::File::SettingsFile::Const,
-			);
-
-			let Current = std::fs::read_to_string(&SettingsPath)
-				.unwrap_or_else(|_| "{}".to_string());
-
-			let TrustKey =
-				Common::Domain::Profile::Layout::File::TrustSettingKey::Const;
-
-			if !Current.contains(&format!("\"{TrustKey}\"")) {
-				// Settings files are JSONC: comments and trailing commas are
-				// valid in the editor, so plain `serde_json` would reject the
-				// file and skip the trust policy injection after a saved
-				// settings edit. Strip JSONC syntax first; an empty file seeds
-				// a fresh object, while a genuinely malformed file is left
-				// untouched.
-				let Clean = crate::Environment::Runtime::DebugProvider::StartDebugging::StripJSONC::Fn(&Current);
-
-				let Parsed =
-					match serde_json::from_str::<serde_json::Value>(&Clean) {
-						Ok(Parsed) => Some(Parsed),
-
-						Err(_) if Current.trim().is_empty() => {
-							Some(serde_json::json!({}))
-						},
-
-						Err(_) => None,
-					};
-
-				if let Some(mut Parsed) = Parsed {
-					if !Parsed.is_object() {
-						Parsed = serde_json::json!({});
-					}
-
-					let mut Changed = false;
-
-					if let Some(Obj) = Parsed.as_object_mut() {
-						if !Obj.contains_key(TrustKey) {
-							Obj.insert(
-								TrustKey.to_string(),
-								serde_json::Value::Bool(false),
-							);
-
-							Changed = true;
-						}
-					}
-
-					if Changed {
-						if let Ok(Serialized) =
-							serde_json::to_string_pretty(&Parsed)
-						{
-							if let Err(Why) =
-								std::fs::write(&SettingsPath, Serialized)
-							{
-								dev_log!(
-									"lifecycle",
-									"[Lifecycle] [Dirs] Failed to write {}: {Why}",
-									SettingsPath.display()
-								);
-							} else {
-								dev_log!(
-									"lifecycle",
-									"[Lifecycle] [Dirs] Injected default settings policy into {}",
-									SettingsPath.display()
-								);
-							}
-						}
-					}
-				}
-			}
-		}
-// Workspace trust is owned by the stock workbench trust flow and the
-// upstream `security.workspace.trust.enabled` default (`true`): this task
-// writes no trust or AI setting policy into User/settings.json. Chat and
-// language models are stock-owned and stay enabled; the workbench activates
-// them when an installed extension registers a default chat participant and
-// model provider, and keeps its own honest unavailable state otherwise.
+		// default chat participant and model provider, and keeps its own
+		// honest unavailable state otherwise.
 
 		dev_log!(
 			"lifecycle",

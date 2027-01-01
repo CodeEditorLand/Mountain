@@ -12,14 +12,18 @@
 //!   `Contract::Request().cancellable(true)`.
 //! - Provider and source are the row `Provider` and `Source` strings verbatim;
 //!   capability and fallback stay `None`.
-//! - A typed API key without a canonical dts surface row (for example an API
-//!   member the canonical projection does not cover) is inserted with the same
-//!   routing fields instead of being discarded.
+//! - Every non-empty typed API key MUST already have a canonical descriptor
+//!   (the canonical `SurfaceDescriptor` family `VSCodeAPI` projection covers
+//!   every typed key). `Enrich` returns an error naming every typed key without
+//!   a canonical row and never inserts an API-only descriptor, so the routing
+//!   plane cannot drift from the canonical surface rows.
 //!
 //! ## Limits
 //!
 //! - Routing signature enrichment only: surface identity, kind and dts
 //!   membership stay owned by the canonical `SurfaceDescriptor` projection.
+//!   Typed API keys the exported dts pairs omit are canonicalized from the
+//!   `Store::Upstream::VSCodeAPI` facts by the Maintain projection, not here.
 //! - Mutability is not inferred from the method name, so non-event rows keep
 //!   the conservative request contract.
 
@@ -28,9 +32,12 @@ use Reactor::{
 	Schema::{Descriptor, Mechanism, Plane, ReturnKind, Signature},
 };
 
-/// Enrich the canonical dts descriptors with typed API signatures and insert
-/// API keys the canonical dts projection does not cover.
-pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) {
+/// Enrich the canonical descriptors with typed API signatures. Returns an error
+/// naming every typed key that has no canonical descriptor; no API-only
+/// descriptor is inserted.
+pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
+	let mut Missing:Vec<String> = Vec::new();
+
 	for Row in crate::Generated_Fact_VSCodeAPI::Rows {
 		let Key = Row.Key;
 
@@ -67,11 +74,21 @@ pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) {
 		match Into.get_mut(Key) {
 			Some(Existing) => *Existing = Descriptor,
 
-			None => {
-				Into.insert(Key.to_string(), Descriptor);
-			},
+			None => Missing.push(Key.to_string()),
 		}
 	}
+
+	Missing.sort();
+
+	if Missing.is_empty() {
+		return Ok(());
+	}
+
+	Err(format!(
+		"VSCodeAPI enrichment: {} typed API key(s) have no canonical SurfaceDescriptor row: {}",
+		Missing.len(),
+		Missing.join(", ")
+	))
 }
 
 /// Split a dotted key at the first `.` for the namespace and the last `.` for

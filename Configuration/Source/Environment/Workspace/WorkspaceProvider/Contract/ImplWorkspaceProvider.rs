@@ -1559,7 +1559,10 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 		Ok(())
 	}
 
-	/// Registers the tunnel provider.
+	/// Registers the tunnel provider: the `TunnelProvider` `provider` entry holds
+	/// the provider handle and owning sidecar. Its presence is the one
+	/// tunnel-provider activity fact (read by `AsExternalURI::Tunnel::TunnelProviderActive`
+	/// and `TunnelProviderSideCar`); no separate `active` flag is written.
 	async fn RegisterTunnelProvider(
 		&self,
 

@@ -2,6 +2,11 @@
 
 /// Opens `uri` through a registered extension opener or the platform handler.
 ///
+/// The caller scheme must pass the shared
+/// `Common::URI::Scheme::Capability::OpenExternal` policy before any opener is
+/// consulted; empty, scheme-less and internal file/channel/webview schemes
+/// answer `false`.
+///
 /// # Errors
 ///
 /// Returns `Err` when a chosen extension opener's `$openUri` request fails, a
@@ -32,11 +37,14 @@ pub async fn Fn(
 
 	let url_scheme = SchemeOf::Fn(url_str);
 
-	// Block `file://` (arbitrary filesystem access) and URIs with no scheme
-	// before consulting any opener. `AllowedSchemes` only classifies known
-	// schemes for the log; an unknown scheme is still forwarded to the OS
-	// default handler.
-	if url_scheme == "file" || url_scheme.is_empty() || !url_str.contains(':') {
+	// Admit the scheme through the one shared external-open policy before
+	// consulting any opener: internal file, channel and webview schemes are
+	// refused; external-open, product deep-link and custom extension/fallback
+	// schemes proceed.
+	if url_scheme.is_empty()
+		|| !url_str.contains(':')
+		|| !Common::URI::Scheme::Capability::OpenExternal(&url_scheme)
+	{
 		dev_log!(
 			"lifecycle",
 			"warn: [OpenExternal] blocked scheme '{}' for uri '{}'",
@@ -233,32 +241,8 @@ pub async fn Fn(
 		}
 	}
 
-	if ![
-		"http",
-		"https",
-		"mailto",
-		"ftp",
-		"vscode",
-		"fcd",
-		"ssh",
-		"git",
-		"x-github-client",
-		"github-windows",
-		"slack",
-		"teams",
-		"zoommtg",
-		"tel",
-		"callto",
-	]
-	.contains(&url_scheme.as_str())
-	{
-		dev_log!(
-			"lifecycle",
-			"[OpenExternal] unknown scheme '{}' - forwarding to OS anyway",
-			url_scheme
-		);
-	}
-
+	// No extension opener handled the URI: the shared policy already admitted
+	// the scheme, so hand it to the platform opener.
 	if let Err(Error) =
 		crate::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_And_Wait::Fn(url_str)
 

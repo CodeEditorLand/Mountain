@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Dispatch::Fn::Fn(RunTime, Arguments) -> Result<Value, String>`: accepts a
-//!   URI string or `{uri|url}` object. For a non-`file` URI with a scheme it
-//!   lists the scheme's external-URI openers from the unified
+//!   URI string or `{uri|url}` object. A URI whose scheme passes the shared
+//!   `Common::URI::Scheme::Capability::OpenExternal` policy lists the scheme's
+//!   external-URI openers from the unified
 //!   `Feature.MainThread.Services.URIOpeners` registry (plus the legacy
 //!   `Feature.ExternalURIOpeners` row, deduplicated by opener id), calls
 //!   `ExtHostURIOpeners$canOpenUri(id, uri)` for every candidate, and opens
@@ -16,7 +17,9 @@
 //!   platform opener (`open` / `cmd /c start` / Linux `xdg-open`, `gnome-open`,
 //!   `kde-open`, `x-www-browser`) and returns `true`.
 //! - `MUST` answer `false` for a missing, empty or non-string argument, an
-//!   empty scheme, a URI without `:` or the `file` scheme (mechanism: early
+//!   empty scheme, a URI without `:`, or any scheme refused by the shared
+//!   `Common::URI::Scheme::Capability::OpenExternal` policy, which covers the
+//!   `file` scheme and internal channel/webview schemes (mechanism: early
 //!   `Ok(Value::Bool(false))` returns guarded by `match`); these checks run
 //!   before any opener is consulted.
 //! - Refuses a platform opener failure when `Err` carries the command or stderr
@@ -34,8 +37,11 @@
 //! ## Limits
 //!
 //! - `AllowedSchemes` only classifies known schemes for the log; an unknown
-//!   non-`file` scheme is still forwarded to the OS opener when no opener
-//!   handles it.
+//! - The shared external-open policy admits external-open schemes (`http`,
+//!   `https`, `mailto`, `ftp`, `ssh`, ...), product deep links (`vscode`,
+//!   `fcd`, `land`, `fiddee`) and custom extension/fallback schemes; `file`,
+//!   `untitled`, channel and webview/internal schemes are refused before any
+//!   opener is consulted.
 //! - On Linux, a handler that spawns but exits non-zero does not record an
 //!   error; only spawn failures fail the guard.
 //! - There is no quick-pick prompt for several equal-priority `Default`

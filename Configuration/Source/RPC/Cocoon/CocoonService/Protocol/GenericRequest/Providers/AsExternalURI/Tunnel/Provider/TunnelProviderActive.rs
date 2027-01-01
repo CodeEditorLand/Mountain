@@ -22,8 +22,8 @@ pub fn Fn(Environment:&MountainEnvironment) -> bool {
 		.MainThread
 		.Services
 		.TunnelProvider
- 		.Get("provider")
- 		.is_some()
+		.Get("provider")
+		.is_some()
 }
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
