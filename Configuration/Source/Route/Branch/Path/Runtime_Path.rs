@@ -5,11 +5,13 @@
 ///
 /// - `electron-service` (R7): `Shell=Electron` - no Tauri window; the Electron
 ///   host owns the renderer and the `ElectronIPC` transport.
-/// - `headless-service` (R33, HeadlessWorker): `Shell=Node` or `Workbench=None`
-///   - no window; Vine gRPC/Cocoon (when `RouteCocoon`) and Air run as the
-///   service.
-/// - `server-window` (R2): `Workbench=Server` - `ServerManagement` launches the
-///   vanilla Node server and the window loads its URL.
+/// - `headless-service` (R33, HeadlessWorker): `Workbench=None` or a `Shell=Node`
+///   route without the Server workbench - no window; Vine gRPC/Cocoon (when
+///   `RouteCocoon`) and Air run as the service.
+/// - `server-window` (R1/R2/R29, ServerNode): `Workbench=Server` -
+///   `ServerManagement` launches the vanilla Node server (the Tauri window loads
+///   its URL; the Node shell and external-browser routes run the server without
+///   a window) and the stock extension host serves the workbench.
 /// - `remote-window` (R12): `Workbench=RemoteWeb` - the window loads
 ///   `LandRemoteURL` (then server URL, then localhost fallback).
 /// - `embedded-window` (R30/R31): `Workbench=Embedded` - the window loads
@@ -28,14 +30,14 @@ pub fn Fn(Route:&RouteRecordRow) -> &'static str {
 		return "electron-service";
 	}
 
+	if Server_Branch::Fn(Route) {
+		return "server-window";
+	}
+
 	if Route.Shell == Shell::Enum::DimensionShell::Node
 		|| Route.Workbench == Workbench::Enum::DimensionWorkbench::None
 	{
 		return "headless-service";
-	}
-
-	if Server_Branch::Fn(Route) {
-		return "server-window";
 	}
 
 	if Route.Workbench == Workbench::Enum::DimensionWorkbench::RemoteWeb {
