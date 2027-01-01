@@ -348,7 +348,7 @@ produced reply frame returned in order.
 
 ---
 
-## gRPC Service ([Vine][Vine] 🌿) 🌐
+## gRPC Service ([`Vine`][Vine] 🌿) 🌐
 
 ```mermaid
 graph LR
@@ -473,7 +473,7 @@ lifecycle:
    output to the dev log
 5. **Handshake**: the sidecar hosts the vanilla VS Code extension host and
    self-handshakes over `RPCProtocol` (`Ready` -> `IExtensionHostInitData` ->
-   `Initialized`); [`Mountain`][Mountain] ⛰️'s [Vine][Vine] 🌿 client connects as
+   `Initialized`); [`Mountain`][Mountain] ⛰️'s [`Vine`][Vine] 🌿 client connects as
    `cocoon-main` to `http://127.0.0.1:50052` with a 30-second connect budget
 6. **Post-connect pushes**: once connected, [`Mountain`][Mountain] ⛰️ sends the
    telemetry level, language ids, default terminal profile and status-bar
@@ -498,7 +498,7 @@ The `AirStart` module handles the [`Air`][Air] 🪁 sidecar lifecycle:
    resolves the [`Air`][Air] 🪁 binary and spawns it detached with
    `VINE_AUTH_TOKEN`, `AIR_GRPC_ADDRESS`, `AIR_GRPC_BIND_ADDRESS` and
    `AIR_LOG_DIR`
-3. **gRPC connection**: connects via [Vine][Vine] 🌿 as `air-main` to
+3. **gRPC connection**: connects via [`Vine`][Vine] 🌿 as `air-main` to
    `http://[::1]:50053`
 4. **Log drain and reaping**: [`Air`][Air] 🪁 stdout/stderr are forwarded to
    [`Mountain`][Mountain] ⛰️'s dev log and the child is reaped in a detached task

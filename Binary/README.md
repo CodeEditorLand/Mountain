@@ -19,7 +19,7 @@
 
 ---
 
-# **[Mountain][Mountain] ⛰️ Binaries**&#x2001;📦&#x2001;Staged Executables for Bundling
+# **[`Mountain`][Mountain] ⛰️ Binaries**&#x2001;📦&#x2001;Staged Executables for Bundling
 
 This directory, `Binary/`, is a temporary staging area for executables that
 `Maintain Build` selects and prepares. It supports application "flavours" that

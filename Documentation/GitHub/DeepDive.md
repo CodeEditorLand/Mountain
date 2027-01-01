@@ -1,4 +1,4 @@
-# [Mountain][Mountain] ⛰️ Deep Dive and Architecture
+# [`Mountain`][Mountain] ⛰️ Deep Dive and Architecture
 
 [`Mountain`][Mountain] ⛰️ provides the native foundation for the Land services:
 it implements the abstract service traits from [`Common`][Common] 🧑🏻‍🏭, hosts the
@@ -187,7 +187,7 @@ digest uses `DefaultHasher`, so it is an identifier, not a cryptographic value.
 
 ---
 
-## [Vine][Vine] 🌿 gRPC Communication
+## [`Vine`][Vine] 🌿 gRPC Communication
 
 [`Vine`][Vine] 🌿 is the gRPC layer. `Configuration/Source/Vine/Server`
 implements the server and `Configuration/Source/Vine/Client` implements sidecar
@@ -219,7 +219,7 @@ graph LR
 ### Server 📡
 
 `Configuration/Source/Vine/Server/Initialize.rs` validates the
-[Mountain][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋 socket addresses, retrieves
+[`Mountain`][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋 socket addresses, retrieves
 `Arc<ApplicationRunTime>` from `Tauri` state, creates the three service
 implementations and mounts them on one authenticated router:
 
@@ -263,7 +263,7 @@ The router:
 | [`Air`][Air] 🪁 gRPC       | `[::1]:50053`     | `Vine::Policy::Endpoint::AirAddress`                                                  |
 
 `NetworkMountainPort` and `NetworkCocoonPort` override the
-[Mountain][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋 ports at compile time.
+[`Mountain`][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋 ports at compile time.
 `CocoongRPCPort` and `MountaingRPCPort` use those overrides when present and
 fall back to the [`Vine`][Vine] 🌿 endpoint defaults.
 
@@ -315,12 +315,12 @@ environment map includes:
 | `VSCODE_PIPE_LOGGING`           | Enables pipe logging for the extension host                               |
 | `VSCODE_VERBOSE_LOGGING`        | Enables verbose extension-host logging                                    |
 | `VSCODE_PARENT_PID`             | Parent process id for extension-host shutdown semantics                   |
-| `CocoonSessionID`               | Shares [Mountain][Mountain] ⛰️'s session identity with the extension host |
+| `CocoonSessionID`               | Shares [`Mountain`][Mountain] ⛰️'s session identity with the extension host |
 | `LAND_EXTHOST_SOCKET`           | Deterministic named pipe or Unix socket path for extension-host IPC       |
 | `LAND_EXTHOST_TRANSPORT`        | Pinned to `Pipe`                                                          |
-| `MOUNTAIN_GRPC_PORT`            | [Mountain][Mountain] ⛰️'s [Vine][Vine] 🌿 port                            |
+| `MOUNTAIN_GRPC_PORT`            | [`Mountain`][Mountain] ⛰️'s [`Vine`][Vine] 🌿 port                            |
 | `COCOON_GRPC_PORT`              | [`Cocoon`][Cocoon] 🦋's own gRPC port                                       |
-| `VINE_AUTH_TOKEN`               | Per-session shared secret for [Vine][Vine] 🌿 authentication              |
+| `VINE_AUTH_TOKEN`               | Per-session shared secret for [`Vine`][Vine] 🌿 authentication              |
 | `COCOON_WS_PORT`                | Optional WebSocket port when `TierWebSocket` is not `Disabled`            |
 | `COCOON_WS_SECRET`              | Optional WebSocket shared secret                                          |
 | `PATH`, `HOME`                  | Host paths forwarded to the child                                         |
@@ -347,7 +347,7 @@ stale listener before a fresh launch.
 
 ### Post-Connect Pushes 📤
 
-After the `cocoon-main` connection is established, [Mountain][Mountain] ⛰️
+After the `cocoon-main` connection is established, [`Mountain`][Mountain] ⛰️
 sends:
 
 - `ExtHostTelemetry$initializeTelemetryLevel` with the configured telemetry
@@ -431,7 +431,7 @@ To avoid hitting `json!` macro recursion limits, the sub-objects
 `ConstructConfigurationInitializationData` builds the vanilla
 `IConfigurationInitData` shape (`defaults`, `policy`, `application`,
 `userLocal`, `userRemote`, `workspace`, `folders`, `configurationScopes`) from
-[Mountain][Mountain] ⛰️'s merged configuration plus the user, workspace and
+[`Mountain`][Mountain] ⛰️'s merged configuration plus the user, workspace and
 per-folder `settings.json` files, normalizing dotted keys into the nested tree
 `ConfigurationModel` expects. Its user, workspace and per-folder layers are read
 through the shared
@@ -540,7 +540,7 @@ AES-256-GCM symmetric encryption:
 - `encryption:decrypt` accepts the base64 blob and returns the plaintext
 - Additional authenticated data is empty and ciphertext is not deterministic
 - [`Cocoon`][Cocoon] 🦋's `context.secrets` calls route through
-  [Mountain][Mountain] ⛰️ storage backed by these handlers
+  [`Mountain`][Mountain] ⛰️ storage backed by these handlers
 
 ---
 
@@ -595,7 +595,7 @@ The build reads the Land root `.env.Land.Telemetry` keys `Pipe`, `Emit`,
 and `Record=0`. Code fallback defaults are `Emit=true`, `Capture=true` and
 `Trace=all`; the overlay overrides them to the off state.
 
-`Record` gates [Mountain][Mountain] ⛰️'s session dev-log file sink
+`Record` gates [`Mountain`][Mountain] ⛰️'s session dev-log file sink
 (`Configuration/Source/IPC/DevLog/Sink/WriteToFile`), not an OTLP payload
 mirror. The sink is enabled when `Record` is `1`, `true`, `yes` or `on`, or when
 `Record` is unset and both debug assertions and a `Trace` selection hold.
@@ -646,9 +646,9 @@ carries only start and end nanoseconds.
 
 ## Security and Boundaries 🛡️
 
-### [Vine][Vine] 🌿 Security
+### [`Vine`][Vine] 🌿 Security
 
-The [Vine][Vine] 🌿 gRPC contract is loopback-only, token-authenticated and
+The [`Vine`][Vine] 🌿 gRPC contract is loopback-only, token-authenticated and
 optionally TLS-wrapped. Address validation rejects non-loopback or unparseable
 addresses before binding. The session token is generated once per session or
 read from `VINE_AUTH_TOKEN`, is never logged and is attached by the interceptor
@@ -741,11 +741,11 @@ Rust handlers for redirected methods.
 
 [`Maintain`][Maintain] 💪🏻 owns the build, update and format CLI.
 `Maintain Build` accepts `--Profile <name>` and `--Variant <name>`, and its
-[Mountain][Mountain] ⛰️ transaction runs the ordered pipeline that emits the
+[`Mountain`][Mountain] ⛰️ transaction runs the ordered pipeline that emits the
 derived tables and hands the configuration to `tauri_build::build()`.
 `Configuration/Build.rs` is the thin Tauri hook.
 `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template` is
-[Mountain][Mountain] ⛰️'s shell helper and stays in the source tree.
+[`Mountain`][Mountain] ⛰️'s shell helper and stays in the source tree.
 
 ### Naming and Layout 📝
 
@@ -760,7 +760,7 @@ there.
 
 ## Related Documentation 📚
 
-- [README][README] - [Mountain][Mountain] ⛰️ documentation index and source map
+- [README][README] - [`Mountain`][Mountain] ⛰️ documentation index and source map
 - [Architecture][Architecture] - System architecture and lifecycle
 - [Naming Conventions][NamingConventions] - Naming rules and source layout
 - [Common][CommonArchitecture] 🧑🏻‍🏭 - Abstract trait definitions

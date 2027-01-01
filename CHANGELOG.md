@@ -1,6 +1,6 @@
-# Changelog - [Mountain][Mountain] ⛰️
+# Changelog - [`Mountain`][Mountain] ⛰️
 
-[Mountain][Mountain] ⛰️ is the native Rust backend that hosts our Tauri app, the
+[`Mountain`][Mountain] ⛰️ is the native Rust backend that hosts our Tauri app, the
 gRPC server we expose to [`Cocoon`][Cocoon] 🦋, and the runtime that owns every
 workbench service routed through Rust. This file records what we built in our
 voice, version by version. Format adapted from
@@ -15,7 +15,7 @@ rejections per workspace session** to **zero**.
 
 ### Added
 
-- **JSON-RPC code `-32004`** for benign 404s. [Mountain][Mountain] ⛰️'s
+- **JSON-RPC code `-32004`** for benign 404s. [`Mountain`][Mountain] ⛰️'s
   `LooksLike404` predicate in `Vine/Server/MountainVinegRPCService.rs` now
   matches `no such file or directory`, `entity not found`, `os error 2`,
   `path is outside of the registered workspace`,
@@ -49,7 +49,7 @@ rejections per workspace session** to **zero**.
   renderer-bridge install we drain tree-view registrations, SCM providers,
   extension-registered commands, active terminals + their per-PTY ring buffer,
   and re-emit each on its canonical channel. Closes the boot-window event-race
-  that silently dropped startup events between [Mountain][Mountain] ⛰️ emit and
+  that silently dropped startup events between [`Mountain`][Mountain] ⛰️ emit and
   renderer listen.
 - **64 KB per-terminal ring buffer** in `Environment/TerminalProvider.rs`. PTY
   reader appends every chunk to the buffer before emitting; replay drains it on
@@ -69,7 +69,7 @@ rejections per workspace session** to **zero**.
 ## [v2.1] - Full Workbench Lift, Search End-to-End, SCM/Debug/Custom-Editor
 
 We brought the bundled VS Code workbench up in our Tauri webview end-to-end.
-[Mountain][Mountain] ⛰️ compiles clean, [`Cocoon`][Cocoon] 🦋 attaches over gRPC,
+[`Mountain`][Mountain] ⛰️ compiles clean, [`Cocoon`][Cocoon] 🦋 attaches over gRPC,
 all 113 of our test extensions scan, the workbench renders, and we kept chasing
 gaps until search, SCM, debug, and custom editors all worked.
 
@@ -157,7 +157,7 @@ gaps until search, SCM, debug, and custom editors all worked.
 - **Text model registry IPC handlers** (`open`, `close`, `get`, `getAll`,
   `updateContent`).
 - **DualTrack env knobs** (`LAND_DEFER_RUST*`): per-method, per-domain, or
-  global Rust deference for A/B testing [Mountain][Mountain] ⛰️ vs
+  global Rust deference for A/B testing [`Mountain`][Mountain] ⛰️ vs
   [`Cocoon`][Cocoon] 🦋 paths.
 - **macOS window dragging via overlay title-bar**: `TitleBarStyle::Overlay` +
   `hidden_title(true)`. Removed the `maximized(true)` that blocked drag.
@@ -166,10 +166,10 @@ gaps until search, SCM, debug, and custom editors all worked.
 
 - **`SkyEvent` typed constants** replace hardcoded `"sky://output/*"` string
   literals. Source of truth in `CommonLibrary::IPC::SkyEvent`.
-- **[Vine][Vine] 🌿 protocol PascalCase** end-to-end. All RPC methods renamed
+- **[`Vine`][Vine] 🌿 protocol PascalCase** end-to-end. All RPC methods renamed
   from `snake_case` to `PascalCase` (e.g. `initial_handshake` →
   `InitialHandshake`); `vine.rs` regenerated.
-- **[Vine][Vine] 🌿 gRPC binding** moved from IPv6 `[::1]` to IPv4 `127.0.0.1`
+- **[`Vine`][Vine] 🌿 gRPC binding** moved from IPv6 `[::1]` to IPv4 `127.0.0.1`
   for cross-platform reach.
 - **PascalCase rename across entire RPC subsystem**: every snake_case `.rs` file
   renamed; deprecated service modules removed; module-level re-exports cleaned
@@ -190,7 +190,7 @@ gaps until search, SCM, debug, and custom editors all worked.
 - **Workspace folder API** sync → async. `GetFolders().await` replaced with
   `GetWorkspaceFolders()`; add/remove use direct manipulation via
   `GetWorkspaceFolders` / `SetWorkspaceFolders`.
-- **[Vine][Vine] 🌿 protobuf field names** aligned:
+- **[`Vine`][Vine] 🌿 protobuf field names** aligned:
   `RegisterTreeViewProviderRequest` `display_name` → `extension_id`;
   `GitExecRequest` `repository`/`cwd` → `repository_path`/`args`.
 
@@ -236,7 +236,7 @@ gaps until search, SCM, debug, and custom editors all worked.
 
 ## [v2.0] - Editor Launch
 
-We took [Mountain][Mountain] ⛰️ from "compiles" to "boots and renders" and put
+We took [`Mountain`][Mountain] ⛰️ from "compiles" to "boots and renders" and put
 every core service in place to back the workbench.
 
 ### Added
@@ -263,7 +263,7 @@ every core service in place to back the workbench.
 - **Debug state** (`ApplicationState/State/FeatureState/Debug/ DebugState.rs`,
   ~155 lines) with `DebugConfigurationProviderRegistration` and
   `DebugAdapterDescriptorFactoryRegistration`.
-- **[Vine][Vine] 🌿 gRPC protocol expansion**: full coverage for language
+- **[`Vine`][Vine] 🌿 gRPC protocol expansion**: full coverage for language
   features, window operations (quick-pick, input-box, progress, webview
   messaging, external URI), file system, output channels, tasks, authentication,
   extensions, terminal resize, configuration.

@@ -1,4 +1,4 @@
-# [Mountain][Mountain] ⛰️ - Native Tauri Backend
+# [`Mountain`][Mountain] ⛰️ - Native Tauri Backend
 
 [`Mountain`][Mountain] ⛰️ is the primary `Tauri` v2 application and native
 `Rust` backend of [Land](https://Editor.Land) 🏞️. It implements the abstract
@@ -6,12 +6,12 @@ service traits from [`Common`][Common] 🧑🏻‍🏭, hosts the [`Vine`][Vin
 server, manages application state, dispatches `Tauri` commands and orchestrates
 the [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁 sidecars.
 
-This directory is the [Mountain][Mountain] ⛰️ documentation index:
+This directory is the [`Mountain`][Mountain] ⛰️ documentation index:
 
 - [Architecture.md][Architecture] - system architecture, lifecycle, module map,
   state, providers, gRPC, sidecars, IPC, telemetry and boundaries
 - [DeepDive.md][DeepDive] - module-level details for the runtime, state,
-  [Vine][Vine] 🌿, process management, initialization data, IPC handlers,
+  [`Vine`][Vine] 🌿, process management, initialization data, IPC handlers,
   encryption, extension scanning and telemetry
 - [NamingConventions.md][NamingConventions] - PascalCase rules, provider and DTO
   naming, module and file layout, exceptions and checks
@@ -58,7 +58,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 ## Current Shape 🧭
 
 - **Single native process.** One `Tauri` v2 binary hosts the window, the native
-  providers, the state container, the IPC dispatcher and the [Vine][Vine] 🌿
+  providers, the state container, the IPC dispatcher and the [`Vine`][Vine] 🌿
   gRPC server.
 - **Provider implementation.**
   `Configuration/Source/Environment/Core/MountainEnvironment` implements the
@@ -78,7 +78,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   `Configuration/Source/IPC/WindServiceHandlers` atomizes one handler per `.rs`
   file under category routers, and `Configuration/Source/IPC/SkyEmit` emits
   `sky://` channels.
-- **[Vine][Vine] 🌿 gRPC.** `Configuration/Source/Vine/Server/Initialize.rs`
+- **[`Vine`][Vine] 🌿 gRPC.** `Configuration/Source/Vine/Server/Initialize.rs`
   mounts `MountainService`, `CocoonService` and `RendererService` on one
   authenticated router at `127.0.0.1:50051`. The router is loopback-only,
   authenticated by the per-session `VINE_AUTH_TOKEN` in the `x-vine-auth-token`
@@ -94,7 +94,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   [`Rest`][Rest] ⛱️; the Child, Worker and Stdio hosting variants remain
   available for opt-in configurations. On the default path it self-handshakes
   over `RPCProtocol` (`Ready` -> `IExtensionHostInitData` -> `Initialized`).
-  [Mountain][Mountain] ⛰️ connects as `cocoon-main` to `127.0.0.1:50052` with a
+  [`Mountain`][Mountain] ⛰️ connects as `cocoon-main` to `127.0.0.1:50052` with a
   30-second connect budget, then pushes the telemetry level, language ids,
   default terminal profile and status-bar entries across the handshake window. A
   health monitor polls every 5 seconds and restarts on crash within a budget of
@@ -106,7 +106,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   carries `Pipe`, `Emit`, `Capture`, `Trace` and `Record`; the checked-in file
   sets `Pipe=http://127.0.0.1:4318`, `Emit=false`, `Capture=false`, `Trace=`
   (empty) and `Record=0`. Code fallback defaults are `Emit=true`, `Capture=true`
-  and `Trace=all`. `Record` gates [Mountain][Mountain] ⛰️'s session dev-log file
+  and `Trace=all`. `Record` gates [`Mountain`][Mountain] ⛰️'s session dev-log file
   sink, not an OTLP payload mirror. Build constants live under
   `Configuration/Source/Binary/Build/Support/Telemetry`; emission lives in
   `Diagnostics`, `Configuration/Source/IPC/DevLog/EmitOTLPSpan.rs` and
@@ -119,7 +119,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   hands the configuration to `tauri_build::build()`. [`Maintain`][Maintain] 💪🏻's
   `Codegen Surface`/`Protocol`/ `LanguageFeatureSurface` generators emit
   `Configuration/Generated/Surface/` and `Configuration/Override/Surface/`;
-  [Mountain][Mountain] ⛰️ keeps its shell helper
+  [`Mountain`][Mountain] ⛰️ keeps its shell helper
   `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template` where
   needed.
 - **Surfaces.** Manual tiles live under `Configuration/Source/`; authored
@@ -202,9 +202,9 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   consumes Maintain Codegen Surface/Protocol generated tables and typed
   `Store::Derived` rows, and never reads research keys, driver crates or
   `Research` artifacts. `Boundary` audits this boundary.
-- **[Vine][Vine] 🌿 transport.** The gRPC contract is loopback-only,
+- **[`Vine`][Vine] 🌿 transport.** The gRPC contract is loopback-only,
   token-authenticated and optionally TLS-wrapped. [`Mountain`][Mountain] ⛰️
-  binds the [Mountain][Mountain] ⛰️ port, [`Cocoon`][Cocoon] 🦋 binds its own
+  binds the [`Mountain`][Mountain] ⛰️ port, [`Cocoon`][Cocoon] 🦋 binds its own
   port, and [`Air`][Air] 🪁 binds its own address; each side connects to the
   other as a client.
 - **Generated trees.** `Configuration/Generated/Surface/` and
@@ -213,7 +213,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   override table from the typed surface policy); manual surfaces are owned by
   `Configuration/Source/`. No hand edit belongs in a generated tree.
 - **Telemetry.** OTLP-only and dev-opt-in; release builds compile telemetry out.
-- **Documentation.** This directory documents the [Mountain][Mountain] ⛰️
+- **Documentation.** This directory documents the [`Mountain`][Mountain] ⛰️
   implementation. `Documentation/Rust` is generated API output and is not edited
   by hand.
 
@@ -223,8 +223,8 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 
 | Document                                  | Contents                                                                                                                                                                                                                |
 | :---------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Architecture.md][Architecture]           | Overview, lifecycle, module map, state, providers, Tauri commands, [Vine][Vine] 🌿, sidecars, IPC, telemetry, extension management and shim compatibility                                                               |
-| [DeepDive.md][DeepDive]                   | Runtime and dispatch, state persistence, [Vine][Vine] 🌿 details, [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁, initialization data, IPC handlers, encryption, extension cache, telemetry, security and development guidelines |
+| [Architecture.md][Architecture]           | Overview, lifecycle, module map, state, providers, Tauri commands, [`Vine`][Vine] 🌿, sidecars, IPC, telemetry, extension management and shim compatibility                                                               |
+| [DeepDive.md][DeepDive]                   | Runtime and dispatch, state persistence, [`Vine`][Vine] 🌿 details, [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁, initialization data, IPC handlers, encryption, extension cache, telemetry, security and development guidelines |
 | [NamingConventions.md][NamingConventions] | PascalCase patterns, leaf item names, provider and DTO naming, handler naming, module layout, exceptions and checks                                                                                                     |
 
 ---
