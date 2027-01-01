@@ -203,12 +203,12 @@ pub async fn Fn(
 /// natively because the picker needs the workspace state and the quick-pick
 /// request/reply channel.
 ///
-/// An extension's own commands are not listed here either - the extension
-/// registers them through Cocoon's `registerCommand` and Mountain serves them
-/// as `Proxied` routes. Pre-registering one would shadow the extension's
-/// registration, so the
+/// An extension's own commands are not listed here either: the generated
+/// dispatch table classifies manifest and ext-host API rows as `ExtHostProxy`,
+/// so Mountain proxies them to the extension host instead of shadowing the
+/// extension's registration. The
 /// `Constructive::Requirement::Requirements_Test::Models::mountain_routes_come_from_store`
-/// test (`#[test] fn Fn()`) refuses it by name.
+/// test (`#[test] fn Fn()`) refuses a pre-registered extension command by name.
 fn LocalHandlers() -> [(&'static str, CommandHandler<Wry>); 3] {
 	[
 		("mountain.helloWorld", CommandHandler::Native(CommandHelloWorld::Fn)),

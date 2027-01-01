@@ -27,6 +27,14 @@
 //!   (`null` when unset), and `isExtensionDevelopmentDebug` when an
 //!   extension-host inspector binding (`--InspectExtensions` /
 //!   `--InspectBreakExtensions`) was requested.
+//! - The `remote` block mirrors upstream's local extension host init data
+//!   (`localProcessExtensionHost.ts`): `authority` is
+//!   `Environment::Workspace::RemoteAuthority::Authority` (`null` when no remote
+//!   authority is configured), `connectionData` is `null` and `isRemote` is
+//!   `false` because Cocoon is the local UI extension host. The stock extension
+//!   host derives `vscode.env.remoteName` (`getRemoteName(authority)`) and
+//!   `vscode.env.remoteAuthority` from `remote.authority`; Mountain supplies
+//!   the authority only and does not reimplement the env namespace in Rust.
 //! - `MUST` reuse one session ID and one cached machine ID across both
 //!   payloads.
 //! - `MUST` derive `logsLocation`, `environment.globalStorageHome` and
@@ -458,7 +466,11 @@ pub async fn Fn(
 
 		"remote": {
 
-			"authority": Value::Null,
+			"authority": match crate::Environment::Workspace::RemoteAuthority::Authority::Fn() {
+				Some(Authority) => Value::String(Authority),
+
+				None => Value::Null,
+			},
 
 			"connectionData": Value::Null,
 
