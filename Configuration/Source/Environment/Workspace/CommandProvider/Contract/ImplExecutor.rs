@@ -612,19 +612,19 @@ use Common::{
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewWindow};
 use Vine::Client;
 
 use super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Helpers::{
-		LookupCommandContributingExtension::Fn as LookupCommandContributingExtension,
 		NativeArgument::Fn as NativeArgument,
 		RelayArguments::Fn as RelayArguments,
 	},
 	Types::CommandHandler::TypesCommandHandler as CommandHandler,
 };
 use crate::{
+	Command::Registry::{ContributionCommandDispatch, ContributionCommandSource},
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
@@ -1051,70 +1051,82 @@ mod Test {
 }
 
 #[cfg(test)]
-mod RendererCommandRoutingTest {
-	use super::{IsAwaitedRendererCommand, IsRendererForwardedCommand};
+mod CommandDispatchTableTest {
+	use crate::Command::Registry::{
+		Contribution_Command_Of,
+		ContributionCommandDispatch,
+		ContributionCommandOwner,
+		ContributionCommandSource,
+	};
 
-	/// Void renderer commands stay on the fire-and-forget allowlist; commands
-	/// that return data or completion (`vscode.execute*Provider`,
-	/// semantic-token/notebook/prompt providers, test/inline-chat) must be
-	/// routed through the awaited relay instead, and unrelated ids stay out of
-	/// both.
+	/// The generated dispatch table classifies stock workbench, route, relay,
+	/// ext-host API and API-target commands without a hand list: the old
+	/// prefix/awaited allowlists are gone and every shape resolves from typed
+	/// rows.
 	#[test]
-	fn renderer_command_allowlists_split_void_and_result_commands() {
-		for Command in [
-			"_setContext",
-			"workbench.action.files.save",
-			"editor.action.formatDocument",
-		] {
-			assert!(
-				IsRendererForwardedCommand(Command),
-				"{Command} must be forwarded fire-and-forget"
-			);
+	fn generated_dispatch_table_classifies_every_command_shape() {
+		let Row = |ID:&str| {
+			Contribution_Command_Of(ID).unwrap_or_else(|| panic!("missing dispatch row {ID}"))
+		};
 
-			assert!(
-				!IsAwaitedRendererCommand(Command),
-				"{Command} must not await a renderer reply"
-			);
+		assert_eq!(Row("workbench.action.files.save").Dispatch, ContributionCommandDispatch::Native);
+		assert_eq!(Row("editor.action.formatDocument").Dispatch, ContributionCommandDispatch::Native);
+		assert_eq!(Row("vscode.open").Dispatch, ContributionCommandDispatch::Native);
+		assert_eq!(Row("workbench.action.closeActiveEditor").Dispatch, ContributionCommandDispatch::Relay);
+		assert_eq!(Row("workbench.action.closeActiveEditor").Owner, ContributionCommandOwner::StockRenderer);
+		assert_eq!(Row("_workbench.open").Dispatch, ContributionCommandDispatch::Relay);
+		assert_eq!(Row("_workbench.open").Handler_Key, "Relay");
+		assert_eq!(Row("_executeHoverProvider").Dispatch, ContributionCommandDispatch::AwaitedRenderer);
+		assert_eq!(Row("_setContext").Dispatch, ContributionCommandDispatch::AwaitedRenderer);
+		assert_eq!(Row("vscode.executeHoverProvider").Dispatch, ContributionCommandDispatch::ExtHostProxy);
+		assert_eq!(Row("vscode.executeHoverProvider").Source, ContributionCommandSource::ExtHostAPI);
+		assert_eq!(Row("vscode.diff").Dispatch, ContributionCommandDispatch::ExtHostProxy);
+		assert_eq!(Row("workbench.extensions.action.copyExtensionId").Dispatch, ContributionCommandDispatch::ForwardRenderer);
+		assert_eq!(Row("workbench.files.action.closeGroup").Dispatch, ContributionCommandDispatch::ForwardRenderer);
+		assert_eq!(Row("keybindings.editor.addKeybinding").Dispatch, ContributionCommandDispatch::ForwardRenderer);
+		assert_eq!(Row("notebook.cell.changeLanguage").Dispatch, ContributionCommandDispatch::ForwardRenderer);
+		assert_eq!(Row("workbench.action.showCommands").Dispatch, ContributionCommandDispatch::ForwardRenderer);
+	}
+
+	/// The dispatch table never carries a silent no-op: a Discard or Disabled row
+	/// needs a typed reason, and a Native or Relay row needs a handler key.
+	#[test]
+	fn generated_dispatch_table_has_no_silent_noop_rows() {
+		for Row in crate::Command::Registry::CONTRIBUTION_COMMANDS {
+			if Row.Dispatch == ContributionCommandDispatch::Discard
+				|| Row.Dispatch == ContributionCommandDispatch::Disabled
+			{
+				assert!(
+					!Row.Reason.is_empty(),
+					"{} row {} needs a typed reason",
+					Row.Dispatch.As_Str(),
+					Row.ID
+				);
+			}
+
+			if Row.Dispatch == ContributionCommandDispatch::Native
+				|| Row.Dispatch == ContributionCommandDispatch::Relay
+			{
+				assert!(
+					!Row.Handler_Key.is_empty(),
+					"{} row {} needs a handler key",
+					Row.Dispatch.As_Str(),
+					Row.ID
+				);
+			}
 		}
+	}
 
-		for Command in [
-			"_executeHoverProvider",
-			"_executeDefinitionProvider",
-			"_executeCompletionItemProvider",
-			"_executeCodeActionProvider",
-			"_executeDocumentSymbolProvider",
-			"_provideDocumentSemanticTokens",
-			"_provideDocumentSemanticTokensLegend",
-			"_provideDocumentRangeSemanticTokens",
-			"_provideDocumentRangeSemanticTokensLegend",
-			"_resolveNotebookContentProvider",
-			"_listExtensionPromptFiles",
-			"_revealTestInExplorer",
-			"testing.startContinuousRunFromExtension",
-			"testing.stopContinuousRunFromExtension",
-			"inlineChat.start",
-		] {
-			assert!(
-				IsAwaitedRendererCommand(Command),
-				"{Command} must await the renderer reply"
-			);
+	/// Manifest-contributed extension commands proxy to the extension host;
+	/// upstream workbench commands relay through the stock renderer.
+	#[test]
+	fn manifest_commands_proxy_to_the_extension_host() {
+		let Row = Contribution_Command_Of("git.commit").expect("git.commit dispatch row");
 
-			assert!(
-				!IsRendererForwardedCommand(Command),
-				"{Command} must not be forwarded fire-and-forget"
-			);
-		}
-
-		for Command in [
-			"",
-			"unknown.command",
-			"getTelemetrySenderObject",
-			"_typescript.configurePlugin",
-		] {
-			assert!(!IsRendererForwardedCommand(Command));
-
-			assert!(!IsAwaitedRendererCommand(Command));
-		}
+		assert_eq!(Row.Source, ContributionCommandSource::Extension);
+		assert_eq!(Row.Owner, ContributionCommandOwner::ExtHost);
+		assert_eq!(Row.Dispatch, ContributionCommandDispatch::ExtHostProxy);
+		assert_eq!(Row.Reply, crate::Command::Registry::ContributionCommandReply::Reply);
 	}
 }
 

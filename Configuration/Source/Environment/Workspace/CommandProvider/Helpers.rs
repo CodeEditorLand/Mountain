@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CommandProvider::Helpers: category router
-
-pub mod LookupCommandContributingExtension;
+//!
+//! The dispatch classification lives in the generated `ContributionRegistry`
+//! rows; this router keeps only the argument-normalization helpers.
 
 pub mod NativeArgument;
 
